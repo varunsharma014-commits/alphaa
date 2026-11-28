@@ -18,8 +18,24 @@
 .ax .xe-mark--mailchimp { background: #fdf3c4; }
 .ax .xe-mark--klaviyo { background: #e9e4fb; }
 .ax .xe-bul { margin: 0 0 12px; padding-left: 18px; list-style: disc; display: flex; flex-direction: column; gap: 6px; font-size: var(--x-fs-sm); color: var(--x-mut); }
+/* How it sends (SendOptions): 3 option cards, the current one ringed. */
+.ax .xe-send { display: flex; flex-direction: column; gap: 12px; }
+.ax .xe-opts { display: grid; grid-template-columns: repeat(auto-fit, minmax(260px, 1fr)); gap: 12px; }
+.ax .xe-opt { padding: 16px; display: flex; flex-direction: column; gap: 10px; min-width: 0; border: 1px solid var(--x-line, rgba(0, 0, 0, 0.08)); }
+.ax .xe-opt.cur { border-color: var(--x-blue); box-shadow: 0 0 0 1px var(--x-blue); }
+.ax .xe-opt.hint { border-color: var(--x-blue); }
+.ax .xe-opt .x3-row { gap: 8px; flex-wrap: wrap; }
+.ax .xe-opt .x3-acts { margin-top: auto; align-items: center; flex-wrap: wrap; }
+.ax .xe-facts { margin: 0; display: flex; flex-direction: column; gap: 4px; font-size: var(--x-fs-sm); }
+.ax .xe-facts > div { display: grid; grid-template-columns: 56px minmax(0, 1fr); gap: 8px; }
+.ax .xe-facts dt { color: var(--x-mut); font-size: var(--x-fs-xs); padding-top: 2px; }
+.ax .xe-facts dd { margin: 0; min-width: 0; overflow-wrap: anywhere; }
+.ax .xe-mb { display: flex; gap: 8px; align-items: flex-start; font-size: var(--x-fs-sm); background: var(--x-tint); border-radius: var(--x-r-sm); padding: 8px 10px; min-width: 0; }
+.ax .xe-mb span { min-width: 0; overflow-wrap: anywhere; }
+.ax .xe-mb.warn { background: var(--x-abg); color: var(--x-warn-ink); }
 @media (max-width: 480px) {
   .ax .xe-kv > div { grid-template-columns: 1fr; gap: 4px; }
   .ax .xe-kv dt { padding-top: 0; }
   .ax .xe-tools { grid-template-columns: 1fr; }
+  .ax .xe-opts { grid-template-columns: 1fr; }
 }

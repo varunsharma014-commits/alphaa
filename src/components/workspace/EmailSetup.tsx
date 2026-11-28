@@ -7,10 +7,12 @@ import type { DnsRow, SenderDomain } from "@/lib/email-campaigns/domain-rules"
 import { dnsText, statusLine } from "@/lib/email-campaigns/domain-rules"
 import type { EmailData, EmailTool } from "@/lib/workspace/email"
 import type { RemoteList } from "@/lib/email-integrations/payloads"
+import { REFUSAL as MAILBOX_REFUSAL } from "@/lib/email-mailbox/rules"
 import { Button, ConnectionCard, CopyButton, Field, Glyph, Menu, Pill, SectionHeader, Select, Sheet, Skeleton, TextInput, useConfirm } from "./ui"
 import "./email-setup.css"
 
-// Email & Flows setup: (1) send from the business's own domain (Resend Domains API: DNS records
+// Email & Flows setup: "How it sends" (SendOptions: email tool, business mailbox, own domain),
+// (1) send from the business's own domain (Resend Domains API: DNS records
 // with Copy buttons, Check again, per-record status), (2) Mailchimp / Klaviyo connections
 // (pick a list, import subscribers, hand an approved email over as a draft in their tool).
 
@@ -313,5 +315,129 @@ export function SendThroughButton({ campaignId, tools, verified }: { campaignId:
         <label className="x3-check"><input type="checkbox" checked={ok} onChange={(e) => setOk(e.target.checked)} /> I’ve read this email and it’s OK to {schedule ? "send at that time" : "put in my account"}.</label>
       </Sheet>
     </>
+  )
+}
+
+// ── How it sends: one way per brand, shown in the owner's order ────────────────
+
+const MAILBOX_NOTES: Record<string, string> = {
+  connected: "Connected. Your emails go out from your mailbox now.",
+  refused: MAILBOX_REFUSAL,
+  denied: "The mailbox wasn’t connected.",
+  expired: "That sign in expired. Try again.",
+  failed: "The mailbox didn’t connect. Try again.",
+}
+
+type Sending = EmailData["sending"]
+type Method = NonNullable<Sending["method"]>
+
+export function SendOptions({ data, onConnectTool }: { data: EmailData; onConnectTool: () => void }) {
+  const router = useRouter()
+  const [s, setS] = useState<Sending>(data.sending)
+  useEffect(() => setS(data.sending), [data.sending])
+  const [busy, setBusy] = useState<string | null>(null)
+  const [showDomain, setShowDomain] = useState(!!data.sender)
+  const { confirm, node } = useConfirm()
+
+  // Back from the Unipile sign in: /api/email/mailbox/callback adds ?mailbox=<result>.
+  useEffect(() => {
+    const u = new URL(window.location.href)
+    const note = u.searchParams.get("mailbox")
+    if (!note) return
+    toast(MAILBOX_NOTES[note] ?? MAILBOX_NOTES.failed)
+    u.searchParams.delete("mailbox")
+    window.history.replaceState(null, "", u.toString())
+    window.setTimeout(() => document.getElementById("sender")?.scrollIntoView({ behavior: "smooth", block: "start" }), 80)
+  }, [])
+
+  const act = async (body: Record<string, unknown>, key: string) => {
+    setBusy(key)
+    try {
+      const j = await post("/api/email/mailbox", body)
+      if (typeof j.url === "string") { window.location.href = j.url; return }
+      if (j.note) toast(j.note)
+      router.refresh()
+    } catch (e) { fail(e) } finally { setBusy(null) }
+  }
+  const disconnect = async () => {
+    if (!(await confirm({ title: "Disconnect your mailbox?", text: "I stop sending from it straight away. Your list and drafts stay.", confirmLabel: "Disconnect", danger: true }))) return
+    await act({ op: "disconnect" }, "disconnect")
+  }
+
+  const current = (m: Method) => s.method === m
+  const tag = (m: Method, ready: boolean) =>
+    current(m) && ready ? <Pill tone="ok" dot>Sending this way</Pill> : current(m) ? <Pill tone="warn" dot>Picked, not ready</Pill> : null
+  const pickButton = (m: Method) => <Button size="sm" variant="secondary" loading={busy === `use-${m}`} onClick={() => void act({ op: "choose", method: m }, `use-${m}`)}>Use this</Button>
+
+  const toolNames = (["mailchimp", "klaviyo"] as const).filter((p) => data.tools[p].connection?.list && data.tools[p].connection?.status !== "broken").map((p) => NAME[p])
+  const mb = s.mailbox
+  const dom = data.sender
+  const domainVerified = dom?.status === "verified"
+
+  return (
+    <section id="sender" className="xe-send">
+      <SectionHeader first title="How it sends" sub="Pick one. Nothing goes out until it’s set up, and never from my own address." />
+      <div className="xe-opts" role="list" aria-label="Ways to send">
+        <article role="listitem" className={`ax-card xe-opt${current("tool") ? " cur" : ""}`}>
+          <div className="x3-row"><b>1. Your email tool</b>{tag("tool", s.ready.tool) ?? <Pill tone="info">Recommended if you use one</Pill>}</div>
+          <p className="ax-t13 xe-mut">Klaviyo or Mailchimp sends my emails to your list there, with its own unsubscribe link.</p>
+          <dl className="xe-facts">
+            <div><dt>For</dt><dd>Businesses that already use Klaviyo or Mailchimp</dd></div>
+            <div><dt>Speed</dt><dd>As fast as your tool sends</dd></div>
+            <div><dt>Setup</dt><dd>About 2 minutes</dd></div>
+          </dl>
+          <div className="x3-acts">
+            {s.ready.tool ? (
+              <>
+                <span className="ax-t11 xe-mut">Connected: {toolNames.join(" and ")}</span>
+                {!current("tool") && pickButton("tool")}
+              </>
+            ) : <Button size="sm" variant={s.method ? "secondary" : "primary"} onClick={onConnectTool}>Connect Klaviyo or Mailchimp</Button>}
+          </div>
+        </article>
+
+        <article role="listitem" className={`ax-card xe-opt${current("mailbox") ? " cur" : ""}`}>
+          <div className="x3-row"><b>2. Your business mailbox</b>{tag("mailbox", s.ready.mailbox)}</div>
+          <p className="ax-t13 xe-mut">Google Workspace or Microsoft 365. Emails come from the inbox you already use, and replies land there.</p>
+          <dl className="xe-facts">
+            <div><dt>For</dt><dd>Lists of a few hundred to about 2,000</dd></div>
+            <div><dt>Speed</dt><dd>{s.cap ?? "Up to 1,500 a day on Google, 1,000 on Microsoft, spread over the day"}</dd></div>
+            <div><dt>Setup</dt><dd>About a minute: sign in once</dd></div>
+          </dl>
+          <p className="ax-t11 xe-mut">Business email on your own domain only. I never send from a personal Gmail or Outlook.</p>
+          {mb && (
+            <div className={`xe-mb${mb.status === "ok" ? "" : " warn"}`}>
+              <Glyph name="mail" size={16} />
+              <span>{mb.status === "ok" ? (s.estimate ?? <b>{mb.email}</b>) : <><b>{mb.email}</b> · {mb.error ?? "Needs you to sign in again"}</>}</span>
+            </div>
+          )}
+          <div className="x3-acts">
+            {!s.mailboxOn ? <Pill tone="idle">Opens soon</Pill>
+              : !mb ? <Button size="sm" variant={s.method ? "secondary" : "primary"} loading={busy === "link"} onClick={() => void act({ op: "link" }, "link")}>Connect my mailbox</Button>
+              : mb.status !== "ok" ? <Button size="sm" variant="primary" loading={busy === "link"} onClick={() => void act({ op: "link" }, "link")}>Connect it again</Button>
+              : !current("mailbox") ? pickButton("mailbox") : null}
+            {mb && <Menu label="Mailbox options" items={[{ label: "Check it again", onClick: () => void act({ op: "check" }, "check") }, "sep", { label: "Disconnect", danger: true, onClick: () => void disconnect() }]} />}
+          </div>
+        </article>
+
+        <article role="listitem" className={`ax-card xe-opt${current("domain") ? " cur" : ""}${s.bigList && !current("domain") ? " hint" : ""}`}>
+          <div className="x3-row"><b>3. Your own domain</b>{tag("domain", s.ready.domain) ?? (s.bigList ? <Pill tone="info">Best for your list</Pill> : <Pill tone="idle">For big lists</Pill>)}</div>
+          <p className="ax-t13 xe-mut">I send from an address on your website’s domain through my email service. Replies still come to you.</p>
+          <dl className="xe-facts">
+            <div><dt>For</dt><dd>Big lists, or no business mailbox</dd></div>
+            <div><dt>Speed</dt><dd>The whole list in minutes</dd></div>
+            <div><dt>Setup</dt><dd>About 15 minutes: add a few DNS records</dd></div>
+          </dl>
+          {s.bigList && <p className="ax-t11 xe-mut">Your list needs more than 3 days from your mailbox. Your own domain sends it in minutes.</p>}
+          <div className="x3-acts">
+            {domainVerified ? (!current("domain") && pickButton("domain"))
+              : <Button size="sm" variant={s.bigList ? "primary" : "secondary"} onClick={() => { setShowDomain(true); window.setTimeout(() => document.getElementById("domain")?.scrollIntoView({ behavior: "smooth", block: "start" }), 50) }}>{dom ? "See my DNS records" : "Set it up"}</Button>}
+          </div>
+        </article>
+      </div>
+      {!s.method && <p className="ax-t11 xe-mut">Sending stays off until one of these is ready.</p>}
+      {(showDomain || dom) && <DomainStep initial={dom} />}
+      {node}
+    </section>
   )
 }

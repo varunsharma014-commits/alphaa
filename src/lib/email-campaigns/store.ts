@@ -41,6 +41,12 @@ export type Campaign = {
   /** Handed to the owner's own Mailchimp/Klaviyo (lib/email-integrations): status becomes "sent" with `via`,
    *  their platform sends it. `scheduledFor` there = the time the owner approved; none = a draft in their tool. */
   via?: { provider: "mailchimp" | "klaviyo"; remoteId: string; listName: string; at: string; url: string | null; scheduledFor?: string }
+  /** How it is being sent, frozen when sending starts: own domain (Resend) or the business mailbox (Unipile). */
+  channel?: "resend" | "mailbox"
+  /** Mailbox sends: the address it goes out from (shown on progress). */
+  fromAddress?: string
+  /** Mailbox sends pause under the daily/hourly cap; /api/cron/due resumes them at this time. */
+  pausedUntil?: string
 }
 
 const EMAIL_RE = /^[^@\s,;<>"]+@[^@\s,;<>"]+\.[a-z]{2,}$/i

@@ -4,6 +4,7 @@
 // email_campaign scheduledFor (/api/cron/due). Rules in rules.ts: no past times, the Autopilot stop
 // window needs the owner's explicit OK to cut short, and a move is the owner's OK when Autopilot is
 // off or the item was waiting for them.
+import { senderState } from "@/lib/email-mailbox/state"
 import { hasPlaceholders } from "@/lib/brackets" // site posts: Markdown links are not placeholders
 import type { User } from "@prisma/client"
 import { db } from "@/lib/db"
@@ -96,7 +97,7 @@ export async function moveItem(user: User, kind: CalKind, id: string, atIso: str
   if (!row) return { ok: false, error: "I can’t find that email any more.", status: 404 }
   if (row.c.status !== "draft" && row.c.status !== "scheduled") return { ok: false, error: row.c.status === "sent" ? "That one already went out." : "It can’t be moved right now.", status: 409 }
   if (!s.emailOutreach?.address?.trim()) return { ok: false, error: "I need your business mailing address first. The law requires it on every marketing email.", status: 409 }
-  if (s.emailOutreach?.sender?.status !== "verified") return { ok: false, error: "Verify your domain first. Your emails go out from your own address (Email & Flows → Send from your domain).", status: 409 }
+  if (!(await senderState(userId, s)).direct) return { ok: false, error: "Choose how your emails go out first: your business mailbox or your own domain (Email & Flows → How it sends). Emails you send through Klaviyo or Mailchimp are scheduled there.", status: 409 }
   if (!(await getContacts(userId)).length) return { ok: false, error: "Your list is empty. Add your customers first.", status: 409 }
   const d = decideMove({ now, target, autopilotOn: auto, status: "draft", ownerOk: false, windowEnd: null }, label)
   if (!d.ok) return refuse(d)

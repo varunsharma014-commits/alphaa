@@ -12,6 +12,10 @@ import type { Chip } from "@/lib/agent/types"
 import { ago, n, whenAhead } from "./common"
 import type { SenderDomain } from "@/lib/email-campaigns/domain-rules"
 import { listIntegrations, providerConfigured, publicView, type IntegrationView } from "@/lib/email-integrations/store"
+import { senderState } from "@/lib/email-mailbox/state"
+import { mailboxView, type MailboxView } from "@/lib/email-mailbox/store"
+import { unipileEnabled } from "@/lib/email-mailbox/client"
+import { bigList, capLine, estimateLine, type SendMethod } from "@/lib/email-mailbox/rules"
 
 export type CampaignCard = {
   id: string
@@ -46,10 +50,26 @@ export type EmailData = {
   /** The business's own sending domain. Nothing sends from Alphaa until it is verified. */
   sender: SenderDomain | null
   tools: { mailchimp: EmailTool; klaviyo: EmailTool }
+  /** "How it sends": one method per brand (lib/email-mailbox/state.ts). */
+  sending: {
+    method: SendMethod | null
+    chosen: SendMethod | null
+    ready: { tool: boolean; mailbox: boolean; domain: boolean }
+    /** I can send it myself (mailbox or own domain ready and chosen). */
+    direct: boolean
+    mailbox: MailboxView | null
+    /** Unipile keys are set (else the mailbox card says it opens soon). */
+    mailboxOn: boolean
+    /** "Your 1,200 contacts go out over 1 day from hello@…" (mailbox only). */
+    estimate: string | null
+    cap: string | null
+    /** The list needs more than 3 days from the mailbox: offer the own domain. */
+    bigList: boolean
+  }
 }
 
 export async function getEmailData(user: User): Promise<EmailData> {
-  const [contacts, opted, rows, settings, imports, last, integrations] = await Promise.all([
+  const [contacts, opted, rows, settings, imports, last, integrations, st] = await Promise.all([
     getContacts(user.id).catch(() => []),
     optedOutSet(user.id).catch(() => new Set<string>()),
     listCampaigns(user.id, 12).catch(() => []),
@@ -57,6 +77,7 @@ export async function getEmailData(user: User): Promise<EmailData> {
     db.mockActivity.findMany({ where: { userId: user.id, type: "email_import" }, orderBy: { createdAt: "desc" }, take: 5, select: { title: true, createdAt: true } }),
     lastSentAt(user.id).catch(() => null),
     listIntegrations(user.id).catch(() => []),
+    senderState(user.id),
   ])
   const campaigns: CampaignCard[] = rows.map((r) => {
     const c = r.c
@@ -119,6 +140,17 @@ export async function getEmailData(user: User): Promise<EmailData> {
     tools: {
       mailchimp: { configured: providerConfigured("mailchimp"), connection: publicView(integrations.find((i) => i.provider === "mailchimp") ?? null) },
       klaviyo: { configured: providerConfigured("klaviyo"), connection: publicView(integrations.find((i) => i.provider === "klaviyo") ?? null) },
+    },
+    sending: {
+      method: st.method,
+      chosen: st.chosen,
+      ready: st.ready,
+      direct: st.direct,
+      mailbox: mailboxView(st.mailbox),
+      mailboxOn: unipileEnabled(),
+      estimate: st.mailbox ? estimateLine(contacts.length, st.mailbox.provider, st.mailbox.email) : null,
+      cap: st.mailbox ? capLine(st.mailbox.provider) : null,
+      bigList: !!st.mailbox && bigList(contacts.length, st.mailbox.provider),
     },
   }
 }

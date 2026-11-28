@@ -12,6 +12,11 @@ import {
   scheduleProblem, type PushInput,
 } from "../src/lib/email-integrations/payloads"
 import { render } from "../src/lib/email-campaigns/render"
+import {
+  DAILY_CAP, REFUSAL, allowance, bigList, capLine, daysFor, effectiveMethod, estimateLine, gateMailbox, hourCap, hourKey, isConsumerDomain, mxHost, providerOf, record, sendsDirectly, trimWindow, usage, type SendWindow,
+} from "../src/lib/email-mailbox/rules"
+import { ACCOUNT_RE, WEBHOOK_EVENTS, accountUsable, authLinkBody, errorKind, parseAccount, parseSent, parseWebhook, sendBody, signFixture, verifySignature } from "../src/lib/email-mailbox/unipile"
+import { readMailboxState, signMailboxState } from "../src/lib/email-mailbox/state-token"
 
 const F = JSON.parse(readFileSync(join(__dirname, "fixtures/email-integrations/fixtures.json"), "utf8"))
 let passed = 0
@@ -181,6 +186,212 @@ test("rendered email for each platform carries its own merge tags + unsubscribe,
   }
   const normal = render(c, s, { n: "Jane <b>" }, "https://x/u").html
   assert.ok(normal.includes("Hi Jane,"))
+})
+
+
+// ── Business mailbox via Unipile (lib/email-mailbox) ────────────────────────
+
+test("mailbox: consumer domains refused (exact + families), business domains pass", () => {
+  for (const d of ["gmail.com", "googlemail.com", "outlook.com", "hotmail.com", "hotmail.co.uk", "hotmail.fr", "live.com", "msn.com", "yahoo.com", "yahoo.ca", "yahoo.co.jp", "icloud.com", "me.com", "aol.com", "proton.me", "protonmail.com", "gmx.de", "gmx.net", "zohomail.com", "outlook.fr"]) assert.ok(isConsumerDomain(d), d)
+  for (const d of ["samplebakery.com", "sampleclinic.ca", "zoho-partner.com", "mylive.com", "gmxsolutions.com"]) assert.ok(!isConsumerDomain(d), d)
+})
+
+test("mailbox: MX classification (Google Workspace, Microsoft 365, other, none)", () => {
+  assert.equal(mxHost(F.mxGoogle), "google")
+  assert.equal(mxHost(F.mxGoogleNew), "google")
+  assert.equal(mxHost(F.mxMicrosoft), "microsoft")
+  assert.equal(mxHost(F.mxOther), "other")
+  assert.equal(mxHost([]), "none")
+  assert.equal(mxHost(["evil.google.com.attacker.net"]), "other")
+  assert.equal(providerOf("google"), "google")
+  assert.equal(providerOf("outlook"), "microsoft")
+  assert.equal(providerOf("imap"), null)
+})
+
+test("mailbox gate: business Google + Google MX ok; personal, wrong MX, IMAP, failed lookup refused with the owner sentence", () => {
+  const g = parseAccount(F.unipileAccountGoogle)!
+  const ok = gateMailbox({ email: g.email, provider: g.provider, mx: F.mxGoogle })
+  assert.ok(ok.ok && ok.provider === "google" && ok.email === "hello@samplebakery.com" && ok.domain === "samplebakery.com")
+  const ms = parseAccount(F.unipileAccountOutlook)!
+  assert.ok(gateMailbox({ email: ms.email, provider: ms.provider, mx: F.mxMicrosoft }).ok)
+  const cases: [Parameters<typeof gateMailbox>[0], string][] = [
+    [{ email: parseAccount(F.unipileAccountGmail)!.email, provider: "google", mx: F.mxGoogle }, "consumer"],
+    [{ email: "team@sampleclinic.ca", provider: "outlook", mx: F.mxGoogle }, "mx"],
+    [{ email: "hello@samplebakery.com", provider: "google", mx: F.mxMicrosoft }, "mx"],
+    [{ email: "hello@samplebakery.com", provider: "google", mx: F.mxOther }, "mx"],
+    [{ email: "hello@samplebakery.com", provider: "google", mx: null }, "mx"],
+    [{ email: "hello@samplebakery.com", provider: "imap", mx: F.mxGoogle }, "provider"],
+    [{ email: null, provider: "google", mx: F.mxGoogle }, "no_address"],
+    [{ email: "x@hotmail.co.uk", provider: "outlook", mx: F.mxMicrosoft }, "consumer"],
+  ]
+  for (const [input, reason] of cases) {
+    const r = gateMailbox(input)
+    assert.ok(!r.ok && r.reason === reason && r.error === REFUSAL, `${JSON.stringify(input)} → ${reason}`)
+  }
+  assert.equal(REFUSAL, "I can only send from a business email on your own domain (Google Workspace or Microsoft 365), not a personal Gmail or Outlook.")
+})
+
+test("pacing: hourly cap spreads the day, daily cap is a rolling 24 hours", () => {
+  assert.equal(DAILY_CAP.google, 1500)
+  assert.equal(DAILY_CAP.microsoft, 1000)
+  assert.equal(hourCap("google"), 125)
+  assert.equal(hourCap("microsoft"), 84)
+  const t0 = Date.parse("2026-11-28T15:20:00Z")
+  assert.deepEqual(allowance("google", [], t0), { now: 125, nextAt: null })
+  let w: SendWindow = record([], t0, 125)
+  const full = allowance("google", w, t0)
+  assert.equal(full.now, 0)
+  assert.equal(full.nextAt, Date.parse("2026-11-28T16:01:00Z"), "next clock hour + 1 min")
+  assert.equal(allowance("google", w, Date.parse("2026-11-28T16:05:00Z")).now, 125)
+  // A full day: 12 hours of 125 → waits until the oldest hour leaves the 24 hours.
+  w = []
+  for (let h = 0; h < 12; h++) w = record(w, Date.parse(`2026-11-28T${String(h).padStart(2, "0")}:10:00Z`), 125)
+  const at = Date.parse("2026-11-28T13:30:00Z")
+  assert.equal(usage(w, at).day, 1500)
+  const day = allowance("google", w, at)
+  assert.equal(day.now, 0)
+  assert.equal(day.nextAt, Date.parse("2026-11-29T01:01:00Z"), "the 00:xx hour is fully 24h old at 01:00 next day")
+  assert.equal(allowance("google", w, Date.parse("2026-11-29T00:30:00Z")).now, 0, "strictly rolling: 00:10 sends are not 24h old yet")
+  assert.equal(allowance("google", w, Date.parse("2026-11-29T01:30:00Z")).now, 125)
+  // Old buckets fall out; record adds to the current hour.
+  assert.equal(trimWindow(w, Date.parse("2026-11-29T11:30:00Z")).length, 1)
+  const w2 = record(record([], t0, 3), t0 + 60_000, 2)
+  assert.deepEqual(w2, [{ h: hourKey(t0), n: 5 }])
+  // Partial hour: room = hour cap minus what went this hour, never above what's left of the day.
+  assert.equal(allowance("microsoft", record([], t0, 80), t0).now, 4)
+  assert.equal(allowance("google", [{ h: "2026-11-28T03", n: 1450 }], t0).now, 50)
+})
+
+test("pacing: a 2,000 list on Google resumes across days and finishes; on Microsoft takes 2 days", () => {
+  // Simulate the cron: every 10 minutes, send what allowance() lets through.
+  for (const [p, days] of [["google", 2], ["microsoft", 2]] as const) {
+    let w: SendWindow = []
+    let left = 2000
+    let t = Date.parse("2026-11-28T09:00:00Z")
+    const end = t + 4 * 86_400_000
+    while (left > 0 && t < end) {
+      const a = allowance(p, w, t)
+      const n = Math.min(a.now, left)
+      if (n) { w = record(w, t, n); left -= n }
+      assert.ok(usage(w, t).day <= DAILY_CAP[p], "never over the daily cap")
+      assert.ok(usage(w, t).hour <= hourCap(p), "never over the hourly cap")
+      t += 10 * 60_000
+    }
+    assert.equal(left, 0, `${p} finished`)
+    assert.ok(t - Date.parse("2026-11-28T09:00:00Z") <= days * 86_400_000, `${p} within ${days} days`)
+  }
+})
+
+test("estimate + cap lines + big list", () => {
+  assert.equal(estimateLine(1200, "google", "hello@yourbusiness.com"), "Your 1,200 contacts go out over 1 day from hello@yourbusiness.com.")
+  assert.equal(estimateLine(1800, "microsoft", "a@b.com"), "Your 1,800 contacts go out over 2 days from a@b.com.")
+  assert.equal(estimateLine(40, "google", "a@b.com"), "Your 40 contacts go out within about an hour from a@b.com.")
+  assert.equal(estimateLine(1, "google", "a@b.com"), "Your 1 contact goes out within about an hour from a@b.com.")
+  assert.equal(estimateLine(0, "google", "a@b.com"), "Your emails go out from a@b.com, up to 1,500 a day.")
+  assert.equal(capLine("google"), "Up to 1,500 a day, about 125 an hour, so your mailbox stays in good standing.")
+  assert.equal(daysFor(3000, "microsoft"), 3)
+  assert.equal(bigList(2000, "google"), false)
+  assert.equal(bigList(3001, "microsoft"), true)
+  assert.equal(bigList(3000, "microsoft"), false)
+  assert.ok(!/[—–]/.test(estimateLine(5000, "google", "a@b.com") + capLine("microsoft")), "no dashes in owner copy")
+})
+
+test("which way it sends: the owner's pick wins, else the first ready; tools never send directly", () => {
+  const none = { tool: false, mailbox: false, domain: false }
+  assert.equal(effectiveMethod(null, none), null)
+  assert.equal(effectiveMethod(undefined, { ...none, tool: true }), "tool")
+  assert.equal(effectiveMethod(null, { tool: true, mailbox: true, domain: false }), "mailbox")
+  assert.equal(effectiveMethod(null, { tool: true, mailbox: true, domain: true }), "domain")
+  assert.equal(effectiveMethod("tool", { tool: true, mailbox: true, domain: true }), "tool")
+  assert.equal(effectiveMethod("mailbox", none), "mailbox")
+  assert.equal(sendsDirectly("tool", { mailbox: true, domain: true }), false)
+  assert.equal(sendsDirectly("mailbox", { mailbox: false, domain: true }), false, "picked mailbox not ready = blocked, no fallback")
+  assert.equal(sendsDirectly("mailbox", { mailbox: true, domain: false }), true)
+  assert.equal(sendsDirectly("domain", { mailbox: true, domain: false }), false)
+  assert.equal(sendsDirectly(null, { mailbox: true, domain: true }), false)
+})
+
+test("Unipile hosted auth link: Google + Outlook only, expiry, state, Outlook send scopes", () => {
+  const now = Date.parse("2026-11-28T15:00:00Z")
+  const b = authLinkBody({ redirectUri: "https://alphaa.app/api/email/mailbox/callback", state: "mb.s.t", now })
+  assert.deepEqual(b.providers, ["google", "outlook"])
+  assert.equal(b.expires_on, "2026-11-28T15:30:00.000Z")
+  assert.equal(b.redirect_uri, "https://alphaa.app/api/email/mailbox/callback")
+  assert.equal(b.state, "mb.s.t")
+  assert.deepEqual(b.config.outlook.oauth_scope, ["Mail.Send", "Mail.ReadWrite"])
+  assert.ok(!("domain" in b) && !("account_scope_id" in b))
+  const c = authLinkBody({ redirectUri: "https://x", state: "s", domain: "connect.alphaa.app", scopeId: "scp_1", now })
+  assert.equal(c.domain, "connect.alphaa.app")
+  assert.equal(c.account_scope_id, "scp_1")
+})
+
+test("Unipile send body: one recipient, from = mailbox, html + plain text, List-Unsubscribe headers", () => {
+  const b = sendBody({ from: { email: "hello@samplebakery.com", name: "Sample Bakery" }, to: { email: "jane@example.com", name: "Jane" }, subject: "S", html: "<p>h</p>", text: "t", unsubscribe: "https://alphaa.app/api/unsubscribe?t=abc" })
+  assert.deepEqual(b.from, { email: "hello@samplebakery.com", display_name: "Sample Bakery" })
+  assert.deepEqual(b.to, [{ email: "jane@example.com", display_name: "Jane" }])
+  assert.equal(b.plain_text, "t")
+  assert.deepEqual(b.custom_headers, [
+    { name: "List-Unsubscribe", value: "<https://alphaa.app/api/unsubscribe?t=abc>" },
+    { name: "List-Unsubscribe-Post", value: "List-Unsubscribe=One-Click" },
+  ])
+  assert.ok(!("cc" in b) && !("bcc" in b) && !("reply_to" in b) && !("tracking_options" in b), "no Cc/Bcc, no tracking")
+  const nameless = sendBody({ from: { email: "a@b.com" }, to: { email: "c@d.com" }, subject: "S", html: "h", text: "t", unsubscribe: "u" })
+  assert.deepEqual(nameless.to, [{ email: "c@d.com" }])
+})
+
+test("Unipile parsers: account, sent, error kinds", () => {
+  const g = parseAccount(F.unipileAccountGoogle)!
+  assert.equal(g.id, "acc_9f2kQ1x7")
+  assert.ok(ACCOUNT_RE.test(g.id))
+  assert.ok(!ACCOUNT_RE.test("acc_../x") && !ACCOUNT_RE.test("usr_1"))
+  assert.equal(g.provider, "google")
+  assert.equal(g.createdAt, "2026-11-28T15:00:10.000Z")
+  assert.ok(accountUsable(g))
+  assert.equal(accountUsable(parseAccount(F.unipileAccountOutlook)!), false)
+  assert.equal(parseAccount({ object: "Account" }), null)
+  assert.equal(parseAccount({ id: "acc_x1234", name: "Jane Doe", provider: "google" })!.email, null)
+  assert.equal(parseSent(F.unipileEmailSent).id, "em_123abc")
+  assert.equal(parseSent(F.unipileEmailSentNoId).id, null)
+  assert.equal(errorKind(F.unipileError429.status, F.unipileError429.type), "limit")
+  assert.equal(errorKind(401, "errors/disconnected_account"), "auth")
+  assert.equal(errorKind(503, "provider/service_unavailable"), "temporary")
+  assert.equal(errorKind(422, "provider/unprocessable_entity"), "rejected")
+})
+
+test("Unipile webhooks: signature (t.v0, 5 min window) and events", () => {
+  const raw = JSON.stringify(F.unipileWebhookBounce)
+  const t = 1_800_000_000
+  const sig = signFixture("whsec_test", raw, t)
+  assert.ok(verifySignature("whsec_test", sig, raw, t + 10))
+  assert.ok(!verifySignature("whsec_test", sig, raw, t + 400), "stale")
+  assert.ok(!verifySignature("whsec_other", sig, raw, t), "wrong secret")
+  assert.ok(!verifySignature("whsec_test", sig, raw + " ", t), "body changed")
+  assert.ok(!verifySignature("whsec_test", null, raw, t))
+  assert.ok(!verifySignature("", sig, raw, t))
+  const b = parseWebhook(F.unipileWebhookBounce)
+  assert.ok(b.kind === "bounce" && b.accountId === "acc_9f2kQ1x7")
+  assert.deepEqual(b.kind === "bounce" && b.addresses, ["gone@example.com", "bad@nowhere.org"])
+  const a = parseWebhook(F.unipileWebhookAdded)
+  assert.ok(a.kind === "added" && a.state === "mb.x.y")
+  const d = parseWebhook(F.unipileWebhookDisconnected)
+  assert.ok(d.kind === "account" && d.status === "broken")
+  assert.equal(parseWebhook({ type: "email.new", account_id: "acc_x" }).kind, "ignore")
+  assert.equal(parseWebhook({ type: "email.new.bounce" }).kind, "ignore")
+  assert.ok(WEBHOOK_EVENTS.includes("email.new.bounce") && !(WEBHOOK_EVENTS as readonly string[]).includes("email.new"), "never subscribes to every new email")
+})
+
+test("mailbox sign-in state: signed, brand-bound, 1 hour, tamper-proof", () => {
+  const now = Date.parse("2026-11-28T15:00:00Z")
+  const s = signMailboxState("user_abc", now)
+  assert.ok(s.startsWith("mb."))
+  assert.deepEqual(readMailboxState(s, now + 60_000)?.u, "user_abc")
+  assert.equal(readMailboxState(s, now + 61 * 60_000), null, "expired")
+  const [tag, body, sig] = s.split(".")
+  const forged = Buffer.from(JSON.stringify({ u: "user_other", n: "x", t: now })).toString("base64url")
+  assert.equal(readMailboxState(`${tag}.${forged}.${sig}`, now), null)
+  assert.equal(readMailboxState(`${tag}.${body}.x${sig.slice(1)}`, now), null)
+  assert.equal(readMailboxState("garbage", now), null)
+  assert.equal(readMailboxState(null, now), null)
 })
 
 console.log(`\n${passed} passed`)

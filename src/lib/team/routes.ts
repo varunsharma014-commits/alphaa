@@ -72,6 +72,7 @@ export const ROUTE_POLICY: Entry[] = [
   entry("POST", "/api/dashboard/scan", "create"),
   entry("POST", "/api/email/domain", "settings"), // the brand's own sending domain (start/check/remove)
   entry("POST", "/api/email/integrations", "self"), // push/schedule = publish; import = settings; key/lists/pick/disconnect = connect
+  entry("POST", "/api/email/mailbox", "self"), // business mailbox via Unipile: link/check/disconnect = connect; choose (how it sends) = settings
   entry("POST", "/api/gbp/generate", "create"),
   entry("POST", "/api/gbp/generate-month", "create"),
   entry("POST", "/api/gbp/posts/:id/publish", "publish"),
@@ -138,6 +139,7 @@ export const GET_POLICY: Entry[] = [
   entry("GET", "/api/connect/wix/callback", "connect"),
   entry("GET", "/api/email/connect/:provider", "connect"),
   entry("GET", "/api/email/connect/:provider/callback", "connect"),
+  entry("GET", "/api/email/mailbox/callback", "connect"),
   entry("GET", "/api/gads/connect", "connect"),
   entry("GET", "/api/gads/callback", "connect"),
   entry("GET", "/api/integrations/google/connect", "connect"),

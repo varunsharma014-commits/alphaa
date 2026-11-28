@@ -1,14 +1,462 @@
 {
   "_note": "Fixtures for scripts/test-email-integrations.ts. resendSubdomain = a real GET /domains/{id} from our own Resend account (mail.gigaboost.ai), read-only on 2026-11-28, DKIM value shortened. The rest follow the shapes in the Resend, Mailchimp Marketing API and Klaviyo API references.",
-  "resendSubdomain": {"object":"domain","id":"c1da14fa-8946-4f03-aaa9-618d0e0d88ec","name":"mail.gigaboost.ai","created_at":"2026-09-21 15:25:59.428737+00","status":"verified","capabilities":{"sending":"enabled","receiving":"disabled"},"region":"us-east-1","open_tracking":false,"click_tracking":false,"records":[{"record":"DKIM","name":"resend._domainkey.mail","value":"p=MIGfMA0GCSqGSIb3DQEBAQUAA4GNADCBiQKBgQ","type":"TXT","status":"verified","ttl":"Auto"},{"record":"SPF","name":"send.mail","type":"MX","ttl":"Auto","status":"verified","value":"feedback-smtp.us-east-1.amazonses.com","priority":10},{"record":"SPF","name":"send.mail","value":"v=spf1 include:amazonses.com ~all","type":"TXT","ttl":"Auto","status":"verified"},{"record":"SPF","name":"rsend.mail","value":"send.forge.rmta.net","type":"CNAME","status":"verified","ttl":"Auto"}]},
-  "resendCreate": {"id":"4dd369bc-aa82-4ff3-97de-514ae3000ee0","name":"example.com","created_at":"2023-03-28T17:12:02.059593+00:00","status":"not_started","region":"us-east-1","capabilities":{"sending":"enabled","receiving":"disabled"},"records":[{"record":"SPF","name":"send","type":"MX","ttl":"Auto","status":"not_started","value":"feedback-smtp.us-east-1.amazonses.com","priority":10},{"record":"SPF","name":"send","value":"\"v=spf1 include:amazonses.com ~all\"","type":"TXT","ttl":"Auto","status":"not_started"},{"record":"DKIM","name":"resend._domainkey","value":"p=MIGfMA0GCSqGSIb3DQEBAQUAA4GNADCBiQKBgQDsc4Lh8xilsngyKEgN2S84","type":"TXT","status":"pending","ttl":"Auto"},{"record":"Receiving","name":"@","type":"MX","ttl":"Auto","status":"not_started","value":"inbound-smtp.us-east-1.amazonaws.com","priority":10}]},
-  "mailchimpMetadata": {"dc":"us19","role":"owner","accountname":"Sample Bakery","user_id":1234567,"login":{"email":"owner@samplebakery.com","avatar":null,"login_id":7654321,"login_name":"samplebakery","login_email":"owner@samplebakery.com"},"login_url":"https://login.mailchimp.com","api_endpoint":"https://us19.api.mailchimp.com"},
-  "mailchimpLists": {"lists":[{"id":"a1b2c3d4e5","name":"Sample Bakery Customers","stats":{"member_count":412}},{"id":"f6g7h8i9j0","name":"Wholesale","stats":{"member_count":18}},{"name":"broken row, no id"}]},
-  "mailchimpMembers": {"members":[{"email_address":"Jane.Doe@Example.com","status":"subscribed","full_name":"Jane Doe","merge_fields":{"FNAME":"Jane","LNAME":"Doe"}},{"email_address":"sam@example.org","status":"subscribed","full_name":"","merge_fields":{"FNAME":"","LNAME":""}},{"email_address":"gone@example.net","status":"unsubscribed","merge_fields":{"FNAME":"Gone"}},{"email_address":"cleaned@example.net","status":"cleaned","merge_fields":{}},{"email_address":"not-an-email","status":"subscribed","merge_fields":{}}],"total_items":5},
-  "mailchimpError": {"type":"https://mailchimp.com/developer/marketing/docs/errors/","title":"Invalid Resource","status":400,"detail":"The resource submitted could not be validated. For field-specific details, see the 'errors' array.","errors":[{"field":"settings.reply_to","message":"This email address looks fake or invalid. Please enter a real email address."}]},
-  "klaviyoAccounts": {"data":[{"type":"account","id":"AbC123","attributes":{"test_account":false,"contact_information":{"default_sender_name":"Sample Shop","default_sender_email":"hello@sampleshop.com","website_url":"https://sampleshop.com","organization_name":"Sample Shop Inc.","street_address":{"address1":"1 Main St","city":"Ottawa","region":"ON","country":"CA","zip":"K1A 0A1"}},"industry":"Retail","timezone":"America/Toronto","preferred_currency":"CAD","public_api_key":"AbC123","locale":"en-US"}}]},
-  "klaviyoLists": {"data":[{"type":"list","id":"Y6nRLr","attributes":{"name":"Newsletter"}},{"type":"list","id":"Xq2kM9","attributes":{"name":"VIP"}}],"links":{"self":"https://a.klaviyo.com/api/lists/","next":"https://a.klaviyo.com/api/lists/?page%5Bcursor%5D=bmV4dDo6aWQ6OjQ","prev":null}},
-  "klaviyoProfiles": {"data":[{"type":"profile","id":"01A","attributes":{"email":"Ana@Example.com","first_name":"Ana","last_name":"Silva","subscriptions":{"email":{"marketing":{"can_receive_email_marketing":true,"consent":"SUBSCRIBED","consent_timestamp":"2025-04-01T12:00:00+00:00","method":"FORM","suppression":[],"list_suppressions":[]}}}}},{"type":"profile","id":"01B","attributes":{"email":"never@example.com","first_name":"Never","last_name":null,"subscriptions":{"email":{"marketing":{"can_receive_email_marketing":false,"consent":"NEVER_SUBSCRIBED","suppression":[]}}}}},{"type":"profile","id":"01C","attributes":{"email":"unsub@example.com","subscriptions":{"email":{"marketing":{"can_receive_email_marketing":false,"consent":"UNSUBSCRIBED","suppression":[]}}}}},{"type":"profile","id":"01D","attributes":{"email":"bounced@example.com","subscriptions":{"email":{"marketing":{"can_receive_email_marketing":false,"consent":"SUBSCRIBED","suppression":[{"reason":"HARD_BOUNCE","timestamp":"2025-05-01T00:00:00+00:00"}]}}}}},{"type":"profile","id":"01E","attributes":{"email":null,"phone_number":"+16135550100"}}],"links":{"self":"https://a.klaviyo.com/api/lists/Y6nRLr/profiles/","next":null,"prev":null}},
-  "klaviyoCampaignCreated": {"data":{"type":"campaign","id":"01JCAMPAIGN","attributes":{"name":"Sample subject (from Alphaa)","status":"Draft","archived":false},"relationships":{"campaign-messages":{"data":[{"type":"campaign-message","id":"01JMESSAGE"}]}}}},
-  "klaviyoError": {"errors":[{"id":"e1","status":400,"code":"invalid","title":"Invalid input.","detail":"The from_email is not a verified sending address.","source":{"pointer":"/data/attributes/campaign-messages"}}]}
+  "resendSubdomain": {
+    "object": "domain",
+    "id": "c1da14fa-8946-4f03-aaa9-618d0e0d88ec",
+    "name": "mail.gigaboost.ai",
+    "created_at": "2026-09-21 15:25:59.428737+00",
+    "status": "verified",
+    "capabilities": {
+      "sending": "enabled",
+      "receiving": "disabled"
+    },
+    "region": "us-east-1",
+    "open_tracking": false,
+    "click_tracking": false,
+    "records": [
+      {
+        "record": "DKIM",
+        "name": "resend._domainkey.mail",
+        "value": "p=MIGfMA0GCSqGSIb3DQEBAQUAA4GNADCBiQKBgQ",
+        "type": "TXT",
+        "status": "verified",
+        "ttl": "Auto"
+      },
+      {
+        "record": "SPF",
+        "name": "send.mail",
+        "type": "MX",
+        "ttl": "Auto",
+        "status": "verified",
+        "value": "feedback-smtp.us-east-1.amazonses.com",
+        "priority": 10
+      },
+      {
+        "record": "SPF",
+        "name": "send.mail",
+        "value": "v=spf1 include:amazonses.com ~all",
+        "type": "TXT",
+        "ttl": "Auto",
+        "status": "verified"
+      },
+      {
+        "record": "SPF",
+        "name": "rsend.mail",
+        "value": "send.forge.rmta.net",
+        "type": "CNAME",
+        "status": "verified",
+        "ttl": "Auto"
+      }
+    ]
+  },
+  "resendCreate": {
+    "id": "4dd369bc-aa82-4ff3-97de-514ae3000ee0",
+    "name": "example.com",
+    "created_at": "2023-03-28T17:12:02.059593+00:00",
+    "status": "not_started",
+    "region": "us-east-1",
+    "capabilities": {
+      "sending": "enabled",
+      "receiving": "disabled"
+    },
+    "records": [
+      {
+        "record": "SPF",
+        "name": "send",
+        "type": "MX",
+        "ttl": "Auto",
+        "status": "not_started",
+        "value": "feedback-smtp.us-east-1.amazonses.com",
+        "priority": 10
+      },
+      {
+        "record": "SPF",
+        "name": "send",
+        "value": "\"v=spf1 include:amazonses.com ~all\"",
+        "type": "TXT",
+        "ttl": "Auto",
+        "status": "not_started"
+      },
+      {
+        "record": "DKIM",
+        "name": "resend._domainkey",
+        "value": "p=MIGfMA0GCSqGSIb3DQEBAQUAA4GNADCBiQKBgQDsc4Lh8xilsngyKEgN2S84",
+        "type": "TXT",
+        "status": "pending",
+        "ttl": "Auto"
+      },
+      {
+        "record": "Receiving",
+        "name": "@",
+        "type": "MX",
+        "ttl": "Auto",
+        "status": "not_started",
+        "value": "inbound-smtp.us-east-1.amazonaws.com",
+        "priority": 10
+      }
+    ]
+  },
+  "mailchimpMetadata": {
+    "dc": "us19",
+    "role": "owner",
+    "accountname": "Sample Bakery",
+    "user_id": 1234567,
+    "login": {
+      "email": "owner@samplebakery.com",
+      "avatar": null,
+      "login_id": 7654321,
+      "login_name": "samplebakery",
+      "login_email": "owner@samplebakery.com"
+    },
+    "login_url": "https://login.mailchimp.com",
+    "api_endpoint": "https://us19.api.mailchimp.com"
+  },
+  "mailchimpLists": {
+    "lists": [
+      {
+        "id": "a1b2c3d4e5",
+        "name": "Sample Bakery Customers",
+        "stats": {
+          "member_count": 412
+        }
+      },
+      {
+        "id": "f6g7h8i9j0",
+        "name": "Wholesale",
+        "stats": {
+          "member_count": 18
+        }
+      },
+      {
+        "name": "broken row, no id"
+      }
+    ]
+  },
+  "mailchimpMembers": {
+    "members": [
+      {
+        "email_address": "Jane.Doe@Example.com",
+        "status": "subscribed",
+        "full_name": "Jane Doe",
+        "merge_fields": {
+          "FNAME": "Jane",
+          "LNAME": "Doe"
+        }
+      },
+      {
+        "email_address": "sam@example.org",
+        "status": "subscribed",
+        "full_name": "",
+        "merge_fields": {
+          "FNAME": "",
+          "LNAME": ""
+        }
+      },
+      {
+        "email_address": "gone@example.net",
+        "status": "unsubscribed",
+        "merge_fields": {
+          "FNAME": "Gone"
+        }
+      },
+      {
+        "email_address": "cleaned@example.net",
+        "status": "cleaned",
+        "merge_fields": {}
+      },
+      {
+        "email_address": "not-an-email",
+        "status": "subscribed",
+        "merge_fields": {}
+      }
+    ],
+    "total_items": 5
+  },
+  "mailchimpError": {
+    "type": "https://mailchimp.com/developer/marketing/docs/errors/",
+    "title": "Invalid Resource",
+    "status": 400,
+    "detail": "The resource submitted could not be validated. For field-specific details, see the 'errors' array.",
+    "errors": [
+      {
+        "field": "settings.reply_to",
+        "message": "This email address looks fake or invalid. Please enter a real email address."
+      }
+    ]
+  },
+  "klaviyoAccounts": {
+    "data": [
+      {
+        "type": "account",
+        "id": "AbC123",
+        "attributes": {
+          "test_account": false,
+          "contact_information": {
+            "default_sender_name": "Sample Shop",
+            "default_sender_email": "hello@sampleshop.com",
+            "website_url": "https://sampleshop.com",
+            "organization_name": "Sample Shop Inc.",
+            "street_address": {
+              "address1": "1 Main St",
+              "city": "Ottawa",
+              "region": "ON",
+              "country": "CA",
+              "zip": "K1A 0A1"
+            }
+          },
+          "industry": "Retail",
+          "timezone": "America/Toronto",
+          "preferred_currency": "CAD",
+          "public_api_key": "AbC123",
+          "locale": "en-US"
+        }
+      }
+    ]
+  },
+  "klaviyoLists": {
+    "data": [
+      {
+        "type": "list",
+        "id": "Y6nRLr",
+        "attributes": {
+          "name": "Newsletter"
+        }
+      },
+      {
+        "type": "list",
+        "id": "Xq2kM9",
+        "attributes": {
+          "name": "VIP"
+        }
+      }
+    ],
+    "links": {
+      "self": "https://a.klaviyo.com/api/lists/",
+      "next": "https://a.klaviyo.com/api/lists/?page%5Bcursor%5D=bmV4dDo6aWQ6OjQ",
+      "prev": null
+    }
+  },
+  "klaviyoProfiles": {
+    "data": [
+      {
+        "type": "profile",
+        "id": "01A",
+        "attributes": {
+          "email": "Ana@Example.com",
+          "first_name": "Ana",
+          "last_name": "Silva",
+          "subscriptions": {
+            "email": {
+              "marketing": {
+                "can_receive_email_marketing": true,
+                "consent": "SUBSCRIBED",
+                "consent_timestamp": "2025-04-01T12:00:00+00:00",
+                "method": "FORM",
+                "suppression": [],
+                "list_suppressions": []
+              }
+            }
+          }
+        }
+      },
+      {
+        "type": "profile",
+        "id": "01B",
+        "attributes": {
+          "email": "never@example.com",
+          "first_name": "Never",
+          "last_name": null,
+          "subscriptions": {
+            "email": {
+              "marketing": {
+                "can_receive_email_marketing": false,
+                "consent": "NEVER_SUBSCRIBED",
+                "suppression": []
+              }
+            }
+          }
+        }
+      },
+      {
+        "type": "profile",
+        "id": "01C",
+        "attributes": {
+          "email": "unsub@example.com",
+          "subscriptions": {
+            "email": {
+              "marketing": {
+                "can_receive_email_marketing": false,
+                "consent": "UNSUBSCRIBED",
+                "suppression": []
+              }
+            }
+          }
+        }
+      },
+      {
+        "type": "profile",
+        "id": "01D",
+        "attributes": {
+          "email": "bounced@example.com",
+          "subscriptions": {
+            "email": {
+              "marketing": {
+                "can_receive_email_marketing": false,
+                "consent": "SUBSCRIBED",
+                "suppression": [
+                  {
+                    "reason": "HARD_BOUNCE",
+                    "timestamp": "2025-05-01T00:00:00+00:00"
+                  }
+                ]
+              }
+            }
+          }
+        }
+      },
+      {
+        "type": "profile",
+        "id": "01E",
+        "attributes": {
+          "email": null,
+          "phone_number": "+16135550100"
+        }
+      }
+    ],
+    "links": {
+      "self": "https://a.klaviyo.com/api/lists/Y6nRLr/profiles/",
+      "next": null,
+      "prev": null
+    }
+  },
+  "klaviyoCampaignCreated": {
+    "data": {
+      "type": "campaign",
+      "id": "01JCAMPAIGN",
+      "attributes": {
+        "name": "Sample subject (from Alphaa)",
+        "status": "Draft",
+        "archived": false
+      },
+      "relationships": {
+        "campaign-messages": {
+          "data": [
+            {
+              "type": "campaign-message",
+              "id": "01JMESSAGE"
+            }
+          ]
+        }
+      }
+    }
+  },
+  "klaviyoError": {
+    "errors": [
+      {
+        "id": "e1",
+        "status": 400,
+        "code": "invalid",
+        "title": "Invalid input.",
+        "detail": "The from_email is not a verified sending address.",
+        "source": {
+          "pointer": "/data/attributes/campaign-messages"
+        }
+      }
+    ]
+  },
+  "_note_unipile": "Unipile v2 shapes from the OpenAPI spec (https://api.unipile.com/v2/docs/json, read 2026-11-28) and the send-email guide (developer.unipile.com/v2.0/docs/send-emails). Doc-shaped, not recorded from a live account.",
+  "unipileAccountGoogle": {
+    "object": "Account",
+    "id": "acc_9f2kQ1x7",
+    "user_id": "usr_1",
+    "name": "hello@samplebakery.com",
+    "created_at": "2026-11-28T15:00:10.000Z",
+    "application_id": "app_1",
+    "account_scope_id": null,
+    "status": "running",
+    "is_locked": false,
+    "provider": "google",
+    "oauth_scope": "https://mail.google.com/",
+    "metadata": {
+      "connection_method": "oauth"
+    },
+    "proxy": null
+  },
+  "unipileAccountOutlook": {
+    "object": "Account",
+    "id": "acc_Ms365abc",
+    "user_id": "usr_2",
+    "name": "team@sampleclinic.ca",
+    "created_at": "2026-11-28T15:01:00.000Z",
+    "application_id": "app_1",
+    "status": "disconnected",
+    "is_locked": false,
+    "provider": "outlook",
+    "metadata": {}
+  },
+  "unipileAccountGmail": {
+    "object": "Account",
+    "id": "acc_personal1",
+    "user_id": "usr_3",
+    "name": "jane.doe@gmail.com",
+    "created_at": "2026-11-28T15:02:00.000Z",
+    "application_id": "app_1",
+    "status": "running",
+    "is_locked": false,
+    "provider": "google",
+    "metadata": {}
+  },
+  "unipileEmailSent": {
+    "object": "EmailSent",
+    "id": "em_123abc",
+    "message_id": "<CAF=abc@mail.gmail.com>"
+  },
+  "unipileEmailSentNoId": {
+    "object": "EmailSent",
+    "id": ""
+  },
+  "unipileError429": {
+    "status": 429,
+    "type": "api/too_many_requests",
+    "title": "Too many requests",
+    "detail": "Retry in 2 seconds"
+  },
+  "unipileWebhookBounce": {
+    "type": "email.new.bounce",
+    "account_id": "acc_9f2kQ1x7",
+    "payload": {
+      "addresses": "Gone@Example.com, <bad@nowhere.org>",
+      "reason": "550 5.1.1 The email account that you tried to reach does not exist"
+    }
+  },
+  "unipileWebhookAdded": {
+    "type": "account.add",
+    "account_id": "acc_9f2kQ1x7",
+    "payload": {
+      "account": {
+        "id": "acc_9f2kQ1x7"
+      },
+      "state": "mb.x.y"
+    }
+  },
+  "unipileWebhookDisconnected": {
+    "type": "account.status.disconnected",
+    "account_id": "acc_Ms365abc",
+    "payload": {}
+  },
+  "mxGoogle": [
+    "aspmx.l.google.com",
+    "alt1.aspmx.l.google.com",
+    "alt2.aspmx.l.google.com."
+  ],
+  "mxGoogleNew": [
+    "smtp.google.com"
+  ],
+  "mxMicrosoft": [
+    "sampleclinic-ca.mail.protection.outlook.com"
+  ],
+  "mxOther": [
+    "mx1.privateemail.com",
+    "mx2.privateemail.com"
+  ]
 }

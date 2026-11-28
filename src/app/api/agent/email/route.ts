@@ -15,6 +15,8 @@ import { addContacts, clearContacts, createCampaign, getCampaign, listCampaigns,
 import { writeCampaign } from "@/lib/email-campaigns/write"
 import { sendTest, startSend } from "@/lib/email-campaigns/send"
 import { requireCan } from "@/lib/team/actor"
+import { senderState } from "@/lib/email-mailbox/state"
+import { estimateLine } from "@/lib/email-mailbox/rules"
 import type { Action } from "@/lib/team/permissions"
 
 // Email outreach ops for the "email" thread (lib/email-campaigns). Every op answers with the
@@ -140,7 +142,12 @@ export async function POST(req: Request) {
       const r = await startSend(user.id, input.id)
       if (!r.ok && r.banned) return NextResponse.json({ error: r.error, banned: r.banned, confirmBanned: true }, { status: 409 })
       if (!r.ok) return r.quota ? NextResponse.json({ error: r.error, quota: true, buy: true }, { status: 429 }) : err(r.error)
-      return reply(`Sending to ${r.count.toLocaleString("en-US")} customer${r.count === 1 ? "" : "s"} now. It takes a minute or two for a big list.`, [agent([{ kind: "text", text: "On its way." }], `em-draft-${input.id}`)])
+      let pace = "It takes a minute or two for a big list."
+      if (r.channel === "mailbox" && r.from) {
+        const m = (await senderState(user.id)).mailbox
+        if (m) pace = `${estimateLine(r.count, m.provider, r.from)} I send in small batches so your mailbox stays in good standing.`
+      }
+      return reply(`Sending to ${r.count.toLocaleString("en-US")} customer${r.count === 1 ? "" : "s"} now. ${pace}`, [agent([{ kind: "text", text: "On its way." }], `em-draft-${input.id}`)])
     }
 
     case "stop": {
