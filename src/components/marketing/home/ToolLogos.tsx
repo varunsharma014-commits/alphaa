@@ -11,11 +11,7 @@ import { TOOL_LOGOS, type ToolLogo } from "./tool-logos"
 function Item({ t }: { t: ToolLogo }) {
   return (
     <li className="lg-item" style={t.hex ? ({ "--lg-hex": t.hex } as CSSProperties) : undefined}>
-      {t.d ? (
-        <svg className="lg-mark" viewBox="0 0 24 24" width="20" height="20" focusable="false"><path d={t.d} /></svg>
-      ) : (
-        <span className="lg-mark lg-mark--text">{t.name.charAt(0)}</span>
-      )}
+      {t.d && <svg className="lg-mark" viewBox="0 0 24 24" width="20" height="20" focusable="false"><path d={t.d} /></svg>}
       <span className="lg-name">{t.name}</span>
     </li>
   )
