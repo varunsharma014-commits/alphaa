@@ -7,6 +7,7 @@ import { isHouse } from "@/lib/social-card"
 import { refreshHousePost } from "@/lib/image-variants"
 import { PLATFORM_NAME, PROVIDERS, providerConfigured, type SocialPlatform } from "@/lib/social/types"
 import { imageUrl } from "@/lib/images"
+import { creativeView, type CreativeView } from "@/lib/creative/view"
 import { getAgentSettings } from "@/lib/agent/settings"
 import { ago, headlineOf, whenAhead } from "./common"
 import { db } from "@/lib/db"
@@ -35,6 +36,8 @@ export type SocialCard = {
   resultBy: { platform: string; line: string; basic: boolean }[]
   links: { label: string; url: string }[]
   error: string | null
+  /** The creative review: "Why this works", runner-up headlines, an improved version waiting (lib/creative). */
+  creative?: CreativeView | null
 }
 export type SocialData = {
   /** For the preview frames (the name shown over each post). */
@@ -88,6 +91,7 @@ export async function getSocialData(user: User): Promise<SocialData> {
       resultBy,
       links: ok.filter((r) => r.url).map((r) => ({ label: PLATFORM_NAME[r.platform], url: r.url! })),
       error: (p.results ?? []).find((r) => !r.ok)?.error ?? null,
+      creative: creativeView(p.creative, imageUrl),
     }
   })
   // Tabs: every platform with a post, plus every connected account (LinkedIn shows once it's connected).

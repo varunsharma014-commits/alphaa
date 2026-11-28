@@ -142,7 +142,7 @@ export async function repurposePost(user: User, draftId: string, opts: { again?:
       const img = await image
       const text = url ? `${sp.text}\n\n${url}` : sp.text
       const usable = others.filter((a) => img || (a.platform !== "instagram" && a.platform !== "tiktok"))
-      const post = await createPost(user.id, { text, imageId: img?.id ?? null, accountIds: usable.map((a) => a.id), status: "draft", scheduledFor: null, source: "manual", title: sp.headline })
+      const post = await createPost(user.id, { text, imageId: img?.id ?? null, accountIds: usable.map((a) => a.id), status: "draft", scheduledFor: null, source: "manual", title: sp.headline, creative: sp.creative ?? null })
       return { kind: "social", status: "made", id: post.id, title: sp.headline, text, image: img ? imageUrl(img.id) : null, where: usable.length ? `Social Studio, for ${names(usable)}` : "Social Studio (connect an account to post it)" }
     } catch (err) { return fail("social", err) }
   })()

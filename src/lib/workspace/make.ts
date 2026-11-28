@@ -34,7 +34,7 @@ async function social(user: User, topic: string, context?: string): Promise<Made
   await db.mockActivity.create({ data: { userId: user.id, type: "draft_written", title: `Wrote a social post: “${sp.headline}”`, metadata: { topic, text: sp.text, kind: "social", imageId: card?.id ?? null } } })
   if (!hasPro(user)) return { kind: "copy", id: null, title: sp.headline, text: sp.text, image: card?.url ?? null }
   const accounts = (await listAccounts(user.id)).filter((a) => a.status === "active" && (card || (a.platform !== "instagram" && a.platform !== "tiktok")))
-  const post = await createPost(user.id, { text: sp.text, imageId: card?.id ?? null, accountIds: accounts.map((a) => a.id), status: "draft", scheduledFor: null, source: "manual", title: sp.headline })
+  const post = await createPost(user.id, { text: sp.text, imageId: card?.id ?? null, accountIds: accounts.map((a) => a.id), status: "draft", scheduledFor: null, source: "manual", title: sp.headline, creative: sp.creative ?? null })
   return { kind: "social", id: post.id, title: sp.headline, text: sp.text, image: card?.url ?? null, accounts: accounts.length }
 }
 
@@ -87,7 +87,7 @@ export async function makeFromIdea(user: User, idea: { title: string; format: "b
     const integ = await db.integration.findUnique({ where: { userId: user.id }, select: { gmbLocationName: true } })
     const g = await generateGbpPost(integ?.gmbLocationName ?? user.businessName ?? "Our Business", user.businessType ?? "local business", user.city ?? "", "UPDATE", idea.title, await voiceFor(user.id).catch(() => null))
     const post = await db.gbpPost.create({ data: { userId: user.id, content: g.content, postType: "UPDATE", status: "draft" } })
-    await db.mockActivity.create({ data: { userId: user.id, type: "gbp_post_draft", title: "Wrote an update for your Google listing", metadata: { topic: idea.title, postId: post.id } } })
+    await db.mockActivity.create({ data: { userId: user.id, type: "gbp_post_draft", title: "Wrote an update for your Google listing", metadata: { topic: idea.title, postId: post.id, creative: g.creative ?? null } as object } })
     return { kind: "gbp", id: post.id, title: "Google listing update", text: g.content, image: null }
   }
   const p = await writePost(user, idea.title)

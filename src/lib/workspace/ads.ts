@@ -20,6 +20,7 @@ import type { RuleMark } from "@/lib/ad-rules/run"
 import { hasPro } from "@/lib/billing"
 import { runAsUser } from "@/lib/usage"
 import { imageUrl } from "@/lib/images"
+import { creativeView, type CreativeView } from "@/lib/creative/view"
 import { isHouse } from "@/lib/social-card"
 import { houseImageFor } from "@/lib/image-variants"
 import type { Chip } from "@/lib/agent/types"
@@ -32,7 +33,7 @@ export type ResultBox = { platform: string; spend: string; clicks: string; leads
 export type TiredCard = { campaign: string; label: string; headline: string; why: string; reason: "ctr" | "cpa" }
 export type AdCard = { id: string; platform: string; name: string; status: string; pc: "g" | "n" | "b" | "a"; head: string; text: string; daily: string | null; image: string | null; art: string }
 export type ChangeRow = { text: string; by: string; when: string; platform: string; undo?: Record<string, string> | null }
-export type FirstAd = { platform: "Facebook & Instagram" | "Google search" | "LinkedIn"; headline: string; primary: string; image: string | null; audience: string; inPlanOnly?: boolean }
+export type FirstAd = { platform: "Facebook & Instagram" | "Google search" | "LinkedIn"; headline: string; primary: string; image: string | null; audience: string; inPlanOnly?: boolean; /** "Why this works" + runner-up headlines (lib/creative). */ creative?: CreativeView | null; /** What "Try another headline" swaps: the Meta static index or Google headline 1. */ swap?: number | "google" }
 export type WatchedAd = { page: string; text: string; days: number | null; url: string; format: string; /** Google Ads Transparency Center (newer plans) or Meta Ad Library (older plans). */ where: "google" | "meta" }
 
 export type AdsData = {
@@ -178,12 +179,12 @@ export async function getAdsData(user: User): Promise<AdsData> {
   const firstAds: FirstAd[] = []
   // alphaa.app's own plan: a retired black & white house card is shown (and later built) in colour.
   const house = isHouse(user.websiteUrl)
-  for (const m of (plan?.statics?.meta ?? []).slice(0, 2)) {
+  for (const [i, m] of (plan?.statics?.meta ?? []).slice(0, 2).entries()) {
     const img = m.imageId && house ? await houseImageFor(user.id, m.imageId).catch(() => m.imageId!) : m.imageId
-    firstAds.push({ platform: "Facebook & Instagram", headline: m.headline, primary: m.primary, image: img ? imageUrl(img) : null, audience })
+    firstAds.push({ platform: "Facebook & Instagram", headline: m.headline, primary: m.primary, image: img ? imageUrl(img) : null, audience, creative: creativeView(m.creative, imageUrl), swap: i })
   }
   const gs = plan?.statics?.google
-  if (gs?.headlines?.length) firstAds.push({ platform: "Google search", headline: gs.headlines.slice(0, 3).join(" | "), primary: gs.descriptions?.[0] ?? "", image: null, audience: plan?.business?.local ? `Searches near ${plan.business.markets}` : `Searches in ${plan?.business?.markets ?? "your market"}` })
+  if (gs?.headlines?.length) firstAds.push({ platform: "Google search", headline: gs.headlines.slice(0, 3).join(" | "), primary: gs.descriptions?.[0] ?? "", image: null, audience: plan?.business?.local ? `Searches near ${plan.business.markets}` : `Searches in ${plan?.business?.markets ?? "your market"}`, creative: creativeView(gs.review, imageUrl), swap: "google" })
   if (plan?.testing?.platforms.some((p) => p.platform === "LinkedIn") && plan.statics?.linkedin?.[0]) firstAds.push({ platform: "LinkedIn", headline: plan.statics.linkedin[0].headline, primary: plan.statics.linkedin[0].intro, image: null, audience: `Decision makers in ${plan.business?.markets ?? "your market"}`, inPlanOnly: true })
 
   // Competitor ads I'm watching: only pages that belong to a real competitor (shared gate).

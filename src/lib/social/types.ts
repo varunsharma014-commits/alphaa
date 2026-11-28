@@ -69,6 +69,8 @@ export type SocialPost = {
   ownerOk?: boolean
   /** End of the Autopilot stop window when Autopilot scheduled it (lib/calendar/rules.ts). */
   stopUntil?: string | null
+  /** The creative review that picked its headline + first line, its runner-ups and any "Improve this post" version waiting (lib/creative). */
+  creative?: import("@/lib/creative/types").CreativeReview | null
 }
 
 /** What every provider implements. */

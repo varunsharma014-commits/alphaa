@@ -20,6 +20,8 @@ import { competitorAds } from "./competitor-ads"
 import { HOOK_TYPES, LIMITS, PLAYBOOK_VERSION, VERTICALS, VERTICAL_RULES, playbookBrief, type Vertical } from "./playbook"
 import { allowedNumbers, keepLines, scriptLines, testingPlan } from "./rules"
 import { AD_STRATEGY, type AdStrategy, type Script } from "./types"
+import { judgeAdCopy, judgeScripts } from "./creative"
+import { businessKind, hookPlaybookText } from "@/lib/creative/hooks"
 
 const anthropic = claudeFor("ad-strategy")
 const MODEL = "claude-opus-5-5"
@@ -39,14 +41,14 @@ const PlanSchema = z.object({
   meta: z.array(z.object({
     primary: z.string().describe(`Primary text under ${LIMITS.metaPrimary} characters`),
     headline: z.string().describe(`Under ${LIMITS.metaHeadline} characters`),
-    imageHeadline: z.string().describe("4-5 words drawn on the image"),
-  })).describe("4 static ads for Facebook and Instagram, each a different angle or hook type"),
+    imageHeadlines: z.array(z.string()).describe("3 options for the 4-5 words drawn on the image, each a different hook type from the creative playbook"),
+  })).describe("6 static ads for Facebook and Instagram, each a different angle or hook type (my review keeps the best 4)"),
   linkedin: z.array(z.object({
     intro: z.string().describe(`Intro text under ${LIMITS.linkedinIntro} characters`),
     headline: z.string().describe(`Under ${LIMITS.linkedinHeadline} characters`),
   })).describe("3 LinkedIn single-image ads if b2b, otherwise empty"),
-  googleHeadlines: z.array(z.string()).describe(`15 Google search ad headlines, each under ${LIMITS.googleHeadline} characters`),
-  googleDescriptions: z.array(z.string()).describe(`4 Google search ad descriptions, each under ${LIMITS.googleDescription} characters`),
+  googleHeadlines: z.array(z.string()).describe(`20 Google search ad headlines, each under ${LIMITS.googleHeadline} characters (my review keeps the best 15)`),
+  googleDescriptions: z.array(z.string()).describe(`6 Google search ad descriptions, each under ${LIMITS.googleDescription} characters (my review keeps the best 4)`),
 })
 
 const ScriptSchema = z.object({
@@ -111,6 +113,9 @@ ${playbookBrief()}
 
 ${RULES}
 
+CREATIVE PLAYBOOK (image headlines, primary text first lines, Google headlines)
+${hookPlaybookText(businessKind(user.businessType), { headline: "image headline" })}
+
 Pick the two strongest angles for THIS business from its real facts (for example: the price next to the costlier alternative customers know, showing the real work, a local reason, a specific service). Then write the hooks and static ads using those angles. Read the competitor ads: name the clichés they share and the openings they leave. They are Google search ads only: competitors' Facebook and Instagram ads can't be seen, so for Meta lean on the playbook's hook types in their priority order.
 
 FACTS
@@ -124,11 +129,24 @@ ${compText}`
   if (!plan) throw new Error("no plan")
 
   const hooks = keepLines(plan.hooks, (h) => [{ text: h.line, max: 90 }], allowed, brand)
-  const meta = keepLines(plan.meta, (m) => [{ text: m.primary, max: LIMITS.metaPrimary }, { text: m.headline, max: LIMITS.metaHeadline, headline: true }, { text: m.imageHeadline, max: 40, headline: true }], allowed, brand)
+  const meta0 = keepLines(plan.meta, (m) => [{ text: m.primary, max: LIMITS.metaPrimary }, { text: m.headline, max: LIMITS.metaHeadline, headline: true }], allowed, brand)
   const li = keepLines(plan.b2b ? plan.linkedin : [], (l) => [{ text: l.intro, max: LIMITS.linkedinIntro }, { text: l.headline, max: LIMITS.linkedinHeadline, headline: true }], allowed, brand)
-  const gh = keepLines(plan.googleHeadlines, (t) => [{ text: t, max: LIMITS.googleHeadline, headline: true }], allowed, brand)
-  const gd = keepLines(plan.googleDescriptions, (t) => [{ text: t, max: LIMITS.googleDescription }], allowed, brand)
+  const gh0 = keepLines(plan.googleHeadlines, (t) => [{ text: t, max: LIMITS.googleHeadline, headline: true }], allowed, brand)
+  const gd0 = keepLines(plan.googleDescriptions, (t) => [{ text: t, max: LIMITS.googleDescription }], allowed, brand)
   if (hooks.ok.length < 8) throw new Error("too few hooks passed the checks")
+  // The creative review (lib/creative + ./creative.ts): scores every image headline option and Google
+  // line in one call, keeps the best 4 statics / 15 headlines / 4 descriptions, rewrites a weak group once.
+  const judged = await judgeAdCopy({
+    business: who, facts, kind: businessKind(user.businessType, plan.b2b), ctx: { allowed, brand },
+    statics: meta0.ok, headlines: gh0.ok, descriptions: gd0.ok, want: { statics: 4, headlines: 15, descriptions: 4 },
+  })
+  // Rewritten lines go through the same claims check as the first set.
+  const meta = keepLines(judged.statics, (m) => [{ text: m.primary, max: LIMITS.metaPrimary }, { text: m.headline, max: LIMITS.metaHeadline, headline: true }, { text: m.imageHeadline, max: 40, headline: true }], allowed, brand)
+  const gh = keepLines(judged.headlines, (t) => [{ text: t, max: LIMITS.googleHeadline, headline: true }], allowed, brand)
+  const gd = keepLines(judged.descriptions, (t) => [{ text: t, max: LIMITS.googleDescription }], allowed, brand)
+  meta.dropped += meta0.dropped
+  gh.dropped += gh0.dropped
+  gd.dropped += gd0.dropped
 
   await db.mockActivity.update({ where: { id: rowId }, data: { metadata: { v: 1, status: "running", at: new Date().toISOString(), playbook: PLAYBOOK_VERSION, step: 2 } } }).catch(() => null)
 
@@ -150,6 +168,8 @@ ${facts}`
   const s = await anthropic.messages.parse({ model: MODEL, max_tokens: 16000, output_config: { effort: "medium", format: zodOutputFormat(ScriptSchema) }, messages: [{ role: "user", content: scriptPrompt }] })
   const scripts = keepLines<Script>((s.parsed_output?.scripts ?? []).map((x) => ({ ...x, platforms: x.platforms.filter((p) => !/tiktok/i.test(p)), seconds: Math.max(3, Math.min(90, Math.round(x.seconds))), hookSwaps: x.hookSwaps.slice(0, 3) })), scriptLines, allowed, brand)
   if (scripts.ok.length < 4) throw new Error("too few scripts passed the checks")
+  // Openers + hook swaps scored in one review call: best scripts first, the weakest dropped (4 stay).
+  scripts.ok = await judgeScripts({ business: who, facts, scripts: scripts.ok })
 
   // The static pictures, in the owner's image style (text card, their photos, Canva…).
   const metaStatics = meta.ok.slice(0, 4)
@@ -180,7 +200,7 @@ ${facts}`
     competitors: { looked: comp.looked, ads: comp.ads.slice(0, 6), cliches: worded.length ? plan.cliches.slice(0, 5) : [], gaps: worded.length ? plan.gaps.slice(0, 4) : [], note: comp.note },
     hooks: hooks.ok.slice(0, 30),
     scripts: scripts.ok,
-    statics: { meta: metaStatics, linkedin: li.ok, google: { headlines: gh.ok.slice(0, 15), descriptions: googleDescs } },
+    statics: { meta: metaStatics, linkedin: li.ok, google: { headlines: gh.ok.slice(0, 15), descriptions: googleDescs, review: judged.google && gh.ok[0] === judged.google.picked.headline ? { ...judged.google, options: judged.google.options.filter((o) => gh.ok.includes(o.headline)) } : null } },
     testing: testingPlan({ monthly, currency: country === "CA" ? "CAD" : "USD", b2b: plan.b2b, local }),
     guardrails: { vertical: VERTICAL_RULES[plan.vertical] ?? [], ...(ownerNotes.length ? { owner: ownerNotes } : {}) },
     dropped: hooks.dropped + meta.dropped + li.dropped + gh.dropped + gd.dropped + scripts.dropped,

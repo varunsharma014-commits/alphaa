@@ -13,6 +13,8 @@ import { buildBrief, briefNumbersText, type ContentBrief } from "@/lib/content-b
 import { nextClusterArticle } from "@/lib/clusters"
 import { withRelated } from "@/lib/cluster-rules"
 import { allowedNumbers, cleanLinks, dropSentencesWith, flagNumbers, numberProblems } from "@/lib/content-check"
+import { writeSocialCreative, type WrittenSocial } from "@/lib/creative/social-writer"
+export type { WrittenSocial }
 
 const anthropic = claudeFor("blog")
 
@@ -275,19 +277,33 @@ export function writeSocial(...args: Parameters<typeof writeSocialUnmetered>): R
 }
 
 /** A social post (Facebook / Instagram / LinkedIn) in the owner's voice, plus a 4-5 word headline for its image. */
-async function writeSocialUnmetered(user: U, topic: string, context?: string): Promise<{ text: string; headline: string }> {
+async function writeSocialUnmetered(user: U, topic: string, context?: string): Promise<WrittenSocial> {
   const voice = await voiceFor(user.id).catch(() => null)
-  return writeSocialFrom(factsOf(user, voice), topic, context)
+  return writeSocialFrom(factsOf(user, voice), topic, context, { brand: user.businessName, type: user.businessType })
 }
 
-/** The same, from a facts block (a visitor with no account yet). */
-export async function writeSocialFrom(facts: string, topic: string, context?: string): Promise<{ text: string; headline: string }> {
+/**
+ * The same, from a facts block (a visitor with no account yet). Runs the creative pipeline
+ * (lib/creative/social-writer.ts: 5 options, code checks, AI review, one rewrite); the
+ * single-shot writer below is the fallback when it fails or finds nothing that passes.
+ */
+export async function writeSocialFrom(facts: string, topic: string, context?: string, o: { brand?: string | null; type?: string | null } = {}): Promise<WrittenSocial> {
+  const made = await writeSocialCreative(facts, topic, context, o).catch((err) => {
+    console.warn("[content] social pipeline failed:", err instanceof Error ? err.message : err)
+    return null
+  })
+  if (made) return made
+  return writeSocialSingle(facts, topic, context)
+}
+
+/** The single-shot writer (the only writer before 2026-11-28; now the fallback). */
+export async function writeSocialSingle(facts: string, topic: string, context?: string): Promise<WrittenSocial> {
   const res = await anthropic.messages.create({
     model: "claude-sonnet-5-5",
     max_tokens: 800,
     messages: [{ role: "user", content: `Write one social media post (Facebook / Instagram / LinkedIn) for this business about: "${topic}".${context ? `\nWhy now: ${context}` : ""}
 Hook in the first line, then 2-4 short lines that give the reader something useful, then one simple call to action. Under 90 words. At most 3 hashtags at the end, only if they fit. Use only the facts below; never invent prices, numbers, awards or guarantees. Never say "best", "#1" or "leading".
-Then on a last line write "HEADLINE: " and a complete 4 to 6 word headline for the image (a full phrase, never cut off), in the same language, readable in two seconds.
+Then on a last line write "HEADLINE: " and a complete 4 or 5 word headline for the image (a full phrase, never cut off), in the same language, readable in two seconds. Name a concrete thing or pain; never a vague yes/no question.
 
 ${facts}` }],
   })
@@ -296,5 +312,5 @@ ${facts}` }],
   // Keep the whole headline (the image shrinks the type to fit); only a runaway one is cut.
   const words = (m?.[1] ?? topic).replace(/^["“«]\s*|\s*["”»]$/g, "").trim().split(/\s+/)
   const headline = words.length <= 9 ? words.join(" ") : words.slice(0, 5).join(" ")
-  return { text: out.replace(/\n?HEADLINE:[\s\S]*$/i, "").trim(), headline }
+  return { text: out.replace(/\n?HEADLINE:[\s\S]*$/i, "").trim(), headline, creative: null }
 }

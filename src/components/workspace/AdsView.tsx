@@ -7,6 +7,7 @@ import { Button, EmptyState, Glyph, ListRow, List, PageHeader, Pill, PlanGate, S
 import { RoasCampaigns, RoasKpis, RoasLeads } from "./RoasPanel"
 import { AdRulesPanel, PromotePanel, ReportPanel } from "./AdsExtras"
 import { AdPreview } from "./AdPreview"
+import { CreativeWhy } from "./CreativeWhy"
 import { LimitCard } from "./LimitCard"
 import { AdsTabs, type AdsTab } from "./AdsTabs"
 import "./p3.css"
@@ -37,6 +38,19 @@ export function AdsView({ data, initialTab, note }: { data: AdsData | null; init
   const [undone, setUndone] = useState<Record<number, boolean>>({})
   const [undoing, setUndoing] = useState<number | null>(null)
   const [win, setWin] = useState<"7" | "30">("30")
+  // "Try another headline" on a first ad (lib/creative): the swapped headline, picture and review.
+  const [adOver, setAdOver] = useState<Record<number, Partial<FirstAd>>>({})
+  const [adBusy, setAdBusy] = useState<string | null>(null)
+  async function swapAd(i: number, a: FirstAd, option: number) {
+    if (a.swap === undefined) return
+    setAdBusy(`${i}:swap:${option}`)
+    const res = await fetch("/api/workspace/creative", { method: "POST", headers: { "Content-Type": "application/json" }, body: JSON.stringify({ op: "ad_swap", which: a.swap, option }) }).catch(() => null)
+    const d = (await res?.json().catch(() => null)) as { error?: string; headline?: string; image?: string | null; view?: FirstAd["creative"] } | null
+    setAdBusy(null)
+    if (!res?.ok || !d) return toast(d?.error ?? "That didn’t work. Try again.")
+    setAdOver((o) => ({ ...o, [i]: { ...o[i], ...(a.swap === "google" && d.headline ? { headline: d.headline } : {}), ...(d.image ? { image: d.image } : {}), creative: d.view ?? null } }))
+    toast(a.swap === "google" ? "New first headline." : "New headline. I redrew the picture.")
+  }
   const setTab = useCallback((k: AdsTab) => {
     setTabState(k)
     try {
@@ -81,7 +95,7 @@ export function AdsView({ data, initialTab, note }: { data: AdsData | null; init
         <EmptyState icon={<Spinner size={20} />} title="I’m writing your first ads" text="I read your competitors’ live ads first, then write yours. It takes a few minutes, and they show up here." />
       ) : data.firstAds.length ? (
         <div className="x3-adlist">
-          {data.firstAds.map((a, i) => (
+          {data.firstAds.map((a0, i) => { const a = { ...a0, ...adOver[i] }; return (
             <article key={i} className="ax-card x3-adcard">
               <div className="x3-adcard__h">
                 <span className="x3-adcard__p"><PlatformIcons channels={channelsFor(a.platform)} size={16} />{a.platform}</span>
@@ -89,8 +103,16 @@ export function AdsView({ data, initialTab, note }: { data: AdsData | null; init
               </div>
               <AdPreview frame={a.platform === "Google search" ? "google" : a.platform === "LinkedIn" ? "linkedin" : "meta"} page={data.brand.page} site={data.brand.site} headline={a.headline} primary={a.primary} image={a.image} />
               {a.audience && <div className="x3-adcard__aud"><Glyph name="globe" size={14} />{a.audience}</div>}
+              {a.creative && (
+                <CreativeWhy
+                  view={a.creative}
+                  compact
+                  busy={adBusy?.startsWith(`${i}:`) ? adBusy.slice(String(i).length + 1) : adBusy ? "other" : null}
+                  onSwap={a.swap !== undefined ? (k) => void swapAd(i, a, k) : undefined}
+                />
+              )}
             </article>
-          ))}
+          ) })}
         </div>
       ) : (
         <EmptyState

@@ -105,6 +105,7 @@ export const ROUTE_POLICY: Entry[] = [
   entry("POST", "/api/workspace/backlinks", "create"), // refresh who links to you (paid data, max once a day)
   entry("POST", "/api/workspace/calendar", "self"), // move = publish; tz = settings
   entry("POST", "/api/workspace/clusters", "create"), // rebuild the topic plan
+  entry("POST", "/api/workspace/creative", "self"), // headline swaps / improve a waiting post = create; a scheduled post = publish
   entry("POST", "/api/workspace/competitor", "create"),
   entry("PUT", "/api/workspace/drafts/:id", "self"), // create; a non-publisher's edit takes it off the schedule
   entry("POST", "/api/workspace/drafts/:id/revisions/:id", "create"), // restore a version (a draft edit)

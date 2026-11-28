@@ -9,6 +9,7 @@ import {
 } from "./ui"
 import { ViewSwitch } from "./CalendarView"
 import { SizePreview } from "./SizePreview"
+import { CreativeWhy } from "./CreativeWhy"
 import "./social.css"
 
 // Social Studio: ready for your OK (autopilot off) / going out soon (with Stop) / posted (with the
@@ -35,6 +36,9 @@ export function SocialView({ data }: { data: SocialData | null }) {
   const [busy, setBusy] = useState<string | null>(null)
   const [preview, setPreview] = useState<SocialCard | null>(null)
   const [fix, setFix] = useState<SocialData["accounts"][number] | null>(null)
+  // Headline swaps / "Use this version" / "Improve this post" on this visit (lib/creative).
+  const [over, setOver] = useState<Record<string, Partial<SocialCard>>>({})
+  const [cbusy, setCbusy] = useState<string | null>(null)
 
   useEffect(() => {
     if (!data?.island) return
@@ -99,6 +103,17 @@ export function SocialView({ data }: { data: SocialData | null }) {
     toast(`${STYLES.find((x) => x.key === style)?.name}. I’ll use it for your next posts too.`)
   }
 
+  async function creative(p: SocialCard, op: "swap" | "improve" | "use_improved", option?: number) {
+    setCbusy(op === "swap" ? `swap:${option}` : op === "improve" ? "improve" : "use")
+    const res = await fetch("/api/workspace/creative", { method: "POST", headers: { "Content-Type": "application/json" }, body: JSON.stringify({ op, id: p.id, ...(op === "swap" ? { option } : {}) }) }).catch(() => null)
+    const d = (await res?.json().catch(() => null)) as { error?: string; text?: string; headline?: string; image?: string | null; view?: SocialCard["creative"] } | null
+    setCbusy(null)
+    if (!res?.ok || !d) return toast(d?.error ?? "That didn’t work. Try again.")
+    setOver((o) => ({ ...o, [p.id]: { ...o[p.id], ...(d.text ? { text: d.text } : {}), ...(d.headline ? { title: d.headline } : {}), ...(d.view !== undefined ? { creative: d.view } : {}) } }))
+    if (d.image) setImg((m) => ({ ...m, [p.id]: d.image! }))
+    toast(op === "improve" ? "A stronger version is ready. Pick it below." : op === "swap" ? "New headline. I redrew the picture." : "Done. This version is the post now.")
+  }
+
   const tabs = ["All", ...data.tabs]
   const visible = posts.filter((p) => tab === "All" || p.nets.includes(tab))
   const ready = visible.filter((p) => lane(p) === "ready")
@@ -118,7 +133,8 @@ export function SocialView({ data }: { data: SocialData | null }) {
     return <Pill tone="info">Ready for your OK</Pill>
   }
 
-  const card = (p: SocialCard, compact = false) => {
+  const card = (p0: SocialCard, compact = false) => {
+    const p = { ...p0, ...over[p0.id] }
     const stopped = stoppedHere(p)
     const image = img[p.id] ?? p.image
     const marks = p.nets.map(chOf).filter((c): c is Channel => !!c)
@@ -240,7 +256,7 @@ export function SocialView({ data }: { data: SocialData | null }) {
       </Sheet>
 
       {(() => {
-        const p = preview
+        const p = preview ? { ...preview, ...over[preview.id] } : null
         if (!p) return <Sheet open={false} onClose={() => setPreview(null)} />
         const editable = lane(p) !== "posted"
         const image = img[p.id] ?? p.image
@@ -274,6 +290,15 @@ export function SocialView({ data }: { data: SocialData | null }) {
                     ))}
                   </div>
                 </div>
+              )}
+              {(p.creative || editable) && (
+                <CreativeWhy
+                  view={p.creative}
+                  busy={cbusy}
+                  onSwap={editable ? (i) => void creative(p, "swap", i) : undefined}
+                  onImprove={editable ? () => void creative(p, "improve") : undefined}
+                  onUseImproved={editable ? () => void creative(p, "use_improved") : undefined}
+                />
               )}
               <div className="box"><div className="ax-eb" style={{ marginBottom: 6 }}>Caption</div><div className="v">{p.text}</div></div>
               <div><div className="ax-eb" style={{ marginBottom: 6 }}>When</div><div className="v">{p.verb ? <When at={p.at} mode={p.verb === "Posted " ? "ago" : "ahead"} prefix={p.verb} fallback={p.when} /> : p.when}</div></div>

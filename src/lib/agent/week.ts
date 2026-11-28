@@ -241,7 +241,7 @@ async function runWeek(userId: string, id: string, run: WeekRun): Promise<void> 
         if (accounts.length) {
           const auto = s.autopilot?.social === "auto"
           const when = dateFor(it.day, accounts.map((a) => a.platform), times)
-          const q = await createPost(userId, { text: sp.text, imageId: card?.id ?? null, accountIds: accounts.map((a) => a.id), status: auto ? "scheduled" : "draft", scheduledFor: when.toISOString(), source: "week", title: it.title })
+          const q = await createPost(userId, { text: sp.text, imageId: card?.id ?? null, accountIds: accounts.map((a) => a.id), status: auto ? "scheduled" : "draft", scheduledFor: when.toISOString(), source: "week", title: sp.headline, creative: sp.creative ?? null })
           Object.assign(it, { socialId: q.id, socialStatus: auto ? "scheduled" : "draft", socialWhere: Array.from(new Set(accounts.map((a) => PLATFORM_NAME[a.platform]))), status: auto ? "scheduled" : "ready" })
         }
       }
