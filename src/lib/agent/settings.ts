@@ -57,7 +57,7 @@ export type AgentSettings = {
   /** "Auto-approve and post": the owner accepted the warning (lib/agent/auto-approve.ts). Unset = off. */
   autoApprove?: { acceptedAt: string; version: string; consentId: string }
   /** Email outreach (Growth, lib/email-campaigns): the business mailing address every email must carry. */
-  emailOutreach?: { address?: string; at?: string }
+  emailOutreach?: { address?: string; at?: string; /** The business's own sending domain (lib/email-campaigns/domain.ts). Nothing sends until it is verified. */ sender?: import("@/lib/email-campaigns/domain-rules").SenderDomain }
   /** Niche check per competitor host (lib/competitor-relevance.ts). */
   competitorRelevance?: Record<string, { ok: boolean; why?: string; at: string }>
   /** Does a niche post fit the business (lib/niche-fit.ts), per NicheItem id. */

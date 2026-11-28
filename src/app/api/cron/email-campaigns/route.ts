@@ -10,6 +10,7 @@ import { getAgentSettings } from "@/lib/agent/settings"
 import { createCampaign, getContacts, listCampaigns } from "@/lib/email-campaigns/store"
 import { writeCampaign } from "@/lib/email-campaigns/write"
 import { resumeStuckSends, sendBlocker, startSend } from "@/lib/email-campaigns/send"
+import { recheckPending } from "@/lib/email-campaigns/domain"
 
 // Daily (15:00 UTC): resumes any send a restart interrupted, and once every 4 weeks writes the
 // month's customer email for each Growth brand that has a list and a mailing address. With
@@ -36,6 +37,8 @@ export async function GET(req: NextRequest) {
     due.push({ id: u.id, auto: s.autopilot?.email === "auto" })
   }
   if (req.nextUrl.searchParams.get("dryRun") === "1") return NextResponse.json({ resumed, due })
+  // Sending domains still waiting on DNS get one background re-check a day (the page also checks when opened).
+  const rechecked = await recheckPending(users.map((u) => u.id)).catch(() => 0)
   if (running) return NextResponse.json({ resumed, skipped: "already running" })
   running = true
   void (async () => {
@@ -52,5 +55,5 @@ export async function GET(req: NextRequest) {
       }).catch((e) => console.error("[email-campaigns] brand", u.id, e instanceof Error ? e.message : e))
     }
   })().finally(() => { running = false })
-  return NextResponse.json({ resumed, started: due.length })
+  return NextResponse.json({ resumed, rechecked, started: due.length })
 }

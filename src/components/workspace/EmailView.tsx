@@ -4,6 +4,7 @@ import { useEffect } from "react"
 import type { EmailData, CampaignCard } from "@/lib/workspace/email"
 import { askAlphaa, ISLAND_EVENT } from "@/lib/workspace/events"
 import { Button, DataTable, EmptyState, Glyph, List, ListRow, PageHeader, Pill, PlanGate, SectionHeader, Skeleton, Tabs, useInspector, useTabParam } from "./ui"
+import { DomainStep, EmailTools, SendThroughButton } from "./EmailSetup"
 import "./p3.css"
 
 // Email & Flows: how the monthly note runs (5 steps you can tap), this month's note as the real
@@ -34,10 +35,13 @@ export function EmailView({ data }: { data: EmailData | null }) {
     )
   }
 
+  const verified = data.sender?.status === "verified"
+  const toDomain = () => { setTab("flow"); window.setTimeout(() => document.getElementById("domain")?.scrollIntoView({ behavior: "smooth", block: "start" }), 50) }
   const sentCount = data.campaigns.filter((c) => c.sent != null).length
   const lastSent = data.campaigns.find((c) => c.sent != null)
   const nodes = [
     { next: data.listSize === 0, k: "Starts with", t: `Your list · ${data.listSize.toLocaleString("en-US")} ${data.listSize === 1 ? "person" : "people"}`, d: data.imports[0] ? `Last added ${data.imports[0].when}` : "Paste or upload your customers", go: () => askAlphaa({ chip: data.chips.add }) },
+    { next: data.listSize > 0 && !!data.address && !verified, k: "From", t: verified ? data.sender!.from : "Your own address", d: verified ? "Verified, replies come to you" : data.sender ? "Waiting on your DNS records" : "Set up your sending domain", go: toDomain },
     { next: data.listSize > 0 && !data.address, k: "I write", t: "One email a month", d: "In your voice, only facts you gave me", go: () => (data.issue ? document.getElementById("issue")?.scrollIntoView({ behavior: "smooth", block: "start" }) : askAlphaa({ chip: data.chips.write })) },
     { next: false, k: data.auto ? "Goes out" : "Waits for", t: data.auto ? "On its own" : "Your OK", d: data.auto ? "Autopilot sends it. Stop it any time" : "Turn on “Send without asking” to skip this", go: () => askAlphaa({ topic: "autopilot", label: "What I send without asking" }) },
     { next: false, k: "Sent", t: lastSent ? `${(lastSent.sent ?? 0).toLocaleString("en-US")} people, ${lastSent.when}` : "Nothing sent yet", d: `${sentCount} email${sentCount === 1 ? "" : "s"} so far`, go: () => setTab("emails") },
@@ -46,7 +50,7 @@ export function EmailView({ data }: { data: EmailData | null }) {
 
   // The drafted issue is the first row under Emails, even before the list loads it as a campaign.
   const issueRow = data.issue && !data.campaigns.some((c) => c.id === data.issue!.id) ? data.issue : null
-  const openCampaign = (c: CampaignCard) => open({ eb: `Email · ${c.status}`, title: c.subject, rows: [{ k: "Preview line", v: c.preview }, { k: "Body", v: c.body.join("\n\n"), box: true }, ...(c.sent != null ? [{ k: "What happened", v: `Sent to ${c.sent.toLocaleString("en-US")}. ${c.bounced} bounced, ${c.complained} marked it as spam.` }] : [])], cta: { label: "Open it in chat", topic: "email" } })
+  const openCampaign = (c: CampaignCard) => open({ eb: `Email · ${c.status}`, title: c.subject, rows: [{ k: "Preview line", v: c.preview }, { k: "Body", v: c.body.join("\n\n"), box: true }, ...(c.via ? [{ k: "Where it is", v: `In your ${c.via.provider === "mailchimp" ? "Mailchimp" : "Klaviyo"} for “${c.via.listName}”. ${c.via.scheduledFor ? "It sends it at the time you picked." : "It waits there as a draft until you send it."}`, ...(c.via.url ? { href: c.via.url } : {}) }] : []), ...(c.sent != null ? [{ k: "What happened", v: `Sent to ${c.sent.toLocaleString("en-US")}. ${c.bounced} bounced, ${c.complained} marked it as spam.` }] : [])], cta: { label: "Open it in chat", topic: "email" } })
 
   return (
     <>
@@ -71,6 +75,7 @@ export function EmailView({ data }: { data: EmailData | null }) {
 
       {tab === "flow" && (
         <div className="x3-col x3-top">
+          {!verified && <DomainStep initial={data.sender} />}
           <section>
             <SectionHeader first title="The monthly note" sub="Tap any step to change it." />
             <div className="ax-card x3-flow" role="list" aria-label="How the monthly note runs">
@@ -91,7 +96,10 @@ export function EmailView({ data }: { data: EmailData | null }) {
                   <div className="ax-eb">Issue #{data.issue.number} · {data.issue.subject}</div>
                   <div className="x3-issue__t">{data.listSize ? "This month’s note for your customers." : "The first note I wrote for your customers. Add your list to send it."}</div>
                 </div>
-                {data.listSize ? <Button variant="primary" onClick={() => askAlphaa({ topic: "email", label: "My email" })}>Review & send</Button> : <Button variant="primary" onClick={() => askAlphaa({ chip: data.chips.add })}>Add my list</Button>}
+                <div className="x3-acts">
+                  {data.listSize ? (verified ? <Button variant="primary" onClick={() => askAlphaa({ topic: "email", label: "My email" })}>Review & send</Button> : <Button variant="primary" onClick={toDomain}>Verify your domain first</Button>) : <Button variant="primary" onClick={() => askAlphaa({ chip: data.chips.add })}>Add my list</Button>}
+                  {data.address && <SendThroughButton campaignId={data.issue.id} tools={data.tools} verified={verified && data.listSize > 0} />}
+                </div>
               </div>
               <iframe title={`Issue #${data.issue.number}`} srcDoc={data.issue.html} sandbox="" loading="lazy" />
             </section>
@@ -103,6 +111,7 @@ export function EmailView({ data }: { data: EmailData | null }) {
             </section>
           ) : null}
 
+          {verified && <DomainStep initial={data.sender} />}
           <div className="x3-next"><Glyph name="clock" size={16} /><span><b>Next:</b> a welcome email for each new customer, and a win back note for customers you haven’t seen in a while.</span></div>
         </div>
       )}
@@ -145,6 +154,8 @@ export function EmailView({ data }: { data: EmailData | null }) {
           )}
         </div>
       )}
+
+      {tab === "list" && <div className="x3-col x3-top"><EmailTools tools={data.tools} /></div>}
 
       {tab === "emails" && (
         <div className="x3-col x3-top">

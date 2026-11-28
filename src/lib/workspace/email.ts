@@ -10,6 +10,8 @@ import { addCustomersChip, addressChip, writeChip } from "@/lib/email-campaigns/
 import { getAgentSettings } from "@/lib/agent/settings"
 import type { Chip } from "@/lib/agent/types"
 import { ago, n, whenAhead } from "./common"
+import type { SenderDomain } from "@/lib/email-campaigns/domain-rules"
+import { listIntegrations, providerConfigured, publicView, type IntegrationView } from "@/lib/email-integrations/store"
 
 export type CampaignCard = {
   id: string
@@ -23,7 +25,10 @@ export type CampaignCard = {
   body: string[]
   when: string
   auto: boolean
+  /** Handed to their Mailchimp/Klaviyo (their platform sends it). */
+  via: { provider: "mailchimp" | "klaviyo"; listName: string; url: string | null; scheduledFor: string | null } | null
 }
+export type EmailTool = { configured: boolean; connection: IntegrationView | null }
 export type EmailData = {
   listSize: number
   optedOut: number
@@ -38,32 +43,38 @@ export type EmailData = {
   writingIssue: boolean
   island: string
   chips: { add: Chip; address: Chip; write: Chip }
+  /** The business's own sending domain. Nothing sends from Alphaa until it is verified. */
+  sender: SenderDomain | null
+  tools: { mailchimp: EmailTool; klaviyo: EmailTool }
 }
 
 export async function getEmailData(user: User): Promise<EmailData> {
-  const [contacts, opted, rows, settings, imports, last] = await Promise.all([
+  const [contacts, opted, rows, settings, imports, last, integrations] = await Promise.all([
     getContacts(user.id).catch(() => []),
     optedOutSet(user.id).catch(() => new Set<string>()),
     listCampaigns(user.id, 12).catch(() => []),
     getAgentSettings(user.id),
     db.mockActivity.findMany({ where: { userId: user.id, type: "email_import" }, orderBy: { createdAt: "desc" }, take: 5, select: { title: true, createdAt: true } }),
     lastSentAt(user.id).catch(() => null),
+    listIntegrations(user.id).catch(() => []),
   ])
   const campaigns: CampaignCard[] = rows.map((r) => {
     const c = r.c
-    const status = c.status === "sent" ? `Sent ${c.sentAt ? ago(c.sentAt) : ""}`.trim() : c.status === "sending" ? "Sending now" : c.status === "failed" ? "Didn’t send" : c.status === "scheduled" && c.scheduledFor ? `Goes out ${whenAhead(c.scheduledFor)}` : c.auto && settings.autopilot?.email === "auto" ? "Goes out on its own" : "Draft"
+    const toolName = c.via ? (c.via.provider === "mailchimp" ? "Mailchimp" : "Klaviyo") : ""
+    const status = c.via ? (c.via.scheduledFor ? `Goes out ${Date.parse(c.via.scheduledFor) > Date.now() ? whenAhead(c.via.scheduledFor) : ago(c.via.scheduledFor)} from ${toolName}` : `Draft in ${toolName}`) : c.status === "sent" ? `Sent ${c.sentAt ? ago(c.sentAt) : ""}`.trim() : c.status === "sending" ? "Sending now" : c.status === "failed" ? "Didn’t send" : c.status === "scheduled" && c.scheduledFor ? `Goes out ${whenAhead(c.scheduledFor)}` : c.auto && settings.autopilot?.email === "auto" ? "Goes out on its own" : "Draft"
     return {
       id: r.id,
       subject: c.subject,
       preview: c.preview,
       status,
-      pc: c.status === "sent" ? "g" : c.status === "sending" || c.status === "scheduled" ? "b" : c.status === "failed" ? "a" : "n",
-      sent: c.status === "sent" || c.status === "sending" ? c.sent ?? 0 : null,
+      pc: c.via ? "b" : c.status === "sent" ? "g" : c.status === "sending" || c.status === "scheduled" ? "b" : c.status === "failed" ? "a" : "n",
+      sent: c.via ? null : c.status === "sent" || c.status === "sending" ? c.sent ?? 0 : null,
       bounced: c.bounced ?? 0,
       complained: c.complained ?? 0,
       body: c.paragraphs,
       when: ago((c.sentAt ?? c.touchedAt ?? r.createdAt.toISOString())),
       auto: !!c.auto,
+      via: c.via ? { provider: c.via.provider, listName: c.via.listName, url: c.via.url, scheduledFor: c.via.scheduledFor ?? null } : null,
     }
   })
   // This month's note: the newest draft if it's under a month old, else write one in the background
@@ -104,6 +115,11 @@ export async function getEmailData(user: User): Promise<EmailData> {
     writingIssue: !fresh && writingIssue,
     island: issue ? `Issue #${issue.number} is ready${contacts.length ? "" : " · add your list to send it"}` : "Writing this month’s note for your customers",
     chips: { add: addCustomersChip("Add my customers", true), address: addressChip(address ?? undefined), write: writeChip("Write an email", true) },
+    sender: settings.emailOutreach?.sender ?? null,
+    tools: {
+      mailchimp: { configured: providerConfigured("mailchimp"), connection: publicView(integrations.find((i) => i.provider === "mailchimp") ?? null) },
+      klaviyo: { configured: providerConfigured("klaviyo"), connection: publicView(integrations.find((i) => i.provider === "klaviyo") ?? null) },
+    },
   }
 }
 

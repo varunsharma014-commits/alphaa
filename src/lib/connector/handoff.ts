@@ -9,8 +9,10 @@ import { faqToHtml, mdToHtml, mdFaq } from "@/lib/connector/wordpress"
 import { parseMeta } from "@/lib/content"
 import { codeBox, esc, shell } from "@/lib/connector/mail"
 import { tagSnippet } from "@/lib/connector/script"
+import { getAgentSettings } from "@/lib/agent/settings"
+import { dnsText } from "@/lib/email-campaigns/domain-rules"
 
-export type HandoffWhat = "schema" | "llms" | "page" | "robots" | "post" | "meta" | "sitemap" | "headers" | "refresh" | "tag"
+export type HandoffWhat = "schema" | "llms" | "page" | "robots" | "post" | "meta" | "sitemap" | "headers" | "refresh" | "tag" | "dns"
 export type HandoffInput = { what: HandoffWhat; title?: string; text?: string; url?: string }
 type U = NonNullable<Awaited<ReturnType<typeof db.user.findUnique>>>
 
@@ -43,6 +45,7 @@ function why(what: HandoffWhat, biz: string, user: U): string {
     case "headers": return "Browsers and security scanners check for these standard headers. They take minutes to add and don’t change how the site looks."
     case "sitemap": return "A sitemap lets search engines and AI crawlers find every page, so new pages get picked up in days rather than weeks."
     case "tag": return `One line that adds ${esc(biz)}’s business details for Google (structured data) to every page, and keeps them up to date from Alphaa without anyone editing the site again.`
+    case "dns": return "These records let our customer emails go out from our own domain, signed as ours, so they land in inboxes instead of spam. They don’t change the website or our normal email."
     case "refresh": return "This page has been losing visits from Google (or has links that no longer work). An up-to-date page that answers what people search for today is what Google and AI assistants keep showing."
     case "post":
     case "page": return `AI assistants quote pages that answer customers’ questions directly. This one answers a question customers ask, in a form AI can quote.`
@@ -54,7 +57,15 @@ export async function buildHandoffEmail(user: U, input: HandoffInput): Promise<{
   const biz = bizKnown || "our business"
   const site = user.websiteUrl || "our website"
   let what: string, where: string, check: string, code: string
-  if (input.what === "schema") {
+  if (input.what === "dns") {
+    // Always the records stored for this brand, never text from the browser.
+    const sender = (await getAgentSettings(user.id)).emailOutreach?.sender
+    if (!sender) return { error: "Add your sending address first." }
+    code = dnsText(sender)
+    what = `DNS records for ${esc(sender.domain)} so our emails to customers come from ${esc(sender.from)}.`
+    where = `Add them where the domain ${esc(sender.apex)} is managed (the DNS settings at the domain registrar or Cloudflare). Add each record exactly as shown; keep any records already there.`
+    check = "Once they are saved, tell us and we tap Check again. It usually takes a few minutes, sometimes a few hours."
+  } else if (input.what === "schema") {
     const latest = await db.schemaMarkup.findFirst({ where: { userId: user.id }, orderBy: { generatedAt: "desc" } })
     const blocks = trustedSchemas(latest?.schemas).map((x) => x.jsonLd)
     if (!blocks.length) return { error: "I haven’t written your structured facts yet." }

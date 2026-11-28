@@ -60,12 +60,16 @@ export const writeChip = (label = "Write an email", primary = false): Chip => ({
   },
 })
 
-function draftMessage(r: CampaignRow, listSize: number, blocked: string | null): Message {
+export const DOMAIN_HREF = "/dashboard/email?tab=flow#domain"
+export const verifyDomainChip = (primary = true): Chip => ({ label: "Verify your domain first", primary, action: { type: "link", href: DOMAIN_HREF } })
+
+function draftMessage(r: CampaignRow, listSize: number, blocked: string | null, verified: boolean): Message {
   const c = r.c
   const body = [`Subject: ${c.subject}`, `Preview: ${c.preview}`, "", "Hi <first name>,", "", ...c.paragraphs.flatMap((p) => [p, ""]), c.cta ? `[${c.cta.label}] → ${c.cta.url}` : ""].join("\n").trim()
   const chips: Chip[] = []
-  if (!blocked && listSize) chips.push(op({ op: "send", id: r.id }, `Send to ${listSize.toLocaleString("en-US")} customer${listSize === 1 ? "" : "s"}`, true))
-  chips.push(op({ op: "test", id: r.id }, "Send me a test"))
+  if (!verified) chips.push(verifyDomainChip())
+  else if (!blocked && listSize) chips.push(op({ op: "send", id: r.id }, `Send to ${listSize.toLocaleString("en-US")} customer${listSize === 1 ? "" : "s"}`, true))
+  if (verified) chips.push(op({ op: "test", id: r.id }, "Send me a test"))
   chips.push({
     label: "Edit it",
     action: {
@@ -108,15 +112,19 @@ export async function emailMessages(user: User, note?: string | null): Promise<M
   const address = s.emailOutreach?.address?.trim()
   const next = nextAllowedSend(last)
   const auto = s.autopilot?.email === "auto"
+  const dom = s.emailOutreach?.sender
+  const verified = dom?.status === "verified"
   const out: Message[] = []
 
   const rows = [
     { name: "Your customer list", detail: contacts.length ? `${contacts.length.toLocaleString("en-US")} people` : "Paste them or upload a CSV", status: contacts.length ? "Ready" : "Empty", ok: contacts.length > 0 },
     { name: "Mailing address", detail: address ?? "Required by anti-spam law in every email", status: address ? "Set" : "Needed", ok: !!address },
+    { name: "Sends from", detail: verified ? dom!.from : dom ? `${dom.domain} is waiting on its DNS records` : "Your own domain, so it lands in inboxes as you", status: verified ? "Verified" : "Needed", ok: verified },
     { name: "Sending", detail: auto ? "I send one email a month without asking" : "I ask you before every send", status: auto ? "Automatic" : "Ask first", ok: true },
   ]
   const chips: Chip[] = []
   if (!address) chips.push(addressChip())
+  if (!verified) chips.push(verifyDomainChip(!!address))
   chips.push(addCustomersChip(contacts.length ? "Add more customers" : "Add my customers", !!address && !contacts.length))
   if (!campaigns.some((r) => r.c.status === "draft")) chips.push(writeChip("Write an email", !!address && contacts.length > 0))
   if (address) chips.push(addressChip(address, "Change my address"))
@@ -124,7 +132,7 @@ export async function emailMessages(user: User, note?: string | null): Promise<M
   out.push(agent([
     ...(note ? [{ kind: "text" as const, text: note }] : []),
     { kind: "text", text: "Email your past customers", big: true },
-    { kind: "text", text: "Once a month at most, I write a short email in your voice that gives people a reason to come back. It comes from your business, replies go to you, and anyone can unsubscribe in one click." },
+    { kind: "text", text: "Once a month at most, I write a short email in your voice that gives people a reason to come back. It comes from your own email address, replies go to you, and anyone can unsubscribe in one click." },
     { kind: "sources", items: rows },
     { kind: "chips", items: chips },
   ], "em-head"))
@@ -132,7 +140,7 @@ export async function emailMessages(user: User, note?: string | null): Promise<M
   const draft = campaigns.find((r) => r.c.status === "draft")
   if (draft) {
     const blocked = !address ? "Add your mailing address and it’s ready to send." : next ? `You sent one recently. To keep your customers glad to hear from you, the next one can go on ${next.toLocaleDateString("en-US", { weekday: "long", month: "long", day: "numeric" })}.` : null
-    out.push(draftMessage(draft, contacts.length, blocked))
+    out.push(draftMessage(draft, contacts.length, blocked, verified))
   }
 
   // Put on the content calendar by the owner: goes out at that time (lib/calendar/due.ts).
@@ -159,7 +167,7 @@ export async function emailMessages(user: User, note?: string | null): Promise<M
     out.push(agent([
       { kind: "sources", title: "Emails sent", items: past.map((r) => ({
         name: r.c.subject,
-        detail: r.c.status === "sent" ? `${day(r.c.sentAt ?? r.updatedAt)} · ${(r.c.sent ?? 0).toLocaleString("en-US")} sent${r.c.failed ? `, ${r.c.failed} didn’t go` : ""}${r.c.bounced ? `, ${r.c.bounced} bounced` : ""}${r.c.complained ? `, ${r.c.complained} marked as spam` : ""}` : `${day(r.updatedAt)} · didn’t send`,
+        detail: r.c.via ? `${day(r.c.via.at)} · handed to ${r.c.via.provider === "mailchimp" ? "Mailchimp" : "Klaviyo"} for “${r.c.via.listName}”${r.c.via.scheduledFor ? `, goes out ${day(r.c.via.scheduledFor)}` : ", waiting there as a draft"}` : r.c.status === "sent" ? `${day(r.c.sentAt ?? r.updatedAt)} · ${(r.c.sent ?? 0).toLocaleString("en-US")} sent${r.c.failed ? `, ${r.c.failed} didn’t go` : ""}${r.c.bounced ? `, ${r.c.bounced} bounced` : ""}${r.c.complained ? `, ${r.c.complained} marked as spam` : ""}` : `${day(r.updatedAt)} · didn’t send`,
         status: r.c.status === "sent" ? "Sent" : "Failed",
         ok: r.c.status === "sent",
       })) },

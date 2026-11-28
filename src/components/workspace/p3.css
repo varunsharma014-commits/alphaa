@@ -159,7 +159,7 @@
 .ax .x3-swaps { background: var(--x-soft); border-radius: var(--x-r-sm); padding: 12px 14px; display: flex; flex-direction: column; gap: 4px; font-size: var(--x-fs-sm); }
 
 /* ── Email ───────────────────────────────────────────────────────── */
-.ax .x3-flow { display: grid; grid-template-columns: repeat(5, minmax(0, 1fr)); gap: 12px; padding: 22px; margin-top: 14px; background-color: var(--x-surf); background-image: radial-gradient(var(--x-line) 1.2px, transparent 1.2px); background-size: 18px 18px; }
+.ax .x3-flow { display: grid; grid-template-columns: repeat(auto-fit, minmax(120px, 1fr)); gap: 12px; padding: 22px; margin-top: 14px; background-color: var(--x-surf); background-image: radial-gradient(var(--x-line) 1.2px, transparent 1.2px); background-size: 18px 18px; }
 .ax .x3-node { position: relative; text-align: left; background: var(--x-surf); border: 1px solid var(--x-line); border-radius: 16px; padding: 14px; box-shadow: var(--x-shadow); font: inherit; color: inherit; cursor: pointer; min-width: 0; min-height: 44px; display: flex; flex-direction: column; gap: 4px; transition: box-shadow .18s var(--x-ease), transform .18s var(--x-ease), border-color .18s; }
 .ax .x3-node:hover { box-shadow: var(--x-float); transform: translateY(-2px); }
 .ax .x3-node:active { transform: scale(.98); }

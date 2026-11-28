@@ -12,7 +12,7 @@ export const MAX_CONTACTS = 2000
 export const SEND_GAP_DAYS = 7 // at most one campaign per brand per week
 export const CONSENT_TEXT = "Everyone on this list bought from me or asked to hear from me, and I can show it if asked."
 
-export type Contact = { e: string; n?: string; at: string; src: "paste" | "csv" }
+export type Contact = { e: string; n?: string; at: string; src: "paste" | "csv" | "mailchimp" | "klaviyo" }
 
 export type Campaign = {
   v: 1
@@ -38,6 +38,9 @@ export type Campaign = {
   touchedAt?: string // last write (MockActivity has no updatedAt)
   /** Content calendar: the owner put it on the calendar; /api/cron/due sends it at this time (lib/calendar/due.ts). */
   scheduledFor?: string
+  /** Handed to the owner's own Mailchimp/Klaviyo (lib/email-integrations): status becomes "sent" with `via`,
+   *  their platform sends it. `scheduledFor` there = the time the owner approved; none = a draft in their tool. */
+  via?: { provider: "mailchimp" | "klaviyo"; remoteId: string; listName: string; at: string; url: string | null; scheduledFor?: string }
 }
 
 const EMAIL_RE = /^[^@\s,;<>"]+@[^@\s,;<>"]+\.[a-z]{2,}$/i
@@ -79,7 +82,7 @@ async function saveContacts(userId: string, contacts: Contact[]) {
 }
 
 /** Adds new contacts (existing addresses keep their first entry). People who opted out are not re-added. */
-export async function addContacts(userId: string, incoming: Contact[], source: string): Promise<{ added: number; already: number; optedOut: number; overCap: number; total: number }> {
+export async function addContacts(userId: string, incoming: Contact[], source: string, consent: string = CONSENT_TEXT): Promise<{ added: number; already: number; optedOut: number; overCap: number; total: number }> {
   const [current, optouts] = await Promise.all([getContacts(userId), optedOutSet(userId)])
   const have = new Set(current.map((c) => c.e))
   let added = 0, already = 0, optedOut = 0, overCap = 0
@@ -93,7 +96,7 @@ export async function addContacts(userId: string, incoming: Contact[], source: s
     added++
   }
   if (added) await saveContacts(userId, next)
-  await db.mockActivity.create({ data: { userId, type: "email_import", title: `Added ${added} customer${added === 1 ? "" : "s"} to your email list`, metadata: { added, already, optedOut, overCap, source, consent: CONSENT_TEXT, consentAt: new Date().toISOString() } } })
+  await db.mockActivity.create({ data: { userId, type: "email_import", title: `Added ${added} customer${added === 1 ? "" : "s"} to your email list`, metadata: { added, already, optedOut, overCap, source, consent, consentAt: new Date().toISOString() } } })
   return { added, already, optedOut, overCap, total: next.length }
 }
 

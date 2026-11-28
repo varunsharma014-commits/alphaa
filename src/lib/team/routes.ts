@@ -70,6 +70,8 @@ export const ROUTE_POLICY: Entry[] = [
   entry("POST", "/api/crawl", "create"),
   entry("POST", "/api/credits", "billing"),
   entry("POST", "/api/dashboard/scan", "create"),
+  entry("POST", "/api/email/domain", "settings"), // the brand's own sending domain (start/check/remove)
+  entry("POST", "/api/email/integrations", "self"), // push/schedule = publish; import = settings; key/lists/pick/disconnect = connect
   entry("POST", "/api/gbp/generate", "create"),
   entry("POST", "/api/gbp/generate-month", "create"),
   entry("POST", "/api/gbp/posts/:id/publish", "publish"),
@@ -132,6 +134,8 @@ export const GET_POLICY: Entry[] = [
   entry("GET", "/api/connect/webflow/finish", "connect"),
   entry("GET", "/api/connect/wix/start", "connect"),
   entry("GET", "/api/connect/wix/callback", "connect"),
+  entry("GET", "/api/email/connect/:provider", "connect"),
+  entry("GET", "/api/email/connect/:provider/callback", "connect"),
   entry("GET", "/api/gads/connect", "connect"),
   entry("GET", "/api/gads/callback", "connect"),
   entry("GET", "/api/integrations/google/connect", "connect"),

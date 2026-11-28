@@ -1,0 +1,25 @@
+/* Email & Flows setup (EmailSetup.tsx): sending domain records + Mailchimp/Klaviyo cards. All under .ax. */
+.ax .xe-mut { color: var(--x-mut); margin: 0; }
+.ax .xe-steps { margin: 0; padding: 0 0 0 20px; list-style: decimal; display: flex; flex-direction: column; gap: 8px; font-size: var(--x-fs-sm); }
+.ax .xe-steps li b { display: block; font-weight: 600; }
+.ax .xe-steps li span { color: var(--x-mut); }
+.ax .xe-recs { display: flex; flex-direction: column; gap: 10px; }
+.ax .xe-rec { border: 1px solid var(--x-line, rgba(0, 0, 0, 0.08)); border-radius: var(--x-r-sm); padding: 12px 14px; display: flex; flex-direction: column; gap: 8px; min-width: 0; }
+.ax .xe-rec__l { font-weight: 600; font-size: var(--x-fs-sm); }
+.ax .xe-kv { margin: 0; display: flex; flex-direction: column; gap: 6px; }
+.ax .xe-kv > div { display: grid; grid-template-columns: 104px minmax(0, 1fr); gap: 8px; align-items: start; }
+.ax .xe-kv dt { font-size: var(--x-fs-xs); color: var(--x-mut); padding-top: 4px; }
+.ax .xe-kv dd { margin: 0; display: flex; gap: 8px; align-items: flex-start; min-width: 0; }
+.ax .xe-kv code { font-family: ui-monospace, SFMono-Regular, Menlo, monospace; font-size: var(--x-fs-xs); background: rgba(0, 0, 0, 0.04); border-radius: 6px; padding: 4px 6px; overflow-wrap: anywhere; word-break: break-all; min-width: 0; flex: 1; }
+.ax .xe-kv .xe-val { max-height: 88px; overflow: auto; }
+.ax .xe-kv dd .ax-btn { flex: none; }
+.ax .xe-tools { display: grid; grid-template-columns: repeat(auto-fit, minmax(280px, 1fr)); gap: 12px; }
+.ax .xe-mark { width: 28px; height: 28px; border-radius: 8px; display: inline-flex; align-items: center; justify-content: center; font-weight: 700; font-size: var(--x-fs-sm); color: #111114; }
+.ax .xe-mark--mailchimp { background: #fdf3c4; }
+.ax .xe-mark--klaviyo { background: #e9e4fb; }
+.ax .xe-bul { margin: 0 0 12px; padding-left: 18px; list-style: disc; display: flex; flex-direction: column; gap: 6px; font-size: var(--x-fs-sm); color: var(--x-mut); }
+@media (max-width: 480px) {
+  .ax .xe-kv > div { grid-template-columns: 1fr; gap: 4px; }
+  .ax .xe-kv dt { padding-top: 0; }
+  .ax .xe-tools { grid-template-columns: 1fr; }
+}
