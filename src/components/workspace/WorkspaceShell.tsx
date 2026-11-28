@@ -102,6 +102,8 @@ export function WorkspaceShell({ data, theme: initialTheme, admin, children, sho
   const apAllowed = ap ? can(role, "autopilot") : can(role, "autopilot_consent")
   const [drawer, setDrawer] = useState(false)
   const lit = activeNav(pathname)
+  // Account pages (Plans, settings, billing, admin) are forms, not work: no ask bar there.
+  const noAsk = /^\/dashboard\/(upgrade|settings|admin)(\/|$)/.test(pathname)
   const [more, setMore] = useState(() => moreOpenFor(pathname) || lit.key === "admin")
   useEffect(() => { if (moreOpenFor(pathname)) setMore(true) }, [pathname])
   const [chat, setChat] = useState(false)
@@ -292,7 +294,7 @@ export function WorkspaceShell({ data, theme: initialTheme, admin, children, sho
   return (
     <RoleContext.Provider value={role}>
     <div data-dashboard-root="" data-agent="" data-theme={theme} data-brand="blue">
-      <div className="ax">
+      <div className={`ax${noAsk ? " ax-noask" : ""}`}>
         <div className="ax-top">
           <button type="button" className="ic" onClick={() => setDrawer(true)} aria-label="Open menu" aria-expanded={drawer}><Icon name="more" size={22} /></button>
           <Link href="/dashboard" className="mid"><span className="ax-orb" style={{ width: 16, height: 16 }} />Alphaa</Link>
@@ -376,7 +378,7 @@ export function WorkspaceShell({ data, theme: initialTheme, admin, children, sho
           )}
         </main>
 
-        {!chat && (
+        {!chat && !noAsk && (
           <div className="ax-cmdw">
             <div className="ax-chips">
               {suggest.map((s) => <button key={s.label} type="button" onClick={() => open({ topic: s.topic, say: s.say, label: s.topic ? s.label : undefined })}>{s.label}</button>)}
