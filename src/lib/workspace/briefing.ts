@@ -450,7 +450,7 @@ async function getConnected(user: User): Promise<BriefingData["connected"]> {
   const list: ConnectStep[] = [
     { key: "google", label: "Google listing", ok: !!integ?.gmbLocationId, act: { label: "Connect your Google listing", href: "/api/integrations/google/connect?go=1" } },
     { key: "ga", label: "Google Analytics", ok: !!integ?.gaPropertyId, act: { label: integ ? "Pick your Analytics property" : "Connect Google Analytics", href: integ ? "/dashboard/settings/integrations" : "/api/integrations/google/connect?go=1" } },
-    { key: "site", label: "Your website", ok: !!(s.wp || s.site), act: { label: "Connect your website", chip: { label: "Connect my website", action: { type: "wp-connect" } } } },
+    { key: "site", label: "Your website", ok: !!(s.wp || s.site || s.tagSeen || s.tagCheck?.inHtml), act: { label: "Connect your website", chip: { label: "Connect my website", action: { type: "wp-connect" } } } },
   ]
   if (hasPro(user)) list.push({ key: "tracking", label: "Lead tracking", ok: !!s.tracking?.on, act: { label: "Turn on lead tracking", topic: "tracking" } })
   return { n: list.filter((x) => x.ok).length, total: list.length, next: list.find((x) => !x.ok)?.act ?? null, steps: list }

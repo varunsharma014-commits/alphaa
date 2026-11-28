@@ -1,11 +1,13 @@
 "use client"
 
 import { useCallback, useEffect, useState } from "react"
-import { Button, ChannelMark, ConnectionCard, Field, PageHeader, SectionHeader, Skeleton, TextInput, useConfirm } from "@/components/workspace/ui"
+import { Button, ChannelMark, ConnectionCard, Field, PageHeader, SectionHeader, Skeleton, TextInput, sinceText, useConfirm } from "@/components/workspace/ui"
 import { PlatformIcon } from "@/components/brand/PlatformIcon"
 import { PLATFORMS, PLATFORM_NAME, NONE_AVAILABLE, type Availability } from "@/lib/connector/platforms"
 import type { Platform } from "@/lib/connector/types"
+import type { ScriptState } from "@/lib/connector/script"
 import { SettingsTabs } from "./SettingsTabs"
+import { ScriptInstall } from "./ScriptInstall"
 import "./settings.css"
 
 // Your website: which site I publish to, whether the connection still works (live ping), and
@@ -42,6 +44,9 @@ export function WebsiteView() {
   const [picking, setPicking] = useState(false)
   const [shopFor, setShopFor] = useState(false)
   const [shop, setShop] = useState("")
+  // Sites not on the four platforms: the Alphaa script (lib/connector/script.ts).
+  const [script, setScript] = useState<ScriptState | null>(null)
+  const [custom, setCustom] = useState(false)
   const { confirm, node } = useConfirm()
 
   const load = useCallback(async () => {
@@ -51,6 +56,8 @@ export function WebsiteView() {
       const r = await fetch("/api/connect/status")
       if (!r.ok) throw new Error()
       setStatus((await r.json()) as Status)
+      const sr = await fetch("/api/connect/script").catch(() => null)
+      if (sr?.ok) setScript((await sr.json()) as ScriptState)
     } catch {
       setError("I couldn’t load your website connection. Try again in a minute.")
     } finally {
@@ -81,9 +88,20 @@ export function WebsiteView() {
   }
 
   const choose = (p: Platform) => {
+    setCustom(false)
     if (p === "shopify") return setShopFor(true)
     window.location.href = startHref(p)
   }
+
+  const shopForm = (
+        <form className="xs-invite" onSubmit={(e) => { e.preventDefault(); if (shop.trim()) window.location.href = startHref("shopify", shop.trim()) }}>
+          <Field label="Your Shopify store address" hint="It ends in .myshopify.com. Find it in Shopify under Settings, then Domains.">
+            <TextInput value={shop} onChange={(e) => setShop(e.target.value)} placeholder="yourstore.myshopify.com" autoFocus inputMode="url" />
+          </Field>
+          <span aria-hidden="true" />
+          <Button type="submit" variant="primary" disabled={!shop.trim()}>Connect Shopify</Button>
+        </form>
+  )
 
   const picker = (
     <div className="xs-stack flush">
@@ -99,17 +117,16 @@ export function WebsiteView() {
             </button>
           )
         })}
+        {!connected && (
+          <button type="button" aria-current={custom || undefined} onClick={() => { setCustom(true); setShopFor(false) }}>
+            <ChannelMark channel="web" size={30} />
+            <b>Other / custom site</b>
+            <small>Add my script</small>
+          </button>
+        )}
       </div>
-      {shopFor && (
-        <form className="xs-invite" onSubmit={(e) => { e.preventDefault(); if (shop.trim()) window.location.href = startHref("shopify", shop.trim()) }}>
-          <Field label="Your Shopify store address" hint="It ends in .myshopify.com. Find it in Shopify under Settings, then Domains.">
-            <TextInput value={shop} onChange={(e) => setShop(e.target.value)} placeholder="yourstore.myshopify.com" autoFocus inputMode="url" />
-          </Field>
-          <span aria-hidden="true" />
-          <Button type="submit" variant="primary" disabled={!shop.trim()}>Connect Shopify</Button>
-        </form>
-      )}
-      <p className="xs-fine">Someone else runs your site? Skip this. On any fix, tap “Email it to my web person” and I send them the exact change.</p>
+      {shopFor && shopForm}
+      {!custom && <p className="xs-fine">Someone else runs your site? Pick Other / custom site and I email them one line to add. On any fix, tap “Email it to my web person” and I send them the exact change.</p>}
     </div>
   )
 
@@ -144,6 +161,35 @@ export function WebsiteView() {
               </>
             )}
           </>
+        ) : script?.live ? (
+          <>
+            <ConnectionCard
+              logo={<ChannelMark channel="web" size={28} />}
+              name="Your website"
+              state="ok"
+              status={<>Connected (custom script){script.seenHost ? <> on {script.seenHost}</> : null}</>}
+              synced={script.seenAt ? `Last seen ${sinceText(script.seenAt)}` : script.checkedAt ? `Found on your homepage ${sinceText(script.checkedAt)}` : undefined}
+              preview="Your script adds your business details for Google to every page and runs lead tracking. Posts and page fixes I email to your web person, or connect a platform below to let me publish them myself."
+            >
+              <div className="xs-row">
+                <Button size="sm" onClick={() => setPicking((v) => !v)}>{picking ? "Hide the options" : "Show my script"}</Button>
+              </div>
+            </ConnectionCard>
+            {picking && <ScriptInstall script={script} onChange={setScript} />}
+            <SectionHeader title="Want me to publish posts too?" sub="If your site is on one of these, connect it and I publish what you approve myself." />
+            <div className="xs-stack flush">
+              <div className="xs-pick">
+                {PLATFORMS.map((p) => (
+                  <button key={p} type="button" disabled={!available[p]} onClick={() => choose(p)}>
+                    <PlatformIcon platform={p} size={30} />
+                    <b>{PLATFORM_NAME[p]}</b>
+                    <small>{!available[p] ? "Coming soon" : p === "wordpress" ? "Free plugin" : "One-click app"}</small>
+                  </button>
+                ))}
+              </div>
+              {shopFor && shopForm}
+            </div>
+          </>
         ) : (
           <>
             <ConnectionCard
@@ -155,6 +201,7 @@ export function WebsiteView() {
             />
             <SectionHeader title="Where is your site built?" sub="Pick yours. It takes about a minute." />
             {picker}
+            {custom && script && <ScriptInstall script={script} onChange={setScript} />}
           </>
         )}
       </div>

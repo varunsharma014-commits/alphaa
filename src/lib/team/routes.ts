@@ -61,6 +61,7 @@ export const ROUTE_POLICY: Entry[] = [
   entry("PUT DELETE", "/api/competitors/:id", "settings"),
   entry("POST", "/api/concierge", "create"), // retired, 410
   entry("POST", "/api/connect/disconnect", "connect"),
+  entry("POST", "/api/connect/script", "connect"), // "Check it's installed" for the custom-site script
   entry("POST", "/api/connect/visit", "create"), // visit beacon
   entry("POST", "/api/connect/wp/hello", "create"), // plugin handshake (key-signed)
   entry("POST", "/api/connect/wp/push", "publish"),

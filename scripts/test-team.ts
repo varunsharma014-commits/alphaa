@@ -135,7 +135,7 @@ async function main() {
     }
     assert.deepEqual(missing, [], `Classify these in src/lib/team/routes.ts:\n${missing.join("\n")}`)
     // GETs that start or finish a connection, or hand out a token, must not be open reads.
-    const READ_OK = new Set(["/api/connect/status", "/api/connect/wp/status"])
+    const READ_OK = new Set(["/api/connect/status", "/api/connect/wp/status", "/api/connect/script"])
     const openConnect = files
       .map((f) => "/api/" + relative(root, f).replace(/\/route\.ts$/, "").replace(/\[([^\]]+)\]/g, "x$1"))
       .filter((p) => !p.startsWith("/api/cron/") && /(^|\/)(connect|callback|start|finish|token)(\/|$)/.test(p) && !READ_OK.has(p))

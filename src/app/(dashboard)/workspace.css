@@ -210,7 +210,7 @@
 /* Older detail pages render inside the shell with their own styles. */
 .ax .ax-legacy.ag-main { height: auto; overflow: visible; display: block; background: transparent; }
 .ax .ax-legacy .ag-legacy { padding-top: 76px; padding-bottom: 220px; }
-/* Account pages have no ask bar, so no room is kept for it. */
+/* Pages without the ask bar (everything but the work pages) keep no room for it. */
 .ax-noask .ax-stage, .ax.ax-noask .ax-legacy .ag-legacy { padding-bottom: 72px; }
 
 /* ── Mobile top bar + drawer ─────────────────────────────────────────────── */

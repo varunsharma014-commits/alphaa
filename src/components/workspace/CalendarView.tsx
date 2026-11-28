@@ -5,6 +5,7 @@ import Link from "next/link"
 import type { CalItem, CalKind } from "@/lib/calendar/items"
 import { bestFor, CHANNEL_NAME, nextSlots, timeOnDay, type Best, type Channel } from "@/lib/calendar/best-time"
 import { addDays, DAY_SHORT, dateKey, dowOfKey, hourLabel, isValidTz, parseKey, tzLabel, whenLabel, zonedParts, zonedToUtc, type TzFrom } from "@/lib/calendar/tz"
+import { toast as sonner } from "sonner"
 import { AI_NOTE, toast } from "@/lib/workspace/events"
 import { Button, ChannelMark, FilterPills, Modal, Pill, Segmented, Sheet, Skeleton, useTabParam, type Channel as Mark } from "./ui"
 
@@ -152,7 +153,7 @@ export function CalendarView({ api = liveApi, initial }: { api?: CalApi; initial
   const times = useMemo(() => ({ at: "", tz, channels: data?.best ?? {} }), [data, tz])
   const bestOf = (it: CalItem) => bestFor(times, it.channels)
 
-  async function doMove(it: CalItem, at: string, confirm = false) {
+  async function doMove(it: CalItem, at: string, confirm = false, undoable = false) {
     if (busy) return
     setBusy(true)
     const r = await api.move(it, at, confirm)
@@ -164,7 +165,19 @@ export function CalendarView({ api = liveApi, initial }: { api?: CalApi; initial
     setAsk(null)
     setOpen(null)
     setData((d) => d && { ...d, items: d.items.map((x) => x.key === it.key ? { ...x, at: r.at, status: "scheduled", ownerOk: x.ownerOk || r.approved || confirm, windowEnd: r.approved || confirm ? null : x.windowEnd } : x) })
-    toast(`${it.status === "scheduled" ? "Moved to" : "Scheduled for"} ${whenLabel(r.at, tz)}${r.approved ? ". Moving it was your OK." : ""}`)
+    const text = `${it.status === "scheduled" ? "Moved to" : "Scheduled for"} ${whenLabel(r.at, tz)}${r.approved ? ". Moving it was your OK." : ""}`
+    // A drag gets an Undo: a scheduled item goes back to its old time, anything else back to waiting.
+    if (undoable) sonner(text, { id: `cal-${it.key}`, duration: 8000, action: { label: "Undo", onClick: () => void undoMove(it) } })
+    else toast(text)
+    setTick((t) => t + 1)
+  }
+  async function undoMove(prev: CalItem) {
+    if (prev.status === "scheduled" && prev.at && Date.parse(prev.at) > Date.now() + 5 * 60_000) return doMove(prev, prev.at)
+    setBusy(true)
+    const r = await api.stop(prev)
+    setBusy(false)
+    if (!r.ok) return toast(r.error ?? "That didn’t undo. Try again.")
+    toast("Undone. It won’t go out until you pick a time.")
     setTick((t) => t + 1)
   }
   async function doStop(it: CalItem) {
@@ -187,12 +200,39 @@ export function CalendarView({ api = liveApi, initial }: { api?: CalApi; initial
 
   // ── Drag and drop (pointer events: mouse + pen at once, touch after a long-press) ─────────
   const [drag, setDrag] = useState<{ it: CalItem; x: number; y: number; over: string | null } | null>(null)
-  const gesture = useRef<{ it: CalItem; id: number; x: number; y: number; type: string; live: boolean; timer: number | null } | null>(null)
+  const gesture = useRef<{ it: CalItem; id: number; x: number; y: number; cx: number; cy: number; type: string; live: boolean; timer: number | null } | null>(null)
   const suppressClick = useRef(false)
+  // The day/hour under the pointer. elementsFromPoint looks THROUGH the floating ask bar, the status
+  // island and the drag ghost, so a day half hidden behind them still takes the drop.
   const targetAt = (x: number, y: number) => {
-    const el = document.elementFromPoint(x, y)?.closest<HTMLElement>("[data-day]")
+    const el = document.elementsFromPoint(x, y).map((e) => e.closest<HTMLElement>(".ax-cal [data-day]")).find(Boolean)
     return el ? { day: el.dataset.day!, hour: el.dataset.hour ? Number(el.dataset.hour) : null, key: `${el.dataset.day}:${el.dataset.hour ?? ""}` } : null
   }
+  // Near the top or bottom edge while dragging, the page scrolls, so days below the fold are reachable.
+  const dragging = !!drag
+  useEffect(() => {
+    if (!dragging) return
+    let sc: HTMLElement | null = document.querySelector<HTMLElement>(".ax-cal")
+    while (sc && sc !== document.body) { const o = getComputedStyle(sc).overflowY; if ((o === "auto" || o === "scroll") && sc.scrollHeight > sc.clientHeight) break; sc = sc.parentElement }
+    const body = document.body
+    const el: HTMLElement = sc && sc !== body ? sc : body.scrollHeight > body.clientHeight && /auto|scroll/.test(getComputedStyle(body).overflowY) ? body : (document.scrollingElement as HTMLElement)
+    let raf = 0
+    const step = () => {
+      const g = gesture.current
+      if (g?.live && g.it.movable) {
+        const h = window.innerHeight, top = 96, bottom = 150
+        const dy = g.cy < top ? -Math.ceil((top - g.cy) / 5) : g.cy > h - bottom ? Math.ceil((g.cy - (h - bottom)) / 5) : 0
+        if (dy) {
+          const before = el.scrollTop
+          el.scrollTop = before + Math.max(-26, Math.min(26, dy))
+          if (el.scrollTop !== before) { const t = targetAt(g.cx, g.cy); setDrag((d) => d && { ...d, over: t?.key ?? null }) }
+        }
+      }
+      raf = window.requestAnimationFrame(step)
+    }
+    raf = window.requestAnimationFrame(step)
+    return () => window.cancelAnimationFrame(raf)
+  }, [dragging])
   useEffect(() => {
     const end = (e: PointerEvent, cancel: boolean) => {
       const g = gesture.current
@@ -204,21 +244,24 @@ export function CalendarView({ api = liveApi, initial }: { api?: CalApi; initial
       window.setTimeout(() => { suppressClick.current = false }, 50)
       setDrag(null)
       if (cancel) return
+      // Items that can't be scheduled yet (published, or something to connect first) say why.
+      if (!g.it.movable) return toast(g.it.why ?? "This one can’t be moved.")
       const t = targetAt(e.clientX, e.clientY)
-      if (!t) return
+      if (!t) return toast("Drop it on a day to schedule it.")
       const at = dropAt(g.it, t.day, t.hour)
-      if (at && at !== g.it.at) void doMove(g.it, at)
+      if (at && at !== g.it.at) void doMove(g.it, at, false, true)
     }
     const move = (e: PointerEvent) => {
       const g = gesture.current
       if (!g || e.pointerId !== g.id) return
+      g.cx = e.clientX; g.cy = e.clientY
       const far = Math.hypot(e.clientX - g.x, e.clientY - g.y) > (g.type === "touch" ? 10 : 5)
       if (!g.live) {
         if (g.type === "touch") { if (far && g.timer) { window.clearTimeout(g.timer); gesture.current = null } return }
         if (!far) return
         g.live = true
       }
-      const t = targetAt(e.clientX, e.clientY)
+      const t = g.it.movable ? targetAt(e.clientX, e.clientY) : null
       setDrag({ it: g.it, x: e.clientX, y: e.clientY, over: t?.key ?? null })
     }
     // While a touch drag is live, the page must not scroll under the finger.
@@ -240,8 +283,10 @@ export function CalendarView({ api = liveApi, initial }: { api?: CalApi; initial
     }
   })
   const onDown = (it: CalItem) => (e: React.PointerEvent) => {
-    if (!it.movable || (e.pointerType === "mouse" && e.button !== 0)) return
-    const g = { it, id: e.pointerId, x: e.clientX, y: e.clientY, type: e.pointerType, live: false, timer: null as number | null }
+    // Unmovable items still start a gesture, so a drag says why instead of doing nothing.
+    if (e.pointerType === "mouse" && e.button !== 0) return
+    if (e.pointerType === "mouse") e.preventDefault() // no text selection while dragging
+    const g = { it, id: e.pointerId, x: e.clientX, y: e.clientY, cx: e.clientX, cy: e.clientY, type: e.pointerType, live: false, timer: null as number | null }
     if (e.pointerType === "touch") {
       g.timer = window.setTimeout(() => {
         if (gesture.current !== g) return
@@ -259,14 +304,14 @@ export function CalendarView({ api = liveApi, initial }: { api?: CalApi; initial
     const time = it.at ? (() => { const p = zonedParts(Date.parse(it.at!), tz); return hourLabel(p.h, p.mi) })() : null
     const marks: Mark[] = it.kind === "social" ? it.channels.map((c) => MARK[c]).filter((c): c is Mark => !!c) : it.kind === "gbp" ? ["google"] : it.kind === "site" ? ["web"] : ["email"]
     const nets = it.kind === "social" && it.channels.length > 0
-    const cls = `ax-cal-chip s-${it.status}${drag?.it.key === it.key ? " dragging" : ""}${it.movable ? " mv" : ""}${nextUp?.key === it.key ? " next" : ""}`
+    const cls = `ax-cal-chip s-${it.status}${drag?.it.key === it.key ? " dragging" : ""}${it.movable ? " mv" : " lk"}${nextUp?.key === it.key ? " next" : ""}`
     return (
       <button
         key={it.key}
         type="button"
         className={cls}
         style={{ "--c": t.ink, "--t": t.tint, "--s": t.soft } as React.CSSProperties}
-        title={it.title}
+        title={it.movable ? it.title : `${it.title}. ${it.why ?? "This one can’t be moved."}`}
         onPointerDown={onDown(it)}
         onClick={() => { if (!suppressClick.current) setOpen(it) }}
         onContextMenu={(e) => { if (gesture.current?.type === "touch") e.preventDefault() }}
@@ -323,13 +368,14 @@ export function CalendarView({ api = liveApi, initial }: { api?: CalApi; initial
   }
 
   const agenda = () => {
-    const withItems = days.filter((d) => (byDay.get(d) ?? []).length)
+    // While dragging, every day from today on is a drop target (empty ones too).
+    const withItems = days.filter((d) => (byDay.get(d) ?? []).length || (drag?.it.movable && d >= today))
     return (
       <div className="ax-cal-agenda">
         {withItems.length ? withItems.map((day) => (
           <section key={day} data-day={day} className={`ad${drag?.over === `${day}:` ? " over" : ""}`}>
             <h3>{day === today ? "Today" : day === addDays(today, 1) ? "Tomorrow" : dayTitle(day)}</h3>
-            <div className="ls">{(byDay.get(day) ?? []).map((it) => chip(it))}</div>
+            <div className="ls">{(byDay.get(day) ?? []).map((it) => chip(it))}{!(byDay.get(day) ?? []).length && <span className="ax-cal-drop">Drop here</span>}</div>
           </section>
         )) : <p className="ax-cal-empty">Nothing scheduled in these 4 weeks{filter !== "all" ? " for this channel" : ""}. Ask me to run your week and it fills up.</p>}
       </div>
@@ -362,7 +408,7 @@ export function CalendarView({ api = liveApi, initial }: { api?: CalApi; initial
       {waiting.length > 0 && (
         <div className="ax-cal-tray" aria-label="Waiting for a time">
           <b>Waiting for a time ({waiting.length})</b>
-          <span className="sub">Drop one on a day, or open it and pick a time. That’s your OK to post it.</span>
+          <span className="sub">{waiting.some((it) => it.movable) ? "Drag one onto a day, or open it and pick a time. That’s your OK to post it." : "These need one thing from you before I can schedule them. Open one to see what."}</span>
           <div className="ls">{waiting.map((it) => chip(it))}</div>
         </div>
       )}
@@ -374,9 +420,11 @@ export function CalendarView({ api = liveApi, initial }: { api?: CalApi; initial
       <p className="ax-cal-tz">Times in {tzLabel(tz)}{data?.tzFrom === "business" ? ", from your business address" : data?.tzFrom === "owner" ? ", the zone you picked" : ""} · <TzPicker tz={tz} onPick={async (z) => { if (await api.saveTz(z)) { setTz(z); setTick((t) => t + 1); toast(`Times now show in ${tzLabel(z)}`) } else toast("That didn’t save. Try again.") }} /></p>
 
       {drag && (
-        <div className="ax-cal-ghost" style={{ left: drag.x, top: drag.y, "--c": toneOf(drag.it.kind).ink, "--t": toneOf(drag.it.kind).tint } as React.CSSProperties} aria-hidden="true">
-          {drag.it.title}
-          {drag.over && (() => { const [day, hr] = drag.over.split(":"); const at = dropAt(drag.it, day, hr ? Number(hr) : null); return at ? <small>{whenLabel(at, tz)}</small> : null })()}
+        <div className={`ax-cal-ghost${drag.it.movable ? "" : " no"}`} style={{ left: drag.x, top: drag.y, "--c": toneOf(drag.it.kind).ink, "--t": toneOf(drag.it.kind).tint } as React.CSSProperties} aria-hidden="true">
+          <span className="gt">{drag.it.title}</span>
+          {!drag.it.movable ? <small>{drag.it.why ?? "This one can’t be moved."}</small>
+            : drag.over ? (() => { const [day, hr] = drag.over.split(":"); const at = dropAt(drag.it, day, hr ? Number(hr) : null); const late = !!at && Date.parse(at) < Date.now() + 5 * 60_000; return at ? <small className={late ? "past" : ""}>{late ? "That time has passed. Pick a later day." : `Drop for ${whenLabel(at, tz)}`}</small> : null })()
+              : <small>Drop it on a day</small>}
         </div>
       )}
 

@@ -102,8 +102,10 @@ export function WorkspaceShell({ data, theme: initialTheme, admin, children, sho
   const apAllowed = ap ? can(role, "autopilot") : can(role, "autopilot_consent")
   const [drawer, setDrawer] = useState(false)
   const lit = activeNav(pathname)
-  // Account pages (Plans, settings, billing, admin) are forms, not work: no ask bar there.
-  const noAsk = /^\/dashboard\/(upgrade|settings|admin)(\/|$)/.test(pathname)
+  // The ask bar shows only on the work pages (owner, 2026-11-28): Briefing, Research,
+  // Social (incl. calendar), Email and Ads (incl. the ad plan). Everywhere else (Tracking,
+  // More/detail pages, settings, Plans, admin) it is hidden; ⌘K still opens the chat.
+  const noAsk = !/^\/dashboard(\/(research|social|email|ads)(\/.*)?)?\/?$/.test(pathname)
   const [more, setMore] = useState(() => moreOpenFor(pathname) || lit.key === "admin")
   useEffect(() => { if (moreOpenFor(pathname)) setMore(true) }, [pathname])
   const [chat, setChat] = useState(false)

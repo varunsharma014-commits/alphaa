@@ -62,7 +62,7 @@ export async function getShellData(user: User, viewer?: { role: Role; name: stri
   const channels = [
     !!integ?.gmbLocationId,
     !!(integ?.gaPropertyId || integ?.gscSiteUrl),
-    !!(s.wp || s.site?.platform),
+    !!(s.wp || s.site?.platform || s.tagSeen || s.tagCheck?.inHtml),
     accounts.length > 0,
     contacts.length > 0,
     !!meta,

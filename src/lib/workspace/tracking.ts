@@ -16,6 +16,7 @@ import type { Chip } from "@/lib/agent/types"
 import { ago, within } from "./common"
 import { displayName } from "@/lib/display-name"
 import { issueText } from "@/lib/humanize"
+import { scriptState } from "@/lib/connector/script"
 
 export type Act = { label: string; href?: string; topic?: string; chip?: Chip }
 export type Conn = {
@@ -91,12 +92,20 @@ export async function getTrackingData(user: User, opts: { wait?: boolean } = {})
     verified: integ?.gscSiteUrl && rank ? { verb: "Synced", at: rank.createdAt.toISOString() } : null,
     detail: "Search Console shows the searches you appear for and how often people click. I sync it every morning.",
   })
+  // A custom site with the Alphaa script live counts as connected (Settings → Your website).
+  const script = !site ? scriptState(user.id, s) : null
   conns.push({
-    key: "site", name: "Your website", state: site ? "ok" : "needs",
-    sum: site ? `Connected${platform ? ` (${PLATFORM_LABEL[platform] ?? platform})` : ""}. I publish approved posts and fixes myself.` : "Not connected. I email your web person instead of publishing myself.",
-    act: site ? undefined : { label: "Connect my website", chip: { label: "Connect my website", action: { type: "wp-connect" } } },
-    verified: s.wp?.lastSeenAt ? { verb: "Plugin checked in", at: s.wp.lastSeenAt } : null,
-    detail: "With your website connected I publish posts and fixes myself, and every change has an Undo.",
+    key: "site", name: "Your website", state: site || script?.live ? "ok" : "needs",
+    sum: site
+      ? `Connected${platform ? ` (${PLATFORM_LABEL[platform] ?? platform})` : ""}. I publish approved posts and fixes myself.`
+      : script?.live
+        ? "Connected (custom script). I keep your business details on every page and email your web person the rest."
+        : "Not connected. I email your web person instead of publishing myself.",
+    act: site || script?.live ? undefined : { label: "Connect my website", href: "/dashboard/settings/website" },
+    verified: s.wp?.lastSeenAt ? { verb: "Plugin checked in", at: s.wp.lastSeenAt } : script?.seenAt ? { verb: "Script seen", at: script.seenAt } : script?.checkedAt && script.inHtml ? { verb: "Checked", at: script.checkedAt } : null,
+    detail: script?.live
+      ? "Your Alphaa script adds your business details for Google to every page and runs lead tracking. Posts and page fixes go to your web person by email."
+      : "With your website connected I publish posts and fixes myself, and every change has an Undo.",
   })
   const health = pro ? healthItems(s, s.tracking?.check, days) : []
   if (pro) {

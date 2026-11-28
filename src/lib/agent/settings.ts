@@ -20,6 +20,10 @@ export type AgentSettings = {
   bingSite?: string
   /** Webflow / Shopify / Wix connection (WordPress uses `wp`). */
   site?: import("@/lib/connector/types").SiteConnection
+  /** The Alphaa script (/tag.js) ran on the owner's own site: last page load seen (lib/connector/script.ts). */
+  tagSeen?: { at: string; host: string | null }
+  /** Last "Check it's installed": was the script in the homepage HTML. */
+  tagCheck?: { at: string; inHtml: boolean; reachable: boolean }
   /** Pro: publish blog posts without asking (only drafts with no [placeholders]). */
   autoPublishPosts?: boolean
   /** What one new customer is worth: my estimate until the owner edits it (lib/customer-value.ts). */

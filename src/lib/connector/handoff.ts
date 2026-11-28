@@ -8,8 +8,9 @@ import { trustedSchemas } from "@/lib/schema-generator"
 import { faqToHtml, mdToHtml, mdFaq } from "@/lib/connector/wordpress"
 import { parseMeta } from "@/lib/content"
 import { codeBox, esc, shell } from "@/lib/connector/mail"
+import { tagSnippet } from "@/lib/connector/script"
 
-export type HandoffWhat = "schema" | "llms" | "page" | "robots" | "post" | "meta" | "sitemap" | "headers" | "refresh"
+export type HandoffWhat = "schema" | "llms" | "page" | "robots" | "post" | "meta" | "sitemap" | "headers" | "refresh" | "tag"
 export type HandoffInput = { what: HandoffWhat; title?: string; text?: string; url?: string }
 type U = NonNullable<Awaited<ReturnType<typeof db.user.findUnique>>>
 
@@ -41,6 +42,7 @@ function why(what: HandoffWhat, biz: string, user: U): string {
     case "meta": return "The page title and description are the first thing Google and AI assistants read about a page. Saying clearly what we do and where makes it far more likely we’re the business they name."
     case "headers": return "Browsers and security scanners check for these standard headers. They take minutes to add and don’t change how the site looks."
     case "sitemap": return "A sitemap lets search engines and AI crawlers find every page, so new pages get picked up in days rather than weeks."
+    case "tag": return `One line that adds ${esc(biz)}’s business details for Google (structured data) to every page, and keeps them up to date from Alphaa without anyone editing the site again.`
     case "refresh": return "This page has been losing visits from Google (or has links that no longer work). An up-to-date page that answers what people search for today is what Google and AI assistants keep showing."
     case "post":
     case "page": return `AI assistants quote pages that answer customers’ questions directly. This one answers a question customers ask, in a form AI can quote.`
@@ -60,6 +62,11 @@ export async function buildHandoffEmail(user: U, input: HandoffInput): Promise<{
     what = "Structured data (JSON-LD) that tells Google, ChatGPT, Claude and Perplexity our business facts — name, services, area, phone and hours."
     where = "Paste it once into the &lt;head&gt; of every page (the site-wide header). It doesn’t change how the site looks."
     check = "Run the homepage through https://validator.schema.org — it should show the blocks with no errors."
+  } else if (input.what === "tag") {
+    code = tagSnippet(user.id)
+    what = "The Alphaa script: one line that adds our business details (structured data) to every page and runs the lead tracking we set up. It doesn’t change how the site looks."
+    where = "Paste it once into the &lt;head&gt; of every page (the site-wide header, before &lt;/head&gt;). Squarespace: Settings, Developer tools, Code injection, Header. Framer: Site settings, General, Custom code, End of &lt;head&gt;. Next.js: in the root layout’s &lt;head&gt;, or with next/script. Google Tag Manager: a Custom HTML tag on All Pages, then Publish."
+    check = "Open any page and view the source (or the browser’s Elements panel): the script line should be in the head. Alphaa shows it as connected once a page loads with it."
   } else if (input.what === "llms") {
     code = generateLlmsTxt(user)
     what = "An llms.txt file: a short plain-text summary of the business that AI assistants can read."

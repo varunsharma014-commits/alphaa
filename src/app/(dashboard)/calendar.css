@@ -150,3 +150,13 @@
   .ax-cal-tray .ax-cal-chip { max-width: 100%; font-size: 13px; padding: 7px 9px; }
   .ax-viewsw a { padding: 10px 16px; }
 }
+
+/* Drag feedback (2026-11-28): locked chips explain themselves, the ghost says where it lands. */
+.ax-cal-chip.lk { cursor: not-allowed; }
+.ax-cal-tray .ax-cal-chip.lk { opacity: .72; }
+.ax-cal-ghost .gt { overflow: hidden; text-overflow: ellipsis; }
+.ax-cal-ghost small { white-space: normal; }
+.ax-cal-ghost small.past { color: var(--x-bad-ink); }
+.ax-cal-ghost.no { background: var(--x-soft); border-color: var(--x-line); border-left-color: var(--x-idle); cursor: not-allowed; max-width: 280px; }
+.ax-cal-drop { display: block; padding: 10px; border: 1px dashed var(--x-line); border-radius: 10px; color: var(--x-ter); font-size: var(--x-fs-xs); text-align: center; }
+.ax-cal-agenda .ad.over .ax-cal-drop { border-color: rgba(0,113,227,.45); color: var(--x-blue); }

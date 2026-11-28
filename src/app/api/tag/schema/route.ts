@@ -7,6 +7,7 @@ import { LOCAL_BUSINESS_TYPES, ORGANIZATION_TYPES } from "@/lib/schema/rules"
 import { getAgentSettings } from "@/lib/agent/settings"
 import { hasPro } from "@/lib/billing"
 import { tagTracking } from "@/lib/tracking"
+import { noteTagSeen } from "@/lib/connector/script"
 
 // Public JSON-LD for a business, fetched by the tag.js snippet from the
 // customer's own domain — so CORS must allow any origin.
@@ -26,6 +27,8 @@ export async function GET(req: Request): Promise<Response> {
 
   const user = await db.user.findUnique({ where: { id } })
   if (!user) return new Response("{}", { headers: CORS })
+  // The script is live on the owner's site (Settings → Your website shows it as connected).
+  void noteTagSeen(user.id, user.websiteUrl, req.headers.get("origin") ?? req.headers.get("referer"))
 
   const businessSchema = generateBusinessSchema(user)
   const schemas: { pageUrl: string; jsonLd: unknown }[] = [

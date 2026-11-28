@@ -33,7 +33,8 @@ async function steps(user: User, s: AgentSettings): Promise<Step[]> {
   ])
   const st = s.setup ?? {}
   const google = !!(integ?.gmbLocationId || integ?.gscSiteUrl || integ?.gaPropertyId)
-  const site = !!(s.wp || s.site?.platform)
+  // A custom site with the Alphaa script live counts too (lib/connector/script.ts).
+  const site = !!(s.wp || s.site?.platform || s.tagSeen || s.tagCheck?.inHtml)
   const out: Step[] = [
     {
       key: "google",

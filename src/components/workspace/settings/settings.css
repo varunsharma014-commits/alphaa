@@ -138,3 +138,12 @@
 .ax details.xs-notes summary:focus-visible { outline: none; box-shadow: var(--x-focus); border-radius: 6px; }
 .ax details.xs-notes code { font-size: 11px; background: var(--x-tint); padding: 1px 5px; border-radius: 5px; }
 .ax details.xs-notes ul { margin: 8px 0 0; padding-left: 18px; }
+
+/* ── Custom site script (ScriptInstall) ─────────────────────────────────── */
+.ax .xs-script { display: flex; flex-direction: column; gap: 16px; }
+.ax .xs-script .xs-mute { max-width: 68ch; }
+.ax .xs-script__where { display: flex; flex-direction: column; gap: 10px; min-width: 0; }
+.ax .xs-script__where > b { font-size: var(--x-fs-sm); font-weight: 650; }
+.ax .xs-steps { margin: 0; padding-left: 20px; display: flex; flex-direction: column; gap: 6px; font-size: var(--x-fs-sm); line-height: 1.5; color: var(--x-ink); list-style: decimal; }
+.ax .xs-invite--two { grid-template-columns: minmax(0, 1fr) auto; }
+@media (max-width: 600px) { .ax .xs-invite--two { grid-template-columns: 1fr; } }
