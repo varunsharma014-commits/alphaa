@@ -47,6 +47,8 @@ export async function POST(req: NextRequest) {
         })
         await saveAdAllowance({ stripeCustomerId: customerId }, subscriptionId, extraAdAccounts(subscription.items.data))
         await flagFirstMarketCustomer(customerId, sub.metadata?.market)
+        // Start work now, not at the first page load (lib/first-run.ts). Background; never fails the webhook.
+        await startWork({ stripeCustomerId: customerId })
       } else if (sub.mode === "payment" && sub.metadata?.alphaa_credits) {
         // Usage credits (app/api/stripe/credits): credited once per session id, only when paid.
         if (sub.payment_status === "paid") {
@@ -103,6 +105,8 @@ export async function POST(req: NextRequest) {
         data: { subscriptionStatus: sub.status, plan },
       })
       await saveAdAllowance({ stripeSubscriptionId: sub.id }, sub.id, extraAdAccounts(sub.items?.data))
+      // Moved up to Pro: the posts kept from the free check become real drafts (lib/free-check.ts).
+      if (/pro|growth|full/i.test(plan)) await revealHeld({ stripeSubscriptionId: sub.id })
       break
     }
     case "customer.subscription.deleted": {
@@ -160,6 +164,26 @@ export async function POST(req: NextRequest) {
   }
 
   return NextResponse.json({ received: true })
+}
+
+async function startWork(where: { stripeCustomerId: string }) {
+  try {
+    const users = await db.user.findMany({ where, select: { id: true } })
+    const { startFirstRun } = await import("@/lib/first-run")
+    for (const u of users) await startFirstRun(u.id, "checkout")
+  } catch (e) {
+    console.error("[stripe] first run", e instanceof Error ? e.message : e)
+  }
+}
+
+async function revealHeld(where: { stripeSubscriptionId: string }) {
+  try {
+    const users = await db.user.findMany({ where, select: { id: true } })
+    const { revealHeldImports } = await import("@/lib/first-run")
+    for (const u of users) void revealHeldImports(u.id).catch((e) => console.error("[stripe] held imports", e instanceof Error ? e.message : e))
+  } catch (e) {
+    console.error("[stripe] held imports", e instanceof Error ? e.message : e)
+  }
 }
 
 // Growth's ad-account allowance = 1 + the "Extra ad account" quantity on the subscription

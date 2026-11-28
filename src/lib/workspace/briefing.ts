@@ -456,6 +456,8 @@ export async function getPlan(user: User): Promise<WeekPlan> {
   const row = await db.mockActivity.findFirst({ where: { userId: user.id, type: WEEK_RUN, createdAt: { gte: new Date(Date.now() - 7 * DAY) } }, orderBy: { createdAt: "desc" }, select: { id: true, metadata: true } })
   if (!row) {
     if ((!hasPaidPlan(user) && !isComped(user.email)) || planKicked.has(user.id)) return null
+    // The first run after payment writes the first week itself, after its checks (lib/first-run.ts).
+    if (await (await import("@/lib/first-run")).weekHeld(user.id).catch(() => false)) return null
     planKicked.add(user.id)
     setTimeout(() => planKicked.delete(user.id), 6 * 3_600_000)
     const id = await runAsUser(user.id, () => startWeekRun(user.id)).catch(() => null)

@@ -109,6 +109,7 @@ export const ROUTE_POLICY: Entry[] = [
   entry("PUT", "/api/workspace/drafts/:id", "self"), // create; a non-publisher's edit takes it off the schedule
   entry("POST", "/api/workspace/drafts/:id/revisions/:id", "create"), // restore a version (a draft edit)
   entry("PUT", "/api/workspace/drafts/:id/onpage", "create"), // the draft's summary (excerpt)
+  entry("POST", "/api/workspace/first-run", "view"), // dismiss the first-run screen (hides a card, changes no work)
   entry("POST", "/api/workspace/hold", "self"), // stop = review; undo = publish
   entry("POST", "/api/workspace/keywords", "create"), // refresh keyword numbers (paid data) / pin a search for the topic plan
   entry("POST", "/api/workspace/make", "create"),

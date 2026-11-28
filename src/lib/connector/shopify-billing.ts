@@ -103,6 +103,8 @@ export async function applyShopifySubscriptions(user: BillingUser, shop: string,
     await db.mockActivity.create({
       data: { userId: user.id, type: "shopify_billing", title: `Plan active through Shopify (${shop})`, metadata: { shop, status: "ACTIVE", plan: name, alphaaPlan: plan } },
     })
+    // Start work the moment the plan is on (lib/first-run.ts); once per brand, in the background.
+    void import("@/lib/first-run").then((m) => m.startFirstRun(user.id, "shopify")).catch((e) => console.error("[shopify] first run", e instanceof Error ? e.message : e))
     return true
   }
   if (markedHere) await clearShopifyPaidUser(user.id, shop, "Shopify reports no active Alphaa plan")

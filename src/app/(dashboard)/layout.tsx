@@ -59,6 +59,9 @@ export default async function DashboardLayout({ children }: { children: React.Re
     redirect("/onboarding")
   }
 
+  // Comped accounts never pass checkout: their first login starts the first run (lib/first-run.ts).
+  if (isComped(user.email)) void import("@/lib/first-run").then((m) => m.ensureFirstRunForComped(user)).catch(() => null)
+
   // Light only (owner decision 2026-11-26). The old theme cookie is ignored.
   const theme: DashboardTheme = "light"
 

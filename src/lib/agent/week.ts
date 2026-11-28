@@ -143,19 +143,20 @@ ${ideas.map((i) => `- [${i.format}] ${i.title}: ${i.why}`).join("\n") || "none"}
     .map((i, k) => ({ kind: i.format, day: ["Monday", "Tuesday", "Thursday", "Friday"][k], title: i.title, why: i.why, status: "writing" as const }))
 }
 
-export async function startWeekRun(userId: string): Promise<string> {
+/** `draftOnly` (the first run after payment, lib/first-run.ts): nothing is published or scheduled, whatever Autopilot says. */
+export async function startWeekRun(userId: string, opts: { draftOnly?: boolean } = {}): Promise<string> {
   // One weekly plan on the plan's quota (lib/quotas.ts week_run). Throws a QuotaError when out.
   await requireQuota(userId, "week_run")
   const run: WeekRun = { status: "running", startedAt: new Date().toISOString(), steps: [{ text: "Reading your brand: logo, colours and voice", done: false }], items: [], trends: [], notes: [] }
   const row = await db.mockActivity.create({ data: { userId, type: WEEK_RUN, title: "Ran your marketing for the week", metadata: run as object } })
-  void runWeek(userId, row.id, run).catch(async (err) => {
+  void runWeek(userId, row.id, run, opts).catch(async (err) => {
     console.error("[week] failed", err)
     await db.mockActivity.update({ where: { id: row.id }, data: { metadata: { ...run, status: "failed", finishedAt: new Date().toISOString() } as object } }).catch(() => null)
   })
   return row.id
 }
 
-async function runWeek(userId: string, id: string, run: WeekRun): Promise<void> {
+async function runWeek(userId: string, id: string, run: WeekRun, opts: { draftOnly?: boolean } = {}): Promise<void> {
   const save = () => db.mockActivity.update({ where: { id }, data: { metadata: run as object } })
   const step = async (text: string) => { run.steps.push({ text, done: false }); await save() }
   const done = async () => { const s = run.steps.find((x) => !x.done); if (s) s.done = true; await save() }
@@ -167,7 +168,7 @@ async function runWeek(userId: string, id: string, run: WeekRun): Promise<void> 
   const growth = hasPro(user)
   const google = growth && !!(user.integration?.gmbAccountId && user.integration?.gmbLocationId)
   const siteConnected = !!(s.wp || s.site)
-  const auto = !!s.autoPublishPosts && /pro|full|growth/i.test(user.plan)
+  const auto = !opts.draftOnly && !!s.autoPublishPosts && /pro|full|growth/i.test(user.plan)
   run.siteConnected = siteConnected
   // When to schedule each piece (owner's time zone, best time per channel; typical guidance without data).
   const times = await getBestTimes(userId).catch(() => null)
@@ -239,7 +240,7 @@ async function runWeek(userId: string, id: string, run: WeekRun): Promise<void> 
         // Queue it on the connected accounts: scheduled if the owner lets me post without asking.
         const accounts = (await listAccounts(userId)).filter((a) => a.status === "active" && (card || (a.platform !== "instagram" && a.platform !== "tiktok")))
         if (accounts.length) {
-          const auto = s.autopilot?.social === "auto"
+          const auto = !opts.draftOnly && s.autopilot?.social === "auto"
           const when = dateFor(it.day, accounts.map((a) => a.platform), times)
           const q = await createPost(userId, { text: sp.text, imageId: card?.id ?? null, accountIds: accounts.map((a) => a.id), status: auto ? "scheduled" : "draft", scheduledFor: when.toISOString(), source: "week", title: sp.headline, texts: sp.texts ?? null, creative: sp.creative ?? null })
           Object.assign(it, { socialId: q.id, socialStatus: auto ? "scheduled" : "draft", socialWhere: Array.from(new Set(accounts.map((a) => PLATFORM_NAME[a.platform]))), status: auto ? "scheduled" : "ready" })

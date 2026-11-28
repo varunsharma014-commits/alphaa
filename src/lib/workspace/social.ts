@@ -110,7 +110,8 @@ export async function getSocialData(user: User): Promise<SocialData> {
     const recent = await db.mockActivity.findFirst({ where: { userId: user.id, type: WEEK_RUN, createdAt: { gte: new Date(now - 3 * 86_400_000) } }, orderBy: { createdAt: "desc" }, select: { metadata: true } })
     const running = (recent?.metadata as { status?: string } | null)?.status === "running"
     if (running) drafting = true
-    else if (!recent && !kicked.has(user.id)) {
+    // (not while the first run after payment still owes the first week, lib/first-run.ts)
+    else if (!recent && !kicked.has(user.id) && !(await (await import("@/lib/first-run")).weekHeld(user.id).catch(() => false))) {
       kicked.add(user.id)
       setTimeout(() => kicked.delete(user.id), 3 * 3_600_000)
       drafting = await runAsUser(user.id, () => startWeekRun(user.id)).then(() => true).catch(() => false)

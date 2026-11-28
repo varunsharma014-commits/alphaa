@@ -31,6 +31,11 @@ export function startCron(): void {
   // Every 10 minutes: content-calendar times for Google listing posts and customer emails (lib/calendar/due).
   setInterval(() => hit("/api/cron/due"), 10 * 60_000)
 
+  // Every 10 minutes (and a minute after boot): first-run jobs for new customers (lib/first-run.ts).
+  // A deploy kills this process mid-run; the tick takes over any run with no heartbeat.
+  setTimeout(() => hit("/api/cron/first-run"), 60_000)
+  setInterval(() => hit("/api/cron/first-run"), 10 * 60_000)
+
   // Run once per hour-boundary we care about; dedupe so we never fire twice
   // within the same matched hour.
   let lastFired = ""

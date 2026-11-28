@@ -64,7 +64,7 @@ export type SocialPost = {
   scheduledFor?: string | null
   publishedAt?: string | null
   results?: PostResult[]
-  source?: "week" | "manual" | "autopilot"
+  source?: "week" | "manual" | "autopilot" | "free_check"
   title?: string | null
   /** A brand library video (lib/library): Facebook posts it as a video, Instagram as a Reel. Other platforms use the image. */
   videoAssetId?: string | null
