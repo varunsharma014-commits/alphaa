@@ -1,6 +1,7 @@
 "use client"
 
-import { useEffect, useMemo, useState } from "react"
+import { useEffect, useMemo, useState, type ReactNode } from "react"
+import { useRouter } from "next/navigation"
 import Link from "next/link"
 import dynamic from "next/dynamic"
 import { EngineIcon } from "./EngineIcon"
@@ -52,8 +53,21 @@ function byDay(items: DoneItem[]): { day: string; items: DoneItem[] }[] {
   return out
 }
 
-export function BriefingView({ data, notice }: { data: BriefingData; notice?: Message | null }) {
+export function BriefingView({ data, notice, lead }: { data: BriefingData; notice?: Message | null; /** A card right under the greeting (the first-run "Your first week" entry). */ lead?: ReactNode }) {
   const { node, open } = useInspector()
+  const router = useRouter()
+  // While I'm planning the week, re-read the page so the plan shows up on its own (every 8s, up to
+  // 10 minutes, not in a hidden tab). The server render is the only source; nothing is guessed here.
+  const planning = !!data.plan?.running
+  useEffect(() => {
+    if (!planning) return
+    const stopAt = Date.now() + 10 * 60_000
+    const t = window.setInterval(() => {
+      if (Date.now() > stopAt) return window.clearInterval(t)
+      if (!document.hidden) router.refresh()
+    }, 8000)
+    return () => window.clearInterval(t)
+  }, [planning, router])
   const greet = useGreeting()
   const [stopped, setStopped] = useState<Record<string, boolean>>({})
   const [busy, setBusy] = useState<string | null>(null)
@@ -130,7 +144,8 @@ export function BriefingView({ data, notice }: { data: BriefingData; notice?: Me
   const sub = h.total != null
     ? `${h.total.toLocaleString("en-US")} calls and leads in the last 30 days.`
     : [goingLive ? `${goingLive} going out soon` : null, data.done.length ? `${data.done.length} thing${data.done.length === 1 ? "" : "s"} I did this week` : null].filter(Boolean).join(" · ") || "Here’s where your marketing stands today."
-  const title = `${greet ?? "Hello"}${data.firstName ? `, ${data.firstName}` : ""}`
+  const who = data.firstName || data.businessName?.trim() || null
+  const title = `${greet ?? "Hello"}${who ? `, ${who}` : ""}`
 
   const teamItems = data.team ?? []
   const alerts = data.siteAlerts ?? []
@@ -150,6 +165,8 @@ export function BriefingView({ data, notice }: { data: BriefingData; notice?: Me
           </>
         }
       />
+
+      {lead}
 
       {needs && (
         <>
@@ -263,6 +280,7 @@ export function BriefingView({ data, notice }: { data: BriefingData; notice?: Me
       )}
 
       <SectionHeader
+        id="this-week"
         title="Going out soon"
         sub={data.autopilot ? "These go out on their own. Stop anything before it goes out." : "Scheduled to go out. Stop anything before it goes out."}
         end={<>{data.going.length > 0 && <Pill tone="info">{goingLive} scheduled</Pill>}<Link className="ax-lnk" href="/dashboard/social/calendar">See the calendar</Link></>}
@@ -295,7 +313,7 @@ export function BriefingView({ data, notice }: { data: BriefingData; notice?: Me
       ) : data.plan ? (
         <section className="ax-card xb-plan" aria-label="This week’s plan">
           {data.plan.running ? (
-            <div className="xb-running"><span className="ax-dot" /><span><b>I’m planning this week now.</b> Real posts and pages show up here in a few minutes.</span></div>
+            <div className="xb-running"><span className="ax-dot" /><span><b>I’m planning this week now.</b> Real posts and pages show up here as I finish them. This updates on its own.</span></div>
           ) : (
             <>
               <div className="xb-plan__h">

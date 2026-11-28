@@ -72,6 +72,8 @@ export type BriefingData = {
   /** Connections that feed the numbers, for the compact setup bar. */
   connected: { n: number; total: number; next: Act | null; steps?: ConnectStep[] }
   firstName: string | null
+  /** Greeting fallback when there is no first name (email signups are never asked for one). */
+  businessName?: string | null
   ai: AiCard[]
   headline: Headline
   tiles: Tile[]
@@ -440,7 +442,7 @@ export async function getBriefingData(user: User): Promise<BriefingData> {
     hasPaidPlan(user) || isComped(user.email) ? getTrendTeaser(user.id).catch(() => null) : Promise.resolve(null),
   ])
   const recapReady = published > 0 || (headline.total ?? 0) > 0
-  return { plan, pagesInProgress, recapReady, connected, firstName: user.fullName?.trim().split(/\s+/)[0] || null, ai, headline, tiles, question, going, waiting: waiting.total, waitingTopic: waiting.topic, autopilot, done, siteAlerts, team, trending }
+  return { plan, pagesInProgress, recapReady, connected, firstName: user.fullName?.trim().split(/\s+/)[0] || null, businessName: user.businessName, ai, headline, tiles, question, going, waiting: waiting.total, waitingTopic: waiting.topic, autopilot, done, siteAlerts, team, trending }
 }
 
 const KIND_WORD = { blog: ["page that answers AI questions", "pages that answer AI questions"], google: ["Google update", "Google updates"], social: ["social post", "social posts"] } as const

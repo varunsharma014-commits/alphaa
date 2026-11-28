@@ -1,0 +1,202 @@
+"use client"
+
+// The first screen after paying: a welcome, what I already made, the live work, and one optional
+// next step. Every status and detail comes from GET /api/workspace/first-run; nothing here invents
+// progress. Data + polling live in FirstRunGate.
+import { useEffect, useState } from "react"
+import { toast } from "@/lib/workspace/events"
+import { isWorking, weekReady, weekStep, type FirstRun, type FirstRunCtx, type FirstRunMade, type FirstRunStep } from "@/lib/workspace/first-run-view"
+import { ActButton, Button, ChannelMark, Glyph, Pill, SectionHeader, Skeleton, Spinner, type Channel, type GlyphName } from "./ui"
+import { useCan } from "./role"
+import "./first-run.css"
+
+const SKIP_NEXT = "alphaa.firstrun.skipNext"
+const KIND: Record<FirstRunMade["kind"], { label: string; channel: Channel | null; glyph: GlyphName; send: "site" | "social" | "gbp" | null; needs: string }> = {
+  page: { label: "Website page", channel: "web", glyph: "globe", send: "site", needs: "Goes live once your website is connected." },
+  social: { label: "Social post", channel: null, glyph: "chat", send: "social", needs: "Goes out once a social account is connected." },
+  google: { label: "Google update", channel: "google", glyph: "globe", send: "gbp", needs: "Goes out once your Google listing is connected." },
+  email: { label: "Customer email", channel: "email", glyph: "mail", send: null, needs: "" },
+  idea: { label: "Idea", channel: null, glyph: "spark", send: null, needs: "" },
+}
+
+export function FirstRunView({ fr, ctx, stale, onDismiss, onReview }: {
+  fr: FirstRun
+  ctx: FirstRunCtx
+  /** The last few checks didn't get an answer. */
+  stale: boolean
+  onDismiss: () => void
+  /** Leaves for the first week (the gate marks the screen dismissed). */
+  onReview: () => void
+}) {
+  const working = isWorking(fr)
+  const ready = weekReady(fr)
+  const week = weekStep(fr)
+  const counted = fr.steps.filter((s) => s.status !== "skipped")
+  const done = counted.filter((s) => s.status === "done").length
+  const failed = fr.steps.filter((s) => s.status === "failed")
+  const now = fr.steps.find((s) => s.status === "running") ?? null
+  const made = [...fr.made].sort((a, b) => Number(b.fromFreeCheck) - Number(a.fromFreeCheck))
+  const carried = made.some((m) => m.fromFreeCheck)
+
+  const [skipNext, setSkipNext] = useState(false)
+  useEffect(() => { try { setSkipNext(sessionStorage.getItem(SKIP_NEXT) === "1") } catch {} }, [])
+
+  const line = ready
+    ? "Your first week is ready. Have a look, change anything, and approve what you like."
+    : working
+      ? `I’m checking how AI talks about you and building your first week right now. ${ctx.autopilot ? "You can stop anything before it goes out." : "Nothing goes out until you approve it."}`
+      : week?.status === "failed"
+        ? "I finished my first checks, but I couldn’t finish your first week. I’ll try again shortly."
+        : "I finished my first checks. Here’s what I found and what I made."
+
+  return (
+    <div className="xf">
+      <section className={`ax-card xf-hero${working ? " live" : ""}`} aria-label="Welcome">
+        <span className="xf-hero__orb" aria-hidden="true"><span className="ax-orb" /></span>
+        <div className="xf-hero__b">
+          {ctx.planName && <Pill tone="info">{ctx.planName} plan</Pill>}
+          <h1>You’re in{ctx.name ? `, ${ctx.name}` : ""}.</h1>
+          <p>{line}</p>
+          {ready && <div className="xf-hero__a"><Button variant="primary" onClick={onReview}>Review your first week</Button></div>}
+        </div>
+      </section>
+
+      <section className="xf-sec" aria-label={made.length ? "What I already made for you" : "What I’m making right now"}>
+        <SectionHeader
+          first
+          title={made.length ? "Here’s what I already made for you" : "What I’m making right now"}
+          sub={made.length
+            ? carried ? "From your free check, now in your account. Open any of them, or approve it." : "Open any of them, or approve it."
+            : "Each piece shows up here the moment it’s done."}
+        />
+        {made.length ? (
+          <div className="xf-made">
+            {made.map((m) => <MadeCard key={`${m.kind}:${m.id}`} m={m} can={ctx.can} />)}
+          </div>
+        ) : working ? (
+          <div className="xf-made" aria-busy="true">
+            <div className="ax-card xf-mk"><Skeleton kind="card" lines={2} /><span className="xf-mk__t">{now ? `Right now: ${now.label}` : "Getting started"}</span></div>
+            <div className="ax-card xf-mk xf-mk--2"><Skeleton kind="card" lines={2} /><span className="xf-mk__t">Your first page and posts come next</span></div>
+          </div>
+        ) : (
+          <div className="ax-card xf-none">
+            <b>Nothing finished to show yet</b>
+            <p>{failed.length ? "Some of my first work didn’t finish. I’ll try again shortly, and anything I make lands in your Briefing." : "Anything I make from here lands in your Briefing."}</p>
+          </div>
+        )}
+      </section>
+
+      <section className="xf-sec" aria-label="What I’m doing">
+        <SectionHeader
+          title={working ? "What I’m doing right now" : "What I did"}
+          sub={working ? "Live. Each line fills in with what I actually found." : null}
+          end={counted.length > 0 ? <Pill tone={working ? "info" : failed.length ? "warn" : "ok"} dot>{done} of {counted.length} done</Pill> : null}
+        />
+        <div className="ax-card xf-live">
+          {ready && (
+            <div className="xf-ready">
+              <div>
+                <b>Your first week is ready</b>
+                {week?.detail && <span>{week.detail}</span>}
+              </div>
+              <Button variant="primary" onClick={onReview}>Review your first week</Button>
+            </div>
+          )}
+          {counted.length > 0 && (
+            <div className="xf-bar" role="progressbar" aria-valuemin={0} aria-valuemax={counted.length} aria-valuenow={done} aria-label={`${done} of ${counted.length} steps done`}>
+              <i style={{ width: `${(done / counted.length) * 100}%` }} />
+            </div>
+          )}
+          {fr.steps.length ? (
+            <ol className="xf-steps" aria-live="polite">
+              {fr.steps.map((s) => <StepRow key={s.key} s={s} />)}
+            </ol>
+          ) : (
+            <p className="xf-live__n">I haven’t started yet. This fills in as soon as I do.</p>
+          )}
+          {stale && <p className="xf-live__n" role="status">I lost the connection for a moment. I’ll keep checking.</p>}
+        </div>
+      </section>
+
+      {ctx.next && !skipNext && (
+        <section className="ax-card xf-next" aria-label="One optional step">
+          <span className="xf-next__ic" aria-hidden="true"><ChannelMark channel={ctx.next.key === "google" ? "google" : "web"} size={26} /></span>
+          <div className="xf-next__b">
+            <span className="ax-eb">Optional · one step</span>
+            <b>{ctx.next.title}</b>
+            <p>{ctx.next.text}</p>
+          </div>
+          <div className="xf-next__a">
+            <ActButton act={{ ...ctx.next.act, primary: !ready }} />
+            <Button onClick={() => { setSkipNext(true); try { sessionStorage.setItem(SKIP_NEXT, "1") } catch {} }}>Skip for now</Button>
+          </div>
+        </section>
+      )}
+
+      <div className="xf-foot">
+        <Button onClick={onDismiss}>{working ? "Go to my Briefing. I’ll keep working" : "Go to my Briefing"}</Button>
+      </div>
+    </div>
+  )
+}
+
+function StepRow({ s }: { s: FirstRunStep }) {
+  const word = s.status === "done" ? "done" : s.status === "running" ? "in progress" : s.status === "failed" ? "didn’t finish" : s.status === "skipped" ? "skipped" : "up next"
+  const detail = s.status === "failed"
+    ? `${s.detail ? `${s.detail.replace(/[.!]$/, "")}. ` : "This didn’t finish. "}I’ll try again shortly.`
+    : s.detail ?? (s.status === "running" ? "Working on it now" : s.status === "waiting" ? "Up next" : s.status === "skipped" ? "Skipped" : null)
+  return (
+    <li className={`xf-step ${s.status}`}>
+      <span className="xf-step__ic" aria-hidden="true">
+        {s.status === "done" ? <Glyph name="check" size={13} stroke={2.4} /> : s.status === "running" ? <Spinner size={14} /> : s.status === "failed" ? <Glyph name="x" size={12} stroke={2.4} /> : null}
+      </span>
+      <div className="xf-step__b">
+        <div className="xf-step__t">{s.label}<span className="sr-only"> ({word})</span></div>
+        {detail && <div className="xf-step__d">{detail}</div>}
+      </div>
+      {s.href && s.status === "done" && s.key !== "week" && <Button size="sm" href={s.href}>See it</Button>}
+    </li>
+  )
+}
+
+function MadeCard({ m, can }: { m: FirstRunMade; can: FirstRunCtx["can"] }) {
+  const k = KIND[m.kind] ?? KIND.idea
+  const canPublish = useCan("publish")
+  const [busy, setBusy] = useState(false)
+  const [state, setState] = useState<string | null>(null)
+  const connected = m.kind === "page" ? can.page : m.kind === "google" ? can.google : m.kind === "social" ? can.social : false
+
+  async function approve() {
+    if (!k.send) return
+    setBusy(true)
+    // The existing owner approval (lib/workspace/schedule.ts): this one piece, nothing else. Autopilot stays off.
+    const res = await fetch("/api/workspace/schedule", { method: "POST", headers: { "Content-Type": "application/json" }, body: JSON.stringify({ kind: k.send, id: m.id, window: false }) }).catch(() => null)
+    const d = (await res?.json().catch(() => null)) as { error?: string; at?: string | null; url?: string | null } | null
+    setBusy(false)
+    if (!res?.ok) return toast(d?.error ?? "That didn’t go through. Nothing changed.")
+    setState(d?.url ? "Approved and live" : "Approved, going out on schedule")
+    toast("Approved")
+  }
+
+  return (
+    <article className="ax-card xf-card">
+      <a className="xf-card__img" href={m.href} aria-label={`Open ${m.title}`}>
+        {m.thumb
+          ? <img src={m.thumb} alt="" loading="lazy" />
+          : <span className={`xf-card__ph ${m.kind}`} aria-hidden="true">{k.channel ? <ChannelMark channel={k.channel} size={30} /> : <Glyph name={k.glyph} size={26} />}</span>}
+      </a>
+      <div className="xf-card__b">
+        <div className="xf-card__k">
+          <span>{k.label}</span>
+          {m.fromFreeCheck && <Pill tone="idle">From your free check</Pill>}
+        </div>
+        <h3>{m.title}</h3>
+        {state ? <Pill tone="ok" dot>{state}</Pill> : k.send && !connected ? <p className="xf-card__n">{k.needs}</p> : null}
+        <div className="xf-card__a">
+          <Button size="sm" href={m.href}>Open</Button>
+          {k.send && connected && canPublish && !state && <Button size="sm" variant="primary" loading={busy} onClick={() => void approve()}>Approve</Button>}
+        </div>
+      </div>
+    </article>
+  )
+}

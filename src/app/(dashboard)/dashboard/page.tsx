@@ -4,7 +4,8 @@ import { redirect } from "next/navigation"
 import { db } from "@/lib/db"
 import { connectMessage } from "@/lib/agent/connect-notice"
 import { getBriefingData } from "@/lib/workspace/briefing"
-import { BriefingView } from "@/components/workspace/BriefingView"
+import { FirstRunGate } from "@/components/workspace/FirstRunGate"
+import { firstRunCtx } from "@/lib/workspace/first-run-ctx"
 import { pageTitle } from "@/lib/page-title"
 
 export const metadata = { title: pageTitle("Briefing") }
@@ -19,6 +20,10 @@ export default async function DashboardPage({ searchParams }: { searchParams: Pr
   if (!user) redirect("/login")
   const data = await getBriefingData(user)
   // Back from connecting a website (?connected= / ?connect_error= / ?connect=): said in the chat.
-  const notice = connectMessage(await searchParams)
-  return <BriefingView data={data} notice={notice} />
+  const sp = await searchParams
+  const notice = connectMessage(sp)
+  // Right after paying (?upgraded=) and until it is dismissed: the first-run screen (FirstRunGate
+  // asks GET /api/workspace/first-run; no first run = this Briefing as always).
+  const ctx = await firstRunCtx(user, data)
+  return <FirstRunGate data={data} notice={notice} ctx={ctx} upgraded={typeof sp.upgraded === "string"} />
 }

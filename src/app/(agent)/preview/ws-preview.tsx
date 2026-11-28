@@ -10,6 +10,9 @@ import { P5_PAGES, P5_PATHS } from "./p5-preview"
 import { DsGallery } from "@/components/workspace/ds/Gallery"
 import { WorkspaceShell } from "@/components/workspace/WorkspaceShell"
 import { BriefingView } from "@/components/workspace/BriefingView"
+import { FirstRunGate } from "@/components/workspace/FirstRunGate"
+import { SAMPLE_CTX, sampleFirstRun } from "@/lib/workspace/first-run-view"
+import type { BriefingData } from "@/lib/workspace/briefing"
 import { ResearchView } from "@/components/workspace/ResearchView"
 import { SocialView } from "@/components/workspace/SocialView"
 import { EmailView } from "@/components/workspace/EmailView"
@@ -60,10 +63,12 @@ const SAMPLE_CLUSTERS = viewOf("preview", validatePlan({ clusters: [
   drafts: [], gaps: [{ id: "g1:0", title: "Whitening at home vs in the chair", host: "example.com", url: "https://example.com/whitening" }],
   services: [{ name: "Teeth whitening", url: null }],
 }), [])
+// The Briefing behind the first-run preview (after "Go to my Briefing"): no first name, so the greeting uses the business name.
+const BRIEFING_MIN: BriefingData = { plan: { runId: "r1", running: false, summary: "2 social posts · 1 page that answers AI questions", needsOk: 3, items: [{ kind: "blog", title: "Sample page that answers a question", day: "Wednesday", status: "ready", needsOk: true }, { kind: "social", title: "Sample social post", day: "Tuesday", status: "ready", needsOk: true }, { kind: "social", title: "Sample second post", day: "Friday", status: "ready", needsOk: true }] }, pagesInProgress: 1, recapReady: false, connected: { n: 0, total: 3, next: { label: "Connect your Google listing", href: "#" } }, firstName: null, businessName: "Sample Dental", ai: AI_SAMPLE, headline: { total: null, missing: ["Connect your Google listing to count calls."] }, tiles: [], question: null, going: [], waiting: 0, waitingTopic: "content", autopilot: false, done: [] }
 const soon = (h: number) => new Date(Date.now() + h * 3_600_000).toISOString()
 
 export function WsPreview({ page, empty, dark, role, asked = null, tab = null }: { page: string; empty: boolean; dark: boolean; role?: Role; asked?: string | null; tab?: string | null }) {
-  const path = P4_PAGES[page] ?? P5_PATHS[page] ?? (page === "briefing" ? "/dashboard" : page === "calendar" ? "/dashboard/social/calendar" : page === "ds" ? "/dashboard/admin/ds" : `/dashboard/${page}`)
+  const path = P4_PAGES[page] ?? P5_PATHS[page] ?? (page === "briefing" || page === "firstrun" ? "/dashboard" : page === "calendar" ? "/dashboard/social/calendar" : page === "ds" ? "/dashboard/admin/ds" : `/dashboard/${page}`)
   const body = (() => {
     if (P4_PAGES[page]) return <P4Preview page={page} empty={empty} asked={asked} />
     if (P5_PAGES[page]) return P5_PAGES[page](empty)
@@ -155,6 +160,7 @@ export function WsPreview({ page, empty, dark, role, asked = null, tab = null }:
         { type: "broken_internal_link", target: "https://example.com/old-page", status: 404, sources: ["https://example.com/blog/sample-post"], hops: 0, text: "Sample." },
         { type: "redirect_chain", target: "https://example.com/pricing", status: 200, sources: ["https://example.com/blog/sample-post"], finalUrl: "https://example.com/plans", hops: 2, text: "Sample." },
       ], pages: empty ? [] : [{ page: "https://example.com/blog/sample-post", path: "/blog/sample-post", count: 2, ours: true, blocker: null, draft: null }] } }} />
+    if (page === "firstrun") return <FirstRunGate sample data={BRIEFING_MIN} ctx={SAMPLE_CTX} initial={sampleFirstRun(tab === "done" ? "done" : tab === "failed" ? "failed" : "running", empty)} />
     return <BriefingView data={empty ? { plan: { runId: "r1", running: false, summary: "2 social posts · 1 page that answers AI questions", needsOk: 3, items: [{ kind: "social", title: "Sample social post", day: "Tuesday", status: "ready", needsOk: true }, { kind: "blog", title: "Sample page that answers a question", day: "Wednesday", status: "ready", needsOk: true }, { kind: "social", title: "Sample second post", day: "Friday", status: "ready", needsOk: true }] }, pagesInProgress: 0, recapReady: false, connected: { n: 1, total: 4, next: { label: "Connect your Google listing", href: "#" }, steps: [{ key: "google", label: "Google listing", ok: false, act: { label: "Connect your Google listing", href: "#" } }, { key: "ga", label: "Google Analytics", ok: false, act: { label: "Connect Google Analytics", href: "#" } }, { key: "site", label: "Your website", ok: true, act: { label: "Connect your website", href: "#" } }, { key: "tracking", label: "Lead tracking", ok: false, act: { label: "Turn on lead tracking", topic: "tracking" } }] }, firstName: "Sam", ai: AI_EMPTY, headline: { total: null, missing: ["Connect your Google listing to count calls from Google."] }, tiles: [{ key: "ai", label: "AI answers naming you", value: null, delta: null, empty: "My first check runs this week." }, { key: "visits", label: "Website visits", value: null, delta: null, empty: "Connect Google Analytics to see visits.", href: "#" }, { key: "rating", label: "Google rating", value: null, delta: null, empty: "Connect your Google listing to see reviews.", href: "#" }], question: { id: "q", eyebrow: "Setup", step: { n: 2, total: 7 }, title: "Connect your website", review: null, text: "Sample reason why this step matters.", fallback: "Until then, I keep working with what I have.", acts: [{ label: "Connect Google", href: "#", primary: true }, { label: "See all steps", topic: "setup" }] }, going: [], waiting: 0, waitingTopic: "social", autopilot: false, done: [] } : {
       plan: null, pagesInProgress: 2, recapReady: true, connected: { n: 4, total: 4, next: null },
       firstName: "Sam", ai: AI_SAMPLE,
