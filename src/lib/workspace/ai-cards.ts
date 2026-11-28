@@ -9,6 +9,7 @@ import { latestQuestionScan } from "@/lib/questions"
 import { short } from "./common"
 import { engineCitationSummary } from "./citations"
 import type { Tone } from "@/lib/ai-sources"
+import { plainAnswer, plainLine } from "@/lib/answer-text"
 
 export type AiCard = {
   engine: EngineKey
@@ -88,11 +89,11 @@ export async function getAiCards(user: User): Promise<AiCard[]> {
       names: names.slice(0, 3),
       namesFrom,
       at: use?.at ?? at,
-      answer: use ? use.answer.slice(0, 6000) : null,
+      answer: use ? plainAnswer(use.answer).slice(0, 6000) : null,
       citedPages: cite?.pages ?? null,
       // Only when the card says it names them: a stance on a "Not yet" card would contradict it.
       tone: state === "yes" ? cite?.tone ?? null : null,
-      toneQuote: state === "yes" ? cite?.quote ?? null : null,
+      toneQuote: state === "yes" && cite?.quote ? plainLine(cite.quote) : null,
     }
   })
 }

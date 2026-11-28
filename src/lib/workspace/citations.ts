@@ -14,6 +14,7 @@ import { blockedHost, competitorGate, hostOf, isManualRow } from "@/lib/competit
 import { PLATFORM_NAME, SOURCE_KIND_LABEL, classifySource, shareOfVoice, sourceSite, type SourceKind, type SovData, type Tone } from "@/lib/ai-sources"
 import type { OverviewScan } from "@/lib/ai-citations"
 import { overviewsEnabled } from "@/lib/ai-citations"
+import { plainLine } from "@/lib/answer-text"
 
 export type Engine = "chatgpt" | "claude" | "gemini" | "perplexity"
 export const ENGINE_NAME: Record<Engine, string> = { chatgpt: "ChatGPT", claude: "Claude", gemini: "Gemini", perplexity: "Perplexity" }
@@ -140,7 +141,7 @@ export async function getCitationsData(user: User): Promise<CitationsData> {
         engine, name: ENGINE_NAME[engine],
         state: e.status === "error" ? "error" : e.appeared ? "named" : "not_named",
         tone: e.appeared ? e.stance?.tone ?? null : null,
-        quote: e.appeared ? e.stance?.quote ?? null : null,
+        quote: e.appeared && e.stance?.quote ? plainLine(e.stance.quote) : null,
         rank: e.appeared ? e.rank ?? null : null,
         ranks: (e.ranks ?? []).filter((r) => keepName(r.name)).slice(0, 3),
         pages,
@@ -193,7 +194,7 @@ export async function engineCitationSummary(userId: string): Promise<Partial<Rec
       if (e.appeared && e.stance) tones.set(e.stance.tone, { n: (tones.get(e.stance.tone)?.n ?? 0) + 1, quote: tones.get(e.stance.tone)?.quote ?? e.stance.quote })
     }
     const top = [...tones.entries()].sort((a, b) => b[1].n - a[1].n)[0]
-    out[engine] = { pages, tone: top?.[0] ?? null, quote: top?.[1].quote ?? null }
+    out[engine] = { pages, tone: top?.[0] ?? null, quote: top?.[1].quote ? plainLine(top[1].quote) : null }
   }
   return out
 }

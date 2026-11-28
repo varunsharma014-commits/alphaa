@@ -3,7 +3,7 @@
 import type { User } from "@prisma/client"
 import { db } from "@/lib/db"
 import { getAgentSettings } from "@/lib/agent/settings"
-import { hasGrowth, hasPro } from "@/lib/billing"
+import { hasGrowth, hasPro, isComped } from "@/lib/billing"
 import { listAccounts, listPosts } from "@/lib/social/store"
 import { getContacts } from "@/lib/email-campaigns/store"
 import { getAccess } from "@/lib/metaads/store"
@@ -24,6 +24,8 @@ export type ShellData = {
   /** Pro plan or higher by plan name (auto-publishing Google + website posts). */
   planPro: boolean
   growth: boolean
+  /** Every feature at no charge (founder / staff accounts): the plan reads "Full access", like billing. */
+  comped?: boolean
   autopilot: boolean
   /** Autopilot is on under an older declaration wording: ask again (lib/auto-approve-text.ts). */
   consentStale: boolean
@@ -76,6 +78,7 @@ export async function getShellData(user: User, viewer?: { role: Role; name: stri
     // A team member is greeted by their own name, never the owner's.
     firstName: viewer && viewer.role !== "owner" ? viewer.name?.trim().split(/\s+/)[0] || null : user.fullName?.trim().split(/\s+/)[0] || null,
     pro,
+    comped: isComped(user.email),
     planPro: PRO_RE.test(user.plan),
     growth,
     autopilot: !!s.autoApprove,

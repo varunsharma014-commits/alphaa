@@ -63,12 +63,12 @@ export function LimitCard({ budget, inputs, sticky = true }: { budget: number | 
       </div>
 
       <div className="x3-range">
-        <input type="range" className="ax-range" min={0} max={LIMIT_STEPS.length - 1} step={1} value={LIMIT_STEPS.indexOf(nearest(value))} onChange={(e) => setPicked(LIMIT_STEPS[Number(e.target.value)])} aria-label="Monthly ad limit" aria-valuetext={picked == null ? "Not picked yet" : `${money(picked)} a month`} />
+        <input type="range" className={`ax-range${picked == null ? " unset" : ""}`} min={0} max={LIMIT_STEPS.length - 1} step={1} value={LIMIT_STEPS.indexOf(nearest(value))} onChange={(e) => setPicked(LIMIT_STEPS[Number(e.target.value)])} onPointerDown={() => { if (picked == null) setPicked(value) }} onKeyDown={(e) => { if (picked == null && (e.key === "Enter" || e.key === " ")) setPicked(value) }} aria-label="Monthly ad limit" aria-valuetext={picked == null ? `Not picked yet. Suggested: ${money(suggested)} a month` : `${money(picked)} a month`} />
         <div className="x3-range__ends" aria-hidden="true"><span>{money(LIMIT_STEPS[0])}</span><span>{money(LIMIT_STEPS[LIMIT_STEPS.length - 1])}</span></div>
       </div>
       {picked == null ? (
         <p className="x3-limit__hint">
-          Suggested start: <button type="button" className="ax-lnk" onClick={() => setPicked(suggested)}>{money(suggested)} a month</button>. It’s the smallest limit where Facebook & Instagram can judge 3 ads a month.
+          The handle rests on my suggested start, <b>{money(suggested)} a month</b>: the smallest limit where Facebook & Instagram can judge 3 ads a month. Move it to pick yours, or use mine.
         </p>
       ) : (
         <>
@@ -100,9 +100,13 @@ export function LimitCard({ budget, inputs, sticky = true }: { budget: number | 
         </>
       )}
 
-      <Button variant="primary" loading={saving} disabled={picked == null || !dirty} onClick={() => void save()}>
-        {picked == null ? "Pick a limit first" : dirty ? (saved == null ? "Save my limit" : "Save new limit") : "This is your limit"}
-      </Button>
+      {picked == null ? (
+        <Button variant="primary" onClick={() => setPicked(suggested)}>Use {money(suggested)} a month</Button>
+      ) : (
+        <Button variant="primary" loading={saving} disabled={!dirty} onClick={() => void save()}>
+          {dirty ? (saved == null ? "Save my limit" : "Save new limit") : "This is your limit"}
+        </Button>
+      )}
       <p className="x3-limit__fine">Saving a limit doesn’t start any ads. Launching still needs your OK or Autopilot.</p>
     </section>
   )

@@ -25,7 +25,7 @@ const money = (n: number, cur: string | null) => (cur && cur !== "USD" ? `${n.to
 const BRAND: Record<string, string> = { visa: "Visa", mastercard: "Mastercard", amex: "American Express", discover: "Discover", jcb: "JCB", unionpay: "UnionPay", diners: "Diners Club" }
 
 function statusPill(s: BillingSummary): { tone: Tone; text: string } | null {
-  if (s.source === "comped") return { tone: "ok", text: "Full access" }
+  if (s.source === "comped") return { tone: "ok", text: "No charge" }
   if (s.source === "none") return { tone: "idle", text: "No plan yet" }
   if (s.endsAt) return { tone: "warn", text: `Ends ${day(s.endsAt)}` }
   if (s.status === "past_due" || s.status === "unpaid") return { tone: "bad", text: "Payment failed" }
@@ -70,7 +70,7 @@ export function BillingView({ data }: { data: BillingData }) {
             <div>
               <div className="xs-hero__k">Your plan</div>
               <div className="xs-hero__n">
-                <b>{s.source === "comped" ? "Every feature" : data.planName ?? "No plan yet"}</b>
+                <b>{s.source === "comped" ? "Full access" : data.planName ?? "No plan yet"}</b>
                 {pill && <Pill tone={pill.tone} dot>{pill.text}</Pill>}
               </div>
               {s.source === "comped" && <p className="xs-hero__p">Your account has every plan’s features at no charge.</p>}

@@ -6,6 +6,7 @@ import { EngineIcon } from "./EngineIcon"
 import { Glyph, Pill } from "./ds"
 import { When } from "./ui"
 import "./detail.css"
+import { plainLine } from "@/lib/answer-text"
 
 // One AI assistant: what it said the last time I asked it a customer question. Verdict = the same
 // evidence as the Briefing cards (getEngineEvidence). The quote is the stored answer itself, never
@@ -25,7 +26,7 @@ export function verdictPill(state: AiCard["state"]) {
 export function answerExcerpt(c: AiCard): string | null {
   if (c.state === "yes" && c.toneQuote) return c.toneQuote
   if (!c.answer) return null
-  const flat = c.answer.replace(/[#*_`>]+/g, "").replace(/\s+/g, " ").trim()
+  const flat = plainLine(c.answer)
   return flat.length > 220 ? `${flat.slice(0, 217).replace(/\s+\S*$/, "")}…` : flat
 }
 

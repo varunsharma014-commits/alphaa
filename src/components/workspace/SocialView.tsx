@@ -112,10 +112,10 @@ export function SocialView({ data }: { data: SocialData | null }) {
     if (p.status === "failed") return <Pill tone="warn">Didn’t post</Pill>
     if (p.status === "partial") return <Pill tone="warn">Posted in part</Pill>
     if (p.status === "publishing") return <Pill tone="info" dot>Posting now</Pill>
-    if (p.status === "published") return <Pill tone="glass">Posted</Pill>
-    if (stoppedHere(p)) return <Pill tone="glass">Stopped</Pill>
-    if (lane(p) === "going") return <Pill tone="glass" dot>Scheduled</Pill>
-    return <Pill tone="glass">Ready for your OK</Pill>
+    if (p.status === "published") return <Pill tone="ok">Posted</Pill>
+    if (stoppedHere(p)) return <Pill tone="idle">Stopped</Pill>
+    if (lane(p) === "going") return <Pill tone="info" dot>Scheduled</Pill>
+    return <Pill tone="info">Ready for your OK</Pill>
   }
 
   const card = (p: SocialCard, compact = false) => {
@@ -126,10 +126,9 @@ export function SocialView({ data }: { data: SocialData | null }) {
       <article key={p.id} className={`ax-card hv xs-card${compact ? " compact" : ""}`}>
         <button type="button" className="xs-img" onClick={() => setPreview(p)} style={{ background: image ? `url("${image}") center/cover` : "linear-gradient(135deg,#0071e3,#af52de)" }} aria-label={`Preview ${p.title}`}>
           {!image && <b>{p.title}</b>}
-          <span className="xs-img__st">{statusPill(p)}</span>
         </button>
         <div className="ax-cb">
-          <div className="xs-where">{marks.length ? <PlatformIcons channels={marks} size={18} /> : null}<span>{noAccount(p) ? "No account yet" : p.nets.join(", ")}</span></div>
+          <div className="xs-where">{marks.length ? <PlatformIcons channels={marks} size={18} /> : null}<span className="xs-where__n">{noAccount(p) ? "No account yet" : p.nets.join(", ")}</span><span className="xs-where__st">{statusPill(p)}</span></div>
           <p className={`ax-ttl${stopped ? " st" : ""}`}>{p.title}</p>
           {!compact && <p className="ax-p ax-clamp">{p.text}</p>}
           {p.error && p.status !== "published" && <p className="ax-p xs-err">{p.error}</p>}
@@ -178,7 +177,7 @@ export function SocialView({ data }: { data: SocialData | null }) {
         <StatRow>
           <StatTile label="Ready for your OK" value={String(counts.ready)} hint={counts.ready ? "Approve below" : "Nothing waiting"} />
           <StatTile label="Going out soon" value={String(counts.going)} hint="Stop any of them first" />
-          <StatTile label="Posted" value={String(counts.posted)} hint="Last 40 posts" />
+          <StatTile label="Posted" value={String(counts.posted)} hint={counts.posted ? "Out on your accounts" : "Nothing posted yet"} />
           {followers.map((a) => (
             <StatTile
               key={`${a.platform}:${a.name}`}

@@ -53,7 +53,13 @@ export function VaultView({ data, mailtoHref, picker }: { data: VaultData; mailt
   const router = useRouter()
   const [busy, setBusy] = useState<"write" | "install" | "save" | null>(null)
   const [facts, setFacts] = useState<Record<string, string>>({})
-  const s = STATUS[data.status]
+  const ready = data.blocks.length > 0
+  // The status is what the live site carries. With none of my code written (or my old code taken
+  // down), anything found there is the site's own code, so say that instead of implying it's mine.
+  const base = STATUS[data.status]
+  const s = data.status === "good" && !ready
+    ? { ...base, pill: "On your site", text: data.hadOld ? "Your site’s own code tells AI assistants the facts below. None of it is mine: I took my older code down." : "Your site’s own code already tells AI assistants this:" }
+    : base
   const allCode = data.blocks.map((b) => b.code).join("\n\n")
 
   async function write(): Promise<boolean> {
@@ -102,7 +108,6 @@ export function VaultView({ data, mailtoHref, picker }: { data: VaultData; mailt
   }
 
   const needFacts = data.missing.length > 0
-  const ready = data.blocks.length > 0
 
   return (
     <>
@@ -150,7 +155,11 @@ export function VaultView({ data, mailtoHref, picker }: { data: VaultData; mailt
             </>
           ) : (
             <>
-              <p>{data.hadOld ? "The code I wrote before filled gaps with guesses, so I took it down. I’ll write it again from your real details." : "I write it from your business details. It takes a few seconds."}</p>
+              <p>{data.hadOld
+                ? data.status === "good"
+                  ? "The code I wrote before filled gaps with guesses, so I took it down. Your site still has its own. I’ll write mine again from your real details to add what it doesn’t cover."
+                  : "The code I wrote before filled gaps with guesses, so I took it down. I’ll write it again from your real details."
+                : "I write it from your business details. It takes a few seconds."}</p>
               <div className="xp-step__b"><div className="xp-row-actions">
                 <Button variant="primary" loading={busy === "write"} disabled={!data.hasSite} onClick={writeNow}>{busy === "write" ? "Writing" : "Write my code"}</Button>
                 {!data.hasSite && <span className="ax-p">Add your website in <a className="ax-lnk" href="/dashboard/settings">Your business</a> first.</span>}

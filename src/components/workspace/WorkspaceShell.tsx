@@ -65,7 +65,8 @@ const MORE: { title: string; icon: IconName; items: MoreItem[] }[] = [
   ] },
 ]
 
-const planLabel = (d: ShellData) => (d.growth ? "Growth" : d.pro ? "Pro" : d.planPro ? "Pro" : "Starter")
+// Same words as Plan & billing (lib/billing-summary.ts): a comped account is "Full access".
+const planLabel = (d: ShellData) => (d.comped ? "Full access" : d.growth ? "Growth" : d.pro ? "Pro" : d.planPro ? "Pro" : "Starter")
 
 function greeting(d: ShellData): Message {
   const hi = d.firstName ? `Hi ${d.firstName}.` : "Hi."
@@ -252,6 +253,23 @@ export function WorkspaceShell({ data, theme: initialTheme, admin, children, sho
     window.addEventListener("resize", checkFade)
     return () => window.removeEventListener("resize", checkFade)
   }, [checkFade, more, drawer])
+  // The lit item is always in view (a More page lower down the list would sit under the footer).
+  useEffect(() => {
+    const raf = requestAnimationFrame(() => {
+      const box = sbt.current
+      const el = box?.querySelector<HTMLElement>(".ax-ni.on")
+      if (box && el) {
+        // Only the sidebar scrolls (scrollIntoView could move the page too).
+        const top = el.getBoundingClientRect().top - box.getBoundingClientRect().top + box.scrollTop
+        const room = box.clientHeight - 48
+        if (top + el.offsetHeight > box.scrollTop + room) box.scrollTop = top + el.offsetHeight - room
+        else if (top < box.scrollTop) box.scrollTop = Math.max(0, top - 12)
+      }
+      checkFade()
+    })
+    return () => cancelAnimationFrame(raf)
+  }, [pathname, more, drawer, checkFade])
+  const scrollNav = () => sbt.current?.scrollBy({ top: Math.max(120, (sbt.current.clientHeight ?? 0) * 0.6), behavior: "smooth" })
 
   // Swipe the drawer left to close it (phones).
   const swipe = useRef<number | null>(null)
@@ -331,7 +349,8 @@ export function WorkspaceShell({ data, theme: initialTheme, admin, children, sho
               )}
             </nav>
           </div>
-          <div className="ax-sbb">
+          <div className={`ax-sbb${sbFade ? " lift" : ""}`}>
+            {sbFade && <button type="button" className="ax-sbmore" onClick={scrollNav} aria-label="Show more of the menu" title="More below"><Icon name="chevron" size={12} /></button>}
             <div className="ax-row">
               <div><div className="ax-t13">Autopilot</div><div className="ax-t11">{ap ? "On · stop anything before it goes out" : "Off · I ask before anything goes out"}{!apAllowed && role !== "owner" ? " · the owner decides" : ""}</div></div>
               <button type="button" role="switch" aria-checked={ap} aria-label="Autopilot" aria-disabled={!apAllowed} onClick={() => void toggleAp()} className={`ax-sw${ap ? " on" : ""}${apAllowed ? "" : " off"}`}><i /></button>

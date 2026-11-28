@@ -23,11 +23,10 @@
 .ax .xs-img:hover { filter: brightness(1.03); }
 .ax .xs-img:focus-visible { outline: none; box-shadow: var(--x-focus); }
 .ax .xs-img b { font-size: var(--x-fs-xl); letter-spacing: -.02em; line-height: 1.2; }
-.ax .xs-img__st { position: absolute; top: 10px; left: 10px; }
-.ax .xs-img__st .ax-pill { background: rgba(17,17,20,.58); color: #fff; backdrop-filter: blur(10px); -webkit-backdrop-filter: blur(10px); }
 .ax .xs-card.compact .xs-img { height: 180px; }
 .ax .xs-where { display: flex; gap: 8px; align-items: center; font-size: var(--x-fs-xs); color: var(--x-mut); min-width: 0; }
-.ax .xs-where span:last-child { overflow: hidden; text-overflow: ellipsis; white-space: nowrap; }
+.ax .xs-where__n { flex: 1; min-width: 0; overflow: hidden; text-overflow: ellipsis; white-space: nowrap; }
+.ax .xs-where__st { flex: none; margin-left: auto; }
 .ax .xs-err { color: var(--x-amber); }
 .ax .xs-when { font-size: var(--x-fs-xs); color: var(--x-mut); min-width: 0; }
 .ax .xs-when b { color: var(--x-ink); font-weight: 600; }

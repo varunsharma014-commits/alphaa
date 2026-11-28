@@ -2,7 +2,8 @@
 // reads `activeNav(pathname)` instead of matching hrefs one by one, so exactly one item is on.
 //
 // Keys are the sidebar items. "more" means an item inside the More list; `moreHref` says which.
-export type NavKey = "briefing" | "research" | "social" | "calendar" | "email" | "ads" | "tracking" | "settings" | "more" | "admin"
+// "account" = a page reached from the account menu (Plans): no sidebar item is lit.
+export type NavKey = "briefing" | "research" | "social" | "calendar" | "email" | "ads" | "tracking" | "settings" | "more" | "admin" | "account"
 
 export type NavHit = { key: NavKey; moreHref?: string }
 
@@ -16,7 +17,7 @@ const RULES: { prefix: string; key: NavKey; moreHref?: string }[] = [
   { prefix: "/dashboard/ad-strategy", key: "ads" },
   { prefix: "/dashboard/tracking", key: "tracking" },
   { prefix: "/dashboard/settings", key: "settings" },
-  { prefix: "/dashboard/upgrade", key: "settings" },
+  { prefix: "/dashboard/upgrade", key: "account" },
   { prefix: "/dashboard/admin", key: "admin" },
   { prefix: "/dashboard/concierge", key: "settings" },
   // Old pages folded into a workspace (their content lives there now): light the workspace.

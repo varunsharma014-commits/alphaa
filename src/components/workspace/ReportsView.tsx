@@ -47,7 +47,7 @@ function WeekBody({ w }: { w: ReportWeek }) {
           <div className="xp-eng__lbl">Google searches that moved</div>
           <ul className="xp-movers">
             {w.movers.map((m) => {
-              const n = Math.max(1, Math.round(Math.abs(m.change)))
+              const n = Math.max(1, Math.round(Math.abs(m.change))) // same rounding as the note (lib/workspace/reports.ts)
               return <li key={m.query}><span>{m.query}</span><span className={`xd-delta ${m.change > 0 ? "up" : "down"}`}>{m.change > 0 ? "↑ up" : "↓ down"} {n} {n === 1 ? "spot" : "spots"}</span></li>
             })}
           </ul>

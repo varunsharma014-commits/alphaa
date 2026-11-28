@@ -176,7 +176,7 @@ Data (the only facts you may use):
 - Customer emails I sent this week: ${emailsSent}
 - Ad changes I made this week: ${adChanges}
 - New Google reviews this week: ${reviewsNew}
-- Google search movers: ${keywordMovers.slice(0, 3).filter(k => k.change !== 0).map(k => `"${k.query}" moved ${k.change > 0 ? "up" : "down"} ${Math.abs(k.change)}`).join(", ") || "none"}
+- Google search movers: ${keywordMovers.slice(0, 3).filter(k => k.change !== 0).map(k => { const n = Math.max(1, Math.round(Math.abs(k.change))); return `"${k.query}" moved ${k.change > 0 ? "up" : "down"} ${n} ${n === 1 ? "spot" : "spots"}` }).join(", ") || "none"}
 - AI checks I ran this week: ${checksThisWeek > 0 ? `${checksThisWeek} (asked ${askedThisWeek.join(", ") || "the AIs"}; named the business: ${namedThisWeek.join(", ") || "none"})` : "none this week"}
 - Google post drafts waiting for the owner's OK: ${draftsWaiting}
 - New reviews this week without a reply yet: ${reviewsUnanswered}
@@ -218,8 +218,9 @@ Rules: state only what the data shows. If nothing changed, say so plainly and sa
   // one-click List-Unsubscribe. Anyone who unsubscribed gets no report email
   // (the report itself is still saved and shows in the dashboard).
   try {
+    if (!user.email.trim()) return
     if (await isEmailSuppressed(user.email)) {
-      console.log(`[weekly-cron] ${user.id} unsubscribed — report saved, no email`)
+      console.log(`[weekly-cron] ${user.id} unsubscribed: report saved, no email`)
       return
     }
     // The email is the owner's briefing (headline, one-tap approvals, the
@@ -279,8 +280,9 @@ export async function GET(req: NextRequest): Promise<NextResponse> {
     // Paying brands plus comped ones (founder accounts and their extra websites). Comped brands have
     // no Stripe subscription, so the old filter skipped them: no report after the week of Sep 28.
     const users = await db.user.findMany({
+      // No email filter: the report row is the record of the week and is saved for every brand;
+      // only the email step needs an address (processUser skips sending without one).
       where: {
-        email: { not: "" },
         OR: [
           { subscriptionStatus: { in: ["active", "trialing"] }, stripeSubscriptionId: { not: null } },
           { AND: [{ onboardingCompleted: true }, { OR: compedEmailWhere() }] },

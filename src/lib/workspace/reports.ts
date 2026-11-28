@@ -6,6 +6,18 @@ import { realEmail } from "@/lib/sites"
 
 const ENGINE_NAME: Record<string, string> = { chatgpt: "ChatGPT", perplexity: "Perplexity", google_ai: "Claude", claude: "Claude", gemini: "Gemini" }
 
+/** Positions are averages ("4.4"): say whole spots, the same rounding as the mover chips
+ *  (older notes were written with the raw decimal). */
+const roundSpots = (n: number) => Math.max(1, Math.round(Math.abs(n)))
+const spotsText = (t: string) =>
+  t.replace(/\b(\d+\.\d+)\s+(positions?|spots?|places?)\b/gi, (_m, n: string) => {
+    const r = roundSpots(Number(n))
+    return `${r} ${r === 1 ? "spot" : "spots"}`
+  }).replace(/\b(moved (?:up|down)) (\d+\.\d+)(?!\d)(?!\s*(?:spots?|positions?|places?))/gi, (_m, v: string, n: string) => {
+    const r = roundSpots(Number(n))
+    return `${v} ${r} ${r === 1 ? "spot" : "spots"}`
+  })
+
 export type ReportWeek = {
   id: string
   at: string
@@ -36,7 +48,7 @@ export async function getReportsData(user: { id: string; email: string }): Promi
     return {
       id: r.id,
       at: r.createdAt.toISOString(),
-      summary: r.summary?.trim() || null,
+      summary: r.summary?.trim() ? spotsText(r.summary.trim()) : null,
       emailed: r.emailSent,
       counts: { google: r.postsPublished, reviews: r.reviewsNew, social: inWeek("social_published"), replies: inWeek("review_reply"), emails: inWeek("email_campaign_sent"), ads: inWeek("ads_change") },
       ai: Object.entries(vd).filter(([, v]) => typeof v === "number" && v !== 0).map(([k, v]) => ({ name: ENGINE_NAME[k] ?? k, change: Math.sign(v as number) })),

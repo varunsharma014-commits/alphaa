@@ -7,7 +7,7 @@ import type { User } from "@prisma/client"
 import { db } from "@/lib/db"
 import { getAgentSettings, type AgentSettings } from "@/lib/agent/settings"
 import { CWV_TYPE, cwvLastFail, cwvRunning, latestCwv, psiKey, runCwv, type CwvCheck } from "@/lib/seo/cwv-run"
-import { latestSchemaAudit, runSchemaAudit, schemaAuditRunning, SCHEMA_AUDIT, type SchemaAudit } from "@/lib/schema/audit"
+import { brandFactsOf, latestSchemaAudit, runSchemaAudit, schemaAuditRunning, SCHEMA_AUDIT, withCurrentProfile, type SchemaAudit } from "@/lib/schema/audit"
 import { WEBFLOW_SCOPES } from "@/lib/connector/webflow"
 import { SHOPIFY_SCOPES } from "@/lib/connector/shopify"
 import { trustedSchemas, type SchemaItem } from "@/lib/schema-generator"
@@ -69,13 +69,14 @@ export type SiteVitals = {
 }
 
 export async function getSiteVitals(user: User): Promise<SiteVitals> {
-  const [settings, cwv, cwvPrev, schema, gen] = await Promise.all([
+  const [settings, cwv, cwvPrev, stored, gen] = await Promise.all([
     getAgentSettings(user.id),
     latestCwv(user.id),
     latestCwv(user.id, 1),
     latestSchemaAudit(user.id),
     db.schemaMarkup.findFirst({ where: { userId: user.id }, orderBy: { generatedAt: "desc" } }),
   ])
+  const schema = stored ? withCurrentProfile(stored, brandFactsOf(user, settings)) : null
   return {
     site: user.websiteUrl,
     keyMissing: !psiKey(),
@@ -104,7 +105,13 @@ export async function getSiteVitals(user: User): Promise<SiteVitals> {
 /** For the Briefing: what turned poor / newly disagrees, from the newest run if it's under 8 days old. */
 export async function getSiteAlerts(userId: string): Promise<{ text: string; href: string }[]> {
   const since = Date.now() - 8 * 86_400_000
-  const [cwv, schema] = await Promise.all([latestCwv(userId), latestSchemaAudit(userId)])
+  const [cwv, stored, user, settings] = await Promise.all([
+    latestCwv(userId),
+    latestSchemaAudit(userId),
+    db.user.findUnique({ where: { id: userId }, select: { businessName: true, city: true, state: true, zip: true } }),
+    getAgentSettings(userId),
+  ])
+  const schema = stored && user ? withCurrentProfile(stored, brandFactsOf(user, settings)) : stored
   const out: { text: string; href: string }[] = []
   if (cwv && new Date(cwv.at).getTime() >= since) {
     for (const a of cwv.alerts.slice(0, 3)) {

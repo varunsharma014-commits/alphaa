@@ -99,6 +99,7 @@ export function CalendarView({ api = liveApi, initial }: { api?: CalApi; initial
   }, [view, anchor, today])
   const days = useMemo(() => Array.from({ length: range.days }, (_, i) => addDays(range.start, i)), [range])
 
+  const loadedFor = useRef("")
   const load = useCallback(async () => {
     const z = data?.tz ?? tz
     const { y, m, d } = parseKey(range.start)
@@ -108,6 +109,7 @@ export function CalendarView({ api = liveApi, initial }: { api?: CalApi; initial
     try {
       const res = await api.load(from, to, browserTz())
       setFailed(false)
+      loadedFor.current = `${range.start}|${range.days}`
       setData(res)
       if (res.tz !== tz) setTz(res.tz)
     } catch { setFailed(true) }
@@ -123,6 +125,30 @@ export function CalendarView({ api = liveApi, initial }: { api?: CalApi; initial
     return m
   }, [items, tz])
   const waiting = items.filter((it) => !it.at)
+  // The next thing going out: highlighted, and the calendar scrolls to it (or to today) on open.
+  const nextUp = useMemo(() => {
+    const now = Date.now()
+    return items.filter((it) => it.at && Date.parse(it.at) > now && (it.status === "scheduled" || it.status === "planned" || it.status === "sending"))
+      .sort((a, b) => Date.parse(a.at!) - Date.parse(b.at!))[0] ?? null
+  }, [items])
+  const jumped = useRef<string>("")
+  useEffect(() => {
+    // Only once the data for THIS range is in (switching views keeps the old data for a moment).
+    if (!data || loadedFor.current !== `${range.start}|${range.days}`) return
+    const key = `${view}|${range.start}`
+    if (jumped.current === key) return
+    const t = window.setTimeout(() => {
+      jumped.current = key
+      const root = document.querySelector<HTMLElement>(".ax-cal")
+      const el = root?.querySelector<HTMLElement>(".ax-cal-chip.next") ?? root?.querySelector<HTMLElement>(".ax-cal-day.today, .hd.today, .ad")
+      if (!el) return
+      const r = el.getBoundingClientRect()
+      // Only when it's out of view, and keep it clear of the ask bar at the bottom.
+      // (scrollIntoView: the page scroller can be the body, not the window.)
+      if (r.top < 80 || r.bottom > window.innerHeight - 200) el.scrollIntoView({ block: "center", behavior: window.matchMedia("(prefers-reduced-motion: reduce)").matches ? "auto" : "smooth" })
+    }, 60)
+    return () => window.clearTimeout(t)
+  }, [data, view, range.start, range.days])
   const times = useMemo(() => ({ at: "", tz, channels: data?.best ?? {} }), [data, tz])
   const bestOf = (it: CalItem) => bestFor(times, it.channels)
 
@@ -233,13 +259,14 @@ export function CalendarView({ api = liveApi, initial }: { api?: CalApi; initial
     const time = it.at ? (() => { const p = zonedParts(Date.parse(it.at!), tz); return hourLabel(p.h, p.mi) })() : null
     const marks: Mark[] = it.kind === "social" ? it.channels.map((c) => MARK[c]).filter((c): c is Mark => !!c) : it.kind === "gbp" ? ["google"] : it.kind === "site" ? ["web"] : ["email"]
     const nets = it.kind === "social" && it.channels.length > 0
-    const cls = `ax-cal-chip s-${it.status}${drag?.it.key === it.key ? " dragging" : ""}${it.movable ? " mv" : ""}`
+    const cls = `ax-cal-chip s-${it.status}${drag?.it.key === it.key ? " dragging" : ""}${it.movable ? " mv" : ""}${nextUp?.key === it.key ? " next" : ""}`
     return (
       <button
         key={it.key}
         type="button"
         className={cls}
         style={{ "--c": t.ink, "--t": t.tint, "--s": t.soft } as React.CSSProperties}
+        title={it.title}
         onPointerDown={onDown(it)}
         onClick={() => { if (!suppressClick.current) setOpen(it) }}
         onContextMenu={(e) => { if (gesture.current?.type === "touch") e.preventDefault() }}

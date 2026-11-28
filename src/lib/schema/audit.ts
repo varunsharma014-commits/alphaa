@@ -101,6 +101,38 @@ export async function latestSchemaAudit(userId: string, skip = 0): Promise<(Sche
   return m && Array.isArray(m.pages) ? { ...m, id: row!.id } : null
 }
 
+const FIELD_LABEL: Record<Mismatch["field"], string> = { name: "name", telephone: "phone number", streetAddress: "street address", addressLocality: "city", postalCode: "postal code" }
+const alertText = (m: Mismatch) => `Your website tells Google and AI your ${FIELD_LABEL[m.field]} is “${m.onSite}”, but your profile says “${m.ours}”.`
+
+/** One stored mismatch checked again against the profile as it is NOW (null = it agrees now). */
+function recheck(m: Mismatch, brand: BrandFacts): Mismatch | null {
+  const node: Record<string, unknown> = { "@type": "LocalBusiness" }
+  if (m.field === "name") node.name = m.onSite
+  else if (m.field === "telephone") node.telephone = m.onSite
+  else node.address = { "@type": "PostalAddress", [m.field]: m.onSite }
+  const hit = factMismatches([node], brand).find((x) => x.field === m.field)
+  return hit ? { ...m, ours: hit.ours } : null
+}
+
+/**
+ * A stored audit compared the site with the profile as it was on that day. When the owner has
+ * since changed the profile (new postal code, phone…), what the site says may now agree, or the
+ * "your profile says" value is old. Re-evaluate the stored mismatches and alerts against today's
+ * profile so nothing quotes a profile value that isn't there any more.
+ */
+export function withCurrentProfile<T extends SchemaAudit>(audit: T, brand: BrandFacts): T {
+  const was = new Set(audit.alerts ?? [])
+  const mismatches: SchemaAudit["mismatches"] = []
+  const alerts: string[] = []
+  for (const m of audit.mismatches ?? []) {
+    const now = recheck(m, brand)
+    if (!now) continue
+    mismatches.push({ ...now, url: m.url })
+    if (was.has(alertText(m))) alerts.push(alertText(now))
+  }
+  return { ...audit, mismatches, alerts }
+}
+
 const inFlight = new Set<string>()
 export const schemaAuditRunning = (userId: string) => inFlight.has(userId)
 
@@ -147,8 +179,7 @@ export async function runSchemaAudit(user: User, reason: SchemaAudit["reason"]):
       }
     }
     const known = new Set((prev?.mismatches ?? []).map((m) => `${m.field}|${m.onSite}`))
-    const label: Record<Mismatch["field"], string> = { name: "name", telephone: "phone number", streetAddress: "street address", addressLocality: "city", postalCode: "postal code" }
-    const alerts = mismatches.filter((m) => !known.has(`${m.field}|${m.onSite}`)).map((m) => `Your website tells Google and AI your ${label[m.field]} is “${m.onSite}”, but your profile says “${m.ours}”.`)
+    const alerts = mismatches.filter((m) => !known.has(`${m.field}|${m.onSite}`)).map(alertText)
     const audit: SchemaAudit = {
       at: new Date().toISOString(),
       pages,
