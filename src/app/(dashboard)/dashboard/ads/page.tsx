@@ -9,11 +9,11 @@ import { pageTitle } from "@/lib/page-title"
 
 export const metadata = { title: pageTitle("Ads") }
 
-export default async function AdsPage({ searchParams }: { searchParams: Promise<{ tab?: string; note?: string }> }) {
-  const { tab, note } = await searchParams
+export default async function AdsPage({ searchParams }: { searchParams: Promise<{ tab?: string; note?: string; connect?: string }> }) {
+  const { tab, note, connect } = await searchParams
   const { userId } = await auth()
   if (!userId) redirect("/login")
   const user = await db.user.findUnique({ where: { clerkId: userId } })
   if (!user) redirect("/login")
-  return hasGrowth(user) ? <AdsView data={await getAdsData(user)} initialTab={tab ?? null} note={note?.slice(0, 200) ?? null} /> : <AdsView data={null} />
+  return hasGrowth(user) ? <AdsView data={await getAdsData(user)} initialTab={tab ?? null} note={note?.slice(0, 200) ?? null} connect={connect === "google" || connect === "meta" ? connect : null} /> : <AdsView data={null} />
 }

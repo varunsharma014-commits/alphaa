@@ -34,6 +34,11 @@ export type GadsAccount = {
   scope: string
   connectedAt: string
   status: "active" | "expired"
+  /** "manager" = reached through Alphaa's manager account (lib/gads/manager.ts): no token of the owner's is stored. Absent = the owner's own Google sign-in. */
+  kind?: "manager"
+  /** kind "manager": the manager account the link is with, and the link itself. */
+  managerId?: string
+  linkResource?: string
   customerId?: string
   customerName?: string
   currency?: string
@@ -76,6 +81,28 @@ export async function takeNote(userId: string): Promise<string | null> {
 
 export async function removeGadsAccount(userId: string): Promise<void> {
   await db.mockActivity.deleteMany({ where: { userId, type: ACC } })
+}
+
+// ── Manager link request (waits for the owner to accept in Google Ads) ─────────
+
+const LINK = "gads_link"
+export type GadsLinkRequest = { customerId: string; managerId: string; resourceName: string; requestedAt: string }
+
+export async function getLinkRequest(userId: string): Promise<GadsLinkRequest | null> {
+  const r = await db.mockActivity.findFirst({ where: { userId, type: LINK }, orderBy: { createdAt: "desc" } })
+  return r ? (r.metadata as GadsLinkRequest) : null
+}
+export async function saveLinkRequest(userId: string, l: GadsLinkRequest): Promise<void> {
+  await db.mockActivity.deleteMany({ where: { userId, type: LINK } })
+  await db.mockActivity.create({ data: { userId, type: LINK, title: "Asked for Google Ads manager access", metadata: l as object } })
+}
+export async function clearLinkRequest(userId: string): Promise<void> {
+  await db.mockActivity.deleteMany({ where: { userId, type: LINK } })
+}
+/** Another brand already asked for, or holds, manager access to this ad account. */
+export async function linkedElsewhere(userId: string, customerId: string): Promise<boolean> {
+  const n = await db.mockActivity.count({ where: { userId: { not: userId }, OR: [{ type: LINK, metadata: { path: ["customerId"], equals: customerId } }, { type: ACC, metadata: { path: ["kind"], equals: "manager" }, AND: [{ metadata: { path: ["customerId"], equals: customerId } }] }] } })
+  return n > 0
 }
 
 // ── Plans ──────────────────────────────────────────────────────────────────

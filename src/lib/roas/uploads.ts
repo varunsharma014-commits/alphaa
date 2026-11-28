@@ -5,7 +5,7 @@
 // validateOnly (it checks the request and records nothing), Meta's payload is built and not sent.
 import { getAgentSettings, saveAgentSettings } from "@/lib/agent/settings"
 import { gadsCall, GadsError } from "@/lib/gads/api"
-import { accessToken } from "@/lib/gads/client"
+import { callOpts } from "@/lib/gads/client"
 import { getGadsAccount } from "@/lib/gads/store"
 import { decryptSecret } from "@/lib/checks/bing-webmaster"
 import { META_GRAPH } from "@/lib/tracking-events"
@@ -30,8 +30,7 @@ export async function uploadWon(userId: string, ref: string): Promise<UploadOutc
   if (plan.google === null) {
     try {
       const { path, body } = googleUploadBody({ customerId: gacc!.customerId!, conversionAction: s.roas!.uploads!.googleAction!, click: lead.click, sale, validateOnly: mode !== "live" })
-      const token = await accessToken(userId, gacc)
-      const r = await gadsCall<{ partialFailureError?: { message?: string } }>(path, { method: "POST", body }, { token })
+      const r = await gadsCall<{ partialFailureError?: { message?: string } }>(path, { method: "POST", body }, await callOpts(userId, gacc))
       out.google = r?.partialFailureError?.message ? { ok: false, mode, at, error: r.partialFailureError.message.slice(0, 300) } : { ok: true, mode, at }
     } catch (err) {
       out.google = { ok: false, mode, at, error: (err instanceof GadsError || err instanceof Error ? err.message : "failed").slice(0, 300) }
@@ -79,9 +78,9 @@ export async function setUploads(userId: string, o: { google?: boolean; meta?: b
       const gacc = await getGadsAccount(userId).catch(() => null)
       if (!gacc?.customerId) return { ok: false, error: "Connect your Google Ads account first." }
       try {
-        const token = await accessToken(userId, gacc)
+        const opts = await callOpts(userId, gacc)
         const { searchStream } = await import("@/lib/gads/api")
-        const rows = await searchStream<ActionRow>(gacc.customerId, "SELECT conversion_action.resource_name, conversion_action.name FROM conversion_action WHERE conversion_action.type = 'UPLOAD_CLICKS' AND conversion_action.status = 'ENABLED'", { token })
+        const rows = await searchStream<ActionRow>(gacc.customerId, "SELECT conversion_action.resource_name, conversion_action.name FROM conversion_action WHERE conversion_action.type = 'UPLOAD_CLICKS' AND conversion_action.status = 'ENABLED'", opts)
         const a = rows.find((r) => r.conversionAction?.resourceName)?.conversionAction
         if (!a?.resourceName) return { ok: false, error: "Your Google Ads account needs a conversion action for imported sales first. In Google Ads: Goals, Conversions, New conversion action, Import, “Track conversions from clicks”. Then turn this on again." }
         next.googleAction = a.resourceName

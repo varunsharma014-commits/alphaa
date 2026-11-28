@@ -4,7 +4,7 @@ import type { User } from "@prisma/client"
 import { agent, type Block, type Chip, type Message } from "@/lib/agent/types"
 import { hasGrowth } from "@/lib/billing"
 import { getAgentSettings } from "@/lib/agent/settings"
-import { gadsAvailable } from "./oauth"
+import { gadsAvailable, gadsManagerConfigured } from "./oauth"
 import { adsErrorText, gadsFor } from "./client"
 import { getGadsAccount, latestPlan, latestTune, recentChanges, takeNote, type GadsAccount, type Tune } from "./store"
 import { adsReport, gadsKpis, type AdsTotals } from "./report"
@@ -14,7 +14,7 @@ import { monthlyFromDaily } from "./rules"
 import type { AdPlan } from "./plan-types"
 
 const op = (body: Record<string, string | number | boolean>, label: string, primary = false): Chip => ({ label, primary, action: { type: "agent-op", endpoint: "ads", body } })
-export const connectAdsChip = (label = "Connect Google Ads"): Chip => ({ label, primary: true, action: { type: "link", href: "/api/gads/connect" } })
+export const connectAdsChip = (label = "Connect Google Ads"): Chip => ({ label, primary: true, action: { type: "link", href: gadsManagerConfigured() ? "/dashboard/ads?connect=google" : "/api/gads/connect" } })
 const n = (x: number) => x.toLocaleString("en-US", { maximumFractionDigits: 1 })
 
 export async function adsMessages(user: User, note?: string | null): Promise<Message[]> {
@@ -40,7 +40,9 @@ export async function adsMessages(user: User, note?: string | null): Promise<Mes
   if (!acc || acc.status !== "active") {
     out.push(agent([
       { kind: "text", text: acc ? "Google Ads needs reconnecting." : "Bring in customers who are searching right now.", big: true },
-      { kind: "text", text: "Connect your Google Ads account and I’ll plan a campaign from the searches that already find you. Nothing goes live until you say so, and you sign in on Google itself: I never see your password." },
+      { kind: "text", text: gadsManagerConfigured()
+        ? "Link your Google Ads account and I’ll plan a campaign from the searches that already find you. You give me your account ID, then accept my request inside Google Ads. No password, and nothing goes live until you say so."
+        : "Connect your Google Ads account and I’ll plan a campaign from the searches that already find you. Nothing goes live until you say so, and you sign in on Google itself: I never see your password." },
       { kind: "chips", items: [connectAdsChip(acc ? "Reconnect Google Ads" : "Connect Google Ads")] },
     ], "ad-connect"))
     return out
@@ -78,11 +80,11 @@ export async function adsMessages(user: User, note?: string | null): Promise<Mes
   }
 
   if (changes.length) out.push(agent([{ kind: "log", title: "Changes I made in Google Ads", sub: `${changes.length} most recent`, items: changes.map((r) => ({ text: r.title, at: r.createdAt.toISOString() })) }], "ad-log"))
-  out.push(manage())
+  out.push(manage(acc.kind === "manager"))
   return out
 }
 
-const manage = () => agent([{ kind: "chips", items: [op({ op: "disconnect" }, "Disconnect Google Ads")] }], "ad-manage")
+const manage = (viaManager = false) => agent([{ kind: "chips", items: [op({ op: "disconnect" }, viaManager ? "Remove Alphaa’s access" : "Disconnect Google Ads")] }], "ad-manage")
 
 export function planMessages(p: AdPlan): Message[] {
   const kws = p.adGroups.flatMap((g) => g.keywords)

@@ -14,7 +14,12 @@ export const gadsRedirectUri = () => `${APP()}/api/gads/callback`
 export const gadsConfigured = () => !!(process.env.GOOGLE_CLIENT_ID && process.env.GOOGLE_CLIENT_SECRET)
 /** Everyone, once Google verifies the scope (GOOGLE_ADS_ENABLED=1); until then founders only. */
 export const gadsAllowed = (email: string | null | undefined) => process.env.GOOGLE_ADS_ENABLED === "1" || isComped(email)
-export const gadsAvailable = (u: { email: string | null }) => gadsConfigured() && gadsAllowed(u.email)
+/** The owner's own Google sign-in for Ads (the second option): still gated until Google verifies the scope. */
+export const gadsOAuthAvailable = (u: { email: string | null }) => gadsConfigured() && gadsAllowed(u.email)
+/** The main path: the owner links their ad account to Alphaa's manager account (lib/gads/manager.ts). No Google sign-in, so no verification gate. */
+export const gadsManagerConfigured = () => gadsConfigured() && !!(process.env.GADS_MANAGER_CUSTOMER_ID ?? "").replace(/\D/g, "")
+/** Google Ads can be used by this brand: through the manager link, or the gated sign-in. Plan gates (hasGrowth) are checked by the callers. */
+export const gadsAvailable = (u: { email: string | null }) => gadsManagerConfigured() || gadsOAuthAvailable(u)
 
 const secret = () => process.env.CONNECTOR_SECRET || process.env.CLERK_SECRET_KEY || "dev"
 type State = { u: string; p: "gads"; n: string; t: number }

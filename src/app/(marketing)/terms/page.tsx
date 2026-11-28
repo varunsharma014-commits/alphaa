@@ -132,6 +132,15 @@ Indemnity for Published Content: In addition to Section 13, you agree to defend,
 Limitation of Liability: To the maximum extent permitted by law, Alphaa's liability in connection with AI output and Autopilot is limited as set out in Section 12.`,
   },
   {
+    id: "ad-accounts",
+    title: "8B. Advertising Accounts",
+    body: `Manager Access: To run ads for you, you give Alphaa access to your advertising account, for example by accepting a manager link request from Alphaa's Google Ads manager account, or by signing in to the advertising platform. By doing so you authorize Alphaa to view the account and to create, change, pause and report on campaigns in it on your instructions, including the rules, budget limit and Autopilot settings you choose in the Service. Campaigns Alphaa builds start paused.
+
+Your Account, Your Control: The advertising account stays yours. You can remove Alphaa's access at any time, in the Service or directly in the advertising platform. Removing access stops Alphaa from reading or changing the account; campaigns already in the account stay as they are, and any that are running keep running until you pause them.
+
+Ad Spend: You pay the advertising platforms (such as Google and Meta) directly for all ad spend, under your own agreement with them. Alphaa does not collect, hold or mark up your ad spend, and Alphaa's subscription fees do not include it. You are responsible for your account's billing, for the ads run from it, and for complying with each platform's advertising policies.`,
+  },
+  {
     title: "9. Referral Program",
     body: `Alphaa offers a referral partner program ("Program") that allows eligible participants to earn commissions by referring new paying customers.
 
@@ -233,7 +242,7 @@ export default function TermsPage() {
       <Section flush>
       <div className="rd3">
         <h1 className="v3-h1 v3-h1--md">Terms of Service</h1>
-        <p className="lgl3-updated" style={{ marginBottom: 32 }}>Last updated: November 28, 2026</p>
+        <p className="lgl3-updated" style={{ marginBottom: 32 }}>Last updated: November 29, 2026</p>
 
         <p className="lgl3-note">
           These Terms of Service govern your access to and use of the Alphaa platform. By creating an account or using the Service, you agree to be bound by these Terms. Please read them carefully.

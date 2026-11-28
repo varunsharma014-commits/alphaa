@@ -240,3 +240,32 @@
 .ax section > .xd-list + .x3-guard { margin-top: 12px; }
 .ax .xd-row__m > .x3-ev, .ax .xd-row__m > .x3-fold, .ax .xd-row__m > .x3-sparks, .ax .xd-row__m > div { flex: 1 1 100%; }
 .ax .xd-row__m > .x3-ev { margin-top: 0; }
+
+/* Connect your ads: the manager link card (GoogleManagerCard) */
+.ax .x3-connect { display: flex; flex-direction: column; gap: 16px; }
+.ax .x3-connect:empty { display: none; }
+.ax .x3-link { padding: 22px; display: flex; flex-direction: column; gap: 12px; min-width: 0; }
+.ax .x3-link__top { display: flex; align-items: center; justify-content: space-between; gap: 12px; }
+.ax .x3-link__n { display: inline-flex; align-items: center; gap: 8px; font-size: var(--x-fs-md); font-weight: 600; color: var(--x-ink); }
+.ax .x3-link__id { font-variant-numeric: tabular-nums; font-weight: 600; color: var(--x-ink); white-space: nowrap; }
+.ax .x3-link__form { display: flex; flex-wrap: wrap; align-items: flex-start; gap: 12px; margin-top: 8px; }
+.ax .x3-link__form .ax-field { flex: 1 1 220px; min-width: 0; }
+.ax .x3-link__form > .ax-btn { margin-top: 26px; min-height: 44px; }
+.ax .x3-link__acts { display: flex; flex-wrap: wrap; align-items: center; gap: 10px; margin-top: 8px; }
+.ax .x3-link__note { margin: 0; font-size: var(--x-fs-sm); color: var(--x-ink); }
+.ax .x3-link__err { margin: 0; font-size: var(--x-fs-sm); color: var(--x-bad-ink); }
+.ax .x3-link__alt { margin: 0; font-size: var(--x-fs-sm); color: var(--x-mut); }
+.ax .x3-link__alt a { color: var(--x-blue); font-weight: 600; }
+.ax .x3-steps { list-style: none; margin: 4px 0 0; padding: 0; display: flex; flex-direction: column; gap: 16px; }
+.ax .x3-steps > li { display: flex; gap: 12px; align-items: flex-start; opacity: .55; }
+.ax .x3-steps > li.on, .ax .x3-steps > li.done { opacity: 1; }
+.ax .x3-steps__n { flex: 0 0 26px; height: 26px; border-radius: 50%; display: grid; place-items: center; font-size: var(--x-fs-sm); font-weight: 700; background: var(--x-soft); color: var(--x-ink); }
+.ax .x3-steps > li.on .x3-steps__n { background: var(--x-blue); color: #fff; }
+.ax .x3-steps > li.done .x3-steps__n { background: var(--x-ok); color: #fff; }
+.ax .x3-steps__b { min-width: 0; flex: 1; }
+.ax .x3-steps__b > b { display: block; font-size: var(--x-fs-md); color: var(--x-ink); }
+.ax .x3-steps__b > .ax-p { margin: 2px 0 0; }
+@media (max-width: 640px) {
+  .ax .x3-link { padding: 18px; }
+  .ax .x3-link__form > .ax-btn { margin-top: 0; width: 100%; justify-content: center; }
+}

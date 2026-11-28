@@ -70,6 +70,7 @@ export const ROUTE_POLICY: Entry[] = [
   entry("POST", "/api/credits", "billing"),
   entry("POST", "/api/dashboard/scan", "create"),
   entry("POST", "/api/email/integrations", "self"), // push/schedule = publish; key/lists/pick/senders/sender/disconnect = connect
+  entry("POST", "/api/gads/manager", "connect"), // link / unlink the ad account through Alphaa's manager account
   entry("POST", "/api/gbp/generate", "create"),
   entry("POST", "/api/gbp/generate-month", "create"),
   entry("POST", "/api/gbp/posts/:id/publish", "publish"),

@@ -10,6 +10,7 @@ import { AdPreview } from "./AdPreview"
 import { CreativeWhy } from "./CreativeWhy"
 import { LimitCard } from "./LimitCard"
 import { AdsTabs, type AdsTab } from "./AdsTabs"
+import { AdsConnect } from "./AdsConnect"
 import "./p3.css"
 
 // Ads: show the ads before asking for money. Tabs (5 at most): Ads (first ads from the plan, then
@@ -31,9 +32,9 @@ const GUARDRAILS = [
 
 const channelsFor = (p: FirstAd["platform"] | string): Channel[] => (p === "Google search" || /google/i.test(p) ? ["google"] : p === "LinkedIn" ? ["linkedin"] : ["facebook", "instagram"])
 
-export function AdsView({ data, initialTab, note }: { data: AdsData | null; initialTab?: string | null; note?: string | null }) {
+export function AdsView({ data, initialTab, note, connect = null, connectPreview }: { data: AdsData | null; initialTab?: string | null; note?: string | null; connect?: string | null; connectPreview?: Parameters<typeof AdsConnect>[0]["preview"] }) {
   const { node, open } = useInspector()
-  const start = (initialTab && (LEGACY[initialTab] ?? (KEYS.includes(initialTab as AdsTab) ? (initialTab as AdsTab) : null))) || (data?.live ? "results" : "ads")
+  const start = (initialTab && (LEGACY[initialTab] ?? (KEYS.includes(initialTab as AdsTab) ? (initialTab as AdsTab) : null))) || (data?.live && !connect ? "results" : "ads")
   const [tab, setTabState] = useState<AdsTab>(start)
   const [undone, setUndone] = useState<Record<number, boolean>>({})
   const [undoing, setUndoing] = useState<number | null>(null)
@@ -257,6 +258,7 @@ export function AdsView({ data, initialTab, note }: { data: AdsData | null; init
       {tab === "ads" && (
         <div className="x3-adsgrid">
           <div className="x3-col">
+            <AdsConnect focus={connect} preview={connectPreview} />
             {data.live ? campaigns : firstAds}
             {!data.live && campaigns}
             <List card label="More">

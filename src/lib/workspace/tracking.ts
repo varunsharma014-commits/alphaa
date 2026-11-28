@@ -10,7 +10,8 @@ import { eventDays, EVENT_KINDS } from "@/lib/tracking-events"
 import { listAccounts, listPosts } from "@/lib/social/store"
 import { PLATFORM_NAME } from "@/lib/social/types"
 import { getAccess, listCampaigns as metaCampaigns, listLeads } from "@/lib/metaads/store"
-import { getGadsAccount } from "@/lib/gads/store"
+import { getGadsAccount, getLinkRequest } from "@/lib/gads/store"
+import { gadsManagerConfigured } from "@/lib/gads/oauth"
 import { hasGrowth, hasPro } from "@/lib/billing"
 import type { Chip } from "@/lib/agent/types"
 import { ago, within } from "./common"
@@ -144,10 +145,11 @@ export async function getTrackingData(user: User, opts: { wait?: boolean } = {})
       verified: meta && lastPoll ? { verb: "Leads checked", at: lastPoll } : null,
       detail: "Your Facebook & Instagram ad account, for the campaigns I build and their results.",
     })
+    const gLink = gacc?.customerId ? null : await getLinkRequest(user.id).catch(() => null)
     conns.push({
-      key: "gads", name: "Google Ads account", state: gacc?.customerId ? "ok" : gacc ? "needs" : "optional",
-      sum: gacc?.customerId ? `Connected${gacc.customerName ? `: ${gacc.customerName}` : ""}.` : gacc ? "Signed in, but no ad account picked yet." : "Not connected. Only needed if you run ads on Google.",
-      act: gacc?.customerId ? undefined : { label: gacc ? "Pick the account" : "Connect", topic: "ads" },
+      key: "gads", name: "Google Ads account", state: gacc?.customerId ? "ok" : gacc || gLink ? "needs" : "optional",
+      sum: gacc?.customerId ? `${gacc.kind === "manager" ? "Linked to my manager account" : "Connected"}${gacc.customerName ? `: ${gacc.customerName}` : ""}.` : gacc ? "Signed in, but no ad account picked yet." : gLink ? "Waiting for you to accept my request in Google Ads." : "Not connected. Only needed if you run ads on Google.",
+      act: gacc?.customerId ? undefined : gacc ? { label: "Pick the account", topic: "ads" } : gadsManagerConfigured() ? { label: gLink ? "Finish linking" : "Connect", href: "/dashboard/ads?connect=google" } : { label: "Connect", topic: "ads" },
       verified: null,
       detail: "Your Google Ads account: spend, clicks and conversions, and the search campaign I build.",
     })

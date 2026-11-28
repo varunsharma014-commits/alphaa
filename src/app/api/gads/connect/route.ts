@@ -3,7 +3,7 @@ export const dynamic = "force-dynamic"
 import { NextResponse } from "next/server"
 import { currentUser } from "@/lib/connector/user"
 import { hasGrowth } from "@/lib/billing"
-import { gadsAuthUrl, gadsAvailable, signGadsState } from "@/lib/gads/oauth"
+import { gadsAuthUrl, gadsOAuthAvailable, signGadsState } from "@/lib/gads/oauth"
 
 const APP = () => process.env.NEXT_PUBLIC_APP_URL || "https://alphaa.app"
 
@@ -14,6 +14,6 @@ export async function GET() {
   const back = new URL("/dashboard?ask=ads", APP())
   const user = await currentUser()
   if (!user) return NextResponse.redirect(new URL("/login", APP()))
-  if (!hasGrowth(user) || !gadsAvailable(user)) return NextResponse.redirect(back)
+  if (!hasGrowth(user) || !gadsOAuthAvailable(user)) return NextResponse.redirect(back)
   return NextResponse.redirect(gadsAuthUrl(signGadsState(user.id)))
 }

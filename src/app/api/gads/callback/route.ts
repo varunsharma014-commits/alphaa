@@ -4,7 +4,7 @@ export const maxDuration = 60
 import { NextRequest, NextResponse } from "next/server"
 import { currentUser } from "@/lib/connector/user"
 import { hasGrowth } from "@/lib/billing"
-import { gadsAvailable, readGadsState } from "@/lib/gads/oauth"
+import { gadsOAuthAvailable, readGadsState } from "@/lib/gads/oauth"
 import { connectGads } from "@/lib/gads/connect"
 import { setNote } from "@/lib/gads/store"
 
@@ -16,7 +16,7 @@ export async function GET(req: NextRequest) {
   const back = new URL("/dashboard?ask=ads", APP())
   const user = await currentUser()
   if (!user) return NextResponse.redirect(new URL("/login", APP()))
-  if (!hasGrowth(user) || !gadsAvailable(user)) return NextResponse.redirect(back)
+  if (!hasGrowth(user) || !gadsOAuthAvailable(user)) return NextResponse.redirect(back)
   const u = req.nextUrl.searchParams
   const note = async (text: string) => {
     await setNote(user.id, text)

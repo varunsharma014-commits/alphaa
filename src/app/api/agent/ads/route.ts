@@ -117,6 +117,12 @@ export async function POST(req: Request) {
         return reply(n ? "Undone. Those searches and keywords are back as they were." : "There was nothing to undo.")
       }
       case "disconnect": {
+        // Linked through my manager account: end the link in Google Ads too.
+        if ((await getGadsAccount(user.id))?.kind === "manager") {
+          const { removeAccess } = await import("@/lib/gads/manager")
+          const r = await removeAccess(user)
+          return r.ok ? reply(r.message) : NextResponse.json({ error: r.message }, { status: 502 })
+        }
         await removeGadsAccount(user.id)
         forgetToken(user.id)
         return reply("Disconnected. Your campaign stays in your Google Ads account as it is; I won’t touch it again. You can also remove Alphaa’s access in your Google account settings.")
