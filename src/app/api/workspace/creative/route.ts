@@ -49,11 +49,11 @@ export async function POST(req: Request) {
   try {
     if (input.op === "swap") {
       const r = await swapSocial(user, input.id, input.option)
-      return r.ok ? NextResponse.json({ ok: true, text: r.text, headline: r.headline, image: r.image, view: creativeView(r.creative, imageUrl) }) : NextResponse.json({ error: r.error }, { status: r.status })
+      return r.ok ? NextResponse.json({ ok: true, text: r.text, texts: r.texts ?? null, headline: r.headline, image: r.image, view: creativeView(r.creative, imageUrl) }) : NextResponse.json({ error: r.error }, { status: r.status })
     }
     if (input.op === "use_improved") {
       const r = await applyImproved(user, input.id)
-      return r.ok ? NextResponse.json({ ok: true, text: r.text, headline: r.headline, image: r.image, view: creativeView(r.creative, imageUrl) }) : NextResponse.json({ error: r.error }, { status: r.status })
+      return r.ok ? NextResponse.json({ ok: true, text: r.text, texts: r.texts ?? null, headline: r.headline, image: r.image, view: creativeView(r.creative, imageUrl) }) : NextResponse.json({ error: r.error }, { status: r.status })
     }
     const key = `${user.id}:${input.id}`
     const run = (running.get(key) as ReturnType<typeof improveSocial> | undefined) ?? improveSocial(user, input.id)

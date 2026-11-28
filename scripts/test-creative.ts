@@ -2,11 +2,14 @@
 // rubric maths and bar, hook swaps, the business-type picker, the playbook text, the UI view.
 // No database, no AI. Run: npx tsx scripts/test-creative.ts
 import assert from "node:assert/strict"
-import { adLineProblems, bodyProblems, headlineProblems, hookProblems, numbersFrom, withHook, wordsOf, firstLine } from "../src/lib/creative/checks"
-import { businessKind, EXAMPLES, HOOKS, HOOK_KEYS, hookPlaybookText } from "../src/lib/creative/hooks"
-import { BAR, passesBar, topChips, weighted, type CreativeReview, type Scores } from "../src/lib/creative/types"
+import { adLineProblems, bodyProblems, headlineProblems, hookProblems, numbersFrom, withHook, wordsOf, firstLine, isBroetry, platformBodyProblems, scriptProblems, spokenNumbers } from "../src/lib/creative/checks"
+import { businessKind, EXAMPLES, HOOKS, HOOK_KEYS, hookPlaybookText, triggerKey, triggerName, VIDEO_RULES } from "../src/lib/creative/hooks"
+import { BAR, CRITERIA, WEIGHTS, passesBar, topChips, weighted, type CreativeReview, type Scores } from "../src/lib/creative/types"
 import { creativeView } from "../src/lib/creative/view"
 import { reviewPrompt } from "../src/lib/creative/review"
+import { socialPrompt } from "../src/lib/creative/social-writer"
+import { distinctTriggers, leastUsed, pickRotated, tally } from "../src/lib/creative/rotation"
+import { bodiesText, composeTexts, defaultText, swapTexts } from "../src/lib/creative/texts"
 import { runWithRules } from "../src/lib/guardrails"
 
 let passed = 0
@@ -17,7 +20,7 @@ async function test(name: string, fn: () => Promise<void> | void) {
 }
 
 const ctx = { allowed: numbersFrom("Business: Rapid Plumbing\nOpen until 8pm. Calls answered in 2 hours. From $89."), brand: "Rapid Plumbing" }
-const S = (n: number, o: Partial<Scores> = {}): Scores => ({ scrollStop: n, clarity: n, specificity: n, relevance: n, voice: n, truth: n, platformFit: n, ...o })
+const S = (n: number, o: Partial<Scores> = {}): Scores => ({ scrollStop: n, shareSave: n, clarity: n, payoff: n, specificity: n, relevance: n, voice: n, truth: n, platformFit: n, ...o })
 
 async function main() {
   await test("headline: 4-5 words, concrete, passes", () => {
@@ -73,7 +76,19 @@ async function main() {
   })
   await test("rubric: weighted total and the bar", () => {
     assert.equal(weighted(S(8)), 8)
-    assert.equal(weighted(S(10, { truth: 0 })), 9)
+    assert.equal(weighted(S(10, { truth: 0 })), 9.4)
+    // The two heaviest signals: attention in 2 seconds, then shares/saves. Weights sum to 1.
+    const byW = [...CRITERIA].sort((a, b) => WEIGHTS[b] - WEIGHTS[a])
+    assert.deepEqual(byW.slice(0, 2), ["scrollStop", "shareSave"])
+    assert.equal(Math.round(CRITERIA.reduce((a, k) => a + WEIGHTS[k], 0) * 1000) / 1000, 1)
+    // A review stored before v2 (no shareSave/payoff) is re-normalised over what it has.
+    const old = { scrollStop: 8, clarity: 8, specificity: 8, relevance: 8, voice: 8, truth: 8, platformFit: 8 } as unknown as Scores
+    assert.equal(weighted(old), 8)
+    assert.ok(passesBar({ total: 8, scores: old }), "old reviews without payoff still pass")
+    // Payoff is a gate: a strong hook with a body that doesn't deliver fails.
+    assert.equal(passesBar({ total: 8, scores: S(8, { payoff: 5 }) }), false)
+    // Truth stays a hard gate even with a perfect total.
+    assert.equal(passesBar({ total: 9.6, scores: S(10, { truth: 7 }) }), false)
     assert.ok(passesBar({ total: 7.4, scores: S(8, { scrollStop: 6 }) }))
     assert.equal(passesBar({ total: 8, scores: S(8, { truth: 7 }) }), false, "truth under 8 never passes")
     assert.equal(passesBar({ total: 8, scores: S(8, { clarity: 6 }) }), false, "clarity under 7 never passes")
@@ -103,7 +118,7 @@ async function main() {
     assert.equal(businessKind("Plumber"), "local_service")
     assert.equal(businessKind("Plumber", true), "b2b_software")
     const t = hookPlaybookText("health_clinic")
-    assert.ok(t.includes("reader_question") && t.includes("CLINIC") && t.includes("4 or 5 words"))
+    assert.ok(t.includes("identity") && t.includes("CLINIC") && t.includes("4 or 5 words"))
   })
   await test("review prompt names every option and the rubric", () => {
     const p = reviewPrompt({ platform: "social post", platformNote: "4-5 words", business: "Rapid Plumbing", facts: "Open until 8pm", candidates: [{ id: "a1", headline: "Burst pipe? We pick up", hook: "A burst pipe won't wait." }] })
@@ -119,6 +134,98 @@ async function main() {
     const u = creativeView({ ...c, picked: { ...c.picked, total: 0 }, improved: null }, (id) => id)!
     assert.equal(u.chips.length, 0)
     assert.equal(creativeView(null, (id) => id), null)
+  })
+  // ── v2: Varun's viral-hooks prompt merged in (2026-11-28) ──────────────────
+  await test("triggers: his six + our two, legacy keys map over", () => {
+    for (const k of ["curiosity", "loss_aversion", "contrarian", "proof", "identity", "share", "before_after", "local_proof"]) assert.ok((HOOK_KEYS as readonly string[]).includes(k), k)
+    assert.equal(triggerKey("pain"), "loss_aversion")
+    assert.equal(triggerKey("number"), "proof")
+    assert.equal(triggerKey("pattern_interrupt"), "contrarian")
+    assert.equal(triggerKey("reader_question"), "identity")
+    assert.equal(triggerKey("nonsense"), null)
+    assert.equal(triggerName("share"), "Share / DM-send trigger")
+    // A "POV:" callout is one idea, not two.
+    assert.deepEqual(headlineProblems("POV: furnace quits on Friday", ctx), [])
+  })
+  await test("banned phrases: Varun's list + AI fluff in headlines, hooks, bodies and ad lines", () => {
+    for (const h of ["A real game-changer for leaks", "Elevate your bathroom this week", "Revolutionize how you book plumbers", "Plumbing synergy for busy homes"]) assert.ok(headlineProblems(h, ctx).length, h)
+    for (const l of ["Hey guys, quick plumbing tip today", "Are you tired of cold showers?", "In today's fast-paced world, leaks cost more."]) assert.ok(hookProblems(l, ctx).length, l)
+    assert.ok(bodyProblems("In today's fast-paced world, a leak can't wait.\nCall us.", ctx).some((p) => p.includes("AI fluff")))
+    assert.ok(bodyProblems("We unlock hot water fast.", ctx).some((p) => p.includes("hype")))
+    assert.ok(adLineProblems("Look no further for plumbers", 90, ctx, false).some((p) => p.includes("AI fluff")))
+    assert.deepEqual(bodyProblems("A burst pipe floods a floor in minutes.\nShut the main valve first, then call us.", ctx), [])
+    // A numbered checklist's markers aren't claims; a real number in the line still is.
+    assert.deepEqual(bodyProblems("1. Is the power on?\n2. Any water around the tank?", ctx), [])
+    assert.ok(bodyProblems("1. Fixed in 30 minutes", ctx).some((p) => p.includes("number")))
+  })
+  await test("bro-etry: one-word-per-line bodies fail, punchy lines pass", () => {
+    assert.ok(isBroetry("Leaks.\nHappen.\nFast.\nCall us now about it."))
+    assert.ok(bodyProblems("Leaks.\nHappen.\nFast.", ctx).some((p) => p.includes("bro-etry")))
+    assert.equal(isBroetry("Shut the main valve first.\nThen call us any time.\n#ottawa\n#plumbing\n#leaks"), false, "hashtag lines don't count")
+  })
+  await test("platform bodies: hashtag caps per platform, too-short bodies", () => {
+    const ok = "Shut the main valve first, then open a tap to drain the pipes. Then call us, any time before 8pm."
+    assert.deepEqual(platformBodyProblems("instagram", `${ok}\n#a #b #c`, ctx), [])
+    assert.ok(platformBodyProblems("instagram", `${ok}\n#a #b #c #d`, ctx).some((p) => p.includes("max 3")))
+    assert.ok(platformBodyProblems("facebook", `${ok}\n#a #b #c`, ctx).some((p) => p.includes("max 2")))
+    assert.ok(platformBodyProblems("linkedin", "Call us.", ctx).some((p) => p.startsWith("linkedin:") && p.includes("too short")))
+  })
+  await test("video scripts: 40-70 spoken words, zero runway, spoken numbers from the facts", () => {
+    assert.deepEqual(spokenNumbers("eighty-nine dollars, two hours, one call"), [89, 2, 1])
+    assert.deepEqual(spokenNumbers("five hundred happy customers"), [500])
+    const body = "Your water heater just died and the shower is ice cold. Check the pilot light first. Still nothing? A service call is eighty-nine dollars and we answer the phone all day and all night. Most swaps are done the same day. Call Rapid Plumbing now."
+    assert.deepEqual(scriptProblems(body, "Your water heater just died", ctx), [])
+    assert.ok(scriptProblems(body, "Hey guys, welcome back", ctx).some((p) => p.includes("runway")))
+    assert.ok(scriptProblems("Too short to count.", "Too short", ctx).some((p) => p.includes("spoken words")))
+    assert.ok(scriptProblems(body.replace("eighty-nine", "ninety-nine"), "Your water heater just died", ctx).some((p) => p.includes("99")))
+    assert.equal(VIDEO_RULES.length, 4)
+  })
+  await test("rotation: least-used triggers, close scores rotate, a big gap doesn't", () => {
+    const counts = tally(["loss_aversion", "pain", "proof", null])
+    assert.deepEqual(counts, { loss_aversion: 2, proof: 1 })
+    assert.deepEqual(leastUsed(counts, 2), ["curiosity", "contrarian"])
+    const ranked = [{ pass: true, total: 8.2, hookType: "loss_aversion" }, { pass: true, total: 7.9, hookType: "curiosity" }, { pass: true, total: 7.0, hookType: "share" }]
+    assert.equal(pickRotated(ranked, counts), 1, "within 0.5 and used less: curiosity wins")
+    assert.equal(pickRotated(ranked, {}), 0, "no history: the best wins")
+    assert.equal(pickRotated([{ pass: true, total: 8.6, hookType: "loss_aversion" }, { pass: true, total: 7.9, hookType: "curiosity" }], counts), 0, "0.7 behind: the best still wins")
+    assert.equal(pickRotated([{ pass: true, total: 8.2, hookType: "loss_aversion" }, { pass: false, total: 8.0, hookType: "curiosity" }], counts), 0, "never a failing option")
+    const d = distinctTriggers([{ t: "proof" }, { t: "proof" }, { t: "share" }, { t: "number" }], (x) => x.t)
+    assert.equal(d.kept.length, 2, "proof, share (number = proof, dropped)")
+    assert.equal(d.dropped, 2)
+  })
+  await test("per-platform texts: compose, default, swap keeps each platform's body", () => {
+    const t = composeTexts("Burst pipe at 2am?", { instagram: "Save this: valve first.", facebook: "Shut the valve. Call us.", linkedin: "Property managers: the valve comes first." })
+    assert.equal(t.instagram, "Burst pipe at 2am?\n\nSave this: valve first.")
+    assert.equal(defaultText(t), t.facebook)
+    assert.equal(defaultText({ linkedin: "x" }), "x")
+    const sw = swapTexts(t, { hook: "Water on the floor?" }, "Burst pipe at 2am?")
+    assert.equal(sw.linkedin, "Water on the floor?\n\nProperty managers: the valve comes first.")
+    const sw2 = swapTexts(t, { hook: "New one.", texts: { instagram: "New IG body." } }, "Burst pipe at 2am?")
+    assert.equal(sw2.instagram, "New one.\n\nNew IG body.", "an option from the rewrite round brings its own body")
+    assert.equal(sw2.facebook, "New one.\n\nShut the valve. Call us.")
+    assert.ok(bodiesText({ instagram: "a", linkedin: "b" }).includes("[LinkedIn]\nb"))
+  })
+  await test("prompts: writer asks for 5 triggers, platform bodies and picture ideas; reviewer scores shares + payoff", () => {
+    const w = socialPrompt("Business: Rapid Plumbing", "Leaks", undefined, "local_service", ["instagram", "linkedin"], ["share"])
+    for (const k of ["DIFFERENT trigger", "Instagram:", "LinkedIn:", "bro-etry", "picture direction", "No clarifying questions", "include share"]) assert.ok(w.includes(k), k)
+    assert.ok(!w.includes("Facebook: direct response"), "only the platforms it goes to")
+    const r = reviewPrompt({ platform: "social post", platformNote: "x", business: "Rapid Plumbing", facts: "f", body: "[Instagram]\na\n\n[LinkedIn]\nb", candidates: [{ id: "a1", headline: "h" }] })
+    for (const k of ["shareSave", "payoff", "DM it", "one per platform"]) assert.ok(r.includes(k), k)
+  })
+  await test("UI view v2: trigger name, share score, picture idea; old reviews show none", () => {
+    const c: CreativeReview = { v: 2, at: "", channel: "social", model: "m", picked: { headline: "A", hook: "a", hookType: "pain", total: 8, scores: S(8, { shareSave: 7 }), why: "w", visual: { layout: "big_number", direction: "The $89 in huge type." } }, reason: "w", options: [{ headline: "B", hook: "b", hookType: "share", total: 7.5, scores: S(7.5), why: "ok" }], belowBar: false, regenerated: false, rejected: 0 }
+    const v = creativeView(c, (id) => id)!
+    assert.equal(v.trigger, "Loss aversion & warning", "legacy key shown by its v2 name")
+    assert.equal(v.share, 7)
+    assert.deepEqual(v.visual, { layout: "Big number", direction: "The $89 in huge type." })
+    assert.equal(v.options[0].trigger, "Share / DM-send trigger")
+    assert.ok(!v.chips.some((x) => x.label === "Worth saving or sending"), "share has its own chip, not twice")
+    const oldScores = { scrollStop: 8, clarity: 8, specificity: 8, relevance: 8, voice: 8, truth: 9, platformFit: 8 } as unknown as Scores
+    const o = creativeView({ ...c, picked: { headline: "A", total: 8, scores: oldScores, why: "" } }, (id) => id)!
+    assert.equal(o.share, null)
+    assert.equal(o.trigger, null)
+    assert.equal(o.visual, null)
+    assert.equal(o.chips.length, 3)
   })
   console.log(`\n${passed} passed`)
 }

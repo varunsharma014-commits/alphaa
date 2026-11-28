@@ -14,6 +14,10 @@ import { nextClusterArticle } from "@/lib/clusters"
 import { withRelated } from "@/lib/cluster-rules"
 import { allowedNumbers, cleanLinks, dropSentencesWith, flagNumbers, numberProblems } from "@/lib/content-check"
 import { writeSocialCreative, type WrittenSocial } from "@/lib/creative/social-writer"
+import { BODY_PLATFORMS, type BodyPlatform } from "@/lib/creative/hooks"
+import { recentTriggers } from "@/lib/creative/recent"
+import type { TriggerCounts } from "@/lib/creative/rotation"
+import { listAccounts } from "@/lib/social/store"
 export type { WrittenSocial }
 
 const anthropic = claudeFor("blog")
@@ -273,13 +277,24 @@ export async function locationsOf(userId: string): Promise<Location[]> {
 /** writeSocial, counted against the brand's plan quota (content_piece:social; lib/quotas.ts). Throws a QuotaError when out. */
 export function writeSocial(...args: Parameters<typeof writeSocialUnmetered>): ReturnType<typeof writeSocialUnmetered> {
   // Mandatory hashtags + social disclaimer here; each platform's own hashtags/limit at publish (lib/social/publish.ts).
-  return withQuota(args[0], "content_piece:social", () => enforce(args[0].id, "social", () => writeSocialUnmetered(...args), { texts: (p) => [p.text, p.headline], finish: (p, g) => ({ ...p, text: finishSocial(p.text, g).text }) }))
+  return withQuota(args[0], "content_piece:social", () => enforce(args[0].id, "social", () => writeSocialUnmetered(...args), {
+    texts: (p) => [p.text, p.headline, ...Object.values(p.texts ?? {})],
+    finish: (p, g) => ({ ...p, text: finishSocial(p.text, g).text, ...(p.texts ? { texts: Object.fromEntries(Object.entries(p.texts).map(([k, t]) => [k, finishSocial(t, g, k as BodyPlatform).text])) } : {}) }),
+  }))
 }
 
-/** A social post (Facebook / Instagram / LinkedIn) in the owner's voice, plus a 4-5 word headline for its image. */
+/** Which platform bodies to write: the brand's connected Instagram / Facebook / LinkedIn accounts, else all three (shown in the preview). */
+async function bodyPlatformsFor(userId: string): Promise<BodyPlatform[]> {
+  const accs = await listAccounts(userId).catch(() => [])
+  const on = new Set(accs.filter((a) => a.status !== "expired").map((a) => a.platform))
+  const mine = BODY_PLATFORMS.filter((p) => on.has(p))
+  return mine.length ? mine : [...BODY_PLATFORMS]
+}
+
+/** A social post (Facebook / Instagram / LinkedIn) in the owner's voice, a body per platform, plus a 4-5 word headline for its image. */
 async function writeSocialUnmetered(user: U, topic: string, context?: string): Promise<WrittenSocial> {
-  const voice = await voiceFor(user.id).catch(() => null)
-  return writeSocialFrom(factsOf(user, voice), topic, context, { brand: user.businessName, type: user.businessType })
+  const [voice, platforms, counts] = await Promise.all([voiceFor(user.id).catch(() => null), bodyPlatformsFor(user.id), recentTriggers(user.id)])
+  return writeSocialFrom(factsOf(user, voice), topic, context, { brand: user.businessName, type: user.businessType, platforms, counts })
 }
 
 /**
@@ -287,7 +302,7 @@ async function writeSocialUnmetered(user: U, topic: string, context?: string): P
  * (lib/creative/social-writer.ts: 5 options, code checks, AI review, one rewrite); the
  * single-shot writer below is the fallback when it fails or finds nothing that passes.
  */
-export async function writeSocialFrom(facts: string, topic: string, context?: string, o: { brand?: string | null; type?: string | null } = {}): Promise<WrittenSocial> {
+export async function writeSocialFrom(facts: string, topic: string, context?: string, o: { brand?: string | null; type?: string | null; platforms?: BodyPlatform[] | null; counts?: TriggerCounts | null } = {}): Promise<WrittenSocial> {
   const made = await writeSocialCreative(facts, topic, context, o).catch((err) => {
     console.warn("[content] social pipeline failed:", err instanceof Error ? err.message : err)
     return null

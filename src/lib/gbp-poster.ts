@@ -4,9 +4,11 @@ import { enforce, finishGoogle, guardrailPromptHere } from "@/lib/guardrails"
 import { claudeFor } from "./claude"
 import { z } from "zod/v4"
 import { zodOutputFormat } from "@anthropic-ai/sdk/helpers/zod"
-import { HOOK_KEYS, businessKind, hookPlaybookText, type BusinessKind } from "@/lib/creative/hooks"
+import { HOOK_KEYS, businessKind, hookPlaybookText, type BusinessKind, type HookKey } from "@/lib/creative/hooks"
 import { bodyProblems, hookProblems, numbersFrom } from "@/lib/creative/checks"
 import { pickCreative } from "@/lib/creative/review"
+import { distinctTriggers, leastUsed, type TriggerCounts } from "@/lib/creative/rotation"
+import { recentTriggers } from "@/lib/creative/recent"
 import type { CreativeReview } from "@/lib/creative/types"
 
 const anthropic = claudeFor("google-posts")
@@ -44,7 +46,10 @@ async function generateGbpPostUnmetered(
   topic?: string,
   voice?: string | null
 ): Promise<WrittenGbpPost> {
-  const made = await gbpCreative(businessName, businessType, city, postType, topic, voice).catch((err) => {
+  // This brand's triggers this week (rotation); none outside a brand context (scripts, public pages).
+  const brandId = await currentBrandId().catch(() => null)
+  const counts = brandId ? await recentTriggers(brandId) : null
+  const made = await gbpCreative(businessName, businessType, city, postType, topic, voice, counts).catch((err) => {
     console.warn("[GBP] creative pipeline failed:", err instanceof Error ? err.message : err)
     return null
   })
@@ -52,14 +57,14 @@ async function generateGbpPostUnmetered(
 }
 
 const GbpSchema = z.object({
-  openers: z.array(z.object({ hookType: z.enum(HOOK_KEYS), line: z.string().describe("The post's first line, under 120 characters") })).describe("5 opening lines, each a different hook type"),
+  openers: z.array(z.object({ hookType: z.enum(HOOK_KEYS), line: z.string().describe("The post's first line, under 120 characters") })).describe("5 opening lines, each a different trigger"),
   body: z.string().describe("The rest of the post after the opening line, 120-180 words"),
   callToAction: z.string().describe("A short CTA phrase like 'Call us today' or 'Book your appointment'"),
 })
 type GbpDraft = { opener: { hookType: string; line: string }; body: string; callToAction: string }
 
 /** The Google update writer's prompt on the pipeline (printed in docs/creative-rules.md). */
-export function gbpPrompt(businessName: string, businessType: string, locality: string, postType: string, postTypeGuide: string, topicLine: string, voice: string | null | undefined, kind: BusinessKind): string {
+export function gbpPrompt(businessName: string, businessType: string, locality: string, postType: string, postTypeGuide: string, topicLine: string, voice: string | null | undefined, kind: BusinessKind, prefer: HookKey[] = []): string {
   return `You are writing a Google Business Profile post for a business owner.
 
 Business: ${businessName}
@@ -68,20 +73,21 @@ ${locality ? `City: ${locality}` : "City: not provided — do NOT reference a ci
 Post type: ${postType} — ${postTypeGuide}
 ${topicLine}
 
-1. Write FIVE different opening lines (each under 120 characters, a different hook type). The opening line is what a local searcher sees first: name their need, the cost of waiting, or one real fact. A question is fine only if it names the reader's specific need ("Furnace out before the weekend?"); never "Looking for a ${businessType} you can trust?".
+No clarifying questions: write it now from the details below.
+1. Write FIVE different opening lines (each under 120 characters, each a DIFFERENT trigger). The opening line is what a local searcher sees first: name their need, the cost of waiting, or one real fact. A question is fine only if it names the reader's specific need ("Furnace out before the weekend?"); never "Looking for a ${businessType} you can trust?".
 2. Then write ONE body (120-180 words) that reads well after ANY of the five lines. Its first sentence answers directly, with "${businessName}" as the answer${locality ? ` (add "in ${locality}" if the business is location-based)` : ""}: AI assistants quote direct, up-front answers. Mention the business name naturally${locality ? ", and the city where it is relevant" : ""}. Warm, natural, plain. End with one short line with the business name${locality ? ", city" : ""} and website or phone ONLY if known from the details above. Never invent an address, phone, price, number or result, and never write [bracket placeholders]. No FAQ section.
 3. A short call to action phrase.
 
-${hookPlaybookText(kind, { mode: "line" })}
+${hookPlaybookText(kind, { mode: "line", prefer })}
 
 ${voice ? `${voice}\n\n` : ""}${guardrailPromptHere() ? `${guardrailPromptHere()}\n\n` : ""}Never call the business "the best", "#1", "top" or "leading", even if the topic uses those words.`
 }
 
-export async function gbpCreative(businessName: string, businessType: string, city: string, postType: "UPDATE" | "OFFER" | "EVENT", topic?: string, voice?: string | null): Promise<WrittenGbpPost | null> {
+export async function gbpCreative(businessName: string, businessType: string, city: string, postType: "UPDATE" | "OFFER" | "EVENT", topic?: string, voice?: string | null, counts?: TriggerCounts | null): Promise<WrittenGbpPost | null> {
   const locality = city.trim()
   const postTypeGuide = { UPDATE: "a business update post — share news, highlights, or what's happening", OFFER: "a special offer post — promote a deal, discount, or promotion", EVENT: "an event post — announce or promote an upcoming event" }[postType]
   const topicLine = topic ? `Topic/focus: ${topic}` : "Choose a relevant topic for this business."
-  const prompt = gbpPrompt(businessName, businessType, locality, postType, postTypeGuide, topicLine, voice, businessKind(businessType))
+  const prompt = gbpPrompt(businessName, businessType, locality, postType, postTypeGuide, topicLine, voice, businessKind(businessType), counts && Object.keys(counts).length ? leastUsed(counts, 3) : [])
   const ctx = { allowed: numbersFrom(businessName, businessType, locality, topic, voice), brand: businessName }
   const write = async (notes?: string): Promise<GbpDraft[]> => {
     const msg = await anthropic.messages.parse({
@@ -91,7 +97,8 @@ export async function gbpCreative(businessName: string, businessType: string, ci
       messages: [{ role: "user", content: notes ? `${prompt}\n\nYour first set didn't pass review. What was wrong:\n${notes}\n\nWrite five NEW opening lines that fix this, and a new body if the body was the problem.` : prompt }],
     })
     const d = msg.stop_reason === "refusal" ? null : msg.parsed_output
-    return d ? d.openers.slice(0, 6).map((x) => ({ opener: { hookType: x.hookType, line: x.line.replace(/\s+/g, " ").trim() }, body: d.body.trim(), callToAction: d.callToAction.trim() || "Learn more" })) : []
+    // Five openers, five different triggers: a repeated trigger is dropped.
+    return d ? distinctTriggers(d.openers.slice(0, 6).map((x) => ({ opener: { hookType: x.hookType, line: x.line.replace(/\s+/g, " ").trim() }, body: d.body.trim(), callToAction: d.callToAction.trim() || "Learn more" })), (x) => x.opener.hookType).kept : []
   }
   const bodyBad = (b: string) => [...bodyProblems(b, ctx), ...(containsPlaceholders(b) ? ["a [placeholder]"] : [])]
   const first = await write()
@@ -110,6 +117,7 @@ export async function gbpCreative(businessName: string, businessType: string, ci
     view: (x) => ({ headline: x.opener.line, hookType: x.opener.hookType }),
     problems: (x) => [...hookProblems(x.opener.line, ctx), ...(bodyBad(x.body).length ? ["the body breaks a rule"] : [])],
     sharedProblems: (round) => (round[0] ? bodyBad(round[0].body).map((p) => `Body: ${p}`) : []),
+    counts,
     regenerate: write,
   })
   if (!picked) return null

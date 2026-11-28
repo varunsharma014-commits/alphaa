@@ -30,7 +30,7 @@ export async function scheduleMade(userId: string, kind: "social" | "gbp" | "sit
     if (!p) return { ok: false, error: "That post isn’t here any more." }
     if (!p.accountIds.length) return { ok: false, error: "Connect a social account first, then I can post it." }
     // The owner's own edits: their banned words are flagged before it's scheduled (they can confirm).
-    const hit = await ownerBannedHit(userId, [p.text, p.title])
+    const hit = await ownerBannedHit(userId, [p.text, p.title, ...Object.values(p.texts ?? {})])
     if (hit) return { ok: false, error: hit.message, banned: hit.word }
     // A planned day (the week run sets one) is kept when it's later than the earliest allowed time.
     const planned = p.scheduledFor && Date.parse(p.scheduledFor) > base.getTime() ? p.scheduledFor : null

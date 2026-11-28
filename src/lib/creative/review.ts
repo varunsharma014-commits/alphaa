@@ -10,6 +10,7 @@ import { zodOutputFormat } from "@anthropic-ai/sdk/helpers/zod"
 import { claudeFor } from "@/lib/claude"
 import { HEADLINE_RULES, HOOK_LINE_RULES } from "./hooks"
 import { BAR, CRITERIA, passesBar, weighted, type CreativeOption, type CreativeReview, type Scores } from "./types"
+import { pickRotated, type TriggerCounts } from "./rotation"
 
 const anthropic = claudeFor("creative-review")
 export const REVIEW_MODEL = "claude-sonnet-5-5"
@@ -36,7 +37,7 @@ export type ReviewInput = {
 const Schema = z.object({
   reviews: z.array(z.object({
     id: z.string(),
-    scrollStop: z.number(), clarity: z.number(), specificity: z.number(), relevance: z.number(), voice: z.number(), truth: z.number(), platformFit: z.number(),
+    scrollStop: z.number(), shareSave: z.number(), clarity: z.number(), payoff: z.number(), specificity: z.number(), relevance: z.number(), voice: z.number(), truth: z.number(), platformFit: z.number(),
     why: z.string().describe("Max 16 words, plain, to the business owner: why this one works (or would work)."),
     weakness: z.string().describe("Max 12 words: what holds it back, or 'none'."),
   })),
@@ -46,15 +47,17 @@ const Schema = z.object({
 /** The reviewer's prompt (also printed in docs/creative-rules.md). */
 export function reviewPrompt(i: ReviewInput): string {
   return `You are a strict creative director. Review these ${i.platform} options for ${i.business}. Score EACH option from 1 to 10 on:
-- scrollStop: would this business's customer, scrolling fast, stop for it? A real pain, a real number, a surprising plain statement score high. Generic or vague scores 3 or less.
+- scrollStop: attention in the first 2 seconds. Would this business's customer, scrolling fast, stop for it? A real pain, a real number, a surprising plain statement score high. Generic or vague scores 3 or less.
+- shareSave: would someone SAVE this to come back to, or DM it to a partner, boss or colleague? Useful checks, rules of thumb, warnings and real numbers score high; announcements and plain promotion score 3 or less.
 - clarity: is it understood in 2 seconds by someone who has never heard of the business? Jargon, puns, double meanings and stacked ideas score low.
+- payoff: does the post (the body) deliver exactly what this hook promises? A strong hook followed by generic advice or a sales pitch that ignores it scores 4 or less.${i.body ? "" : " With no body shown, judge whether the line itself delivers what it promises."}
 - specificity: concrete (a thing, a place, a time, a price, a named pain) versus vague.
 - relevance: does it speak to THIS business's actual customer and what they buy?
 - voice: does it sound like the business (VOICE below): plain, no hype, no agency speak?
 - truth: is every claim and number supported by the FACTS? A number not in the facts = 1. A promised result the facts don't support = 4 or less. Clickbait the post doesn't deliver = 3 or less.
 - platformFit: ${i.platformNote}
 
-Calibrate: 7 means a good agency would run it as is. 9 or 10 is rare. A vague yes/no question ("Does AI have your hours wrong?") scores at most 5 on scrollStop and clarity. A label instead of a hook ("Our spring update") scores at most 3 on scrollStop.
+Calibrate: 7 means a good agency would run it as is. 9 or 10 is rare. A vague yes/no question ("Does AI have your hours wrong?") scores at most 5 on scrollStop and clarity. A label instead of a hook ("Our spring update") scores at most 3 on scrollStop. Generic AI phrasing ("game-changer", "unlock", "elevate", "in today's fast-paced world", "Are you tired of") scores at most 3 on voice and shareSave. One-word-per-line "bro-etry" scores at most 4 on platformFit.
 The options were written to these rules; break any and it scores lower:
 ${HEADLINE_RULES.map((r, n) => `${n + 1}. ${r}`).join("\n")}
 First line: ${HOOK_LINE_RULES.join(" ")}
@@ -64,9 +67,9 @@ Return every option id exactly once, with "why" (max 16 words, plain, e.g. "Name
 
 FACTS (the only true things)
 ${i.facts}
-${i.voice ? `\nVOICE\n${i.voice}\n` : ""}${i.body ? `\nTHE POST EVERY OPTION OPENS (shared body)\n${i.body}\n` : ""}
+${i.voice ? `\nVOICE\n${i.voice}\n` : ""}${i.body ? `\nTHE POST EVERY OPTION OPENS (shared body${/\n\[/.test(i.body) ? ", one per platform" : ""})\n${i.body}\n` : ""}
 OPTIONS
-${i.candidates.map((c) => `[${c.id}] headline: "${c.headline}"${c.hook ? ` | first line: "${c.hook}"` : ""}${c.hookType ? ` | hook type: ${c.hookType}` : ""}${c.extra ? ` | ${c.extra}` : ""}`).join("\n")}`
+${i.candidates.map((c) => `[${c.id}] headline: "${c.headline}"${c.hook ? ` | first line: "${c.hook}"` : ""}${c.hookType ? ` | trigger: ${c.hookType}` : ""}${c.extra ? ` | ${c.extra}` : ""}`).join("\n")}`
 }
 
 const clamp = (n: number) => Math.max(1, Math.min(10, Math.round(Number.isFinite(n) ? n : 1)))
@@ -110,6 +113,10 @@ export async function pickCreative<T>(o: {
   /** The shared body this round's options open (overrides review.body). */
   bodyOf?: (round: T[]) => string | null
   regenerate?: (notes: string) => Promise<T[]>
+  /** Extra stored with each option (picture direction, per-platform bodies). */
+  extraOf?: (t: T) => Pick<CreativeOption, "visual" | "texts">
+  /** How often each trigger won this brand's posts this week: a close, less-used trigger wins (./rotation.ts). */
+  counts?: TriggerCounts | null
 }): Promise<{ winner: T; review: CreativeReview | null; ranked: Ranked<T>[] } | null> {
   let rejected = 0
   const ranked: Ranked<T>[] = []
@@ -130,7 +137,7 @@ export async function pickCreative<T>(o: {
       for (const { t, c } of ok) {
         const rv = r.byId.get(c.id)
         if (!rv) continue
-        const option: CreativeOption = { headline: c.headline, hook: c.hook ?? null, hookType: c.hookType ?? null, total: rv.total, scores: rv.scores, why: rv.why }
+        const option: CreativeOption = { headline: c.headline, hook: c.hook ?? null, hookType: c.hookType ?? null, total: rv.total, scores: rv.scores, why: rv.why, ...(o.extraOf?.(t) ?? {}) }
         const pass = passesBar(option)
         if (!pass) { rejected++; notes.push(`"${c.headline}" scored ${rv.total}/10: ${rv.weakness}`) }
         ranked.push({ item: t, option, pass })
@@ -140,7 +147,7 @@ export async function pickCreative<T>(o: {
       console.warn("[creative] review failed:", err instanceof Error ? err.message : err)
       reviewFailed = true
       // No scores: the first option that passed the code checks wins, unscored.
-      for (const { t, c } of ok) ranked.push({ item: t, option: { headline: c.headline, hook: c.hook ?? null, hookType: c.hookType ?? null, total: 0, scores: Object.fromEntries(CRITERIA.map((k) => [k, 0])) as Scores, why: "" }, pass: false })
+      for (const { t, c } of ok) ranked.push({ item: t, option: { headline: c.headline, hook: c.hook ?? null, hookType: c.hookType ?? null, total: 0, scores: Object.fromEntries(CRITERIA.map((k) => [k, 0])) as Scores, why: "", ...(o.extraOf?.(t) ?? {}) }, pass: false })
     }
     return { notes }
   }
@@ -148,6 +155,7 @@ export async function pickCreative<T>(o: {
   const r1 = await round(o.first, "a")
   if (!reviewFailed && !ranked.some((x) => x.pass) && o.regenerate) {
     regenerated = true
+    if (process.env.CREATIVE_DEBUG === "1") console.info(`[creative] ${o.channel}: rewriting after\n${Array.from(new Set(r1.notes)).join("\n")}`)
     const more = await o.regenerate(Array.from(new Set(r1.notes)).slice(0, 14).join("\n")).catch((err) => { console.warn("[creative] rewrite failed:", err instanceof Error ? err.message : err); return [] as T[] })
     if (more.length) await round(more, "b")
   }
@@ -155,14 +163,19 @@ export async function pickCreative<T>(o: {
   // Passing ones first, then by total; ties keep the writer's order.
   const order = ranked.map((x, n) => ({ x, n })).sort((a, b) => Number(b.x.pass) - Number(a.x.pass) || b.x.option.total - a.x.option.total || a.n - b.n).map((y) => y.x)
   // After the review: the winner is checked again in code (a swap or a later edit can't sneak past).
-  const win = order.find((x) => !o.problems(x.item).length)
-  if (!win) return null
-  if (reviewFailed) return { winner: win.item, review: null, ranked: order }
+  const clean = (x: Ranked<T>) => !o.problems(x.item).length
+  const top = order.findIndex(clean)
+  if (top < 0) return null
+  if (reviewFailed) return { winner: order[top].item, review: null, ranked: order }
+  // Weekly rotation: a passing option within the slack whose trigger this brand used less wins.
+  const wi = pickRotated(order.map((x) => ({ ...x, total: x.option.total, hookType: x.option.hookType })), o.counts, (x) => clean(x))
+  const win = order[wi]
+  const rotated = wi !== top
   const seen = new Set([win.option.headline.toLowerCase()])
-  const options = order.filter((x) => x !== win && !o.problems(x.item).length && x.option.total >= BAR.total - 1.5 && x.option.scores.truth >= BAR.truth).filter((x) => { const k = x.option.headline.toLowerCase(); if (seen.has(k)) return false; seen.add(k); return true }).slice(0, 3).map((x) => x.option)
+  const options = order.filter((x) => x !== win && clean(x) && x.option.total >= BAR.total - 1.5 && x.option.scores.truth >= BAR.truth).filter((x) => { const k = x.option.headline.toLowerCase(); if (seen.has(k)) return false; seen.add(k); return true }).slice(0, 3).map((x) => x.option)
   const review: CreativeReview = {
-    v: 1, at: new Date().toISOString(), channel: o.channel, model: REVIEW_MODEL,
-    picked: win.option, reason: win.option.why, options, belowBar: !win.pass, regenerated, rejected,
+    v: 2, at: new Date().toISOString(), channel: o.channel, model: REVIEW_MODEL,
+    picked: win.option, reason: win.option.why, options, belowBar: !win.pass, regenerated, rejected, ...(rotated ? { rotated } : {}),
   }
   return { winner: win.item, review, ranked: order }
 }

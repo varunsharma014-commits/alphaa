@@ -21,7 +21,8 @@ import { HOOK_TYPES, LIMITS, PLAYBOOK_VERSION, VERTICALS, VERTICAL_RULES, playbo
 import { allowedNumbers, keepLines, scriptLines, testingPlan } from "./rules"
 import { AD_STRATEGY, type AdStrategy, type Script } from "./types"
 import { judgeAdCopy, judgeScripts } from "./creative"
-import { businessKind, hookPlaybookText } from "@/lib/creative/hooks"
+import { VIDEO_RULES, businessKind, hookPlaybookText } from "@/lib/creative/hooks"
+import { scriptProblems } from "@/lib/creative/checks"
 
 const anthropic = claudeFor("ad-strategy")
 const MODEL = "claude-opus-5-5"
@@ -57,13 +58,13 @@ const ScriptSchema = z.object({
     angle: z.string().describe("Which of the two angles it uses"),
     format: z.string().describe("One format from the playbook, e.g. 'Kinetic text', 'Behind the scenes', 'POV one-liner'"),
     hookType: z.enum(HOOK_KEYS),
-    seconds: z.number().describe("Total length: 5-10 for short cuts, up to 25 for a main cut"),
+    seconds: z.number().describe("Total length, 15-30 seconds (40-70 spoken words)"),
     platforms: z.array(z.string()).describe("e.g. 'Instagram Reels', 'Facebook', 'YouTube Shorts', 'LinkedIn'"),
     scenes: z.array(z.object({
       t: z.string().describe("Time range like '0-2s'"),
       visual: z.string().describe("What's on screen and where it comes from: phone footage of X, a screen recording of Y, kinetic text, licensed b-roll. Never AI people"),
       onScreen: z.string().describe("The caption or on-screen text"),
-      vo: z.string().describe("Voice-over words, or empty for none"),
+      vo: z.string().describe("Voice-over words, numbers written as spoken, or empty for none (then the on-screen text carries the words)"),
       audio: z.string().describe("Licensed music mood or sound effect"),
     })),
     hookSwaps: z.array(z.string()).describe("3 alternative opening lines to test over the same body"),
@@ -150,7 +151,10 @@ ${compText}`
 
   await db.mockActivity.update({ where: { id: rowId }, data: { metadata: { v: 1, status: "running", at: new Date().toISOString(), playbook: PLAYBOOK_VERSION, step: 2 } } }).catch(() => null)
 
-  const scriptPrompt = `Write 12 short video ad scripts for ${who}, scene by scene, following the playbook. Mix lengths: about 5 short cuts of 5-10 seconds and 7 main cuts of 15-25 seconds. Mix formats, favouring kinetic text, notes/letters, POV one-liners and behind-the-scenes footage the owner can film on a phone. Every script uses one of the two angles and opens with a hook of the stated type. Visuals must be things the owner can really film or make (their own place, work, product, screen; kinetic text; licensed b-roll of objects). Each scene 1-3 seconds in the opening, 2-3 seconds after.
+  const scriptPrompt = `Write 12 short video ad scripts for ${who}, scene by scene, following the playbook. Every script is 15-30 seconds with 40-70 spoken words. Mix formats, favouring kinetic text, notes/letters, POV one-liners and behind-the-scenes footage the owner can film on a phone. Every script uses one of the two angles and opens with a hook of the stated type. Visuals must be things the owner can really film or make (their own place, work, product, screen; kinetic text; licensed b-roll of objects). Each scene 1-3 seconds in the opening, 2-3 seconds after.
+
+SCRIPT RULES (the spoken words = every voice-over line; with no voice-over, the on-screen text):
+${VIDEO_RULES.map((r, i) => `${i + 1}. ${r}`).join("\n")}
 
 ${playbookBrief()}
 
@@ -168,6 +172,14 @@ ${facts}`
   const s = await anthropic.messages.parse({ model: MODEL, max_tokens: 16000, output_config: { effort: "medium", format: zodOutputFormat(ScriptSchema) }, messages: [{ role: "user", content: scriptPrompt }] })
   const scripts = keepLines<Script>((s.parsed_output?.scripts ?? []).map((x) => ({ ...x, platforms: x.platforms.filter((p) => !/tiktok/i.test(p)), seconds: Math.max(3, Math.min(90, Math.round(x.seconds))), hookSwaps: x.hookSwaps.slice(0, 3) })), scriptLines, allowed, brand)
   if (scripts.ok.length < 4) throw new Error("too few scripts passed the checks")
+  // Short video rules (lib/creative VIDEO_RULES): 40-70 spoken words, zero runway, spoken numbers
+  // from the facts. Scripts that break them are dropped while at least 4 stay (then the closest are kept).
+  const spokenOf = (x: Script) => { const vo = x.scenes.map((c) => c.vo).filter((v) => v.trim()); return (vo.length ? vo : x.scenes.map((c) => c.onScreen)).join(" ") }
+  const openerOf = (x: Script) => x.scenes[0]?.vo?.trim() || x.scenes[0]?.onScreen?.trim() || ""
+  const vbad = (x: Script) => scriptProblems(spokenOf(x), openerOf(x), { allowed, brand })
+  const vok = scripts.ok.filter((x) => !vbad(x).length)
+  if (vok.length >= 4) { scripts.dropped += scripts.ok.length - vok.length; scripts.ok = vok }
+  else scripts.ok = [...vok, ...scripts.ok.filter((x) => vbad(x).length).sort((a, b) => vbad(a).length - vbad(b).length)].slice(0, Math.max(4, vok.length))
   // Openers + hook swaps scored in one review call: best scripts first, the weakest dropped (4 stay).
   scripts.ok = await judgeScripts({ business: who, facts, scripts: scripts.ok })
 

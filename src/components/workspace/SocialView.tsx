@@ -25,6 +25,7 @@ const STYLES = [
 ] as const
 
 const chOf = (name: string): Channel | null => channelsOf(name)[0] ?? null
+const CAPTION_FOR: Record<string, string> = { instagram: "Instagram caption", facebook: "Facebook caption", linkedin: "LinkedIn post" }
 
 type Local = "approved" | "stopped" | "back"
 
@@ -106,10 +107,10 @@ export function SocialView({ data }: { data: SocialData | null }) {
   async function creative(p: SocialCard, op: "swap" | "improve" | "use_improved", option?: number) {
     setCbusy(op === "swap" ? `swap:${option}` : op === "improve" ? "improve" : "use")
     const res = await fetch("/api/workspace/creative", { method: "POST", headers: { "Content-Type": "application/json" }, body: JSON.stringify({ op, id: p.id, ...(op === "swap" ? { option } : {}) }) }).catch(() => null)
-    const d = (await res?.json().catch(() => null)) as { error?: string; text?: string; headline?: string; image?: string | null; view?: SocialCard["creative"] } | null
+    const d = (await res?.json().catch(() => null)) as { error?: string; text?: string; texts?: SocialCard["texts"]; headline?: string; image?: string | null; view?: SocialCard["creative"] } | null
     setCbusy(null)
     if (!res?.ok || !d) return toast(d?.error ?? "That didn’t work. Try again.")
-    setOver((o) => ({ ...o, [p.id]: { ...o[p.id], ...(d.text ? { text: d.text } : {}), ...(d.headline ? { title: d.headline } : {}), ...(d.view !== undefined ? { creative: d.view } : {}) } }))
+    setOver((o) => ({ ...o, [p.id]: { ...o[p.id], ...(d.text ? { text: d.text } : {}), ...(d.texts !== undefined ? { texts: d.texts } : {}), ...(d.headline ? { title: d.headline } : {}), ...(d.view !== undefined ? { creative: d.view } : {}) } }))
     if (d.image) setImg((m) => ({ ...m, [p.id]: d.image! }))
     toast(op === "improve" ? "A stronger version is ready. Pick it below." : op === "swap" ? "New headline. I redrew the picture." : "Done. This version is the post now.")
   }
@@ -278,7 +279,7 @@ export function SocialView({ data }: { data: SocialData | null }) {
             }
           >
             <div className="xs-prev">
-              {image ? <SizePreview postId={p.id} text={p.text} image={image} nets={p.nets} brandName={data.brandName} who={data.who} version={image} /> : null}
+              {image ? <SizePreview postId={p.id} text={p.text} texts={p.texts} image={image}nets={p.nets} brandName={data.brandName} who={data.who} version={image} /> : null}
               {editable && image && (
                 <div>
                   <div className="ax-eb" style={{ marginBottom: 8 }}>Picture style</div>
@@ -300,7 +301,11 @@ export function SocialView({ data }: { data: SocialData | null }) {
                   onUseImproved={editable ? () => void creative(p, "use_improved") : undefined}
                 />
               )}
-              <div className="box"><div className="ax-eb" style={{ marginBottom: 6 }}>Caption</div><div className="v">{p.text}</div></div>
+              {p.texts && Object.keys(p.texts).length ? (
+                (Object.entries(p.texts) as [string, string][]).map(([k, t]) => (
+                  <div key={k} className="box"><div className="ax-eb" style={{ marginBottom: 6 }}>{CAPTION_FOR[k] ?? "Caption"}</div><div className="v">{t}</div></div>
+                ))
+              ) : <div className="box"><div className="ax-eb" style={{ marginBottom: 6 }}>Caption</div><div className="v">{p.text}</div></div>}
               <div><div className="ax-eb" style={{ marginBottom: 6 }}>When</div><div className="v">{p.verb ? <When at={p.at} mode={p.verb === "Posted " ? "ago" : "ahead"} prefix={p.verb} fallback={p.when} /> : p.when}</div></div>
               {p.resultBy.length ? (
                 <div>

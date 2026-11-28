@@ -39,7 +39,7 @@ export async function POST(req: Request) {
     if (!p) return NextResponse.json({ error: "That post isn’t here any more." }, { status: 404 })
     // The owner's own edits: their banned words are flagged before it goes out (they can confirm).
     if (input.op === "post_now" || input.op === "approve") {
-      const hit = await ownerBannedHit(user.id, [p.text, p.title])
+      const hit = await ownerBannedHit(user.id, [p.text, p.title, ...Object.values(p.texts ?? {})])
       if (hit) return NextResponse.json(...bannedBody(hit))
     }
     if (input.op === "post_now") {

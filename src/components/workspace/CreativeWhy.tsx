@@ -30,11 +30,16 @@ export function CreativeWhy({ view, label = "headline", busy, onSwap, onImprove,
             <Pill tone={view.belowBar ? "warn" : "ok"}>{view.total.toFixed(1)} / 10</Pill>
           </div>
           <div className="xc-chips">
+            {view.trigger && <span className="xc-chip trig">{view.trigger}</span>}
+            {view.share !== null && <span className="xc-chip">Worth saving or sending<b>{view.share}</b></span>}
             {view.chips.map((c) => <span key={c.label} className="xc-chip">{c.label}<b>{c.score}</b></span>)}
           </div>
           {view.reason && <p className="xc-reason"><b>Why I picked this {label}:</b> {view.reason}</p>}
           {view.belowBar && <p className="xc-note">It’s the strongest I found, but under my bar. Try “Improve this post”.</p>}
         </>
+      )}
+      {view?.visual && (
+        <p className="xc-reason"><b>Picture idea ({view.visual.layout}):</b> {view.visual.direction}</p>
       )}
       {!!view?.options.length && onSwap && (
         <div className="xc-opts">

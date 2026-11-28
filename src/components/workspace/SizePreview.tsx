@@ -19,9 +19,11 @@ const FIXED_NOTE = {
 } as const
 const RATIO = { square: "1 / 1", portrait: "4 / 5", story: "9 / 16", wide: "16 / 9", link: "16 / 9" } as const
 
-export function SizePreview({ postId, text, image, nets, brandName, who = {}, version }: {
+export function SizePreview({ postId, text, texts, image, nets, brandName, who = {}, version }: {
   postId: string
   text: string
+  /** Platform-native captions: each frame shows its own platform's text when there is one. */
+  texts?: Partial<Record<PreviewSpot["platform"], string>> | null
   image: string | null
   nets: string[]
   brandName: string
@@ -60,7 +62,7 @@ export function SizePreview({ postId, text, image, nets, brandName, who = {}, ve
   const name = acct?.name || brandName || "Your business"
   const initial = name.trim()[0]?.toUpperCase() ?? "Y"
   const avatar = acct?.avatar ? <img className="ax-pv-av" src={acct.avatar} alt="" /> : <span className="ax-pv-av">{initial}</span>
-  const cap = captionCut(text, spot.cut)
+  const cap = captionCut(texts?.[spot.platform] || text, spot.cut)
   const picture = (
     <div className="ax-pv-pic" style={{ aspectRatio: RATIO[spot.format] }}>
       {pic ? <img src={pic} alt="" className={got?.fit ? "fit" : undefined} /> : image ? <span className="ax-pv-wait" aria-busy="true"><Skeleton kind="line" width="60%" /></span> : <span className="ax-pv-wait">No picture</span>}

@@ -1,7 +1,7 @@
 // Before/after headlines from the creative pipeline on 3 sample businesses (lib/creative).
 // No database, nothing saved or published: it only calls Claude and prints.
-// "Before" = the single-shot social prompt exactly as it was before 2026-11-28; "after" = the
-// pipeline (5 options, code checks, AI review, one rewrite). Plus one Google update and a review
+// "Before" = the single-shot social prompt exactly as it was before 2026-11-28; "after" = the v2
+// pipeline (5 triggers, code checks, AI review incl. share/save + payoff, one rewrite, a body per platform). Plus one Google update and a review
 // of sample ad lines.
 // Run with an Anthropic key in the env only (never commit it), e.g.
 //   railway run --service alphaa -- sh -c 'env -i PATH="$PATH" HOME="$HOME" ANTHROPIC_API_KEY="$ANTHROPIC_API_KEY" npx tsx scripts/creative-samples.ts'
@@ -10,7 +10,7 @@ import { writeSocialCreative } from "../src/lib/creative/social-writer"
 import { gbpCreative, gbpSingle } from "../src/lib/gbp-poster"
 import { judgeAdCopy } from "../src/lib/ad-strategy/creative"
 import { numbersFrom } from "../src/lib/creative/checks"
-import { businessKind } from "../src/lib/creative/hooks"
+import { businessKind, triggerName } from "../src/lib/creative/hooks"
 
 const SAMPLES = [
   {
@@ -60,11 +60,17 @@ async function main() {
     const c = a.creative
     console.log(`AFTER headline: ${a.headline}\nAFTER first line: ${a.text.split("\n")[0]}  (${((t2 - t1) / 1000).toFixed(1)}s)`)
     if (c) {
-      console.log(`  score ${c.picked.total}/10 ${JSON.stringify(c.picked.scores)} belowBar=${c.belowBar} regenerated=${c.regenerated} rejected=${c.rejected}`)
+      console.log(`  trigger: ${triggerName(c.picked.hookType) ?? c.picked.hookType}${c.rotated ? " (rotated)" : ""}`)
+      console.log(`  score ${c.picked.total}/10 share/save ${c.picked.scores.shareSave} payoff ${c.picked.scores.payoff} ${JSON.stringify(c.picked.scores)} belowBar=${c.belowBar} regenerated=${c.regenerated} rejected=${c.rejected}`)
       console.log(`  why: ${c.reason}`)
-      for (const o of c.options) console.log(`  runner-up: ${o.headline} (${o.total}) — ${o.why}`)
+      if (c.picked.visual) console.log(`  picture idea (${c.picked.visual.layout}): ${c.picked.visual.direction}`)
+      for (const o of c.options) console.log(`  runner-up: ${o.headline} [${triggerName(o.hookType)}] (${o.total}) — ${o.why}`)
     }
-    console.log(`  full post:\n${a.text.replace(/^/gm, "    ")}`)
+    for (const [p, t] of Object.entries(a.texts ?? {})) {
+      const lines = t.split("\n").filter(Boolean)
+      console.log(`  ${p} body opens: ${lines[1] ?? ""}  (${t.split(/\s+/).length} words, ${(t.match(/#\w+/g) ?? []).length} hashtags)`)
+    }
+    for (const [p, t] of Object.entries(a.texts ?? {})) console.log(`  full ${p} post:\n${t.replace(/^/gm, "    ")}`)
   }
 
   const d = SAMPLES[1]
@@ -72,7 +78,7 @@ async function main() {
   const gb = await gbpSingle(d.name, d.type, d.city, "UPDATE", "Saturday and evening appointments", d.facts)
   console.log(`BEFORE opening: ${gb.content.split(/(?<=[.?!])\s/)[0]}`)
   const ga = await gbpCreative(d.name, d.type, d.city, "UPDATE", "Saturday and evening appointments", d.facts)
-  console.log(`AFTER opening: ${ga?.content.split("\n")[0] ?? "(fallback)"}${ga?.creative ? `  score ${ga.creative.picked.total} — ${ga.creative.reason}` : ""}`)
+  console.log(`AFTER opening: ${ga?.content.split("\n")[0] ?? "(fallback)"}${ga?.creative ? `  [${triggerName(ga.creative.picked.hookType)}] score ${ga.creative.picked.total} share/save ${ga.creative.picked.scores.shareSave} payoff ${ga.creative.picked.scores.payoff} — ${ga.creative.reason}` : ""}`)
 
   const p = SAMPLES[2]
   console.log(`\n=== Ad copy review: ${p.name} (sample lines in the shape the ad plan writes)`)

@@ -53,7 +53,9 @@ export async function publishPost(userId: string, postId: string): Promise<Socia
     const acc = accounts.find((a) => a.id === id)
     if (!acc) { results.push({ accountId: id, platform: "facebook", ok: false, error: "That account was disconnected." }); continue }
     try {
-      const text = rules ? finishSocial(input.text, rules, acc.platform).text : input.text
+      // The platform's own version when the writer made one (Instagram / Facebook / LinkedIn), else the shared text.
+      const base = post.texts?.[acc.platform]?.trim() || input.text
+      const text = rules ? finishSocial(base, rules, acc.platform).text : base
       // The picture in this platform's size (Instagram/Facebook feed 4:5, LinkedIn 1200×675…).
       // No recipe (Canva, older posts) or a failed draw = the post's own picture, as before.
       const v = post.imageId && bytes ? await variantFor(userId, post.imageId, formatForPlatform(acc.platform)).catch(() => null) : null

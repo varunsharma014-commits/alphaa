@@ -26,6 +26,8 @@ export type SocialCard = {
   status: "scheduled" | "draft" | "published" | "partial" | "failed" | "publishing"
   title: string
   text: string
+  /** Platform-native versions ("instagram" → its caption), shown in each platform's preview frame. Null = one text everywhere. */
+  texts?: Partial<Record<"instagram" | "facebook" | "linkedin", string>> | null
   image: string | null
   when: string
   /** ISO time behind `when`, so the page can show it in the owner's time zone. */
@@ -83,6 +85,7 @@ export async function getSocialData(user: User): Promise<SocialData> {
       status: p.status,
       title: p.title?.trim() || headlineOf(p.text),
       text: p.text,
+      texts: p.texts ? { ...(p.texts.instagram ? { instagram: p.texts.instagram } : {}), ...(p.texts.facebook ? { facebook: p.texts.facebook } : {}), ...(p.texts.linkedin ? { linkedin: p.texts.linkedin } : {}) } : null,
       image: p.imageId ? imageUrl(p.imageId) : null,
       when,
       at: at ?? null,

@@ -6,7 +6,7 @@
 //   linkedin  Social Studio draft on the LinkedIn account(s), longer and in a professional tone
 //   gbp       a Google Business Profile update draft (generateGbpPost → GbpPost "draft")
 //   email     this month's customer email draft about the post (writeCampaign, button = the post)
-//   video     a 30-45 second short-video script (hook, scenes, on-screen text, caption), saved as
+//   video     a short-video script, 40-70 spoken words (zero runway, one CTA; lib/creative VIDEO_RULES), saved as
 //             a draft_written row (kind "video_script"); there is no video queue to post it from
 // Each writer counts its own quota (social ×2, gbp, email, draft). Pro and up only (hasPro).
 // One run per post: the result is saved on the post (metadata.repurposed) and returned again.
@@ -29,6 +29,8 @@ import { mdPlain } from "@/lib/markdown"
 import { allowedNumbers, numberProblems, dropSentencesWith } from "@/lib/content-check"
 import { imageUrl } from "@/lib/images"
 import { GuardrailError, enforce, finishSocial } from "@/lib/guardrails"
+import { BODY_RULES, VIDEO_RULES } from "@/lib/creative/hooks"
+import { isBroetry, numbersFrom, scriptProblems } from "@/lib/creative/checks"
 
 const anthropic = claudeFor("repurpose")
 const MODEL = "claude-sonnet-5-5"
@@ -62,9 +64,9 @@ function digest(m: PostMeta): string {
 
 const LinkedInSchema = z.object({ text: z.string().describe("The LinkedIn post, 120-220 words, line breaks between short paragraphs") })
 const VideoSchema = z.object({
-  hook: z.string().describe("What is said in the first 2 seconds, under 12 words"),
-  scenes: z.array(z.object({ seconds: z.number().int(), onScreen: z.string().describe("Text on screen, under 8 words"), voiceover: z.string().describe("What is said"), shot: z.string().describe("What to film, simple, no actors needed") })).describe("4-6 scenes, 30-45 seconds in total"),
-  cta: z.string().describe("The closing line"),
+  hook: z.string().describe("What is said at 0.0s, mid-tension, under 12 words. No greeting, no intro"),
+  scenes: z.array(z.object({ seconds: z.number().int(), onScreen: z.string().describe("Text on screen, under 8 words"), voiceover: z.string().describe("What is said, numbers written as spoken"), shot: z.string().describe("What to film, simple, no actors needed") })).describe("3-5 scenes, 15-30 seconds in total"),
+  cta: z.string().describe("The one call to action, said at the end"),
   caption: z.string().describe("Post caption, under 40 words, at most 3 hashtags"),
 })
 
@@ -73,7 +75,7 @@ async function linkedInPost(user: User, m: PostMeta, url: string | null): Promis
   return withQuota(user, "content_piece:social", () => enforce(user.id, "social", async () => {
     const voice = await voiceFor(user.id).catch(() => null)
     const allowed = allowedNumbers([factsOf(user), m.markdown, m.title])
-    const prompt = `Write one LinkedIn post for this business, sharing what its new article teaches. Open with a line that makes a professional stop scrolling, then 3-5 short paragraphs (or a short list) with the most useful points from the article, then one line inviting them to read the full article, then the hashtags. ${url ? "Don't write the link or 'link below': I add the link after your text." : ""} 120-220 words. Plain, confident, no hype ("best", "#1", "leading"), no emoji unless the voice uses them, at most 3 hashtags at the end. Use only what the article and facts say; the only numbers allowed are ones in them.
+    const prompt = `Write one LinkedIn post for this business, sharing what its new article teaches. Open with a line that makes a professional stop scrolling, then 3-5 short paragraphs (or a short list) with the most useful points from the article, then one line inviting them to read the full article, then the hashtags. ${BODY_RULES.linkedin} ${url ? "Don't write the link or 'link below': I add the link after your text." : ""} 120-220 words. Plain, confident, no hype ("best", "#1", "leading"), no emoji unless the voice uses them, at most 3 hashtags at the end. Use only what the article and facts say; the only numbers allowed are ones in them.
 
 THE ARTICLE
 ${digest(m)}
@@ -85,6 +87,7 @@ ${factsOf(user, voice)}`
       const msg = await anthropic.messages.parse({ model: MODEL, max_tokens: 1200, output_config: { format: zodOutputFormat(LinkedInSchema) }, messages: [{ role: "user", content: prompt }] })
       const out = msg.parsed_output?.text?.trim() ?? ""
       const bad = numberProblems(out, allowed)
+      if (out && isBroetry(out) && attempt === 0) continue
       if (out && (!bad.length || attempt === 1)) text = bad.length ? dropSentencesWith(out, bad) : out
     }
     if (!text) throw new Error("no linkedin text")
@@ -96,7 +99,9 @@ async function videoScript(user: User, m: PostMeta): Promise<{ text: string; scr
   return withQuota(user, "content_piece:draft", () => enforce(user.id, "social", async () => {
     const voice = await voiceFor(user.id).catch(() => null)
     const allowed = allowedNumbers([factsOf(user), m.markdown, m.title])
-    const prompt = `Write a 30-45 second vertical short-video script (Reels / Shorts) for this business, from its new article. The owner films it on a phone: simple shots of the place, the work, hands or the screen, no actors and no AI video. One idea, the most useful point first. Use only what the article and facts say; the only numbers allowed are ones in them. No "best", "#1" or "leading".
+    const prompt = `Write a vertical short-video script (Reels / Shorts) for this business, from its new article. The owner films it on a phone: simple shots of the place, the work, hands or the screen, no actors and no AI video. One idea, the most useful point first. Use only what the article and facts say; the only numbers allowed are ones in them. No "best", "#1" or "leading". No clarifying questions.
+SCRIPT RULES (the hook, every voice-over and the call to action together are the spoken words):
+${VIDEO_RULES.map((r, i) => `${i + 1}. ${r}`).join("\n")}
 
 THE ARTICLE
 ${digest(m)}
@@ -109,6 +114,9 @@ ${factsOf(user, voice)}`
       if (!s?.scenes?.length) continue
       const all = [s.hook, s.cta, s.caption, ...s.scenes.flatMap((x) => [x.onScreen, x.voiceover])].join("\n")
       if (numberProblems(all, allowed).length && attempt === 0) continue
+      // 40-70 spoken words, zero runway, spoken numbers only from the facts (one retry, then it goes as is).
+      const spoken = [s.hook, ...s.scenes.map((x) => x.voiceover), s.cta].join(" ")
+      if (scriptProblems(spoken, s.hook, { allowed: numbersFrom(factsOf(user), m.markdown, m.title) }).length && attempt === 0) continue
       const text = [`Hook (0-2s): ${s.hook}`, ...s.scenes.map((x, i) => `${i + 1}. (${x.seconds}s) Film: ${x.shot}\n   On screen: ${x.onScreen}\n   Say: ${x.voiceover}`), `End: ${s.cta}`, `Caption: ${s.caption}`].join("\n")
       return { text, script: s }
     }
@@ -142,7 +150,8 @@ export async function repurposePost(user: User, draftId: string, opts: { again?:
       const img = await image
       const text = url ? `${sp.text}\n\n${url}` : sp.text
       const usable = others.filter((a) => img || (a.platform !== "instagram" && a.platform !== "tiktok"))
-      const post = await createPost(user.id, { text, imageId: img?.id ?? null, accountIds: usable.map((a) => a.id), status: "draft", scheduledFor: null, source: "manual", title: sp.headline, creative: sp.creative ?? null })
+      const texts = sp.texts ? Object.fromEntries(Object.entries(sp.texts).map(([k, t]) => [k, url ? `${t}\n\n${url}` : t])) : null
+      const post = await createPost(user.id, { text, imageId: img?.id ?? null, accountIds: usable.map((a) => a.id), status: "draft", scheduledFor: null, source: "manual", title: sp.headline, texts, creative: sp.creative ?? null })
       return { kind: "social", status: "made", id: post.id, title: sp.headline, text, image: img ? imageUrl(img.id) : null, where: usable.length ? `Social Studio, for ${names(usable)}` : "Social Studio (connect an account to post it)" }
     } catch (err) { return fail("social", err) }
   })()

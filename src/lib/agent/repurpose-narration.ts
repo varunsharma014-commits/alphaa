@@ -17,6 +17,6 @@ export function repurposeMessages(r: RepurposeResult): Message[] {
     ...(chips.length ? [{ kind: "chips" as const, items: chips }] : []),
   ], `rp-${r.draftId}`)]
   const video = r.items.find((i) => i.kind === "video" && i.status === "made" && i.text)
-  if (video) out.push(agent([{ kind: "doc", title: "Short video script (30-45 seconds)", meta: "film it on your phone", text: video.text }, { kind: "chips", items: [{ label: "Copy the script", action: { type: "copy", text: video.text!, done: "Copied. Paste it into your notes app." } }] }], `rp-video-${r.draftId}`))
+  if (video) out.push(agent([{ kind: "doc", title: "Short video script (15-30 seconds)", meta: "film it on your phone", text: video.text }, { kind: "chips", items: [{ label: "Copy the script", action: { type: "copy", text: video.text!, done: "Copied. Paste it into your notes app." } }] }], `rp-video-${r.draftId}`))
   return out
 }

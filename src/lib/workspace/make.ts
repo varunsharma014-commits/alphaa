@@ -34,7 +34,7 @@ async function social(user: User, topic: string, context?: string): Promise<Made
   await db.mockActivity.create({ data: { userId: user.id, type: "draft_written", title: `Wrote a social post: “${sp.headline}”`, metadata: { topic, text: sp.text, kind: "social", imageId: card?.id ?? null } } })
   if (!hasPro(user)) return { kind: "copy", id: null, title: sp.headline, text: sp.text, image: card?.url ?? null }
   const accounts = (await listAccounts(user.id)).filter((a) => a.status === "active" && (card || (a.platform !== "instagram" && a.platform !== "tiktok")))
-  const post = await createPost(user.id, { text: sp.text, imageId: card?.id ?? null, accountIds: accounts.map((a) => a.id), status: "draft", scheduledFor: null, source: "manual", title: sp.headline, creative: sp.creative ?? null })
+  const post = await createPost(user.id, { text: sp.text, imageId: card?.id ?? null, accountIds: accounts.map((a) => a.id), status: "draft", scheduledFor: null, source: "manual", title: sp.headline, texts: sp.texts ?? null, creative: sp.creative ?? null })
   return { kind: "social", id: post.id, title: sp.headline, text: sp.text, image: card?.url ?? null, accounts: accounts.length }
 }
 

@@ -23,7 +23,7 @@ const PLATFORM_NOTE = "Meta image headline: 4-5 words that read on a phone feed 
 
 const option = (c: Candidate, r: Reviewed): CreativeOption => ({ headline: c.headline, hook: c.hook ?? null, hookType: c.hookType ?? null, total: r.total, scores: r.scores, why: r.why })
 const reviewOf = (channel: string, picked: CreativeOption, options: CreativeOption[], o: { regenerated: boolean; rejected: number }): CreativeReview => ({
-  v: 1, at: new Date().toISOString(), channel, model: REVIEW_MODEL, picked, reason: picked.why, options: options.slice(0, 3), belowBar: !passesBar(picked), regenerated: o.regenerated, rejected: o.rejected,
+  v: 2, at: new Date().toISOString(), channel, model: REVIEW_MODEL, picked, reason: picked.why, options: options.slice(0, 3), belowBar: !passesBar(picked), regenerated: o.regenerated, rejected: o.rejected,
 })
 const firstSentence = (s: string) => (s.match(/^[^.!?\n]+[.!?]?/)?.[0] ?? s).trim().slice(0, 140)
 

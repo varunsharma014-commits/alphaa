@@ -1,31 +1,53 @@
 // The shared hook playbook + headline rules for every creative Alphaa writes: social posts (the
-// image headline + the first line), Google listing updates (the opening line), ad statics and ad
-// copy (Meta image headline / primary text / headline, Google search headlines + descriptions)
-// and the ad plan's video scripts. Pure and client-safe: the prompts in lib/creative/review.ts,
-// lib/content.ts, lib/gbp-poster.ts and lib/ad-strategy/generate.ts read it, and
-// docs/creative-rules.md prints it for the owner.
+// image headline + the first line + a body per platform), Google listing updates (the opening
+// line), ad statics and ad copy (Meta image headline / primary text / headline, Google search
+// headlines + descriptions) and video scripts (ad plan, Repurpose). Pure and client-safe: the
+// prompts in lib/creative/review.ts, lib/creative/social-writer.ts, lib/gbp-poster.ts,
+// lib/ad-strategy/* and lib/repurpose.ts read it, and docs/creative-rules.md prints it for the owner.
 //
 // Owner rules for all social content (Varun): 1 image, a 4-5 word headline on the image, a
 // scroll-stopping hook, add value, simple and short, "get it in 2 seconds".
+//
+// v2 (2026-11-28): merged with Varun's "Universal Viral Hooks & Social Creatives" prompt: his six
+// psychological triggers + the two of ours that don't overlap (before/after, local detail). The 5
+// options of a post use 5 different triggers, and a brand's week rotates them (./rotation.ts).
 
-export const HOOK_KEYS = ["pattern_interrupt", "number", "pain", "curiosity", "contrarian", "before_after", "local_proof", "reader_question"] as const
+export const HOOK_KEYS = ["curiosity", "loss_aversion", "contrarian", "proof", "identity", "share", "before_after", "local_proof"] as const
 export type HookKey = (typeof HOOK_KEYS)[number]
 
 export type Hook = { key: HookKey; name: string; how: string; good: string; bad: string }
 
-/** The eight hook types, strongest general-purpose first. Example numbers are shapes only: real ones come from the facts. */
+/** The eight triggers. Example numbers are shapes only: real ones come from the facts. */
 export const HOOKS: Hook[] = [
-  { key: "pain", name: "Pain or cost of waiting", how: "Name the thing the customer is losing right now (money, calls, time, sleep) in their own words.", good: "Missed calls are booked elsewhere", bad: "Don't miss out on great service" },
-  { key: "number", name: "A specific number from the facts", how: "One real number from the facts (a price, a time, a count). Never a number you made up or rounded up.", good: "Same-day fixes from $89", bad: "Thousands of happy customers" },
-  { key: "pattern_interrupt", name: "Pattern interrupt", how: "A short, unexpected statement that breaks the scroll: plain, concrete, a little surprising. Not a pun.", good: "Your website closes at night", bad: "Big news coming soon" },
+  { key: "curiosity", name: "Curiosity & open loop", how: "Open a SPECIFIC gap the reader wants closed, and the post closes it. Name the thing; never vague clickbait.", good: "What ChatGPT says about you", bad: "You won't believe this" },
+  { key: "loss_aversion", name: "Loss aversion & warning", how: "What they are losing right now (money, calls, time), or a costly mistake to stop making, in their own words.", good: "Missed calls are booked elsewhere", bad: "Don't miss out on great service" },
+  { key: "contrarian", name: "Contrarian & pattern interrupt", how: "Challenge a common belief or habit in the category, honestly, or say something plain and unexpected that breaks the scroll. Not a pun.", good: "Skip the yearly furnace upsell", bad: "Everything you know is wrong" },
+  { key: "proof", name: "Proof or result first", how: "Lead with one real number, result or small experiment from the facts. Never a number you made up or rounded up.", good: "Same-day fixes from $89", bad: "Thousands of happy customers" },
+  { key: "identity", name: "Relatable pain & identity callout", how: "Call out who the reader is or the exact moment they are in (\"POV: …\", \"For the [role] who…\"). Only a real pain they would say out loud. Never a vague yes/no question.", good: "POV: furnace quits on Friday", bad: "Does AI have your hours wrong?" },
+  { key: "share", name: "Share / DM-send trigger", how: "Something worth forwarding: a check, a rule of thumb or a warning the reader would send to a partner, boss or colleague (\"Send this to whoever books your…\").", good: "Send this to your manager", bad: "Tag a friend who needs this" },
   { key: "before_after", name: "Before / after", how: "The customer's situation before and after, in a few words. Only results the facts support.", good: "Leaking tap to dry floor", bad: "Transform your life today" },
-  { key: "contrarian", name: "Contrarian", how: "Push back, honestly, on common advice or habit in the category.", good: "Skip the yearly furnace upsell", bad: "Everything you know is wrong" },
-  { key: "curiosity", name: "Curiosity gap", how: "Open a question the reader wants closed, and the post closes it. The headline still says what it is about.", good: "What ChatGPT says about you", bad: "You won't believe this" },
-  { key: "local_proof", name: "Local proof", how: "A real local detail (street, neighbourhood, landmark, season) or real proof from the facts.", good: "Glebe kitchens, finished by Friday", bad: "Trusted by locals everywhere" },
-  { key: "reader_question", name: "A question that names the reader", how: "Only when it names who the reader is or their specific pain. Never a vague yes/no question.", good: "Still losing calls after 5pm?", bad: "Does AI have your hours wrong?" },
+  { key: "local_proof", name: "Local detail", how: "A real local detail (street, neighbourhood, landmark, season) or real proof from the facts.", good: "Glebe kitchens, finished by Friday", bad: "Trusted by locals everywhere" },
 ]
 
+/** Trigger keys written before v2 (stored on older posts), read as their v2 trigger. */
+export const LEGACY_HOOK: Record<string, HookKey> = { pain: "loss_aversion", number: "proof", pattern_interrupt: "contrarian", reader_question: "identity" }
+
 export const HOOK_NAME: Record<HookKey, string> = Object.fromEntries(HOOKS.map((h) => [h.key, h.name])) as Record<HookKey, string>
+
+/** A stored trigger key (v2 or legacy) as its v2 key, or null. */
+export function triggerKey(k: string | null | undefined): HookKey | null {
+  if (!k) return null
+  if ((HOOK_KEYS as readonly string[]).includes(k)) return k as HookKey
+  return LEGACY_HOOK[k] ?? null
+}
+/** Owner-facing trigger name ("Loss aversion & warning"), or null. */
+export const triggerName = (k: string | null | undefined): string | null => { const t = triggerKey(k); return t ? HOOK_NAME[t] : null }
+
+/** Visual direction layouts each option carries. Shown as "Picture idea" (Canva / manual); the text card keeps its own style. */
+export const VISUAL_LAYOUTS = ["big_number", "split_screen", "before_after", "checklist", "quote_card", "screen_recording"] as const
+export type VisualLayout = (typeof VISUAL_LAYOUTS)[number]
+export const LAYOUT_NAME: Record<VisualLayout, string> = { big_number: "Big number", split_screen: "Split screen", before_after: "Before / after", checklist: "Checklist", quote_card: "Quote card", screen_recording: "Screen recording" }
+export type Visual = { layout: VisualLayout; direction: string }
 
 /** Business types the examples are written for. */
 export type BusinessKind = "local_service" | "food_retail" | "b2b_software" | "health_clinic" | "online_store"
@@ -35,41 +57,46 @@ export const EXAMPLES: Record<BusinessKind, { label: string; pairs: { hook: Hook
   local_service: {
     label: "Local service (plumber, cleaner, electrician, salon)",
     pairs: [
-      { hook: "pain", good: "Burst pipe? We pick up", bad: "Quality plumbing you can trust" },
-      { hook: "number", good: "Booked within 2 hours", bad: "Fast, friendly, affordable service" },
+      { hook: "loss_aversion", good: "Burst pipe? We pick up", bad: "Quality plumbing you can trust" },
+      { hook: "proof", good: "Booked within 2 hours", bad: "Fast, friendly, affordable service" },
       { hook: "local_proof", good: "Westboro furnaces fixed today", bad: "Serving the community proudly" },
+      { hook: "share", good: "Send this to your landlord", bad: "Share this with everyone you know" },
     ],
   },
   food_retail: {
     label: "Restaurant, cafe or shop",
     pairs: [
-      { hook: "pattern_interrupt", good: "Fresh bread gone by 11", bad: "Come visit us this weekend" },
+      { hook: "contrarian", good: "Fresh bread gone by 11", bad: "Come visit us this weekend" },
       { hook: "before_after", good: "Lunch in 10 minutes flat", bad: "A dining experience like no other" },
       { hook: "local_proof", good: "Byward Market's late kitchen", bad: "The best food in town" },
+      { hook: "identity", good: "POV: you forgot the cake", bad: "Are you hungry right now?" },
     ],
   },
   b2b_software: {
     label: "B2B, agency or software",
     pairs: [
-      { hook: "pain", good: "ChatGPT names your rival instead", bad: "Unlock your AI visibility potential" },
+      { hook: "loss_aversion", good: "ChatGPT names your rival instead", bad: "Unlock your AI visibility potential" },
       { hook: "contrarian", good: "Stop paying for five agencies", bad: "The ultimate marketing solution" },
       { hook: "curiosity", good: "What AI says about you", bad: "Does AI have your hours wrong?" },
+      { hook: "share", good: "Forward this to your marketer", bad: "Tag someone who needs this" },
     ],
   },
   health_clinic: {
     label: "Clinic, dentist or health practice",
     pairs: [
-      { hook: "reader_question", good: "Tooth pain over the weekend?", bad: "Are you looking for a dentist?" },
-      { hook: "number", good: "Evening visits until 8pm", bad: "Care that changes lives" },
-      { hook: "pain", good: "No more three-week waits", bad: "Struggling with your health?" },
+      { hook: "identity", good: "Tooth pain over the weekend?", bad: "Are you looking for a dentist?" },
+      { hook: "proof", good: "Evening visits until 8pm", bad: "Care that changes lives" },
+      { hook: "loss_aversion", good: "No more three-week waits", bad: "Struggling with your health?" },
+      { hook: "share", good: "Send this to your partner", bad: "Share with your loved ones" },
     ],
   },
   online_store: {
     label: "Online store or product brand",
     pairs: [
       { hook: "before_after", good: "Cracked case to like new", bad: "Elevate your everyday carry" },
-      { hook: "number", good: "Ships free over $50", bad: "Amazing deals you'll love" },
-      { hook: "pattern_interrupt", good: "Our boxes are deliberately plain", bad: "Shop the hottest trends now" },
+      { hook: "proof", good: "Ships free over $50", bad: "Amazing deals you'll love" },
+      { hook: "contrarian", good: "Our boxes are deliberately plain", bad: "Shop the hottest trends now" },
+      { hook: "curiosity", good: "Why cheap cases crack first", bad: "The secret nobody tells you" },
     ],
   },
 }
@@ -90,9 +117,9 @@ export const HEADLINE_RULES = [
   "Concrete: a thing, a time, a place, a price or a pain the customer recognises. Not a topic label (\"Our spring update\", \"Tips for homeowners\").",
   "Readable in 2 seconds by someone scrolling past. Plain words the customer uses. No jargon, no acronyms they wouldn't say.",
   "A question only if it names the reader or a real cost to them (\"Still losing calls after 5pm?\"). Never a vague yes/no question (\"Does AI have your hours wrong?\").",
-  "No clickbait: nothing the post doesn't deliver (\"You won't believe\", \"This changes everything\", \"The secret to\").",
+  "No clickbait: nothing the post doesn't deliver (\"You won't believe\", \"This changes everything\", \"The secret to\"). The post must pay off what the headline promises.",
   "No claims beyond the facts. Any number must appear in the facts. Never best, #1, leading, top-rated, guaranteed, cheapest or perfect.",
-  "No hype words (unlock, elevate, supercharge, game changer, next level, seamless, revolutionise).",
+  "No hype or AI-fluff words (unlock, elevate, game-changer, revolutionise, synergy, supercharge, next level, seamless, \"in today's fast-paced world\", \"Are you tired of\").",
   "No emoji, no hashtags, no ALL CAPS, no exclamation marks in a headline.",
   "It must make sense on its own, without the caption.",
 ]
@@ -100,16 +127,37 @@ export const HEADLINE_RULES = [
 /** First-line rules (the hook the reader sees above the fold). */
 export const HOOK_LINE_RULES = [
   "One line, under 120 characters, that makes the reader stop. It can carry more detail than the headline but says the same idea.",
-  "Never open with \"Looking for…\", \"Are you looking for…\", \"Did you know…\", \"In today's…\", \"We're excited…\", \"Happy Monday\", \"How to…\" or \"Here are N…\".",
+  "Zero runway: never open with \"Looking for…\", \"Are you looking for…\", \"Are you tired of…\", \"Did you know…\", \"In today's…\", \"Hey guys\", \"We're excited…\", \"Happy Monday\", \"How to…\" or \"Here are N…\".",
   "Speak to the customer (you/your), about their situation, not about the business's feelings.",
 ]
 
-/** The whole playbook as prompt text, with the example set for this business up front. */
-export function hookPlaybookText(kind: BusinessKind = "local_service", o: { headline?: string; /** "line" = no image headline here (Google updates): the rules apply to one opening line, without the 4-5 word count. */ mode?: "headline" | "line" } = {}): string {
+/** Platform-native bodies (each written for the account it goes to). */
+export const BODY_PLATFORMS = ["instagram", "facebook", "linkedin"] as const
+export type BodyPlatform = (typeof BODY_PLATFORMS)[number]
+export const BODY_RULES: Record<BodyPlatform, string> = {
+  instagram: "Instagram: visual-first. 2-4 punchy lines that make the picture make sense, one useful takeaway, then a Save or DM-share call to action (\"Save this for…\", \"Send this to…\"). Max 3 hashtags, at the very end.",
+  facebook: "Facebook: direct response. Hook, then the pain or what it costs (only numbers from the facts; never label it \"the maths\"), then what the business does about it, then one clear call to action (call, book, visit). At most 2 hashtags, usually none.",
+  linkedin: "LinkedIn: peer to peer, a professional talking to another. One concrete insight in 2-3 short paragraphs of full sentences, then one plain call to action. No one-word-per-line \"bro-etry\", no emoji walls, at most 3 hashtags at the end.",
+}
+
+/** Short video scripts (ad plan scripts, Repurpose, any Reels/Shorts script). */
+export const VIDEO_RULES = [
+  "40-70 spoken words in total (about 15-30 seconds). Count them.",
+  "Zero runway: no \"Hey guys\", no intro, no \"In this video\", no name-and-welcome. Start mid-tension at 0.0s, on the problem or the result.",
+  "Write numbers the way they are said out loud (\"eighty-nine dollars\", \"two hours\", \"eight p.m.\"), still only numbers from the facts.",
+  "One call to action, at the end. Never two asks.",
+]
+
+/** The visual direction each option carries (one sentence + a layout). */
+export const VISUAL_RULE = `For each option also give a one-sentence picture direction and its layout (${VISUAL_LAYOUTS.join(", ")}): what the image shows so the headline lands in 2 seconds. Real things only (their place, work, product, screen, or plain type); never AI people or stock.`
+
+/** The whole playbook as prompt text, with the example set for this business up front. `prefer` = triggers to lean on (least used this week). */
+export function hookPlaybookText(kind: BusinessKind = "local_service", o: { headline?: string; /** "line" = no image headline here (Google updates): the rules apply to one opening line, without the 4-5 word count. */ mode?: "headline" | "line"; prefer?: HookKey[] } = {}): string {
   const ex = EXAMPLES[kind]
   return [
-    "HOOK TYPES (pick a different one for each option):",
+    "HOOK TRIGGERS (each option uses a DIFFERENT trigger; give its key as hookType):",
     ...HOOKS.map((h) => `- ${h.key} (${h.name}): ${h.how} Good: "${h.good}". Bad: "${h.bad}".`),
+    ...(o.prefer?.length ? [`This brand used other triggers most this week: include ${o.prefer.map((k) => `${k}`).join(", ")} among your options.`] : []),
     `EXAMPLES FOR A ${ex.label.toUpperCase()} (image headlines; shapes only; any number must come from the facts):`,
     ...ex.pairs.map((p) => `- ${p.hook}: good "${p.good}" / bad "${p.bad}"`),
     ...(o.mode === "line" ? [] : [`${(o.headline ?? "HEADLINE").toUpperCase()} RULES:`, ...HEADLINE_RULES.map((r, i) => `${i + 1}. ${r}`)]),

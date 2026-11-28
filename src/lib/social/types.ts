@@ -53,7 +53,10 @@ export type PostResult = { accountId: string; platform: SocialPlatform; ok: bool
 export type SocialPostStatus = "draft" | "scheduled" | "publishing" | "published" | "partial" | "failed"
 export type SocialPost = {
   id: string
+  /** The default text: every platform without its own version below (and every post written before 2026-11-28). */
   text: string
+  /** Platform-native versions (lib/creative/social-writer.ts): publishing sends the account's own platform text, else `text`. */
+  texts?: Partial<Record<SocialPlatform, string>> | null
   /** Signed public URL of the JPEG (platforms fetch it), from a post_image row. */
   imageId?: string | null
   accountIds: string[]

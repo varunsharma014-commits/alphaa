@@ -5,6 +5,7 @@
 .ax .xc-chips { display: flex; flex-wrap: wrap; gap: 6px; }
 .ax .xc-chip { display: inline-flex; align-items: center; gap: 6px; min-height: 28px; padding: 2px 10px; border-radius: 999px; background: var(--x-surf); border: 1px solid var(--x-line); font-size: var(--x-fs-xs); color: var(--x-ink); }
 .ax .xc-chip b { font-weight: 600; color: var(--x-blue); }
+.ax .xc-chip.trig { font-weight: 600; border-color: var(--x-blue); }
 .ax .xc-reason { margin: 0; font-size: var(--x-fs-sm); line-height: 1.45; color: var(--x-ink); }
 .ax .xc-reason b { font-weight: 600; }
 .ax .xc-note { margin: 0; font-size: var(--x-fs-xs); color: var(--x-amber); }
