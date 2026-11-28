@@ -5,11 +5,10 @@
 import { SERVICE_BY_SLUG } from "@/content/services"
 import { Notes } from "@/components/marketing/v3"
 
-export const HOME_NOTE = { examples: 1, tools: 2, social: 3, aiAnswer: 4, email: 5, ads: 6, agency: 7, dental: 8, growth: 9 } as const
+export const HOME_NOTE = { examples: 1, social: 2, aiAnswer: 3, email: 4, ads: 5, agency: 6, dental: 7, growth: 8 } as const
 
 const HOME_NOTES: string[] = [
   "Example screens. The cards and status messages in the hero and in each service section show the kind of work I do and the updates I send. They are examples, not results from a real customer.",
-  "Names and logos belong to their owners and are shown to say which tools Alphaa connects to. Alphaa isn’t affiliated with or endorsed by them. Some connections are in early access or waiting on platform approval.",
   SERVICE_BY_SLUG["social-media-management"].availability ?? "",
   "Example answer. The question, the AI answers and the businesses named are fictional, to show what I check each week.",
   SERVICE_BY_SLUG["email-marketing"].availability ?? "",
@@ -19,6 +18,15 @@ const HOME_NOTES: string[] = [
   "Growth is in early access: nobody is charged until ads open.",
 ]
 
+// The logo strip under the hero has no marker (owner wants it clean), so its trademark line sits
+// here unnumbered, under the numbered notes.
+export const TOOLS_LINE = "Names and logos in the strip under the headline belong to their owners and are shown to say which tools Alphaa connects to. Alphaa isn’t affiliated with or endorsed by them. Some connections are in early access or waiting on platform approval."
+
 export function HomeNotes() {
-  return <Notes items={HOME_NOTES} />
+  return (
+    <>
+      <Notes items={HOME_NOTES} />
+      <p className="v3-fine lg-legal">{TOOLS_LINE}</p>
+    </>
+  )
 }

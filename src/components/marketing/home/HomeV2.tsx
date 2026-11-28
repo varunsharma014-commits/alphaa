@@ -59,9 +59,9 @@ export function HomeV2() {
         <HeroShapes cards={["3 posts ready for this week", "Replied to Sarah’s review", "ChatGPT named you"]} tones={["mk", "ad", "se", "ct"]} mark={<NoteRef n={N.examples} />} />
       </Section>
 
-      {/* The tools I connect to (nominative use, see note N.tools) */}
+      {/* The tools I connect to (nominative use: see the trademark line under the Notes). Full bleed, no headline (owner, 2026-11-28). */}
       <Section tight className="lg-sec" label="Tools Alphaa works with">
-        <ToolLogos mark={<NoteRef n={N.tools} />} />
+        <ToolLogos />
       </Section>
 
       {/* The real agent (same conversation as /start), straight under the hero: the website typed
