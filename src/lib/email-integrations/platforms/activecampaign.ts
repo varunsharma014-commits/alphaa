@@ -3,9 +3,8 @@
 // create-a-new-message, create-campaign, edit-campaign, create-a-campaign-message, schedule-a-campaign).
 // A draft campaign is 4 calls: message → campaign → edit (list) → campaignMessages. Scheduling = edit
 // (scheduledDate) + enable.
-import type { Contact } from "@/lib/email-campaigns/store"
 import type { PushInput, RemoteList } from "../types"
-import { cleanEmail, clip, contact, num } from "./common"
+import { cleanEmail, clip, num } from "./common"
 
 /** Only ActiveCampaign's own hosts ("https://<account>.api-us1.com" or "<account>.activehosted.com"). */
 export function acBase(raw: string): string | null {
@@ -29,21 +28,6 @@ export function parseAcLists(j: unknown): { lists: RemoteList[]; total: number }
   const lists = (r?.lists ?? []).filter((l) => l.id && l.name).map((l) => ({ id: String(l.id), name: clip(l.name, 120), count: num(l.active_subscribers) }))
   return { lists, total: num(r?.meta?.total) ?? lists.length }
 }
-
-/** Asked with status=1 (active on that list), so every row is subscribed. Bad emails are skipped. */
-export function parseAcContacts(j: unknown, at: string): { contacts: Contact[]; skipped: number; total: number } {
-  const r = j as { contacts?: { email?: string; firstName?: string; lastName?: string }[]; meta?: { total?: string | number } }
-  const contacts: Contact[] = []
-  let skipped = 0
-  for (const c of r?.contacts ?? []) {
-    const e = cleanEmail(c.email)
-    if (!e) { skipped++; continue }
-    contacts.push(contact(e, c.firstName, c.lastName, at, "activecampaign"))
-  }
-  return { contacts, skipped, total: num(r?.meta?.total) ?? 0 }
-}
-
-export const acContactsPath = (listId: string, offset: number) => `/api/3/contacts?listid=${encodeURIComponent(listId)}&status=1&limit=${AC_PAGE}&offset=${offset}`
 
 export function acMessageBody(p: PushInput) {
   return { message: { fromname: clip(p.fromName, 100), fromemail: p.fromEmail ?? p.replyTo, reply2: p.replyTo, subject: clip(p.subject, 150), preheader_text: clip(p.preview, 150), html: p.html, text: p.text, name: clip(p.title, 100), format: "html", priority: 3, charset: "utf-8", encoding: "quoted-printable" } }

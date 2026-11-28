@@ -216,7 +216,7 @@ export async function ownerUsage(user: U): Promise<{ lines: UsageLine[]; since: 
     ["engine_check", "AI checks run", "month", true],
     ["search", "Web searches", "month", true],
     ["sandbox_question", "Live questions asked", "day", true],
-    ["email_send", "Emails sent to your customers", "month", pro],
+    ["content_piece:email", "Customer emails written", "month", pro],
   ]
   const lines: UsageLine[] = []
   for (const [kinds, label, period, show] of rows) {

@@ -1,7 +1,8 @@
 // The service pages (/services/[slug]) and the homepage feature rows read from here.
 // Rules: sell the outcome (the owner's better week), name the pain, show the savings with a
-// real source, and never claim what isn't live. Social auto-posting, ads campaigns and email
-// campaigns wait on platform approvals: say so where it matters ("availability").
+// real source, and never claim what isn’t live. Social auto-posting and ads campaigns
+// wait on platform approvals: say so where it matters ("availability"). Email: Alphaa writes,
+// the business’s own email platform sends (owner decision 2026-11-28).
 // Agency price ranges were checked against 2026 pricing guides and surveys on 2026-11-17.
 import type { ReactNode } from "react"
 import { Fragment } from "react"
@@ -263,7 +264,7 @@ export const SERVICES: Service[] = [
     name: "Email Marketing",
     color: "#eadcff",
     metaTitle: "AI Email Marketing for Small Businesses",
-    metaDescription: "Your AI agent writes short, friendly emails your past customers actually open, sends them at the right moment and shows you who came back. Part of Alphaa Pro.",
+    metaDescription: "Your AI agent writes short, friendly emails for your past customers and puts them in your email platform (Klaviyo, Mailchimp, Brevo…) ready to send. Part of Alphaa Pro.",
     kicker: "Email Marketing",
     h1: "Turn past customers into repeat customers.",
     sub: "Your easiest sale is someone who already bought from you. Your AI agent writes short, friendly emails at the right moment, so they come back to you instead of wandering off to a competitor.",
@@ -271,44 +272,44 @@ export const SERVICES: Service[] = [
     pains: [
       { t: "A list collecting dust", p: "Hundreds of past customers, and the last email you sent them was a holiday greeting two years ago." },
       { t: "No time for newsletters", p: "Writing, designing and sending an email takes an afternoon you don’t have." },
-      { t: "Worried about getting it wrong", p: "Unsubscribe rules, spam laws, sending too often. So you don’t send at all." },
+      { t: "No idea what to say", p: "You know you should stay in touch, but every email you start sounds like an ad." },
     ],
     beforeAfter: [
-      ["Customers drift away", "Reminders arrive right when they’re due"],
+      ["Customers drift away", "A reason to come back, every month"],
       ["An afternoon per newsletter", "Written and ready in your voice"],
-      ["Worried about spam rules", "Unsubscribe link and legal footer handled"],
-      ["No idea who came back", "See who opened and who booked"],
+      ["A blank page in your email tool", "This month’s email already waiting there"],
+      ["Worried about the legal footer", "Your mailing address in every email"],
     ],
     how: [
-      { t: "I start from your customers", p: "People who said yes to hearing from you. I never email anyone who didn’t." },
-      { t: "I write what they’d want", p: "Reminders when they’re due, seasonal news and offers you approve, short and in your voice." },
-      { t: "I send and show results", p: "At the right time, with the unsubscribe link and legal footer in every email. You see who came back." },
+      { t: "I write what they’d want", p: "Seasonal news and offers you approve, short and in your voice, using only facts you gave me." },
+      { t: "I put it in your email platform", p: "Klaviyo, Mailchimp, Constant Contact, Brevo, MailerLite, ActiveCampaign or Kit, as a draft for the list you pick." },
+      { t: "You send it from there", p: "Your platform sends it to people who said yes, with its own unsubscribe link, and shows who opened it." },
     ],
     gets: [
-      "Short emails in your voice, sent at the right moment",
-      "Reminders, seasonal news and offers you approve",
-      "Only to people who agreed to hear from you",
-      "Unsubscribe link and legal footer in every email",
-      "See who opened, clicked and came back",
+      "Short emails in your voice, about once a month",
+      "Seasonal news and offers you approve",
+      "Put in your email platform as a draft, ready to send",
+      "Your mailing address in every email",
+      "No email tool yet? Copy the email or download the HTML",
     ],
     savings: { them: "$500–$3,000", themWhat: "a month is the usual small-business email agency retainer", us: "$499", usWhat: "a month for Pro, with social, SEO and blogs included too", sources: [{ label: "Nutshell, email marketing costs 2026", url: "https://www.nutshell.com/blog/cost-of-email-marketing" }, { label: "Email Vendor Selection, pricing guide", url: "https://www.emailvendorselection.com/email-marketing-cost-pricing-guide/" }] },
     plan: "pro",
     availability: "Email campaigns are part of the Pro and Growth plans.",
     faqs: [
-      { q: "Who will the emails go to?", a: "Only customers who agreed to hear from you. Alphaa never emails anyone who didn’t, and every email has an unsubscribe link and your business address, as CAN-SPAM and CASL require." },
-      { q: "How often will it send?", a: "Only when there’s a reason: a reminder that’s due, a seasonal moment or an offer you approved. You choose whether each email waits for your OK or goes out on its own." },
+      { q: "Does Alphaa send the emails?", a: "No. Alphaa writes them and puts them in your own email platform (Klaviyo, Mailchimp, Constant Contact, Brevo, MailerLite, ActiveCampaign or Kit) as a draft. Your platform sends them to your list, with its own unsubscribe link. No email tool yet? Brevo and MailerLite both have free plans, or copy the email into Gmail or Outlook for a small list." },
+      { q: "How often will I get one?", a: "About once a month, when there’s a reason: a seasonal moment, news at your business or an offer you approved. You choose whether each email waits for your OK or goes into your platform on its own, still as a draft." },
       { q: "How much does email marketing cost?", a: "Small businesses are usually quoted $500 to $3,000 a month by email marketing agencies, according to 2026 pricing guides. With Alphaa it’s part of the Pro plan at $499 a month." },
       { q: "Will the emails sound like me?", a: "Yes. They’re written in the same voice you pick for your posts, learned from your own website and customer replies." },
     ],
     feature: {
       title: "Turn past customers into repeat customers.",
-      body: "Your easiest sale is someone who already bought from you. I send short, friendly emails at the right moment, reminders, seasonal news and offers, so they come back to you instead of wandering off.",
-      points: ["Written in your voice, sent at the right time", "Unsubscribe link and legal footer handled", "See who came back"],
-      label: "Email · this week",
+      body: "Your easiest sale is someone who already bought from you. I write short, friendly emails, seasonal news and offers, and put them in your email platform ready to send, so customers come back to you instead of wandering off.",
+      points: ["Written in your voice", "Ready in your email platform", "Your mailing address in every email"],
+      label: "Email · this month",
       scenes: [
-        <Fragment key={k(1)}><div className="row"><i />Found 214 customers due for a check-up</div><div className="row"><i />Writing a reminder in your voice</div></Fragment>,
-        <Fragment key={k(2)}><div className="box"><b>Subject: Time for your check-up?</b><br />Hi Sam, it’s been six months. Saturday mornings are open again…</div></Fragment>,
-        <Fragment key={k(3)}><div className="box"><b>Sent to 214</b> · Tue 10:00</div><div className="box">58% opened · 17 booked</div></Fragment>,
+        <Fragment key={k(1)}><div className="row"><i />Reading what’s new at your business</div><div className="row"><i />Writing this month’s email in your voice</div></Fragment>,
+        <Fragment key={k(2)}><div className="box"><b>Subject: Saturday mornings are back</b><br />Hi there, from next month we’re open Saturday mornings again…</div></Fragment>,
+        <Fragment key={k(3)}><div className="box"><b>In your Mailchimp</b> · as a draft</div><div className="box">Ready for you to send</div></Fragment>,
       ],
     },
     related: ["social-media-management", "ads-management", "content-writing"],
@@ -316,4 +317,4 @@ export const SERVICES: Service[] = [
 ]
 
 export const SERVICE_BY_SLUG = Object.fromEntries(SERVICES.map((s) => [s.slug, s])) as Record<ServiceSlug, Service>
-export const SERVICES_UPDATED = "2026-11-26"
+export const SERVICES_UPDATED = "2026-11-28"

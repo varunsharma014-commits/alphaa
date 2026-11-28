@@ -1,36 +1,15 @@
 // The "Email your past customers" thread (topic "email", Pro and up). Built from real rows only.
-import { isValidTz, whenLabel } from "@/lib/calendar/tz"
+// I write the emails; the business's own email platform sends them (owner decision 2026-11-28).
 import type { User } from "@prisma/client"
 import { agent, type Block, type Chip, type Message } from "@/lib/agent/types"
 import { getAgentSettings } from "@/lib/agent/settings"
 import { hasPro } from "@/lib/billing"
-import { senderState, type SenderState } from "@/lib/email-mailbox/state"
-import { estimateLine } from "@/lib/email-mailbox/rules"
-import { PROVIDER_NAME } from "@/lib/email-integrations/types"
-import { CONSENT_TEXT, MAX_CONTACTS, getContacts, lastSentAt, listCampaigns, nextAllowedSend, type CampaignRow } from "./store"
+import { readyPlatform } from "@/lib/email-integrations/client"
+import { PROVIDER_NAME, type Provider } from "@/lib/email-integrations/types"
+import { listCampaigns, type CampaignRow } from "./store"
 
 const op = (body: Record<string, string | number | boolean>, label: string, primary = false): Chip => ({ label, primary, action: { type: "agent-op", endpoint: "email", body } })
 const day = (d: Date | string) => new Date(d).toLocaleDateString("en-US", { month: "short", day: "numeric" })
-
-export const addCustomersChip = (label = "Add my customers", primary = false): Chip => ({
-  label,
-  primary,
-  action: {
-    type: "agent-op",
-    endpoint: "email",
-    body: { op: "import" },
-    form: {
-      text: "Paste your customers below (one per line, “Name, email” or just the email), or upload a CSV export from your booking, POS or email tool.",
-      fields: [
-        { name: "paste", label: "Paste customers", type: "textarea", placeholder: "Jane Doe, jane@example.com\nsam@example.com" },
-        { name: "file", label: "Or upload a CSV", type: "file", accept: ".csv,text/csv,text/plain", upload: "/api/agent/email/upload" },
-        { name: "consent", label: CONSENT_TEXT, type: "checkbox", required: true },
-      ],
-      cta: "Add them",
-      fine: `Up to ${MAX_CONTACTS.toLocaleString("en-US")} people. Only add people who bought from you or asked to hear from you. I never email anyone who unsubscribed, and I never share your list.`,
-    },
-  },
-})
 
 export const addressChip = (current?: string, label = "Add my mailing address"): Chip => ({
   label,
@@ -63,18 +42,14 @@ export const writeChip = (label = "Write an email", primary = false): Chip => ({
   },
 })
 
-export const DOMAIN_HREF = "/dashboard/email?tab=flow#sender"
-export const verifyDomainChip = (primary = true): Chip => ({ label: "Choose how it sends", primary, action: { type: "link", href: DOMAIN_HREF } })
-const toolChip = (primary = true): Chip => ({ label: "Send through my email tool", primary, action: { type: "link", href: "/dashboard/email?tab=flow#issue" } })
+export const EMAIL_HREF = "/dashboard/email#issue"
+const handOffChip = (tool: Provider | null, primary = true): Chip => ({ label: tool ? `Put it in ${PROVIDER_NAME[tool]}` : "Copy it or connect my email platform", primary, action: { type: "link", href: EMAIL_HREF } })
 
-function draftMessage(r: CampaignRow, listSize: number, blocked: string | null, st: SenderState): Message {
-  const verified = st.direct
+function draftMessage(r: CampaignRow, tool: Provider | null, blocked: string | null): Message {
   const c = r.c
   const body = [`Subject: ${c.subject}`, `Preview: ${c.preview}`, "", "Hi <first name>,", "", ...c.paragraphs.flatMap((p) => [p, ""]), c.cta ? `[${c.cta.label}] → ${c.cta.url}` : ""].join("\n").trim()
   const chips: Chip[] = []
-  if (!verified) chips.push(st.method === "tool" ? toolChip() : verifyDomainChip())
-  else if (!blocked && listSize) chips.push(op({ op: "send", id: r.id }, `Send to ${listSize.toLocaleString("en-US")} customer${listSize === 1 ? "" : "s"}`, true))
-  if (verified) chips.push(op({ op: "test", id: r.id }, "Send me a test"))
+  if (!blocked) chips.push(handOffChip(tool))
   chips.push({
     label: "Edit it",
     action: {
@@ -96,13 +71,11 @@ function draftMessage(r: CampaignRow, listSize: number, blocked: string | null, 
   chips.push(writeChip("Write a different one"))
   chips.push(op({ op: "delete", id: r.id }, "Delete it"))
   const blocks: Block[] = [
-    { kind: "text", text: c.auto ? "I wrote this month’s email to your customers." : "Here’s your email. Nothing goes out until you say so." },
+    { kind: "text", text: c.auto ? "I wrote this month’s email to your customers." : "Here’s your email." },
     { kind: "doc", title: c.subject, meta: `Draft · ${day(r.createdAt)}`, text: body },
+    { kind: "text", text: blocked ?? (tool ? `When it looks right, I put it in your ${PROVIDER_NAME[tool]} as a draft. ${PROVIDER_NAME[tool]} sends it when you say so.` : "When it looks right, copy it into your email platform, or connect yours and I put it there for you.") },
+    { kind: "chips", items: chips },
   ]
-  if (st.method === "mailbox" && st.mailbox && verified && listSize) blocks.push({ kind: "text", text: estimateLine(listSize, st.mailbox.provider, st.mailbox.email) })
-  if (blocked) blocks.push({ kind: "text", text: blocked })
-  else if (!listSize) blocks.push({ kind: "text", text: "Add your customers and it’s ready to go." })
-  blocks.push({ kind: "chips", items: chips })
   return agent(blocks, `em-draft-${r.id}`)
 }
 
@@ -110,76 +83,46 @@ export async function emailMessages(user: User, note?: string | null): Promise<M
   if (!hasPro(user)) {
     return [agent([
       { kind: "text", text: "Email your past customers", big: true },
-      { kind: "text", text: "Your past customers are the easiest people to win back. On the Pro plan I write a short email in your voice, you approve it, and I send it from your business with replies going straight to you." },
+      { kind: "text", text: "Your past customers are the easiest people to win back. On the Pro plan I write your customer emails in your voice and put them in your email platform (Klaviyo, Mailchimp, Brevo…) ready to send." },
       { kind: "chips", items: [{ label: "See the Pro plan", primary: true, action: { type: "link", href: "/dashboard/upgrade?plan=pro" } }] },
     ], "em-upsell")]
   }
-  const [s, contacts, campaigns, last] = await Promise.all([getAgentSettings(user.id), getContacts(user.id), listCampaigns(user.id, 8), lastSentAt(user.id)])
+  const [s, campaigns, tool] = await Promise.all([getAgentSettings(user.id), listCampaigns(user.id, 8), readyPlatform(user.id)])
   const address = s.emailOutreach?.address?.trim()
-  const next = nextAllowedSend(last)
   const auto = s.autopilot?.email === "auto"
-  const dom = s.emailOutreach?.sender
-  const st = await senderState(user.id, s)
-  const verified = st.direct
-  const fromLine = st.method === "mailbox" && st.mailbox ? (st.ready.mailbox ? st.mailbox.email : `${st.mailbox.email} needs you to sign in again`) : st.method === "domain" && dom ? (verified ? dom.from : `${dom.domain} is waiting on its DNS records`) : st.method === "tool" ? "Your email platform sends it" : "Your business mailbox or your own domain, so it lands in inboxes as you"
   const out: Message[] = []
 
   const rows = [
-    { name: "Your customer list", detail: contacts.length ? `${contacts.length.toLocaleString("en-US")} people` : "Paste them or upload a CSV", status: contacts.length ? "Ready" : "Empty", ok: contacts.length > 0 },
+    { name: "Your email platform", detail: tool ? `${PROVIDER_NAME[tool]} sends my emails to your list there` : "Klaviyo, Mailchimp, Constant Contact, Brevo, MailerLite, ActiveCampaign or Kit. No platform yet? Copy the email instead.", status: tool ? "Connected" : "Not connected", ok: !!tool },
     { name: "Mailing address", detail: address ?? "Required by anti-spam law in every email", status: address ? "Set" : "Needed", ok: !!address },
-    { name: "Sends from", detail: fromLine, status: verified || st.method === "tool" ? "Ready" : "Needed", ok: verified || st.method === "tool" },
-    { name: "Sending", detail: auto ? "I send one email a month without asking" : "I ask you before every send", status: auto ? "Automatic" : "Ask first", ok: true },
+    { name: "Each month", detail: auto ? "I put the monthly email in your platform as a draft without asking" : "I write it and wait for your OK", status: auto ? "Automatic" : "Ask first", ok: true },
   ]
   const chips: Chip[] = []
   if (!address) chips.push(addressChip())
-  if (!verified && st.method !== "tool") chips.push(verifyDomainChip(!!address))
-  chips.push(addCustomersChip(contacts.length ? "Add more customers" : "Add my customers", !!address && !contacts.length))
-  if (!campaigns.some((r) => r.c.status === "draft")) chips.push(writeChip("Write an email", !!address && contacts.length > 0))
+  if (!tool) chips.push({ label: "Connect my email platform", primary: !!address, action: { type: "link", href: "/dashboard/email#platform" } })
+  if (!campaigns.some((r) => r.c.status === "draft")) chips.push(writeChip("Write an email", !!address && !!tool))
   if (address) chips.push(addressChip(address, "Change my address"))
-  if (contacts.length) chips.push(op({ op: "clear" }, "Remove my list"))
   out.push(agent([
     ...(note ? [{ kind: "text" as const, text: note }] : []),
     { kind: "text", text: "Email your past customers", big: true },
-    { kind: "text", text: "Once a month at most, I write a short email in your voice that gives people a reason to come back. It comes from your own email address, replies go to you, and anyone can unsubscribe in one click." },
+    { kind: "text", text: "Once a month at most, I write a short email in your voice that gives people a reason to come back. I put it in your email platform ready to send; your platform sends it to your list, with its own unsubscribe link." },
     { kind: "sources", items: rows },
     { kind: "chips", items: chips },
   ], "em-head"))
 
   const draft = campaigns.find((r) => r.c.status === "draft")
-  if (draft) {
-    const blocked = !address ? "Add your mailing address and it’s ready to send." : next ? `You sent one recently. To keep your customers glad to hear from you, the next one can go on ${next.toLocaleDateString("en-US", { weekday: "long", month: "long", day: "numeric" })}.` : null
-    out.push(draftMessage(draft, contacts.length, blocked, st))
-  }
+  if (draft) out.push(draftMessage(draft, tool, !address ? "Add your mailing address and it’s ready to hand off." : null))
 
-  // Put on the content calendar by the owner: goes out at that time (lib/calendar/due.ts).
-  const scheduled = campaigns.filter((r) => r.c.status === "scheduled" && r.c.scheduledFor)
-  if (scheduled.length) {
-    out.push(agent([
-      { kind: "sources", title: "Scheduled on your calendar", items: scheduled.map((r) => ({ name: r.c.subject, detail: `Goes out ${whenLabel(r.c.scheduledFor!, isValidTz(s.calendar?.timezone) ? s.calendar!.timezone! : "UTC")}${isValidTz(s.calendar?.timezone) ? "" : " UTC"}`, status: "Scheduled", ok: true })) },
-      { kind: "text", text: "Move or stop it on the content calendar (Social Studio → Calendar)." },
-    ], "em-scheduled"))
-  }
-
-  const sending = campaigns.find((r) => r.c.status === "sending")
-  if (sending) {
-    const total = sending.c.to?.length ?? 0
-    out.push(agent([
-      { kind: "text", text: `Sending “${sending.c.subject}”${sending.c.fromAddress ? ` from ${sending.c.fromAddress}` : ""}.${sending.c.pausedUntil && Date.parse(sending.c.pausedUntil) > Date.now() ? ` I pace it so your mailbox stays in good standing. The next batch goes out around ${new Date(sending.c.pausedUntil).toLocaleString("en-US", { weekday: "short", hour: "numeric", minute: "2-digit", timeZone: isValidTz(s.calendar?.timezone) ? s.calendar!.timezone! : "UTC" })}${isValidTz(s.calendar?.timezone) ? "" : " UTC"}.` : ""}` },
-      { kind: "steps", items: [`Sent ${(sending.c.done ?? 0).toLocaleString("en-US")} of ${total.toLocaleString("en-US")}`], done: 0 },
-      { kind: "chips", items: [op({ op: "refresh" }, "Check progress"), op({ op: "stop", id: sending.id }, "Stop sending")] },
-    ], "em-sending"))
-  }
-
-  const past = campaigns.filter((r) => r.c.status === "sent" || r.c.status === "failed")
+  const past = campaigns.filter((r) => r.c.status === "handed" && r.c.via)
   if (past.length) {
     out.push(agent([
-      { kind: "sources", title: "Emails sent", items: past.map((r) => ({
+      { kind: "sources", title: "In your email platform", items: past.map((r) => ({
         name: r.c.subject,
-        detail: r.c.via ? `${day(r.c.via.at)} · handed to ${PROVIDER_NAME[r.c.via.provider] ?? "your email platform"} for “${r.c.via.listName}”${r.c.via.scheduledFor ? `, goes out ${day(r.c.via.scheduledFor)}` : ", waiting there as a draft"}` : r.c.status === "sent" ? `${day(r.c.sentAt ?? r.updatedAt)} · ${(r.c.sent ?? 0).toLocaleString("en-US")} sent${r.c.failed ? `, ${r.c.failed} didn’t go` : ""}${r.c.bounced ? `, ${r.c.bounced} bounced` : ""}${r.c.complained ? `, ${r.c.complained} marked as spam` : ""}` : `${day(r.updatedAt)} · didn’t send`,
-        status: r.c.status === "sent" ? "Sent" : "Failed",
-        ok: r.c.status === "sent",
+        detail: `${day(r.c.via!.at)} · handed to ${PROVIDER_NAME[r.c.via!.provider] ?? "your email platform"} for “${r.c.via!.listName}”${r.c.via!.scheduledFor ? `, goes out ${day(r.c.via!.scheduledFor)}` : ", waiting there as a draft"}`,
+        status: r.c.via!.scheduledFor ? "Scheduled there" : "Draft there",
+        ok: true,
       })) },
-      { kind: "text", text: "Replies land in your own inbox. Anyone who unsubscribes, whose address bounces, or who marks it as spam is taken off your list for good." },
+      { kind: "text", text: "Your platform sends them, handles unsubscribes and shows opens and clicks." },
     ], "em-past"))
   }
   return out

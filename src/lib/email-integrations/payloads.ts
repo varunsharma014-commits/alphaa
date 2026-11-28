@@ -1,6 +1,5 @@
 // Mailchimp + Klaviyo request bodies and response parsers (the other platforms: ./platforms/*) (pure, no network, no db).
 // Tested with doc-shaped fixtures in scripts/test-email-integrations.ts.
-import type { Contact } from "@/lib/email-campaigns/store"
 
 import type { PushInput, RemoteList } from "./types"
 export { PROVIDER_NAME, scheduleProblem, type Provider, type PushInput, type RemoteList } from "./types"
@@ -18,7 +17,6 @@ export const MERGE = {
   kit: { hi: "Hi {{ subscriber.first_name | strip | default: \"there\" }},", unsub: "{{ unsubscribe_url }}" },
 } as const satisfies Record<import("./types").Provider, { hi: string; unsub: string | null }>
 
-const EMAIL_RE = /^[^@\s,;<>"]+@[^@\s,;<>"]+\.[a-z]{2,}$/i
 const clip = (s: string | undefined | null, n: number) => (s ?? "").trim().slice(0, n)
 
 // ── Mailchimp (Marketing API 3.0) ─────────────────────────────────────────────
@@ -47,22 +45,6 @@ export function parseMailchimpMetadata(j: unknown): { apiBase: string; dc: strin
 export function parseMailchimpLists(j: unknown): RemoteList[] {
   const lists = (j as { lists?: { id?: string; name?: string; stats?: { member_count?: number } }[] })?.lists ?? []
   return lists.filter((l) => l.id && l.name).map((l) => ({ id: l.id!, name: clip(l.name, 120), count: typeof l.stats?.member_count === "number" ? l.stats.member_count : null }))
-}
-
-/** Only "subscribed" members are imported: Mailchimp holds their opt-in. */
-export function parseMailchimpMembers(j: unknown, at: string): { contacts: Contact[]; skipped: number; total: number | null } {
-  const r = j as { members?: { email_address?: string; status?: string; full_name?: string; merge_fields?: Record<string, unknown> }[]; total_items?: number }
-  const contacts: Contact[] = []
-  let skipped = 0
-  for (const m of r?.members ?? []) {
-    const e = m.email_address?.trim().toLowerCase()
-    if (!e || !EMAIL_RE.test(e) || m.status !== "subscribed") { skipped++; continue }
-    const first = typeof m.merge_fields?.FNAME === "string" ? m.merge_fields.FNAME : ""
-    const last = typeof m.merge_fields?.LNAME === "string" ? m.merge_fields.LNAME : ""
-    const n = clip([first, last].filter(Boolean).join(" ") || m.full_name, 60) || undefined
-    contacts.push({ e, n, at, src: "mailchimp" })
-  }
-  return { contacts, skipped, total: typeof r?.total_items === "number" ? r.total_items : null }
 }
 
 /** POST /campaigns: a regular campaign to their audience, saved as a draft in Mailchimp. */
@@ -129,24 +111,6 @@ export function safeKlaviyoNext(u: string | null | undefined): string | null {
   } catch {
     return null
   }
-}
-
-/** Only profiles whose email marketing consent is SUBSCRIBED (and not suppressed) are imported. */
-export function parseKlaviyoProfiles(j: unknown, at: string): { contacts: Contact[]; skipped: number; next: string | null } {
-  type Sub = { email?: { marketing?: { consent?: string; can_receive_email_marketing?: boolean; suppression?: unknown[] } } }
-  const r = j as { data?: { attributes?: { email?: string; first_name?: string; last_name?: string; subscriptions?: Sub } }[]; links?: { next?: string | null } }
-  const contacts: Contact[] = []
-  let skipped = 0
-  for (const p of r?.data ?? []) {
-    const a = p.attributes
-    const e = a?.email?.trim().toLowerCase()
-    const mk = a?.subscriptions?.email?.marketing
-    const ok = mk?.consent === "SUBSCRIBED" && mk.can_receive_email_marketing !== false && !(mk.suppression?.length)
-    if (!e || !EMAIL_RE.test(e) || !ok) { skipped++; continue }
-    const n = clip([a?.first_name, a?.last_name].filter(Boolean).join(" "), 60) || undefined
-    contacts.push({ e, n, at, src: "klaviyo" })
-  }
-  return { contacts, skipped, next: safeKlaviyoNext(r?.links?.next) }
 }
 
 /** POST /api/templates/ (code template = our rendered email). */

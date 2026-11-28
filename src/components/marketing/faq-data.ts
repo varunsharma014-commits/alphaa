@@ -8,7 +8,7 @@ export const FAQ_GROUPS: FaqGroup[] = ["Getting started", "Results", "Agencies a
 export const faqs: { q: string; a: string; group: FaqGroup }[] = [
   {
     q: "What does Alphaa actually do?",
-    a: "Alphaa is an AI agent that runs your marketing, so you can run your business. Every week it checks who ChatGPT, Gemini, Claude and Perplexity recommend, fixes your website for Google and AI search, and writes your blog posts. On Pro it also writes your Google Business Profile posts, replies to reviews, writes 3 social posts a week with branded images, ready to publish in one tap, sends emails that bring customers back and shows which calls and forms your marketing brought in. On Growth (early access) it adds Google and Meta ads, when ads open. Everything is in your voice, and you approve with one tap.",
+    a: "Alphaa is an AI agent that runs your marketing, so you can run your business. Every week it checks who ChatGPT, Gemini, Claude and Perplexity recommend, fixes your website for Google and AI search, and writes your blog posts. On Pro it also writes your Google Business Profile posts, replies to reviews, writes 3 social posts a week with branded images, ready to publish in one tap, writes emails that bring customers back and puts them in your email platform and shows which calls and forms your marketing brought in. On Growth (early access) it adds Google and Meta ads, when ads open. Everything is in your voice, and you approve with one tap.",
     group: "Getting started",
   },
   {

@@ -25,7 +25,7 @@ const ART: Record<string, { tone: SvcKey; art: React.ReactNode }> = {
     art: (
       <>
         <Note title="This week’s social posts are ready" body="3 posts with images in your brand colours, for Facebook, Instagram and LinkedIn. Tap once to approve." />
-        <Note title="This month’s email is ready" body="A short note to past customers who said yes to hearing from you. Tap once to send." />
+        <Note title="This month’s email is ready" body="A short note to past customers, already in your email platform. Send it from there." />
       </>
     ),
   },

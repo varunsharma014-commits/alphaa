@@ -1,66 +1,307 @@
 {
-  "_note": "Doc-shaped responses (field names from each platform's current API reference, 2026-11-28). Not recorded from live accounts.",
-  "ccToken": { "token_type": "Bearer", "expires_in": 28800, "access_token": "eyJraWQiOiJ.sample", "scope": "account_read contact_data campaign_data offline_access", "refresh_token": "rt_sample_1", "id_token": "x" },
-  "ccAccount": { "organization_name": "Sample Bakery", "contact_email": "Owner@SampleBakery.com", "first_name": "Sam", "last_name": "Baker" },
+  "_note": "Doc-shaped responses (field names from each platform current API reference, 2026-11-28). Not recorded from live accounts.",
+  "ccToken": {
+    "token_type": "Bearer",
+    "expires_in": 28800,
+    "access_token": "eyJraWQiOiJ.sample",
+    "scope": "account_read contact_data campaign_data offline_access",
+    "refresh_token": "rt_sample_1",
+    "id_token": "x"
+  },
+  "ccAccount": {
+    "organization_name": "Sample Bakery",
+    "contact_email": "Owner@SampleBakery.com",
+    "first_name": "Sam",
+    "last_name": "Baker"
+  },
   "ccEmails": [
-    { "email_address": "hello@samplebakery.com", "email_id": 1, "confirm_status": "CONFIRMED", "roles": ["CONTACT", "REPLY_TO"] },
-    { "email_address": "new@samplebakery.com", "email_id": 2, "confirm_status": "UNCONFIRMED", "roles": [] }
+    {
+      "email_address": "hello@samplebakery.com",
+      "email_id": 1,
+      "confirm_status": "CONFIRMED",
+      "roles": [
+        "CONTACT",
+        "REPLY_TO"
+      ]
+    },
+    {
+      "email_address": "new@samplebakery.com",
+      "email_id": 2,
+      "confirm_status": "UNCONFIRMED",
+      "roles": []
+    }
   ],
-  "ccLists": { "lists": [{ "list_id": "04fe9a97-a579-43c5-bb1a-58ed29bf0a6a", "name": "Customers", "membership_count": 412 }, { "list_id": "5a0b1c2d-0000-4000-8000-000000000001", "name": "Wholesale" }], "lists_count": 2, "_links": { "next": { "href": "/v3/contact_lists?cursor=bGltaXQ9MSZuZXh0PTI=" } } },
-  "ccContacts": { "contacts": [
-    { "contact_id": "a", "email_address": { "address": "Jane@Example.com", "permission_to_send": "implicit" }, "first_name": "Jane", "last_name": "Doe" },
-    { "contact_id": "b", "email_address": { "address": "sam@example.org", "permission_to_send": "explicit" }, "first_name": "Sam" },
-    { "contact_id": "c", "email_address": { "address": "gone@example.org", "permission_to_send": "unsubscribed" } },
-    { "contact_id": "d", "email_address": { "address": "wait@example.org", "permission_to_send": "pending_confirmation" } },
-    { "contact_id": "e", "email_address": { "address": "hold@example.org", "permission_to_send": "temp_hold" } },
-    { "contact_id": "f", "email_address": { "address": "unset@example.org", "permission_to_send": "not_set" } }
-  ], "_links": { "next": { "href": "https://evil.example.com/v3/contacts?cursor=x" } } },
-  "ccCreated": { "campaign_id": "2a5b7d6e-0000-4000-8000-00000000000a", "name": "Open Sundays", "current_status": "Draft", "campaign_activities": [{ "campaign_activity_id": "act-permalink", "role": "permalink" }, { "campaign_activity_id": "act-primary-1", "role": "primary_email" }] },
-  "ccError": [{ "error_key": "email.api.validation.error", "error_message": "from_email must be a confirmed account email address." }],
-
-  "brevoAccount": { "email": "owner@samplebakery.com", "firstName": "Sam", "lastName": "Baker", "companyName": "Sample Bakery", "plan": [{ "type": "free", "credits": 300 }] },
-  "brevoSenders": { "senders": [{ "id": 1, "name": "Sample Bakery", "email": "hello@samplebakery.com", "active": true }, { "id": 2, "name": "Old", "email": "old@samplebakery.com", "active": false }] },
-  "brevoLists": { "lists": [{ "id": 2, "name": "Newsletter", "totalBlacklisted": 0, "totalSubscribers": 0, "uniqueSubscribers": 412, "folderId": 1 }, { "id": 7, "name": "VIP", "uniqueSubscribers": 18, "folderId": 1 }], "count": 2 },
-  "brevoContacts": { "contacts": [
-    { "id": 1, "email": "jane@example.com", "emailBlacklisted": false, "listIds": [2], "attributes": { "FIRSTNAME": "Jane", "LASTNAME": "Doe" } },
-    { "id": 2, "email": "blocked@example.com", "emailBlacklisted": true, "listIds": [2], "attributes": {} },
-    { "id": 3, "email": "left@example.com", "emailBlacklisted": false, "listIds": [7], "listUnsubscribed": [2], "attributes": {} },
-    { "id": 4, "email": "consent@example.com", "emailBlacklisted": false, "listIds": [2], "consentGroups": [{ "status": "unsubscribed" }] },
-    { "id": 5, "email": "SAM@example.org", "emailBlacklisted": false, "listIds": [2], "attributes": { "FIRSTNAME": "Sam" } }
-  ], "count": 5 },
-  "brevoError": { "code": "invalid_parameter", "message": "sender is invalid / inactive" },
-
-  "mlGroups": { "data": [{ "id": "1234567890", "name": "Customers", "active_count": 412 }, { "id": "22", "name": "Leads", "active_count": 0 }], "meta": { "current_page": 1, "last_page": 1, "per_page": 100, "total": 2 } },
-  "mlSubscribers": { "data": [
-    { "id": "1", "email": "jane@example.com", "status": "active", "fields": { "name": "Jane", "last_name": "Doe" } },
-    { "id": "2", "email": "gone@example.com", "status": "unsubscribed", "fields": {} },
-    { "id": "3", "email": "bounce@example.com", "status": "bounced", "fields": {} }
-  ], "meta": { "path": "https://connect.mailerlite.com/api/groups/1234567890/subscribers", "per_page": 1000, "next_cursor": "eyJpZCI6MywiX3BvaW50c1RvTmV4dEl0ZW1zIjp0cnVlfQ", "prev_cursor": null } },
-  "mlCampaign": { "data": { "id": "998877", "name": "Open Sundays", "type": "regular", "status": "draft", "can_be_scheduled": true, "warnings": [] } },
-  "mlTimezones": { "data": [{ "id": 1, "name": "Pacific/Midway", "name_for_humans": "(GMT-11:00) Midway Island", "offset_name": "-11:00", "offset": -39600 }, { "id": 74, "name": "UTC", "name_for_humans": "(GMT) UTC", "offset_name": "+00:00", "offset": 0 }] },
-  "mlError": { "message": "The given data was invalid.", "errors": { "emails.0.from": ["The from email must be verified."] } },
-
-  "acUser": { "user": { "id": "1", "username": "admin", "firstName": "Sam", "lastName": "Baker", "email": "sam@samplebakery.com" } },
-  "acLists": { "lists": [{ "id": "1", "name": "Customers", "stringid": "customers", "active_subscribers": "412", "non_deleted_subscribers": "430" }], "meta": { "total": "1" } },
-  "acContacts": { "contacts": [{ "id": "11", "email": "jane@example.com", "firstName": "Jane", "lastName": "Doe" }, { "id": "12", "email": "not-an-email", "firstName": "" }], "meta": { "total": "2" }, "scoreValues": [] },
-  "acMessage": { "message": { "id": "41", "subject": "Open Sundays from December" } },
-  "acCampaign": { "id": "77", "name": "Open Sundays", "type": "single", "canSplitContent": false },
-  "acCampaignMessage": { "campaignMessage": { "id": "5", "campaignid": 77, "messageid": 41 } },
-  "acEnableOk": { "succeeded": 1, "message": "Campaign updated." },
-  "acEnableNo": { "succeeded": 0, "message": "Campaign must be in draft or disabled status." },
-  "acError": { "errors": [{ "title": "The fromemail field is invalid", "detail": "fromemail must be a valid email address", "source": { "pointer": "/data/attributes/fromemail" } }] },
-
-  "kitAccount": { "user": { "id": 1, "email": "owner@samplebakery.com" }, "account": { "id": 5, "name": "Sample Bakery", "plan_type": "creator", "primary_email_address": "owner@samplebakery.com", "sending_addresses": [
-    { "email_address": "old@samplebakery.com", "from_name": "Old", "status": "active", "is_default": false, "is_verified": true },
-    { "email_address": "hello@samplebakery.com", "from_name": "Sample Bakery", "status": "active", "is_default": true, "is_verified": true },
-    { "email_address": "unverified@samplebakery.com", "from_name": "X", "status": "pending", "is_default": false, "is_verified": false }
-  ] } },
-  "kitTags": { "tags": [{ "id": 101, "name": "Customers", "created_at": "2025-01-01T00:00:00Z", "subscriber_count": 412 }], "pagination": { "has_previous_page": false, "has_next_page": true, "start_cursor": "WzFd", "end_cursor": "WzEwMV0=", "per_page": 1000 } },
-  "kitSubscribers": { "subscribers": [
-    { "id": 1, "first_name": "Jane", "email_address": "jane@example.com", "state": "active" },
-    { "id": 2, "first_name": null, "email_address": "c@example.com", "state": "cancelled" },
-    { "id": 3, "first_name": "B", "email_address": "b@example.com", "state": "bounced" }
-  ], "pagination": { "has_next_page": false, "end_cursor": null } },
-  "kitBroadcast": { "broadcast": { "id": 555, "subject": "Open Sundays from December", "send_at": null, "public": false } },
-  "kitError": { "errors": ["Email template not found"] }
+  "ccLists": {
+    "lists": [
+      {
+        "list_id": "04fe9a97-a579-43c5-bb1a-58ed29bf0a6a",
+        "name": "Customers",
+        "membership_count": 412
+      },
+      {
+        "list_id": "5a0b1c2d-0000-4000-8000-000000000001",
+        "name": "Wholesale"
+      }
+    ],
+    "lists_count": 2,
+    "_links": {
+      "next": {
+        "href": "/v3/contact_lists?cursor=bGltaXQ9MSZuZXh0PTI="
+      }
+    }
+  },
+  "ccCreated": {
+    "campaign_id": "2a5b7d6e-0000-4000-8000-00000000000a",
+    "name": "Open Sundays",
+    "current_status": "Draft",
+    "campaign_activities": [
+      {
+        "campaign_activity_id": "act-permalink",
+        "role": "permalink"
+      },
+      {
+        "campaign_activity_id": "act-primary-1",
+        "role": "primary_email"
+      }
+    ]
+  },
+  "ccError": [
+    {
+      "error_key": "email.api.validation.error",
+      "error_message": "from_email must be a confirmed account email address."
+    }
+  ],
+  "brevoAccount": {
+    "email": "owner@samplebakery.com",
+    "firstName": "Sam",
+    "lastName": "Baker",
+    "companyName": "Sample Bakery",
+    "plan": [
+      {
+        "type": "free",
+        "credits": 300
+      }
+    ]
+  },
+  "brevoSenders": {
+    "senders": [
+      {
+        "id": 1,
+        "name": "Sample Bakery",
+        "email": "hello@samplebakery.com",
+        "active": true
+      },
+      {
+        "id": 2,
+        "name": "Old",
+        "email": "old@samplebakery.com",
+        "active": false
+      }
+    ]
+  },
+  "brevoLists": {
+    "lists": [
+      {
+        "id": 2,
+        "name": "Newsletter",
+        "totalBlacklisted": 0,
+        "totalSubscribers": 0,
+        "uniqueSubscribers": 412,
+        "folderId": 1
+      },
+      {
+        "id": 7,
+        "name": "VIP",
+        "uniqueSubscribers": 18,
+        "folderId": 1
+      }
+    ],
+    "count": 2
+  },
+  "brevoError": {
+    "code": "invalid_parameter",
+    "message": "sender is invalid / inactive"
+  },
+  "mlGroups": {
+    "data": [
+      {
+        "id": "1234567890",
+        "name": "Customers",
+        "active_count": 412
+      },
+      {
+        "id": "22",
+        "name": "Leads",
+        "active_count": 0
+      }
+    ],
+    "meta": {
+      "current_page": 1,
+      "last_page": 1,
+      "per_page": 100,
+      "total": 2
+    }
+  },
+  "mlCampaign": {
+    "data": {
+      "id": "998877",
+      "name": "Open Sundays",
+      "type": "regular",
+      "status": "draft",
+      "can_be_scheduled": true,
+      "warnings": []
+    }
+  },
+  "mlTimezones": {
+    "data": [
+      {
+        "id": 1,
+        "name": "Pacific/Midway",
+        "name_for_humans": "(GMT-11:00) Midway Island",
+        "offset_name": "-11:00",
+        "offset": -39600
+      },
+      {
+        "id": 74,
+        "name": "UTC",
+        "name_for_humans": "(GMT) UTC",
+        "offset_name": "+00:00",
+        "offset": 0
+      }
+    ]
+  },
+  "mlError": {
+    "message": "The given data was invalid.",
+    "errors": {
+      "emails.0.from": [
+        "The from email must be verified."
+      ]
+    }
+  },
+  "acUser": {
+    "user": {
+      "id": "1",
+      "username": "admin",
+      "firstName": "Sam",
+      "lastName": "Baker",
+      "email": "sam@samplebakery.com"
+    }
+  },
+  "acLists": {
+    "lists": [
+      {
+        "id": "1",
+        "name": "Customers",
+        "stringid": "customers",
+        "active_subscribers": "412",
+        "non_deleted_subscribers": "430"
+      }
+    ],
+    "meta": {
+      "total": "1"
+    }
+  },
+  "acMessage": {
+    "message": {
+      "id": "41",
+      "subject": "Open Sundays from December"
+    }
+  },
+  "acCampaign": {
+    "id": "77",
+    "name": "Open Sundays",
+    "type": "single",
+    "canSplitContent": false
+  },
+  "acCampaignMessage": {
+    "campaignMessage": {
+      "id": "5",
+      "campaignid": 77,
+      "messageid": 41
+    }
+  },
+  "acEnableOk": {
+    "succeeded": 1,
+    "message": "Campaign updated."
+  },
+  "acEnableNo": {
+    "succeeded": 0,
+    "message": "Campaign must be in draft or disabled status."
+  },
+  "acError": {
+    "errors": [
+      {
+        "title": "The fromemail field is invalid",
+        "detail": "fromemail must be a valid email address",
+        "source": {
+          "pointer": "/data/attributes/fromemail"
+        }
+      }
+    ]
+  },
+  "kitAccount": {
+    "user": {
+      "id": 1,
+      "email": "owner@samplebakery.com"
+    },
+    "account": {
+      "id": 5,
+      "name": "Sample Bakery",
+      "plan_type": "creator",
+      "primary_email_address": "owner@samplebakery.com",
+      "sending_addresses": [
+        {
+          "email_address": "old@samplebakery.com",
+          "from_name": "Old",
+          "status": "active",
+          "is_default": false,
+          "is_verified": true
+        },
+        {
+          "email_address": "hello@samplebakery.com",
+          "from_name": "Sample Bakery",
+          "status": "active",
+          "is_default": true,
+          "is_verified": true
+        },
+        {
+          "email_address": "unverified@samplebakery.com",
+          "from_name": "X",
+          "status": "pending",
+          "is_default": false,
+          "is_verified": false
+        }
+      ]
+    }
+  },
+  "kitTags": {
+    "tags": [
+      {
+        "id": 101,
+        "name": "Customers",
+        "created_at": "2025-01-01T00:00:00Z",
+        "subscriber_count": 412
+      }
+    ],
+    "pagination": {
+      "has_previous_page": false,
+      "has_next_page": true,
+      "start_cursor": "WzFd",
+      "end_cursor": "WzEwMV0=",
+      "per_page": 1000
+    }
+  },
+  "kitBroadcast": {
+    "broadcast": {
+      "id": 555,
+      "subject": "Open Sundays from December",
+      "send_at": null,
+      "public": false
+    }
+  },
+  "kitError": {
+    "errors": [
+      "Email template not found"
+    ]
+  }
 }

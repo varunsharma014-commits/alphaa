@@ -29,7 +29,6 @@ export const QUOTA_KINDS = [
   "publish:social", // one social post going out (any number of its platforms)
   "publish:gbp",
   "publish:site", // a post published to the owner's website
-  "email_send", // recipients of the owner's email campaigns
   "ad_plan",
   "ad_change", // writes to Google Ads / Meta ads accounts
   "week_run",
@@ -61,7 +60,6 @@ const STARTER: Record<QuotaKind, Limits> = {
   "publish:social": { day: 1, month: 4 },
   "publish:gbp": { day: 1, month: 4 },
   "publish:site": { day: 2, month: 4 },
-  email_send: { day: 0, month: 0 }, // email is Pro and up
   ad_plan: { month: 1 },
   ad_change: { day: 5 },
   week_run: { week: 2, month: 6 },
@@ -79,13 +77,12 @@ const PRO: Record<QuotaKind, Limits> = {
   "content_piece:blog": { month: 8 }, // 4 a month + 4 regenerations
   "content_piece:gbp": { week: 6, month: 26 }, // 4 a week + 2 regenerations
   "content_piece:social": { week: 10, month: 30 }, // 3 a week + drafts/regenerations
-  "content_piece:email": { month: 8 }, // 1 send per 7 days + regenerations
+  "content_piece:email": { month: 8 }, // about one a month + regenerations
   "content_piece:review": { day: 10, month: 150 }, // review-drafts cron writes up to 5 a night
   "content_piece:draft": { day: 30, month: 100 },
   "publish:social": { day: 3, week: 7 }, // 3 a week written; the owner's own extras on top
   "publish:gbp": { day: 2, week: 6 }, // 4 a week + 2
   "publish:site": { day: 3, month: 10 },
-  email_send: { day: 2000, month: 10000 }, // list cap 2,000, one send per 7 days
   ad_plan: { month: 2 },
   ad_change: { day: 10 },
   week_run: { week: 3, month: 12 },
@@ -290,7 +287,6 @@ const NOUN: Record<QuotaKind, [string, string]> = {
   "publish:social": ["social post", "social posts"],
   "publish:gbp": ["Google post", "Google posts"],
   "publish:site": ["website post", "website posts"],
-  email_send: ["email", "emails"],
   ad_plan: ["ad plan", "ad plans"],
   ad_change: ["ad change", "ad changes"],
   week_run: ["weekly plan", "weekly plans"],
@@ -327,7 +323,7 @@ export function quotaMessage(kind: QuotaKind, period: Period, limit: number, pla
   const [one, many] = NOUN[kind]
   const n = limit === 1 ? `1 ${one}` : `${limit.toLocaleString("en-US")} ${many}`
   if (limit === 0) return `Your plan doesn't include ${many} yet${hint || ". Email hi@alphaa.app if you need it"}.`
-  const verb = kind.startsWith("publish:") || kind === "email_send" ? "sent out" : kind.startsWith("content_piece") || kind === "image_gen" ? "made" : kind === "ad_change" ? "made" : "run"
+  const verb = kind.startsWith("publish:") ? "sent out" : kind.startsWith("content_piece") || kind === "image_gen" ? "made" : kind === "ad_change" ? "made" : "run"
   return `I've ${verb} your ${n} for ${PERIOD_WORD[period]}. More opens ${when}${hint}.`
 }
 

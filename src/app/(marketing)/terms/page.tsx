@@ -121,7 +121,7 @@ No Training on Your Data: Alphaa does not use your business data or Generated Co
 
 Not Professional Advice: Nothing produced by the Service, including Generated Content, answers in the chat, research, ideas, ad plans and suggested claims, is legal, medical, financial, tax, investment or other professional advice. You should obtain your own professional advice before relying on it.
 
-Autopilot: When you turn on Autopilot (also called auto-approve), you instruct Alphaa to publish content on your behalf without your review of each item, within the rules you set in the Service. This may include social media posts, website posts and pages, Google Business Profile posts and listing changes, replies to reviews, emails to your customer list and, where you have enabled it and set a monthly budget, starting and adjusting ad campaigns within that budget. Scheduled items are shown in the Service before they go out, and you can stop any of them during the stop window of up to 3 days, or turn Autopilot off at any time. Turning Autopilot off stops further automatic publishing but does not remove content already published.
+Autopilot: When you turn on Autopilot (also called auto-approve), you instruct Alphaa to publish content on your behalf without your review of each item, within the rules you set in the Service. This may include social media posts, website posts and pages, Google Business Profile posts and listing changes, replies to reviews, putting your monthly customer email in your own email platform as a draft (Alphaa never sends customer emails) and, where you have enabled it and set a monthly budget, starting and adjusting ad campaigns within that budget. Scheduled items are shown in the Service before they go out, and you can stop any of them during the stop window of up to 3 days, or turn Autopilot off at any time. Turning Autopilot off stops further automatic publishing but does not remove content already published.
 
 Your Declaration: Before Autopilot turns on, you must accept a declaration in the Service confirming that you understand that Alphaa uses AI and that its output can be inaccurate, incomplete or inappropriate; that content will be published on your behalf without per-item review; that you are solely responsible for all content published from your accounts and for its compliance with applicable law, platform rules, the professional and advertising rules of your industry, and the rights of third parties; that you will review the facts and claims Alphaa uses about your business and keep them accurate; and that you can turn Autopilot off or stop any item at any time. Alphaa records your acceptance, including the time, the version of the declaration, your account and, where available, your IP address and browser. If the declaration changes, you will be asked to accept the new version.
 
@@ -233,7 +233,7 @@ export default function TermsPage() {
       <Section flush>
       <div className="rd3">
         <h1 className="v3-h1 v3-h1--md">Terms of Service</h1>
-        <p className="lgl3-updated" style={{ marginBottom: 32 }}>Last updated: November 26, 2026</p>
+        <p className="lgl3-updated" style={{ marginBottom: 32 }}>Last updated: November 28, 2026</p>
 
         <p className="lgl3-note">
           These Terms of Service govern your access to and use of the Alphaa platform. By creating an account or using the Service, you agree to be bound by these Terms. Please read them carefully.

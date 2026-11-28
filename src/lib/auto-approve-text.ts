@@ -2,7 +2,7 @@
 // renders these and the server stores the same text (and its hash) with the consent record.
 // Changing any line = bump CONSENT_VERSION.
 
-export const CONSENT_VERSION = "2026-11-26.1"
+export const CONSENT_VERSION = "2026-11-28.1"
 
 /** True when the owner accepted the current wording (an older acceptance re-prompts; nothing else changes). */
 export const consentCurrent = (s: { autoApprove?: { version?: string } | null }) => s.autoApprove?.version === CONSENT_VERSION
@@ -12,7 +12,7 @@ export const CONSENT_TITLE = "Turn on Autopilot?"
 /** What turns on, per plan. Ads are never included. `growth` = Pro features allowed (social posts, review replies: Pro and up since 2026-11-26; the name is kept for stored callers). Starter (AI search only) has nothing that publishes without asking. */
 export type ConsentOnly = "posts" | "reviews" | "social" | "email" | "ads"
 export type ConsentScope = { pro: boolean; growth: boolean; /** One setting only (the owner tapped that chip). */ only?: ConsentOnly }
-const ONLY: Record<ConsentOnly, string> = { posts: "Google listing posts and website posts", reviews: "replies to your reviews", social: "social posts on your connected accounts", email: "email campaigns to your customer list", ads: "starting and tuning ad campaigns inside your monthly budget" }
+const ONLY: Record<ConsentOnly, string> = { posts: "Google listing posts and website posts", reviews: "replies to your reviews", social: "social posts on your connected accounts", email: "this month’s email to your customers, put in your email platform as a draft", ads: "starting and tuning ad campaigns inside your monthly budget" }
 
 export function consentTurnsOn(o: ConsentScope): { on: string[]; later: string | null } {
   if (o.only) return { on: [ONLY[o.only]], later: null }
@@ -34,7 +34,7 @@ export function consentIntro(o: ConsentScope): string {
   const { on } = consentTurnsOn(o)
   const s = list(on)
   if (o.only === "ads") return "When this is on, I start and tune ad campaigns without asking you first, never above the monthly budget you set."
-  if (o.only === "email") return `When this is on, I send ${s} without asking you first (at most one a week).`
+  if (o.only === "email") return `When this is on, I put this month’s email to your customers in your email platform as a draft without asking you first. I never send it: your platform sends it only when you send or schedule it there.`
   return `When this is on, I publish ${s} without asking you first. Ads are not included unless you turn them on separately, and never above your budget.`
 }
 
@@ -43,7 +43,7 @@ export const CONSENT_AI = "Alphaa is AI and can make mistakes. With Autopilot on
 /** The declaration the owner ticks (counsel should review the wording). */
 export const CONSENT_DECLARATION = [
   "Alphaa uses artificial intelligence. Its output can be inaccurate, incomplete, out of date or inappropriate.",
-  "With Autopilot on, content (posts, pages, emails, review replies, listing changes, and ads where enabled) is published on my behalf without my review of each item, within my rules and the stop window of up to 3 days.",
+  "With Autopilot on, content (posts, pages, review replies, listing changes, and ads where enabled) is published on my behalf without my review of each item, within my rules and the stop window of up to 3 days. Customer emails are only put in my own email platform as drafts; Alphaa never sends them.",
   "I am solely responsible for all content published from my accounts, including its compliance with the law, platform rules, the professional and advertising rules of my industry, and the rights of others.",
   "I will review the facts and claims Alphaa uses about my business and keep them accurate.",
   "I can turn Autopilot off, or stop any item before it goes out, at any time.",

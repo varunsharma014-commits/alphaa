@@ -5,7 +5,7 @@ import { db } from "@/lib/db"
 import { getAgentSettings } from "@/lib/agent/settings"
 import { hasGrowth, hasPro, isComped } from "@/lib/billing"
 import { listAccounts, listPosts } from "@/lib/social/store"
-import { getContacts } from "@/lib/email-campaigns/store"
+import { listIntegrations } from "@/lib/email-integrations/store"
 import { getAccess } from "@/lib/metaads/store"
 import { getGadsAccount } from "@/lib/gads/store"
 import { healthItems } from "@/lib/tracking-health"
@@ -46,13 +46,13 @@ export async function getShellData(user: User, viewer?: { role: Role; name: stri
   const pro = hasPro(user)
   const growth = hasGrowth(user)
   const week = new Date(Date.now() + 7 * 86_400_000)
-  const [s, integ, accounts, posts, gbpSoon, contacts, meta, gacc, done] = await Promise.all([
+  const [s, integ, accounts, posts, gbpSoon, emailTools, meta, gacc, done] = await Promise.all([
     getAgentSettings(user.id),
     db.integration.findUnique({ where: { userId: user.id }, select: { gmbLocationId: true, gaPropertyId: true, gscSiteUrl: true } }),
     pro ? listAccounts(user.id).catch(() => []) : Promise.resolve([]),
     pro ? listPosts(user.id, 30).catch(() => []) : Promise.resolve([]),
     db.gbpPost.count({ where: { userId: user.id, status: "scheduled", scheduledFor: { gte: new Date(), lte: week } } }),
-    pro ? getContacts(user.id).catch(() => []) : Promise.resolve([]),
+    pro ? listIntegrations(user.id).catch(() => []) : Promise.resolve([]),
     growth ? getAccess(user.id).catch(() => null) : Promise.resolve(null),
     growth ? getGadsAccount(user.id).catch(() => null) : Promise.resolve(null),
     getDone(user.id).then((d) => d.length).catch(() => 0),
@@ -64,7 +64,7 @@ export async function getShellData(user: User, viewer?: { role: Role; name: stri
     !!(integ?.gaPropertyId || integ?.gscSiteUrl),
     !!(s.wp || s.site?.platform || s.tagSeen || s.tagCheck?.inHtml),
     accounts.length > 0,
-    contacts.length > 0,
+    emailTools.some((t) => !!t.list && t.status !== "broken"),
     !!meta,
     !!gacc?.customerId,
   ].filter(Boolean).length

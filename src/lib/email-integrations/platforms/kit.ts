@@ -1,9 +1,8 @@
 // Kit (formerly ConvertKit) API v4 (the owner's v4 API key, header X-Kit-Api-Key). Pure builders + parsers.
 // Docs: developers.kit.com/api-reference (accounts/get-current-account, tags/list-tags,
 // tags/list-subscribers-for-a-tag, broadcasts/create-a-broadcast, broadcasts/update-a-broadcast).
-import type { Contact } from "@/lib/email-campaigns/store"
 import type { PushInput, RemoteList, RemoteSender } from "../types"
-import { cleanEmail, clip, contact, isoZ, num } from "./common"
+import { cleanEmail, clip, isoZ, num } from "./common"
 
 export const KIT_API = "https://api.kit.com/v4"
 export const kitHeaders = (key: string) => ({ "X-Kit-Api-Key": key, accept: "application/json", "content-type": "application/json" })
@@ -29,19 +28,6 @@ export function kitNext(j: unknown): string | null {
 export function parseKitTags(j: unknown): { lists: RemoteList[]; next: string | null } {
   const rows = (j as { tags?: { id?: number; name?: string; subscriber_count?: number }[] })?.tags ?? []
   return { lists: rows.filter((t) => t.id != null && t.name).map((t) => ({ id: String(t.id), name: clip(t.name, 120), count: num(t.subscriber_count) })), next: kitNext(j) }
-}
-
-/** Asked with status=active; any other state (inactive, bounced, complained, cancelled) is skipped. */
-export function parseKitSubscribers(j: unknown, at: string): { contacts: Contact[]; skipped: number; next: string | null } {
-  const rows = (j as { subscribers?: { email_address?: string; first_name?: string | null; state?: string }[] })?.subscribers ?? []
-  const contacts: Contact[] = []
-  let skipped = 0
-  for (const s of rows) {
-    const e = cleanEmail(s.email_address)
-    if (!e || s.state !== "active") { skipped++; continue }
-    contacts.push(contact(e, s.first_name, "", at, "kit"))
-  }
-  return { contacts, skipped, next: kitNext(j) }
 }
 
 /** POST /broadcasts with send_at null = a draft, not public. Sent to people with the picked tag. */

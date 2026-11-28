@@ -434,7 +434,7 @@ export async function getBriefingData(user: User): Promise<BriefingData> {
   const [plan, pagesInProgress, published, connected, siteAlerts, trending] = await Promise.all([
     going.length ? Promise.resolve(null) : getPlan(user).catch(() => null),
     db.mockActivity.count({ where: { userId: user.id, type: "post_draft", OR: [{ metadata: { path: ["status"], equals: "ready" } }, { metadata: { path: ["status"], equals: "scheduled" } }] } }),
-    db.mockActivity.count({ where: { userId: user.id, type: { in: ["gbp_post", "social_published", "site_change", "review_reply", "email_campaign_sent"] }, createdAt: { gte: new Date(Date.now() - 30 * DAY) } } }),
+    db.mockActivity.count({ where: { userId: user.id, type: { in: ["gbp_post", "social_published", "site_change", "review_reply", "email_campaign_handoff"] }, createdAt: { gte: new Date(Date.now() - 30 * DAY) } } }),
     getConnected(user).catch(() => ({ n: 0, total: 0, next: null })),
     getSiteAlerts(user.id).catch(() => []),
     hasPaidPlan(user) || isComped(user.email) ? getTrendTeaser(user.id).catch(() => null) : Promise.resolve(null),

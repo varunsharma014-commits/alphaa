@@ -71,9 +71,9 @@ export const SVC: Record<ServiceSlug, SvcV3> = {
     pill: "Email",
     a: "Turn past customers",
     b: "into repeat customers",
-    proof: { n: "Opt-in only", t: "emails go to people who said yes, with the unsubscribe link handled" },
-    cards: ["Draft · “We miss you”", "Sends Tue 10:00", "Unsubscribe link added"],
-    demo: { tab: "Email outreach", ask: "Bring past customers back", steps: ["Picked customers who said yes", "Wrote a short offer email", "Ready to send Tuesday"], res: ["212 customers", "1 email", "Tue 10:00"] },
-    home: { a: "I will email", b: "your past customers.", body: "I write and send monthly updates to your list to turn one-time buyers into repeat business." },
+    proof: { n: "Your platform", t: "your email platform sends to people who said yes, with its own unsubscribe link" },
+    cards: ["Draft · “We miss you”", "In your Mailchimp", "Ready to send"],
+    demo: { tab: "Email outreach", ask: "Bring past customers back", steps: ["Wrote a short note in your voice", "Put it in your email platform", "Ready for you to send"], res: ["1 email", "As a draft", "You send it"] },
+    home: { a: "I will write", b: "your customer emails.", body: "I write your monthly email and put it in your email platform (Klaviyo, Mailchimp, Brevo…) ready to send, to turn one-time buyers into repeat business." },
   },
 }

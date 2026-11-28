@@ -1,4 +1,4 @@
-/* Email & Flows setup (EmailSetup.tsx): sending domain records + Mailchimp/Klaviyo cards. All under .ax. */
+/* Email & Flows setup (EmailSetup.tsx): email platform tiles + sheets, copy/download. All under .ax. */
 .ax .xe-mut { color: var(--x-mut); margin: 0; }
 .ax .xe-steps { margin: 0; padding: 0 0 0 20px; list-style: decimal; display: flex; flex-direction: column; gap: 8px; font-size: var(--x-fs-sm); }
 .ax .xe-steps li b { display: block; font-weight: 600; }

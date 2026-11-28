@@ -41,7 +41,7 @@ export const market: Market = {
       },
       {
         title: "Social and email on Pro. Ads on Growth",
-        body: "Starter covers getting found by AI. From the Pro plan I also write your Google Business Profile posts, review replies and social posts with branded images, ready to publish in one tap, and send emails that bring past customers back. On Growth (early access) I'll also run your Google and Meta ads, once ads open.",
+        body: "Starter covers getting found by AI. From the Pro plan I also write your Google Business Profile posts, review replies and social posts with branded images, ready to publish in one tap, and write emails that bring past customers back, ready to send in your email platform. On Growth (early access) I'll also run your Google and Meta ads, once ads open.",
       },
     ],
     whereTitle: "Where customers and AI look you up in the UK",

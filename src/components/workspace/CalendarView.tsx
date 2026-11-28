@@ -57,7 +57,7 @@ const TONE: Record<"social" | "google" | "site" | "email", { ink: string; tint: 
 }
 const toneOf = (k: CalKind) => TONE[k === "gbp" ? "google" : k]
 const MARK: Partial<Record<Channel, Mark>> = { facebook: "facebook", instagram: "instagram", linkedin: "linkedin", x: "x" }
-const STATUS: Record<CalItem["status"], string> = { scheduled: "Scheduled", planned: "Planned · waiting for your OK", draft: "Waiting for a time", published: "Published", failed: "Didn’t go out", sending: "Going out now" }
+const STATUS: Record<CalItem["status"], string> = { scheduled: "Scheduled", planned: "Planned · waiting for your OK", draft: "Waiting for a time", published: "Published", failed: "Didn’t go out", sending: "Going out now", handed: "In your email platform" }
 const FILTERS = [{ k: "all", label: "All" }, { k: "social", label: "Social" }, { k: "google", label: "Google" }, { k: "site", label: "Website" }, { k: "email", label: "Email" }] as const
 type Filter = (typeof FILTERS)[number]["k"]
 const FILTER_KEYS = FILTERS.map((f) => f.k)
@@ -486,6 +486,7 @@ function Picker({ it, tz, auto, best, busy, onClose, onSave, onStop }: { it: Cal
         <>
           {it.status === "scheduled" && it.movable && <Button variant="ghost" loading={busy} onClick={onStop}>Stop it</Button>}
           {it.kind === "social" && <Button href="/dashboard/social">Open in Social Studio</Button>}
+          {it.kind === "email" && <Button href="/dashboard/email">Open Email & Flows</Button>}
           {!it.movable && <Button onClick={onClose}>Close</Button>}
           {it.movable && <Button variant="primary" loading={busy} disabled={past} onClick={() => chosen && onSave(chosen.toISOString())}>{it.at && it.status === "scheduled" ? "Move it" : "Schedule it"}</Button>}
         </>
@@ -508,7 +509,7 @@ function Picker({ it, tz, auto, best, busy, onClose, onSave, onStop }: { it: Cal
               <p className="src">{best.label}</p>
               <div className="slots">{slots.map((s) => <button key={s.at} type="button" className={`ax-cal-slotb${chosen && Math.abs(chosen.getTime() - Date.parse(s.at)) < 60_000 ? " on" : ""}`} aria-pressed={!!chosen && Math.abs(chosen.getTime() - Date.parse(s.at)) < 60_000} onClick={() => setTo(s.at)}>{s.label} · {dayTitle(dateKey(Date.parse(s.at), tz), { month: "short", day: "numeric" })}</button>)}</div>
               {it.windowEnd && Date.parse(it.windowEnd) > Date.now() && <p className="note">Autopilot gives you until {whenLabel(it.windowEnd, tz)} to stop this. An earlier time needs your OK.</p>}
-              {waitingForOk && <p className="note">{it.kind === "email" ? "Picking a time is your OK: it goes to your customer list then." : "Picking a time is your OK: it goes out then."}</p>}
+              {waitingForOk && <p className="note">Picking a time is your OK: it goes out then.</p>}
               {past && <p className="note warn">Pick a time at least 5 minutes from now.</p>}
             </div>
           ) : it.why ? <p className="ax-note" style={{ marginTop: 0 }}>{it.why}</p> : null}

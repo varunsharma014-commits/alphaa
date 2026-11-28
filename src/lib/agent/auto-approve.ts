@@ -60,7 +60,7 @@ export async function acceptAutoApprove(user: User, req: Request, only?: Consent
 
   if (only === "posts") return { said: "Done. I’ll publish finished Google listing and website posts myself and show each one in “What I’ve done”." }
   if (only === "reviews") return { said: next.reviews === "positive" ? "Done. I’ll post replies to 4 and 5 star reviews myself. Anything lower waits for you." : "Done. I’ll post every review reply myself and show each one in “What I’ve done”." }
-  if (only === "email") return { said: "Done. I’ll send your email campaigns myself and show each one in “What I’ve done”." }
+  if (only === "email") return { said: "Done. Each month I put your customer email in your email platform as a draft and show it in “What I’ve done”. Your platform sends it when you do." }
   if (only === "ads") return { said: next.ads === "budget" ? "Done. I’ll start and tune campaigns myself, always inside your monthly budget." : "Set your monthly ad budget first, so I know where to stop." }
   if (only === "social") return { said: "Done. I’ll post to your connected social accounts myself and show each one in “What I’ve done”." }
   const parts = [scope.pro && "Google listing and website posts", scope.growth && "social posts", scope.growth && "review replies"].filter(Boolean)

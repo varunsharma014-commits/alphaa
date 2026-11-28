@@ -31,7 +31,7 @@ export type ReportWeek = {
 
 export type ReportsData = { email: string; weeks: ReportWeek[] }
 
-const LEDGER = ["social_published", "review_reply", "email_campaign_sent", "ads_change"] as const
+const LEDGER = ["social_published", "review_reply", "email_campaign_handoff", "ads_change"] as const
 
 export async function getReportsData(user: { id: string; email: string }): Promise<ReportsData> {
   const reports = await db.weeklyReport.findMany({ where: { userId: user.id }, orderBy: { createdAt: "desc" }, take: 26 })
@@ -50,7 +50,7 @@ export async function getReportsData(user: { id: string; email: string }): Promi
       at: r.createdAt.toISOString(),
       summary: r.summary?.trim() ? spotsText(r.summary.trim()) : null,
       emailed: r.emailSent,
-      counts: { google: r.postsPublished, reviews: r.reviewsNew, social: inWeek("social_published"), replies: inWeek("review_reply"), emails: inWeek("email_campaign_sent"), ads: inWeek("ads_change") },
+      counts: { google: r.postsPublished, reviews: r.reviewsNew, social: inWeek("social_published"), replies: inWeek("review_reply"), emails: inWeek("email_campaign_handoff"), ads: inWeek("ads_change") },
       ai: Object.entries(vd).filter(([, v]) => typeof v === "number" && v !== 0).map(([k, v]) => ({ name: ENGINE_NAME[k] ?? k, change: Math.sign(v as number) })),
       movers: movers.filter((m) => typeof m.query === "string" && typeof m.change === "number" && m.change !== 0).slice(0, 5).map((m) => ({ query: m.query as string, change: m.change as number })),
     }

@@ -27,7 +27,7 @@ export async function POST(req: Request) {
 
   if (input.kind === "email") {
     if (!hasPro(user)) return NextResponse.json({ error: "Email campaigns come with the Pro plan." }, { status: 403 })
-    const r = await holdEmail(user.id, input.id, input.op)
+    const r = await holdEmail()
     return r.ok ? NextResponse.json(r) : NextResponse.json({ error: r.error }, { status: 409 })
   }
 

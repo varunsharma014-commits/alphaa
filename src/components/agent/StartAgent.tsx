@@ -56,7 +56,7 @@ const PROGRESS_DONE: Record<string, number> = { site: 0, profile: 1, engines: 2,
 // Not shown as pills (they invited doubt at checkout) — answered when typed.
 const CANNED: Record<string, string> = {
   "What exactly will you do?":
-    "Every week I check what ChatGPT, Gemini, Claude and Perplexity say about you, fix your website so they and Google can recommend you, and write blog posts that answer what your customers ask. On Pro I also post to your Google listing in your voice, reply to your reviews, write 3 social posts a week in your brand colours and email your past customers. On Growth (early access) I’ll run your Google or Meta ads too, when ads open. With Autopilot on, finished work goes out on its own after a stop window of up to 3 days; with it off, each item waits for your OK. You never touch code.",
+    "Every week I check what ChatGPT, Gemini, Claude and Perplexity say about you, fix your website so they and Google can recommend you, and write blog posts that answer what your customers ask. On Pro I also post to your Google listing in your voice, reply to your reviews, write 3 social posts a week in your brand colours and write emails for your past customers, ready in your email platform. On Growth (early access) I’ll run your Google or Meta ads too, when ads open. With Autopilot on, finished work goes out on its own after a stop window of up to 3 days; with it off, each item waits for your OK. You never touch code.",
   "Is this real?":
     "Yes. The answer above is what that AI returned a few seconds ago — I asked it live, the same way a customer would. The sources list is what Google shows for the same search. The people-per-month figure is an estimate, and I label it as one.",
   "How much?":
@@ -83,7 +83,7 @@ export type StartGreet = { lines: string[]; ask: string; hint: string; idleHint:
 export type AgentPlan = "starter" | "pro" | "growth"
 const PLAN_LINE: Record<AgentPlan, string> = {
   starter: "Starter plan: I get you named by ChatGPT, Gemini, Claude and Perplexity. I check what they say every week, fix your website and write 2 blog posts a month, so more customers find you and you get your time back.",
-  pro: "Pro plan: everything except ads. I write your social media too, 3 branded posts a week, post to your Google listing, reply to your reviews, email your past customers and show which calls and forms your marketing brought in, for up to 3 locations. With Autopilot on, work goes out on its own after a stop window of up to 3 days; with it off, each item waits for your OK.",
+  pro: "Pro plan: everything except ads. I write your social media too, 3 branded posts a week, post to your Google listing, reply to your reviews, write your customer emails and put them in your email platform (Klaviyo, Mailchimp, Brevo…) ready to send, and show which calls and forms your marketing brought in, for up to 3 locations. With Autopilot on, work goes out on its own after a stop window of up to 3 days; with it off, each item waits for your OK.",
   growth: "Growth plan (early access): everything in Pro, plus I build and tune your Google or Meta ads for 1 ad account when ads open. Nothing spends until you approve it.",
 }
 
@@ -433,7 +433,7 @@ export function StartAgent({
       `Website and blog: ${idea ? `write “${idea.title}”` : "write posts that answer what customers ask AI"}${blog?.lastDate ? ` (your last post I found is from ${blog.lastDate})` : blog && !blog.found ? " (I didn’t find a blog on your site)" : ""}`,
       `Social: 3 posts a week in your colours${social ? `, starting with “${social}”` : ""}`,
       `Google: 4 updates a week on your Google listing${google ? `, starting with “${google.title}”` : ""}, and replies to your reviews`,
-      `Email: notes that bring past customers back`,
+      `Email: notes that bring past customers back, ready in your email platform`,
       ...(rival ? [`Competitors: close the gap on ${rival.name} (they have ${rival.has.slice(0, 2).join(" and ")})`] : []),
       `Ads (Growth, early access): your Google or Meta ads, when ads open`,
     ]

@@ -1,8 +1,8 @@
 // DB-backed check of the content calendar on a THROWAWAY Postgres (never prod): seeds one Pro
 // brand with social / Google / website / email items, then runs calendarItems, moveItem, the
 // stop-window rules, best times and the due sweeps. Nothing is published: the social account and
-// website are fake (website publishing goes to a .invalid host and fails), and RESEND_API_KEY is
-// unset so a due email can't send.
+// website are fake (website publishing goes to a .invalid host and fails). Emails are never sent
+// from Alphaa (handed to the business’s own email platform), so the calendar only shows them.
 //   createdb …; DATABASE_URL=postgresql://user@localhost:55433/alphaa_cal npx prisma db push
 //   CALENDAR_TEST_DB=1 DATABASE_URL=postgresql://user@localhost:55433/alphaa_cal npx tsx scripts/test-calendar-db.ts
 import assert from "node:assert/strict"
@@ -27,11 +27,8 @@ async function main() {
   const { calendarItems } = await import("../src/lib/calendar/items")
   const { moveItem, holdEmail } = await import("../src/lib/calendar/move")
   const { getBestTimes } = await import("../src/lib/calendar/best-time-data")
-  const { sendDueEmails } = await import("../src/lib/calendar/due")
   const { publishDueSitePosts } = await import("../src/lib/workspace/site-posts")
   const { saveAgentSettings, getAgentSettings } = await import("../src/lib/agent/settings")
-  await import("../src/lib/email-campaigns/send")
-  delete process.env.RESEND_API_KEY // sendBlocker: "Email isn’t set up", so a due email can't send
 
   let passed = 0
   const test = async (name: string, fn: () => Promise<void>) => {
@@ -68,7 +65,6 @@ async function main() {
   const wSched = await site({ status: "scheduled", scheduledFor: new Date(now + 72 * H).toISOString(), stopUntil: new Date(now + 72 * H).toISOString(), ownerOk: false })
   const wReady = await site({ status: "ready", title: "Ready post" })
   const wDone = await site({ status: "published", publishedAt: new Date(now - 3 * 24 * H).toISOString(), url: "https://sample.invalid/p" })
-  await db.mockActivity.create({ data: { userId: uid, type: "email_contacts", title: "Customer email list", metadata: { contacts: [{ e: "customer@example.test", at: new Date().toISOString(), src: "paste" }] } } })
   const email = (subject: string) => db.mockActivity.create({ data: { userId: uid, type: "email_campaign", title: subject, metadata: { v: 1, status: "draft", subject, preview: "Sample preview", paragraphs: ["Sample paragraph."] } } })
   const e1 = await email("December note")
   const e2 = await email("Second note")
@@ -142,27 +138,20 @@ async function main() {
     await saveAgentSettings(uid, { autoApprove: s.autoApprove })
   })
 
-  await test("email: scheduling, one a week, stop + undo", async () => {
+  await test("email: never moved or sent from the calendar; handed-off emails show their platform time", async () => {
     const u = await fresh()
     const r = await moveItem(u, "email", e1.id, new Date(now + 2 * 24 * H).toISOString())
-    assert.ok(r.ok)
-    const clash = await moveItem(u, "email", e2.id, new Date(now + 4 * 24 * H).toISOString())
-    assert.ok(!clash.ok && /one email a week/.test(clash.error))
-    const fine = await moveItem(u, "email", e2.id, new Date(now + 10 * 24 * H).toISOString())
-    assert.ok(fine.ok)
-    assert.ok((await holdEmail(uid, e2.id, "stop")).ok)
-    assert.ok((await holdEmail(uid, e2.id, "undo")).ok)
-  })
-
-  await test("due sweep: a due email that can't send goes back to a draft with the reason", async () => {
-    // Make e1 due now (directly, as the clock would).
-    const row = await db.mockActivity.findUnique({ where: { id: e1.id } })
-    await db.mockActivity.update({ where: { id: e1.id }, data: { metadata: { ...(row!.metadata as object), scheduledFor: new Date(Date.now() - 60_000).toISOString() } } })
-    const r = await sendDueEmails()
-    assert.ok(r.due >= 1 && r.failed >= 1)
-    const m = (await db.mockActivity.findUnique({ where: { id: e1.id } }))!.metadata as { status: string; error?: string }
-    assert.equal(m.status, "draft")
-    assert.match(m.error ?? "", /isn’t set up/)
+    assert.ok(!r.ok && /email platform/.test(r.error))
+    assert.ok(!(await holdEmail()).ok)
+    const at = new Date(now + 3 * 24 * H).toISOString()
+    const row = await db.mockActivity.findUnique({ where: { id: e2.id } })
+    await db.mockActivity.update({ where: { id: e2.id }, data: { metadata: { ...(row!.metadata as object), status: "handed", via: { provider: "mailchimp", remoteId: "r1", listName: "Customers", at: new Date().toISOString(), url: null, scheduledFor: at } } } })
+    const items = await calendarItems(u, new Date(now - 24 * H), new Date(now + 30 * 24 * H))
+    const it = items.find((x) => x.key === `email:${e2.id}`)!
+    assert.equal(it.status, "scheduled")
+    assert.equal(it.at, at)
+    assert.equal(it.movable, false)
+    assert.match(it.result ?? "", /Scheduled in Mailchimp/)
   })
 
   await test("site sweep: Autopilot off publishes only what the owner OK'd", async () => {

@@ -1,21 +1,18 @@
 "use client"
 
-import { useCallback, useEffect, useRef, useState } from "react"
+import { useEffect, useState } from "react"
 import { useRouter } from "next/navigation"
 import { toast } from "sonner"
-import type { DnsRow, SenderDomain } from "@/lib/email-campaigns/domain-rules"
-import { dnsText, statusLine } from "@/lib/email-campaigns/domain-rules"
 import type { EmailData, EmailTool } from "@/lib/workspace/email"
 import { PLATFORMS, PROVIDERS, PROVIDER_NAME, isProvider, type Provider, type RemoteList, type RemoteSender } from "@/lib/email-integrations/types"
 import { askAlphaa } from "@/lib/workspace/events"
-import { REFUSAL as MAILBOX_REFUSAL } from "@/lib/email-mailbox/rules"
-import { Button, ConnectionCard, CopyButton, Field, Glyph, Menu, Pill, SectionHeader, Select, Sheet, Skeleton, TextInput, useConfirm } from "./ui"
+import { Button, Field, Glyph, Pill, SectionHeader, Select, Sheet, Skeleton, TextInput, useConfirm } from "./ui"
 import "./email-setup.css"
 
-// Email & Flows setup: "How it sends" (SendOptions: email platform, business mailbox, own domain),
-// (1) send from the business's own domain (Resend Domains API: DNS records
-// with Copy buttons, Check again, per-record status), (2) the owner's email platform, one per brand
-// (tiles; pick a list and From address, import subscribers, hand an approved email over as a draft).
+// Email & Flows setup. I write the emails; the business's own email platform sends them (owner
+// decision 2026-11-28, "We are not another email marketing software"). (1) "Your email platform":
+// the 7 tiles (pick a list and From address there; one per brand), (2) no platform: copy the email
+// or download the HTML, plus two free plans to start with, (3) hand an approved email over as a draft.
 
 type Json = Record<string, unknown> & { error?: string; note?: string }
 async function post(url: string, body: unknown): Promise<Json> {
@@ -26,133 +23,7 @@ async function post(url: string, body: unknown): Promise<Json> {
 }
 const fail = (e: unknown) => toast(e instanceof Error ? e.message : "That didn’t work. Try again.")
 
-const recTone = (r: DnsRow) => (r.status === "verified" ? "ok" : r.status === "failed" ? "bad" : r.optional ? "idle" : r.status === "pending" || r.status === "temporary_failure" ? "warn" : "idle") as "ok" | "bad" | "warn" | "idle"
-const recLabel = (r: DnsRow) => (r.status === "verified" ? "Found" : r.status === "failed" ? "Not found" : r.optional ? "Optional" : r.status === "pending" || r.status === "temporary_failure" ? "Checking" : "Not added yet")
-
-// ── 1. Send from your own domain ───────────────────────────────────────────────
-
-export function DomainStep({ initial, ownerEmail }: { initial: SenderDomain | null; ownerEmail?: string | null }) {
-  const router = useRouter()
-  const [sender, setSender] = useState<SenderDomain | null>(initial)
-  const [address, setAddress] = useState(initial?.replyTo ?? ownerEmail ?? "")
-  const [main, setMain] = useState(false)
-  const [busy, setBusy] = useState<string | null>(null)
-  const [webOpen, setWebOpen] = useState(false)
-  const [webEmail, setWebEmail] = useState("")
-  const { confirm, node } = useConfirm()
-  const polls = useRef(0)
-
-  const run = useCallback(async (op: "start" | "check" | "remove", quiet = false) => {
-    setBusy(op)
-    try {
-      const j = await post("/api/email/domain", op === "start" ? { op, address, main } : { op })
-      const next = (j.sender as SenderDomain | null) ?? null
-      setSender(next)
-      if (!quiet && op === "check") toast(next?.status === "verified" ? "Verified. Your emails go out from your own address now." : "Not all records are showing yet. DNS can take a few hours.")
-      if (next?.status === "verified" || op !== "check") router.refresh()
-    } catch (e) {
-      if (!quiet) fail(e)
-    } finally {
-      setBusy(null)
-    }
-  }, [address, main, router])
-
-  // While records are pending: check on open, then every 30 seconds for 5 minutes.
-  useEffect(() => {
-    if (!sender || sender.status === "verified") return
-    const t = window.setInterval(() => {
-      if (polls.current++ >= 10 || document.hidden) return
-      void run("check", true)
-    }, 30_000)
-    return () => window.clearInterval(t)
-  }, [sender, run])
-
-  const remove = async () => {
-    if (!(await confirm({ title: "Remove your sending domain?", text: "I’ll stop sending email until you set one up again. Your list and drafts stay.", confirmLabel: "Remove it", danger: true }))) return
-    await run("remove")
-  }
-
-  const sendWeb = async () => {
-    setBusy("web")
-    try {
-      await post("/api/agent/handoff", { what: "dns", email: webEmail.trim() })
-      toast(`Sent the records to ${webEmail.trim()}.`)
-      setWebOpen(false)
-    } catch (e) { fail(e) } finally { setBusy(null) }
-  }
-
-  if (sender?.status === "verified") {
-    return (
-      <div id="domain">
-        <ConnectionCard
-          logo={<Glyph name="mail" size={18} />}
-          name="Your sending address"
-          state="ok"
-          status={`Emails go out from ${sender.from}. Replies go to ${sender.replyTo}.`}
-          synced={sender.verifiedAt ? `Verified ${new Date(sender.verifiedAt).toLocaleDateString("en-US", { month: "short", day: "numeric" })}` : undefined}
-          action={<Menu label="Sending address options" items={[{ label: "Remove this domain", danger: true, onClick: () => void remove() }]} />}
-        />
-        {node}
-      </div>
-    )
-  }
-
-  if (!sender) {
-    return (
-      <section className="ax-card x3-pad" id="domain">
-        <div className="x3-row"><b>Send from your own email address</b><Pill tone="warn">Needed to send</Pill></div>
-        <p className="ax-t13 xe-mut">Your customers see your name and your address, and replies come to you. I never send from my own address.</p>
-        <Field label="Your email address" hint="The address on your website’s domain your customers know, like hello@yourbusiness.com.">
-          <TextInput type="email" inputMode="email" autoComplete="email" value={address} onChange={(e) => setAddress(e.target.value)} placeholder="hello@yourbusiness.com" />
-        </Field>
-        <label className="x3-check"><input type="checkbox" checked={main} onChange={(e) => setMain(e.target.checked)} /> Send from my main domain instead of a mail subdomain</label>
-        <p className="ax-t11 xe-mut">I recommend a subdomain like mail.yourbusiness.com: if a send ever goes badly, your everyday inbox keeps its good name.</p>
-        <div className="x3-acts"><Button variant="primary" loading={busy === "start"} disabled={!address.includes("@")} onClick={() => void run("start")}>Set it up</Button></div>
-      </section>
-    )
-  }
-
-  const needed = sender.records.filter((r) => !r.optional)
-  const found = needed.filter((r) => r.status === "verified").length
-  return (
-    <section className="ax-card x3-pad" id="domain">
-      <div className="x3-row"><b>Send from {sender.from}</b><Pill tone={sender.status === "failed" || sender.status === "partially_failed" ? "bad" : "warn"} dot>{found} of {needed.length} found</Pill></div>
-      <p className="ax-t13 xe-mut">{statusLine(sender)} Replies go to {sender.replyTo}.</p>
-      <ol className="xe-steps">
-        <li><b>Open the DNS settings for {sender.apex}</b><span>Where you bought the domain (GoDaddy, Namecheap, Cloudflare, Squarespace…) or where your web person manages it.</span></li>
-        <li><b>Add these {needed.length} records</b><span>Copy each one exactly. Keep the records already there.</span></li>
-        <li><b>Tap Check again</b><span>Most show up in minutes. Some take a few hours. I keep checking while this page is open.</span></li>
-      </ol>
-      <div className="xe-recs" role="list" aria-label="DNS records">
-        {sender.records.map((r) => (
-          <div className="xe-rec" role="listitem" key={r.key}>
-            <div className="x3-row"><span className="xe-rec__l">{r.label}</span><Pill tone={recTone(r)} dot>{recLabel(r)}</Pill></div>
-            <dl className="xe-kv">
-              <div><dt>Type</dt><dd><code>{r.type}</code></dd></div>
-              <div><dt>Host / Name</dt><dd><code>{r.host}</code><CopyButton text={r.host} /></dd></div>
-              <div><dt>Value</dt><dd><code className="xe-val">{r.value}</code><CopyButton text={r.value} /></dd></div>
-              {r.priority != null && <div><dt>Priority</dt><dd><code>{r.priority}</code></dd></div>}
-            </dl>
-            {r.optional && <p className="ax-t11 xe-mut">Optional. Tells inboxes what to do with mail that fails these checks. p=none only watches, it never blocks your mail.</p>}
-          </div>
-        ))}
-      </div>
-      <p className="ax-t11 xe-mut">If your DNS host adds {sender.apex} to the name by itself, enter just the Host part above. TTL can stay on Auto.</p>
-      <div className="x3-acts">
-        <Button variant="primary" loading={busy === "check"} onClick={() => void run("check")}>Check again</Button>
-        <Button variant="secondary" onClick={() => { navigator.clipboard?.writeText(dnsText(sender)).then(() => toast("Copied all the records"), () => toast("Couldn’t copy")) }}>Copy all</Button>
-        <Button variant="secondary" onClick={() => setWebOpen(true)}>Send to my web person</Button>
-        <Button variant="ghost" loading={busy === "remove"} onClick={() => void remove()}>Use a different address</Button>
-      </div>
-      <Sheet open={webOpen} onClose={() => setWebOpen(false)} title="Send the records to your web person" sub="I email them the records and where they go. Replies come to you." footer={<Button variant="primary" loading={busy === "web"} disabled={!webEmail.includes("@")} onClick={() => void sendWeb()}>Send it</Button>}>
-        <Field label="Their email"><TextInput type="email" value={webEmail} onChange={(e) => setWebEmail(e.target.value)} placeholder="name@theirstudio.com" /></Field>
-      </Sheet>
-      {node}
-    </section>
-  )
-}
-
-// ── 2. Your email platform (Mailchimp, Klaviyo, Constant Contact, Brevo, MailerLite, ActiveCampaign, Kit) ──
+// ── 1. Your email platform (Mailchimp, Klaviyo, Constant Contact, Brevo, MailerLite, ActiveCampaign, Kit) ──
 
 type Tools = EmailData["tools"]
 const NAME = PROVIDER_NAME
@@ -177,7 +48,7 @@ const CONNECT_NOTES: Record<string, (n: string) => string> = {
   failed: (n) => `${n} didn’t connect. Try again.`,
 }
 
-/** The platform tiles + the sheet that connects and manages the picked one. Used on "How it sends" and "Your list". */
+/** The platform tiles + the sheet that connects and manages the picked one. */
 export function PlatformTiles({ tools, compact = false }: { tools: Tools; compact?: boolean }) {
   const router = useRouter()
   const [state, setState] = useState(tools)
@@ -234,8 +105,7 @@ function PlatformSheet({ p, tool, onClose, onChange }: { p: Provider; tool: Emai
   const [listId, setListId] = useState(c?.list?.id ?? "")
   const [senders, setSenders] = useState<RemoteSender[] | null>(null)
   const [from, setFrom] = useState(c?.fromEmail ?? "")
-  const [view, setView] = useState<"main" | "list" | "import" | "key">(c ? "main" : meta.auth === "oauth" ? "main" : "key")
-  const [consent, setConsent] = useState(false)
+  const [view, setView] = useState<"main" | "list" | "key">(c ? "main" : meta.auth === "oauth" ? "main" : "key")
   const [busy, setBusy] = useState<string | null>(null)
   const { confirm, node } = useConfirm()
   const broken = c?.status === "broken"
@@ -262,7 +132,7 @@ function PlatformSheet({ p, tool, onClose, onChange }: { p: Provider; tool: Emai
     void post("/api/email/integrations", { provider: p, op: "senders" }).then((j) => setSenders((j.senders as RemoteSender[] | null) ?? []), () => setSenders([]))
   }, [linked, meta.sender, p])
   const disconnect = async () => {
-    if (!(await confirm({ title: `Disconnect ${meta.name}?`, text: "People already on your Alphaa list stay there. Nothing changes in your account there.", confirmLabel: "Disconnect", danger: true }))) return
+    if (!(await confirm({ title: `Disconnect ${meta.name}?`, text: "Your emails stay here. Nothing changes in your account there.", confirmLabel: "Disconnect", danger: true }))) return
     await act({ op: "disconnect" }, "disconnect", () => onClose())
   }
   const keyOk = key.trim().length >= 10 && (!steps?.prefix || key.trim().startsWith(steps.prefix)) && (meta.auth !== "key_url" || url.trim().startsWith("https://"))
@@ -304,19 +174,6 @@ function PlatformSheet({ p, tool, onClose, onChange }: { p: Provider; tool: Emai
     )
   }
 
-  if (view === "import") {
-    return (
-      <Sheet open onClose={() => setView("main")} title={`Import from ${meta.name}`} sub={c.list ? `From “${c.list.name}”` : undefined} footer={<Button variant="primary" loading={busy === "import"} disabled={!consent} onClick={() => void act({ op: "import", consent: true }, "import", () => setView("main"))}>Import them</Button>}>
-        <ul className="xe-bul">
-          <li>I only bring in people subscribed to email there. Unsubscribed, blocked and bounced people stay out.</li>
-          <li>Anyone who unsubscribed from you here before stays off.</li>
-          <li>Your list holds up to 2,000 people.</li>
-        </ul>
-        <label className="x3-check"><input type="checkbox" checked={consent} onChange={(e) => setConsent(e.target.checked)} /> These people signed up to hear from my business, and {meta.name} keeps their sign up record.</label>
-      </Sheet>
-    )
-  }
-
   const senderOk = meta.sender === "default" || !!c.fromEmail
   return (
     <Sheet open onClose={onClose} title={meta.name} sub={`Connected as ${c.account}`}
@@ -346,12 +203,7 @@ function PlatformSheet({ p, tool, onClose, onChange }: { p: Provider; tool: Emai
               )}
             </div>
           )}
-          <div className="xe-pstep">
-            <div className="x3-row"><b>Your subscribers</b>{c.lastImport && <Pill tone="idle">Imported</Pill>}</div>
-            <p className="ax-t13 xe-mut">{c.lastImport ? `Last import added ${c.lastImport.added.toLocaleString("en-US")} on ${new Date(c.lastImport.at).toLocaleDateString("en-US", { month: "short", day: "numeric" })}.` : "Optional. Bring them into your Alphaa list too."}</p>
-            <div className="x3-acts"><Button size="sm" variant="secondary" disabled={!c.list} onClick={() => { setConsent(false); setView("import") }}>Import subscribers</Button></div>
-          </div>
-          {c.list && senderOk && <p className="ax-t11 xe-mut">Ready. On each email I write, “Send through {meta.name}” adds it there as a draft.</p>}
+          {c.list && senderOk && <p className="ax-t11 xe-mut">Ready. On each email I write, “Put it in {meta.name}” adds it there as a draft.</p>}
         </div>
       )}
       {node}
@@ -359,20 +211,9 @@ function PlatformSheet({ p, tool, onClose, onChange }: { p: Provider; tool: Emai
   )
 }
 
-/** Email & Flows → Your list: the connected platform, or the tiles to pick one. */
-export function EmailTools({ tools }: { tools: Tools }) {
-  const cur = connectedOf(tools)
-  return (
-    <section>
-      <SectionHeader title="Bring your list from" sub={cur ? `Connected to ${NAME[cur]}. Tap it to import your subscribers or change the list.` : "Already use an email platform? Connect it to import your subscribers, or let it send my emails for you."} />
-      <PlatformTiles tools={tools} />
-    </section>
-  )
-}
-
 // ── 3. Hand an approved email to their platform ─────────────────────────────────
 
-export function SendThroughButton({ campaignId, tools }: { campaignId: string; tools: Tools; verified?: boolean }) {
+export function HandOffButton({ campaignId, tools }: { campaignId: string; tools: Tools }) {
   const router = useRouter()
   const ready = readyOf(tools).filter((p) => PLATFORMS[p].sender === "default" || tools[p].connection?.fromEmail)
   const [open, setOpen] = useState(false)
@@ -396,8 +237,8 @@ export function SendThroughButton({ campaignId, tools }: { campaignId: string; t
   }
   return (
     <>
-      <Button variant="secondary" onClick={() => { setOk(false); setOpen(true) }}>Send through {ready.length === 1 ? NAME[ready[0]] : "my email platform"}</Button>
-      <Sheet open={open} onClose={() => setOpen(false)} title={`Send through ${name}`} sub={list ? `To “${list.name}”${list.count != null ? `, ${list.count.toLocaleString("en-US")} people` : ""}` : undefined} footer={<Button variant="primary" loading={busy} disabled={!ok || (schedule && !when)} onClick={() => void go()}>{schedule ? "Schedule it" : `Put it in ${name}`}</Button>}>
+      <Button variant="primary" onClick={() => { setOk(false); setOpen(true) }}>Put it in {ready.length === 1 ? NAME[ready[0]] : "my email platform"}</Button>
+      <Sheet open={open} onClose={() => setOpen(false)} title={`Put it in ${name}`} sub={list ? `To “${list.name}”${list.count != null ? `, ${list.count.toLocaleString("en-US")} people` : ""}` : undefined} footer={<Button variant="primary" loading={busy} disabled={!ok || (schedule && !when)} onClick={() => void go()}>{schedule ? "Schedule it" : `Put it in ${name}`}</Button>}>
         {ready.length > 1 && <Field label="Which platform"><Select value={p} onChange={(e) => setP(e.target.value as Provider)} options={ready.map((x) => ({ value: x, label: NAME[x] }))} /></Field>}
         <ul className="xe-bul">
           <li>I add it to {name} as a draft: subject, preview line and this email, with {name}’s own unsubscribe link.</li>
@@ -417,125 +258,66 @@ const SCHEDULE_HINT: Partial<Record<Provider, string>> = {
   mailerlite: "MailerLite sends on the minute you pick.",
 }
 
-// ── How it sends: one way per brand, shown in the owner's order ────────────────
+// ── 2. Email & Flows → "Your email platform": the tiles, or the honest way without one ──────────
 
-const MAILBOX_NOTES: Record<string, string> = {
-  connected: "Connected. Your emails go out from your mailbox now.",
-  refused: MAILBOX_REFUSAL,
-  denied: "The mailbox wasn’t connected.",
-  expired: "That sign in expired. Try again.",
-  failed: "The mailbox didn’t connect. Try again.",
-}
+/** Free plans to start with when there is no email tool yet (their own pricing pages). */
+const FREE_PLANS = [
+  { name: "Brevo", url: "https://www.brevo.com/pricing/" },
+  { name: "MailerLite", url: "https://www.mailerlite.com/pricing" },
+] as const
 
-type Sending = EmailData["sending"]
-type Method = NonNullable<Sending["method"]>
-
-export function SendOptions({ data }: { data: EmailData; onConnectTool?: () => void }) {
-  const router = useRouter()
-  const [s, setS] = useState<Sending>(data.sending)
-  useEffect(() => setS(data.sending), [data.sending])
-  const [busy, setBusy] = useState<string | null>(null)
-  const [showDomain, setShowDomain] = useState(!!data.sender)
-  const { confirm, node } = useConfirm()
-
-  // Back from the Unipile sign in: /api/email/mailbox/callback adds ?mailbox=<result>.
-  useEffect(() => {
-    const u = new URL(window.location.href)
-    const note = u.searchParams.get("mailbox")
-    if (!note) return
-    toast(MAILBOX_NOTES[note] ?? MAILBOX_NOTES.failed)
-    u.searchParams.delete("mailbox")
-    window.history.replaceState(null, "", u.toString())
-    window.setTimeout(() => document.getElementById("sender")?.scrollIntoView({ behavior: "smooth", block: "start" }), 80)
-  }, [])
-
-  const act = async (body: Record<string, unknown>, key: string) => {
-    setBusy(key)
-    try {
-      const j = await post("/api/email/mailbox", body)
-      if (typeof j.url === "string") { window.location.href = j.url; return }
-      if (j.note) toast(j.note)
-      router.refresh()
-    } catch (e) { fail(e) } finally { setBusy(null) }
-  }
-  const disconnect = async () => {
-    if (!(await confirm({ title: "Disconnect your mailbox?", text: "I stop sending from it straight away. Your list and drafts stay.", confirmLabel: "Disconnect", danger: true }))) return
-    await act({ op: "disconnect" }, "disconnect")
-  }
-
-  const current = (m: Method) => s.method === m
-  const tag = (m: Method, ready: boolean) =>
-    current(m) && ready ? <Pill tone="ok" dot>Sending this way</Pill> : current(m) ? <Pill tone="warn" dot>Picked, not ready</Pill> : null
-  const pickButton = (m: Method) => <Button size="sm" variant="secondary" loading={busy === `use-${m}`} onClick={() => void act({ op: "choose", method: m }, `use-${m}`)}>Use this</Button>
-
-  const toolNames = readyOf(data.tools).map((p) => NAME[p])
-  const mb = s.mailbox
-  const dom = data.sender
-  const domainVerified = dom?.status === "verified"
-
+export function YourPlatform({ data }: { data: EmailData }) {
+  const cur = connectedOf(data.tools)
   return (
-    <section id="sender" className="xe-send">
-      <SectionHeader first title="How it sends" sub="Pick one. Nothing goes out until it’s set up, and never from my own address." />
-      <div className="xe-opts" role="list" aria-label="Ways to send">
-        <article role="listitem" className={`ax-card xe-opt${current("tool") ? " cur" : ""}`}>
-          <div className="x3-row"><b>1. Your email platform</b>{tag("tool", s.ready.tool) ?? <Pill tone="info">Recommended if you use one</Pill>}</div>
-          <p className="ax-t13 xe-mut">Your email platform sends my emails to your list there, with its own unsubscribe link. Pick yours.</p>
-          <dl className="xe-facts">
-            <div><dt>For</dt><dd>Businesses that already use an email platform</dd></div>
-            <div><dt>Speed</dt><dd>As fast as your tool sends</dd></div>
-            <div><dt>Setup</dt><dd>About 2 minutes</dd></div>
-          </dl>
-          <PlatformTiles tools={data.tools} compact />
-          {s.ready.tool && (
-            <div className="x3-acts">
-              <span className="ax-t11 xe-mut">Connected: {toolNames.join(" and ")}</span>
-              {!current("tool") && pickButton("tool")}
-            </div>
-          )}
-        </article>
-
-        <article role="listitem" className={`ax-card xe-opt${current("mailbox") ? " cur" : ""}`}>
-          <div className="x3-row"><b>2. Your business mailbox</b>{tag("mailbox", s.ready.mailbox)}</div>
-          <p className="ax-t13 xe-mut">Google Workspace or Microsoft 365. Emails come from the inbox you already use, and replies land there.</p>
-          <dl className="xe-facts">
-            <div><dt>For</dt><dd>Lists of a few hundred to about 2,000</dd></div>
-            <div><dt>Speed</dt><dd>{s.cap ?? "Up to 1,500 a day on Google, 1,000 on Microsoft, spread over the day"}</dd></div>
-            <div><dt>Setup</dt><dd>About a minute: sign in once</dd></div>
-          </dl>
-          <p className="ax-t11 xe-mut">Business email on your own domain only. I never send from a personal Gmail or Outlook.</p>
-          {mb && (
-            <div className={`xe-mb${mb.status === "ok" ? "" : " warn"}`}>
-              <Glyph name="mail" size={16} />
-              <span>{mb.status === "ok" ? (s.estimate ?? <b>{mb.email}</b>) : <><b>{mb.email}</b> · {mb.error ?? "Needs you to sign in again"}</>}</span>
-            </div>
-          )}
-          <div className="x3-acts">
-            {!s.mailboxOn ? <Pill tone="idle">Opens soon</Pill>
-              : !mb ? <Button size="sm" variant={s.method ? "secondary" : "primary"} loading={busy === "link"} onClick={() => void act({ op: "link" }, "link")}>Connect my mailbox</Button>
-              : mb.status !== "ok" ? <Button size="sm" variant="primary" loading={busy === "link"} onClick={() => void act({ op: "link" }, "link")}>Connect it again</Button>
-              : !current("mailbox") ? pickButton("mailbox") : null}
-            {mb && <Menu label="Mailbox options" items={[{ label: "Check it again", onClick: () => void act({ op: "check" }, "check") }, "sep", { label: "Disconnect", danger: true, onClick: () => void disconnect() }]} />}
-          </div>
-        </article>
-
-        <article role="listitem" className={`ax-card xe-opt${current("domain") ? " cur" : ""}${s.bigList && !current("domain") ? " hint" : ""}`}>
-          <div className="x3-row"><b>3. Your own domain</b>{tag("domain", s.ready.domain) ?? (s.bigList ? <Pill tone="info">Best for your list</Pill> : <Pill tone="idle">For big lists</Pill>)}</div>
-          <p className="ax-t13 xe-mut">I send from an address on your website’s domain through my email service. Replies still come to you.</p>
-          <dl className="xe-facts">
-            <div><dt>For</dt><dd>Big lists, or no business mailbox</dd></div>
-            <div><dt>Speed</dt><dd>The whole list in minutes</dd></div>
-            <div><dt>Setup</dt><dd>About 15 minutes: add a few DNS records</dd></div>
-          </dl>
-          {s.bigList && <p className="ax-t11 xe-mut">Your list needs more than 3 days from your mailbox. Your own domain sends it in minutes.</p>}
-          <div className="x3-acts">
-            {domainVerified ? (!current("domain") && pickButton("domain"))
-              : <Button size="sm" variant={s.bigList ? "primary" : "secondary"} onClick={() => { setShowDomain(true); window.setTimeout(() => document.getElementById("domain")?.scrollIntoView({ behavior: "smooth", block: "start" }), 50) }}>{dom ? "See my DNS records" : "Set it up"}</Button>}
-          </div>
-        </article>
+    <section id="platform" className="xe-send">
+      <SectionHeader first title="Your email platform" sub={cur ? `I put each email in your ${NAME[cur]} as a draft. ${NAME[cur]} sends it to your list when you say so.` : "I write your emails and put them in your email platform, ready to send. Pick yours."} />
+      <div className="ax-card x3-pad">
+        <PlatformTiles tools={data.tools} />
       </div>
-      {!s.method && <p className="ax-t11 xe-mut">Sending stays off until one of these is ready.</p>}
-      {(showDomain || dom) && <DomainStep initial={dom} />}
-      {node}
+      {!cur && (
+        <div className="ax-card x3-pad">
+          <div className="x3-row"><b>No email tool yet?</b></div>
+          <p className="ax-t13 xe-mut">Brevo and MailerLite both have free plans. Sign up, add your customers there, then connect it here.</p>
+          <div className="x3-acts">
+            {FREE_PLANS.map((f) => <Button key={f.name} size="sm" variant="secondary" href={f.url} external>{f.name} ↗</Button>)}
+          </div>
+          <p className="ax-t11 xe-mut">A small list? Copy this month’s email into Gmail or Outlook instead, with the addresses in Bcc so nobody sees the others.</p>
+        </div>
+      )}
     </section>
   )
 }
+
+/** Copy the email (as formatted text, so it pastes into Gmail, Outlook or any tool) or download the HTML. */
+export function CopyEmail({ issue }: { issue: NonNullable<EmailData["issue"]> }) {
+  const copy = issue.copy
+  if (!copy) return null
+  const copyIt = async () => {
+    try {
+      if (typeof ClipboardItem !== "undefined" && navigator.clipboard?.write) {
+        await navigator.clipboard.write([new ClipboardItem({ "text/html": new Blob([copy.html], { type: "text/html" }), "text/plain": new Blob([copy.text], { type: "text/plain" }) })])
+      } else {
+        await navigator.clipboard.writeText(copy.text)
+      }
+      toast(`Copied. Subject: ${issue.subject}`)
+    } catch {
+      toast("Couldn’t copy. Try Download HTML instead.")
+    }
+  }
+  const download = () => {
+    const doc = /<html[\s>]/i.test(copy.html) ? copy.html : `<!doctype html><html><head><meta charset="utf-8"><title>${issue.subject.replace(/[<>&]/g, "")}</title></head><body>${copy.html}</body></html>`
+    const url = URL.createObjectURL(new Blob([doc], { type: "text/html" }))
+    const a = document.createElement("a")
+    a.href = url
+    a.download = `${issue.subject.toLowerCase().replace(/[^a-z0-9]+/g, "-").replace(/^-|-$/g, "").slice(0, 60) || "email"}.html`
+    a.click()
+    window.setTimeout(() => URL.revokeObjectURL(url), 2000)
+  }
+  return (
+    <>
+      <Button variant="secondary" onClick={() => void copyIt()}>Copy the email</Button>
+      <Button variant="secondary" onClick={download}>Download HTML</Button>
+    </>
+  )
+}
+

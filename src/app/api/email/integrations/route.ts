@@ -9,14 +9,14 @@ import { requireCan } from "@/lib/team/actor"
 import type { Action } from "@/lib/team/permissions"
 import { logActivity } from "@/lib/activity"
 import { PLATFORMS, PROVIDERS, PROVIDER_NAME, type Provider } from "@/lib/email-integrations/types"
-import { connectKey, importList, pickList, pushCampaign, remoteLists, remoteSenders, scheduleCampaign, setSender } from "@/lib/email-integrations/client"
+import { connectKey, pickList, pushCampaign, remoteLists, remoteSenders, scheduleCampaign, setSender } from "@/lib/email-integrations/client"
 import { getIntegration, listIntegrations, providerConfigured, publicView, removeIntegration } from "@/lib/email-integrations/store"
 
 // The owner's email platform on Email & Flows (one per brand). Ops: key (API key platforms; url for
-// ActiveCampaign), lists, pick, senders, sender (pick or type the From address), import (subscribed
-// people only, consent box required), push (approved email → a DRAFT campaign in their platform;
+// ActiveCampaign), lists, pick, senders, sender (pick or type the From address), push (approved email →
+// a DRAFT campaign in their platform; Alphaa never sends customer emails itself;
 // `when` = schedule it, only when the owner picked a time), schedule, disconnect.
-// Team policy "self": push/schedule = publish, import = settings, the rest = connect.
+// Team policy "self": push/schedule = publish, the rest = connect.
 const provider = z.enum(PROVIDERS)
 const body = z.discriminatedUnion("op", [
   z.object({ op: z.literal("key"), provider, key: z.string().trim().min(10).max(2000), url: z.string().trim().max(200).optional() }),
@@ -24,12 +24,11 @@ const body = z.discriminatedUnion("op", [
   z.object({ op: z.literal("pick"), provider, listId: z.string().trim().min(1).max(80) }),
   z.object({ op: z.literal("senders"), provider }),
   z.object({ op: z.literal("sender"), provider, email: z.string().trim().min(3).max(200), name: z.string().trim().max(100).optional() }),
-  z.object({ op: z.literal("import"), provider, consent: z.literal(true) }),
   z.object({ op: z.literal("push"), provider, id: z.string().max(64), when: z.string().max(40).optional() }),
   z.object({ op: z.literal("schedule"), provider, id: z.string().max(64), when: z.string().max(40) }),
   z.object({ op: z.literal("disconnect"), provider }),
 ])
-const POLICY: Record<string, Action> = { key: "connect", lists: "connect", pick: "connect", senders: "connect", sender: "connect", disconnect: "connect", import: "settings", push: "publish", schedule: "publish" }
+const POLICY: Record<string, Action> = { key: "connect", lists: "connect", pick: "connect", senders: "connect", sender: "connect", disconnect: "connect", push: "publish", schedule: "publish" }
 
 async function state(userId: string) {
   const all = await listIntegrations(userId)
@@ -78,16 +77,6 @@ export async function POST(req: Request) {
       const r = await setSender(user.id, p, input.email, input.name)
       return r.ok ? done({ note: `Emails will come from ${r.email}.` }) : err(r.error)
     }
-    case "import": {
-      const r = await importList(user.id, p)
-      if (!r.ok) return err(r.error)
-      const parts = [`Added ${r.added.toLocaleString("en-US")} from “${r.listName}”. Your list has ${r.total.toLocaleString("en-US")}.`]
-      if (r.already) parts.push(`${r.already} were already on it.`)
-      if (r.optedOut) parts.push(`${r.optedOut} unsubscribed from you before, so I left them off.`)
-      if (r.skipped) parts.push(`${r.skipped} aren’t subscribed in ${name}, so I skipped them.`)
-      if (r.overCap) parts.push(`${r.overCap} didn’t fit: the list holds up to 2,000.`)
-      return done({ note: parts.join(" ") })
-    }
     case "push": {
       const r = await pushCampaign(user.id, p, input.id, input.when)
       if (!r.ok) return err(r.error)
@@ -102,7 +91,7 @@ export async function POST(req: Request) {
         await removeIntegration(user.id, p)
         await logActivity(user.id, "email_integration_removed", `Disconnected ${name}`, "")
       }
-      return done({ note: `Disconnected ${name}. People already on your list stay there.` })
+      return done({ note: `Disconnected ${name}. Your emails stay here, and nothing changes in your account there.` })
     }
   }
 }

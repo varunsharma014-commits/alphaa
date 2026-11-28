@@ -133,7 +133,7 @@ async function processUser(
   // the agent logged this week (activity ledger rows; real rows only).
   const ledger = (type: string) => db.mockActivity.count({ where: { userId: user.id, type, createdAt: { gte: sevenDaysAgo } } })
   const [socialPosted, repliesPosted, emailsSent, adChanges] = await Promise.all([
-    ledger("social_published"), ledger("review_reply"), ledger("email_campaign_sent"), ledger("ads_change"),
+    ledger("social_published"), ledger("review_reply"), ledger("email_campaign_handoff"), ledger("ads_change"),
   ])
 
   const [checksThisWeek, latestAuditEngines, draftsWaiting, reviewsUnanswered] = await Promise.all([
@@ -173,7 +173,7 @@ Data (the only facts you may use):
 - Google updates I published this week: ${postsPublished}
 - Social posts I published this week: ${socialPosted}
 - Review replies I posted this week: ${repliesPosted}
-- Customer emails I sent this week: ${emailsSent}
+- Customer emails I put in their email platform this week: ${emailsSent}
 - Ad changes I made this week: ${adChanges}
 - New Google reviews this week: ${reviewsNew}
 - Google search movers: ${keywordMovers.slice(0, 3).filter(k => k.change !== 0).map(k => { const n = Math.max(1, Math.round(Math.abs(k.change))); return `"${k.query}" moved ${k.change > 0 ? "up" : "down"} ${n} ${n === 1 ? "spot" : "spots"}` }).join(", ") || "none"}

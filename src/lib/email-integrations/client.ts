@@ -1,6 +1,6 @@
 // Drives the owner's email platform (adapters.ts) for their own account: connect, list their lists,
-// import subscribed people into the Alphaa list, and hand an approved email over as a DRAFT campaign.
-// Scheduling happens only when the owner picks a time; nothing here sends on its own.
+// and hand an approved email over as a DRAFT campaign. Alphaa never sends customer emails itself
+// (owner decision 2026-11-28); scheduling happens only when the owner picks a time.
 // One platform per brand: connecting a second one is refused until the first is disconnected.
 import { dec } from "@/lib/social/store"
 import { db } from "@/lib/db"
@@ -8,11 +8,11 @@ import { realEmail } from "@/lib/sites"
 import { getAgentSettings } from "@/lib/agent/settings"
 import { logActivity } from "@/lib/activity"
 import { render, type Sender } from "@/lib/email-campaigns/render"
-import { addContacts, getCampaign, updateCampaign, MAX_CONTACTS, type Contact } from "@/lib/email-campaigns/store"
+import { getCampaign, updateCampaign } from "@/lib/email-campaigns/store"
 import { ADAPTERS, type ConnectPatch, type Ctx, type R } from "./adapters"
 import { MERGE } from "./payloads"
 import { EMAIL_RE } from "./platforms/common"
-import { getIntegration, listIntegrations, saveIntegration, type EmailIntegration } from "./store"
+import { getIntegration, listIntegrations, providerConfigured, saveIntegration, type EmailIntegration } from "./store"
 import { PLATFORMS, PROVIDER_NAME, scheduleProblem, type Provider, type PushInput, type RemoteList, type RemoteSender } from "./types"
 
 export type { R }
@@ -150,24 +150,6 @@ export async function setSender(userId: string, p: Provider, email: string, name
   return { ok: true, email: e }
 }
 
-// ── Import into the Alphaa list ───────────────────────────────────────────────
-
-const IMPORT_MAX = MAX_CONTACTS + 500
-
-export async function importList(userId: string, p: Provider): Promise<R<{ added: number; already: number; optedOut: number; overCap: number; skipped: number; total: number; listName: string }>> {
-  const i = await getIntegration(userId, p)
-  if (!i?.list) return { ok: false, error: "Pick which list to use first." }
-  const list = i.list
-  const at = new Date().toISOString()
-  const r = await run(userId, p, (c) => ADAPTERS[p].members(c, list.id, IMPORT_MAX, at))
-  if (!r.ok) return r
-  const contacts: Contact[] = r.contacts
-  const consent = `Imported from my ${PROVIDER_NAME[p]} ${PLATFORMS[p].listWord} “${list.name}”: only people subscribed to email there. ${PROVIDER_NAME[p]} keeps their sign up record.`
-  const added = await addContacts(userId, contacts, `${p}:${list.id}`, consent)
-  await saveIntegration(userId, p, { lastImport: { at, added: added.added, skipped: r.skipped, listId: list.id } })
-  return { ok: true, ...added, skipped: r.skipped, listName: list.name }
-}
-
 // ── Hand an approved email to their platform ───────────────────────────────────
 
 async function senderFor(userId: string): Promise<(Sender & { replyEmail: string }) | null> {
@@ -178,7 +160,7 @@ async function senderFor(userId: string): Promise<(Sender & { replyEmail: string
   const address = s.emailOutreach?.address?.trim()
   if (!user || !address) return null
   const biz = user.businessName?.trim() || user.fullName?.trim() || "Your local business"
-  const replyEmail = s.emailOutreach?.sender?.replyTo || realEmail(user.email)
+  const replyEmail = realEmail(user.email)
   return { biz, signOff: user.fullName?.trim() ? `${user.fullName.trim()}\n${biz}` : biz, replyTo: replyEmail, replyEmail, address, city: user.city }
 }
 
@@ -207,7 +189,7 @@ export async function pushCampaign(userId: string, p: Provider, campaignId: stri
     const made = await run(userId, p, (c) => ADAPTERS[p].draft(c, input))
     if (!made.ok) return made
     const at = new Date().toISOString()
-    await updateCampaign(campaignId, { status: "sent", startedAt: at, via: { provider: p, remoteId: made.remoteId, listName: list.name, at, url: made.url } })
+    await updateCampaign(campaignId, { status: "handed", startedAt: at, via: { provider: p, remoteId: made.remoteId, listName: list.name, at, url: made.url } })
     await logActivity(userId, "email_campaign_handoff", `Put “${row.c.subject}” in your ${PROVIDER_NAME[p]} as a draft for “${list.name}”`, "", { campaignId, provider: p })
     if (when) {
       const sch = await scheduleCampaign(userId, p, campaignId, when)
@@ -233,4 +215,11 @@ export async function scheduleCampaign(userId: string, p: Provider, campaignId: 
   await updateCampaign(campaignId, { via: { ...via, scheduledFor: r.scheduledFor }, sentAt: r.scheduledFor })
   await logActivity(userId, "email_campaign_scheduled", `Scheduled “${row.c.subject}” in ${PROVIDER_NAME[p]}`, "", { campaignId, provider: p, scheduledFor: r.scheduledFor })
   return { ok: true, scheduledFor: r.scheduledFor }
+}
+
+/** The brand's connected platform when an email can be handed to it now (list picked, From set), else null. */
+export async function readyPlatform(userId: string): Promise<Provider | null> {
+  const all = await listIntegrations(userId).catch(() => [])
+  const i = all.find((x) => providerConfigured(x.provider) && x.list && x.status !== "broken" && (PLATFORMS[x.provider].sender === "default" || !!x.fromEmail))
+  return i?.provider ?? null
 }

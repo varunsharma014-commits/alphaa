@@ -213,7 +213,7 @@ export function BrandStudio() {
 const SWITCHES = [
   { title: "Post for me", sub: "Blog posts and Google updates go live on their own", on: true, yes: "Done. Your posts go out on time, every week.", no: "Got it. I’ll check with you before each post." },
   { title: "Thank my happy customers", sub: "Replies to 4 and 5 star reviews", on: true, yes: "Every happy customer hears back the same day.", no: "Got it. Every reply waits for you." },
-  { title: "Email my customers", sub: "People who said yes to hearing from you", on: false, yes: "Past customers hear from you, without you writing a word.", no: "Got it. I’ll ask before every email." },
+  { title: "Email my customers", sub: "People who said yes to hearing from you", on: false, yes: "Your monthly email waits in your email platform, ready to send. You didn’t write a word.", no: "Got it. I’ll ask before every email." },
 ]
 export function Autopilot() {
   const [on, setOn] = useState(SWITCHES.map((s) => s.on))

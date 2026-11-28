@@ -66,7 +66,7 @@ export async function autopilotMessages(user: User): Promise<Message[]> {
   if (!social) {
     out.push(agent([
       { kind: "text", text: "Social posts, review replies and email campaigns" },
-      { kind: "text", text: "These come with the Pro plan: I post your social media and Google listing updates, reply to your reviews and email your past customers. Google and Meta ads come with Growth, in early access." },
+      { kind: "text", text: "These come with the Pro plan: I post your social media and Google listing updates, reply to your reviews and write emails for your past customers. Google and Meta ads come with Growth, in early access." },
       { kind: "chips", items: [{ label: "See the Pro plan", action: { type: "link", href: "/dashboard/upgrade?plan=pro" }, primary: true }] },
     ], "ap-growth"))
     return out
@@ -79,8 +79,8 @@ export async function autopilotMessages(user: User): Promise<Message[]> {
   ], "ap-social"))
 
   out.push(agent([
-    { kind: "text", text: "Email to your past customers (one a month at most)" },
-    { kind: "chips", items: [op({ op: "set", key: "email", value: "ask" }, "Ask me before each send", (a.email ?? "ask") === "ask"), op({ op: "set", key: "email", value: "auto" }, "Send without asking", a.email === "auto")] },
+    { kind: "text", text: "This month’s email to your past customers (I put it in your email platform as a draft; it never sends on its own)" },
+    { kind: "chips", items: [op({ op: "set", key: "email", value: "ask" }, "Ask me first", (a.email ?? "ask") === "ask"), op({ op: "set", key: "email", value: "auto" }, "Put it there without asking", a.email === "auto")] },
   ], "ap-email"))
 
   if (!growth) {

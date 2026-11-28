@@ -22,13 +22,13 @@ export type PlatformMeta = {
 }
 
 export const PLATFORMS: Record<Provider, PlatformMeta> = {
-  mailchimp: { id: "mailchimp", name: "Mailchimp", mark: "Mc", auth: "oauth", listWord: "audience", sender: "default", blurb: "Import your audience, or send my emails through your Mailchimp." },
-  klaviyo: { id: "klaviyo", name: "Klaviyo", mark: "Kl", auth: "key", listWord: "list", sender: "default", blurb: "Import your list, or send my emails through your Klaviyo." },
-  constantcontact: { id: "constantcontact", name: "Constant Contact", mark: "CC", auth: "oauth", listWord: "list", sender: "pick", blurb: "Import your contact list, or send my emails through your Constant Contact." },
-  brevo: { id: "brevo", name: "Brevo", mark: "Br", auth: "key", listWord: "list", sender: "pick", blurb: "Import your list, or send my emails through your Brevo." },
-  mailerlite: { id: "mailerlite", name: "MailerLite", mark: "ML", auth: "key", listWord: "group", sender: "type", blurb: "Import a group, or send my emails through your MailerLite." },
-  activecampaign: { id: "activecampaign", name: "ActiveCampaign", mark: "AC", auth: "key_url", listWord: "list", sender: "type", blurb: "Import a list, or send my emails through your ActiveCampaign." },
-  kit: { id: "kit", name: "Kit", mark: "Kt", auth: "key", listWord: "tag", sender: "pick", blurb: "Import subscribers with a tag, or send my emails as a Kit broadcast." },
+  mailchimp: { id: "mailchimp", name: "Mailchimp", mark: "Mc", auth: "oauth", listWord: "audience", sender: "default", blurb: "I put each email in your Mailchimp as a draft, ready to send to your audience." },
+  klaviyo: { id: "klaviyo", name: "Klaviyo", mark: "Kl", auth: "key", listWord: "list", sender: "default", blurb: "I put each email in your Klaviyo as a draft, ready to send to your list." },
+  constantcontact: { id: "constantcontact", name: "Constant Contact", mark: "CC", auth: "oauth", listWord: "list", sender: "pick", blurb: "I put each email in your Constant Contact as a draft, ready to send to your list." },
+  brevo: { id: "brevo", name: "Brevo", mark: "Br", auth: "key", listWord: "list", sender: "pick", blurb: "I put each email in your Brevo as a draft, ready to send to your list." },
+  mailerlite: { id: "mailerlite", name: "MailerLite", mark: "ML", auth: "key", listWord: "group", sender: "type", blurb: "I put each email in your MailerLite as a draft, ready to send to your group." },
+  activecampaign: { id: "activecampaign", name: "ActiveCampaign", mark: "AC", auth: "key_url", listWord: "list", sender: "type", blurb: "I put each email in your ActiveCampaign as a draft, ready to send to your list." },
+  kit: { id: "kit", name: "Kit", mark: "Kt", auth: "key", listWord: "tag", sender: "pick", blurb: "I put each email in your Kit as a draft broadcast, ready to send to a tag." },
 }
 
 export const PROVIDER_NAME = Object.fromEntries(PROVIDERS.map((p) => [p, PLATFORMS[p].name])) as Record<Provider, string>

@@ -47,7 +47,6 @@ export const BASE_CREDIT_COSTS: Partial<Record<QuotaKind, number>> = {
   "publish:social": 0.5,
   "publish:gbp": 0.5,
   "publish:site": 1,
-  email_send: 0.01, // per recipient: a 2,000-person send = 20 credits
   ad_change: 0.5,
   data_usd: 4, // per $1 of paid data (search results, ads, ratings)
   ai_cost_usd: CREDITS_PER_AI_DOLLAR, // per $1 of extra AI headroom today

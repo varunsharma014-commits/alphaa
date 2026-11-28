@@ -1,9 +1,8 @@
 // Constant Contact API v3 (OAuth 2, https://api.cc.email/v3). Pure builders + parsers.
 // Docs: developer.constantcontact.com/api_guide (server_flow, email_campaign_create,
 // email_campaign_activity_update, email_campaign_create_schedule, design_code_emails).
-import type { Contact } from "@/lib/email-campaigns/store"
 import type { PushInput, RemoteList, RemoteSender } from "../types"
-import { cleanEmail, clip, contact, isoZ, num } from "./common"
+import { cleanEmail, clip, isoZ, num } from "./common"
 
 export const CC_API = "https://api.cc.email/v3"
 export const CC_AUTH = "https://authz.constantcontact.com/oauth2/default/v1"
@@ -61,20 +60,6 @@ export function ccNext(j: unknown): string | null {
 export function parseCcLists(j: unknown): { lists: RemoteList[]; next: string | null } {
   const rows = (j as { lists?: { list_id?: string; name?: string; membership_count?: number }[] })?.lists ?? []
   return { lists: rows.filter((l) => l.list_id && l.name).map((l) => ({ id: l.list_id!, name: clip(l.name, 120), count: num(l.membership_count) })), next: ccNext(j) }
-}
-
-/** Only implicit / explicit permission to send. Unsubscribed, pending, temp hold and not set stay out. */
-export function parseCcContacts(j: unknown, at: string): { contacts: Contact[]; skipped: number; next: string | null } {
-  const rows = (j as { contacts?: { email_address?: { address?: string; permission_to_send?: string }; first_name?: string; last_name?: string }[] })?.contacts ?? []
-  const contacts: Contact[] = []
-  let skipped = 0
-  for (const r of rows) {
-    const e = cleanEmail(r.email_address?.address)
-    const ok = r.email_address?.permission_to_send === "implicit" || r.email_address?.permission_to_send === "explicit"
-    if (!e || !ok) { skipped++; continue }
-    contacts.push(contact(e, r.first_name, r.last_name, at, "constantcontact"))
-  }
-  return { contacts, skipped, next: ccNext(j) }
 }
 
 /** Custom code emails must carry [[trackingImage]] inside <body>, and must not contain "[#", "${" or "<@". */

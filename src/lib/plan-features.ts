@@ -2,7 +2,7 @@
 // upgrade screen and anywhere else a plan is described. Plans set 2026-11-26 (owner decision):
 //   Starter $99  = AI search (AEO) only: getting named by ChatGPT, Gemini, Claude and Perplexity.
 //   Pro     $499 = everything except ads: + social, Google Business Profile posts, review
-//                  replies, email to past customers, lead tracking, up to 3 locations.
+//                  replies, customer emails (written by us, sent by their email platform), lead tracking, up to 3 locations.
 //   Growth  $799 = Pro + Google or Meta ads for 1 ad account (+$200/mo per additional ad account, Google or Meta).
 //                  Early access (no checkout) until Google and Meta approve ads access.
 // Only shipped features go here. Growth lives in lib/growth.ts with its early-access switch.
@@ -26,7 +26,7 @@ export const PRO_FEATURES = [
   "3 branded social posts a week for Facebook, Instagram and LinkedIn, ready to publish in one tap",
   "4 Google Business Profile posts a week",
   "Replies to your Google reviews, in your voice",
-  "Emails that bring past customers back",
+  "Customer emails written for you, ready to send in your email platform (Klaviyo, Mailchimp, Brevo…)",
   "See which calls, emails and forms your marketing brought in",
   "4 blog posts a month and 20 customer questions checked every week",
   "Competitor benchmarking",

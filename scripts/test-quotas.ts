@@ -73,7 +73,6 @@ async function main() {
     assert.equal(limitsFor("starter", "sandbox_question").day, 20)
     assert.equal(limitsFor("pro", "sandbox_question").day, 50)
     assert.equal(limitsFor("growth", "ad_plan").month, 4)
-    assert.equal(limitsFor("pro", "email_send").day, 2000) // list cap
     assert.deepEqual(limitsFor("starter", "ai_cost_usd"), { day: 1, month: 10 })
     assert.deepEqual(limitsFor("pro", "ai_cost_usd"), { day: 4, month: 40 })
     assert.deepEqual(limitsFor("growth", "ai_cost_usd"), { day: 8, month: 80 })
@@ -125,7 +124,7 @@ async function main() {
     const ai = quotaMessage("ai_cost_usd", "day", 4, "pro", now)
     assert.match(ai, /^I've done all the work your plan covers today, so I'm pausing new writing and research until tomorrow, or move to Growth for more\./)
     assert.doesNotMatch(ai, /\$/) // never money in the owner's words
-    assert.match(quotaMessage("email_send", "month", 0, "starter", now), /doesn't include emails yet, or move to Pro/)
+    assert.match(quotaMessage("content_piece:email", "month", 0, "starter", now), /doesn't include customer emails yet, or move to Pro/)
   })
 
   await test("QUOTAS_JSON overrides: plan, '*' and null", () => {

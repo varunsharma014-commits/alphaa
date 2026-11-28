@@ -13,7 +13,8 @@ import { gadsAvailable } from "@/lib/gads/oauth"
 import { getGadsAccount } from "@/lib/gads/store"
 import { connectAdsChip } from "@/lib/gads/thread"
 import { metaAdsChannel } from "@/lib/metaads/channel"
-import { getContacts } from "@/lib/email-campaigns/store"
+import { readyPlatform } from "@/lib/email-integrations/client"
+import { PROVIDER_NAME } from "@/lib/email-integrations/types"
 import type { User } from "@prisma/client"
 
 type Row = { name: string; detail: string; status: string; ok: boolean }
@@ -86,9 +87,9 @@ export async function channelsMessages(user: User): Promise<Message[]> {
   rows.push(meta.row)
   if (meta.chip && !chips.some((c) => c.label === meta.chip!.label)) chips.push(meta.chip)
   if (pro) {
-    const [contacts, s2] = await Promise.all([getContacts(user.id), getAgentSettings(user.id)])
-    const ready = contacts.length > 0 && !!s2.emailOutreach?.address
-    rows.push({ name: "Email marketing", detail: contacts.length ? `${contacts.length.toLocaleString("en-US")} past customers on your list` : "Emails that bring past customers back", status: ready ? "Ready" : contacts.length ? "Add your address" : "Add your customers", ok: ready })
+    const [tool, s2] = await Promise.all([readyPlatform(user.id), getAgentSettings(user.id)])
+    const ready = !!tool && !!s2.emailOutreach?.address
+    rows.push({ name: "Email marketing", detail: tool ? `I write the emails, ${PROVIDER_NAME[tool]} sends them` : "I write emails that bring past customers back and put them in your email platform", status: ready ? "Ready" : tool ? "Add your address" : "Connect your email platform", ok: ready })
     if (!ready) chips.push({ label: "Set up customer emails", action: { type: "thread", topic: "email" } })
   } else {
     rows.push({ name: "Email marketing", detail: "Emails that bring past customers back", status: "Pro plan", ok: false })

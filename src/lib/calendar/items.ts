@@ -2,7 +2,7 @@
 //   social   social_post (lib/social/store), one item per post, per platform it goes to
 //   google   GbpPost (scheduled by the week run / approvals, published by /api/cron/due + gbp-posts)
 //   website  post_draft rows (scheduled site posts, published by /api/cron/site-posts)
-//   email    email_campaign rows (scheduled sends go out from /api/cron/due)
+//   email    email_campaign rows handed to the business’s email platform (it sends them; not movable)
 // Drafts with no time sit in the "waiting" tray; dropping one on the calendar schedules it.
 import { hasPlaceholders } from "@/lib/brackets" // site posts: Markdown links are not placeholders
 import type { User } from "@prisma/client"
@@ -13,7 +13,8 @@ import { consentCurrent } from "@/lib/auto-approve-text"
 import { listAccounts } from "@/lib/social/store"
 import type { SocialPlatform, SocialPost } from "@/lib/social/types"
 import { PLATFORM_NAME } from "@/lib/social/types"
-import { getContacts, listCampaigns } from "@/lib/email-campaigns/store"
+import { listCampaigns } from "@/lib/email-campaigns/store"
+import { PROVIDER_NAME } from "@/lib/email-integrations/types"
 import { imageUrl } from "@/lib/images"
 import { headlineOf, short } from "@/lib/workspace/common"
 import { statsLine } from "@/lib/social/stats"
@@ -21,7 +22,7 @@ import { windowEndFor } from "./rules"
 import type { Channel } from "./best-time"
 
 export type CalKind = "social" | "gbp" | "site" | "email"
-export type CalStatus = "scheduled" | "planned" | "draft" | "published" | "failed" | "sending"
+export type CalStatus = "scheduled" | "planned" | "draft" | "published" | "failed" | "sending" | "handed"
 export type CalItem = {
   key: string
   kind: CalKind
@@ -62,7 +63,7 @@ export async function socialRows(userId: string, take = 200, id?: string): Promi
 export async function calendarItems(user: User, from: Date, to: Date): Promise<CalItem[]> {
   const userId = user.id
   const pro = hasPro(user)
-  const [s, accounts, posts, gbp, drafts, campaigns, integ, contacts] = await Promise.all([
+  const [s, accounts, posts, gbp, drafts, campaigns, integ] = await Promise.all([
     getAgentSettings(userId),
     pro ? listAccounts(userId).catch(() => []) : Promise.resolve([]),
     pro ? socialRows(userId).catch(() => []) : Promise.resolve([]),
@@ -73,7 +74,6 @@ export async function calendarItems(user: User, from: Date, to: Date): Promise<C
     db.mockActivity.findMany({ where: { userId, type: "post_draft" }, orderBy: { createdAt: "desc" }, take: 150, select: { id: true, createdAt: true, metadata: true } }),
     pro ? listCampaigns(userId, 40).catch(() => []) : Promise.resolve([]),
     db.integration.findUnique({ where: { userId }, select: { gmbAccountId: true, gmbLocationId: true } }),
-    pro ? getContacts(userId).catch(() => []) : Promise.resolve([]),
   ])
   const inRange = (iso: string | null | undefined) => { if (!iso) return false; const t = Date.parse(iso); return t >= from.getTime() && t <= to.getTime() }
   const recent = (d: Date) => Date.now() - d.getTime() < WAITING_DAYS * 86_400_000
@@ -138,17 +138,23 @@ export async function calendarItems(user: User, from: Date, to: Date): Promise<C
     })
   }
 
-  // Email
+  // Email: I never send customer emails (owner decision 2026-11-28). A handed-off email shows at the
+  // time the owner picked in their platform ("Scheduled in Mailchimp"), else at the hand-off
+  // ("Handed to Mailchimp"); a draft waits in the tray. None can be moved here.
   for (const r of campaigns) {
     const c = r.c
-    const at = c.status === "sent" ? c.sentAt ?? c.startedAt ?? null : c.status === "sending" || c.status === "failed" ? c.startedAt ?? null : c.status === "scheduled" ? c.scheduledFor ?? null : null
-    const status: CalStatus = c.status === "sent" ? "published" : c.status === "sending" ? "sending" : c.status === "failed" ? "failed" : c.status === "scheduled" ? "scheduled" : "draft"
+    const tool = c.via ? PROVIDER_NAME[c.via.provider] ?? "your email platform" : null
+    const at = c.via ? c.via.scheduledFor ?? c.via.at : null
+    const status: CalStatus = c.via ? (c.via.scheduledFor ? "scheduled" : "handed") : "draft"
     if (at ? !inRange(at) : !(status === "draft" && recent(r.createdAt))) continue
-    const why = status === "published" ? "It already went out." : status === "sending" ? "It’s sending right now." : status === "failed" ? "It didn’t send." : !s.emailOutreach?.address ? "Add your business mailing address first (the law requires it on every email)." : !contacts.length ? "Add your customers first." : null
+    const why = c.via
+      ? (c.via.scheduledFor ? `${tool} sends it at this time. Change it in ${tool}.` : `It waits in ${tool} as a draft. Send or schedule it there.`)
+      : !s.emailOutreach?.address ? "Add your business mailing address first (the law requires it on every email)." : "Put it in your email platform from Email & Flows. You pick the time there."
     out.push({
       key: `email:${r.id}`, kind: "email", id: r.id, channels: ["email"], title: c.subject, text: short(c.preview || c.paragraphs?.[0] || "", 220), image: null,
-      status, at, movable: !why, why, ownerOk: status === "scheduled", windowEnd: null,
-      links: [], result: status === "published" && c.sent != null ? `Sent to ${c.sent.toLocaleString("en-US")}` : c.error && status !== "published" ? c.error : null,
+      status, at, movable: false, why, ownerOk: status === "scheduled", windowEnd: null,
+      links: c.via?.url ? [{ label: `Open in ${tool}`, url: c.via.url }] : [],
+      result: c.via ? (c.via.scheduledFor ? `Scheduled in ${tool} for “${c.via.listName}”` : `Handed to ${tool} for “${c.via.listName}”`) : null,
     })
   }
 

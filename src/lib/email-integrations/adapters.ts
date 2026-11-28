@@ -1,11 +1,10 @@
 // One adapter per email platform, all with the same shape (lib/email-integrations/client.ts drives them).
 // Every call acts inside the owner's own account. Nothing here sends: `draft` makes a DRAFT campaign and
 // `schedule` only runs when the owner picked a time.
-import type { Contact } from "@/lib/email-campaigns/store"
 import {
   KLAVIYO_KEY_RE, klaviyoAssignTemplateBody, klaviyoCampaignBody, klaviyoEditUrl, klaviyoError, klaviyoHeaders, klaviyoScheduleBody, klaviyoSendJobBody, klaviyoTemplateBody,
   mailchimpAuthUrl, mailchimpCampaignBody, mailchimpContentBody, mailchimpEditUrl, mailchimpError, mailchimpScheduleBody, mailchimpTokenBody, parseKlaviyoAccount,
-  parseKlaviyoCampaign, parseKlaviyoLists, parseKlaviyoProfiles, parseMailchimpLists, parseMailchimpMembers, parseMailchimpMetadata, quarterHour,
+  parseKlaviyoCampaign, parseKlaviyoLists, parseMailchimpLists, parseMailchimpMetadata, quarterHour,
 } from "./payloads"
 import * as CC from "./platforms/constantcontact"
 import * as BR from "./platforms/brevo"
@@ -28,7 +27,6 @@ export interface Adapter {
   exchange?(code: string): Promise<R<{ patch: ConnectPatch }>>
   refresh?(i: EmailIntegration, refreshToken: string): Promise<R<{ patch: Partial<ConnectPatch> & { token: string } }>>
   lists(c: Ctx): Promise<R<{ lists: RemoteList[] }>>
-  members(c: Ctx, listId: string, max: number, at: string): Promise<R<{ contacts: Contact[]; skipped: number }>>
   senders?(c: Ctx): Promise<R<{ senders: RemoteSender[] }>>
   draft(c: Ctx, p: PushInput): Promise<R<{ remoteId: string; url: string | null }>>
   schedule(c: Ctx, remoteId: string, iso: string): Promise<R<{ scheduledFor: string }>>
@@ -69,20 +67,6 @@ const mailchimp: Adapter = {
     if (r.status === 401) return authFail("Mailchimp")
     return r.status === 200 ? { ok: true, lists: parseMailchimpLists(r.json) } : fail(mailchimpError(r.json))
   },
-  async members({ i, token }, listId, max, at) {
-    const contacts: Contact[] = []
-    let skipped = 0
-    for (let offset = 0; offset < max; offset += 1000) {
-      const r = await call(`${i.apiBase}/lists/${encodeURIComponent(listId)}/members?status=subscribed&count=1000&offset=${offset}&fields=members.email_address,members.status,members.full_name,members.merge_fields,total_items`, { headers: mcH(token) })
-      if (r.status === 401) return authFail("Mailchimp")
-      if (r.status !== 200) return fail(mailchimpError(r.json))
-      const got = parseMailchimpMembers(r.json, at)
-      contacts.push(...got.contacts)
-      skipped += got.skipped
-      if (got.contacts.length + got.skipped < 1000) break
-    }
-    return { ok: true, contacts, skipped }
-  },
   async draft({ i, token }, p) {
     const made = await call(`${i.apiBase}/campaigns`, { method: "POST", headers: mcH(token), body: json(mailchimpCampaignBody(p)) })
     const mid = made.json as { id?: string; web_id?: number } | null
@@ -121,21 +105,6 @@ const klaviyo: Adapter = {
       url = got.next
     }
     return { ok: true, lists }
-  },
-  async members({ token }, listId, max, at) {
-    const contacts: Contact[] = []
-    let skipped = 0
-    let url: string | null = `${KV}/lists/${encodeURIComponent(listId)}/profiles/?fields[profile]=email,first_name,last_name,subscriptions&additional-fields[profile]=subscriptions&page[size]=100`
-    for (let page = 0; url && contacts.length + skipped < max && page < 40; page++) {
-      const r = await call(url, { headers: klaviyoHeaders(token) })
-      if (isAuth(r.status)) return authFail("Klaviyo")
-      if (r.status !== 200) return fail(klaviyoError(r.json))
-      const got = parseKlaviyoProfiles(r.json, at)
-      contacts.push(...got.contacts)
-      skipped += got.skipped
-      url = got.next
-    }
-    return { ok: true, contacts, skipped }
   },
   async draft({ i, token }, p) {
     if (!i.fromEmail) return fail("Klaviyo has no default sender address. Add one in Klaviyo (Settings, then Email), then try again.")
@@ -207,21 +176,6 @@ const constantcontact: Adapter = {
     }
     return { ok: true, lists }
   },
-  async members({ token }, listId, max, at) {
-    const contacts: Contact[] = []
-    let skipped = 0
-    let url: string | null = `${CC.CC_API}/contacts?lists=${encodeURIComponent(listId)}&status=active&limit=500`
-    for (let page = 0; url && contacts.length + skipped < max && page < 10; page++) {
-      const r = await call(url, { headers: ccH(token) })
-      if (isAuth(r.status)) return authFail("Constant Contact")
-      if (r.status !== 200) return fail(CC.ccError(r.json))
-      const got = CC.parseCcContacts(r.json, at)
-      contacts.push(...got.contacts)
-      skipped += got.skipped
-      url = got.next
-    }
-    return { ok: true, contacts, skipped }
-  },
   senders: ({ token }) => ccSenders(token),
   async draft({ token }, p) {
     if (!p.fromEmail) return fail("Pick which confirmed address it comes from first.")
@@ -264,20 +218,6 @@ const brevo: Adapter = {
     }
     return { ok: true, lists }
   },
-  async members({ token }, listId, max, at) {
-    const contacts: Contact[] = []
-    let skipped = 0
-    for (let offset = 0; offset < max; offset += BR.BREVO_CONTACT_PAGE) {
-      const r = await call(`${BR.BREVO_API}/contacts/lists/${encodeURIComponent(listId)}/contacts?limit=${BR.BREVO_CONTACT_PAGE}&offset=${offset}`, { headers: BR.brevoHeaders(token) })
-      if (isAuth(r.status)) return authFail("Brevo")
-      if (r.status !== 200) return fail(BR.brevoError(r.json))
-      const got = BR.parseBrevoContacts(r.json, listId, at)
-      contacts.push(...got.contacts)
-      skipped += got.skipped
-      if (got.contacts.length + got.skipped < BR.BREVO_CONTACT_PAGE) break
-    }
-    return { ok: true, contacts, skipped }
-  },
   async senders({ token }) {
     const r = await call(`${BR.BREVO_API}/senders`, { headers: BR.brevoHeaders(token) })
     if (isAuth(r.status)) return authFail("Brevo")
@@ -318,22 +258,6 @@ const mailerlite: Adapter = {
       if (page >= got.lastPage) break
     }
     return { ok: true, lists }
-  },
-  async members({ token }, listId, max, at) {
-    const contacts: Contact[] = []
-    let skipped = 0
-    let cursor: string | null = null
-    for (let page = 0; page < 10 && contacts.length + skipped < max; page++) {
-      const r = await call(`${ML.ML_API}/groups/${encodeURIComponent(listId)}/subscribers?filter[status]=active&limit=1000${cursor ? `&cursor=${encodeURIComponent(cursor)}` : ""}`, { headers: ML.mlHeaders(token) })
-      if (isAuth(r.status)) return authFail("MailerLite")
-      if (r.status !== 200) return fail(ML.mlError(r.json))
-      const got = ML.parseMlSubscribers(r.json, at)
-      contacts.push(...got.contacts)
-      skipped += got.skipped
-      cursor = got.next
-      if (!cursor) break
-    }
-    return { ok: true, contacts, skipped }
   },
   async draft({ token }, p) {
     if (!p.fromEmail) return fail("Type the From address you verified in MailerLite first.")
@@ -376,20 +300,6 @@ const activecampaign: Adapter = {
       if (got.lists.length < AC.AC_PAGE || lists.length >= got.total) break
     }
     return { ok: true, lists }
-  },
-  async members({ i, token }, listId, max, at) {
-    const contacts: Contact[] = []
-    let skipped = 0
-    for (let offset = 0; offset < max; offset += AC.AC_PAGE) {
-      const r = await call(acUrl(i, AC.acContactsPath(listId, offset)), { headers: AC.acHeaders(token) })
-      if (isAuth(r.status)) return authFail("ActiveCampaign")
-      if (r.status !== 200) return fail(AC.acError(r.json))
-      const got = AC.parseAcContacts(r.json, at)
-      contacts.push(...got.contacts)
-      skipped += got.skipped
-      if (got.contacts.length + got.skipped < AC.AC_PAGE) break
-    }
-    return { ok: true, contacts, skipped }
   },
   async draft({ i, token }, p) {
     const h = AC.acHeaders(token)
@@ -440,22 +350,6 @@ const kit: Adapter = {
       if (!after) break
     }
     return { ok: true, lists }
-  },
-  async members({ token }, listId, max, at) {
-    const contacts: Contact[] = []
-    let skipped = 0
-    let after: string | null = null
-    for (let page = 0; page < 10 && contacts.length + skipped < max; page++) {
-      const r = await call(`${KT.KIT_API}/tags/${encodeURIComponent(listId)}/subscribers?status=active&per_page=1000${after ? `&after=${encodeURIComponent(after)}` : ""}`, { headers: KT.kitHeaders(token) })
-      if (isAuth(r.status)) return authFail("Kit")
-      if (r.status !== 200) return fail(KT.kitError(r.json))
-      const got = KT.parseKitSubscribers(r.json, at)
-      contacts.push(...got.contacts)
-      skipped += got.skipped
-      after = got.next
-      if (!after) break
-    }
-    return { ok: true, contacts, skipped }
   },
   async senders({ token }) {
     const r = await call(`${KT.KIT_API}/account`, { headers: KT.kitHeaders(token) })
