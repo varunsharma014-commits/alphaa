@@ -16,6 +16,7 @@ import { TopicPlan } from "./TopicPlan"
 import { KeywordsPanel } from "./KeywordsPanel"
 import { BacklinksPanel } from "./BacklinksPanel"
 import { TrendingPanel } from "./TrendingPanel"
+import { CompetitorPaidPanel } from "./CompetitorPaidPanel"
 import type { WorkingCard } from "@/lib/workspace/research"
 import "./research.css"
 
@@ -310,6 +311,7 @@ export function ResearchView({ data }: { data: ResearchData }) {
               actions={<><Button variant="primary" onClick={() => { setAdding("open"); setAddErr(null) }}>Add a competitor</Button><Button loading={finding} onClick={() => void findAgain()}>Find them for me</Button></>}
             />
           )}
+          {data.intel && comps.length > 0 && <CompetitorPaidPanel intel={data.intel} />}
           {data.hiddenComps > 0 && comps.length > 0 && <p className="ax-note">I left out {data.hiddenComps} site{data.hiddenComps === 1 ? "" : "s"} that aren’t competitors (wikis, directories, platforms or other industries).</p>}
 
           <SectionHeader title="Pages they have that you don’t" sub={data.compared ? `I compared your site with ${data.compared} competitor site${data.compared === 1 ? "" : "s"}.` : "I compare your site with your competitors’ and list the pages they have that you don’t."} />

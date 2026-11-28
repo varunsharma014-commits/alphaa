@@ -1,0 +1,8 @@
+{"success":true,"credits_remaining":997,"credits_charged":1,"cursor":"abc","results":[
+ {"ad_archive_id":"900001","ad_id":null,"collation_id":"c1","collation_count":2,"page_id":"222","page_name":"Maple Dental Ottawa","start_date":1790812800,"end_date":1795910400,"is_active":true,"publisher_platform":["FACEBOOK","INSTAGRAM"],
+  "snapshot":{"body":{"text":"New patients get a free whitening kit with their first cleaning. Book online in 60 seconds."},"cards":[],"cta_text":"Book now","cta_type":"BOOK_TRAVEL","display_format":"IMAGE","link_url":"https://mapledental.example/book","images":[{"original_image_url":"https://scontent.example/x.jpg"}],"videos":[]}},
+ {"ad_archive_id":"900002","ad_id":null,"page_id":"222","page_name":"Maple Dental Ottawa","start_date":1795305600,"end_date":1795910400,"is_active":true,"publisher_platform":["INSTAGRAM"],
+  "snapshot":{"body":{"text":"Meet Dr. Lee, who has been calming nervous patients for years."},"cards":[],"display_format":"VIDEO","link_url":"https://mapledental.example","images":[],"videos":[{"video_hd_url":"https://video.example/v.mp4"}]}},
+ {"ad_archive_id":"900003","page_id":"222","page_name":"Maple Dental Ottawa","start_date":"1794096000","end_date":"1794700800","is_active":false,"publisher_platform":["FACEBOOK"],
+  "snapshot":{"body":{"text":"{{product.brand}}"},"cards":[{"title":"Cleaning","body":"Gentle cleanings for the whole family"},{"title":"Implants","body":"Implant consults this month"}],"display_format":"DCO","images":[],"videos":[]}}
+]}

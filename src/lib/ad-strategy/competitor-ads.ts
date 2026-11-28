@@ -3,17 +3,21 @@
 // The Transparency Center shows a picture of each text ad, not its words, so Haiku reads the words
 // off the newest few pictures (copied as written, nothing added). An ad whose words can't be read
 // keeps its format and dates only.
-// Competitors' Meta (Facebook / Instagram) ads have no source: Meta's Ad Library API only returns
-// political and issue ads in the US and Canada. The plan says so and leans on the playbook's hook
-// types for Meta.
+// Competitors' Meta (Facebook / Instagram) and LinkedIn ads come from ScrapeCreators when
+// SCRAPECREATORS_API_KEY is set (lib/competitor-intel.ts, stored monthly; facts + my paraphrase only).
+// Without it Meta's own Ad Library API only returns political and issue ads in the US and Canada,
+// so the plan says so and leans on the playbook's hook types for Meta.
 import { relevantCompetitors } from "@/lib/competitor-relevance"
 import { db } from "@/lib/db"
 import { claudeFor } from "@/lib/claude"
 import { safeFetch } from "@/lib/safe-fetch"
 import { adsForDomain, dataforseoConfigured } from "@/lib/dataforseo"
-import { activeAds, META_ADS_NOTE, toCompetitorAd, type CompetitorAd } from "./competitor-ad-rows"
+import { readyIntel, planKeywords } from "@/lib/competitor-intel"
+import { activeAds, fromSocialAd, META_ADS_NOTE, toCompetitorAd, type CompetitorAd } from "./competitor-ad-rows"
 
 export { activeAds, META_ADS_NOTE, toCompetitorAd, type CompetitorAd }
+
+export type CompetitorPull = { looked: string[]; ads: CompetitorAd[]; note: string | undefined; keywords: ReturnType<typeof planKeywords> }
 
 const anthropic = claudeFor("ad-plan")
 
@@ -61,12 +65,17 @@ async function readAdPictures(urls: string[]): Promise<string[]> {
 }
 
 /** Active Google search ads for the owner's real competitors. Empty when DataForSEO is off or nothing runs. */
-export async function competitorAds(userId: string, country: string | null): Promise<{ looked: string[]; ads: CompetitorAd[]; note: string }> {
+export async function competitorAds(userId: string, country: string | null): Promise<CompetitorPull> {
   // Only real competitors (shared gate): never look up ads for a wiki, a directory or another industry.
   const all = await db.competitor.findMany({ where: { userId }, orderBy: { createdAt: "asc" }, take: 30, select: { name: true, url: true, crawlData: true } })
   const rows = (await relevantCompetitors(userId, all)).slice(0, MAX_COMPETITORS)
   const looked = rows.map(nameOf).filter(Boolean)
-  if (!dataforseoConfigured() || !rows.length) return { looked, ads: [], note: META_ADS_NOTE }
+  // Stored monthly pull: Meta + LinkedIn ads (ScrapeCreators) and the Google searches they bid on.
+  const intel = rows.length ? await readyIntel(userId).catch(() => null) : null
+  const social = (intel?.social ?? []).filter((a) => looked.includes(a.competitor)).map(fromSocialAd)
+  const keywords = planKeywords((intel?.keywords ?? []).filter((k) => looked.includes(k.competitor)))
+  const note = intel?.social ? undefined : META_ADS_NOTE
+  if (!dataforseoConfigured() || !rows.length) return { looked, ads: social, note, keywords }
   const cc = (country ?? "US").toLowerCase()
   const found = await Promise.all(rows.map(async (c) => ({ name: nameOf(c), ads: activeAds((await adsForDomain(host(c.url), { country: cc, mode: "standard" }).catch(() => null)) ?? []).slice(0, PER) })))
   // Words for the newest text ads of each competitor (pictures of other formats aren't read).
@@ -82,7 +91,7 @@ export async function competitorAds(userId: string, country: string | null): Pro
     seen.add(k)
     ads.push(toCompetitorAd(a, f.name, text))
   }
-  // Ads with words first (the plan reads those), then the longest-running.
+  // Ads with words first (the plan reads those), then the longest-running. Meta/LinkedIn ads follow.
   ads.sort((x, y) => Number(!!y.text) - Number(!!x.text) || (y.daysRunning ?? 0) - (x.daysRunning ?? 0))
-  return { looked, ads: ads.slice(0, MAX_COMPETITORS * PER), note: META_ADS_NOTE }
+  return { looked, ads: [...ads.slice(0, MAX_COMPETITORS * PER), ...social.sort((x, y) => (y.daysRunning ?? 0) - (x.daysRunning ?? 0))], note, keywords }
 }

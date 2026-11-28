@@ -1,0 +1,4 @@
+{"success":true,"credits_remaining":996,"credits_charged":1,"paginationToken":"t1","isLastPage":true,"totalAds":2,"ads":[
+ {"id":"55501","description":"Dental offices lose hours a week to phone tag. See how our scheduling assistant fixes it.","headline":"Stop the phone tag","poster":"Maple Dental Ottawa","advertiser":"Maple Dental Ottawa","adType":"Single Image Ad","creativeType":"SPONSORED_STATUS_UPDATE","cta":"Learn more","url":"https://www.linkedin.com/ad-library/detail/55501","imageSources":["https://media.licdn.example/a.jpg"],"startDate":"2026-09-15","endDate":null},
+ {"id":"55502","description":"Unrelated company ad.","headline":"Hiring now","poster":"Maple Leaf Foods","advertiser":"Maple Leaf Foods","adType":"Video Ad","creativeType":"SPONSORED_VIDEO","url":"https://www.linkedin.com/ad-library/detail/55502","startDate":"2026-11-20","endDate":"2026-11-25"}
+]}

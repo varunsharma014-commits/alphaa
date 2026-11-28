@@ -177,14 +177,22 @@ export function AdPlanView({ s, images, rules, page, site, budget, inputs }: Pro
           <details className="x3-fold"><summary>Music you can use</summary><ul>{rules.music.map((r) => <li key={r}>{r}</li>)}</ul></details>
           <details className="x3-fold"><summary>Using AI safely</summary><ul>{rules.ai.map((r) => <li key={r}>{r}</li>)}</ul></details>
           <details className="x3-fold"><summary>Rules every ad follows</summary><ul>{[...rules.legal, ...(s.guardrails?.vertical ?? [])].map((r) => <li key={r}>{r}</li>)}</ul></details>
-          {((s.competitors?.ads.length ?? 0) > 0 || s.competitors?.note) && (
+          {((s.competitors?.ads.length ?? 0) > 0 || s.competitors?.note || (s.competitors?.keywords?.length ?? 0) > 0) && (
             <details className="x3-fold"><summary>What your competitors run</summary>
               <ul>
-                {(s.competitors?.ads.length ?? 0) > 0 && s.competitors!.ads[0].platform === "google" && <li>{s.competitors!.ads.length} Google search ads running now, from Google’s public ad library.</li>}
+                {(() => { const n = s.competitors?.ads.filter((a) => a.platform === "google").length ?? 0; return n > 0 ? <li>{n} Google search ads running now, from Google’s public ad library.</li> : null })()}
+                {s.competitors?.ads.filter((a) => (a.platform === "meta" || a.platform === "linkedin") && a.angle).slice(0, 6).map((a) => (
+                  <li key={a.url}>{a.page} on {a.platform === "meta" ? "Facebook and Instagram" : "LinkedIn"}: {a.angle}{a.daysRunning != null ? ` (running ${a.daysRunning} days${a.working ? ", probably working" : ""})` : ""}. <a href={a.url} target="_blank" rel="noopener noreferrer">See it</a></li>
+                ))}
                 {s.competitors!.cliches.map((c) => <li key={c}>They all: {c}</li>)}
                 {s.competitors!.gaps.map((g) => <li key={g}>Nobody: {g}</li>)}
                 {s.competitors?.note && <li>{s.competitors.note}</li>}
               </ul>
+            </details>
+          )}
+          {(s.competitors?.keywords?.length ?? 0) > 0 && (
+            <details className="x3-fold"><summary>Your competitors bid on these Google searches</summary>
+              <ul>{s.competitors!.keywords!.slice(0, 10).map((k) => <li key={k.keyword}><b>{k.keyword}</b>{k.volume != null ? `, ${k.volume.toLocaleString("en-US")} searches a month` : ""}{k.cpc != null ? `, about $${k.cpc.toFixed(2)} a click` : ""} ({k.competitors.join(", ")})</li>)}</ul>
             </details>
           )}
         </div>

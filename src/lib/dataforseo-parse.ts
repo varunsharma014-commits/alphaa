@@ -431,3 +431,47 @@ export function parseLocations(env: unknown): DfsLocation[] {
 
 /** "en" for the four countries Alphaa serves; Quebec businesses still get English results. */
 export const languageFor = (_cc: Country) => "en"
+
+// ── DataForSEO Labs: a domain's paid Google keywords ─────────────────────────────────────────────
+
+export type PaidKeyword = { keyword: string; volume: number | null; cpc: number | null; position: number | null; /** Estimated monthly clicks from the ad (DataForSEO's estimate). */ etv: number | null }
+export type PaidKeywords = {
+  /** How many Google searches DataForSEO saw this domain's ads on. */
+  total: number
+  keywords: PaidKeyword[]
+  /** DataForSEO's estimate of the monthly cost of those clicks (USD), null when it gave none. */
+  estSpend: number | null
+  estClicks: number | null
+}
+
+/**
+ * dataforseo_labs/google/ranked_keywords/live with item_types ["paid"]: the searches a domain's
+ * Google ads showed on. Only the keyword, volume, CPC, ad position and traffic estimates are kept
+ * (never the ad's own title or description). Null when the result is missing.
+ */
+export function parsePaidKeywords(result: unknown): PaidKeywords | null {
+  if (!isObj(result)) return null
+  const paid = isObj(result.metrics) && isObj(result.metrics.paid) ? result.metrics.paid : {}
+  const seen = new Set<string>()
+  const keywords: PaidKeyword[] = []
+  for (const it of items(result)) {
+    const kd = isObj(it.keyword_data) ? it.keyword_data : {}
+    const info = isObj(kd.keyword_info) ? kd.keyword_info : {}
+    const serp = isObj(it.ranked_serp_element) && isObj(it.ranked_serp_element.serp_item) ? it.ranked_serp_element.serp_item : {}
+    const keyword = str(kd.keyword)?.toLowerCase()
+    if (!keyword || seen.has(keyword) || (str(serp.type) && serp.type !== "paid")) continue
+    seen.add(keyword)
+    const cpc = num(info.cpc)
+    const etv = num(serp.etv)
+    keywords.push({ keyword: keyword.slice(0, 120), volume: num(info.search_volume), cpc: cpc === null ? null : Math.round(cpc * 100) / 100, position: num(serp.rank_group), etv: etv === null ? null : Math.round(etv * 10) / 10 })
+  }
+  keywords.sort((a, b) => (b.volume ?? 0) - (a.volume ?? 0))
+  const spend = num(paid.estimated_paid_traffic_cost)
+  const clicks = num(paid.etv)
+  return {
+    total: num(result.total_count) ?? num(paid.count) ?? keywords.length,
+    keywords,
+    estSpend: spend !== null && spend > 0 ? Math.round(spend) : null,
+    estClicks: clicks !== null && clicks > 0 ? Math.round(clicks) : null,
+  }
+}

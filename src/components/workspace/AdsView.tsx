@@ -216,12 +216,12 @@ export function AdsView({ data, initialTab, note }: { data: AdsData | null; init
         {data.roas && <RoasLeads roas={data.roas} />}
         {!data.sevenDays && data.watching.length > 0 && (
           <>
-            <SectionHeader title="Competitor ads I’m watching" sub="Their live Google search ads, from Google’s public ad library." />
+            <SectionHeader title="Competitor ads I’m watching" sub={data.watching.some((c) => c.where !== "google") ? "Their live ads on Google, Facebook, Instagram and LinkedIn, from the public ad libraries." : "Their live Google search ads, from Google’s public ad library."} />
             <div className="ax-g2 x3-flat">
               {data.watching.map((c, i) => (
                 <article key={i} className="ax-card x3-pad">
-                  <div className="x3-row"><b>{c.page}</b>{c.days != null && <Pill tone="idle">Running {c.days} days</Pill>}</div>
-                  {c.text ? <p className="ax-p ax-clamp x3-ink">“{c.text}”</p> : <p className="ax-p">A {c.format === "video" ? "video" : c.format === "image" ? "picture" : ""} ad on {c.where === "google" ? "Google" : "Facebook and Instagram"}.</p>}
+                  <div className="x3-row"><b>{c.page}</b>{c.days != null && <Pill tone={c.working ? "ok" : "idle"}>{c.working ? `${c.days} days · probably working` : `Running ${c.days} days`}</Pill>}</div>
+                  {c.text ? <p className="ax-p ax-clamp x3-ink">“{c.text}”</p> : c.angle ? <p className="ax-p x3-ink">{c.where === "linkedin" ? "LinkedIn" : "Facebook and Instagram"}: {c.angle}</p> : <p className="ax-p">A {c.format === "video" ? "video" : c.format === "image" ? "picture" : ""} ad on {c.where === "google" ? "Google" : c.where === "linkedin" ? "LinkedIn" : "Facebook and Instagram"}.</p>}
                   {data.beatIt.length > 0 && <p className="ax-p"><b className="x3-ink">How I’d beat it: </b>{data.beatIt[i % data.beatIt.length]}</p>}
                   <Button size="sm" href={c.url} external>{c.where === "google" ? "See it on Google" : "See it in the Ad Library"}</Button>
                 </article>

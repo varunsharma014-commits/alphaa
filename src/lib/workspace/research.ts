@@ -22,6 +22,19 @@ import type { Chip } from "@/lib/agent/types"
 import { ART_CYCLE, n, short } from "./common"
 import { listAccounts } from "@/lib/social/store"
 import { clusterView, nextClusterArticle, type ClusterView } from "@/lib/clusters"
+import { intelConfigured, intelRunning, latestIntel, readyIntel, refreshDue, type CompetitorKeywords, type SocialAd } from "@/lib/competitor-intel"
+import { scrapecreatorsConfigured } from "@/lib/scrapecreators"
+
+/** Research → Competitors: what the top competitors pay for (lib/competitor-intel.ts). */
+export type IntelView = {
+  at: string | null
+  running: boolean
+  /** "Look again" allowed (once a day, Pro and up). */
+  canLook: boolean
+  keywords: CompetitorKeywords[]
+  /** Meta + LinkedIn ads; null = ScrapeCreators isn't on (the section stays hidden). */
+  social: SocialAd[] | null
+}
 
 export type WorkingCard = {
   id: string
@@ -132,6 +145,8 @@ export type ResearchData = {
   clusters: ClusterView | null
   /** For "Refresh" on a live Topic plan page (the hand-off to a web person). */
   webPersonEmail: string | null
+  /** What competitors pay for (paid Google searches, Meta/LinkedIn ads). Null = not on for this brand. */
+  intel?: IntelView | null
   /** The owner's own site host ("example.com"), so live pages show on their real address. */
   siteHost: string | null
 }
@@ -372,7 +387,22 @@ export async function getResearchData(user: User): Promise<ResearchData> {
       ? `Watching ${rivals.comps.length} competitor${rivals.comps.length === 1 ? "" : "s"} for you`
       : working.length ? `Found ${working.length} posts working in your niche` : ""
 
+  // Only the competitors still shown (same gate as the cards).
+  const intel: IntelView | null = intelConfigured() && hasPro(user) ? await (async () => {
+    const [ready, last] = await Promise.all([readyIntel(user.id).catch(() => null), latestIntel(user.id).catch(() => null)])
+    const names = new Set(rivals.comps.map((c) => c.name))
+    const hosts = new Set(rivals.comps.map((c) => c.host))
+    return {
+      at: ready?.at ?? null,
+      running: intelRunning(user.id),
+      canLook: refreshDue(last?.at, true),
+      keywords: (ready?.keywords ?? []).filter((k) => hosts.has(k.host) || names.has(k.competitor)),
+      social: scrapecreatorsConfigured() ? (ready?.social ?? []).filter((a) => names.has(a.competitor) || rivals.comps.some((c) => c.host.startsWith(a.competitor.toLowerCase()))) : null,
+    }
+  })() : null
+
   return {
+    intel,
     summary, nicheOn: nicheEnabled(), instagram, working, trends, trending, ideas, hooks,
     moves: rivals.moves, comps: rivals.comps, compGaps: (strategy?.competitors?.gaps ?? []).slice(0, 4),
     strategyAt: strategy?.at ?? null, hiddenComps: rivals.hidden, hiddenGaps: rivals.hiddenGaps, lastChecked: rivals.lastChecked, compared: rivals.compared,

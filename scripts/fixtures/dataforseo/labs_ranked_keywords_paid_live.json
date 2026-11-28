@@ -1,0 +1,479 @@
+{
+ "version": "0.1.20261117",
+ "status_code": 20000,
+ "status_message": "Ok.",
+ "time": "0.3047 sec.",
+ "cost": 0.01236,
+ "tasks_count": 1,
+ "tasks_error": 0,
+ "tasks": [
+  {
+   "id": "11282054-3309-0381-0000-909d404b0c3a",
+   "status_code": 20000,
+   "status_message": "Ok.",
+   "time": "0.2532 sec.",
+   "cost": 0.01236,
+   "result_count": 1,
+   "path": [
+    "v3",
+    "dataforseo_labs",
+    "google",
+    "ranked_keywords",
+    "live"
+   ],
+   "data": {
+    "api": "dataforseo_labs",
+    "function": "ranked_keywords",
+    "se_type": "google",
+    "target": "jiffylube.com",
+    "location_code": 2840,
+    "language_code": "en",
+    "item_types": [
+     "paid"
+    ],
+    "limit": 5,
+    "order_by": [
+     "keyword_data.keyword_info.search_volume,desc"
+    ]
+   },
+   "result": [
+    {
+     "se_type": "google",
+     "target": "jiffylube.com",
+     "location_code": 2840,
+     "language_code": "en",
+     "total_count": 3,
+     "items_count": 3,
+     "metrics": {
+      "organic": null,
+      "paid": {
+       "pos_1": 2,
+       "pos_2_3": 1,
+       "pos_4_10": 0,
+       "pos_11_20": 0,
+       "pos_21_30": 0,
+       "pos_31_40": 0,
+       "pos_41_50": 0,
+       "pos_51_60": 0,
+       "pos_61_70": 0,
+       "pos_71_80": 0,
+       "pos_81_90": 0,
+       "pos_91_100": 0,
+       "etv": 11.242028951644897,
+       "count": 3,
+       "estimated_paid_traffic_cost": 40.460660457611084,
+       "is_new": 3,
+       "is_up": 0,
+       "is_down": 0,
+       "is_lost": 0,
+       "clickstream_etv": null,
+       "clickstream_gender_distribution": null,
+       "clickstream_age_distribution": null
+      },
+      "featured_snippet": null,
+      "local_pack": null,
+      "ai_overview_reference": null
+     },
+     "metrics_absolute": null,
+     "items": [
+      {
+       "se_type": "google",
+       "keyword_data": {
+        "se_type": "google",
+        "keyword": "oil change lubbock tx",
+        "location_code": 2840,
+        "language_code": "en",
+        "keyword_info": {
+         "se_type": "google",
+         "last_updated_time": "2026-11-18 14:46:54 +00:00",
+         "competition": 0.8700000047683716,
+         "competition_level": "HIGH",
+         "cpc": 3.690000057220459,
+         "search_volume": 1600,
+         "low_top_of_page_bid": 1.6700000762939453,
+         "high_top_of_page_bid": 4.760000228881836,
+         "categories": [
+          10001,
+          10193,
+          10969
+         ],
+         "search_volume_trend": {
+          "monthly": 0,
+          "quarterly": 0,
+          "yearly": -19
+         }
+        },
+        "keyword_properties": {
+         "se_type": "google",
+         "core_keyword": null,
+         "synonym_clustering_algorithm": "text_processing",
+         "keyword_difficulty": 0,
+         "detected_language": "en",
+         "is_another_language": false
+        },
+        "serp_info": {
+         "se_type": "google",
+         "check_url": "https://www.google.com/search?q=oil%20change%20lubbock%20tx&hl=en&gl=US&ie=UTF-8&uule=w+CAIQIFISCQs2MuSEtepUEUK33kOSuTsc",
+         "serp_item_types": [
+          "local_pack",
+          "ai_overview",
+          "organic",
+          "people_also_ask",
+          "paid",
+          "related_searches"
+         ],
+         "se_results_count": 124,
+         "last_updated_time": "2026-11-13 15:49:43 +00:00",
+         "previous_updated_time": "2026-07-31 19:10:11 +00:00"
+        },
+        "search_intent_info": {
+         "se_type": "google",
+         "main_intent": "commercial",
+         "foreign_intent": [
+          "transactional"
+         ],
+         "last_updated_time": "2026-04-29 17:27:05 +00:00"
+        }
+       },
+       "ranked_serp_element": {
+        "se_type": "google",
+        "serp_item": {
+         "se_type": "google",
+         "type": "paid",
+         "rank_group": 2,
+         "rank_absolute": 18,
+         "position": "left",
+         "title": "$26 Off Oil Change",
+         "domain": "www.jiffylube.com",
+         "description": "Oil change service · 2302 82nd Street · Open · Closes 6 PM",
+         "breadcrumb": "https://www.jiffylube.com",
+         "url": "https://www.jiffylube.com/franchise/wolflin-group/holidaysale",
+         "checks": null,
+         "highlighted": null,
+         "extra": {
+          "ad_aclk": "DChsSEwj_gMHHooWYAxVx2jwCHdHGI94YACICCAIQABoCc2Y"
+         },
+         "description_rows": null,
+         "links": [
+          {
+           "type": "ad_link_element",
+           "title": "Website",
+           "description": null,
+           "url": "https://www.google.com/aclk?sa=L&ai=DChsSEwj_gMHHooWYAxVx2jwCHdHGI94YACICCAIQFhoCc2Y",
+           "ad_aclk": "DChsSEwj_gMHHooWYAxVx2jwCHdHGI94YACICCAIQFhoCc2Y"
+          },
+          {
+           "type": "ad_link_element",
+           "title": "Directions",
+           "description": null,
+           "url": "https://www.google.com/aclk?sa=L&ai=DChsSEwj_gMHHooWYAxVx2jwCHdHGI94YACICCAIQBRoCc2Y",
+           "ad_aclk": "DChsSEwj_gMHHooWYAxVx2jwCHdHGI94YACICCAIQBRoCc2Y"
+          }
+         ],
+         "main_domain": "jiffylube.com",
+         "relative_url": "/franchise/wolflin-group/holidaysale",
+         "etv": 7.956308364868164,
+         "estimated_paid_traffic_cost": 29.35877799987793,
+         "clickstream_etv": null,
+         "rank_changes": {
+          "previous_rank_absolute": null,
+          "is_new": true,
+          "is_up": false,
+          "is_down": false
+         },
+         "backlinks_info": null,
+         "rank_info": {
+          "page_rank": 0,
+          "main_domain_rank": 403
+         }
+        },
+        "check_url": "https://www.google.com/search?q=oil%20change%20lubbock%20tx&hl=en&gl=US&ie=UTF-8&uule=w+CAIQIFISCQs2MuSEtepUEUK33kOSuTsc",
+        "serp_item_types": [
+         "local_pack",
+         "ai_overview",
+         "organic",
+         "people_also_ask",
+         "paid",
+         "related_searches"
+        ],
+        "se_results_count": 124,
+        "keyword_difficulty": 0,
+        "is_lost": false,
+        "last_updated_time": "2026-11-13 15:49:43 +00:00",
+        "previous_updated_time": "2026-07-31 19:10:11 +00:00"
+       }
+      },
+      {
+       "se_type": "google",
+       "keyword_data": {
+        "se_type": "google",
+        "keyword": "oil change bourbonnais il",
+        "location_code": 2840,
+        "language_code": "en",
+        "keyword_info": {
+         "se_type": "google",
+         "last_updated_time": "2026-11-17 15:18:08 +00:00",
+         "competition": 1,
+         "competition_level": "HIGH",
+         "cpc": 5.690000057220459,
+         "search_volume": 90,
+         "low_top_of_page_bid": 1.649999976158142,
+         "high_top_of_page_bid": 5.25,
+         "categories": [
+          10004,
+          11250,
+          12556,
+          13491
+         ],
+         "search_volume_trend": {
+          "monthly": 0,
+          "quarterly": 0,
+          "yearly": 0
+         }
+        },
+        "keyword_properties": {
+         "se_type": "google",
+         "core_keyword": null,
+         "synonym_clustering_algorithm": "text_processing",
+         "keyword_difficulty": 0,
+         "detected_language": "en",
+         "is_another_language": false
+        },
+        "serp_info": {
+         "se_type": "google",
+         "check_url": "https://www.google.com/search?q=oil%20change%20bourbonnais%20il&hl=en&gl=US&ie=UTF-8&uule=w+CAIQIFISCQs2MuSEtepUEUK33kOSuTsc",
+         "serp_item_types": [
+          "local_pack",
+          "organic",
+          "people_also_ask",
+          "paid",
+          "related_searches",
+          "google_reviews"
+         ],
+         "se_results_count": 112,
+         "last_updated_time": "2026-09-19 12:38:05 +00:00",
+         "previous_updated_time": "2026-07-18 16:46:33 +00:00"
+        },
+        "search_intent_info": {
+         "se_type": "google",
+         "main_intent": "commercial",
+         "foreign_intent": null,
+         "last_updated_time": "2026-04-29 17:08:15 +00:00"
+        }
+       },
+       "ranked_serp_element": {
+        "se_type": "google",
+        "serp_item": {
+         "se_type": "google",
+         "type": "paid",
+         "rank_group": 1,
+         "rank_absolute": 14,
+         "position": "left",
+         "title": "15 Minute Oil Change - Oil Change Service",
+         "domain": "www.jiffylube.com",
+         "description": "Get a Quick, Quality, 15 Minute Oil Change Service and More at Jiffy Lube",
+         "breadcrumb": "https://www.jiffylube.com",
+         "url": "https://www.jiffylube.com/franchise/chicago-co-op/1-non-brand-paid-search",
+         "checks": null,
+         "highlighted": null,
+         "extra": {
+          "ad_aclk": "DChsSEwjIxfip0fqWAxXudH8AHVyBJnMYACICCAIQABoCb2E"
+         },
+         "description_rows": null,
+         "links": null,
+         "main_domain": "jiffylube.com",
+         "relative_url": "/franchise/chicago-co-op/1-non-brand-paid-search",
+         "etv": 1.4380643367767334,
+         "estimated_paid_traffic_cost": 8.182585716247559,
+         "clickstream_etv": null,
+         "rank_changes": {
+          "previous_rank_absolute": null,
+          "is_new": true,
+          "is_up": false,
+          "is_down": false
+         },
+         "backlinks_info": null,
+         "rank_info": {
+          "page_rank": 0,
+          "main_domain_rank": 402
+         }
+        },
+        "check_url": "https://www.google.com/search?q=oil%20change%20bourbonnais%20il&hl=en&gl=US&ie=UTF-8&uule=w+CAIQIFISCQs2MuSEtepUEUK33kOSuTsc",
+        "serp_item_types": [
+         "local_pack",
+         "organic",
+         "people_also_ask",
+         "paid",
+         "related_searches",
+         "google_reviews"
+        ],
+        "se_results_count": 112,
+        "keyword_difficulty": 0,
+        "is_lost": false,
+        "last_updated_time": "2026-09-19 12:38:05 +00:00",
+        "previous_updated_time": "2026-07-18 16:46:33 +00:00"
+       }
+      },
+      {
+       "se_type": "google",
+       "keyword_data": {
+        "se_type": "google",
+        "keyword": "jiffy lube coupons oak park il",
+        "location_code": 2840,
+        "language_code": "en",
+        "keyword_info": {
+         "se_type": "google",
+         "last_updated_time": "2026-09-16 21:12:42 +00:00",
+         "competition": 0.27000001072883606,
+         "competition_level": "LOW",
+         "cpc": 1.5799999237060547,
+         "search_volume": 30,
+         "low_top_of_page_bid": 0.6700000166893005,
+         "high_top_of_page_bid": 1.7999999523162842,
+         "categories": [
+          13441,
+          13575
+         ],
+         "search_volume_trend": {
+          "monthly": -33,
+          "quarterly": -33,
+          "yearly": -33
+         }
+        },
+        "keyword_properties": {
+         "se_type": "google",
+         "core_keyword": null,
+         "synonym_clustering_algorithm": null,
+         "keyword_difficulty": 11,
+         "detected_language": "en",
+         "is_another_language": false
+        },
+        "serp_info": {
+         "se_type": "google",
+         "check_url": "https://www.google.com/search?q=jiffy%20lube%20coupons%20oak%20park%20il&hl=en&gl=US&ie=UTF-8&uule=w+CAIQIFISCQs2MuSEtepUEUK33kOSuTsc",
+         "serp_item_types": [
+          "ai_overview",
+          "organic",
+          "paid",
+          "related_searches"
+         ],
+         "se_results_count": 142,
+         "last_updated_time": "2026-11-02 15:50:11 +00:00",
+         "previous_updated_time": "2026-08-28 22:55:25 +00:00"
+        },
+        "search_intent_info": {
+         "se_type": "google",
+         "main_intent": "commercial",
+         "foreign_intent": [
+          "transactional"
+         ],
+         "last_updated_time": "2026-04-28 07:27:20 +00:00"
+        }
+       },
+       "ranked_serp_element": {
+        "se_type": "google",
+        "serp_item": {
+         "se_type": "google",
+         "type": "paid",
+         "rank_group": 1,
+         "rank_absolute": 11,
+         "position": "left",
+         "title": "Your Car Deserves It - Affordable Car Care - Shine Like New",
+         "domain": "www.jiffylube.com",
+         "description": "Spotless results every time — inside and out. Affordable tickets for buses and trains. Browse Services. Gift Card Available. Request Information. Services: Brakes, Suspension, Oil Change.",
+         "breadcrumb": "https://www.jiffylube.com",
+         "url": "https://www.jiffylube.com/",
+         "checks": null,
+         "highlighted": null,
+         "extra": {
+          "ad_aclk": "DChsSEwj-k_DTzumXAxWLXA8CHZ6GCxsYACICCAIQABoCdGI"
+         },
+         "description_rows": null,
+         "links": [
+          {
+           "type": "ad_link_element",
+           "title": "Coupons & Offers",
+           "description": null,
+           "url": "https://www.jiffylube.com/coupons",
+           "ad_aclk": "DChsSEwj-k_DTzumXAxWLXA8CHZ6GCxsYACICCAIQARoCdGI"
+          },
+          {
+           "type": "ad_link_element",
+           "title": "Offers And Promotions",
+           "description": null,
+           "url": "https://www.jiffylube.com/coupons/promotions",
+           "ad_aclk": "DChsSEwj-k_DTzumXAxWLXA8CHZ6GCxsYACICCAIQAhoCdGI"
+          },
+          {
+           "type": "ad_link_element",
+           "title": "Oil Change Services",
+           "description": null,
+           "url": "https://www.jiffylube.com/auto-services/oil-change",
+           "ad_aclk": "DChsSEwj-k_DTzumXAxWLXA8CHZ6GCxsYACICCAIQAxoCdGI"
+          },
+          {
+           "type": "ad_link_element",
+           "title": "Services",
+           "description": null,
+           "url": "https://www.jiffylube.com/fleet-services",
+           "ad_aclk": "DChsSEwj-k_DTzumXAxWLXA8CHZ6GCxsYACICCAIQBBoCdGI"
+          },
+          {
+           "type": "ad_link_element",
+           "title": "Contact Us",
+           "description": null,
+           "url": "https://www.jiffylube.com/contact",
+           "ad_aclk": "DChsSEwj-k_DTzumXAxWLXA8CHZ6GCxsYACICCAIQBRoCdGI"
+          },
+          {
+           "type": "ad_link_element",
+           "title": "Do More",
+           "description": null,
+           "url": "https://www.jiffylube.com/domore",
+           "ad_aclk": "DChsSEwj-k_DTzumXAxWLXA8CHZ6GCxsYACICCAIQBhoCdGI"
+          }
+         ],
+         "main_domain": "jiffylube.com",
+         "relative_url": "/",
+         "etv": 1.84765625,
+         "estimated_paid_traffic_cost": 2.9192967414855957,
+         "clickstream_etv": null,
+         "rank_changes": {
+          "previous_rank_absolute": null,
+          "is_new": true,
+          "is_up": false,
+          "is_down": false
+         },
+         "backlinks_info": {
+          "referring_domains": 1113,
+          "referring_main_domains": 949,
+          "referring_pages": 14457,
+          "dofollow": 6389,
+          "backlinks": 20125,
+          "time_update": "2026-11-11 04:52:50 +00:00"
+         },
+         "rank_info": {
+          "page_rank": 502,
+          "main_domain_rank": 404
+         }
+        },
+        "check_url": "https://www.google.com/search?q=jiffy%20lube%20coupons%20oak%20park%20il&hl=en&gl=US&ie=UTF-8&uule=w+CAIQIFISCQs2MuSEtepUEUK33kOSuTsc",
+        "serp_item_types": [
+         "ai_overview",
+         "organic",
+         "paid",
+         "related_searches"
+        ],
+        "se_results_count": 142,
+        "keyword_difficulty": 11,
+        "is_lost": false,
+        "last_updated_time": "2026-11-02 15:50:11 +00:00",
+        "previous_updated_time": "2026-08-28 22:55:25 +00:00"
+       }
+      }
+     ]
+    }
+   ]
+  }
+ ]
+}

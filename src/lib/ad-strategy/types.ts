@@ -35,7 +35,9 @@ export type AdStrategy = {
   error?: string
   business?: { name: string; vertical: Vertical; b2b: boolean; local: boolean; markets: string }
   angles?: Angle[]
-  competitors?: { looked: string[]; ads: CompetitorAd[]; cliches: string[]; gaps: string[]; /** What I couldn't look at (competitors' Meta ads). */ note?: string }
+  competitors?: { looked: string[]; ads: CompetitorAd[]; cliches: string[]; gaps: string[]; /** What I couldn't look at (competitors' Meta ads). */ note?: string
+    /** Google searches competitors bid on (DataForSEO Labs, lib/competitor-intel.ts), brand names removed. */
+    keywords?: { keyword: string; volume: number | null; cpc: number | null; competitors: string[] }[] }
   hooks?: Hook[]
   scripts?: Script[]
   statics?: { meta: MetaStatic[]; linkedin: LinkedInStatic[]; google: { headlines: string[]; descriptions: string[]; /** Review of headline 1; options = stronger lines to swap in. */ review?: CreativeReview | null } }

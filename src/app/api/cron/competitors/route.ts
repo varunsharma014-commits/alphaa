@@ -9,6 +9,8 @@ import { db } from "@/lib/db"
 import { runAutoDiscovery } from "@/lib/discover-competitors"
 import { dataforseoConfigured } from "@/lib/dataforseo"
 import { analyzeCompetitor } from "@/lib/competitor-analyzer"
+import { hasPro } from "@/lib/billing"
+import { startIntel } from "@/lib/competitor-intel"
 
 // Weekly auto-discovery. Runs competitor discovery for businesses that have a
 // type + city but no competitors yet (new accounts whose onboarding-time
@@ -28,12 +30,13 @@ export async function GET(req: NextRequest): Promise<NextResponse> {
 
   const users = await db.user.findMany({
     where: { businessType: { not: null }, city: { not: null } },
-    select: { id: true, businessName: true, businessType: true, city: true, state: true, websiteUrl: true, voiceDescription: true },
+    select: { id: true, businessName: true, businessType: true, city: true, state: true, websiteUrl: true, voiceDescription: true, plan: true, email: true },
   })
 
   let refreshed = 0
   let processed = 0
   let discovered = 0
+  let intel = 0
   for (const u of users) {
       asUser(u.id)
     // Only real competitors count (shared gate): an account left with only wikis/directories gets a new search.
@@ -43,6 +46,8 @@ export async function GET(req: NextRequest): Promise<NextResponse> {
       // Already has competitors: no new search, but re-read the oldest ones so Research never
       // shows a months-old read as current (up to 3 a week, each read at most once in 28 days).
       refreshed += await refreshStale(u).catch(() => 0)
+      // What they pay for (paid Google searches, Meta/LinkedIn ads): monthly per brand, Pro and up.
+      if (hasPro(u) && (await startIntel(u.id).catch(() => false))) intel++
       continue
     }
     try {
@@ -54,7 +59,7 @@ export async function GET(req: NextRequest): Promise<NextResponse> {
     }
   }
 
-  return NextResponse.json({ processed, discovered, refreshed })
+  return NextResponse.json({ processed, discovered, refreshed, intel })
 }
 
 const STALE_MS = 28 * 86_400_000

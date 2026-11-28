@@ -12,12 +12,15 @@ export function anglesMd(s: AdStrategy): string {
 export function competitorsMd(s: AdStrategy): string {
   const c = s.competitors
   if (!c?.looked.length) return "Add your competitors in Competitor tracking and I’ll read their ads next time."
-  if (!c.ads.length) return `I looked for active Facebook and Instagram ads from ${c.looked.join(", ")} and found none running now. That leaves the space open.`
+  const kw = c.keywords?.length ? `**Google searches they bid on:**\n${c.keywords.slice(0, 10).map((k) => `- ${k.keyword}${k.volume != null ? `, ${k.volume} searches a month` : ""}${k.cpc != null ? `, about $${k.cpc.toFixed(2)} a click` : ""}`).join("\n")}` : ""
+  if (!c.ads.length) return [`I looked for active ads from ${c.looked.join(", ")} and found none running now. That leaves the space open.`, kw].filter(Boolean).join("\n\n")
+  const where = (a: (typeof c.ads)[number]) => a.platform === "google" ? "Google" : a.platform === "linkedin" ? "LinkedIn" : "Facebook and Instagram"
   return [
-    `I read ${c.ads.length} active Facebook and Instagram ads from ${c.looked.join(", ")}.`,
+    `I read ${c.ads.length} active ads from ${c.looked.join(", ")}.`,
     c.cliches.length ? `**What they all do (skip it):**\n${c.cliches.map((x) => `- ${x}`).join("\n")}` : "",
     c.gaps.length ? `**What nobody does (take it):**\n${c.gaps.map((x) => `- ${x}`).join("\n")}` : "",
-    `**Longest-running:**\n${c.ads.slice(0, 4).map((a) => `- ${a.page}, ${a.format}${a.daysRunning !== null ? `, ${a.daysRunning} days` : ""}: “${a.text.slice(0, 120)}${a.text.length > 120 ? "…" : ""}” ([see it](${a.url}))`).join("\n")}`,
+    `**Longest-running:**\n${[...c.ads].sort((x, y) => (y.daysRunning ?? 0) - (x.daysRunning ?? 0)).slice(0, 4).map((a) => `- ${a.page}, ${where(a)} ${a.format}${a.daysRunning !== null ? `, ${a.daysRunning} days${a.working ? " (probably working)" : ""}` : ""}: ${a.text ? `“${a.text.slice(0, 120)}${a.text.length > 120 ? "…" : ""}”` : a.angle || "no words to read"} ([see it](${a.url}))`).join("\n")}`,
+    kw,
   ].filter(Boolean).join("\n\n")
 }
 

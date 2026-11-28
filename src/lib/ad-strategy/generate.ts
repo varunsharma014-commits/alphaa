@@ -102,10 +102,15 @@ async function build(user: U, rowId: string): Promise<AdStrategy> {
   const allowed = allowedNumbers(facts)
   const brand = user.businessName?.trim() || null
   const display = brand || (user.websiteUrl ? user.websiteUrl.replace(/^https?:\/\//, "").replace(/^www\./, "").replace(/\/.*$/, "") : null)
-  const worded = comp.ads.filter((a) => a.text)
+  const worded = comp.ads.filter((a) => a.text || a.angle)
+  const PLAT = { google: "Google search ad", meta: "Facebook/Instagram ad", linkedin: "LinkedIn ad" } as const
   const compText = worded.length
-    ? worded.map((a) => `- ${a.page} (Google search ad${a.daysRunning !== null ? `, running ${a.daysRunning} days` : ""}): ${a.title ? `${a.title}. ` : ""}${a.text}`).join("\n")
+    ? worded.map((a) => `- ${a.page} (${PLAT[a.platform ?? "google"]}${a.daysRunning !== null ? `, running ${a.daysRunning} days${a.working ? ", probably working" : ""}` : ""}): ${a.text ? `${a.title ? `${a.title}. ` : ""}${a.text}` : `angle: ${a.angle}`}`).join("\n")
     : "No competitor ads found."
+  const hasSocial = comp.ads.some((a) => a.platform === "meta" || a.platform === "linkedin")
+  const kwText = comp.keywords.length
+    ? comp.keywords.map((k) => `- "${k.keyword}"${k.volume !== null ? `, ${k.volume} searches a month` : ""}${k.cpc !== null ? `, about $${k.cpc} a click` : ""} (${k.competitors.join(", ")})`).join("\n")
+    : "Not known."
 
   const who = `${display ?? "this business"}${user.businessType ? `, a ${user.businessType}` : ""}${user.city ? ` in ${user.city}${user.state ? `, ${user.state}` : ""}` : ""}`
   const planPrompt = `You are writing a personal ad plan for ${who}.
@@ -117,13 +122,16 @@ ${RULES}
 CREATIVE PLAYBOOK (image headlines, primary text first lines, Google headlines)
 ${hookPlaybookText(businessKind(user.businessType), { headline: "image headline" })}
 
-Pick the two strongest angles for THIS business from its real facts (for example: the price next to the costlier alternative customers know, showing the real work, a local reason, a specific service). Then write the hooks and static ads using those angles. Read the competitor ads: name the clichés they share and the openings they leave. They are Google search ads only: competitors' Facebook and Instagram ads can't be seen, so for Meta lean on the playbook's hook types in their priority order.
+Pick the two strongest angles for THIS business from its real facts (for example: the price next to the costlier alternative customers know, showing the real work, a local reason, a specific service). Then write the hooks and static ads using those angles. Read the competitor ads: name the clichés they share and the openings they leave. ${hasSocial ? "Facebook/Instagram and LinkedIn ads are given as my paraphrase of their angle; ones running 30+ days are probably working, so beat those angles rather than copy them." : "They are Google search ads only: competitors' Facebook and Instagram ads can't be seen, so for Meta lean on the playbook's hook types in their priority order."} Write the Google headlines for the searches competitors bid on (below) that fit this business, never using a competitor's name.
 
 FACTS
 ${facts}
 
 COMPETITOR ADS (Google search ads from Google's Ads Transparency Center, running now; never copy their wording)
-${compText}`
+${compText}
+
+GOOGLE SEARCHES COMPETITORS BID ON (DataForSEO, monthly volume and cost per click)
+${kwText}`
 
   const p = await anthropic.messages.parse({ model: MODEL, max_tokens: 12000, output_config: { effort: "medium", format: zodOutputFormat(PlanSchema) }, messages: [{ role: "user", content: planPrompt }] })
   const plan = p.parsed_output
@@ -209,7 +217,7 @@ ${facts}`
     v: 1, status: "ready", at: new Date().toISOString(), playbook: PLAYBOOK_VERSION,
     business: { name: display ?? "Your business", vertical: plan.vertical, b2b: plan.b2b, local, markets: [user.city, user.state].filter(Boolean).join(", ") || (country === "CA" ? "Canada" : "United States") },
     angles: plan.angles.slice(0, 2),
-    competitors: { looked: comp.looked, ads: comp.ads.slice(0, 6), cliches: worded.length ? plan.cliches.slice(0, 5) : [], gaps: worded.length ? plan.gaps.slice(0, 4) : [], note: comp.note },
+    competitors: { looked: comp.looked, ads: comp.ads.slice(0, 12), cliches: worded.length ? plan.cliches.slice(0, 5) : [], gaps: worded.length ? plan.gaps.slice(0, 4) : [], note: comp.note, ...(comp.keywords.length ? { keywords: comp.keywords.slice(0, 15).map((k) => ({ keyword: k.keyword, volume: k.volume, cpc: k.cpc, competitors: k.competitors })) } : {}) },
     hooks: hooks.ok.slice(0, 30),
     scripts: scripts.ok,
     statics: { meta: metaStatics, linkedin: li.ok, google: { headlines: gh.ok.slice(0, 15), descriptions: googleDescs, review: judged.google && gh.ok[0] === judged.google.picked.headline ? { ...judged.google, options: judged.google.options.filter((o) => gh.ok.includes(o.headline)) } : null } },

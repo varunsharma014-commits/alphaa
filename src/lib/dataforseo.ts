@@ -19,7 +19,7 @@
 // per UTC day (MockActivity "data_alert" on the founder account).
 import {
   COUNTRY_LOCATION, countryFor, DFS_NO_RESULTS, DFS_OK, DFS_WAITING, firstTask, parseAdsSearch, parseForums, parseGoogleBusiness, parseInstagramSerp, type IgSerpPost, parseLocations, parseOrganic,
-  parseReviewSite, parseTrendsQueries, parseYoutube, pickLocation, type Country, type DfsLocation, type ForumThread, type GoogleBusiness, type PickedLocation, type Rating,
+  parsePaidKeywords, type PaidKeywords, parseReviewSite, parseTrendsQueries, parseYoutube, pickLocation, type Country, type DfsLocation, type ForumThread, type GoogleBusiness, type PickedLocation, type Rating,
   type SerpResult, type TransparencyAd, type TrendsQueries, type YoutubeVideo,
 } from "@/lib/dataforseo-parse"
 
@@ -45,6 +45,7 @@ export const ENDPOINTS = {
   // Live only (DataForSEO Labs and the Backlinks API have no standard mode): runTask uses live for these.
   kwDifficulty: { live: "/dataforseo_labs/google/bulk_keyword_difficulty/live", post: null, get: null },
   searchIntent: { live: "/dataforseo_labs/google/search_intent/live", post: null, get: null },
+  rankedKeywords: { live: "/dataforseo_labs/google/ranked_keywords/live", post: null, get: null },
   blSummary: { live: "/backlinks/summary/live", post: null, get: null },
   blReferringDomains: { live: "/backlinks/referring_domains/live", post: null, get: null },
   blHistory: { live: "/backlinks/history/live", post: null, get: null },
@@ -409,6 +410,28 @@ export async function adsForDomain(domain: string, opts: { country?: string; mod
   const r = await runTask("adsSearch", { target, location_code: countryCode(opts.country), platform: "google_search", depth: 40 }, { mode: opts.mode ?? "standard", estUsd: 0.003 })
   if (!r.ok) return null
   return parseAdsSearch(r.result)
+}
+
+// ── DataForSEO Labs: competitors' paid Google keywords ───────────────────────────────────────────
+
+/**
+ * The Google searches a domain's ads showed on (Labs ranked_keywords, item_types paid, live only),
+ * top `limit` by search volume, with the total count and DataForSEO's monthly spend estimate.
+ * Cost measured 2026-11-29: $0.01 per call + $0.0001 per row returned ($0.01236 for 3 rows), so
+ * 20 rows = about $0.012. Country level only (Labs has no city data). On data_usd. Null when not
+ * run or failed; { total: 0 } = they run no Google search ads DataForSEO has seen.
+ */
+export async function paidKeywordsForDomain(domain: string, opts: { country?: string; limit?: number } = {}): Promise<PaidKeywords | null> {
+  if (!dataforseoConfigured() || dataPaused() || apiDenied("dataforseo_labs")) return null
+  const target = domain.replace(/^https?:\/\//, "").replace(/^www\./, "").split("/")[0].toLowerCase()
+  if (!target.includes(".")) return null
+  const limit = Math.max(1, Math.min(50, opts.limit ?? 20))
+  const r = await runTask("rankedKeywords", {
+    target, location_code: countryCode(opts.country), language_code: "en", item_types: ["paid"], limit,
+    order_by: ["keyword_data.keyword_info.search_volume,desc"],
+  }, { mode: "live", timeoutMs: 60_000, estUsd: 0.01 + limit * 0.0001 })
+  if (!r.ok) return null
+  return r.result ? parsePaidKeywords(r.result) : { total: 0, keywords: [], estSpend: null, estClicks: null }
 }
 
 // ── Ratings ──────────────────────────────────────────────────────────────────────────────────────
