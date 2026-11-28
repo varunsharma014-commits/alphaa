@@ -149,7 +149,7 @@ export function countUsage(userId: string, kind: QuotaKind | string, period: Per
 // AI_DAILY_BUDGET_USD (default 20) across everyone; crossing it pauses non-essential crons
 // (lib/quotas.ts cronAllowed). Costs are added as each call lands; an estimate is held while a
 // call is in flight so a burst can't overshoot.
-type BrandCost = { day: string; month: string; dayBase: number; monthBase: number; running: number; plan: string; comped: boolean; loadedAt: number; warned?: string; /** Credits spent today / this month: +$1 of AI ceiling per 10 (lib/credit-rules aiHeadroom). */ creditsDay: number; creditsMonth: number }
+type BrandCost = { day: string; month: string; dayBase: number; monthBase: number; running: number; plan: string; comped: boolean; loadedAt: number; warned?: string; /** Credits spent today / this month: +$1 of AI ceiling per 10 (lib/credit-rules aiHeadroom). */ creditsDay: number; creditsMonth: number; /** A new customer's first run started under 24h ago: the daily ceiling is at least FIRST_DAY_AI_USD until this time (ms). */ firstRunUntil?: number }
 const brandCost = new Map<string, BrandCost>()
 const loadingCost = new Set<string>()
 const reserved = new Map<string, number>()
@@ -172,6 +172,11 @@ function memCost(userId: string | null, date: string): number {
   }
   return c
 }
+
+// A new customer's first 24 hours: the daily AI ceiling is at least this (owner decision 2026-11-29,
+// so Starter's $1/day doesn't stall the first run). The monthly ceiling and platform budget don't move.
+const FIRST_DAY_MS = 24 * 3_600_000
+const FIRST_DAY_AI_USD = Number(process.env.FIRST_DAY_AI_USD) > 0 ? Number(process.env.FIRST_DAY_AI_USD) : 3
 
 async function loadBrandCost(userId: string): Promise<void> {
   if (loadingCost.has(userId)) return
@@ -204,7 +209,9 @@ async function loadBrandCost(userId: string): Promise<void> {
     }
     const prev = brandCost.get(userId)
     const spent = await import("@/lib/credits").then((c) => c.creditsSpent(userId)).catch(() => ({ day: 0, month: 0 }))
-    brandCost.set(userId, { creditsDay: spent.day, creditsMonth: spent.month, day, month, dayBase: dayBase + memCost(userId, day), monthBase: monthBase + memMonth, running: 0, plan: isComped(u.email) ? "growth" : u.plan, comped: isComped(u.email), loadedAt: Date.now(), warned: prev?.warned })
+    // First day: the first run (lib/first-run.ts, MockActivity "first_run") does a week's work at once.
+    const fr = await db.mockActivity.findFirst({ where: { userId, type: "first_run", createdAt: { gte: new Date(Date.now() - FIRST_DAY_MS) } }, orderBy: { createdAt: "desc" }, select: { createdAt: true } }).catch(() => null)
+    brandCost.set(userId, { firstRunUntil: fr ? fr.createdAt.getTime() + FIRST_DAY_MS : undefined, creditsDay: spent.day, creditsMonth: spent.month, day, month, dayBase: dayBase + memCost(userId, day), monthBase: monthBase + memMonth, running: 0, plan: isComped(u.email) ? "growth" : u.plan, comped: isComped(u.email), loadedAt: Date.now(), warned: prev?.warned })
   } catch (err) {
     console.error("[usage] cost load", err instanceof Error ? err.message : err)
   } finally {
@@ -260,7 +267,9 @@ function aiGate(key: string): QuotaError | null {
   if (!b || b.day !== day) return null // first call of the day for this brand: allowed while its numbers load
   const base = limitsFor(b.plan, "ai_cost_usd")
   // Credits spent today raise this brand's AI ceiling ($1 per 10); the platform budget never moves.
-  const limits = { day: base.day === undefined ? undefined : base.day + aiHeadroom(b.creditsDay), month: base.month === undefined ? undefined : base.month + aiHeadroom(b.creditsMonth) }
+  const firstDay = b.firstRunUntil !== undefined && Date.now() < b.firstRunUntil
+  const dayBaseLimit = base.day === undefined ? undefined : firstDay ? Math.max(base.day, FIRST_DAY_AI_USD) : base.day
+  const limits = { day: dayBaseLimit === undefined ? undefined : dayBaseLimit + aiHeadroom(b.creditsDay), month: base.month === undefined ? undefined : base.month + aiHeadroom(b.creditsMonth) }
   const held = reserved.get(key) ?? 0
   const spentDay = b.dayBase + b.running + held
   const spentMonth = b.monthBase + b.running + held
