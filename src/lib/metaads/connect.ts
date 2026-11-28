@@ -4,12 +4,19 @@
 import { providerConfigured } from "@/lib/social/types"
 import { listAccounts } from "@/lib/social/store"
 import { listAdAccounts, listPixels, type Pixel } from "./graph"
-import { saveAccess } from "./store"
+import { getAccess, saveAccess } from "./store"
+import { cleanBusinessId } from "./partner-rules"
 
-/** Ads need the Meta app keys and the Facebook Login for Business configuration (its permissions include ads_management). */
-export const metaAdsConfigured = () => providerConfigured("meta") && !!process.env.META_LOGIN_CONFIG_ID
+/** The Facebook-login path: the Meta app keys and the Facebook Login for Business configuration (its permissions include ads_management). */
+export const metaLoginConfigured = () => providerConfigured("meta") && !!process.env.META_LOGIN_CONFIG_ID
+/** The partner-access path (agency style): our Business portfolio id + a system user token of that business. */
+export const metaPartnerConfigured = () => !!cleanBusinessId(process.env.META_PARTNER_BUSINESS_ID) && !!process.env.META_SYSTEM_USER_TOKEN?.trim()
+/** Meta ads can be connected one way or the other. */
+export const metaAdsConfigured = () => metaLoginConfigured() || metaPartnerConfigured()
 
 export async function saveMetaAdsAccess(userId: string, token: string): Promise<number> {
+  // A partner connection stays: logging in with Facebook for posting must not replace it.
+  if ((await getAccess(userId).catch(() => null))?.kind === "partner") return 0
   try {
     const adAccounts = await listAdAccounts(token)
     const pixels: Record<string, Pixel[]> = {}

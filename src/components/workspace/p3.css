@@ -269,3 +269,18 @@
   .ax .x3-link { padding: 18px; }
   .ax .x3-link__form > .ax-btn { margin-top: 0; width: 100%; justify-content: center; }
 }
+/* Connect your ads: partner access steps (MetaPartnerCard) */
+.ax .x3-pa { list-style: none; margin: 0; padding: 0; display: flex; flex-direction: column; gap: 22px; counter-reset: pa; }
+.ax .x3-pa > li { counter-increment: pa; position: relative; padding-left: 38px; display: flex; flex-direction: column; gap: 10px; min-width: 0; }
+.ax .x3-pa > li::before { content: counter(pa); position: absolute; left: 0; top: 0; width: 26px; height: 26px; border-radius: 999px; background: var(--x-fill, #f2f2f7); color: var(--x-ink); font-size: var(--x-fs-xs); font-weight: 600; display: flex; align-items: center; justify-content: center; }
+.ax .x3-pa > li > b { font-size: var(--x-fs-md); font-weight: 600; line-height: 26px; }
+.ax .x3-pa p, .ax .x3-pa ul { margin: 0; font-size: var(--x-fs-sm); color: var(--x-mut); line-height: 1.45; }
+.ax .x3-pa ul { padding-left: 18px; display: flex; flex-direction: column; gap: 4px; }
+.ax .x3-pa .x3-copy .ax-in { font-size: var(--x-fs-md); font-variant-numeric: tabular-nums; }
+.ax .x3-pa .ax-sel, .ax .x3-pa .ax-sel .ax-in { width: 100%; }
+.ax .x3-pa-send summary { cursor: pointer; font-size: var(--x-fs-sm); color: var(--x-blue); }
+.ax .x3-pa-send[open] summary { margin-bottom: 10px; }
+.ax .x3-pa p.x3-pa-ok { color: var(--x-gink); font-weight: 600; }
+.ax .x3-pa-err { margin: 16px 0 0; font-size: var(--x-fs-sm); color: var(--x-warn-ink); }
+.ax .x3-pa-note { margin: 10px 0 0; font-size: var(--x-fs-sm); color: var(--x-mut); line-height: 1.45; }
+@media (max-width: 520px) { .ax .x3-pa > li { padding-left: 0; padding-top: 34px; } }

@@ -24,6 +24,19 @@ export type MetaAdsAccess = {
   status: "active" | "expired"
   connectedAt: string
   note?: string | null
+  /** "partner" = agency-style access through our Business portfolio (lib/metaads/partner.ts): no stored token, our system user token is used. Unset = the owner's Facebook login. */
+  kind?: "partner" | "login"
+  partner?: PartnerInfo
+}
+/** What the owner shared with our Business portfolio and I checked at connect time. Ids only, never a token. */
+export type PartnerInfo = {
+  businessId: string
+  /** "owned" = an ad account of our own business (founders testing); never dropped on disconnect. */
+  source: "client" | "owned"
+  ownerBusiness?: { id: string; name: string } | null
+  pages: { id: string; name: string }[]
+  igs: { id: string; name: string; pageId: string }[]
+  checkedAt: string
 }
 
 export type PlannedAd = { primaryText: string; headline: string; description: string; imageHeadline: string; imageId?: string | null }
@@ -66,7 +79,14 @@ export type MetaCampaign = {
 }
 
 const enc = (s: string) => encryptSecret(s)
-export const decToken = (a: Pick<MetaAdsAccess, "tokenEnc">) => decryptSecret(a.tokenEnc)
+/** The token for every Meta ads call: our system user token for a partner connection, else the owner's stored login token. Never logged. */
+export const decToken = (a: Pick<MetaAdsAccess, "tokenEnc" | "kind">): string => {
+  if (a.kind !== "partner") return decryptSecret(a.tokenEnc)
+  const t = process.env.META_SYSTEM_USER_TOKEN?.trim()
+  if (!t) throw new Error("Meta partner access isn’t set up on my side right now.")
+  return t
+}
+export const isPartner = (a: Pick<MetaAdsAccess, "kind"> | null | undefined) => a?.kind === "partner"
 
 // ── Access ──────────────────────────────────────────────────────────────────
 export async function getAccess(userId: string): Promise<MetaAdsAccess | null> {
@@ -95,6 +115,23 @@ export async function patchAccess(userId: string, patch: Partial<Omit<MetaAdsAcc
   const { id, ...rest } = { ...cur, ...patch }
   await db.mockActivity.update({ where: { id }, data: { metadata: rest as object } })
   return { ...rest, id }
+}
+
+/** Store a partner connection (replaces whatever was there). The claim checks happen in lib/metaads/partner.ts. */
+export async function savePartnerAccess(userId: string, a: { account: AdAccount; pixels: Pixel[]; picks: Picks; partner: PartnerInfo }): Promise<MetaAdsAccess> {
+  const cur = await getAccess(userId)
+  const meta = { kind: "partner" as const, tokenEnc: "", adAccounts: [a.account], pixels: { [a.account.id]: a.pixels }, picks: a.picks, partner: a.partner, status: "active" as const, connectedAt: new Date().toISOString(), note: null }
+  if (cur) {
+    await db.mockActivity.update({ where: { id: cur.id }, data: { title: "Facebook & Instagram ads connected (partner access)", metadata: meta as object } })
+    return { ...meta, id: cur.id }
+  }
+  const row = await db.mockActivity.create({ data: { userId, type: ACCESS, title: "Facebook & Instagram ads connected (partner access)", metadata: meta as object } })
+  return { ...meta, id: row.id }
+}
+/** Every brand's stored ad account + Page (any kind), for the "not already claimed" check. */
+export async function allClaims(): Promise<{ userId: string; adAccountId: string | null; pageId: string | null }[]> {
+  const rows = await db.mockActivity.findMany({ where: { type: ACCESS }, select: { userId: true, metadata: true }, take: 5000 })
+  return rows.map((r) => { const p = (r.metadata as { picks?: Picks } | null)?.picks ?? {}; return { userId: r.userId, adAccountId: p.adAccountId ?? null, pageId: p.pageId ?? null } })
 }
 
 export async function removeAccess(userId: string): Promise<boolean> {

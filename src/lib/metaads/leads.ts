@@ -3,6 +3,7 @@
 // conversion in the ads report.
 import { listAccounts, dec } from "@/lib/social/store"
 import { leadContact, leadsSince } from "./graph"
+import { partnerPageToken } from "./partner"
 import { addLead, decToken, getAccess, knownLeadIds, listCampaigns, saveCampaign } from "./store"
 
 export async function pollLeads(userId: string): Promise<number> {
@@ -14,7 +15,8 @@ export async function pollLeads(userId: string): Promise<number> {
   let added = 0
   for (const c of campaigns) {
     const page = pages.find((p) => p.externalId === c.pageId)
-    const token = page ? dec(page.tokenEnc) : decToken(access)
+    // Partner access: a Page token from my system user (leads need a Page token); else the owner's Page login.
+    const token = access.kind === "partner" ? (await partnerPageToken(c.pageId)) ?? decToken(access) : page ? dec(page.tokenEnc) : decToken(access)
     // Look back a day past the last poll so nothing is missed at the edge; ids dedupe.
     const since = c.lastLeadPollAt ? Math.floor(Date.parse(c.lastLeadPollAt) / 1000) - 86_400 : 0
     try {

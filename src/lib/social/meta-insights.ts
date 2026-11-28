@@ -135,7 +135,7 @@ export async function igAccess(userId: string): Promise<IgState> {
     try {
       const { getAccess, decToken } = await import("@/lib/metaads/store")
       const a = await getAccess(userId)
-      if (a && a.status === "active") token = decToken(a)
+      if (a && a.status === "active" && a.kind !== "partner") token = decToken(a) // a partner connection has no login token of the owner
     } catch { /* page token it is */ }
     const scopes = await grantedScopes(token)
     const can = {

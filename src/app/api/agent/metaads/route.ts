@@ -69,8 +69,14 @@ export async function POST(req: Request) {
         }
         picks.adAccountId = v ?? undefined
         picks.pixelId = null
-      } else if (input.key === "page") picks.pageId = v ?? undefined
-      else if (input.key === "instagram") picks.igUserId = v
+      } else if (input.key === "page") {
+        // Partner access: only a Page I checked at connect time.
+        if (v && a.kind === "partner" && !a.partner?.pages.some((x) => x.id === v)) return fail("That Page isn’t shared with me.")
+        picks.pageId = v ?? undefined
+      } else if (input.key === "instagram") {
+        if (v && a.kind === "partner" && !a.partner?.igs.some((x) => x.id === v)) return fail("That Instagram account isn’t shared with me.")
+        picks.igUserId = v
+      } else if (v && a.kind === "partner" && !(a.pixels[picks.adAccountId ?? ""] ?? []).some((x) => x.id === v)) return fail("That pixel isn’t shared with me.")
       else picks.pixelId = v
       await patchAccess(user.id, { picks })
       said = v ? "Got it." : "Pick again below."
@@ -147,6 +153,15 @@ export async function POST(req: Request) {
       let paused = 0
       for (const c of running) if ((await setLive(user.id, c.id, false)).ok) paused++
       const left = running.length - paused
+      // Partner access: also drop the shared assets from my Business portfolio, and say how to remove me on Meta's side.
+      const before = await getAccess(user.id)
+      const partner = before?.kind === "partner"
+      if (before && partner) await (await import("@/lib/metaads/partner")).dropPartnerAssets(before).catch(() => null)
+      if (partner) {
+        await removeAccess(user.id)
+        said = `Done. I can’t see or change your ads any more.${paused ? ` I paused ${paused} running ${paused === 1 ? "campaign" : "campaigns"} first.` : ""}${left ? ` ${left} couldn’t be paused: pause ${left === 1 ? "it" : "them"} in Meta Ads Manager.` : ""} ${(await import("@/lib/metaads/partner-rules")).REMOVE_STEPS}`
+        break
+      }
       said = (await removeAccess(user.id))
         ? `Done. I can’t see or change your ads any more.${paused ? ` I paused ${paused} running ${paused === 1 ? "campaign" : "campaigns"} first.` : ""}${left ? ` ${left} couldn’t be paused: pause ${left === 1 ? "it" : "them"} in Meta Ads Manager.` : ""} Posting is unchanged.`
         : "Ads access wasn’t on."

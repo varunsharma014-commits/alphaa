@@ -152,7 +152,7 @@ export async function metaGrants(userId: string, accounts?: SocialAccount[]): Pr
       try {
         const { getAccess, decToken } = await import("@/lib/metaads/store")
         const a = await getAccess(userId)
-        if (a && a.status === "active") token = decToken(a)
+        if (a && a.status === "active" && a.kind !== "partner") token = decToken(a) // a partner connection has no login token of the owner
       } catch { /* the Page token it is */ }
       scopes = await grantedScopes(token)
     } catch { scopes = [] }

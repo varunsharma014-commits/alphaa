@@ -3,7 +3,7 @@ import type { User } from "@prisma/client"
 import type { Chip } from "@/lib/agent/types"
 import { hasGrowth } from "@/lib/billing"
 import type { SocialAccount } from "@/lib/social/types"
-import { metaAdsConfigured } from "./connect"
+import { metaAdsConfigured, metaPartnerConfigured } from "./connect"
 import { getAccess, listCampaigns } from "./store"
 
 export async function metaAdsChannel(user: User, accounts: SocialAccount[]): Promise<{ row: { name: string; detail: string; status: string; ok: boolean }; chip?: Chip }> {
@@ -14,6 +14,7 @@ export async function metaAdsChannel(user: User, accounts: SocialAccount[]): Pro
   const access = await getAccess(user.id)
   if (!access) {
     const before = accounts.some((a) => a.platform === "facebook" || a.platform === "instagram")
+    if (metaPartnerConfigured()) return { row: { name, detail, status: "Not connected", ok: false }, chip: { label: "Give me partner access", action: { type: "link", href: "/dashboard/ads?connect=meta#connect" } } }
     return { row: { name, detail, status: before ? "Reconnect to turn on ads" : "Not connected", ok: false }, chip: { label: before ? "Reconnect to turn on ads" : "Connect Meta Ads", action: { type: "link", href: "/api/social/connect/meta" } } }
   }
   const acct = access.adAccounts.find((a) => a.id === access.picks.adAccountId)

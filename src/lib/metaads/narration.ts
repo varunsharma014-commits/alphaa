@@ -6,7 +6,7 @@ import { agent, type Block, type Chip, type Message } from "@/lib/agent/types"
 import { hasGrowth } from "@/lib/billing"
 import { imageUrl } from "@/lib/images"
 import { listAccounts } from "@/lib/social/store"
-import { metaAdsConfigured } from "./connect"
+import { metaAdsConfigured, metaLoginConfigured, metaPartnerConfigured } from "./connect"
 import { getAccess, latestTune, listCampaigns, listLeads, markLeadsSeen, recentChanges, type MetaCampaign } from "./store"
 import { metaReport, type MetaReport } from "./report"
 import { pct } from "@/lib/ads-kpis"
@@ -14,6 +14,8 @@ import { SUGGESTED_DAILY } from "./plan"
 
 const op = (body: Record<string, string>, label: string, primary = false): Chip => ({ label, primary, action: { type: "agent-op", endpoint: "metaads", body } })
 const CONNECT = "/api/social/connect/meta"
+/** The partner-access card on the Ads page (components/workspace/MetaPartnerCard.tsx). */
+const PARTNER = "/dashboard/ads?connect=meta#connect"
 const money = (n: number, cur: string) => `${(Math.round(n * 100) / 100).toLocaleString("en-US", { maximumFractionDigits: 2 })} ${cur}`
 const GOAL = { OUTCOME_LEADS: "Get leads: a short form on Facebook and Instagram sends you their name, email and phone", OUTCOME_TRAFFIC: "Get website visits from people nearby", OUTCOME_ENGAGEMENT: "Show one of your posts to more people nearby" } as const
 const WEBSITE_LEADS = "Get leads on your website: your Meta Pixel counts each lead, and Meta shows the ads to people likely to become one"
@@ -37,6 +39,15 @@ export async function metaAdsMessages(user: User, note?: string | null): Promise
 
   const [access, social] = await Promise.all([getAccess(user.id), listAccounts(user.id)])
   const metaSocial = social.filter((a) => a.platform === "facebook" || a.platform === "instagram")
+  if (!access && metaPartnerConfigured()) {
+    // The main way in: partner access, the way an ad agency gets it. Facebook login is the second option.
+    out.push(agent([
+      { kind: "text", text: "Facebook & Instagram ads", big: true },
+      { kind: "text", text: "Give me partner access to your ad account in Meta Business Settings, the same way you would for an ad agency. It takes about 3 minutes and you share no password. Ad spend is billed to you by Meta; I never mark it up." },
+      { kind: "chips", items: [{ label: "Give me partner access", primary: true, action: { type: "link", href: PARTNER } }, ...(metaLoginConfigured() ? [{ label: "Connect with Facebook instead", action: { type: "link" as const, href: CONNECT } }] : [])] },
+    ], "ma-connect"))
+    return out
+  }
   if (!access) {
     out.push(agent([
       { kind: "text", text: "Facebook & Instagram ads", big: true },
@@ -59,8 +70,11 @@ export async function metaAdsMessages(user: User, note?: string | null): Promise
   // ── Picks: ad account, Page, Instagram, pixel ──────────────────────────────
   const p = access.picks
   const acct = access.adAccounts.find((a) => a.id === p.adAccountId)
-  const pages = social.filter((a) => a.platform === "facebook" && a.status === "active")
-  const igs = social.filter((a) => a.platform === "instagram" && a.status === "active")
+  // Partner access: the Page and Instagram account are the ones shared with my Business portfolio.
+  const partner = access.kind === "partner" ? access.partner : null
+  const pages: { externalId: string; name: string }[] = partner ? partner.pages.map((x) => ({ externalId: x.id, name: x.name })) : social.filter((a) => a.platform === "facebook" && a.status === "active")
+  const igs: { externalId: string; name: string }[] = partner ? partner.igs.map((x) => ({ externalId: x.id, name: x.name })) : social.filter((a) => a.platform === "instagram" && a.status === "active")
+  const RECONNECT = partner ? PARTNER : CONNECT
   const pixels = acct ? access.pixels[acct.id] ?? [] : []
   if (!acct) {
     out.push(agent([
@@ -74,8 +88,8 @@ export async function metaAdsMessages(user: User, note?: string | null): Promise
       { kind: "text", text: "Which Facebook Page should the ads come from?" },
       { kind: "chips", items: pages.slice(0, 8).map((x, i) => op({ op: "pick", key: "page", value: x.externalId }, x.name, i === 0)) },
     ] : [
-      { kind: "text", text: "Ads need a Facebook Page to come from, and Facebook didn’t share one. Reconnect and pick your Page." },
-      { kind: "chips", items: [{ label: "Reconnect", primary: true, action: { type: "link", href: CONNECT } }] },
+      { kind: "text", text: partner ? "Ads need a Facebook Page to come from. Share your Page with me in Meta Business Settings (Partners), then check access again." : "Ads need a Facebook Page to come from, and Facebook didn’t share one. Reconnect and pick your Page." },
+      { kind: "chips", items: [{ label: partner ? "Check access again" : "Reconnect", primary: true, action: { type: "link", href: RECONNECT } }] },
     ], "ma-picks"))
     return out
   }

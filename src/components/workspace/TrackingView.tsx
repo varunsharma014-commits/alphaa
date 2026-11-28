@@ -5,6 +5,7 @@ import type { Conn, SiteHealth, TrackingData } from "@/lib/workspace/tracking"
 import type { Upkeep } from "@/lib/seo/upkeep"
 import type { SiteVitals as VitalsData } from "@/lib/seo/site-vitals"
 import { askAlphaa, toast } from "@/lib/workspace/events"
+import { MetaPartnerCard } from "./MetaPartnerCard"
 import { ActButton, Button, ChannelMark, ConnectionRow, EmptyState, Glyph, IssueList, List, ListRow, PageHeader, Pill, SectionHeader, StaleBadge, StatRow, StatTile, StatusDot, Tabs, When, useInspector, type ConnState } from "./ui"
 import { SiteUpkeep } from "./SiteUpkeep"
 import { SiteVitals } from "./SiteVitals"
@@ -145,6 +146,8 @@ export function TrackingView({ data, health, upkeep, vitals, initialTab }: { dat
               <div className="ax-card x3-conns">{optional.map(row)}</div>
             </section>
           )}
+
+          <section id="connect-meta"><MetaPartnerCard /></section>
 
           {data.health.length > 0 && (
             <section>

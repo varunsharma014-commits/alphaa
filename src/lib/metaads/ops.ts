@@ -6,6 +6,7 @@ import { tallyUsage } from "@/lib/usage"
 import { listAccounts } from "@/lib/social/store"
 import { dec } from "@/lib/social/store"
 import { buildPaused, setStatus, type CampaignSpec } from "./graph"
+import { partnerPageToken } from "./partner"
 import { decToken, getAccess, getCampaign, listCampaigns, liveCampaigns, logChange, saveCampaign, type MetaCampaign } from "./store"
 import { dailyFromMonthly, metaMonthlyCap } from "./plan"
 
@@ -71,7 +72,7 @@ export async function approveAndBuild(userId: string, id: string, input: { daily
   try {
     const built = await buildPaused(token, {
       adAccountId: c.adAccountId, currency: acct.currency, name: c.name, goal: c.plan.goal, special: c.plan.special, country: c.plan.country,
-      dailyBudget: daily, pageId: c.pageId, pageToken: page ? dec(page.tokenEnc) : null, igUserId: access.picks.igUserId ?? null, pixelId, leadsOn,
+      dailyBudget: daily, pageId: c.pageId, pageToken: access.kind === "partner" ? await partnerPageToken(c.pageId) : page ? dec(page.tokenEnc) : null, igUserId: access.picks.igUserId ?? null, pixelId, leadsOn,
       website: site, privacyUrl, city: c.plan.city, radiusMiles: c.plan.radiusMiles, ads,
     }, async (what, objectId) => {
       tallyUsage(userId, "ads_op")
