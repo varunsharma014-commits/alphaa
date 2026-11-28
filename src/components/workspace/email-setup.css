@@ -17,6 +17,30 @@
 .ax .xe-mark { width: 28px; height: 28px; border-radius: 8px; display: inline-flex; align-items: center; justify-content: center; font-weight: 700; font-size: var(--x-fs-sm); color: #111114; }
 .ax .xe-mark--mailchimp { background: #fdf3c4; }
 .ax .xe-mark--klaviyo { background: #e9e4fb; }
+.ax .xe-mark--constantcontact { background: #dcecff; }
+.ax .xe-mark--brevo { background: #d9f3e6; }
+.ax .xe-mark--mailerlite { background: #e3f6d8; }
+.ax .xe-mark--activecampaign { background: #e1e6ff; }
+.ax .xe-mark--kit { background: #ffe3dc; }
+/* Email platform tiles (PlatformTiles): monogram + name + status, the connected one ringed. */
+.ax .xe-plats { display: grid; grid-template-columns: repeat(auto-fill, minmax(132px, 1fr)); gap: 8px; }
+.ax .xe-plats.sm { grid-template-columns: repeat(2, minmax(0, 1fr)); }
+.ax .xe-plat { display: flex; flex-direction: column; align-items: flex-start; gap: 6px; padding: 10px 12px; min-height: 44px; min-width: 0; text-align: left; background: #fff; border: 1px solid var(--x-line, rgba(0, 0, 0, 0.08)); border-radius: var(--x-r-sm); cursor: pointer; transition: border-color 0.15s var(--x-ease), box-shadow 0.15s var(--x-ease); }
+.ax .xe-plat:hover { border-color: var(--x-blue); }
+.ax .xe-plat:focus-visible { outline: none; box-shadow: var(--x-focus); }
+.ax .xe-plat.on { border-color: var(--x-blue); box-shadow: 0 0 0 1px var(--x-blue); }
+.ax .xe-plat.off { cursor: default; opacity: 0.6; }
+.ax .xe-plat.off:hover { border-color: var(--x-line, rgba(0, 0, 0, 0.08)); }
+.ax .xe-plat__n { font-size: var(--x-fs-sm); font-weight: 600; color: var(--x-ink, #111114); overflow-wrap: anywhere; }
+.ax .xe-plat__s { font-size: var(--x-fs-xs); color: var(--x-mut); }
+.ax .xe-plat__s.ok { color: var(--x-ok-ink); }
+.ax .xe-plat__s.warn { color: var(--x-warn-ink); }
+.ax .xe-link { background: none; border: 0; padding: 4px 0; color: var(--x-blue); cursor: pointer; align-self: flex-start; text-align: left; }
+.ax .xe-link:hover { text-decoration: underline; }
+.ax .xe-link:focus-visible { outline: none; box-shadow: var(--x-focus); border-radius: 4px; }
+.ax .xe-psteps { display: flex; flex-direction: column; gap: 12px; }
+.ax .xe-pstep { border: 1px solid var(--x-line, rgba(0, 0, 0, 0.08)); border-radius: var(--x-r-sm); padding: 12px 14px; display: flex; flex-direction: column; gap: 8px; min-width: 0; }
+.ax .xe-pstep .x3-row { gap: 8px; flex-wrap: wrap; }
 .ax .xe-bul { margin: 0 0 12px; padding-left: 18px; list-style: disc; display: flex; flex-direction: column; gap: 6px; font-size: var(--x-fs-sm); color: var(--x-mut); }
 /* How it sends (SendOptions): 3 option cards, the current one ringed. */
 .ax .xe-send { display: flex; flex-direction: column; gap: 12px; }

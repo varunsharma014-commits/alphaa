@@ -35,7 +35,7 @@ export const CAMPAIGN_TAG_ID = "alphaa_campaign"
 const sleep = (ms: number) => new Promise((r) => setTimeout(r, ms))
 /** Nothing set up to send from yet (kept under its old name: callers check for it). */
 export const DOMAIN_FIRST = "Choose how your emails go out first. I send from your business mailbox or your own domain, never from my own address."
-export const TOOL_SENDS = "You chose to send through your email tool. Use “Send through” on this email and your tool sends it."
+export const TOOL_SENDS = "You chose to send through your email platform. Use “Send through” on this email and your platform sends it."
 const ADDRESS_FIRST = "I need your business mailing address first. The law requires it on every marketing email."
 
 /** `"Name" <address>` with header-breaking characters stripped from the name. */
@@ -121,7 +121,7 @@ export async function sendTest(userId: string, id: string): Promise<{ ok: true; 
 
 /**
  * Why it can't go out right now, or null when it can. "address" = no mailing address,
- * "domain" = no way to send is set up/verified yet, "tool" = the brand sends through Klaviyo/Mailchimp.
+ * "domain" = no way to send is set up/verified yet, "tool" = the brand sends through its email platform.
  */
 export async function sendBlocker(userId: string, opts: { gap?: boolean } = {}): Promise<string | null> {
   const s = await getAgentSettings(userId)

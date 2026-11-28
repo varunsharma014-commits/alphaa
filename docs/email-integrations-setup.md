@@ -6,7 +6,7 @@ Built 2026-11-28. Code: `src/lib/email-campaigns/domain*.ts`, `src/lib/email-int
 
 One way per brand (agent settings `emailOutreach.method`; unset = the first one that is ready: own domain verified → mailbox connected → email tool connected). Sending stays blocked until the picked way is ready. Never from our domain. Approve and Autopilot rules are unchanged.
 
-1. **Klaviyo or Mailchimp** (recommended when they use one): their tool sends it (sections 2 and 3 below). Picking it means I never send directly: the draft card offers "Send through my email tool".
+1. **Their email platform** (recommended when they use one): Mailchimp, Klaviyo, Constant Contact, Brevo, MailerLite, ActiveCampaign or Kit sends it (sections 2, 3 and 5 below). One platform per brand (a second connect is refused until the first is disconnected). Picking this way means I never send directly: the draft card offers "Send through <platform>".
 2. **Their Google Workspace or Microsoft 365 mailbox, through Unipile** (section 4 below).
 3. **Their own domain through Resend** ("for big lists", section 1 below). The card is highlighted when the list needs more than 3 days from the mailbox.
 
@@ -45,6 +45,51 @@ Optional later (one click instead of a pasted key): Klaviyo OAuth needs a Klaviy
 
 - **Import**: only people subscribed to email there (Mailchimp `status=subscribed`; Klaviyo consent `SUBSCRIBED`, can receive marketing, no suppression). Anyone who unsubscribed from the brand in Alphaa stays off. Logged as an `email_import` row with the consent text (CASL proof), same as paste/CSV.
 - **Send through Mailchimp / Klaviyo**: the owner ticks "I've read this email" → a DRAFT campaign in their account (our template, their merge tags for first name and their own unsubscribe link, the brand's mailing address in the footer, reply-to = their address). Optional schedule only when the owner picks a time. Autopilot never pushes or schedules on its own. The Alphaa campaign is marked handed off (`via`) so it is never also sent through Resend.
+
+## 5. More email platforms (built 2026-11-28)
+
+Same flow as Mailchimp/Klaviyo, one adapter each (`src/lib/email-integrations/adapters.ts`, pure builders/parsers in `platforms/<name>.ts`, registry `types.ts`). UI: Email & Flows → How it sends → "1. Your email platform" = tiles (monogram tiles, no copied logos), tap one = connect sheet: list, From address, import, disconnect. "Don't see yours? Tell me" opens the chat. HubSpot is NOT offered (owner decision 2026-11-28).
+
+| Platform | Connects with | Works now? | List word | From address |
+|---|---|---|---|---|
+| Constant Contact | OAuth 2 (our app) | **No: needs the app below** ("Coming soon" until the env vars exist) | contact list | owner picks one of their CONFIRMED account emails |
+| Brevo | owner's API key | yes | list | owner picks one of their active Brevo senders |
+| MailerLite | owner's API token | yes | group | owner types the address verified in MailerLite |
+| ActiveCampaign | owner's API URL + key | yes | list | owner types it (default = their login email) |
+| Kit | owner's v4 API key | yes | tag | owner picks one of their verified sending addresses |
+
+Hide any key platform with `BREVO_ENABLED=0`, `MAILERLITE_ENABLED=0`, `ACTIVECAMPAIGN_ENABLED=0`, `KIT_ENABLED=0`.
+
+### Constant Contact app (Varun)
+
+1. Sign in at https://app.constantcontact.com/pages/dma/portal/ (Constant Contact developer portal) with the Alphaa account and choose **New Application**.
+2. Name `Alphaa`, OAuth2 flow **Authorization Code Flow**, refresh tokens **Rotating Refresh Tokens**.
+3. Redirect URI: `https://alphaa.app/api/email/connect/constantcontact/callback`.
+4. Logo: the orb from `brand/color/`. Description: "Imports a business's own subscribers and adds their approved emails as draft campaigns in their Constant Contact."
+5. Copy the **API Key** (client id) and generate the **Client Secret**.
+6. Railway → service `alphaa` → Variables: `CONSTANT_CONTACT_CLIENT_ID=<api key>`, `CONSTANT_CONTACT_CLIENT_SECRET=<secret>`. Redeploy. The tile switches from "Coming soon" to connect.
+
+Scopes asked: `account_read contact_data campaign_data offline_access`. Tokens: access token expires (expires_in, about 8 hours), the refresh token rotates on every refresh; I refresh 2 minutes before expiry, one refresh at a time, and always save the new refresh token. Scheduling needs the owner's user to have the campaign send privilege.
+
+### What owners need (API key platforms)
+
+- **Brevo**: profile menu → SMTP & API → API keys → Generate a new API key (`xkeysib-…`). The key has full account access (Brevo keys have no scopes). Sender must be verified/active in Brevo (Senders, Domains & Dedicated IPs).
+- **MailerLite** (new MailerLite, not MailerLite Classic): Integrations → API → Generate new token. From address must be verified in MailerLite. Custom HTML content is not on every MailerLite plan: on a plan without it, MailerLite refuses and the owner sees MailerLite's own error.
+- **ActiveCampaign**: Settings → Developer → API URL (https://<account>.api-us1.com) + API key. The URL is only accepted on `*.api-usN.com` / `*.activehosted.com` hosts (SSRF guard). The key has the user's permissions (needs lists, contacts, campaigns).
+- **Kit**: Settings → Developer → Add a new **v4** API key (v3 keys don't work with `X-Kit-Api-Key`). The sender must be a verified sending address in Kit.
+
+### What each one does (draft only, schedule only with the owner's time + confirm)
+
+- **Constant Contact**: import `GET /v3/contacts?lists=<id>&status=active` (only `permission_to_send` implicit/explicit); draft = `POST /v3/emails` (custom code, format_type 5, `[[trackingImage]]` added, unique name) + `PUT /v3/emails/activities/<id>` with the list; schedule `POST …/schedules {scheduled_date}` (never "0" = send now). Constant Contact adds its own footer with unsubscribe + address, so our footer says "The unsubscribe link is at the very bottom." First name `[[FIRSTNAME OR "there"]]`.
+- **Brevo**: import `GET /contacts/lists/<id>/contacts` (skips `emailBlacklisted`, `listUnsubscribed` containing the list, unsubscribed consent groups); draft = `POST /emailCampaigns` without `scheduledAt` (sender by id, `{{ unsubscribe }}`, `{{ contact.FIRSTNAME|default:"there" }}`); schedule `PUT /emailCampaigns/<id> {scheduledAt}`.
+- **MailerLite**: import `GET /groups/<id>/subscribers?filter[status]=active` (cursor); draft = `POST /campaigns` type regular (`{$unsubscribe}`, `{$name|default('there')}`); schedule `POST /campaigns/<id>/schedule` delivery `scheduled` with the UTC timezone id from `GET /timezones` (never `instant`).
+- **ActiveCampaign** (API v3, campaign creation IS possible): `POST /api/3/messages` → `POST /api/3/campaign` (type single) → `PUT /api/3/campaigns/<id>/edit {listIds}` → `POST /api/3/campaignMessages`; it stays a draft. Schedule = edit `scheduledDate` + `PUT …/enable` (a 200 with `succeeded: 0` is treated as a refusal). `%UNSUBSCRIBELINK%`; greeting "Hi there," (`%FIRSTNAME%` has no fallback).
+- **Kit**: import `GET /v4/tags/<id>/subscribers?status=active`; draft = `POST /v4/broadcasts` with `send_at: null`, `public: false`, filter = the tag; schedule `PUT /v4/broadcasts/<id> {public: true, send_at}` (Kit's docs say public is needed to schedule; check whether that also shows it on a public Kit profile). `{{ unsubscribe_url }}`, `{{ subscriber.first_name | strip | default: "there" }}`.
+- Every push marks the Alphaa campaign handed off (`via`), so it can't be pushed twice or also sent through Resend/mailbox. Every import writes the `email_import` consent row.
+
+### Not tested live (no accounts, no real campaigns)
+
+Tested on doc-shaped fixtures (`scripts/fixtures/email-integrations/platforms.json`, `npx tsx scripts/test-email-integrations.ts`). Not verified against a live account: the exact deep links (Brevo, MailerLite, Kit, Constant Contact open the campaigns list page; ActiveCampaign `https://<account>.activehosted.com/app/campaigns`), MailerLite custom HTML on the free plan, ActiveCampaign's `scheduledDate` format (ISO with offset, as in its examples), Kit's `public: true` on schedule, Constant Contact's automatic unsubscribe footer on custom code emails. First live run to watch per platform: connect, pick list, import a small list, push one draft, look at it in the platform, schedule one test send to yourself only.
 
 ## 4. Business mailbox through Unipile (Google Workspace / Microsoft 365), off until the keys exist
 

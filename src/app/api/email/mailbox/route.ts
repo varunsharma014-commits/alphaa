@@ -66,7 +66,7 @@ export async function POST(req: Request) {
   }
   // choose: only a way that is ready can be picked.
   const st = await senderState(user.id)
-  if (!st.ready[input.method]) return NextResponse.json({ error: input.method === "tool" ? "Connect Klaviyo or Mailchimp and pick a list first." : input.method === "mailbox" ? "Connect your business mailbox first." : "Verify your domain first." }, { status: 400 })
+  if (!st.ready[input.method]) return NextResponse.json({ error: input.method === "tool" ? "Connect your email platform and pick a list first." : input.method === "mailbox" ? "Connect your business mailbox first." : "Verify your domain first." }, { status: 400 })
   await setMethod(user.id, input.method)
   return NextResponse.json({ ...(await view(user.id)), note: "Done. That’s how your emails go out now." })
 }

@@ -6,6 +6,7 @@ import { getAgentSettings } from "@/lib/agent/settings"
 import { hasPro } from "@/lib/billing"
 import { senderState, type SenderState } from "@/lib/email-mailbox/state"
 import { estimateLine } from "@/lib/email-mailbox/rules"
+import { PROVIDER_NAME } from "@/lib/email-integrations/types"
 import { CONSENT_TEXT, MAX_CONTACTS, getContacts, lastSentAt, listCampaigns, nextAllowedSend, type CampaignRow } from "./store"
 
 const op = (body: Record<string, string | number | boolean>, label: string, primary = false): Chip => ({ label, primary, action: { type: "agent-op", endpoint: "email", body } })
@@ -120,7 +121,7 @@ export async function emailMessages(user: User, note?: string | null): Promise<M
   const dom = s.emailOutreach?.sender
   const st = await senderState(user.id, s)
   const verified = st.direct
-  const fromLine = st.method === "mailbox" && st.mailbox ? (st.ready.mailbox ? st.mailbox.email : `${st.mailbox.email} needs you to sign in again`) : st.method === "domain" && dom ? (verified ? dom.from : `${dom.domain} is waiting on its DNS records`) : st.method === "tool" ? "Your Klaviyo or Mailchimp sends it" : "Your business mailbox or your own domain, so it lands in inboxes as you"
+  const fromLine = st.method === "mailbox" && st.mailbox ? (st.ready.mailbox ? st.mailbox.email : `${st.mailbox.email} needs you to sign in again`) : st.method === "domain" && dom ? (verified ? dom.from : `${dom.domain} is waiting on its DNS records`) : st.method === "tool" ? "Your email platform sends it" : "Your business mailbox or your own domain, so it lands in inboxes as you"
   const out: Message[] = []
 
   const rows = [
@@ -174,7 +175,7 @@ export async function emailMessages(user: User, note?: string | null): Promise<M
     out.push(agent([
       { kind: "sources", title: "Emails sent", items: past.map((r) => ({
         name: r.c.subject,
-        detail: r.c.via ? `${day(r.c.via.at)} · handed to ${r.c.via.provider === "mailchimp" ? "Mailchimp" : "Klaviyo"} for “${r.c.via.listName}”${r.c.via.scheduledFor ? `, goes out ${day(r.c.via.scheduledFor)}` : ", waiting there as a draft"}` : r.c.status === "sent" ? `${day(r.c.sentAt ?? r.updatedAt)} · ${(r.c.sent ?? 0).toLocaleString("en-US")} sent${r.c.failed ? `, ${r.c.failed} didn’t go` : ""}${r.c.bounced ? `, ${r.c.bounced} bounced` : ""}${r.c.complained ? `, ${r.c.complained} marked as spam` : ""}` : `${day(r.updatedAt)} · didn’t send`,
+        detail: r.c.via ? `${day(r.c.via.at)} · handed to ${PROVIDER_NAME[r.c.via.provider] ?? "your email platform"} for “${r.c.via.listName}”${r.c.via.scheduledFor ? `, goes out ${day(r.c.via.scheduledFor)}` : ", waiting there as a draft"}` : r.c.status === "sent" ? `${day(r.c.sentAt ?? r.updatedAt)} · ${(r.c.sent ?? 0).toLocaleString("en-US")} sent${r.c.failed ? `, ${r.c.failed} didn’t go` : ""}${r.c.bounced ? `, ${r.c.bounced} bounced` : ""}${r.c.complained ? `, ${r.c.complained} marked as spam` : ""}` : `${day(r.updatedAt)} · didn’t send`,
         status: r.c.status === "sent" ? "Sent" : "Failed",
         ok: r.c.status === "sent",
       })) },

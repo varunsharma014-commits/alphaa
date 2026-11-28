@@ -12,6 +12,7 @@ import type { Chip } from "@/lib/agent/types"
 import { ago, n, whenAhead } from "./common"
 import type { SenderDomain } from "@/lib/email-campaigns/domain-rules"
 import { listIntegrations, providerConfigured, publicView, type IntegrationView } from "@/lib/email-integrations/store"
+import { PROVIDERS, PROVIDER_NAME, type Provider } from "@/lib/email-integrations/types"
 import { senderState } from "@/lib/email-mailbox/state"
 import { mailboxView, type MailboxView } from "@/lib/email-mailbox/store"
 import { unipileEnabled } from "@/lib/email-mailbox/client"
@@ -29,8 +30,8 @@ export type CampaignCard = {
   body: string[]
   when: string
   auto: boolean
-  /** Handed to their Mailchimp/Klaviyo (their platform sends it). */
-  via: { provider: "mailchimp" | "klaviyo"; listName: string; url: string | null; scheduledFor: string | null } | null
+  /** Handed to their email platform (their platform sends it). */
+  via: { provider: Provider; listName: string; url: string | null; scheduledFor: string | null } | null
 }
 export type EmailTool = { configured: boolean; connection: IntegrationView | null }
 export type EmailData = {
@@ -49,7 +50,8 @@ export type EmailData = {
   chips: { add: Chip; address: Chip; write: Chip }
   /** The business's own sending domain. Nothing sends from Alphaa until it is verified. */
   sender: SenderDomain | null
-  tools: { mailchimp: EmailTool; klaviyo: EmailTool }
+  /** Every email platform, in tile order (one per brand can be connected). */
+  tools: Record<Provider, EmailTool>
   /** "How it sends": one method per brand (lib/email-mailbox/state.ts). */
   sending: {
     method: SendMethod | null
@@ -81,7 +83,7 @@ export async function getEmailData(user: User): Promise<EmailData> {
   ])
   const campaigns: CampaignCard[] = rows.map((r) => {
     const c = r.c
-    const toolName = c.via ? (c.via.provider === "mailchimp" ? "Mailchimp" : "Klaviyo") : ""
+    const toolName = c.via ? PROVIDER_NAME[c.via.provider] ?? "your email platform" : ""
     const status = c.via ? (c.via.scheduledFor ? `Goes out ${Date.parse(c.via.scheduledFor) > Date.now() ? whenAhead(c.via.scheduledFor) : ago(c.via.scheduledFor)} from ${toolName}` : `Draft in ${toolName}`) : c.status === "sent" ? `Sent ${c.sentAt ? ago(c.sentAt) : ""}`.trim() : c.status === "sending" ? "Sending now" : c.status === "failed" ? "Didn’t send" : c.status === "scheduled" && c.scheduledFor ? `Goes out ${whenAhead(c.scheduledFor)}` : c.auto && settings.autopilot?.email === "auto" ? "Goes out on its own" : "Draft"
     return {
       id: r.id,
@@ -137,10 +139,7 @@ export async function getEmailData(user: User): Promise<EmailData> {
     island: issue ? `Issue #${issue.number} is ready${contacts.length ? "" : " · add your list to send it"}` : "Writing this month’s note for your customers",
     chips: { add: addCustomersChip("Add my customers", true), address: addressChip(address ?? undefined), write: writeChip("Write an email", true) },
     sender: settings.emailOutreach?.sender ?? null,
-    tools: {
-      mailchimp: { configured: providerConfigured("mailchimp"), connection: publicView(integrations.find((i) => i.provider === "mailchimp") ?? null) },
-      klaviyo: { configured: providerConfigured("klaviyo"), connection: publicView(integrations.find((i) => i.provider === "klaviyo") ?? null) },
-    },
+    tools: Object.fromEntries(PROVIDERS.map((p) => [p, { configured: providerConfigured(p), connection: publicView(integrations.find((i) => i.provider === p) ?? null) }])) as Record<Provider, EmailTool>,
     sending: {
       method: st.method,
       chosen: st.chosen,

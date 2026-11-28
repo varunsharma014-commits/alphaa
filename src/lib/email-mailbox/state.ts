@@ -1,5 +1,5 @@
 // Which way a brand's customer emails go out right now (server side). One method per brand:
-// their email tool (Klaviyo/Mailchimp sends it), their business mailbox (Unipile) or their own
+// their email platform (Mailchimp, Klaviyo, Constant Contact, Brevo, MailerLite, ActiveCampaign or Kit sends it), their business mailbox (Unipile) or their own
 // domain (Resend). Nothing ever sends from Alphaa's domain.
 import type { AgentSettings } from "@/lib/agent/settings"
 import { getAgentSettings } from "@/lib/agent/settings"

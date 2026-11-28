@@ -1,10 +1,10 @@
-// The owner's Mailchimp / Klaviyo connection: one MockActivity "email_integration" row per brand
-// per provider. Tokens/keys are encrypted (AES-256-GCM, encryptSecret) and never logged or sent
-// to the browser.
+// The owner's email platform connection: one MockActivity "email_integration" row per brand per
+// provider (one platform per brand is enforced in client.ts). Tokens/keys are encrypted (AES-256-GCM,
+// encryptSecret) and never logged or sent to the browser.
 import { createHmac, randomBytes, timingSafeEqual } from "crypto"
 import { db } from "@/lib/db"
 import { enc } from "@/lib/social/store"
-import type { Provider, RemoteList } from "./payloads"
+import { PLATFORMS, PROVIDER_NAME, isProvider, type Provider, type RemoteList, type RemoteSender } from "./types"
 
 const TYPE = "email_integration"
 
@@ -12,14 +12,20 @@ export type EmailIntegration = {
   id: string
   provider: Provider
   tokenEnc: string
-  /** Mailchimp: https://<dc>.api.mailchimp.com/3.0 (from their metadata). */
+  /** OAuth refresh token (Constant Contact), encrypted. Rotates: always the newest. */
+  refreshEnc?: string | null
+  /** When the access token runs out (OAuth platforms that expire). */
+  expiresAt?: string | null
+  scopes?: string[]
+  /** Mailchimp: https://<dc>.api.mailchimp.com/3.0; ActiveCampaign: https://<account>.api-us1.com. */
   apiBase?: string
   dc?: string
   account: string
   email?: string | null
-  /** Klaviyo: the account's default sender (Klaviyo requires a from address). */
+  /** The From address used for drafts (Klaviyo default sender, or the one the owner picked / typed). */
   fromEmail?: string | null
   fromName?: string | null
+  senderId?: string | null
   list?: RemoteList | null
   connectedAt: string
   lastImport?: { at: string; added: number; skipped: number; listId: string }
@@ -27,10 +33,23 @@ export type EmailIntegration = {
   error?: string
 }
 
-export const mailchimpConfigured = () => !!(process.env.MAILCHIMP_CLIENT_ID && process.env.MAILCHIMP_CLIENT_SECRET)
-/** Klaviyo connects with the owner's own private API key, so it needs nothing from us. KLAVIYO_ENABLED=0 hides it. */
-export const klaviyoConfigured = () => process.env.KLAVIYO_ENABLED !== "0"
-export const providerConfigured = (p: Provider) => (p === "mailchimp" ? mailchimpConfigured() : klaviyoConfigured())
+const on = (name: string) => process.env[name] !== "0"
+const both = (a: string, b: string) => !!(process.env[a] && process.env[b])
+export const mailchimpConfigured = () => both("MAILCHIMP_CLIENT_ID", "MAILCHIMP_CLIENT_SECRET")
+/** Key platforms need nothing from us (the owner's own key); `<NAME>_ENABLED=0` hides one. */
+export const klaviyoConfigured = () => on("KLAVIYO_ENABLED")
+export function providerConfigured(p: Provider): boolean {
+  switch (p) {
+    case "mailchimp": return mailchimpConfigured()
+    case "constantcontact": return both("CONSTANT_CONTACT_CLIENT_ID", "CONSTANT_CONTACT_CLIENT_SECRET")
+    case "klaviyo": return on("KLAVIYO_ENABLED")
+    case "brevo": return on("BREVO_ENABLED")
+    case "mailerlite": return on("MAILERLITE_ENABLED")
+    case "activecampaign": return on("ACTIVECAMPAIGN_ENABLED")
+    case "kit": return on("KIT_ENABLED")
+  }
+}
+export const oauthProvider = (p: Provider) => PLATFORMS[p].auth === "oauth"
 
 const APP = () => process.env.NEXT_PUBLIC_APP_URL || "https://alphaa.app"
 export const redirectUri = (p: Provider) => `${APP()}/api/email/connect/${p}/callback`
@@ -46,23 +65,29 @@ export async function listIntegrations(userId: string): Promise<EmailIntegration
   const out: EmailIntegration[] = []
   for (const r of rows) {
     const m = r.metadata as Omit<EmailIntegration, "id">
-    if (!m?.provider || seen.has(m.provider)) continue
+    if (!m?.provider || !isProvider(m.provider) || seen.has(m.provider)) continue
     seen.add(m.provider)
     out.push({ ...m, id: r.id })
   }
   return out
 }
 
-export async function saveIntegration(userId: string, provider: Provider, patch: Partial<Omit<EmailIntegration, "id" | "provider">> & { token?: string }): Promise<EmailIntegration> {
+export async function saveIntegration(userId: string, provider: Provider, patch: Partial<Omit<EmailIntegration, "id" | "provider" | "refreshEnc">> & { token?: string; refresh?: string | null }): Promise<EmailIntegration> {
   const cur = await getIntegration(userId, provider)
-  const { token, ...rest } = patch
+  const { token, refresh, ...rest } = patch
   const base: Omit<EmailIntegration, "id"> = cur ? (({ id: _i, ...b }) => (void _i, b))(cur) : { provider, tokenEnc: "", account: "", connectedAt: new Date().toISOString() }
-  const next: Omit<EmailIntegration, "id"> = { ...base, ...rest, provider, ...(token ? { tokenEnc: enc(token), status: "active" as const, error: undefined } : {}) }
+  const next: Omit<EmailIntegration, "id"> = {
+    ...base,
+    ...rest,
+    provider,
+    ...(token ? { tokenEnc: enc(token), status: "active" as const, error: undefined } : {}),
+    ...(refresh ? { refreshEnc: enc(refresh) } : {}),
+  }
   if (cur) {
     await db.mockActivity.update({ where: { id: cur.id }, data: { metadata: next as object } })
     return { ...next, id: cur.id }
   }
-  const row = await db.mockActivity.create({ data: { userId, type: TYPE, title: `Connected ${provider === "mailchimp" ? "Mailchimp" : "Klaviyo"}`, metadata: next as object } })
+  const row = await db.mockActivity.create({ data: { userId, type: TYPE, title: `Connected ${PROVIDER_NAME[provider]}`, metadata: next as object } })
   return { ...next, id: row.id }
 }
 
@@ -70,12 +95,16 @@ export async function removeIntegration(userId: string, provider: Provider): Pro
   await db.mockActivity.deleteMany({ where: { userId, type: TYPE, metadata: { path: ["provider"], equals: provider } } })
 }
 
-/** What the browser may see. */
+/** What the browser may see (never a token or key). */
 export function publicView(i: EmailIntegration | null) {
   if (!i) return null
-  return { provider: i.provider, account: i.account, email: i.email ?? null, list: i.list ?? null, connectedAt: i.connectedAt, lastImport: i.lastImport ?? null, status: i.status ?? "active", error: i.error ?? null, fromEmail: i.fromEmail ?? null }
+  return {
+    provider: i.provider, account: i.account, email: i.email ?? null, list: i.list ?? null, connectedAt: i.connectedAt, lastImport: i.lastImport ?? null,
+    status: i.status ?? "active", error: i.error ?? null, fromEmail: i.fromEmail ?? null, fromName: i.fromName ?? null,
+  }
 }
 export type IntegrationView = NonNullable<ReturnType<typeof publicView>>
+export type { RemoteSender }
 
 // ── OAuth state: signed, bound to the signed-in brand, 1 hour ──────────────────
 const secret = () => process.env.CONNECTOR_SECRET || process.env.CLERK_SECRET_KEY || "dev"
@@ -93,7 +122,7 @@ export function readState(raw: string | null): State | null {
   if (want.length !== sig.length || !timingSafeEqual(Buffer.from(want), Buffer.from(sig))) return null
   try {
     const s = JSON.parse(Buffer.from(body, "base64url").toString()) as State
-    return Date.now() - s.t > 60 * 60_000 ? null : s
+    return Date.now() - s.t > 60 * 60_000 || !isProvider(s.p) ? null : s
   } catch {
     return null
   }

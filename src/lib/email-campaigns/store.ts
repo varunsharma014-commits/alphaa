@@ -12,7 +12,7 @@ export const MAX_CONTACTS = 2000
 export const SEND_GAP_DAYS = 7 // at most one campaign per brand per week
 export const CONSENT_TEXT = "Everyone on this list bought from me or asked to hear from me, and I can show it if asked."
 
-export type Contact = { e: string; n?: string; at: string; src: "paste" | "csv" | "mailchimp" | "klaviyo" }
+export type Contact = { e: string; n?: string; at: string; src: "paste" | "csv" | import("@/lib/email-integrations/types").Provider }
 
 export type Campaign = {
   v: 1
@@ -38,9 +38,9 @@ export type Campaign = {
   touchedAt?: string // last write (MockActivity has no updatedAt)
   /** Content calendar: the owner put it on the calendar; /api/cron/due sends it at this time (lib/calendar/due.ts). */
   scheduledFor?: string
-  /** Handed to the owner's own Mailchimp/Klaviyo (lib/email-integrations): status becomes "sent" with `via`,
+  /** Handed to the owner's own email platform (lib/email-integrations): status becomes "sent" with `via`,
    *  their platform sends it. `scheduledFor` there = the time the owner approved; none = a draft in their tool. */
-  via?: { provider: "mailchimp" | "klaviyo"; remoteId: string; listName: string; at: string; url: string | null; scheduledFor?: string }
+  via?: { provider: import("@/lib/email-integrations/types").Provider; remoteId: string; listName: string; at: string; url: string | null; scheduledFor?: string }
   /** How it is being sent, frozen when sending starts: own domain (Resend) or the business mailbox (Unipile). */
   channel?: "resend" | "mailbox"
   /** Mailbox sends: the address it goes out from (shown on progress). */

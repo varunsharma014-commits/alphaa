@@ -1,30 +1,22 @@
-// Mailchimp + Klaviyo request bodies and response parsers (pure, no network, no db).
+// Mailchimp + Klaviyo request bodies and response parsers (the other platforms: ./platforms/*) (pure, no network, no db).
 // Tested with doc-shaped fixtures in scripts/test-email-integrations.ts.
 import type { Contact } from "@/lib/email-campaigns/store"
 
-export type Provider = "mailchimp" | "klaviyo"
-export const PROVIDER_NAME: Record<Provider, string> = { mailchimp: "Mailchimp", klaviyo: "Klaviyo" }
-
-/** Their list / audience, as shown in the picker. count = null when the API doesn't say. */
-export type RemoteList = { id: string; name: string; count: number | null }
-
-export type PushInput = {
-  subject: string
-  preview: string
-  title: string
-  fromName: string
-  fromEmail?: string // Klaviyo needs it; Mailchimp uses the audience's verified default
-  replyTo: string
-  html: string
-  text: string
-  listId: string
-}
+import type { PushInput, RemoteList } from "./types"
+export { PROVIDER_NAME, scheduleProblem, type Provider, type PushInput, type RemoteList } from "./types"
 
 // Merge tags each platform fills in per person (first name + their own unsubscribe link).
 export const MERGE = {
   mailchimp: { hi: "*|IF:FNAME|*Hi *|FNAME|*,*|ELSE:|*Hi there,*|END:IF|*", unsub: "*|UNSUB|*" },
   klaviyo: { hi: "Hi {{ first_name|default:\"there\" }},", unsub: "{% unsubscribe_url %}" },
-} as const
+  // Constant Contact adds its own unsubscribe footer to every email (no tag for it); [[trackingImage]] is added in platforms/constantcontact.ts.
+  constantcontact: { hi: "Hi [[FIRSTNAME OR \"there\"]],", unsub: null },
+  brevo: { hi: "Hi {{ contact.FIRSTNAME|default:\"there\" }},", unsub: "{{ unsubscribe }}" },
+  mailerlite: { hi: "Hi {$name|default('there')},", unsub: "{$unsubscribe}" },
+  // ActiveCampaign's %FIRSTNAME% has no fallback, so the greeting stays general.
+  activecampaign: { hi: "Hi there,", unsub: "%UNSUBSCRIBELINK%" },
+  kit: { hi: "Hi {{ subscriber.first_name | strip | default: \"there\" }},", unsub: "{{ unsubscribe_url }}" },
+} as const satisfies Record<import("./types").Provider, { hi: string; unsub: string | null }>
 
 const EMAIL_RE = /^[^@\s,;<>"]+@[^@\s,;<>"]+\.[a-z]{2,}$/i
 const clip = (s: string | undefined | null, n: number) => (s ?? "").trim().slice(0, n)
@@ -207,14 +199,4 @@ export const klaviyoEditUrl = (campaignId: string) => `https://www.klaviyo.com/c
 export function klaviyoError(j: unknown): string {
   const e = (j as { errors?: { detail?: string; title?: string }[] })?.errors?.[0]
   return clip(e?.detail || e?.title || "Klaviyo said no", 240)
-}
-
-/** Earliest schedule time I accept: 20 minutes from now, at most 60 days out. */
-export function scheduleProblem(iso: string | undefined, now = Date.now()): string | null {
-  if (!iso) return "Pick a date and time."
-  const t = Date.parse(iso)
-  if (!Number.isFinite(t)) return "That time doesn’t look right."
-  if (t < now + 20 * 60_000) return "Pick a time at least 20 minutes from now."
-  if (t > now + 60 * 86_400_000) return "Pick a time within the next 60 days."
-  return null
 }
