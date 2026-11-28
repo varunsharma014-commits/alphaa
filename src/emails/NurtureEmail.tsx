@@ -39,7 +39,7 @@ export default function NurtureEmail({ preview, blocks, cta, after, footer }: Nu
               return (
                 <Section key={i} style={{ margin: "0 0 16px" }}>
                   {b.items.map((item) => (
-                    <Text key={item} style={bullet}>- {item}</Text>
+                    <Text key={item} style={bullet}>• {item}</Text>
                   ))}
                 </Section>
               )
@@ -61,7 +61,7 @@ export default function NurtureEmail({ preview, blocks, cta, after, footer }: Nu
             <Link href={cta.href} style={ctaLink}>{cta.label} →</Link>
           </Text>
 
-          <Text style={paragraph}>— Alphaa</Text>
+          <Text style={paragraph}>Alphaa</Text>
           {after && <Text style={small}>{after}</Text>}
 
           <Section style={footerBox}>

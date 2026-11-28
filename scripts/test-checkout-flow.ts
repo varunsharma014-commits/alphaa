@@ -259,6 +259,20 @@ async function main() {
     }
   })
 
+  await test("every email renders with the orb mark where it has a header, no sparkle, no dash sign-off", async () => {
+    const names = ["WelcomeEmail", "ConnectGoogleNudgeEmail", "WeekOneRecapEmail", "WeeklyReportEmail", "AuditResultsEmail", "PaymentFailureEmail", "ReconnectEmail", "WinEmail", "NurtureEmail", "BriefingEmail", "MonthlyRecapEmail"]
+    for (const n of names) {
+      const mod = (await import(`../src/emails/${n}`)) as { default: ((p: never) => React.ReactElement) & { PreviewProps?: object } }
+      const el = React.createElement(mod.default as never, (mod.default.PreviewProps ?? {}) as never)
+      const html = await render(el)
+      if (outDir) writeFileSync(join(outDir, `${n}.html`), html)
+      assert.ok(!html.includes("✦"), `${n}: sparkle`)
+      assert.ok(!/— (Your AI Agent|Alphaa|Your AI agent)/.test(html), `${n}: dash sign-off`)
+      if (/✦|<Mark \/>/.test(src(`src/emails/${n}.tsx`))) assert.ok(html.includes("/apple-icon.png"), `${n}: orb`)
+      assert.ok(!/From \$99/.test(html), `${n}: price line`)
+    }
+  })
+
   // ── Purchase tracking ────────────────────────────────────────────────────────────────────
   await test("purchase = what was really charged, once per Checkout session", () => {
     assert.deepEqual(R.purchaseOf(paidSession, "pro", "month", 499), { sessionId: paidSession.id, plan: "pro", interval: "month", value: 499, currency: "USD" })

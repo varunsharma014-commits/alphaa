@@ -13,6 +13,7 @@ import {
   Text,
 } from "@react-email/components"
 import { hi, orYou } from "@/emails/copy"
+import { Mark } from "@/emails/Mark"
 
 type KeywordMover = {
   query: string
@@ -79,7 +80,7 @@ export default function WeeklyReportEmail({
         <Container style={container}>
           {/* Header */}
           <Section style={header}>
-            <Text style={logoText}>✦ alphaa</Text>
+            <Mark />
             <Text style={weekLabel2}>Weekly report · {weekLabel}</Text>
           </Section>
 
@@ -129,7 +130,7 @@ export default function WeeklyReportEmail({
                 View Full Report in Dashboard →
               </Button>
             </Section>
-            <Text style={{ ...paragraph, margin: "20px 0 0" }}>— Your AI Agent</Text>
+            <Text style={{ ...paragraph, margin: "20px 0 0" }}>Alphaa, your AI agent</Text>
           </Section>
 
           {/* Footer */}

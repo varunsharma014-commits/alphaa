@@ -80,7 +80,7 @@ export default function BriefingEmail({ firstName, headline, lights, plan, resul
           </Section>
 
           <Section style={footer}>
-            <Text style={footerText}>You’re receiving this because you have an Alphaa plan. — Your AI agent</Text>
+            <Text style={footerText}>You’re receiving this because you have an Alphaa plan. Alphaa, your AI agent</Text>
             <Text style={footerText}>Alphaa{foot?.address ? ` · ${foot.address}` : ""}</Text>
             {foot?.unsubscribeUrl && (
               <Text style={footerText}>

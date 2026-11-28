@@ -3,6 +3,7 @@ import {
   Preview, Section, Text, Link,
 } from "@react-email/components"
 import { appUrl, hi, inCity, orYou } from "@/emails/copy"
+import { Mark } from "@/emails/Mark"
 
 interface WinEmailProps {
   firstName?: string | null
@@ -34,7 +35,7 @@ export default function WinEmail({
       <Body style={body}>
         <Container style={container}>
           <Section style={header}>
-            <Text style={logoText}>✦ alphaa</Text>
+            <Mark />
           </Section>
 
           <Section style={content}>
@@ -73,7 +74,7 @@ export default function WinEmail({
             <Text style={paragraph}>
               I will keep checking all four AIs every week and tell you the moment your name comes up again.
             </Text>
-            <Text style={paragraph}>— Your AI Agent</Text>
+            <Text style={paragraph}>Alphaa, your AI agent</Text>
           </Section>
 
           <Section style={footer}>

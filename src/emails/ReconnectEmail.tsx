@@ -3,6 +3,7 @@ import {
   Preview, Section, Text, Link,
 } from "@react-email/components"
 import { appUrl, hi, orYourBusiness } from "@/emails/copy"
+import { Mark } from "@/emails/Mark"
 
 interface ReconnectEmailProps {
   firstName?: string | null
@@ -20,12 +21,12 @@ export default function ReconnectEmail({
       <Body style={body}>
         <Container style={container}>
           <Section style={header}>
-            <Text style={logoText}>✦ alphaa</Text>
+            <Mark />
           </Section>
 
           <Section style={content}>
             <Section style={urgencyBanner}>
-              <Text style={urgencyText}>⚠ AUTOPILOT PAUSED — ACTION NEEDED</Text>
+              <Text style={urgencyText}>⚠ AUTOPILOT PAUSED: ACTION NEEDED</Text>
             </Section>
 
             <Text style={paragraph}>{hi(firstName)}</Text>
@@ -43,7 +44,7 @@ export default function ReconnectEmail({
               Reconnect Google →
             </Button>
 
-            <Text style={paragraph}>— Your AI Agent</Text>
+            <Text style={paragraph}>Alphaa, your AI agent</Text>
           </Section>
 
           <Section style={footer}>

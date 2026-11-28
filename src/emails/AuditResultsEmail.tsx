@@ -4,6 +4,7 @@ import {
 } from "@react-email/components"
 import { appUrl, inCity, orYou } from "@/emails/copy"
 import type { ScanEngineRow } from "@/lib/scan-engines"
+import { Mark } from "@/emails/Mark"
 
 interface AuditResultsEmailProps {
   /** Business name or the site's domain; null falls back to "you". */
@@ -51,7 +52,7 @@ export default function AuditResultsEmail({
       <Body style={body}>
         <Container style={container}>
           <Section style={header}>
-            <Text style={logoText}>✦ alphaa</Text>
+            <Mark />
           </Section>
 
           <Section style={content}>
@@ -145,7 +146,7 @@ export default function AuditResultsEmail({
               </>
             )}
 
-            <Text style={paragraph}>— Alphaa</Text>
+            <Text style={paragraph}>Alphaa</Text>
           </Section>
 
           <Section style={footer}>

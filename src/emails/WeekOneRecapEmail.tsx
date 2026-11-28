@@ -3,6 +3,7 @@ import {
   Preview, Section, Text, Link,
 } from "@react-email/components"
 import { appUrl, hi, orYourBusiness } from "@/emails/copy"
+import { Mark } from "@/emails/Mark"
 
 interface WeekOneRecapEmailProps {
   firstName?: string | null
@@ -45,7 +46,7 @@ export default function WeekOneRecapEmail({
       <Body style={body}>
         <Container style={container}>
           <Section style={header}>
-            <Text style={logoText}>✦ alphaa</Text>
+            <Mark />
           </Section>
 
           <Section style={content}>
@@ -84,7 +85,7 @@ export default function WeekOneRecapEmail({
               Open my briefing →
             </Button>
 
-            <Text style={paragraph}>— Your AI Agent</Text>
+            <Text style={paragraph}>Alphaa, your AI agent</Text>
           </Section>
 
           <Section style={footer}>

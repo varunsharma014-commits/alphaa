@@ -3,6 +3,7 @@ import {
   Preview, Section, Text, Link,
 } from "@react-email/components"
 import { appUrl, hi, known, orYourBusiness } from "@/emails/copy"
+import { Mark } from "@/emails/Mark"
 
 interface PaymentFailureEmailProps {
   firstName?: string | null
@@ -26,7 +27,7 @@ export default function PaymentFailureEmail({
       <Body style={body}>
         <Container style={container}>
           <Section style={header}>
-            <Text style={logoText}>✦ alphaa</Text>
+            <Mark />
           </Section>
 
           <Section style={content}>
@@ -49,7 +50,7 @@ export default function PaymentFailureEmail({
               Update payment method →
             </Button>
 
-            <Text style={paragraph}>— Your AI Agent</Text>
+            <Text style={paragraph}>Alphaa, your AI agent</Text>
           </Section>
 
           <Section style={footer}>
