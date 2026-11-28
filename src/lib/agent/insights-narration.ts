@@ -30,7 +30,7 @@ export function insightsMessages(i: Insights | null, opts: { google: boolean }):
   out.push(agent([
     { kind: "text", text: empty ? "I don’t have enough data yet to say what’s working." : "Here’s where you’re winning customers, and where you’re losing them.", big: true },
     { kind: "text", text: i.sources.length ? `Based on ${list(i.sources)}. Updated ${when}.` : `Updated ${when}.` },
-    ...(!opts.google ? [{ kind: "text" as const, text: "Connect Google and I’ll show you which searches bring you customers and which pages turn them into calls." }, { kind: "chips" as const, items: [{ label: "Connect Google", action: { type: "link" as const, href: "/api/integrations/google/connect?go=1" }, primary: true }] }] : []),
+    ...(!opts.google ? [{ kind: "text" as const, text: "Connect Google and I’ll show you which searches bring you customers and which pages turn them into calls." }, { kind: "chips" as const, items: [{ label: "Connect Google", action: { type: "link" as const, href: "/api/integrations/google/connect?go=1&want=search" }, primary: true }] }] : []),
   ], "in-head"))
 
   if (i.working.length) out.push(agent([{ kind: "receipt", title: "Working for you", items: i.working.map((l) => l.text) }], "in-working"))

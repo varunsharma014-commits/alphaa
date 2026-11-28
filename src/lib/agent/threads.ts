@@ -122,7 +122,7 @@ async function buildThreadInner(topic: Topic, userId: string): Promise<Thread> {
             agent([
               { kind: "text", text: "I can’t see your Google reviews yet.", big: true },
               { kind: "text", text: "Connect Google once and I’ll read every new review each day, draft a reply in your voice, and post it when you tap approve." },
-              { kind: "chips", items: [{ label: "Connect Google", action: { type: "link", href: "/api/integrations/google/connect?go=1" }, primary: true }] },
+              { kind: "chips", items: [{ label: "Connect my Google listing", action: { type: "link", href: "/api/integrations/google/connect?go=1&want=listing" }, primary: true }] },
             ], "rv-connect"),
           ],
         }

@@ -18,6 +18,9 @@ import { ago, within } from "./common"
 import { displayName } from "@/lib/display-name"
 import { issueText } from "@/lib/humanize"
 import { scriptState } from "@/lib/connector/script"
+import { GA_SCOPE, LISTING_SCOPE, SEARCH_SCOPE, grantedScopes } from "@/lib/google-scopes"
+import { gaScopeAllowed } from "@/lib/google"
+import { GOOGLE_LISTING_HREF, GOOGLE_SEARCH_HREF } from "@/lib/agent/setup"
 
 export type Act = { label: string; href?: string; topic?: string; chip?: Chip }
 export type Conn = {
@@ -67,7 +70,11 @@ export async function getTrackingData(user: User, opts: { wait?: boolean } = {})
     pro ? listPosts(user.id, 30).catch(() => []) : Promise.resolve([]),
     growth ? metaCampaigns(user.id, 10).catch(() => []) : Promise.resolve([]),
   ])
-  const google = { href: "/api/integrations/google/connect?go=1", label: "Connect Google" }
+  // Each button asks Google only for what it names (lib/google-scopes.ts); a permission that is
+  // already granted but matched nothing goes to the picker instead of another consent screen.
+  const scopes = grantedScopes(s.googleScopes, integ)
+  const pick = "/dashboard/settings/integrations"
+  const gaOpen = gaScopeAllowed(user.email)
   const site = !!(s.wp || s.site?.platform)
   const platform = s.wp ? "wordpress" : s.site?.platform ?? null
   const conns: Conn[] = []
@@ -75,21 +82,21 @@ export async function getTrackingData(user: User, opts: { wait?: boolean } = {})
   conns.push({
     key: "gbp", name: "Google Business Profile", state: integ?.gmbLocationId ? "ok" : "needs",
     sum: integ?.gmbLocationId ? "Calls, direction requests and reviews come in from here." : "Not connected. I can’t count calls from Google or reply to reviews yet.",
-    act: integ?.gmbLocationId ? undefined : google,
+    act: integ?.gmbLocationId ? undefined : scopes.includes(LISTING_SCOPE) ? { label: "Pick your listing", href: pick } : { label: "Connect your listing", href: GOOGLE_LISTING_HREF },
     verified: integ?.gmbLocationId && review ? { verb: "Reviews synced", at: review.createdAt.toISOString() } : null,
     detail: "Your Google listing: I post updates, reply to reviews and read the calls and direction requests Google reports.",
   })
   conns.push({
-    key: "ga", name: "Google Analytics", state: integ?.gaPropertyId ? "ok" : "needs",
-    sum: integ?.gaPropertyId ? "Website visits, and visits sent by AI assistants." : "Not connected. I can’t see your website visits yet.",
-    act: integ?.gaPropertyId ? undefined : { label: integ ? "Pick your property" : "Connect Google", href: integ ? "/dashboard/settings/integrations" : google.href },
+    key: "ga", name: "Google Analytics", state: integ?.gaPropertyId ? "ok" : gaOpen ? "needs" : "optional",
+    sum: integ?.gaPropertyId ? "Website visits, and visits sent by AI assistants." : gaOpen ? "Not connected. I can’t see your website visits yet." : "Not open yet. Google is still reviewing my request to read Analytics, so I don’t ask you for it.",
+    act: integ?.gaPropertyId || !gaOpen ? undefined : scopes.includes(GA_SCOPE) ? { label: "Pick your property", href: pick } : { label: "Connect Analytics", href: "/api/integrations/google/connect?go=1&want=analytics" },
     verified: integ?.gaPropertyId && snap ? { verb: "Synced", at: snap.createdAt.toISOString() } : null,
     detail: "Google Analytics tells me how many people visit your site and where they came from. I sync it every morning.",
   })
   conns.push({
     key: "gsc", name: "Google Search Console", state: integ?.gscSiteUrl ? "ok" : "needs",
     sum: integ?.gscSiteUrl ? "What people search on Google to find you." : "Not connected. I can’t see your Google searches yet.",
-    act: integ?.gscSiteUrl ? undefined : { label: integ ? "Pick your site" : "Connect Google", href: integ ? "/dashboard/settings/integrations" : google.href },
+    act: integ?.gscSiteUrl ? undefined : scopes.includes(SEARCH_SCOPE) ? { label: "Pick your site", href: pick } : { label: "Connect Search Console", href: GOOGLE_SEARCH_HREF },
     verified: integ?.gscSiteUrl && rank ? { verb: "Synced", at: rank.createdAt.toISOString() } : null,
     detail: "Search Console shows the searches you appear for and how often people click. I sync it every morning.",
   })

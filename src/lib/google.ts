@@ -30,9 +30,9 @@ export const gaScopeEnabled = () => process.env.GA_SCOPE_ENABLED === '1'
 export const gaScopeAllowed = (email: string | null | undefined) =>
   gaScopeEnabled() || (!!email && isComped(email))
 
-export function getGoogleAuthUrl(state: string, opts: { analytics?: boolean } = {}): string {
+export function getGoogleAuthUrl(state: string, opts: { analytics?: boolean; /** Exactly these (lib/google-scopes.ts scopesFor): a button asks only for what it promises. */ scopes?: string[] } = {}): string {
   const client = createOAuth2Client()
-  const scope = opts.analytics ? [...SCOPES, GA_SCOPE] : SCOPES
+  const scope = opts.scopes ?? (opts.analytics ? [...SCOPES, GA_SCOPE] : SCOPES)
   return client.generateAuthUrl({
     access_type: 'offline',
     scope,
@@ -49,6 +49,8 @@ export async function exchangeCodeForTokens(code: string): Promise<{
   accessToken: string
   refreshToken: string | null
   expiresAt: Date
+  /** What the owner actually granted on the consent screen (they can untick a box). */
+  scopes: string[]
 }> {
   const client = createOAuth2Client()
   const { tokens } = await client.getToken(code)
@@ -65,6 +67,7 @@ export async function exchangeCodeForTokens(code: string): Promise<{
     accessToken: tokens.access_token,
     refreshToken: tokens.refresh_token ?? null,
     expiresAt,
+    scopes: (tokens.scope ?? '').split(/\s+/).filter(Boolean),
   }
 }
 

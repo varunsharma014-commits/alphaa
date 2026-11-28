@@ -9,6 +9,7 @@ import { meta } from "@/lib/social/providers/meta"
 import { linkedin, linkedinPages } from "@/lib/social/providers/linkedin"
 import { tiktok } from "@/lib/social/providers/tiktok"
 import { x } from "@/lib/social/providers/x"
+import { pickReturn, rememberReturn } from "@/lib/connect-return"
 
 const P = { meta, linkedin, linkedin_pages: linkedinPages, tiktok, x }
 
@@ -21,12 +22,14 @@ export async function GET(req: NextRequest, { params }: { params: Promise<{ prov
   if (!user) return NextResponse.redirect(new URL("/login", process.env.NEXT_PUBLIC_APP_URL || req.url))
   if (!hasPro(user) || !providerConfigured(provider)) return NextResponse.redirect(back)
   const state = signState(user.id, provider)
+  // Come back to the page that started it (lib/connect-return.ts).
+  const ret = pickReturn({ param: req.nextUrl.searchParams.get("return"), referer: req.headers.get("referer"), appUrl: process.env.NEXT_PUBLIC_APP_URL, userId: user.id })
   const p = P[provider]
   if (p.usesPkce) {
     const { verifier, challenge } = pkce()
     const res = NextResponse.redirect(p.authUrl({ state, redirectUri: redirectUri(provider), challenge }))
     res.cookies.set(PKCE_COOKIE, verifier, { httpOnly: true, secure: true, sameSite: "lax", maxAge: 3600, path: "/api/social" })
-    return res
+    return rememberReturn(res, ret)
   }
-  return NextResponse.redirect(p.authUrl({ state, redirectUri: redirectUri(provider) }))
+  return rememberReturn(NextResponse.redirect(p.authUrl({ state, redirectUri: redirectUri(provider) })), ret)
 }

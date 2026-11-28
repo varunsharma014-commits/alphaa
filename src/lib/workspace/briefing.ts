@@ -9,7 +9,9 @@ import { countLeads, getAccess } from "@/lib/metaads/store"
 import { latestQuestionScan } from "@/lib/questions"
 import { getEngineEvidence } from "@/lib/engine-evidence"
 import { getAgentSettings } from "@/lib/agent/settings"
-import { setupProgress } from "@/lib/agent/setup"
+import { GOOGLE_LISTING_HREF, GOOGLE_SEARCH_HREF, setupProgress } from "@/lib/agent/setup"
+import { GA_SCOPE, LISTING_SCOPE, SEARCH_SCOPE, grantedScopes } from "@/lib/google-scopes"
+import { gaScopeAllowed } from "@/lib/google"
 import { hasGrowth, hasPaidPlan, hasPro, isComped } from "@/lib/billing"
 import { startWeekRun, WEEK_RUN, type WeekRun } from "@/lib/agent/week"
 import { runAsUser } from "@/lib/usage"
@@ -216,7 +218,7 @@ export async function getTiles(user: User): Promise<Tile[]> {
       ? { key: "rating", label: "Google rating", value: `${(agg._avg.rating ?? 0).toFixed(1)} ★`, delta: fresh ? `${fresh} new review${fresh === 1 ? "" : "s"}` : null, empty: "" }
       : { key: "rating", label: "Google rating", value: null, delta: null, empty: "No reviews synced yet." })
   } else {
-    tiles.push({ key: "rating", label: "Google rating", value: null, delta: null, empty: "Connect your Google listing to see reviews.", href: "/api/integrations/google/connect?go=1" })
+    tiles.push({ key: "rating", label: "Google rating", value: null, delta: null, empty: "Connect your Google listing to see reviews.", href: GOOGLE_LISTING_HREF })
   }
 
   // Social: people reached by the posts I published in the last 30 days (Instagram / Facebook / LinkedIn
@@ -351,11 +353,13 @@ export async function getQuestion(user: User, waiting: { total: number; topic: s
   }
   // 3. A first-time connection, one at a time (lib/agent/setup.ts).
   const next = setup?.next
-  if (next && ["google", "site", "social", "tracking"].includes(next.key)) {
+  // Voice and brand come first (something to look at, nothing to connect), then connections by
+  // payoff; optional extras (email platform, ads access) never show here as a question.
+  if (next && !next.optional) {
     const chip = next.chip
-    const act: Act = chip?.action.type === "link" ? { label: chip.label, href: chip.action.href, primary: true } : chip ? { label: chip.label, chip, primary: true } : { label: "Set it up", topic: "setup", primary: true }
+    const act: Act = chip?.action.type === "link" ? { label: chip.label, href: chip.action.href, primary: true } : chip?.action.type === "thread" ? { label: chip.label, topic: chip.action.topic, primary: true } : chip ? { label: chip.label, chip, primary: true } : { label: "Set it up", topic: "setup", primary: true }
     return {
-      id: `setup:${next.key}`, eyebrow: "Setup", step: { n: next.n, total: setup!.total }, title: next.name, text: next.why,
+      id: `setup:${next.key}`, eyebrow: "Setup", step: { n: next.n, total: setup!.total }, title: next.name, text: next.payoff ? `${next.why} ${next.payoff}` : next.why,
       fallback: "Until then, I keep working with what I have.",
       acts: [act, { label: "See all steps", topic: "setup" }],
     }
@@ -477,9 +481,13 @@ export async function getPlan(user: User): Promise<WeekPlan> {
 /** How many of the connections behind the numbers are on, and the next one to connect. */
 async function getConnected(user: User): Promise<BriefingData["connected"]> {
   const [integ, s] = await Promise.all([db.integration.findUnique({ where: { userId: user.id }, select: { gmbLocationId: true, gaPropertyId: true, gscSiteUrl: true } }), getAgentSettings(user.id)])
+  const scopes = grantedScopes(s.googleScopes, integ)
   const list: ConnectStep[] = [
-    { key: "google", label: "Google listing", ok: !!integ?.gmbLocationId, act: { label: "Connect your Google listing", href: "/api/integrations/google/connect?go=1" } },
-    { key: "ga", label: "Google Analytics", ok: !!integ?.gaPropertyId, act: { label: integ ? "Pick your Analytics property" : "Connect Google Analytics", href: integ ? "/dashboard/settings/integrations" : "/api/integrations/google/connect?go=1" } },
+    // Each button asks Google only for what its label says (lib/google-scopes.ts), and comes back here.
+    { key: "google", label: "Google listing", ok: !!integ?.gmbLocationId, act: { label: "Connect your Google listing", href: scopes.includes(LISTING_SCOPE) ? "/dashboard/settings/integrations" : GOOGLE_LISTING_HREF } },
+    { key: "gsc", label: "Google searches", ok: !!integ?.gscSiteUrl, act: { label: "Connect Search Console", href: scopes.includes(SEARCH_SCOPE) ? "/dashboard/settings/integrations" : GOOGLE_SEARCH_HREF } },
+    // Analytics only where Google lets me ask for it (GA_SCOPE_ENABLED / founders), or where it is already on.
+    ...(integ?.gaPropertyId || gaScopeAllowed(user.email) ? [{ key: "ga", label: "Google Analytics", ok: !!integ?.gaPropertyId, act: { label: scopes.includes(GA_SCOPE) ? "Pick your Analytics property" : "Connect Google Analytics", href: scopes.includes(GA_SCOPE) ? "/dashboard/settings/integrations" : "/api/integrations/google/connect?go=1&want=analytics" } }] : []),
     { key: "site", label: "Your website", ok: !!(s.wp || s.site || s.tagSeen || s.tagCheck?.inHtml), act: { label: "Connect your website", chip: { label: "Connect my website", action: { type: "wp-connect" } } } },
   ]
   if (hasPro(user)) list.push({ key: "tracking", label: "Lead tracking", ok: !!s.tracking?.on, act: { label: "Turn on lead tracking", topic: "tracking" } })

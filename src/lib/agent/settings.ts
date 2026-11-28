@@ -40,6 +40,8 @@ export type AgentSettings = {
   guardrails?: import("@/lib/guardrails").Guardrails
   /** Logo, colours and font read from the site, or set by the owner (lib/brand-kit.ts). */
   brand?: import("@/lib/brand-kit").BrandKit
+  /** Google permissions granted on the last consent screen (lib/google-scopes.ts). Unset on connections made before 2026-11-29. */
+  googleScopes?: string[]
   /** One-time note for the Social thread (the result of the last connect). */
   socialNote?: string
   /** When the owner last opened "What's working" (the briefing card shows weekly until then). */

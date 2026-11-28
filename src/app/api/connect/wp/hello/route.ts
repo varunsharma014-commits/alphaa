@@ -6,6 +6,7 @@ import { db } from "@/lib/db"
 import { verifyConnectionKey, indexNowKey } from "@/lib/connector/keys"
 import { saveAgentSettings } from "@/lib/agent/settings"
 import { publicUrl, bareHost, assertPublicHost } from "@/lib/connector/user"
+import { startPayoff } from "@/lib/agent/payoff"
 
 // Called by the WordPress plugin when the owner pastes their key.
 // Public route: the key itself is the proof.
@@ -41,5 +42,7 @@ export async function POST(req: Request) {
   const now = new Date().toISOString()
   await saveAgentSettings(user.id, { site: undefined, wp: { siteUrl: site.toString(), restUrl: rest.toString(), version: input.version, connectedAt: now, lastSeenAt: now } })
   await db.mockActivity.create({ data: { userId: user.id, type: "site_connected", title: `Connected to ${bareHost(site.hostname)} (WordPress)`, metadata: { siteUrl: site.toString() } } })
+  // Pays off right away: I check the site and line up the first fix (lib/agent/payoff.ts).
+  await startPayoff(user.id, ["site"]).catch(() => null)
   return NextResponse.json({ ok: true, indexnow: indexNowKey(user.id) })
 }

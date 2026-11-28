@@ -7,6 +7,8 @@ import { isShopDomain, shopifyActiveSubscriptions, shopifyExchange, shopifyProfi
 import { applyShopifySubscriptions, shopifyPricingUrl } from "@/lib/connector/shopify-billing"
 import { hasPaidPlan } from "@/lib/billing"
 import { platformAvailability } from "@/lib/connector/availability"
+import { forgetReturn, landing, recallReturn } from "@/lib/connect-return"
+import { startPayoff } from "@/lib/agent/payoff"
 
 export const dynamic = "force-dynamic"
 
@@ -14,11 +16,9 @@ export const dynamic = "force-dynamic"
 // Shopify sends the owner back here after they approve the app.
 export async function GET(req: NextRequest) {
   const base = process.env.NEXT_PUBLIC_APP_URL || req.nextUrl.origin
-  const back = (params: Record<string, string>) => {
-    const u = new URL("/dashboard?ask=site", base)
-    for (const [k, v] of Object.entries(params)) u.searchParams.set(k, v)
-    return NextResponse.redirect(u)
-  }
+  // Back to the page that started it (lib/connect-return.ts), else the Briefing's website thread.
+  let ret: string | null = null
+  const back = (params: Record<string, string>) => forgetReturn(NextResponse.redirect(new URL(landing(ret, "/dashboard?ask=site", params), base)))
   const fail = (msg: string) => back({ connect_error: msg })
 
   const q = req.nextUrl.searchParams
@@ -26,6 +26,7 @@ export async function GET(req: NextRequest) {
 
   const user = await currentUser()
   if (!user) return NextResponse.redirect(new URL(`/login?redirect_url=${encodeURIComponent(`/api/connect/shopify/start?shop=${encodeURIComponent(q.get("shop") ?? "")}`)}`, base))
+  ret = recallReturn(req.cookies, user.id)
   if (!platformAvailability().shopify) return back({ connect: "shopify-unavailable" })
 
   const shop = q.get("shop")
@@ -117,7 +118,9 @@ export async function GET(req: NextRequest) {
       const now = await db.user.findUnique({ where: { id: user.id }, select: { subscriptionStatus: true, stripeSubscriptionId: true } })
       if (now && hasPaidPlan(now)) await db.user.update({ where: { id: user.id }, data: { onboardingCompleted: true } })
     }
-    return back({ connected: "shopify" })
+    // Pays off right away: I check the store and line up the first fix (lib/agent/payoff.ts).
+    await startPayoff(user.id, ["site"]).catch(() => null)
+    return back({ connected: "shopify", payoff: "site" })
   } catch (e) {
     console.error("[shopify callback]", e instanceof Error ? e.message : e)
     return fail(e instanceof Error ? e.message : "Couldn't connect your Shopify store.")

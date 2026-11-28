@@ -1,16 +1,25 @@
-// Guided setup: the one-time steps a new owner needs, asked one at a time at the top of the
-// dashboard ("3 of 7 done"). Every "done" is read from real state (a connection, a choice
-// saved), except the brand check, which only the owner can confirm. Steps that depend on
-// something we don't have yet (our social apps) are shown as "opening soon" and not counted.
+// Guided setup: the one-time steps a new owner needs, asked one at a time.
+//
+// Order (lib/agent/setup-order.ts): the zero-effort, look-what-I-made steps first (voice, brand),
+// then connections ordered by what pays off first for this business, then what I do without
+// asking (not on Starter: nothing publishes there), then optional extras that never block
+// "all set" (email platform on Pro and up, ads access on Growth).
+//
+// Every connection says what I do the moment it is connected (lib/agent/payoff.ts promise) and
+// shows the result right after (latestPayoffs). Every "done" is read from real state, except
+// the brand check, which only the owner can confirm. Steps waiting on us (no social app keys)
+// show "Opening soon" and aren't counted. Progress ("2 of 5") is a quiet line, never the headline.
 import { db } from "@/lib/db"
-import { agent, type Chip, type Message } from "@/lib/agent/types"
+import { agent, type Block, type Chip, type Message } from "@/lib/agent/types"
 import { getAgentSettings, saveAgentSettings, type AgentSettings } from "@/lib/agent/settings"
-import { hasPro } from "@/lib/billing"
+import { hasGrowth, hasPro } from "@/lib/billing"
 import { listAccounts } from "@/lib/social/store"
 import { PROVIDERS, providerConfigured } from "@/lib/social/types"
+import { latestPayoffs, payoffBlocks, promise, type Payoff, type PayoffKey } from "@/lib/agent/payoff"
+import { pickNext, setupOrder, type PlanTier, type SetupStepKey } from "@/lib/agent/setup-order"
 import type { User } from "@prisma/client"
 
-export type SetupStepKey = "google" | "site" | "voice" | "brand" | "autopilot" | "social" | "tracking"
+export type { SetupStepKey } from "@/lib/agent/setup-order"
 export type SetupState = { done?: Partial<Record<SetupStepKey, string>>; skipped?: SetupStepKey[]; completedAt?: string; dismissedAt?: string }
 
 type Step = {
@@ -18,129 +27,201 @@ type Step = {
   name: string
   /** Why it matters, in owner words. */
   why: string
+  /** Connections only: what I do the moment it's connected (real counts or none). */
+  payoff?: string
+  /** The payoff result this step produces once connected. */
+  payoffKey?: PayoffKey
   ok: boolean
   /** Not available yet: shown, not counted, never "next". */
   soon?: boolean
+  optional?: boolean
   chips: Chip[]
 }
 
 const op = (body: Record<string, string>, label: string, primary = false): Chip => ({ label, primary, action: { type: "agent-op", endpoint: "setup", body } })
+const link = (label: string, href: string): Chip => ({ label, primary: true, action: { type: "link", href } })
+/** Google asks only for what the button promises (lib/google-scopes.ts); the callback returns to the page it was tapped on. */
+export const GOOGLE_LISTING_HREF = "/api/integrations/google/connect?go=1&want=listing"
+export const GOOGLE_SEARCH_HREF = "/api/integrations/google/connect?go=1&want=search"
+
+export const tierOf = (user: { plan: string; email?: string | null }): PlanTier => (hasGrowth(user) ? "growth" : hasPro(user) ? "pro" : "starter")
+/** A business with a city serves people nearby: its Google listing pays off first. */
+export const isLocal = (user: { city?: string | null }) => !!user.city?.trim()
 
 async function steps(user: User, s: AgentSettings): Promise<Step[]> {
-  const [integ, accounts] = await Promise.all([
-    db.integration.findUnique({ where: { userId: user.id }, select: { gmbLocationId: true, gscSiteUrl: true, gaPropertyId: true } }),
-    hasPro(user) ? listAccounts(user.id) : Promise.resolve([]),
+  const pro = hasPro(user), growth = hasGrowth(user)
+  const [integ, accounts, emails, ads] = await Promise.all([
+    db.integration.findUnique({ where: { userId: user.id }, select: { gmbLocationId: true, gscSiteUrl: true } }),
+    pro ? listAccounts(user.id).catch(() => []) : Promise.resolve([]),
+    pro ? import("@/lib/email-integrations/store").then((m) => m.listIntegrations(user.id)).catch(() => []) : Promise.resolve([]),
+    growth ? adsConnected(user.id) : Promise.resolve(false),
   ])
   const st = s.setup ?? {}
-  const google = !!(integ?.gmbLocationId || integ?.gscSiteUrl || integ?.gaPropertyId)
   // A custom site with the Alphaa script live counts too (lib/connector/script.ts).
   const site = !!(s.wp || s.site?.platform || s.tagSeen || s.tagCheck?.inHtml)
-  const out: Step[] = [
-    {
-      key: "google",
-      name: "Connect Google",
-      why: "One tap gives me your Google listing, your searches and your website visits. It’s how I post on Google, reply to reviews and see what’s working.",
-      ok: google,
-      chips: [{ label: "Connect Google", primary: true, action: { type: "link", href: "/api/integrations/google/connect?go=1" } }],
+  const anyApp = PROVIDERS.some(providerConfigured)
+  const t = s.tracking
+  const brandBits = [s.brand?.logo && "your logo", s.brand?.primary && `${s.brand.primary} as your main colour`, s.brand?.font && `${s.brand.font} as your font`].filter(Boolean) as string[]
+  const [pGoogle, pSearch, pSite, pSocial, pEmail] = await Promise.all([
+    integ?.gmbLocationId ? "" : promise(user, "google"),
+    integ?.gscSiteUrl ? "" : promise(user, "gsc"),
+    site ? "" : promise(user, "site"),
+    pro && anyApp && !accounts.length ? promise(user, "social") : "",
+    pro && !emails.length ? promise(user, "email") : "",
+  ])
+
+  const all: Record<SetupStepKey, Step> = {
+    voice: {
+      key: "voice",
+      name: s.voice ? "I wrote three ways to sound like you. Pick one." : "Let me write three ways to sound like you",
+      why: s.voice
+        ? "I read your own website and wrote three versions of your voice. Pick the one that sounds like you, so every post reads like you wrote it."
+        : "I read your own website and write three versions of your voice. You pick the one that sounds like you. It takes me about a minute.",
+      ok: !!s.voice?.pickedAt || !!st.done?.voice,
+      chips: [{ label: s.voice ? "Show me the three" : "Write them", primary: true, action: { type: "thread", topic: "voice" } }, ...(s.voice ? [op({ op: "done", step: "voice" }, "Use your closest match")] : [])],
     },
-    {
+    brand: {
+      key: "brand",
+      name: brandBits.length ? "Here’s your brand as I read it" : "Show me your brand",
+      why: brandBits.length
+        ? `From your website I took ${brandBits.join(", ").replace(/, ([^,]*)$/, " and $1")}. I use them on every post picture. Tell me if it looks right.${libraryHint()}`
+        : `I couldn’t read a logo or colours from your website. Give them to me once and I use them on every post picture.${libraryHint()}`,
+      ok: s.brand?.source === "owner" || !!st.done?.brand,
+      chips: [{ label: "Show me", primary: true, action: { type: "thread", topic: "voice" } }, ...(brandBits.length ? [op({ op: "done", step: "brand" }, "Looks right")] : [])],
+    },
+    google: {
+      key: "google",
+      name: "Connect your Google listing",
+      why: pro ? "One tap, and I can reply to your reviews and post updates on your Google listing. I ask Google for your listing only." : "One tap, and I can check the details Google shows about you against what the AIs say. I ask Google for your listing only.",
+      payoff: pGoogle,
+      payoffKey: "google",
+      ok: !!integ?.gmbLocationId,
+      chips: [link("Connect my Google listing", GOOGLE_LISTING_HREF)],
+    },
+    site: {
       key: "site",
       name: "Connect your website",
-      why: "So I can publish your blog posts and fixes myself. WordPress, Shopify and Webflow take a minute. No passwords.",
+      why: "So I can publish your pages and fixes myself. WordPress, Shopify, Webflow and Wix take about a minute. No passwords.",
+      payoff: pSite,
+      payoffKey: "site",
       ok: site,
       chips: [{ label: "Connect my website", primary: true, action: { type: "wp-connect" } }],
     },
-    {
-      key: "voice",
-      name: "Pick how you sound",
-      why: "I read your own website and wrote three ways to sound like you. Pick one, so every post sounds like you wrote it.",
-      ok: !!s.voice?.pickedAt || !!st.done?.voice,
-      chips: [{ label: "Show me the options", primary: true, action: { type: "thread", topic: "voice" } }, ...(s.voice ? [op({ op: "done", step: "voice" }, "Use your closest match")] : [])],
+    search: {
+      key: "search",
+      name: "Show me your Google searches",
+      why: "Google Search Console tells me what people type to find you. I can read it and never change it.",
+      payoff: pSearch,
+      payoffKey: "gsc",
+      ok: !!integ?.gscSiteUrl,
+      chips: [link("Connect Search Console", GOOGLE_SEARCH_HREF)],
     },
-    {
-      key: "brand",
-      name: "Check your logo, colours and images",
-      why: s.brand?.logo || s.brand?.primary
-        ? `I took your logo and colours from your website for your posts. Take a look, and choose how your post pictures look.${libraryHint()}`
-        : `Give me your logo and colours, and choose how your post pictures look.${libraryHint()}`,
-      ok: s.brand?.source === "owner" || !!st.done?.brand,
-      chips: [
-        { label: "Show me", primary: true, action: { type: "thread", topic: "voice" } },
-        ...(s.brand?.logo || s.brand?.primary ? [op({ op: "done", step: "brand" }, "Looks right")] : []),
-      ],
+    social: {
+      key: "social",
+      name: "Connect your social accounts",
+      why: anyApp
+        ? "Facebook, Instagram or LinkedIn. Then I post for you on the days that work best."
+        : "Posting straight to Facebook, Instagram and LinkedIn opens as each platform approves the app. Until then I write each post and you copy it with one tap.",
+      payoff: anyApp ? pSocial : undefined,
+      payoffKey: "social",
+      ok: accounts.some((a) => a.status === "active"),
+      soon: !anyApp,
+      chips: [{ label: "Connect", primary: true, action: { type: "thread", topic: "social" } }],
     },
-    {
+    tracking: {
+      key: "tracking",
+      name: "Count your leads",
+      why: t?.on
+        ? "Tracking is on. Run a 1 minute test so I know every call, email and form your marketing brings is counted."
+        : "So you can see which calls, emails and forms your marketing brought in.",
+      ok: !!t?.on && t?.test?.result?.beacon === "yes",
+      chips: [{ label: t?.on ? "Run the test" : "Set it up", primary: true, action: { type: "thread", topic: "tracking" } }],
+    },
+    autopilot: {
       key: "autopilot",
       name: "Choose what I do without asking",
       why: "Decide once what I can post on my own and what waits for your tap. You can change it any time.",
       ok: !!s.autopilot?.at || !!st.done?.autopilot,
       chips: [{ label: "Choose", primary: true, action: { type: "thread", topic: "autopilot" } }, op({ op: "done", step: "autopilot" }, "Ask me before anything goes out")],
     },
-  ]
-  // Social and lead tracking are Pro and up (2026-11-26).
-  if (hasPro(user)) {
-    const anyApp = PROVIDERS.some(providerConfigured)
-    out.push({
-      key: "social",
-      name: "Connect your social accounts",
-      why: anyApp
-        ? "Facebook, Instagram or LinkedIn. Then I post for you on the days that work best."
-        : "Posting straight to Facebook, Instagram and LinkedIn opens as the platforms approve us. Until then I write each post and you copy it with one tap.",
-      ok: accounts.some((a) => a.status === "active"),
-      soon: !anyApp,
-      chips: [{ label: "Connect", primary: true, action: { type: "thread", topic: "social" } }],
-    })
+    email: {
+      key: "email",
+      name: "Connect your email platform",
+      why: "Optional. Mailchimp, Klaviyo and five others. I write your emails and hand them to the platform you already use.",
+      payoff: pEmail,
+      payoffKey: "email",
+      ok: emails.length > 0,
+      optional: true,
+      chips: [link("Connect my email platform", "/dashboard/email?tab=flow#sender")],
+    },
+    ads: {
+      key: "ads",
+      name: "Give me access to your ads",
+      why: "Optional. You add me as a partner on your Google or Meta ad account, the way you would add an agency. No passwords, and you can remove me any time. Nothing spends without a monthly limit you set.",
+      ok: ads,
+      optional: true,
+      chips: [link("Open the access cards", "/dashboard/ads")],
+    },
   }
-  if (hasPro(user)) {
-    const t = s.tracking
-    const tested = t?.test?.result?.beacon === "yes"
-    out.push({
-      key: "tracking",
-      name: "Count your leads",
-      why: t?.on
-        ? "Tracking is on. Run a 1-minute test so we know every call, email and form your marketing brings is counted."
-        : "So you can see which calls, emails and forms your marketing brought in.",
-      ok: !!t?.on && tested,
-      chips: [{ label: t?.on ? "Run the test" : "Set it up", primary: true, action: { type: "thread", topic: "tracking" } }],
-    })
-  }
-  return out
+  const order = setupOrder({ tier: tierOf(user), local: isLocal(user) })
+  return [...order.core.map((k) => all[k]), ...order.optional.map((k) => ({ ...all[k], optional: true }))]
 }
+
+async function adsConnected(userId: string): Promise<boolean> {
+  const [meta, gads] = await Promise.all([
+    import("@/lib/metaads/store").then((m) => m.getAccess(userId)).catch(() => null),
+    import("@/lib/gads/store").then((m) => m.getGadsAccount(userId)).catch(() => null),
+  ])
+  return !!meta || !!gads?.customerId
+}
+
+type View = { all: Step[]; next: Step | null; nextOptional: boolean; done: number; total: number; complete: boolean; skipped: Set<SetupStepKey> }
+async function view(user: User, s: AgentSettings): Promise<View> {
+  const all = await steps(user, s)
+  const skipped = new Set(s.setup?.skipped ?? [])
+  const pick = pickNext(
+    { core: all.filter((x) => !x.optional).map((x) => x.key), optional: all.filter((x) => x.optional).map((x) => x.key) },
+    { ok: all.filter((x) => x.ok).map((x) => x.key), skipped, soon: all.filter((x) => x.soon).map((x) => x.key) },
+  )
+  return { all, next: all.find((x) => x.key === pick.next) ?? null, nextOptional: pick.nextOptional, done: pick.done, total: pick.total, complete: pick.complete, skipped }
+}
+
+const statusOf = (x: Step, v: View) => (x.ok ? "Done" : x.soon ? "Opening soon" : v.skipped.has(x.key) ? "Skipped for now" : x === v.next ? "Next" : x.optional ? "Optional" : "To do")
+/** A connection made in the last half hour: its result leads the card ("pays off immediately"). */
+const FRESH_MS = 30 * 60_000
+const fresh = (p: Payoff[]) => p.filter((x) => Date.now() - Date.parse(x.at) < FRESH_MS).sort((a, b) => Date.parse(b.at) - Date.parse(a.at))[0] ?? null
 
 export async function setupMessages(user: User): Promise<Message[]> {
   const s = await getAgentSettings(user.id)
   const st = s.setup ?? {}
-  const all = await steps(user, s)
-  const counted = all.filter((x) => !x.soon)
-  const done = counted.filter((x) => x.ok).length
-  const skipped = new Set(st.skipped ?? [])
-  const next = counted.find((x) => !x.ok && !skipped.has(x.key)) ?? counted.find((x) => !x.ok)
-  const rows = all.map((x) => ({
-    name: x.name,
-    status: x.ok ? "Done" : x.soon ? "Opening soon" : skipped.has(x.key) ? "Skipped for now" : x === next ? "Next" : "To do",
-    ok: x.ok,
-  }))
+  const [v, payoffs] = await Promise.all([view(user, s), latestPayoffs(user.id).catch(() => [])])
+  const rows = v.all.map((x) => ({ name: x.name, status: statusOf(x, v), ok: x.ok }))
+  const just = fresh(payoffs)
+  const lead: Block[] = just ? [...payoffBlocks(just), { kind: "divider", text: v.next ? "Next" : "Setup" }] : []
+  const quiet = `${v.done} of ${v.total} done`
 
-  if (!next) {
-    if (!st.completedAt) await saveAgentSettings(user.id, { setup: { ...st, completedAt: new Date().toISOString() } })
+  if (v.complete && !st.completedAt) await saveAgentSettings(user.id, { setup: { ...st, completedAt: new Date().toISOString() } })
+  if (!v.next) {
     return [agent([
+      ...lead,
       { kind: "text", text: "You’re all set.", big: true },
-      { kind: "text", text: "Everything’s connected. Want me to plan and write your first week of marketing now?" },
-      { kind: "sources", items: rows },
+      { kind: "text", text: "Everything I need is in place. Want me to plan and write your first week of marketing now?" },
       { kind: "chips", items: [
         { label: "Run my marketing for this week", primary: true, action: { type: "ask", text: "Run my marketing for this week" } },
         op({ op: "dismiss" }, "Not now"),
       ] },
+      { kind: "sources", title: quiet, collapseOk: true, items: rows },
     ], "setup")]
   }
 
-  const n = counted.indexOf(next) + 1
+  const n = v.next
   return [agent([
-    { kind: "text", text: `${done} of ${counted.length} done`, big: true },
-    { kind: "sources", items: rows },
-    { kind: "divider", text: `Step ${n}: ${next.name}` },
-    { kind: "text", text: next.why },
-    { kind: "chips", items: [...next.chips, op({ op: "skip", step: next.key }, "Skip for now")] },
+    ...lead,
+    { kind: "text", text: n.name, big: true },
+    { kind: "text", text: n.why },
+    ...(n.payoff && !n.ok ? [{ kind: "text", text: n.payoff } as Block] : []),
+    { kind: "chips", items: [...n.chips, op({ op: "skip", step: n.key }, "Skip for now"), ...(v.complete ? [op({ op: "dismiss" }, "I’m done with setup")] : [])] },
+    { kind: "sources", title: v.complete ? `${quiet} · this one is optional` : quiet, collapseOk: true, items: rows },
   ], "setup")]
 }
 
@@ -169,18 +250,31 @@ function libraryHint(): string {
   return where.length ? ` You can also link your brand book, photos and videos from ${where.join(" or ")}.` : ""
 }
 
-/** Dashboard v2: "Finish setup 2 of 7" in the top bar, and the next step as the last item in today's list. */
-export type SetupProgress = { done: number; total: number; next: { key: SetupStepKey; name: string; why: string; n: number; chip: Chip | null } | null }
+/** The next step for the Briefing ("one question at a time") and the shell. `done`/`total` count core steps only. */
+export type SetupNext = { key: SetupStepKey; name: string; why: string; /** What I do the moment it's connected. */ payoff: string | null; optional: boolean; n: number; chip: Chip | null }
+export type SetupProgress = { done: number; total: number; complete: boolean; next: SetupNext | null }
 export async function setupProgress(user: User): Promise<SetupProgress | null> {
   const s = await getAgentSettings(user.id)
-  const st = s.setup ?? {}
-  if (st.dismissedAt) return null
-  const counted = (await steps(user, s)).filter((x) => !x.soon)
-  const skipped = new Set(st.skipped ?? [])
-  const next = counted.find((x) => !x.ok && !skipped.has(x.key)) ?? counted.find((x) => !x.ok)
+  if (s.setup?.dismissedAt) return null
+  const v = await view(user, s)
+  const counted = v.all.filter((x) => !x.soon && !x.optional)
+  const n = v.next
   return {
-    done: counted.filter((x) => x.ok).length,
-    total: counted.length,
-    next: next ? { key: next.key, name: next.name, why: next.why, n: counted.indexOf(next) + 1, chip: next.chips[0] ?? null } : null,
+    done: v.done,
+    total: v.total,
+    complete: v.complete,
+    next: n ? { key: n.key, name: n.name, why: n.why, payoff: n.payoff || null, optional: !!n.optional, n: n.optional ? v.total : counted.indexOf(n) + 1, chip: n.chips[0] ?? null } : null,
+  }
+}
+
+/** Everything a first-run surface needs in one read (GET /api/agent/setup): each step in order with its promise, and what each connection already paid off. */
+export type SetupStepView = { key: SetupStepKey; name: string; why: string; payoff: string | null; payoffKey: PayoffKey | null; status: string; ok: boolean; optional: boolean; soon: boolean; chip: Chip | null }
+export async function setupOverview(user: User): Promise<{ progress: SetupProgress | null; steps: SetupStepView[]; payoffs: Payoff[] }> {
+  const s = await getAgentSettings(user.id)
+  const [v, payoffs, progress] = await Promise.all([view(user, s), latestPayoffs(user.id).catch(() => []), setupProgress(user)])
+  return {
+    progress,
+    payoffs,
+    steps: v.all.map((x) => ({ key: x.key, name: x.name, why: x.why, payoff: x.payoff || null, payoffKey: x.payoffKey ?? null, status: statusOf(x, v), ok: x.ok, optional: !!x.optional, soon: !!x.soon, chip: x.chips[0] ?? null })),
   }
 }

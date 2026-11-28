@@ -11,6 +11,8 @@ import { meta } from "@/lib/social/providers/meta"
 import { linkedin, linkedinPages } from "@/lib/social/providers/linkedin"
 import { tiktok } from "@/lib/social/providers/tiktok"
 import { x } from "@/lib/social/providers/x"
+import { forgetReturn, landing, recallReturn } from "@/lib/connect-return"
+import { runPayoffs } from "@/lib/agent/payoff"
 
 const P = { meta, linkedin, linkedin_pages: linkedinPages, tiktok, x }
 
@@ -23,7 +25,13 @@ export async function GET(req: NextRequest, { params }: { params: Promise<{ prov
   if (!user) return NextResponse.redirect(new URL("/login", process.env.NEXT_PUBLIC_APP_URL || req.url))
   const u = req.nextUrl.searchParams
   const state = readState(u.get("state"), provider)
-  const note = async (text: string) => { await saveAgentSettings(user.id, { socialNote: text }); const r = NextResponse.redirect(back); r.cookies.delete(PKCE_COOKIE); return r }
+  // Back to the page that started it (lib/connect-return.ts), else the Briefing's social thread.
+  const ret = recallReturn(req.cookies, user.id)
+  const note = async (text: string, ok = false) => {
+    await saveAgentSettings(user.id, { socialNote: text })
+    const to = ret ? new URL(landing(ret, "/dashboard?ask=social", ok ? { connected: "social", payoff: "social" } : { connect_error: text }), process.env.NEXT_PUBLIC_APP_URL || req.url) : back
+    const r = forgetReturn(NextResponse.redirect(to)); r.cookies.delete(PKCE_COOKIE); return r
+  }
   // The state must be this signed-in owner's own (no cross-account connects).
   if (!state || state.u !== user.id) return note(`That ${PROVIDER_NAME[provider]} connection expired. Try again.`)
   if (u.get("error")) return note(`${PROVIDER_NAME[provider]} wasn’t connected: ${u.get("error_description") ?? u.get("error")}.`)
@@ -32,7 +40,9 @@ export async function GET(req: NextRequest, { params }: { params: Promise<{ prov
   try {
     const accounts = await P[provider].connect({ code, redirectUri: redirectUri(provider), verifier: req.cookies.get(PKCE_COOKIE)?.value, userId: user.id })
     for (const a of accounts) await upsertAccount(user.id, a)
-    return note(`Connected ${accounts.map((a) => a.name).join(", ")}.`)
+    // Pays off right away: the posts already written are ready to schedule (lib/agent/payoff.ts; one read).
+    await runPayoffs(user.id, ["social"]).catch(() => null)
+    return note(`Connected ${accounts.map((a) => a.name).join(", ")}.`, true)
   } catch (err) {
     console.error("[social/callback]", provider, err instanceof Error ? err.message : err)
     return note(`${PROVIDER_NAME[provider]} didn’t connect: ${err instanceof Error ? err.message : "something went wrong"}`)

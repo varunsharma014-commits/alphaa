@@ -3,6 +3,8 @@ import { currentUser } from "@/lib/connector/user"
 import { webflowExchange } from "@/lib/connector/webflow"
 import { attachWebflow, sealPending, WF_PENDING_COOKIE, WF_PENDING_MAX_AGE, WF_STATE_COOKIE } from "@/lib/connector/webflow-attach"
 import { platformAvailability } from "@/lib/connector/availability"
+import { forgetReturn, landing, recallReturn } from "@/lib/connect-return"
+import { startPayoff } from "@/lib/agent/payoff"
 
 export const dynamic = "force-dynamic"
 
@@ -12,11 +14,9 @@ const clearState = (res: NextResponse) => {
   res.cookies.set(WF_STATE_COOKIE, "", { path: "/api/connect/webflow", maxAge: 0 }) // one use
   return res
 }
-const back = (params: Record<string, string>) => {
-  const u = new URL("/dashboard?ask=site", BASE)
-  for (const [k, v] of Object.entries(params)) u.searchParams.set(k, v)
-  return clearState(NextResponse.redirect(u.toString()))
-}
+// Back to the page that started it (lib/connect-return.ts), else the Briefing's website thread.
+const back = (params: Record<string, string>, ret: string | null = null) =>
+  forgetReturn(clearState(NextResponse.redirect(new URL(landing(ret, "/dashboard?ask=site", params), BASE).toString())))
 
 const esc = (s: string) => s.replace(/[&<>"']/g, (c) => ({ "&": "&amp;", "<": "&lt;", ">": "&gt;", '"': "&quot;", "'": "&#39;" })[c] as string)
 
@@ -40,7 +40,8 @@ export async function GET(request: NextRequest) {
   const state = sp.get("state")
   const oauthError = sp.get("error")
   const user = await currentUser()
-  const fail = (msg: string) => (user ? back({ connect_error: msg }) : page("Webflow isn’t connected", msg))
+  const ret = user ? recallReturn(request.cookies, user.id) : null
+  const fail = (msg: string) => (user ? back({ connect_error: msg }, ret) : page("Webflow isn’t connected", msg))
 
   if (oauthError) {
     return oauthError === "access_denied"
@@ -88,7 +89,9 @@ export async function GET(request: NextRequest) {
     const { accessToken } = await webflowExchange(code)
     const err = await attachWebflow(user, accessToken)
     if (err) return fail(err)
-    return back({ connected: "webflow" })
+    // Pays off right away: I check the site and line up the first fix (lib/agent/payoff.ts).
+    await startPayoff(user.id, ["site"]).catch(() => null)
+    return back({ connected: "webflow", payoff: "site" }, ret)
   } catch (e) {
     console.error("[Webflow Callback]", e instanceof Error ? e.message : "error")
     return fail(e instanceof Error ? e.message.slice(0, 300) : "Couldn’t finish connecting Webflow.")

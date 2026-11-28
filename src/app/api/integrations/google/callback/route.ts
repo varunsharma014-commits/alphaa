@@ -2,6 +2,10 @@ import { NextRequest, NextResponse } from 'next/server'
 import { db } from '@/lib/db'
 import { autoSelectGoogle } from '@/lib/google-autoselect'
 import { exchangeCodeForTokens } from '@/lib/google'
+import { GA_SCOPE, LISTING_SCOPE, SEARCH_SCOPE, grantedScopes, parseWants } from '@/lib/google-scopes'
+import { getAgentSettings, saveAgentSettings } from '@/lib/agent/settings'
+import { landing, openReturn } from '@/lib/connect-return'
+import { startPayoff, type PayoffKey } from '@/lib/agent/payoff'
 
 export const dynamic = 'force-dynamic'
 
@@ -28,14 +32,21 @@ export async function GET(request: NextRequest) {
   // back where they started. Defaults to the settings integrations page.
   let returnTo: ReturnTo = 'integrations'
   let clerkId: string | null = null
+  // Signed return path (lib/connect-return.ts): opened once the brand is known, below.
+  let retToken: string | null = null
+  let wantRaw: string | null = null
   if (state) {
     try {
       const parsed = JSON.parse(Buffer.from(state, 'base64url').toString()) as {
         userId: string
         nonce: string
         returnTo?: string
+        ret?: string
+        want?: string
       }
       clerkId = parsed.userId
+      retToken = typeof parsed.ret === 'string' ? parsed.ret : null
+      wantRaw = typeof parsed.want === 'string' ? parsed.want : null
       if (parsed.returnTo === 'onboarding') returnTo = 'onboarding'
     } catch {
       // invalid state — handled below
@@ -44,6 +55,13 @@ export async function GET(request: NextRequest) {
 
   if (error) {
     console.error('[Google Callback] OAuth error from Google:', error)
+    // Cancelled on Google's screen: back to the page they started on, nothing connected.
+    const starter = clerkId && retToken ? await db.user.findUnique({ where: { clerkId }, select: { id: true } }) : null
+    const path = starter ? openReturn(retToken, starter.id) : null
+    if (path) {
+      const msg = error === 'access_denied' ? 'You cancelled on Google’s screen, so nothing was connected.' : `Google said: ${error.slice(0, 120)}`
+      return NextResponse.redirect(new URL(landing(path, '/dashboard', { connect_error: msg}), process.env.NEXT_PUBLIC_APP_URL ?? request.url))
+    }
     return NextResponse.redirect(
       buildRedirect(returnTo, { error: encodeURIComponent(error) }),
     )
@@ -58,7 +76,7 @@ export async function GET(request: NextRequest) {
   }
 
   try {
-    const { accessToken, refreshToken, expiresAt } =
+    const { accessToken, refreshToken, expiresAt, scopes } =
       await exchangeCodeForTokens(code)
 
     const user = await db.user.findUnique({ where: { clerkId } })
@@ -68,6 +86,12 @@ export async function GET(request: NextRequest) {
       )
     }
 
+    // Adding one permission to a connection that already works ("show me my searches" after the
+    // listing) keeps the properties whose permission was there before and still is; a plain
+    // reconnect resets them as before. autoSelectGoogle() fills whatever is empty or matches.
+    const wants = parseWants(wantRaw)
+    const before = wants.length ? grantedScopes((await getAgentSettings(user.id)).googleScopes, await db.integration.findUnique({ where: { userId: user.id }, select: { gaPropertyId: true } })) : []
+    const keeps = (scope: string) => before.includes(scope) && scopes.includes(scope)
     await db.integration.upsert({
       where: { userId: user.id },
       create: {
@@ -82,37 +106,45 @@ export async function GET(request: NextRequest) {
         refreshToken: refreshToken ?? undefined,
         expiresAt,
         connectedAt: new Date(),
-        // Reset property selections on reconnect; autoSelectGoogle() picks them again below.
-        gaPropertyId: null,
-        gaPropertyName: null,
-        gscSiteUrl: null,
-        gmbAccountId: null,
-        gmbLocationId: null,
-        gmbLocationName: null,
+        ...(keeps(GA_SCOPE) ? {} : { gaPropertyId: null, gaPropertyName: null }),
+        ...(keeps(SEARCH_SCOPE) ? {} : { gscSiteUrl: null }),
+        ...(keeps(LISTING_SCOPE) ? {} : { gmbAccountId: null, gmbLocationId: null, gmbLocationName: null }),
         lastSyncedAt: null,
       },
     })
+    if (scopes.length) await saveAgentSettings(user.id, { googleScopes: scopes })
 
     // Pick the owner's Search Console site / Business Profile / Analytics property ourselves.
-    let picked: Awaited<ReturnType<typeof autoSelectGoogle>> | null = null
     try {
-      picked = await autoSelectGoogle(user.id)
+      await autoSelectGoogle(user.id)
     } catch (e) {
       console.error('[Google Callback] auto-select failed:', e instanceof Error ? e.message : e)
     }
-    if (picked && (picked.gsc || picked.gbp || picked.ga)) {
+    const now = await db.integration.findUnique({ where: { userId: user.id }, select: { gmbLocationId: true, gscSiteUrl: true, gaPropertyId: true } })
+    const path = openReturn(retToken, user.id)
+    // Each connection pays off right away (lib/agent/payoff.ts): the first sync runs inside it,
+    // then review reply drafts + the listing check, and the searches the site almost ranks for.
+    const asked = (w: 'listing' | 'search') => !wants.length || wants.includes(w)
+    const payoff: PayoffKey[] = [
+      ...(asked('listing') && scopes.includes(LISTING_SCOPE) ? (['google'] as const) : []),
+      ...(asked('search') && scopes.includes(SEARCH_SCOPE) ? (['gsc'] as const) : []),
+    ]
+    if (path && payoff.length) {
+      await startPayoff(user.id, payoff).catch((e) => console.error('[Google Callback] payoff:', e instanceof Error ? e.message : e))
+    } else if (now?.gscSiteUrl || now?.gmbLocationId || now?.gaPropertyId) {
       // Same internal first sync save-properties starts.
       fetch(`${process.env.NEXT_PUBLIC_APP_URL}/api/integrations/sync`, {
         method: 'POST',
         headers: { 'Content-Type': 'application/json', 'x-internal-user-id': user.id, Authorization: `Bearer ${process.env.CRON_SECRET ?? ''}` },
       }).catch((err) => console.error('[Google Callback] initial sync error:', err))
     }
+    const result = { gsc: now?.gscSiteUrl ? 'found' : 'none', gbp: now?.gmbLocationId ? 'found' : 'none' }
+    // Back to the page that started it (Briefing, setup, Tracking…), with the result.
+    if (path) {
+      return NextResponse.redirect(new URL(landing(path, '/dashboard', { connected: 'google', payoff: payoff.join(',') || null, ...result }), process.env.NEXT_PUBLIC_APP_URL ?? request.url))
+    }
     return NextResponse.redirect(
-      buildRedirect(returnTo, {
-        connected: 'true',
-        gsc: picked?.gsc ? 'found' : 'none',
-        gbp: picked?.gbp ? 'found' : 'none',
-      }),
+      buildRedirect(returnTo, { connected: 'true', ...result }),
     )
   } catch (err) {
     console.error('[Google Callback] Token exchange / DB error:', err)

@@ -146,6 +146,29 @@ export function DashboardAgent({
   }, [messages.length, hasSetup])
 
   const push = useCallback((...m: Message[]) => setMessages((prev) => [...prev, ...m]), [])
+
+  // Back from connecting something (?payoff=google,gsc | site | social): the first result of that
+  // connection lands here as soon as it's ready (lib/agent/payoff.ts), and the setup card moves on.
+  useEffect(() => {
+    const keys = new URLSearchParams(window.location.search).get("payoff")
+    if (!keys || !/^[a-z,]{2,40}$/.test(keys)) return
+    let stop = false, tries = 0
+    const shown = new Set<string>()
+    const tick = async () => {
+      if (stop) return
+      const r = await fetch(`/api/agent/setup?payoff=${keys}`).then((x) => (x.ok ? x.json() : null)).catch(() => null) as { payoffs?: { key: string; status: string }[]; payoffMessages?: Message[]; running?: boolean } | null
+      if (stop) return
+      const ready = (r?.payoffMessages ?? []).filter((m, i) => r?.payoffs?.[i]?.status !== "running" && !shown.has(m.id))
+      if (ready.length) {
+        ready.forEach((m) => shown.add(m.id))
+        setMessages((prev) => [...prev, ...ready.map((m) => ({ ...m, id: `${m.id}~${Date.now().toString(36)}` }))])
+        void fetch("/api/agent/setup").then((x) => (x.ok ? x.json() : null)).then((d: { messages?: Message[] } | null) => { if (d?.messages?.length) setSetupMsgs((cur) => (cur.length ? d.messages! : cur)) }).catch(() => null)
+      }
+      if ((r?.running || !r) && ++tries < 40) window.setTimeout(() => void tick(), 3000)
+    }
+    const t = window.setTimeout(() => void tick(), 1200)
+    return () => { stop = true; window.clearTimeout(t) }
+  }, [])
   // A thread's updated messages replace the old copies (same id before the "~" suffix), so a
   // choice redraws the panel instead of stacking a second one under it.
   const base = (id: string) => id.split("~")[0]
@@ -586,7 +609,7 @@ export function DashboardAgent({
         pending.current[formId] = { kind: a.type === "profile-add" ? "profile" : a.type === "location-add" ? "location" : "bing" }
         const forms: Record<string, Block[]> = {
           "profile-add": [
-            { kind: "text", text: "Paste the link to a profile you have — Facebook, Instagram, LinkedIn, Yelp, YouTube, TikTok, X, Nextdoor or Google. I’ll check it every week and list it in your site’s structured data." },
+            { kind: "text", text: "Paste the link to a profile you have: Facebook, Instagram, LinkedIn, Yelp, YouTube, Nextdoor or Google. I’ll check it every week and list it in your site’s structured data." },
             { kind: "form", formId, fields: [{ name: "url", label: "Profile link", type: "url", placeholder: "https://www.facebook.com/yourbusiness", required: true }], cta: "Add it" },
           ],
           "location-add": [
