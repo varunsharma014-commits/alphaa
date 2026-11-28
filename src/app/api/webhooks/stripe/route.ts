@@ -1,7 +1,7 @@
 export const dynamic = "force-dynamic"
 import { NextRequest, NextResponse } from "next/server"
 import { stripe, planFromPrice, planItem, extraAdAccounts } from "@/lib/stripe"
-import { saveAgentSettings } from "@/lib/agent/settings"
+import { activateCheckoutSession, saveAdAllowance } from "@/lib/plan-activation"
 import { packFor } from "@/lib/credit-rules"
 import { db } from "@/lib/db"
 import { sendPaymentFailureEmail } from "@/lib/email"
@@ -27,25 +27,10 @@ export async function POST(req: NextRequest) {
   switch (event.type) {
     case "checkout.session.completed": {
       const customerId = sub.customer as string
-      const subscriptionId = sub.subscription as string
-      if (subscriptionId) {
-        const subscription = await stripe.subscriptions.retrieve(subscriptionId, { expand: ["items.data.price.product"] })
-        const trialEnd = subscription.trial_end ? new Date(subscription.trial_end * 1000) : null
-        // The plan item, never the "Extra ad account" add-on (which can be listed first).
-        const plan = planFromPrice(planItem(subscription.items.data)?.price)
-        // Full Service checkouts carry no trial, so their status is active.
-        // A Shopify-billed account ("shopify:" marker, lib/billing.ts) that checks out here becomes
-        // Stripe-billed; Shopify webhooks only clear rows still carrying their marker.
-        await db.user.updateMany({
-          where: { stripeCustomerId: customerId },
-          data: {
-            stripeSubscriptionId: subscriptionId,
-            subscriptionStatus: trialEnd ? "trialing" : "active",
-            plan,
-            trialEndsAt: trialEnd,
-          },
-        })
-        await saveAdAllowance({ stripeCustomerId: customerId }, subscriptionId, extraAdAccounts(subscription.items.data))
+      if (sub.subscription) {
+        // Sets the plan (and, the first time, records the purchase and sends the welcome email).
+        // Shared with the return from checkout, which may get here first: lib/plan-activation.ts.
+        await activateCheckoutSession(sub, "webhook")
         await flagFirstMarketCustomer(customerId, sub.metadata?.market)
         // Start work now, not at the first page load (lib/first-run.ts). Background; never fails the webhook.
         await startWork({ stripeCustomerId: customerId })
@@ -183,24 +168,6 @@ async function revealHeld(where: { stripeSubscriptionId: string }) {
     for (const u of users) void revealHeldImports(u.id).catch((e) => console.error("[stripe] held imports", e instanceof Error ? e.message : e))
   } catch (e) {
     console.error("[stripe] held imports", e instanceof Error ? e.message : e)
-  }
-}
-
-// Growth's ad-account allowance = 1 + the "Extra ad account" quantity on the subscription
-// (lib/ad-accounts.ts). Kept in agent settings `billing` so nothing reads Stripe on each check.
-// Only writes when the number changed or was never written; never fails the webhook.
-async function saveAdAllowance(where: { stripeCustomerId: string } | { stripeSubscriptionId: string }, subscriptionId: string, extra: number) {
-  try {
-    const users = await db.user.findMany({ where, select: { id: true } })
-    const { getAgentSettings } = await import("@/lib/agent/settings")
-    for (const u of users) {
-      const cur = (await getAgentSettings(u.id)).billing
-      if (cur && cur.extraAdAccounts === extra && cur.subscriptionId === subscriptionId) continue
-      if (!cur && extra === 0) continue
-      await saveAgentSettings(u.id, { billing: { extraAdAccounts: extra, subscriptionId, at: new Date().toISOString() } })
-    }
-  } catch (e) {
-    console.error("[stripe] ad-account allowance", e instanceof Error ? e.message : e)
   }
 }
 

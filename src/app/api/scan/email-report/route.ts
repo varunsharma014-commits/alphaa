@@ -1,5 +1,6 @@
 export const dynamic = "force-dynamic"
 import { NextRequest, NextResponse } from "next/server"
+import { DEFAULT_CHOICE, signupPath } from "@/lib/plan-intent"
 import { z } from "zod"
 import { db } from "@/lib/db"
 import { sendAuditResultsEmail } from "@/lib/email"
@@ -55,7 +56,7 @@ export async function POST(req: NextRequest) {
         // Sent only to the address the scan was run with, so the tokenised
         // link to the full report is safe to include.
         resultsUrl: scanResultsUrl(lead.id, lead.email),
-        hireUrl: `${base}/signup?scan=${lead.id}&utm_source=email&utm_medium=report&utm_campaign=email-me-report`,
+        hireUrl: `${base}${signupPath(DEFAULT_CHOICE, { scan: lead.id, extra: "utm_source=email&utm_medium=report&utm_campaign=email-me-report" })}`,
         address: footerAddress(),
         unsubscribeUrl: unsubscribeLinks(`l_${lead.id}`, lead.email)?.pageUrl ?? null,
       })

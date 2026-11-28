@@ -365,7 +365,7 @@ function ScoreDial({ score }: { score: number }) {
 function HireButton({ placement, small, label, scanId }: { placement: string; small?: boolean; label: string; scanId?: string }) {
   return (
     <Link
-      href={scanId ? `/signup?scan=${encodeURIComponent(scanId)}` : "/signup"}
+      href={scanId ? `/signup?plan=pro_monthly&scan=${encodeURIComponent(scanId)}` : "/signup?plan=pro_monthly"}
       onClick={() => { track("results_cta_click", { placement }); track("hire_click", { mode: "report", placement }) }}
       className={small ? "rp-hire rp-hire--small" : "rp-hire"}
     >

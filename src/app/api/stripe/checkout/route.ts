@@ -11,9 +11,11 @@ import { realEmail } from "@/lib/sites"
 import { GROWTH_ON_SALE } from "@/lib/growth"
 import { PLAN_PRICES, EXTRA_AD_ACCOUNT_PRICE } from "@/lib/constants"
 import { requireCan } from "@/lib/team/actor"
+import { SELL_PLANS, onboardingPath, parsePlanKey, type SellPlan } from "@/lib/plan-intent"
+import { rememberIntent } from "@/lib/plan-intent-store"
+import { joinGrowthWaitlist } from "@/lib/growth-waitlist"
+import { sendPlanWelcome } from "@/lib/welcome"
 
-type SellPlan = "starter" | "pro" | "growth"
-const SELL_PLANS: SellPlan[] = ["starter", "pro", "growth"]
 
 // Never charge a price that doesn't match what the site shows (plans changed 2026-11-26; an old
 // $399 Pro price left in env must not be sold as the $499 plan). Checks the USD amount and
@@ -65,11 +67,7 @@ function parseExtra(v: unknown): number | null {
 }
 
 /** "pro_annual" / "growth_monthly" / "starter" (pricing page and agent) → plan + period. */
-function parsePlan(v: unknown): { plan: SellPlan; annual: boolean } | null {
-  if (typeof v !== "string") return null
-  const m = /^(starter|pro|growth)(?:_(monthly|annual))?$/.exec(v)
-  return m ? { plan: m[1] as SellPlan, annual: m[2] === "annual" } : null
-}
+const parsePlan = parsePlanKey
 
 // Visitors who came through a market page (/uk, /de…) pay in that market's
 // currency. The monthly prices carry currency options in Stripe; if one is
@@ -161,12 +159,23 @@ export async function POST(req: NextRequest) {
   if (extraAds > 0 && named.plan !== "growth") return NextResponse.json({ error: "Extra ad accounts come with the Growth plan." }, { status: 400 })
   // Comped accounts (founder, app-store reviewers) never pay: send them on.
   if (isComped(user.email)) {
+    // A comped account that just finished setup: this is its "plan turned on" moment (once, new accounts only).
+    if (user.onboardingCompleted) await sendPlanWelcome(user.id, { plan: user.plan, via: "comped" }).catch((e) => console.error("[welcome] comped", e instanceof Error ? e.message : e))
     return NextResponse.json({ url: `${appUrl}/dashboard` })
   }
 
-  // Growth stays early access (no charge) until ads are approved and live.
+  // Growth stays early access (no charge) until ads are approved and live. Trying to buy it is
+  // a clear ask: put them on the early-access list and send them to the page that says so
+  // (a 200 with a url, so no client shows a generic "couldn't open checkout" error).
   if (purchase === "growth" && !GROWTH_ON_SALE) {
-    return NextResponse.json({ error: "Growth is in early access. Email hi@alphaa.app and we'll set you up first." }, { status: 403 })
+    const joined = await joinGrowthWaitlist({ email: realEmail(user.email), userId: user.id, source: "checkout", annual, business: user.businessName }).catch(() => ({ ok: false, added: false }))
+    await rememberIntent(user.id, { choice: { plan: "growth", annual } })
+    return NextResponse.json({
+      waitlist: true,
+      joined: joined.ok,
+      message: "Growth is in early access, so nobody is charged for it yet. I’ve added you to the early-access list and I’ll email you when ads open. Pro has everything except ads, and you can start it today.",
+      url: `${appUrl}${onboardingPath({ plan: "growth", annual }, { extra: joined.ok ? "joined=1" : undefined })}`,
+    })
   }
 
   // Shopify merchants are billed only through Shopify (App Store rule 1.2.1): the plan opens
@@ -251,12 +260,17 @@ export async function POST(req: NextRequest) {
   }
   // Local currencies exist on the monthly prices only; annual stays in USD.
   const monthly = !annual
+  // The plan they are buying is the plan every later link restores (cancel, reminder emails).
+  await rememberIntent(user.id, { choice: { plan: named.plan, annual } })
   const session = await createSession({
     customer: stripeCustomerId,
+    // Ties the session to this brand: the return page checks it before switching the plan on.
+    client_reference_id: user.id,
     branding_settings,
     line_items,
     mode: "subscription",
-    ...(discounts ? { discounts, metadata: { extra_brand: "1" } } : {}),
+    metadata: { alphaa_plan: named.plan, alphaa_interval: annual ? "year" : "month", ...(discounts ? { extra_brand: "1" } : {}) },
+    ...(discounts ? { discounts } : {}),
     ...(extraAds > 0 ? { subscription_data: { metadata: { extra_ad_accounts: String(extraAds) } } } : {}),
     // No trial (decided 2026-09-24): the /start analysis does the convincing;
     // month to month, cancel any time.
@@ -264,8 +278,11 @@ export async function POST(req: NextRequest) {
     // Expire after 1h (default 24h) so checkout.session.expired, and with it
     // the abandoned-checkout email, arrives while the visit is still fresh.
     expires_at: Math.floor(Date.now() / 1000) + 60 * 60,
-    success_url: fromAgent ? `${appUrl}/onboarding?paid=1` : `${appUrl}/dashboard?upgraded=true`,
-    cancel_url: fromAgent ? `${appUrl}/onboarding` : `${appUrl}/pricing`,
+    // {CHECKOUT_SESSION_ID} is filled in by Stripe: the return page verifies that session with
+    // Stripe and switches the plan on itself, so a slow webhook never shows the pay step again.
+    success_url: fromAgent ? `${appUrl}/onboarding?paid=1&session_id={CHECKOUT_SESSION_ID}` : `${appUrl}/dashboard?upgraded=true`,
+    // Cancel keeps the plan and period (no scan: that would reopen checkout by itself).
+    cancel_url: fromAgent ? `${appUrl}${onboardingPath({ plan: named.plan, annual }, { canceled: true })}` : `${appUrl}/pricing`,
   }, monthly ? currency : undefined, market)
 
   return NextResponse.json({ url: session.url })

@@ -3,7 +3,8 @@ import { NextRequest, NextResponse } from "next/server"
 import React from "react"
 import { db } from "@/lib/db"
 import { logActivity } from "@/lib/activity"
-import { isComped, hasPaidPlan } from "@/lib/billing"
+import { isComped } from "@/lib/billing"
+import { convertEligible } from "@/lib/plan-activation-rules"
 import { mailingAddress, sendMarketingEmail } from "@/lib/marketing-email"
 import { isEmailSuppressed, unsubscribeLinks, type UnsubLinks } from "@/lib/unsubscribe"
 import NurtureEmail from "@/emails/NurtureEmail"
@@ -11,6 +12,10 @@ import { buildAccountDossier } from "@/lib/personal/research"
 import { bodyWords, copyToText, writePersonalEmail, type WriteResult } from "@/lib/personal/writer"
 import { buildConvertFallback, convertBrief, convertDueStep, LAST_CONVERT_DAY, type ConvertDay } from "@/lib/personal/briefs"
 import { mapPool, spacedQueue } from "@/lib/personal/pool"
+import { PLAN_LABEL, onboardingPath, resolveChoice, sellable } from "@/lib/plan-intent"
+import { finishedScanFor, getIntent } from "@/lib/plan-intent-store"
+import { completeOnboardingFromScan } from "@/lib/onboarding"
+import { GROWTH_ON_SALE } from "@/lib/growth"
 
 // "Signed up, hasn't paid" conversion emails, fired daily by src/lib/cron-scheduler.ts.
 // (There are no Stripe trials: these are onboarded accounts with no paid plan.)
@@ -23,7 +28,7 @@ import { mapPool, spacedQueue } from "@/lib/personal/pool"
 //
 // Copy is written for THAT business by lib/personal (fact dossier + Claude +
 // validator); lib/personal/briefs.ts buildConvertFallback() is the fallback.
-// CTA → the billing page (it already sends Shopify merchants to Shopify).
+// CTA → /onboarding with the plan they picked (it sends Shopify merchants to Shopify).
 //
 // Eligible: onboardingCompleted, no paid plan, not a founder/comp account,
 // created 1-45 days ago, not unsubscribed anywhere. Marketing email: needs
@@ -61,6 +66,25 @@ export async function GET(req: NextRequest) {
   }
 
   const now = Date.now()
+  // People who ran the AI check inside onboarding but never tapped "Get started" stayed
+  // onboardingCompleted = false and got no email at all. Their scan is remembered on the account
+  // (agent settings intent.scan): finish setup from it, so they enter this drip like everyone else.
+  if (!dryRun) {
+    const stalled = await db.user.findMany({
+      where: { onboardingCompleted: false, createdAt: { gte: new Date(now - (LAST_CONVERT_DAY + 2) * DAY), lte: new Date(now - 1 * DAY) }, NOT: { clerkId: { startsWith: "site:" } } },
+      orderBy: { createdAt: "desc" },
+      take: 200,
+      select: { id: true, clerkId: true },
+    })
+    for (const u of stalled) {
+      try {
+        const scanId = await finishedScanFor(await getIntent(u.id))
+        if (scanId) await completeOnboardingFromScan(u.clerkId, scanId)
+      } catch (err) {
+        console.error(`[convert] could not finish setup from the scan for ${u.id}:`, err)
+      }
+    }
+  }
   const users = await db.user.findMany({
     where: {
       onboardingCompleted: true,
@@ -71,7 +95,7 @@ export async function GET(req: NextRequest) {
     orderBy: { createdAt: "desc" },
     select: { id: true, email: true, createdAt: true, subscriptionStatus: true, stripeSubscriptionId: true },
   })
-  const candidates = users.filter((u) => u.email.includes("@") && !hasPaidPlan(u) && !isComped(u.email))
+  const candidates = users.filter((u) => convertEligible(u, isComped(u.email)))
 
   const ids = candidates.map((u) => u.id)
   const ledger = ids.length
@@ -114,7 +138,10 @@ export async function GET(req: NextRequest) {
   await mapPool(jobs, CONCURRENCY, async ({ user, day, used, unsub }, i) => {
     try {
       const utm = `utm_source=email&utm_medium=lifecycle&utm_campaign=account-convert&utm_content=day${day}`
-      const cta = { label: day === 45 ? "Pick up where we left off" : "Start your plan", href: `${base}/briefing/billing?${utm}` }
+      // Straight to the pay step with the plan they picked (saved on the account; Pro monthly when
+      // none). /onboarding sends Shopify merchants to Shopify's own plan page.
+      const choice = sellable(resolveChoice(null, await getIntent(user.id)), GROWTH_ON_SALE).choice
+      const cta = { label: day === 45 ? "Pick up where you left off" : `Start your ${PLAN_LABEL[choice.plan]} plan`, href: `${base}${onboardingPath(choice, { extra: utm })}` }
 
       if (dryRun && i >= previewLimit) {
         preview.push({ userId: user.id, day, subject: "(not written: over ?limit)", words: 0 })
@@ -158,7 +185,7 @@ export async function GET(req: NextRequest) {
           footer: { reason: "You’re getting this because you created an Alphaa account.", address, unsubscribeUrl: unsub.pageUrl },
         }),
       }))
-      await logActivity(user.id, "email_sent", "We emailed you what we found", copy.subject, {
+      await logActivity(user.id, "email_sent", "I emailed you what I found", copy.subject, {
         emailKey: `convert-d${day}`, factKeys: written.factKeys, personal: written.personal,
       })
 

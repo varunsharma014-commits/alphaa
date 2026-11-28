@@ -28,6 +28,7 @@ const isPublicRoute = createRouteMatcher([
   "/accessibility",
   "/unsubscribe",
   "/api/unsubscribe",
+  "/api/growth/waitlist", // Growth early-access form on /pricing (rate-limited, stores one row per address)
   "/approve", // briefing-email approvals: a signed one-item token, no login
   "/team/accept", // team invites: the page sends signed-out people to /signup or /login itself
   "/api/agent/approve", // checks the token or the Clerk session itself

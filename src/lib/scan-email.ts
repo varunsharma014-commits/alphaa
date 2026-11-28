@@ -3,6 +3,7 @@
 // Used by /api/scan (classic form, email known up front) and /api/scan/claim
 // (the /start conversation attaches the address after the result).
 import { db } from "@/lib/db"
+import { DEFAULT_CHOICE, signupPath } from "@/lib/plan-intent"
 import { sendAuditResultsEmail } from "@/lib/email"
 import { footerAddress } from "@/lib/marketing-email"
 import { unsubscribeLinks } from "@/lib/unsubscribe"
@@ -22,7 +23,7 @@ export async function sendScanReadyEmail(leadId: string) {
     engines: scanEngineRows(lead),
     variant: "ready",
     resultsUrl: scanResultsUrl(lead.id, lead.email),
-    hireUrl: `${base}/signup?scan=${lead.id}&utm_source=email&utm_medium=report&utm_campaign=scan-report`,
+    hireUrl: `${base}${signupPath(DEFAULT_CHOICE, { scan: lead.id, extra: "utm_source=email&utm_medium=report&utm_campaign=scan-report" })}`,
     address: footerAddress(),
     unsubscribeUrl: unsubscribeLinks(`l_${lead.id}`, lead.email)?.pageUrl ?? null,
   })

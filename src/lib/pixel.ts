@@ -12,6 +12,7 @@ export type MetaEvent =
   | "CompleteRegistration"
   | "InitiateCheckout"
   | "StartTrial"
+  | "Purchase"
   | "Subscribe"
 
 export function fbTrack(event: MetaEvent, params?: Params): void {

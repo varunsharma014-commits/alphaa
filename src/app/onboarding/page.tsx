@@ -11,6 +11,15 @@ import { ConversionTracker } from "@/components/common/ConversionTracker"
 import { NewSiteBar } from "@/components/agent/NewSiteBar"
 import { isSiteClerkId } from "@/lib/sites"
 import { shopifyMerchantShop, shopifyPricingUrl } from "@/lib/connector/shopify-billing"
+import { PLAN_LABEL, choiceFromParams, resolveChoice, sellable, validScanId } from "@/lib/plan-intent"
+import { finishedScanFor, getIntent, rememberIntent } from "@/lib/plan-intent-store"
+import { activateFromReturn } from "@/lib/plan-activation"
+import { sendPlanWelcome } from "@/lib/welcome"
+import { GROWTH_ON_SALE } from "@/lib/growth"
+import { onGrowthWaitlist } from "@/lib/growth-waitlist"
+import { realEmail } from "@/lib/sites"
+import { SettingUp } from "./SettingUp"
+import { CanceledBar, GrowthEarlyAccessBar } from "./PlanNotes"
 
 export const metadata = { title: "Getting started", robots: { index: false, follow: false } }
 
@@ -18,7 +27,7 @@ export const metadata = { title: "Getting started", robots: { index: false, foll
 // asks for the website, scans it, fills the profile from what it found and
 // opens checkout. Arriving with ?scan= (signed up from /start) the business is
 // already known, so it skips straight to the last step.
-export default async function OnboardingPage({ searchParams }: { searchParams: Promise<{ scan?: string; paid?: string; plan?: string; billing?: string; retry?: string }> }) {
+export default async function OnboardingPage({ searchParams }: { searchParams: Promise<{ scan?: string; paid?: string; plan?: string; billing?: string; retry?: string; session_id?: string; canceled?: string; joined?: string; n?: string }> }) {
   const { userId: clerkId } = await auth()
   if (!clerkId) redirect("/login")
 
@@ -26,38 +35,70 @@ export default async function OnboardingPage({ searchParams }: { searchParams: P
   // it and sends the user back here.
   let user = await db.user.findUnique({ where: { clerkId } })
   if (!user) redirect("/dashboard")
-  const { scan, paid, plan: planParam, billing, retry } = await searchParams
-  const plan = planParam === "growth" || planParam === "pro" ? planParam : "starter"
-  const annual = billing === "annual"
+  const { scan, paid, plan: planParam, billing, retry, session_id: sessionId, canceled, joined, n } = await searchParams
+  // The plan named in the URL (null when the link carries none).
+  const fromUrl = choiceFromParams({ plan: planParam, billing })
+  const scanId = validScanId(scan) ? scan : undefined
 
-  // Back from Stripe: the webhook usually lands first, but give it a few
-  // seconds so a fresh customer isn't shown the "Start today" step again.
+  // Back from Stripe. The success URL carries the Checkout session id: ask Stripe directly
+  // whether this account paid and switch the plan on through the same code as the webhook
+  // (lib/plan-activation.ts, idempotent). A paid customer never sees the pay step again: while
+  // Stripe is still confirming, they get "Setting up your account", which checks again by itself.
   if (paid && !hasPaidPlan(user)) {
-    for (let i = 0; i < 8 && user && !hasPaidPlan(user); i++) {
+    let state: "active" | "pending" | "no" = sessionId ? await activateFromReturn(user, sessionId) : "pending"
+    for (let i = 0; i < 6 && state === "pending"; i++) {
       await new Promise((r) => setTimeout(r, 1000))
       user = await db.user.findUnique({ where: { clerkId } })
+      if (!user) redirect("/dashboard")
+      if (hasPaidPlan(user)) break
+      if (sessionId && i % 2 === 1) state = await activateFromReturn(user, sessionId)
     }
+    user = await db.user.findUnique({ where: { clerkId } })
     if (!user) redirect("/dashboard")
+    // "no" = Stripe says this session is not a payment by this account: the normal page below.
+    // No session id (a link from before 2026-11-29) is only waited on for a few tries.
+    const tries = Math.max(0, Math.min(99, Number(n) || 0))
+    if (!hasPaidPlan(user) && state !== "no" && (sessionId || tries < 3)) {
+      const q = new URLSearchParams({ paid: "1", ...(sessionId ? { session_id: sessionId } : {}), n: String(tries + 1) })
+      return <SettingUp next={`/onboarding?${q}`} stuck={tries >= 5} />
+    }
   }
   if (hasPaidPlan(user)) {
     // Paid without finishing the agent setup (e.g. billed through Shopify, which never runs
     // completeOnboardingFromScan): mark it done, or the dashboard layout bounces back here forever.
     if (!user.onboardingCompleted) await db.user.update({ where: { id: user.id }, data: { onboardingCompleted: true } })
     // Picked a bigger plan on /pricing while already paying: the upgrade screen switches the plan.
-    if (!paid && plan !== "starter" && !new RegExp(plan, "i").test(user.plan)) redirect(`/dashboard/upgrade?plan=${plan}`)
+    if (!paid && fromUrl && fromUrl.plan !== "starter" && !new RegExp(fromUrl.plan, "i").test(user.plan)) redirect(`/dashboard/upgrade?plan=${fromUrl.plan}`)
     redirect(paid ? "/dashboard?upgraded=true" : "/dashboard")
   }
-  // Comped accounts (founder, app-store reviewers) skip payment once set up.
+  // Comped accounts (founder, app-store reviewers) skip payment once set up. Finishing setup is
+  // their "plan turned on" moment: the welcome email, once, new accounts only (lib/welcome.ts).
   const comped = isComped(user.email)
-  if (comped && user.onboardingCompleted) redirect("/dashboard")
+  const compedIn = async (u: { id: string; plan: string }) => {
+    await sendPlanWelcome(u.id, { plan: u.plan, via: "comped" }).catch((e) => console.error("[welcome] comped", e instanceof Error ? e.message : e))
+    redirect("/dashboard")
+  }
+  if (comped && user.onboardingCompleted) await compedIn(user)
   // Shopify merchants pay only through Shopify (App Store rule 1.2.1): its plan page, never Stripe checkout.
   const shop = comped ? null : await shopifyMerchantShop(user)
   if (shop) redirect(shopifyPricingUrl(shop))
 
-  if (scan && !user.onboardingCompleted) {
-    user = (await completeOnboardingFromScan(clerkId, scan)) ?? user
+  // The plan never gets lost: what this link says is saved on the account (agent settings
+  // `intent`), and a link that says nothing restores what was saved. Nothing saved = Pro monthly.
+  const intent = await rememberIntent(user.id, { choice: fromUrl, scan: scanId }, await getIntent(user.id))
+  const { choice, waitlist } = sellable(resolveChoice(fromUrl, intent), GROWTH_ON_SALE)
+
+  if (scanId && !user.onboardingCompleted) {
+    user = (await completeOnboardingFromScan(clerkId, scanId)) ?? user
     // Comped accounts (founder, app-store reviewers) never see checkout.
-    if (comped && user.onboardingCompleted) redirect("/dashboard")
+    if (comped && user.onboardingCompleted) await compedIn(user)
+  } else if (!user.onboardingCompleted) {
+    // Scanned here before (or on /start) and left without tapping "Get started": pick up from
+    // that scan instead of asking for the website again. It also marks setup done, so the
+    // "signed up, hasn't paid" emails reach them.
+    const resumeFrom = await finishedScanFor(intent)
+    if (resumeFrom) user = (await completeOnboardingFromScan(clerkId, resumeFrom)) ?? user
+    if (comped && user.onboardingCompleted) await compedIn(user)
   }
 
   const mode = user.onboardingCompleted ? "resume" : "setup"
@@ -74,8 +115,11 @@ export default async function OnboardingPage({ searchParams }: { searchParams: P
         </div>
       ) : null}
       {/* Funnel step: account created from a scan (fires once per session). */}
-      {scan && !retry ? <ConversionTracker event="sign_up" metaEvent="CompleteRegistration" /> : null}
-      <StartAgent mode={mode} resumeName={user.businessName ?? undefined} autoCheckout={!!scan && mode === "resume" && !comped} plan={plan} annual={annual} />
+      {scanId && !retry ? <ConversionTracker event="sign_up" metaEvent="CompleteRegistration" /> : null}
+      {waitlist ? <GrowthEarlyAccessBar joined={joined === "1" || (await onGrowthWaitlist(realEmail(user.email)))} annual={choice.annual} /> : null}
+      {canceled && !waitlist ? <CanceledBar plan={PLAN_LABEL[choice.plan]} /> : null}
+      {/* autoCheckout only on the way in from signup: never after a cancel, and never when the plan shown is not the one they asked for. */}
+      <StartAgent mode={mode} resumeName={user.businessName ?? undefined} autoCheckout={!!scanId && mode === "resume" && !comped && !canceled && !waitlist} plan={choice.plan} annual={choice.annual} />
     </div>
   )
 }

@@ -3,8 +3,8 @@ import { NextRequest, NextResponse } from "next/server"
 import { Webhook } from "svix"
 import { db } from "@/lib/db"
 import { disconnectSite } from "@/lib/connector/connection"
-import { sendWelcomeEmail } from "@/lib/email"
-import { leadName } from "@/emails/copy"
+import { cleanIntent } from "@/lib/plan-intent"
+import { rememberIntent } from "@/lib/plan-intent-store"
 
 export async function POST(req: NextRequest) {
   const body = await req.text()
@@ -26,31 +26,17 @@ export async function POST(req: NextRequest) {
     const { id, email_addresses, first_name, last_name } = event.data
     const email = email_addresses[0]?.email_address ?? ""
     const fullName = [first_name, last_name].filter(Boolean).join(" ") || null
-    await db.user.create({ data: { clerkId: id, email, fullName, subscriptionStatus: "none" } })
+    const created = await db.user.create({ data: { clerkId: id, email, fullName, subscriptionStatus: "none" } })
 
-    // The business isn't known at sign-up (onboarding comes later), but most
-    // people ran a free scan first: use that scan's business when there is one.
-    let businessName: string | null = null
-    if (email) {
-      const lead = await db.scanLead
-        .findFirst({
-          where: { email: { equals: email, mode: "insensitive" } },
-          orderBy: { createdAt: "desc" },
-          select: { businessName: true, businessUrl: true },
-        })
-        .catch(() => null)
-      businessName = lead ? leadName(lead.businessName, lead.businessUrl) : null
-    }
-    // Someone joining a team from an invite (lib/team) gets the invite page, not the owner welcome.
-    const invited = email ? await db.teamMember.findFirst({ where: { email: email.trim().toLowerCase(), status: "invited" }, select: { id: true } }).catch(() => null) : null
-    if (!invited) try {
-      await sendWelcomeEmail(email, {
-        firstName: first_name || null,
-        businessName,
-      })
-    } catch (e) {
-      console.error("Welcome email failed:", e)
-    }
+    // The plan picked before signing up (/signup?plan=…&scan=… puts it in Clerk's unsafe
+    // metadata): saved on the account now, so any later link restores it even if this person
+    // never reaches /onboarding today. User-writable, so it goes through cleanIntent().
+    const picked = cleanIntent((event.data.unsafe_metadata as { intent?: unknown } | null | undefined)?.intent)
+    if (picked) await rememberIntent(created.id, { choice: picked.plan ? { plan: picked.plan, annual: picked.annual === true } : null, scan: picked.scan }, null)
+
+    // No email here: an account without a plan is not "live". The welcome email goes out when
+    // a plan turns on (lib/welcome.ts, from lib/plan-activation.ts / Shopify billing / a comped
+    // account's setup). Unpaid accounts are followed up by the convert emails (/api/cron/convert).
   }
 
   if (event.type === "user.deleted") {

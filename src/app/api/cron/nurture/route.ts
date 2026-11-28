@@ -1,5 +1,6 @@
 import { cronAllowed } from "@/lib/quotas"
 import { NextRequest, NextResponse } from "next/server"
+import { DEFAULT_CHOICE, signupPath } from "@/lib/plan-intent"
 import React from "react"
 import { db } from "@/lib/db"
 import { scanResultsUrl } from "@/lib/scan-token"
@@ -172,7 +173,7 @@ export async function GET(req: NextRequest) {
       const utm = `utm_source=email&utm_medium=nurture&utm_campaign=scan-nurture&utm_content=day${day}`
       const template = buildNurtureCopy(day, extractLeadFacts(anchor), {
         report: `${scanResultsUrl(anchor.id, anchor.email)}&${utm}`,
-        signup: `${base}/signup?scan=${anchor.id}&${utm}`,
+        signup: `${base}${signupPath(DEFAULT_CHOICE, { scan: anchor.id, extra: utm })}`,
         start: `${base}/start?${utm}`,
       })
 

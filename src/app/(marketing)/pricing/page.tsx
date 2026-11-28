@@ -78,7 +78,7 @@ export default function PricingPage() {
                     <div className="pg-plan__note">
                       {annual ? `Billed yearly: $${plan.annualTotal.toLocaleString("en-US")}/yr` : "Month to month · cancel anytime"}
                       {plan.extra && <><br /><b style={{ color: "var(--v-fg)" }}>{annual ? plan.extra.annual : plan.extra.monthly}</b></>}
-                      {plan.href && <><br />Early access: nobody is charged until ads open.</>}
+                      {plan.href && <><br />Early access: nobody is charged until ads open. The button opens an email; if it doesn’t, write to <a href="mailto:hi@alphaa.app" style={{ textDecoration: "underline" }}>hi@alphaa.app</a>.</>}
                     </div>
                     {href.startsWith("mailto:") ? <a href={href} className={cn("v3-btn", !plan.highlight && "v3-btn--ghost")}>{plan.cta}</a> : <Link href={href} className={cn("v3-btn", !plan.highlight && "v3-btn--ghost")}>{plan.cta}</Link>}
                     <p className="pg-plan__fine">{GUARANTEE_LINE} {RENEWAL_LINE}</p>

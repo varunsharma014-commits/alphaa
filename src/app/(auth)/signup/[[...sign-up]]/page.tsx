@@ -1,6 +1,7 @@
 import { SignUp } from "@clerk/nextjs"
 import { clerkAppearance } from "@/lib/clerk-appearance"
 import { safeNext } from "@/lib/auth-redirect"
+import { choiceFromParams, validScanId } from "@/lib/plan-intent"
 
 // `scan` is the ScanLead id from /start; onboarding prefills the business from
 // it so a visitor who just watched the agent work never retypes anything.
@@ -15,15 +16,20 @@ import { safeNext } from "@/lib/auth-redirect"
 // `redirect_url` (a connector flow such as a Webflow install) wins over the default.
 // `plan` comes from /pricing ("pro_monthly", "growth_annual"…): onboarding then sells that plan,
 // monthly or yearly.
-export default async function SignUpPage({ searchParams }: { searchParams: Promise<{ scan?: string; redirect_url?: string; plan?: string }> }) {
-  const { scan, redirect_url, plan } = await searchParams
+// The choice also rides Clerk's unsafe metadata, so the Clerk webhook saves it on the new account
+// (agent settings `intent`) even when the redirect below is lost (email code opened elsewhere).
+// No plan in the link = no plan param: onboarding then sells Pro monthly, the Recommended plan.
+export default async function SignUpPage({ searchParams }: { searchParams: Promise<{ scan?: string; redirect_url?: string; plan?: string; billing?: string }> }) {
+  const { scan, redirect_url, plan, billing } = await searchParams
+  const choice = choiceFromParams({ plan, billing })
+  const scanId = validScanId(scan) ? scan : undefined
   const q = new URLSearchParams()
-  if (scan && /^[a-z0-9]{10,64}$/i.test(scan)) q.set("scan", scan)
-  const picked = /^growth/i.test(plan ?? "") ? "growth" : /^pro/i.test(plan ?? "") ? "pro" : null
-  if (picked) q.set("plan", picked)
-  if (/_annual$/i.test(plan ?? "")) q.set("billing", "annual")
+  if (scanId) q.set("scan", scanId)
+  if (choice) q.set("plan", choice.plan)
+  if (choice?.annual) q.set("billing", "annual")
   const fallback = q.size ? `/onboarding?${q}` : "/onboarding"
   const next = safeNext(redirect_url, fallback)
   const signInUrl = next === fallback ? "/login" : `/login?redirect_url=${encodeURIComponent(next)}`
-  return <SignUp routing="path" path="/signup" signInUrl={signInUrl} forceRedirectUrl={next} signInForceRedirectUrl={next} appearance={clerkAppearance} />
+  const intent = choice || scanId ? { ...(choice ?? {}), ...(scanId ? { scan: scanId } : {}), at: new Date().toISOString() } : undefined
+  return <SignUp routing="path" path="/signup" signInUrl={signInUrl} forceRedirectUrl={next} signInForceRedirectUrl={next} appearance={clerkAppearance} {...(intent ? { unsafeMetadata: { intent } } : {})} />
 }

@@ -81,6 +81,8 @@ export type AgentSettings = {
   /** The owner's own ad rules (lib/ad-rules) and when the daily check last ran. */
   adRules?: import("@/lib/ad-rules/engine").AdRule[]
   adRulesRun?: { at: string }
+  /** The plan picked before paying (and the scan to finish setup from), restored by any later link (lib/plan-intent.ts). */
+  intent?: import("@/lib/plan-intent").PlanIntent
   /** Shareable ad report links + the optional monthly email (lib/ad-report). */
   adReports?: import("@/lib/ad-report/token").ReportLink[]
   adReportMail?: { monthly: boolean; to?: string | null; lastSent?: string | null; at: string }

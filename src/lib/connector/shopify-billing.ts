@@ -105,6 +105,8 @@ export async function applyShopifySubscriptions(user: BillingUser, shop: string,
     })
     // Start work the moment the plan is on (lib/first-run.ts); once per brand, in the background.
     void import("@/lib/first-run").then((m) => m.startFirstRun(user.id, "shopify")).catch((e) => console.error("[shopify] first run", e instanceof Error ? e.message : e))
+    // The plan just turned on: the welcome email (once per account, lib/welcome.ts). Never fails billing.
+    await import("@/lib/welcome").then((m) => m.sendPlanWelcome(user.id, { plan, via: "shopify" })).catch((e) => console.error("[welcome] shopify", e instanceof Error ? e.message : e))
     return true
   }
   if (markedHere) await clearShopifyPaidUser(user.id, shop, "Shopify reports no active Alphaa plan")

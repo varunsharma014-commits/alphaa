@@ -2,11 +2,14 @@ import { NextRequest, NextResponse } from "next/server"
 import { db } from "@/lib/db"
 import { logActivity } from "@/lib/activity"
 import { sendConnectGoogleNudgeEmail, sendWeekOneRecapEmail } from "@/lib/email"
+import { isComped, hasPro } from "@/lib/billing"
+import { lifecycleEligible } from "@/lib/plan-activation-rules"
 
 // Lifecycle / activation emails, fired daily by src/lib/cron-scheduler.ts.
 //
 // Three sends, all deduped via the MockActivity ledger (type "email_sent",
 // metadata.emailKey identifies which email):
+// Only for accounts with a live plan or comped access (lifecycleEligible): never an unpaid signup.
 //   connect-nudge-1  — onboarded, no Google connection, signed up 1-3 days ago
 //   connect-nudge-2  — still not connected, signed up 4-6 days ago
 //   week-one-recap   — connected, signed up 7-10 days ago (real activity recap)
@@ -64,6 +67,12 @@ export async function GET(request: NextRequest) {
 
   for (const user of users) {
     try {
+      // Setup reminders and the week-one recap are for people I work for: a live plan, or a
+      // comped account. Someone who has not paid is followed up by /api/cron/convert instead.
+      if (!lifecycleEligible(user, isComped(user.email))) {
+        skipped++
+        continue
+      }
       const ageDays = (now - user.createdAt.getTime()) / DAY
       const connected = Boolean(
         user.integration &&
@@ -133,8 +142,8 @@ export async function GET(request: NextRequest) {
         await logActivity(
           user.id,
           "email_sent",
-          "We emailed your week-one recap",
-          "A summary of what alphaa did in your first week",
+          "I emailed your week-one recap",
+          "A summary of what I did in your first week",
           { emailKey },
         )
       } else {
@@ -142,12 +151,14 @@ export async function GET(request: NextRequest) {
           firstName,
           businessName,
           isSecondNudge: emailKey === "connect-nudge-2",
+          // Google listing posts and review replies are Pro and up; Starter is AI search only.
+          listing: hasPro(user),
         })
         await logActivity(
           user.id,
           "email_sent",
-          "We sent you a setup reminder",
-          "Connect Google to switch on autopilot",
+          "I sent you a setup reminder",
+          "Connect Google so I can do the rest",
           { emailKey },
         )
       }

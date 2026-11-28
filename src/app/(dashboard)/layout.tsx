@@ -5,7 +5,8 @@ import { membershipsFor } from "@/lib/team/store"
 import { redirect } from "next/navigation"
 import { db } from "@/lib/db"
 import { hasPaidPlan, isAdmin, isComped } from "@/lib/billing"
-import { ConversionTracker } from "@/components/common/ConversionTracker"
+import { PurchaseTracker } from "@/components/common/PurchaseTracker"
+import { untrackedPurchase } from "@/lib/plan-activation"
 import type { DashboardTheme } from "@/lib/theme"
 import { ClerkProvider } from "@clerk/nextjs"
 import { clerkAppearance } from "@/lib/clerk-appearance"
@@ -68,14 +69,17 @@ export default async function DashboardLayout({ children }: { children: React.Re
   // Sidebar badges, the status island and the chat greeting (cheap DB reads only).
   const shell = await getShellData(user, active ? { role, name: active.name ?? null, email: active.email ?? null } : undefined)
 
+  // A plan this account just bought through Stripe and the browser has not reported yet (owner only).
+  const purchase = role === "owner" && hasPaidPlan(user) ? await untrackedPurchase(user.id) : null
+
   return (
     // Provider lives here, not at the app root, so marketing pages never ship
     // Clerk's ~300 KiB browser SDK. <UserButton>/<UserProfile> need it.
     <ClerkProvider appearance={clerkAppearance} signInUrl="/login" signUpUrl="/signup">
-      {/* Funnel's last step: fires once when Stripe's success redirect lands (?upgraded=true).
-          GA4 gets a real `purchase` (no trial since Oct 2026). Meta keeps StartTrial so any ad set
-          already optimizing on it doesn't lose its signal. */}
-      <ConversionTracker event="purchase" metaEvent="StartTrial" whenQueryParam="upgraded" params={{ value: 99, currency: "USD" }} />
+      {/* Funnel's last step: the purchase, once per Checkout session, with the plan, amount and
+          currency that were really charged (lib/plan-activation.ts records it when the plan turns
+          on; lib/purchase-events.ts builds GA4 `purchase` + Meta `Purchase`/`Subscribe`). */}
+      <PurchaseTracker purchase={purchase} />
       <WorkspaceShell data={shell} theme={theme} admin={role === "owner" && isAdmin(user.email)}>
         {children}
       </WorkspaceShell>

@@ -3,15 +3,18 @@ import {
   Preview, Section, Text, Link,
 } from "@react-email/components"
 import { appUrl, hi, orYourBusiness } from "@/emails/copy"
+import { Mark } from "@/emails/Mark"
 
 interface ConnectGoogleNudgeEmailProps {
   firstName?: string | null
   businessName?: string | null
   isSecondNudge?: boolean
+  /** Pro and up: Google listing posts and review replies are part of the plan. Starter is AI search only. */
+  listing?: boolean
 }
 
 export default function ConnectGoogleNudgeEmail({
-  firstName, businessName, isSecondNudge,
+  firstName, businessName, isSecondNudge, listing = true,
 }: ConnectGoogleNudgeEmailProps) {
   const base = appUrl()
   const connectUrl = `${base}/briefing/connections`
@@ -26,7 +29,7 @@ export default function ConnectGoogleNudgeEmail({
       <Body style={body}>
         <Container style={container}>
           <Section style={header}>
-            <Text style={logoText}>✦ alphaa</Text>
+            <Mark />
           </Section>
 
           <Section style={content}>
@@ -38,17 +41,17 @@ export default function ConnectGoogleNudgeEmail({
                   A quick reminder that I am still waiting on a connection to your Google account.
                 </Text>
                 <Text style={paragraph}>
-                  I cannot publish updates or track your visibility until this is connected. It takes 30 seconds, and you can disconnect at any time.
+                  {listing ? "I cannot post to your Google listing, reply to your reviews or see your Google results until this is connected." : "I cannot see how people find you on Google until this is connected."} It takes 30 seconds, and you can disconnect at any time.
                 </Text>
                 <Button style={button} href={connectUrl}>Connect me to your Google (30 seconds) →</Button>
               </>
             ) : (
               <>
                 <Text style={paragraph}>
-                  I am set up for {orYourBusiness(businessName)}, but my autopilot is paused.
+                  I am working for {orYourBusiness(businessName)}, and one thing is still missing: your Google account.
                 </Text>
                 <Text style={paragraph}>
-                  Until I am connected to your Google account, I cannot publish updates to your Business Profile, check your reviews, or track your visibility.
+                  {listing ? "Until it is connected, I cannot post to your Google listing, reply to your reviews, or see which searches bring you customers." : "Until it is connected, I cannot see which Google searches bring you customers, so my weekly briefing is missing that part."}
                 </Text>
                 <Text style={paragraph}>
                   Connecting takes about 30 seconds. You sign in with Google once, and I handle the rest.
@@ -60,12 +63,12 @@ export default function ConnectGoogleNudgeEmail({
               </>
             )}
 
-            <Text style={paragraph}>— Your AI Agent</Text>
+            <Text style={paragraph}>Alphaa, your AI agent</Text>
           </Section>
 
           <Section style={footer}>
             <Text style={footerText}>
-              You&apos;re receiving this because you have an alphaa account. Change what I email you in Agent preferences.
+              You&apos;re receiving this because you have an Alphaa plan. Change what I email you in Agent preferences.
             </Text>
             <Text style={footerText}>
               <Link href={`${base}/briefing/preferences`} style={footerLink}>Agent preferences</Link>

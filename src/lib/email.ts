@@ -1,6 +1,6 @@
 import { Resend } from "resend"
 import { render } from "@react-email/render"
-import WelcomeEmail from "@/emails/WelcomeEmail"
+import WelcomeEmail, { WELCOME_PLAN_NAME, type WelcomePlan } from "@/emails/WelcomeEmail"
 import WeeklyReportEmail from "@/emails/WeeklyReportEmail"
 import AuditResultsEmail from "@/emails/AuditResultsEmail"
 import PaymentFailureEmail from "@/emails/PaymentFailureEmail"
@@ -25,14 +25,15 @@ async function send(to: string, subject: string, react: React.ReactElement) {
 // never drift. Templates own the fallbacks for the body copy (emails/copy.ts).
 
 export const subjects = {
-  welcome: (p: { businessName?: string | null }) => `I am ready to work for ${orYou(p.businessName)}.`,
+  welcome: (p: { plan: WelcomePlan; businessName?: string | null }) =>
+    p.plan === "comped" ? `I am ready to work for ${orYou(p.businessName)}.` : `Your ${WELCOME_PLAN_NAME[p.plan]} plan is active. I am starting on ${orYou(p.businessName) === "you" ? "your marketing" : orYou(p.businessName)}.`,
   weeklyReport: (p: { businessName?: string | null }) =>
     p.businessName?.trim() ? `Your weekly report for ${p.businessName.trim()}.` : "Your weekly report.",
   auditResults: (p: { overallScore: number }) => `Your AI visibility score is ${p.overallScore}/100.`,
   paymentFailure: () => "Action required: Your payment failed.",
   reconnect: () => "I lost access to your Google account.",
   connectNudge: (p: { isSecondNudge?: boolean }) =>
-    p.isSecondNudge ? "Reminder: I am still paused." : "I am paused. Please connect your Google account.",
+    p.isSecondNudge ? "Reminder: I still need your Google account." : "One step left: connect your Google account.",
   weekOneRecap: () => "Your first week on autopilot.",
   win: (p: { engine?: string | null; businessName?: string | null; scoreRise?: { from: number; to: number } | null }) =>
     p.engine

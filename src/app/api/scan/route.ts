@@ -1,4 +1,5 @@
 export const dynamic = "force-dynamic"
+import { noteScanForAccount } from "@/lib/plan-intent-store"
 import { publicHit } from "@/lib/quotas"
 import { computeScore, buildFindings, findingsToIssues, type ReportEngine, type ReportQuestion } from "@/lib/scan-report"
 import { NextRequest, NextResponse } from "next/server"
@@ -114,6 +115,9 @@ export async function POST(req: NextRequest) {
         console.error("Scan fallback write failed:", updateErr)
       }
     })
+
+    // The onboarding chat (signed in, setup not finished): remember this scan so a return visit resumes from it.
+    await noteScanForAccount(lead.id)
 
     return NextResponse.json({ scanId: lead.id, ready: false })
   } catch (err: unknown) {

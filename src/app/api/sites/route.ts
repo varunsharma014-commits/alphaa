@@ -4,6 +4,8 @@ import { db } from "@/lib/db"
 import { isComped } from "@/lib/billing"
 import { MAX_SITES, SITE_COOKIE, isSiteClerkId, listSites, newSiteIdentity, sitePrefix } from "@/lib/sites"
 import { membershipsFor } from "@/lib/team/store"
+import { onboardingPath, parsePlanKey, resolveChoice } from "@/lib/plan-intent"
+import { getIntent, rememberIntent } from "@/lib/plan-intent-store"
 
 export const dynamic = "force-dynamic"
 
@@ -38,7 +40,14 @@ export async function POST() {
     data: { clerkId: id.clerkId, email: id.email, fullName: owner.fullName, subscriptionStatus: "none" },
     select: { id: true },
   })
-  const res = NextResponse.json({ id: site.id, next: "/onboarding" })
+  // The new website starts on the plan this owner already has (or last picked), not a default:
+  // saved on the new row and carried in the link.
+  const first = await db.user.findUnique({ where: { clerkId: userId }, select: { id: true, plan: true } })
+  const saved = first ? await getIntent(first.id) : null
+  const choice = resolveChoice(parsePlanKey(first?.plan), saved?.plan ? saved : null)
+  const pick = { plan: choice.plan, annual: saved?.annual === true }
+  await rememberIntent(site.id, { choice: pick }, null)
+  const res = NextResponse.json({ id: site.id, next: onboardingPath(pick) })
   res.cookies.set(SITE_COOKIE, site.id, cookieOpts)
   return res
 }

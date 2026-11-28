@@ -4,6 +4,8 @@ import { logActivity } from "@/lib/activity"
 import { mailingAddress, sendMarketingEmail } from "@/lib/marketing-email"
 import { isEmailSuppressed, unsubscribeLinks } from "@/lib/unsubscribe"
 import NurtureEmail from "@/emails/NurtureEmail"
+import { PLAN_LABEL, onboardingPath, parsePlanKey, resolveChoice } from "@/lib/plan-intent"
+import { getIntent } from "@/lib/plan-intent-store"
 
 // One email when a subscription checkout expires unpaid (Stripe
 // checkout.session.expired). The guarantee + 7-day refund + a link back.
@@ -16,6 +18,7 @@ export async function sendAbandonedCheckoutEmail(session: {
   id: string
   mode?: string | null
   customer?: string | { id: string } | null
+  metadata?: Record<string, string> | null
 }): Promise<void> {
   if (session.mode !== "subscription") return
   const customerId = typeof session.customer === "string" ? session.customer : session.customer?.id
@@ -44,9 +47,13 @@ export async function sendAbandonedCheckoutEmail(session: {
 
   const base = process.env.NEXT_PUBLIC_APP_URL || "https://alphaa.app"
   const name = user.businessName?.trim()
+  // The plan they were buying: on the session (set at checkout), else what the account saved, else Pro monthly.
+  const onSession = parsePlanKey(session.metadata?.alphaa_plan)
+  const choice = onSession ? { plan: onSession.plan, annual: session.metadata?.alphaa_interval === "year" } : resolveChoice(null, await getIntent(user.id))
+  const back = `${base}${onboardingPath(choice, { extra: "utm_source=email&utm_medium=lifecycle&utm_campaign=checkout-abandoned" })}`
 
   // Log first so a webhook retry can't double-send; roll back on failure.
-  await logActivity(user.id, "email_sent", "We emailed you about your unfinished checkout", undefined, {
+  await logActivity(user.id, "email_sent", "I emailed you about your unfinished checkout", undefined, {
     emailKey: EMAIL_KEY,
     checkoutSessionId: session.id,
   })
@@ -58,19 +65,19 @@ export async function sendAbandonedCheckoutEmail(session: {
       react: React.createElement(NurtureEmail, {
         preview: "You were not charged. Here is what protects you when you start.",
         blocks: [
-          { kind: "p", text: `You started checkout for ${name || "your business"} but did not finish. You were not charged.` },
+          { kind: "p", text: `You started checkout for the ${PLAN_LABEL[choice.plan]} plan for ${name || "your business"} but did not finish. You were not charged.` },
           { kind: "p", text: "If it helps you decide, here is what protects you when you start:" },
           {
             kind: "bullets",
             items: [
               "A full refund if you ask within 7 days of your first charge.",
-              "Our 90-day AI Visibility Guarantee (if none of the 4 major AIs names you in our weekly checks in your first 90 days, your next month is free).",
+              "The 90-day AI Visibility Guarantee (if none of the 4 major AIs names you in my weekly checks in your first 90 days, your next month is free).",
               "No contracts. Cancel online in a minute.",
             ],
           },
           { kind: "p", text: "If something broke during checkout, just reply and tell me." },
         ],
-        cta: { label: "Pick up where you left off", href: `${base}/onboarding?utm_source=email&utm_medium=lifecycle&utm_campaign=checkout-abandoned` },
+        cta: { label: "Pick up where you left off", href: back },
         footer: { reason: "You’re getting this because you started checkout at alphaa.app.", address, unsubscribeUrl: unsub.pageUrl },
       }),
     })

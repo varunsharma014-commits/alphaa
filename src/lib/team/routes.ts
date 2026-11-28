@@ -67,6 +67,7 @@ export const ROUTE_POLICY: Entry[] = [
   entry("POST", "/api/connect/wp/undo", "publish"),
   entry("POST", "/api/content-gaps", "create"),
   entry("POST", "/api/crawl", "create"),
+  entry("POST", "/api/billing/purchase-tracked", "view"), // the browser reported the purchase event (analytics dedupe only)
   entry("POST", "/api/credits", "billing"),
   entry("POST", "/api/dashboard/scan", "create"),
   entry("POST", "/api/email/integrations", "self"), // push/schedule = publish; key/lists/pick/senders/sender/disconnect = connect
@@ -76,6 +77,7 @@ export const ROUTE_POLICY: Entry[] = [
   entry("POST", "/api/gbp/posts/:id/publish", "publish"),
   entry("PUT DELETE", "/api/gbp/posts/:id", "create"), // edit or delete a draft
   entry("POST", "/api/gbp/reviews/:id/reply", "self"), // generate = create; post = publish (reviewer: approve)
+  entry("POST", "/api/growth/waitlist", "view"), // join Growth early access (the public /pricing form; no brand data)
   entry("POST DELETE", "/api/integrations/google/disconnect", "connect"),
   entry("POST", "/api/integrations/google/save-properties", "connect"),
   entry("POST", "/api/integrations/sync", "create"),
