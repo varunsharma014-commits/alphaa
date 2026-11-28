@@ -27,16 +27,22 @@ export function AgentFeed({
   onDocEdit,
   onSettled,
   autoScroll = true,
+  holdAt,
 }: {
   messages: Message[]
   animate?: Animate
   busy?: boolean
   onChip: (chip: Chip, messageId: string) => void | Promise<void>
-  onEmail?: (email: string, optIn?: boolean) => Promise<string | null>
+  onEmail?: (email: string, optIn?: boolean, firstName?: string) => Promise<string | null>
   onForm?: (formId: string, values: Record<string, string | boolean>) => Promise<string | null>
   onDocEdit?: (docId: string, text: string) => void
   onSettled?: () => void
-  autoScroll?: boolean // false for embedded demos that must not move the page
+  /** false for embedded demos that must not move the page. "follow" (public /start): the page
+   *  follows the newest line only while the reader is at the bottom; scrolling up lets go. */
+  autoScroll?: boolean | "follow"
+  /** With "follow": when this message appears it is put at the top of the screen and the page
+   *  stops following, so the headline result isn't scrolled past. The reader scrolls on. */
+  holdAt?: string
 }) {
   const [cursor, setCursor] = useState<Cursor>(() =>
     animate === "none" ? { m: Number.MAX_SAFE_INTEGER, b: 0, pause: false } : { m: 0, b: 0, pause: true }
@@ -90,11 +96,58 @@ export function AgentFeed({
     }
   }, [cursor, messages.length, onSettled])
 
+  // "follow": pinned = the reader is at the bottom (or hasn't scrolled yet). Scrolling up unpins;
+  // scrolling back to the bottom by hand pins again. The page's own smooth scroll only moves
+  // down and isn't a touch, wheel or key, so it never changes the pin.
+  const pinned = useRef(true)
+  const held = useRef(false)
+  const feedRef = useRef<HTMLDivElement>(null)
+  useEffect(() => {
+    if (autoScroll !== "follow") return
+    let last = window.scrollY
+    let touched = 0
+    const onInput = () => { touched = Date.now() }
+    const onScroll = () => {
+      const y = window.scrollY
+      const byHand = Date.now() - touched < 1500
+      if (y < last - 4) pinned.current = false
+      else if (byHand && window.innerHeight + y >= document.documentElement.scrollHeight - 180) pinned.current = true
+      last = y
+    }
+    window.addEventListener("scroll", onScroll, { passive: true })
+    window.addEventListener("wheel", onInput, { passive: true })
+    window.addEventListener("touchmove", onInput, { passive: true })
+    window.addEventListener("keydown", onInput)
+    return () => {
+      window.removeEventListener("scroll", onScroll)
+      window.removeEventListener("wheel", onInput)
+      window.removeEventListener("touchmove", onInput)
+      window.removeEventListener("keydown", onInput)
+    }
+  }, [autoScroll])
+
   useEffect(() => {
     if (!autoScroll) return
     if (animate !== "type" && messages.length <= initialCount.current && !busy) return
+    if (autoScroll === "follow") {
+      if (holdAt && !held.current && !cursor.pause && messages[cursor.m]?.id === holdAt) {
+        const el = feedRef.current?.querySelector<HTMLElement>(`[data-mid="${holdAt}"]`)
+        if (el) {
+          held.current = true
+          pinned.current = false
+          el.scrollIntoView({ block: "start", behavior: "smooth" })
+          // Where smooth scrolling is off or cut short, land there anyway (unless the reader moved).
+          const y0 = window.scrollY
+          window.setTimeout(() => {
+            if (Math.abs(window.scrollY - y0) < 4 && el.getBoundingClientRect().top > 80) el.scrollIntoView({ block: "start" })
+          }, 700)
+          return
+        }
+      }
+      if (!pinned.current) return
+    }
     endRef.current?.scrollIntoView({ block: "end", behavior: "smooth" })
-  }, [cursor, busy, messages.length, animate, autoScroll])
+  }, [cursor, busy, messages, animate, autoScroll, holdAt])
 
   function pick(chip: Chip, msgId: string) {
     // Copying or opening a link doesn't use up the other choices in the message.
@@ -114,7 +167,7 @@ export function AgentFeed({
       case "answer":
         return <AnswerBlock key={key} {...block} />
       case "sources":
-        return <SourcesBlock key={key} items={block.items} title={block.title} collapseOk={block.collapseOk} limit={block.limit} />
+        return <SourcesBlock key={key} items={block.items} title={block.title} collapseOk={block.collapseOk} limit={block.limit} fold={block.fold} />
       case "stat":
         return <StatBlock key={key} value={block.value} label={block.label} />
       case "doc":
@@ -143,7 +196,7 @@ export function AgentFeed({
   const showTyping = busy && cursor.m >= messages.length
 
   return (
-    <div className="ag-feed" aria-live="polite">
+    <div className="ag-feed" aria-live="polite" ref={feedRef}>
       {messages.map((msg, i) => {
         if (i > cursor.m) return null
         if (i === cursor.m && cursor.pause) return null
@@ -161,7 +214,7 @@ export function AgentFeed({
               </div>
             ))}
             {msg.blocks.length > dividers.length && (
-              <div className={`ag-msg ${msg.role === "user" ? "ag-msg--user" : ""}`}>
+              <div className={`ag-msg ${msg.role === "user" ? "ag-msg--user" : ""}`} data-mid={msg.id}>
                 <div className={`ag-msg__av${msg.role === "user" ? "" : " ag-msg__av--orb"}`} aria-hidden={msg.role !== "user"}>{msg.role === "user" ? "you" : null}</div>
                 <div className="ag-msg__body">{body}</div>
               </div>

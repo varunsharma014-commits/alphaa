@@ -193,7 +193,7 @@ export function AnswerBlock(b: Extract<Block, { kind: "answer" }>) {
         </div>
       )}
       <div className={`ag-gpt__you ${b.appeared ? "ag-gpt__you--ok" : ""}`}>
-        {b.businessName || "You"} — {b.appeared ? "named" : "not mentioned"}
+        {b.businessName || "You"}: {b.appeared ? "named" : "not mentioned"}
       </div>
     </div>
   )
@@ -201,8 +201,20 @@ export function AnswerBlock(b: Extract<Block, { kind: "answer" }>) {
 
 // ── sources ────────────────────────────────────────────────────────────────
 
-export function SourcesBlock({ items, title, collapseOk, limit }: { items: Extract<Block, { kind: "sources" }>["items"]; title?: string; collapseOk?: boolean; limit?: number }) {
+export function SourcesBlock({ items, title, collapseOk, limit, fold: folded }: { items: Extract<Block, { kind: "sources" }>["items"]; title?: string; collapseOk?: boolean; limit?: number; fold?: boolean }) {
   const [open, setOpen] = useState(false)
+  // The whole list behind its title line (long public pages): one tap opens it.
+  const [shut, setShut] = useState(!!folded)
+  if (folded && shut) {
+    return (
+      <div className="ag-sources">
+        <button type="button" className="ag-src ag-src--fold ag-src--more" onClick={() => setShut(false)} aria-expanded={false}>
+          <span className="ag-src__t">{title ?? `${items.length} items`}</span>
+          <span className="ag-src__a">Show</span>
+        </button>
+      </div>
+    )
+  }
   const okCount = items.filter((s) => s.ok).length
   const fold = !!collapseOk && !open && okCount >= 2
   const cut = !!limit && !open && items.length > limit
@@ -215,7 +227,7 @@ export function SourcesBlock({ items, title, collapseOk, limit }: { items: Extra
         const cls = `ag-src ${s.ok ? "ag-src--ok" : unknown ? "ag-src--unknown" : collapseOk ? "ag-src--bad" : ""}`
         const inner = (
           <>
-            <span className="ag-src__ic">{s.ok ? "✓" : "✕"}</span>
+            <span className="ag-src__ic">{s.ok ? "✓" : unknown ? "?" : "✕"}</span>
             <span className="ag-src__t">
               {s.name}
               {s.detail && <small>{s.detail}</small>}
@@ -295,6 +307,8 @@ export function DocBlock({
     return () => window.removeEventListener(DRAFT_SAVED_EVENT, h)
   }, [saved, b.draftId, b.docId, onEdit])
   const grade = useMemo(() => (saved && b.markdown ? gradeContent(text) : null), [saved, b.markdown, text])
+  const [full, setFull] = useState(false)
+  const clamped = !!b.clamp && !full && !editing
   return (
     <div className="ag-doc">
       <div className="ag-doc__h">
@@ -328,11 +342,16 @@ export function DocBlock({
           }}
         />
       ) : b.html ? (
-        <div className="ag-doc__b" style={{ whiteSpace: "normal" }} dangerouslySetInnerHTML={{ __html: b.html }} />
+        <div className={`ag-doc__b${clamped ? " ag-doc__b--clamp" : ""}`} style={{ whiteSpace: "normal" }} dangerouslySetInnerHTML={{ __html: b.html }} />
       ) : b.markdown ? (
         <div className="ag-doc__b ag-doc__md" dangerouslySetInnerHTML={{ __html: mdToHtml(text, { highlightPlaceholders: true }) }} />
       ) : (
-        <div className="ag-doc__b">{text}</div>
+        <div className={`ag-doc__b${clamped ? " ag-doc__b--clamp" : ""}`}>{text}</div>
+      )}
+      {clamped && (
+        <button type="button" className="ag-gpt__more ag-doc__more" onClick={() => setFull(true)}>
+          Show more
+        </button>
       )}
       {grade && <div style={{ marginTop: 10 }}><GradeCard g={grade} compact onOpen={() => setEditor(true)} /></div>}
     </div>
@@ -463,9 +482,10 @@ export function EmailBlock({
   onSubmit,
 }: {
   b: Extract<Block, { kind: "email" }>
-  onSubmit: (email: string, optIn?: boolean) => Promise<string | null>
+  onSubmit: (email: string, optIn?: boolean, firstName?: string) => Promise<string | null>
 }) {
   const [value, setValue] = useState("")
+  const [first, setFirst] = useState("")
   const [optIn, setOptIn] = useState(false)
   const [busy, setBusy] = useState(false)
   const [err, setErr] = useState<string | null>(null)
@@ -483,7 +503,7 @@ export function EmailBlock({
         }
         setBusy(true)
         setErr(null)
-        const problem = await onSubmit(v, b.optIn ? optIn : undefined)
+        const problem = await onSubmit(v, b.optIn ? optIn : undefined, b.askName ? first.trim() || undefined : undefined)
         setBusy(false)
         if (problem) setErr(problem)
         else setSent(true)
@@ -501,6 +521,19 @@ export function EmailBlock({
           onChange={(e) => setValue(e.target.value)}
           disabled={busy}
         />
+        {b.askName && (
+          <input
+            className="ag-ask__name"
+            type="text"
+            autoComplete="given-name"
+            maxLength={40}
+            placeholder="First name (optional)"
+            aria-label="First name (optional)"
+            value={first}
+            onChange={(e) => setFirst(e.target.value)}
+            disabled={busy}
+          />
+        )}
         <button className="ag-pill ag-pill--blue" type="submit" disabled={busy}>
           {busy ? "Sending…" : b.cta}
         </button>

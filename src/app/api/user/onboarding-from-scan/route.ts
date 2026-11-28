@@ -10,10 +10,10 @@ export async function POST(req: NextRequest) {
   const { userId: clerkId } = await auth()
   if (!clerkId) return NextResponse.json({ error: "Unauthorized" }, { status: 401 })
 
-  const body = (await req.json().catch(() => ({}))) as { scanId?: unknown; businessType?: unknown }
+  const body = (await req.json().catch(() => ({}))) as { scanId?: unknown; businessType?: unknown; firstName?: unknown }
   if (typeof body.scanId !== "string") return NextResponse.json({ error: "scanId required" }, { status: 400 })
 
-  const user = await completeOnboardingFromScan(clerkId, body.scanId, typeof body.businessType === "string" ? body.businessType : undefined)
+  const user = await completeOnboardingFromScan(clerkId, body.scanId, typeof body.businessType === "string" ? body.businessType : undefined, typeof body.firstName === "string" ? body.firstName : undefined)
   if (!user) return NextResponse.json({ error: "Scan not found" }, { status: 404 })
 
   if (user.businessType) void runAutoDiscovery({

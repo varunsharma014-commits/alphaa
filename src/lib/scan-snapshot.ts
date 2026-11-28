@@ -14,6 +14,7 @@ import { readSiteFacts, type SiteFacts } from "@/lib/site-facts"
 import { blockedHost, hostOf } from "@/lib/competitor-relevance"
 import { CHECK_IMPACT } from "@/lib/site-check-labels"
 import type { SiteChecks } from "@/lib/site-check"
+import { checkCounts, ideaWhy, summarizeScan, type QuestionSummary } from "@/lib/scan-summary"
 
 const anthropic = claudeFor("scan-snapshot")
 const MODEL = "claude-haiku-5-5"
@@ -32,8 +33,11 @@ export type BrandCard = {
 export type ContentCard = {
   blog: { found: boolean; posts: number; lastDate: string | null } | null
   social: string[]
-  ideas: { title: string; why: string }[]
+  ideas: ContentIdea[]
 }
+/** `q` = which question it answers (1-based, lib/scan-summary.ts order). An idea without `q` is
+ *  from before 2026-11-29, when a model wrote the "why": don't show that sentence. */
+export type ContentIdea = { title: string; why: string; q?: number }
 export type RivalCard = { name: string; domain: string | null; aiMentions: number; checked: number; googleRank: number | null; score: string | null; has: string[] }
 export type Snapshot = { v: 1; brand: BrandCard | null; content: ContentCard; competitors: RivalCard[]; at: string }
 
@@ -93,34 +97,44 @@ export function startBrand(leadId: string, site: string, name: string | null) {
 }
 
 // ── Content ideas (after the scan) ───────────────────────────────────────────
+// The model only picks a title and which question it answers. The "why" (who named the business,
+// how many didn't) is written in code from the real counts: a model wrote "no AI named Growth
+// Turbine" for a question where all four did (2026-11-28).
 const IdeasSchema = z.object({
   ideas: z.array(z.object({
-    title: z.string().describe("A page or post title, under 70 characters"),
-    why: z.string().describe("One short sentence to the owner (max 25 words): which question AI answered without them, and how this page answers it"),
+    q: z.number().describe("The number of the question this page answers (1 for q1, 2 for q2…)"),
+    title: z.string().describe("A page or post title, under 70 characters. No numbers or counts."),
   })),
 })
 
-async function contentIdeas(name: string, questions: { query: string; skipped: number; total: number }[], facts: SiteFacts | null): Promise<{ title: string; why: string }[]> {
-  const open = questions.filter((q) => q.query && q.total > 0)
-  if (!open.length) return []
+/** Titles + question numbers from the model → the stored ideas. Pure, so it can be tested. */
+export function ideasFrom(raw: { q: number; title: string }[], questions: QuestionSummary[], allowedNumbers: Set<string>): ContentIdea[] {
+  const seen = new Set<string>()
+  return raw
+    .map((i) => ({ title: String(i.title ?? "").replace(/\s*[—–]\s*/g, ", ").trim().slice(0, 90), q: Math.round(Number(i.q)) }))
+    .filter((i) => i.title && questions[i.q - 1] && !/\b(best|#1|leading)\b/i.test(i.title) && !numbersIn(i.title).some((n) => !allowedNumbers.has(n)))
+    .filter((i) => (seen.has(i.title.toLowerCase()) ? false : (seen.add(i.title.toLowerCase()), true)))
+    // The questions that left the business out most come first.
+    .sort((x, y) => questions[y.q - 1].skipped - questions[x.q - 1].skipped)
+    .slice(0, 3)
+    .map((i) => ({ title: i.title, why: ideaWhy(questions[i.q - 1]), q: i.q }))
+}
+
+async function contentIdeas(name: string, questions: QuestionSummary[], facts: SiteFacts | null): Promise<ContentIdea[]> {
+  if (!questions.length) return []
   const site = facts?.home ? `Homepage title: ${facts.home.title}\nSection headings: ${facts.home.h2.join(" | ")}\nWhat it says: ${facts.home.text.slice(0, 1500)}` : "(site not readable)"
-  const lines = open.map((q, i) => `q${i + 1}: “${q.query}”: ${q.skipped} of ${q.total} AIs answered without naming ${name}`)
+  const lines = questions.map((q, i) => `q${i + 1}: “${q.query}” (${q.named} of ${q.checked} AIs named ${name})`)
   try {
     const msg = await anthropic.messages.parse({
       model: MODEL,
       max_tokens: 1500,
       output_config: { effort: "low", format: zodOutputFormat(IdeasSchema) },
-      messages: [{ role: "user", content: `Suggest 2 or 3 new pages or blog posts for ${name}'s website that would answer the questions customers ask AI. Each must fit what the business actually sells (from its site) and name the question it answers. Don't invent facts, prices, numbers or claims; use only the counts given. No "best", "#1", "leading".\n\nQUESTIONS ASKED TODAY\n${lines.join("\n")}\n\nTHE SITE\n${site}` }],
+      messages: [{ role: "user", content: `Suggest 2 or 3 new pages or blog posts for ${name}'s website that would answer the questions customers ask AI. Each must fit what the business actually sells (from its site). Give the title and the number of the question it answers; start with the questions where fewer AIs named ${name}. Titles only: no counts, no facts, prices or claims that aren't on the site. No "best", "#1", "leading".\n\nQUESTIONS ASKED TODAY\n${lines.join("\n")}\n\nTHE SITE\n${site}` }],
     })
     const out = msg.stop_reason === "refusal" ? null : msg.parsed_output
-    // Numbers may come from the questions' counts or the site's own pages (prices, profile counts…).
+    // A number in a title must be on the site's own pages (a price, a year…).
     const siteText = [facts?.home, facts?.pricing, facts?.about].map((p) => (p ? `${p.title} ${p.description} ${p.h1.join(" ")} ${p.h2.join(" ")} ${p.text}` : "")).join(" ")
-    const allowed = new Set([...lines.flatMap(numbersIn), ...numbersIn(siteText)])
-    return (out?.ideas ?? [])
-      .filter((i) => i.title && i.why && !numbersIn(`${i.title} ${i.why}`).some((n) => !allowed.has(n)) && !/\b(best|#1|leading)\b/i.test(`${i.title} ${i.why}`))
-      .slice(0, 3)
-      // The model sometimes cites the question by its label ("AI answered q3…"): put the question itself back.
-      .map((i) => ({ title: i.title.slice(0, 90), why: i.why.replace(/\bq(\d+)\b/gi, (m, n) => (open[Number(n) - 1] ? `“${open[Number(n) - 1].query}”` : m)).replace(/\s*[—–]\s*/g, ", ").slice(0, 280) }))
+    return ideasFrom(out?.ideas ?? [], questions, new Set(numbersIn(siteText)))
   } catch (err) {
     console.error("[snapshot] ideas", err instanceof Error ? err.message : err)
     return []
@@ -150,7 +164,7 @@ function rivals(og: Record<string, unknown>, businessName: string, site: string 
             .slice(0, 3)
             .map((c) => (/^[A-Z]{2,}\b/.test(c.label) ? c.label : c.label.charAt(0).toLowerCase() + c.label.slice(1)))
         : []
-      return { name: d.name, domain: dom ?? check?.domain ?? null, aiMentions: d.aiMentions, checked, googleRank: d.googleRank ?? null, score: check && !check.blocked ? `${check.passed}/${check.total}` : null, has }
+      return { name: d.name, domain: dom ?? check?.domain ?? null, aiMentions: d.aiMentions, checked, googleRank: d.googleRank ?? null, score: check && !check.blocked ? `${checkCounts(check.checks).passed}/${checkCounts(check.checks).known}` : null, has }
     })
 }
 
@@ -169,16 +183,11 @@ export async function buildSnapshot(leadId: string): Promise<Snapshot | null> {
   const site = lead.businessUrl || null
   const { card, facts } = site ? await startBrand(leadId, site, lead.businessName) : { card: null, facts: null }
 
-  const resp = isRecord(lead.engineResponses) ? (Object.values(lead.engineResponses).filter(isRecord) as Record<string, unknown>[]) : []
-  const checked = resp.length
-  const questions: { query: string; skipped: number; total: number }[] = []
-  if (resp.length) questions.push({ query: String(resp.find((r) => typeof r.query === "string")?.query ?? ""), skipped: resp.filter((r) => r.appeared !== true).length, total: resp.length })
-  for (const q of Array.isArray(og.questions) ? (og.questions as { query?: string; answers?: Record<string, { appeared?: boolean }> }[]).slice(1) : []) {
-    const a = Object.values(q.answers ?? {})
-    if (q.query && a.length) questions.push({ query: q.query, skipped: a.filter((x) => !x.appeared).length, total: a.length })
-  }
+  // One count for everything (lib/scan-summary.ts): the same numbers the page shows.
+  const summary = summarizeScan(lead.engineResponses, og)
+  const checked = summary.first?.checked ?? 0
   const sc = isRecord(og.siteChecks) ? (og.siteChecks as unknown as SiteChecks) : null
-  const ideas = await contentIdeas(name, questions, facts)
+  const ideas = await contentIdeas(name, summary.questions, facts)
   const social = facts?.home?.social ?? []
 
   const snap: Snapshot = {

@@ -12,8 +12,10 @@
 export type NurtureConsent = { optIn: boolean; eu: boolean; de: boolean; at?: string }
 
 export const NURTURE_NOTICE =
-  "We’ll email your report and up to 12 emails, written for your business using public info about it. Unsubscribe anytime."
-export const NURTURE_EU_FINE = "We’ll email your report. Nothing else unless you tick the box. Unsubscribe anytime."
+  "I’ll email your report and up to 12 emails, written for your business using public info about it. Unsubscribe anytime."
+export const NURTURE_EU_FINE = "I’ll email your report. Nothing else unless you tick the box. Unsubscribe anytime."
+/** German visitors: the report only, no series (see above). */
+export const NURTURE_DE_FINE = "I’ll email your report. Unsubscribe anytime."
 export const NURTURE_OPTIN_LABEL =
   "Also send me up to 12 emails, written for my business using public info about it."
 

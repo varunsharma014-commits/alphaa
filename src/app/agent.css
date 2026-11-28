@@ -824,3 +824,27 @@ body:has(> [data-agent][data-theme="dark"]) { background-color: #000000; }
 .ag-msg__av--orb { background: conic-gradient(from 0deg, #5ac8fa, #0071e3, #af52de, #ff2d55, #ff9500, #5ac8fa); box-shadow: 0 0 8px rgba(0, 113, 227, .2); }
 @keyframes ag-orb-spin { to { transform: rotate(360deg); } }
 @media (prefers-reduced-motion: reduce) { .ag-orb { animation: none; } }
+
+/* ── /start, 2026-11-29: folds, the first-name field, the action bar ── */
+.ag-ask .ag-ask__name { flex: 0 1 190px; }
+@media (max-width: 480px) { .ag-ask .ag-ask__name { flex: 1; } }
+.ag-doc__b--clamp { max-height: 190px; overflow: hidden; position: relative; }
+.ag-doc__b--clamp::after { content: ""; position: absolute; left: 0; right: 0; bottom: 0; height: 56px; background: linear-gradient(to bottom, transparent, var(--ag-card)); }
+.ag-doc__more { display: block; width: 100%; text-align: left; padding: 10px 16px 12px; font-size: 13px; border-top: 1px solid var(--ag-line); }
+.ag-land .ag-msg { scroll-margin-top: 12px; }
+.ag-land__plan { display: inline-flex; align-items: center; gap: 6px; padding: 5px 11px; border-radius: 999px; background: var(--ag-bg2); color: var(--ag-fg); font-size: 13px; font-weight: 500; }
+/* The next step, always in reach once the results are in. */
+.ag-next { display: flex; gap: 8px; margin: 0 0 10px; }
+.ag-next > * { min-height: 46px; border-radius: 980px; font-size: 15px; font-weight: 500; letter-spacing: -0.01em; padding: 10px 16px; display: inline-flex; align-items: center; justify-content: center; gap: 6px; text-align: center; line-height: 1.15; cursor: pointer; font-family: inherit; }
+.ag-next__go { flex: 1.5; border: 0; background: var(--ag-btn); color: var(--ag-btn-fg); transition: background-color .2s ease; }
+.ag-next__go:hover { background: var(--ag-btn-hover); }
+.ag-next__go small { font-size: 13px; font-weight: 400; opacity: .85; white-space: nowrap; }
+.ag-next__see { flex: 1; border: 1px solid var(--ag-line); background: var(--ag-card); color: var(--ag-fg); }
+.ag-next__see:hover { border-color: var(--ag-fg); }
+.ag-next > *:disabled { opacity: .6; cursor: default; }
+.ag-land__stick--next { background: linear-gradient(to top, var(--ag-bg) 88%, transparent); padding-top: 14px; }
+@media (max-width: 480px) {
+  .ag-next > * { font-size: 14px; padding: 8px 12px; }
+  .ag-next__go { flex-direction: column; gap: 1px; }
+  .ag-land__stick--next .ag-land__hint { display: none; }
+}

@@ -17,7 +17,7 @@ export type SitePage = {
   h2: string[]
   text: string
   prices: string[]
-  /** Social profiles the page links to (platform names). */
+  /** Social profiles the page links to (Facebook, Instagram, LinkedIn, YouTube). Posting targets: lib/scan-summary.ts postingTargets(). */
   social: string[]
 }
 
@@ -53,7 +53,8 @@ async function readPage(url: string, ms: number, textCap: number): Promise<{ pag
   body.find("nav, footer, header [role=navigation]").remove()
   const text = clean(body.text()).slice(0, textCap)
   const prices = [...new Set([...`${title} ${description} ${text}`.matchAll(PRICE_RE)].map((m) => m[0].replace(/\s+/g, " ").trim()))].slice(0, 12)
-  const SOCIAL: [RegExp, string][] = [[/facebook\.com\/(?!sharer|share|dialog)/i, "Facebook"], [/instagram\.com\//i, "Instagram"], [/linkedin\.com\/(company|in|school)\//i, "LinkedIn"], [/(twitter\.com|\/\/(www\.)?x\.com)\/(?!intent|share)/i, "X"], [/youtube\.com\/(@|c\/|channel|user)/i, "YouTube"], [/tiktok\.com\/@/i, "TikTok"]]
+  // X and TikTok are not read: I don't post there, so no line should ever name them (2026-11-29).
+  const SOCIAL: [RegExp, string][] = [[/facebook\.com\/(?!sharer|share|dialog)/i, "Facebook"], [/instagram\.com\//i, "Instagram"], [/linkedin\.com\/(company|in|school)\//i, "LinkedIn"], [/youtube\.com\/(@|c\/|channel|user)/i, "YouTube"]]
   const social = SOCIAL.filter(([re]) => hrefs.some((a) => re.test(a.href))).map(([, n]) => n)
   let path = "/"
   try { path = new URL(got.finalUrl).pathname } catch {}

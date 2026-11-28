@@ -78,16 +78,16 @@ export type Block =
       businessName: string
       sources?: string[]
     }
-  | { kind: "sources"; title?: string; collapseOk?: boolean; limit?: number; items: { name: string; detail?: string; status: string; ok: boolean; href?: string }[] } // collapseOk: fold passing rows behind "N already right"
+  | { kind: "sources"; title?: string; collapseOk?: boolean; limit?: number; fold?: boolean; items: { name: string; detail?: string; status: string; ok: boolean; href?: string }[] } // collapseOk: fold passing rows behind "N already right"; fold: the whole list sits behind its title line ("Show") until opened
   | { kind: "stat"; value: string; label: string }
-  | { kind: "doc"; title: string; meta?: string; text?: string; html?: string; docId?: string; editable?: boolean; markdown?: boolean; image?: string; square?: boolean; draftId?: string } // markdown: show text formatted, edit as text; draftId: a saved post_draft, "Edit" opens the saved editor (components/editor)
+  | { kind: "doc"; title: string; meta?: string; text?: string; html?: string; docId?: string; editable?: boolean; markdown?: boolean; image?: string; square?: boolean; draftId?: string; clamp?: boolean } // markdown: show text formatted, edit as text; draftId: a saved post_draft, "Edit" opens the saved editor (components/editor); clamp: a long draft shows its first lines with "Show more"
   | { kind: "diff"; beforeLabel: string; afterLabel: string; before: string[]; after: string[]; highlight?: string }
   | { kind: "receipt"; title: string; sub?: string; items: string[] }
   | { kind: "chips"; items: Chip[] }
   | { kind: "cta"; chip: Chip; sub?: string } // the one big button a message ends on
   | { kind: "divider"; text: string }
   | { kind: "log"; title: string; sub?: string; open?: boolean; items: { text: string; at: string; href?: string | null }[] } // what the agent did, Claude-style: one line, opens to every step
-  | { kind: "email"; label: string; placeholder: string; cta: string; fine: string; optIn?: string }
+  | { kind: "email"; label: string; placeholder: string; cta: string; fine: string; optIn?: string; askName?: boolean } // askName: an optional first-name field next to the address
   | { kind: "form"; formId: string; fields: FormField[]; cta: string; fine?: string }
   | { kind: "platforms"; items: { platform: import("@/lib/connector/types").Platform; available: boolean }[] } // "connect your website" picker with logos; unavailable = Coming soon
 
