@@ -1,7 +1,6 @@
-import { SignUp } from "@clerk/nextjs"
-import { clerkAppearance } from "@/lib/clerk-appearance"
 import { safeNext } from "@/lib/auth-redirect"
-import { choiceFromParams, validScanId } from "@/lib/plan-intent"
+import { DEFAULT_CHOICE, choiceFromParams, validScanId } from "@/lib/plan-intent"
+import { SignupView } from "../../SignupView"
 
 // `scan` is the ScanLead id from /start; onboarding prefills the business from
 // it so a visitor who just watched the agent work never retypes anything.
@@ -19,6 +18,9 @@ import { choiceFromParams, validScanId } from "@/lib/plan-intent"
 // The choice also rides Clerk's unsafe metadata, so the Clerk webhook saves it on the new account
 // (agent settings `intent`) even when the redirect below is lost (email code opened elsewhere).
 // No plan in the link = no plan param: onboarding then sells Pro monthly, the Recommended plan.
+// The page SHOWS the plan being sold (the picked one, else Pro monthly), its price, what's
+// included and the guarantee next to the form (SignupView), so what is shown here is what
+// onboarding sells. A connector or team-invite sign-up (`redirect_url`) shows the form only.
 export default async function SignUpPage({ searchParams }: { searchParams: Promise<{ scan?: string; redirect_url?: string; plan?: string; billing?: string }> }) {
   const { scan, redirect_url, plan, billing } = await searchParams
   const choice = choiceFromParams({ plan, billing })
@@ -31,5 +33,6 @@ export default async function SignUpPage({ searchParams }: { searchParams: Promi
   const next = safeNext(redirect_url, fallback)
   const signInUrl = next === fallback ? "/login" : `/login?redirect_url=${encodeURIComponent(next)}`
   const intent = choice || scanId ? { ...(choice ?? {}), ...(scanId ? { scan: scanId } : {}), at: new Date().toISOString() } : undefined
-  return <SignUp routing="path" path="/signup" signInUrl={signInUrl} forceRedirectUrl={next} signInForceRedirectUrl={next} appearance={clerkAppearance} {...(intent ? { unsafeMetadata: { intent } } : {})} />
+  const shown = choice ?? DEFAULT_CHOICE
+  return <SignupView pick={{ plan: shown.plan, annual: shown.annual, next, signInUrl, showPlan: next === fallback, ...(intent ? { intent } : {}) }} explicit={!!(choice || scanId || redirect_url)} />
 }

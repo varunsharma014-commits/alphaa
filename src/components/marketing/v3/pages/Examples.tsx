@@ -17,7 +17,7 @@ export function ExBox({ tone, children, label = "Example" }: { tone?: SvcKey; ch
 export function Note({ title, body, actions, head = "Alphaa · now" }: { title: ReactNode; body?: ReactNode; actions?: string[]; head?: string | null }) {
   return (
     <div className="pg-note">
-      {head && <div className="pg-note__head"><i>✦</i>{head}</div>}
+      {head && <div className="pg-note__head"><span className="v3-orb pg-note__orb" aria-hidden="true" />{head}</div>}
       <b>{title}</b>
       {body && <span>{body}</span>}
       {actions && <div className="pg-note__acts">{actions.map((a) => <span key={a}>{a}</span>)}</div>}

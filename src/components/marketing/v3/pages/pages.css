@@ -63,3 +63,8 @@
 
 @media (max-width: 900px) { .v3 .pg-plans { grid-template-columns: minmax(0, 1fr); max-width: 520px; margin-inline: auto; } }
 @media (max-width: 640px) { .v3 .pg-plans, .v3 .pg-vs { grid-template-columns: minmax(0, 1fr); } .v3 .pg-plan__desc, .v3 .pg-plan__note { min-height: 0; } }
+
+/* The example cards carry the orb mark (was a sparkle). */
+.v3 .pg-note__orb { width: 16px; height: 16px; box-shadow: none; }
+/* Phones and tablets (one column): Pro, the recommended plan, comes first. Desktop keeps Growth, Pro, Starter. */
+@media (max-width: 900px) { .v3 .pg-plan--hi { order: -1; } }

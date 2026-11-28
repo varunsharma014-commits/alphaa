@@ -39,8 +39,9 @@ const CHAPTER_NOTE: Partial<Record<ServiceSlug, number>> = { "social-media-manag
 export function HomeV2() {
   const growthNote = GROWTH_ON_SALE ? "Growth plan" : "Growth plan · early access"
   return (
-    <Frame top>
-      {/* Hero */}
+    <Frame top className="hv-home">
+      {/* Hero. On phones the agent box (#start) sits straight under the hero text, above the
+          shapes and the logo strip (home-v2.css, .hv-home). */}
       <Section className="v3-hero" label="Introduction">
         <div>
           <ServicePills />

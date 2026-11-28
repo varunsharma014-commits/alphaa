@@ -9,7 +9,7 @@ import { completeOnboardingFromScan } from "@/lib/onboarding"
 import { StartAgent } from "@/components/agent/StartAgent"
 import { ConversionTracker } from "@/components/common/ConversionTracker"
 import { NewSiteBar } from "@/components/agent/NewSiteBar"
-import { isSiteClerkId } from "@/lib/sites"
+import { isSiteClerkId, realEmail } from "@/lib/sites"
 import { shopifyMerchantShop, shopifyPricingUrl } from "@/lib/connector/shopify-billing"
 import { PLAN_LABEL, choiceFromParams, resolveChoice, sellable, validScanId } from "@/lib/plan-intent"
 import { finishedScanFor, getIntent, rememberIntent } from "@/lib/plan-intent-store"
@@ -17,7 +17,6 @@ import { activateFromReturn } from "@/lib/plan-activation"
 import { sendPlanWelcome } from "@/lib/welcome"
 import { GROWTH_ON_SALE } from "@/lib/growth"
 import { onGrowthWaitlist } from "@/lib/growth-waitlist"
-import { realEmail } from "@/lib/sites"
 import { SettingUp } from "./SettingUp"
 import { CanceledBar, GrowthEarlyAccessBar } from "./PlanNotes"
 
@@ -119,7 +118,7 @@ export default async function OnboardingPage({ searchParams }: { searchParams: P
       {waitlist ? <GrowthEarlyAccessBar joined={joined === "1" || (await onGrowthWaitlist(realEmail(user.email)))} annual={choice.annual} /> : null}
       {canceled && !waitlist ? <CanceledBar plan={PLAN_LABEL[choice.plan]} /> : null}
       {/* autoCheckout only on the way in from signup: never after a cancel, and never when the plan shown is not the one they asked for. */}
-      <StartAgent mode={mode} resumeName={user.businessName ?? undefined} autoCheckout={!!scanId && mode === "resume" && !comped && !canceled && !waitlist} plan={choice.plan} annual={choice.annual} />
+      <StartAgent mode={mode} resumeName={user.businessName ?? undefined} autoCheckout={!!scanId && mode === "resume" && !comped && !canceled && !waitlist} plan={choice.plan} annual={choice.annual} account={{ email: realEmail(user.email), firstName: user.fullName?.trim().split(/\s+/)[0] || null }} />
     </div>
   )
 }
