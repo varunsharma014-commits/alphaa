@@ -15,6 +15,8 @@ import { ReadySheet, type ReadySource } from "./ReadySheet"
 import { TopicPlan } from "./TopicPlan"
 import { KeywordsPanel } from "./KeywordsPanel"
 import { BacklinksPanel } from "./BacklinksPanel"
+import { TrendingPanel } from "./TrendingPanel"
+import type { WorkingCard } from "@/lib/workspace/research"
 import "./research.css"
 
 // Research & Ideas: 5 tabs, each a deep link (?tab=). Older links (?tab=w|t|k|l|i|g|c) still land
@@ -31,16 +33,6 @@ const LEGACY: Record<string, Tab> = { w: "ideas", i: "ideas", t: "plan", k: "key
 const ALL_KEYS = [...TABS.map((t) => t.key), ...Object.keys(LEGACY)] as const
 
 const FORMAT_CHANNEL: Record<string, Channel | null> = { blog: "web", google: "google", social: null }
-
-/** "2026-11-27 – 2026-11-30" → "Fri, Nov 27 to Mon, Nov 30". */
-function niceWhen(s: string | null | undefined): string | null {
-  if (!s) return null
-  const out = s.replace(/\d{4}-\d{2}-\d{2}(T[\d:.]+Z?)?/g, (m) => {
-    const d = new Date(m.length === 10 ? `${m}T12:00:00Z` : m)
-    return Number.isNaN(d.getTime()) ? m : d.toLocaleDateString("en-US", { weekday: "short", month: "short", day: "numeric", timeZone: "UTC" })
-  })
-  return out.replace(/\s+[–—-]\s+/g, " to ").trim()
-}
 
 export function ResearchView({ data }: { data: ResearchData }) {
   const { node, open } = useInspector()
@@ -59,7 +51,11 @@ export function ResearchView({ data }: { data: ResearchData }) {
   const [finding, setFinding] = useState(false)
   const { confirm, node: confirmNode } = useConfirm()
   const router = useRouter()
-  const working = all ? data.working : data.working.slice(0, 4)
+  // Videos + Google-found Instagram posts sit in "Trending in your niche"; the rest (Instagram via
+  // Meta, rivals' posts, long-running ads) stay in "What's working nearby".
+  const trendIds = new Set(data.trending.videos.map((w) => w.id))
+  const nearby = data.working.filter((w) => !trendIds.has(w.id))
+  const working = all ? nearby : nearby.slice(0, 4)
   const comps = data.comps.filter((c) => !gone.has(c.host))
   const moves = data.moves.filter((m) => !gone.has(m.rivalHost))
 
@@ -120,10 +116,37 @@ export function ResearchView({ data }: { data: ResearchData }) {
           : "Who links to you, and the sites worth asking for a link."
 
   const footnotes = [
-    data.working.length > 0 && data.instagram !== "on" ? (data.instagram === "connect" ? "I’ll show what’s working on Instagram once you connect it." : "I’ll add Instagram as soon as Meta approves Alphaa to read post stats.") : null,
     data.working.length > 0 && data.working.length < 3 ? `Only ${data.working.length} post${data.working.length === 1 ? "" : "s"} beat the typical engagement in your niche in my last look. I don’t pad this list.` : null,
     data.droppedPosts ? `I left out ${data.droppedPosts} that were off topic or below typical engagement.` : null,
   ].filter(Boolean)
+
+  const card = (w: WorkingCard) => (
+    <article key={w.id} className="ax-card hv" style={{ display: "flex", flexDirection: "column" }}>
+      <div className={`ax-art${w.thumb ? " img" : ""}`} style={{ height: 170, background: w.thumb ? `#111 url("${w.thumb}") center/cover` : w.art }}>
+        <span style={{ display: "flex", gap: 6, alignItems: "center", justifyContent: "space-between" }}>
+          <span className="ax-pill w">{w.where}{w.duration ? ` · ${w.duration}` : ""}</span>
+          {w.format && <span className="ax-pill w">{w.format}</span>}
+        </span>
+        {!w.thumb && <b className="xr-art-t">{w.hook ? `“${w.hook}”` : w.title}</b>}
+      </div>
+      <div className="ax-cb">
+        {w.thumb && w.hook && <p className="xr-hookline">“{w.hook}”</p>}
+        {(w.thumb || w.hook) && w.fromGoogle && <p className="ax-p">{w.title}</p>}
+        <div style={{ display: "flex", gap: 6, flexWrap: "wrap", alignItems: "center" }}>
+          {w.badge && <span className="ax-proof">{w.badge}</span>}
+          {w.pace ? <span className="ax-t11">{w.pace}</span> : w.stats.length > 0 && <span className="ax-t11">{w.stats.map((x) => `${x.v} ${x.k.toLowerCase()}`).join(" · ")}</span>}
+        </div>
+        {w.use && <p className="ax-p"><b className="xr-ink">My version: </b>{w.use}</p>}
+        <div className="ax-ft">
+          <a className="ax-src" href={w.url} target="_blank" rel="noopener noreferrer">Source ↗</a>
+          <span style={{ display: "flex", gap: 8 }}>
+            <Button size="sm" onClick={() => setReady({ source: { kind: "niche", card: w }, make: false })}>Why it worked</Button>
+            <Button size="sm" variant="primary" onClick={() => setReady({ source: { kind: "niche", card: w }, make: true })}>Make my version</Button>
+          </span>
+        </div>
+      </div>
+    </article>
+  )
 
   return (
     <>
@@ -142,6 +165,8 @@ export function ResearchView({ data }: { data: ResearchData }) {
 
       {tab === "ideas" && (
         <>
+          <TrendingPanel data={data.trending} nicheOn={data.nicheOn} renderCard={card} onMake={(t) => setReady({ source: { kind: "trend", trend: t }, make: true })} />
+
           {data.top && (
             <section className="ax-card ax-move xr-move">
               <div style={{ flex: 1, minWidth: 0 }}>
@@ -164,56 +189,12 @@ export function ResearchView({ data }: { data: ResearchData }) {
             </section>
           )}
 
-          <SectionHeader title="What’s working nearby" sub="Posts doing better than usual in your niche, each with a link to the original." />
-          {working.length ? (
-            <div className="ax-g2 xr-working">
-              {working.map((w) => (
-                <article key={w.id} className="ax-card hv" style={{ display: "flex", flexDirection: "column" }}>
-                  <div className={`ax-art${w.thumb ? " img" : ""}`} style={{ height: 170, background: w.thumb ? `#111 url("${w.thumb}") center/cover` : w.art }}>
-                    <span style={{ display: "flex", gap: 6, alignItems: "center", justifyContent: "space-between" }}>
-                      <span className="ax-pill w">{w.where}{w.duration ? ` · ${w.duration}` : ""}</span>
-                      {w.format && <span className="ax-pill w">{w.format}</span>}
-                    </span>
-                    {!w.thumb && <b className="xr-art-t">{w.hook ? `“${w.hook}”` : w.title}</b>}
-                  </div>
-                  <div className="ax-cb">
-                    {w.thumb && w.hook && <p className="xr-hookline">“{w.hook}”</p>}
-                    <div style={{ display: "flex", gap: 6, flexWrap: "wrap", alignItems: "center" }}>
-                      {w.badge && <span className="ax-proof">{w.badge}</span>}
-                      {w.stats.length > 0 && <span className="ax-t11">{w.stats.map((x) => `${x.v} ${x.k.toLowerCase()}`).join(" · ")}</span>}
-                    </div>
-                    {w.use && <p className="ax-p"><b className="xr-ink">My version: </b>{w.use}</p>}
-                    <div className="ax-ft">
-                      <a className="ax-src" href={w.url} target="_blank" rel="noopener noreferrer">Source ↗</a>
-                      <span style={{ display: "flex", gap: 8 }}>
-                        <Button size="sm" onClick={() => setReady({ source: { kind: "niche", card: w }, make: false })}>Why it worked</Button>
-                        <Button size="sm" variant="primary" onClick={() => setReady({ source: { kind: "niche", card: w }, make: true })}>Make my version</Button>
-                      </span>
-                    </div>
-                  </div>
-                </article>
-              ))}
-            </div>
-          ) : (
-            <EmptyState
-              icon={<Glyph name="spark" size={22} />}
-              title={data.nicheOn ? "I haven’t looked at your niche yet" : "Niche research isn’t switched on yet"}
-              text={data.nicheOn ? "I read the top videos and posts for businesses like yours and show what works, with a link to each one." : "It needs my research service, which isn’t set up on this account yet. Your ideas, topic plan and competitors still work."}
-              bullets={data.nicheOn ? ["Posts beating the usual engagement in your niche", "Why each one worked, in plain words", "Your own version, written in your voice"] : undefined}
-              actions={data.nicheOn ? <Button variant="primary" onClick={() => askAlphaa({ topic: "niche", label: "What’s working in my niche?" })}>Look now</Button> : null}
-            />
-          )}
-          {data.working.length > 4 && <div className="xr-more"><Button onClick={() => setAll(!all)}>{all ? "Show fewer" : `Show all ${data.working.length}`}</Button></div>}
-          {footnotes.length > 0 && <p className="ax-note">{footnotes.join(" ")}</p>}
-
-          {data.trends.length > 0 && (
+          {nearby.length > 0 && (
             <>
-              <SectionHeader title="Timely this week" sub="From a live web search. Each one links to where I found it." />
-              <List card label="Timely this week">
-                {data.trends.map((t, i) => (
-                  <ListRow key={i} lead={<span className="xr-ic"><Glyph name="clock" size={16} /></span>} title={t.title} meta={<>{t.why}{niceWhen(t.when) ? <> · {niceWhen(t.when)}</> : null}</>} href={t.url} end={<span className="ax-src">Source ↗</span>} label={`${t.title} (opens the source)`} />
-                ))}
-              </List>
+              <SectionHeader title="What’s working nearby" sub="Posts and ads doing better than usual in your niche, each with a link to the original." />
+              <div className="ax-g2 xr-working">{working.map(card)}</div>
+              {nearby.length > 4 && <div className="xr-more"><Button onClick={() => setAll(!all)}>{all ? "Show fewer" : `Show all ${nearby.length}`}</Button></div>}
+              {footnotes.length > 0 && <p className="ax-note">{footnotes.join(" ")}</p>}
             </>
           )}
 

@@ -6,10 +6,11 @@ import { NextResponse } from "next/server"
 import { z } from "zod"
 import { currentUser } from "@/lib/connector/user"
 import { hasPaidPlan, isComped } from "@/lib/billing"
-import { makeFromIdea, makeFromNiche } from "@/lib/workspace/make"
+import { makeFromIdea, makeFromNiche, makeFromTrend } from "@/lib/workspace/make"
 
 const body = z.discriminatedUnion("kind", [
   z.object({ kind: z.literal("niche"), id: z.string().min(4).max(40) }),
+  z.object({ kind: z.literal("trend"), id: z.string().min(4).max(40) }),
   z.object({ kind: z.literal("idea"), title: z.string().min(3).max(200), format: z.enum(["blog", "google", "social"]) }),
 ])
 
@@ -22,12 +23,12 @@ export async function POST(req: Request) {
   if (!hasPaidPlan(user) && !isComped(user.email)) return NextResponse.json({ error: "This comes with every paid plan." }, { status: 403 })
   let input: z.infer<typeof body>
   try { input = body.parse(await req.json()) } catch { return NextResponse.json({ error: "That doesn’t look right." }, { status: 400 }) }
-  const key = `${user.id}:${input.kind === "niche" ? input.id : input.title}`
+  const key = `${user.id}:${input.kind === "idea" ? input.title : input.id}`
   try {
-    const p = running.get(key) ?? (input.kind === "niche" ? makeFromNiche(user, input.id) : makeFromIdea(user, input))
+    const p = running.get(key) ?? (input.kind === "niche" ? makeFromNiche(user, input.id) : input.kind === "trend" ? makeFromTrend(user, input.id) : makeFromIdea(user, input))
     running.set(key, p)
     const made = await p.finally(() => running.delete(key))
-    if (!made) return NextResponse.json({ error: "That post isn’t in this week’s list any more." }, { status: 404 })
+    if (!made) return NextResponse.json({ error: "That isn’t in this week’s list any more." }, { status: 404 })
     return NextResponse.json(made)
   } catch (err) {
     if (isQuotaError(err)) return NextResponse.json(...quotaBody(err))

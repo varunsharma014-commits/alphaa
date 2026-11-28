@@ -69,8 +69,10 @@ export function startCron(): void {
     if ((dow === 1 || dow === 2 || dow === 4 || dow === 5) && hour === 13) hit("/api/cron/gbp-posts")
     // Sun 06:00 UTC — competitor discovery / refresh (Anthropic)
     if (dow === 0 && hour === 6) hit("/api/cron/competitors")
-    // Sun 08:00 UTC — "What's working in your niche" for Growth brands (DataForSEO YouTube + Instagram via Meta)
-    if (dow === 0 && hour === 8) hit("/api/cron/niche-posts")
+    // Sun 08:00 UTC (+ hourly catch-up until Monday 12:00) — "Trending in your niche" for Pro and
+    // Growth brands (DataForSEO YouTube + Google Trends + forums, Instagram via Meta). The route
+    // skips brands with a finished look under 6 days old and refuses to overlap.
+    if ((dow === 0 && hour >= 8) || (dow === 1 && hour < 12)) hit("/api/cron/niche-posts")
     // Weekly AI jobs get a catch-up window: a deploy restarts this process, which kills a running
     // loop or misses the exact hour (2026-11-25: deploys at 10:55/11:05/11:08 UTC, no question scan
     // that week). Both routes skip a brand scanned in the last 5 days and refuse to overlap, so

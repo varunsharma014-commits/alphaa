@@ -1,0 +1,270 @@
+{
+ "version": "0.1.20261117",
+ "status_code": 20000,
+ "status_message": "Ok.",
+ "time": "12.1390 sec.",
+ "cost": 0.011,
+ "tasks_count": 1,
+ "tasks_error": 0,
+ "tasks": [
+  {
+   "id": "11281413-3309-0173-0000-87d598967307",
+   "status_code": 20000,
+   "status_message": "Ok.",
+   "time": "12.1022 sec.",
+   "cost": 0.011,
+   "result_count": 1,
+   "path": [
+    "v3",
+    "keywords_data",
+    "google_trends",
+    "explore",
+    "live"
+   ],
+   "data": {
+    "api": "keywords_data",
+    "function": "explore",
+    "se": "google_trends",
+    "keywords": [
+     "teeth whitening"
+    ],
+    "location_code": 2124,
+    "language_code": "en",
+    "type": "web",
+    "time_range": "past_30_days",
+    "item_types": [
+     "google_trends_queries_list"
+    ]
+   },
+   "result": [
+    {
+     "keywords": [
+      "teeth whitening"
+     ],
+     "type": "trends",
+     "location_code": 2124,
+     "language_code": "en",
+     "check_url": "https://trends.google.com/trends/explore?hl=en&geo=CA&date=today%201-m&q=teeth%20whitening",
+     "datetime": "2026-11-28 14:14:03 +00:00",
+     "items_count": 1,
+     "items": [
+      {
+       "position": 1,
+       "type": "google_trends_queries_list",
+       "title": null,
+       "keywords": [
+        "teeth whitening"
+       ],
+       "data": {
+        "top": [
+         {
+          "query": "teeth whitening strips",
+          "value": 100
+         },
+         {
+          "query": "whitening strips",
+          "value": 92
+         },
+         {
+          "query": "best teeth whitening",
+          "value": 56
+         },
+         {
+          "query": "teeth whitening near me",
+          "value": 36
+         },
+         {
+          "query": "whitening toothpaste",
+          "value": 23
+         },
+         {
+          "query": "teeth whitening toothpaste",
+          "value": 23
+         },
+         {
+          "query": "professional teeth whitening",
+          "value": 22
+         },
+         {
+          "query": "crest teeth whitening",
+          "value": 21
+         },
+         {
+          "query": "dental teeth whitening",
+          "value": 21
+         },
+         {
+          "query": "teeth whitening dentist",
+          "value": 20
+         },
+         {
+          "query": "olcg teeth whitening",
+          "value": 19
+         },
+         {
+          "query": "teeth whitening kit",
+          "value": 18
+         },
+         {
+          "query": "crest teeth whitening strips",
+          "value": 14
+         },
+         {
+          "query": "teeth whitening calgary",
+          "value": 13
+         },
+         {
+          "query": "best whitening strips",
+          "value": 13
+         },
+         {
+          "query": "teeth whitening cost",
+          "value": 13
+         },
+         {
+          "query": "best teeth whitening strips",
+          "value": 12
+         },
+         {
+          "query": "crest whitening strips",
+          "value": 11
+         },
+         {
+          "query": "toronto teeth whitening",
+          "value": 11
+         },
+         {
+          "query": "best whitening toothpaste",
+          "value": 11
+         },
+         {
+          "query": "best teeth whitening toothpaste",
+          "value": 11
+         },
+         {
+          "query": "teeth whitening gel",
+          "value": 10
+         },
+         {
+          "query": "teeth whitening reddit",
+          "value": 9
+         },
+         {
+          "query": "opalescence",
+          "value": 9
+         },
+         {
+          "query": "teeth whitening before after",
+          "value": 9
+         }
+        ],
+        "rising": [
+         {
+          "query": "should you brush your teeth before whitening strips",
+          "value": 86900
+         },
+         {
+          "query": "teeth whitening surrey",
+          "value": 86650
+         },
+         {
+          "query": "olcg teeth whitening toothpaste",
+          "value": 83900
+         },
+         {
+          "query": "asuno teeth whitening reviews",
+          "value": 77850
+         },
+         {
+          "query": "teeth cleaning and whitening near me",
+          "value": 58850
+         },
+         {
+          "query": "whitening strips for sensitive teeth",
+          "value": 47750
+         },
+         {
+          "query": "how to whiten teeth at home",
+          "value": 40200
+         },
+         {
+          "query": "vitamin h",
+          "value": 39500
+         },
+         {
+          "query": "how much is teeth whitening at dentist",
+          "value": 35600
+         },
+         {
+          "query": "cosmetic teeth whitening",
+          "value": 35050
+         },
+         {
+          "query": "baking soda teeth whitening",
+          "value": 34350
+         },
+         {
+          "query": "teeth whitening services near me",
+          "value": 32400
+         },
+         {
+          "query": "zimba teeth whitening",
+          "value": 31700
+         },
+         {
+          "query": "simply white",
+          "value": 28250
+         },
+         {
+          "query": "what is the best teeth whitening product",
+          "value": 27450
+         },
+         {
+          "query": "teeth whitening burnaby",
+          "value": 26750
+         },
+         {
+          "query": "olgc teeth whitening",
+          "value": 14600
+         },
+         {
+          "query": "teeth whitening products",
+          "value": 100
+         },
+         {
+          "query": "teeth whitening reddit",
+          "value": 100
+         },
+         {
+          "query": "teeth whitening near me",
+          "value": 80
+         },
+         {
+          "query": "smile teeth whitening",
+          "value": 80
+         },
+         {
+          "query": "zoom whitening",
+          "value": 70
+         },
+         {
+          "query": "hydrogen peroxide teeth whitening",
+          "value": 60
+         },
+         {
+          "query": "best whitening toothpaste",
+          "value": 50
+         },
+         {
+          "query": "teeth whitening calgary",
+          "value": 40
+         }
+        ]
+       }
+      }
+     ]
+    }
+   ]
+  }
+ ]
+}

@@ -53,3 +53,14 @@
 @media (prefers-reduced-motion: reduce) {
   .ax .xr-outline summary::before { transition: none; }
 }
+
+/* Trending in your niche (TrendingPanel) */
+.ax .xr-trending { margin-bottom: 8px; }
+.ax .xr-trend__t { display: inline-flex; align-items: center; gap: 10px; flex-wrap: wrap; }
+.ax .xr-trend__h { font-size: var(--x-fs-sm); font-weight: 650; color: var(--x-mut); margin: 18px 0 8px; }
+.ax .xr-trending .xd-fp { margin: 4px 0 2px; }
+.ax .xr-trend__end { display: inline-flex; align-items: center; gap: 10px; flex-wrap: wrap; justify-content: flex-end; }
+.ax .xr-pace { font-size: var(--x-fs-xs); color: var(--x-mut); }
+@media (max-width: 480px) {
+  .ax .xr-trend__end { width: 100%; justify-content: space-between; }
+}

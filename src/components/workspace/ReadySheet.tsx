@@ -5,14 +5,15 @@ import { hasPlaceholders } from "@/lib/brackets"
 import { mdToHtml } from "@/lib/markdown"
 import { AI_NOTE, askAlphaa, toast } from "@/lib/workspace/events"
 import { goLiveLabel, reviewMessage, useRole } from "./role"
-import type { IdeaRow, WorkingCard } from "@/lib/workspace/research"
+import type { IdeaRow, TrendRow, WorkingCard } from "@/lib/workspace/research"
 import type { Made } from "@/lib/workspace/make"
 
 // X-Ray / Make my version / Write it: the hook, why it worked (from the data), my ready version
 // for the owner's brand, and ONE action. Autopilot on = "Add to Going out soon" (stoppable for up
 // to 3 days); off = "Schedule" (the owner's tap is the approval). Nothing goes out from here otherwise.
 
-export type ReadySource = { kind: "niche"; card: WorkingCard } | { kind: "idea"; idea: IdeaRow }
+export type ReadySource = { kind: "niche"; card: WorkingCard } | { kind: "idea"; idea: IdeaRow } | { kind: "trend"; trend: TrendRow }
+const TREND_EB = { search: "Rising on Google", forum: "Forum thread", web: "Timely this week" } as const
 type Flags = { autopilot: boolean; siteConnected: boolean; hasSocialAccounts: boolean; gmbConnected: boolean }
 
 export function ReadySheet({ source, make, flags, onClose }: { source: ReadySource; make: boolean; flags: Flags; onClose: () => void }) {
@@ -29,7 +30,7 @@ export function ReadySheet({ source, make, flags, onClose }: { source: ReadySour
   async function write() {
     setWriting(true)
     setError(null)
-    const body = source.kind === "niche" ? { kind: "niche", id: source.card.id } : { kind: "idea", title: source.idea.text, format: source.idea.format ?? "blog" }
+    const body = source.kind === "niche" ? { kind: "niche", id: source.card.id } : source.kind === "trend" ? { kind: "trend", id: source.trend.id } : { kind: "idea", title: source.idea.text, format: source.idea.format ?? "blog" }
     const res = await fetch("/api/workspace/make", { method: "POST", headers: { "Content-Type": "application/json" }, body: JSON.stringify(body) }).catch(() => null)
     const d = (await res?.json().catch(() => null)) as (Made & { error?: string }) | null
     setWriting(false)
@@ -62,8 +63,10 @@ export function ReadySheet({ source, make, flags, onClose }: { source: ReadySour
     toast(window ? "Added to Going out soon" : "Scheduled")
   }
 
-  const title = source.kind === "niche" ? source.card.title : source.idea.text
-  const eb = source.kind === "niche" ? `${source.card.where}${source.card.format ? ` · ${source.card.format}` : ""}` : `${source.idea.kind}${source.idea.proof ? ` · ${source.idea.proof}` : ""}`
+  const title = source.kind === "niche" ? source.card.title : source.kind === "trend" ? source.trend.title : source.idea.text
+  const eb = source.kind === "niche" ? `${source.card.where}${source.card.format ? ` · ${source.card.format}` : ""}`
+    : source.kind === "trend" ? `${TREND_EB[source.trend.kind]}${source.trend.pill ? ` · ${source.trend.pill}` : ""}`
+      : `${source.idea.kind}${source.idea.proof ? ` · ${source.idea.proof}` : ""}`
 
   // The single action, by what was made and what's connected.
   const action = (() => {
@@ -88,7 +91,18 @@ export function ReadySheet({ source, make, flags, onClose }: { source: ReadySour
           <button className="ax-x" type="button" aria-label="Close" onClick={onClose} disabled={busy}>✕</button>
         </header>
         <div className="bd">
-          {source.kind === "niche" ? (
+          {source.kind === "trend" ? (
+            <>
+              <div className="box">
+                <div className="ax-eb" style={{ marginBottom: 6 }}>{source.trend.kind === "search" ? "What people search for" : source.trend.kind === "forum" ? "What people are asking" : "What’s happening"}</div>
+                <div className="v">{source.trend.kind === "search" ? `“${source.trend.title}”` : source.trend.title}</div>
+                <div className="ax-t11" style={{ marginTop: 6 }}>{source.trend.meta}</div>
+              </div>
+              <div><div className="ax-eb" style={{ marginBottom: 6 }}>Why it’s trending</div><div className="v">{source.trend.why}</div></div>
+              {source.trend.angle && <div><div className="ax-eb" style={{ marginBottom: 6 }}>My idea</div><div className="v">{source.trend.angle}</div></div>}
+              <a className="ax-src" href={source.trend.url} target="_blank" rel="noopener noreferrer">See it on {source.trend.srcLabel} ↗</a>
+            </>
+          ) : source.kind === "niche" ? (
             <>
               <div className="box">
                 <div className="ax-eb" style={{ marginBottom: 6 }}>The hook</div>
@@ -124,7 +138,7 @@ export function ReadySheet({ source, make, flags, onClose }: { source: ReadySour
           <p className="ax-note" role="note" style={{ marginTop: 0 }}>{AI_NOTE}</p>
         </div>
         <footer>
-          {done ? <><span style={{ flex: 1, fontSize: 13, color: "var(--x-mut)", alignSelf: "center" }}>{done}</span><button className="ax-btn s" type="button" onClick={onClose}>Close</button></>
+          {done ? <><span style={{ flex: 1, fontSize: "var(--x-fs-sm)", color: "var(--x-mut)", alignSelf: "center" }}>{done}</span><button className="ax-btn s" type="button" onClick={onClose}>Close</button></>
             : action ?? <button className="ax-btn s" type="button" onClick={onClose}>Close</button>}
         </footer>
       </aside>

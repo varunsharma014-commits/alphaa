@@ -17,7 +17,7 @@ import { renderSocialCard } from "@/lib/social-card"
 import { postImageFor } from "@/lib/post-images"
 import { latestInsights, insightsFresh, buildInsights, numbers, type Insights } from "@/lib/insights"
 import { trendsFor, type Trend } from "@/lib/trends"
-import { nicheFacts } from "@/lib/niche-posts"
+import { nicheFacts, trendFacts } from "@/lib/niche-posts"
 import { writePost, writeSocial } from "@/lib/content"
 import { nextClusterArticle } from "@/lib/clusters"
 import { blogCoverFor } from "@/lib/blog-cover"
@@ -86,7 +86,7 @@ const PlanSchema = z.object({
     day: z.enum(["Monday", "Tuesday", "Wednesday", "Thursday", "Friday", "Saturday", "Sunday"]),
     title: z.string().describe("The topic or headline of the piece, under 70 characters"),
     why: z.string().describe("One sentence to the owner, using “you” and “your”: why this, this week, citing the data or the trend"),
-    keys: z.array(z.string()).describe("Fact keys (from FACTS) and trend keys (t1, t2…) this rests on"),
+    keys: z.array(z.string()).describe("Fact keys (from FACTS, including trend:… keys) this rests on"),
   })),
 })
 
@@ -95,7 +95,9 @@ async function plan(userId: string, ctx: { insights: Insights | null; trends: Tr
   const recent = await db.mockActivity.findMany({ where: { userId, type: { in: ["post_draft", "draft_written"] } }, orderBy: { createdAt: "desc" }, take: 20, select: { title: true } })
   const facts = [
     ...(ctx.insights ? [...ctx.insights.working, ...ctx.insights.notWorking, ...ctx.insights.niche] : []),
-    ...ctx.trends.map((t, i) => ({ key: `t${i + 1}`, text: `${t.title}${t.when ? ` (${t.when})` : ""}: ${t.why}` })),
+    ...ctx.trends.map((t, i) => ({ key: `trend:web:${i + 1}`, text: `${t.title}${t.when ? ` (${t.when})` : ""}: ${t.why}` })),
+    // Trending in the niche (lib/niche-posts.ts trendFacts): rising Google searches + forum threads.
+    ...(await trendFacts(userId).catch(() => [])),
     // Optional: posts and ads doing well in the owner's niche this week (lib/niche-posts.ts).
     ...(ctx.social ? await nicheFacts(userId).catch(() => []) : []),
   ]
@@ -112,9 +114,9 @@ async function plan(userId: string, ctx: { insights: Insights | null; trends: Tr
         content: `Plan this week's marketing for ${user?.businessName ?? "a small business"}${user?.businessType ? `, a ${user.businessType}` : ""}${user?.city ? ` in ${user.city}` : ""}. Today is ${WEEKDAYS[new Date().getUTCDay()]}.
 
 Create exactly: ${want}. Spread them across the next 7 days.
-Each piece must build on the facts: what's working (do more of it), what isn't (fix it), what competitors or AI answers show customers want, or something timely this week (trends t1, t2…). Prefer the ideas already suggested when they fit. Mix topics; don't repeat recent pieces: ${recent.map((r) => r.title).join("; ") || "none"}.
+Each piece must build on the facts: what's working (do more of it), what isn't (fix it), what competitors or AI answers show customers want, or something timely this week (keys trend:web:… = this week's news and events, trend:rise:… = Google searches rising in the niche, trend:forum:… = forum threads customers are replying to). Prefer the ideas already suggested when they fit. Mix topics; don't repeat recent pieces: ${recent.map((r) => r.title).join("; ") || "none"}.
 Write "why" to the business owner ("your page", "you rank"), never "we" or "our", and never mention the fact keys. Keep titles under 70 characters. In "why", use only numbers that appear in the facts you cite. Titles must not promise facts the data doesn't give (prices, hours, offers). Never say "best", "#1" or "leading".
-${ctx.voice ? `\n${ctx.voice}\n` : ""}Facts keyed niche:… are other accounts' posts doing well in this niche: use them only to shape a social post's format or angle, never copy them or name those accounts.
+${ctx.voice ? `\n${ctx.voice}\n` : ""}Facts keyed niche:… are other accounts' posts doing well in this niche: use them only to shape a social post's format or angle, never copy them or name those accounts. Facts keyed trend:rise:… and trend:forum:… are what customers search for and ask about right now: a good blog or Google update answers one; never quote a forum thread or name its posters.
 
 FACTS (key: text)
 ${facts.map((f) => `${f.key}: ${f.text}`).join("\n") || "none"}

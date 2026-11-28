@@ -123,7 +123,7 @@ export function parseAiOverview(result: unknown): AiOverview {
 
 // ── YouTube ─────────────────────────────────────────────────────────────────────────────────────
 
-export type YoutubeVideo = { url: string; videoId: string | null; title: string; channel: string | null; channelUrl: string | null; views: number | null; timestamp: string | null; seconds: number | null; shorts: boolean; thumb: string | null }
+export type YoutubeVideo = { url: string; videoId: string | null; title: string; channel: string | null; channelUrl: string | null; views: number | null; timestamp: string | null; seconds: number | null; shorts: boolean; thumb: string | null; /** YouTube's own "3 weeks ago" (timestamp is derived from it, so it's only as exact as this). */ published?: string | null }
 
 export function parseYoutube(result: unknown): YoutubeVideo[] {
   const out: YoutubeVideo[] = []
@@ -137,6 +137,124 @@ export function parseYoutube(result: unknown): YoutubeVideo[] {
     out.push({
       url: clean, videoId: str(it.video_id), title, channel: str(it.channel_name), channelUrl: realUrl(it.channel_url),
       views: num(it.views_count), timestamp: str(it.timestamp), seconds: num(it.duration_time_seconds), shorts: it.is_shorts === true, thumb: realUrl(it.thumbnail_url),
+      published: str(it.publication_date),
+    })
+  }
+  return out
+}
+
+// ── Google Trends (keywords_data/google_trends/explore, item_types google_trends_queries_list) ───
+// result {keywords, check_url, items[]}; google_trends_queries_list {data: {top: [{query, value}],
+// rising: [{query, value}]}}: top value = 0-100 relative popularity, rising value = % increase over
+// the time range (Google shows "Breakout" above 5,000%). Recorded 2026-11-28 (trends_explore_live).
+
+export type TrendQuery = { query: string; value: number }
+export type TrendsQueries = { top: TrendQuery[]; rising: TrendQuery[]; checkUrl: string | null }
+
+export function parseTrendsQueries(result: unknown): TrendsQueries {
+  const out: TrendsQueries = { top: [], rising: [], checkUrl: isObj(result) ? realUrl(result.check_url) : null }
+  const list = (v: unknown): TrendQuery[] => arr(v).filter(isObj).flatMap((q) => {
+    const query = str(q.query)
+    const value = num(q.value)
+    return query && value != null ? [{ query: query.slice(0, 120), value }] : []
+  })
+  for (const it of items(result)) {
+    if (it.type !== "google_trends_queries_list" || !isObj(it.data)) continue
+    out.top.push(...list(it.data.top))
+    out.rising.push(...list(it.data.rising))
+  }
+  return out
+}
+
+// ── Forums on a Google results page ─────────────────────────────────────────────────────────────
+// Two shapes: the "Discussions and forums" box (discussions_and_forums → items[]
+// discussions_and_forums_element {title, url, domain, source, timestamp, posts_count}), and
+// organic results from forums (website_name "Reddit · r/ottawa", breadcrumb "12 comments · 3 weeks
+// ago"). Live pages link through Google redirects: those threads have no address and are left out.
+
+export type ForumThread = { url: string; title: string; site: string; community: string | null; replies: number | null; postedAt: string | null; ago: string | null }
+
+const FORUM_HOST = /(^|\.)(reddit\.com|quora\.com|stackexchange\.com|tripadvisor\.[a-z.]+|houzz\.com|bogleheads\.org|city-data\.com)$|(^|\.)forums?\.|community\./i
+const forumHost = (u: string) => { try { return new URL(u).hostname.replace(/^www\./, "").toLowerCase() } catch { return "" } }
+const siteName = (host: string, fallback: string | null) => {
+  if (/reddit\.com$/.test(host)) return "Reddit"
+  if (/quora\.com$/.test(host)) return "Quora"
+  if (/facebook\.com$/.test(host)) return "Facebook group"
+  return fallback ?? host
+}
+
+/** "12 comments · 3 weeks ago" → replies 12, ago "3 weeks ago". */
+export function forumMeta(s: unknown): { replies: number | null; ago: string | null } {
+  const t = str(s)?.replace(/\s+/g, " ") ?? ""
+  const m = t.match(/([\d,.]+)\s*(k)?\+?\s*(comments?|answers?|posts?|replies|reply|repl)/i)
+  const replies = m ? Math.round(Number(m[1].replace(/,/g, "")) * (m[2] ? 1000 : 1)) : null
+  const a = t.match(/(\d+\s+(?:minute|hour|day|week|month|year)s?\s+ago)/i)
+  return { replies: Number.isFinite(replies as number) ? replies : null, ago: a ? a[1].toLowerCase() : null }
+}
+
+export function parseForums(result: unknown): ForumThread[] {
+  const out: ForumThread[] = []
+  const seen = new Set<string>()
+  const push = (t: ForumThread) => { const k = t.url.replace(/[?#].*$/, "").replace(/\/+$/, ""); if (!seen.has(k)) { seen.add(k); out.push(t) } }
+  for (const it of items(result)) {
+    if (it.type === "discussions_and_forums") {
+      for (const e of arr(it.items).filter(isObj)) {
+        const url = realUrl(e.url)
+        const title = str(e.title)
+        if (!url || !title) continue
+        const host = forumHost(url)
+        push({ url, title: title.slice(0, 160), site: siteName(host, str(e.source)), community: null, replies: num(e.posts_count), postedAt: str(e.timestamp), ago: null })
+      }
+    }
+    if (it.type === "organic") {
+      const url = realUrl(it.url)
+      const title = str(it.title)
+      if (!url || !title) continue
+      const host = forumHost(url)
+      const wn = str(it.website_name)?.replace(/\u00a0/g, " ") ?? null
+      if (!FORUM_HOST.test(host) && !/^(reddit|quora)\b/i.test(wn ?? "")) continue
+      const meta = forumMeta(it.breadcrumb)
+      const community = wn?.match(/·\s*(r\/[\w-]+)/)?.[1] ?? (url.match(/reddit\.com\/(r\/[\w-]+)/i)?.[1] ?? null)
+      push({ url, title: title.replace(/\s*:\s*r\/[\w-]+\s*$/i, "").slice(0, 160), site: siteName(host, wn?.split("·")[0].trim() ?? null), community, replies: meta.replies, postedAt: str(it.timestamp), ago: meta.ago })
+    }
+  }
+  return out
+}
+
+// ── Instagram posts on a Google results page (site:instagram.com …) ─────────────────────────────
+// Recorded 2026-11-28 (serp_instagram_live): organic {title (the caption's first line),
+// description (caption text), breadcrumb "1.8K+ likes · 7 months ago", website_name
+// "Instagram · handle", url}. Live urls are Google redirects (left out); standard mode resolves them.
+// The caption is returned for the writer's understanding only and is never stored.
+
+export type IgSerpPost = { url: string; handle: string | null; likes: number | null; likesPlus: boolean; ago: string | null; rank: number; caption: string }
+
+/** "1.8K+ likes · 7 months ago" → likes 1800 (at least), ago "7 months ago". */
+export function igMeta(s: unknown): { likes: number | null; likesPlus: boolean; ago: string | null } {
+  const t = str(s)?.replace(/\s+/g, " ") ?? ""
+  const m = t.match(/([\d,.]+)\s*([km])?\s*(\+)?\s*likes?/i)
+  const mult = m?.[2]?.toLowerCase() === "m" ? 1_000_000 : m?.[2] ? 1000 : 1
+  const likes = m ? Math.round(Number(m[1].replace(/,/g, "")) * mult) : null
+  const a = t.match(/(\d+\s+(?:minute|hour|day|week|month|year)s?\s+ago)/i)
+  return { likes: likes != null && Number.isFinite(likes) ? likes : null, likesPlus: !!m?.[3], ago: a ? a[1].toLowerCase() : null }
+}
+
+export function parseInstagramSerp(result: unknown): IgSerpPost[] {
+  const out: IgSerpPost[] = []
+  for (const it of items(result)) {
+    if (it.type !== "organic") continue
+    const url = realUrl(it.url)
+    if (!url) continue
+    const u = url.match(/^https?:\/\/(?:www\.)?instagram\.com\/(?:([A-Za-z0-9_.]+)\/)?(p|reel|reels|tv)\/([A-Za-z0-9_-]+)/i)
+    if (!u) continue // profiles, explore and "popular" pages are not posts
+    const wn = str(it.website_name)?.replace(/ /g, " ") ?? ""
+    const handle = wn.match(/Instagram\s*·\s*([A-Za-z0-9_.]+)/i)?.[1] ?? u[1] ?? null
+    const meta = igMeta(it.breadcrumb)
+    out.push({
+      url: `https://www.instagram.com/${u[2].toLowerCase() === "p" ? "p" : "reel"}/${u[3]}/`,
+      handle, likes: meta.likes, likesPlus: meta.likesPlus, ago: meta.ago,
+      rank: num(it.rank_group) ?? out.length + 1,
+      caption: `${str(it.title) ?? ""} ${str(it.description) ?? ""}`.trim().slice(0, 500),
     })
   }
   return out

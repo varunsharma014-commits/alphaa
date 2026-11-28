@@ -24,7 +24,12 @@ import { z } from "zod/v4"
 import { zodOutputFormat } from "@anthropic-ai/sdk/helpers/zod"
 import { db } from "@/lib/db"
 import { claudeFor } from "@/lib/claude"
-import { dataforseoConfigured, youtubeSearch } from "@/lib/dataforseo"
+import { dataforseoConfigured, forumSearch, googleTrendsQueries, instagramSearch, youtubeSearch } from "@/lib/dataforseo"
+import { countryFor, COUNTRY_NAME, type IgSerpPost } from "@/lib/dataforseo-parse"
+import { ageDays, forumFact, forumGate, isBreakout, riseFact, risingGate, threadLine, trendsUrl } from "@/lib/niche-trends"
+import { engagementRate, formatOf, hookOf, median, metricLine, PLATFORM_LABEL, rankNiche, type ForumItem, type NicheItem, type NicheMetrics, type NichePlatform, type NicheSource, type Raw, type RisingItem } from "@/lib/niche-rank"
+export { engagementRate, formatOf, hookOf, median, metricLine, PLATFORM_LABEL, rankNiche }
+export type { ForumItem, NicheItem, NicheMetrics, NichePlatform, NicheSource, RisingItem }
 import { businessDiscovery, hashtagTopMedia, igAccess, type IgMedia, type IgState } from "@/lib/social/meta-insights"
 import { buildAccountDossier, socialLinks } from "@/lib/personal/research"
 import { safeFetch } from "@/lib/safe-fetch"
@@ -40,40 +45,6 @@ const RUN_STALE_MS = 20 * 60_000
 const HAIKU = "claude-haiku-4-5"
 const SONNET = "claude-sonnet-5-5"
 
-/** tiktok and facebook only appear in rows saved before 2026-11-28. */
-export type NichePlatform = "instagram" | "youtube" | "tiktok" | "facebook" | "meta_ad"
-export type NicheSource = "hashtag" | "keyword" | "rival" | "ad"
-export type NicheMetrics = { likes?: number; comments?: number; shares?: number; views?: number; followers?: number; daysRunning?: number }
-export type NicheItem = {
-  id: string
-  url: string
-  platform: NichePlatform
-  source: NicheSource
-  handle: string | null
-  /** The hashtag / keyword / rival name that found it. */
-  via: string | null
-  metrics: NicheMetrics
-  postedAt: string | null
-  /** One sentence, our words: what the post is. Never the caption. */
-  about: string
-  why: string
-  angle: string
-  /** Cover image URL from the platform (private reference view only, never reused). Expires. */
-  thumb?: string | null
-  /** Video length in seconds, when the platform says. */
-  duration?: number | null
-  /** The post's own opening line (≤140 chars, hashtags/links removed), shown in quotes with the source. */
-  hook?: string | null
-  /** 1-2 word format tag read from the post itself (Reel, Carousel, POV, Tutorial…). */
-  format?: string | null
-  /** Interactions per view (or per follower), and how many times the scrape's median that is. */
-  rate?: number | null
-  lift?: number | null
-  /** The writer's verdict: does this post really belong to the owner's niche? */
-  fit?: boolean
-  /** "views" = lift is views against the pull's median (YouTube); else engagement. */
-  liftKind?: "views" | "engagement"
-}
 export type NichePosts = {
   v: 1
   status: "running" | "ready" | "failed"
@@ -85,6 +56,14 @@ export type NichePosts = {
   instagram?: InstagramState
   /** Competitors' Instagram accounts read through Business Discovery: counts and links only, never captions or images. */
   rivalsIg?: RivalIg[]
+  /** Trending in your niche (2026-11-28): rising Google searches and active forum threads. */
+  rising?: RisingItem[]
+  forums?: ForumItem[]
+  /** The Google Trends term and the forum search this look used. */
+  trendTerm?: string | null
+  forumQuery?: string | null
+  /** DataForSEO spend for this look, USD (each task's own cost). */
+  cost?: number
 }
 export type RivalIg = { name: string; username: string; followers: number | null; mediaCount: number | null; at: string; posts: { url: string; type: string | null; likes: number | null; comments: number | null; views: number | null; postedAt: string | null }[] }
 export type InstagramState = "on" | "pending" | "connect"
@@ -93,7 +72,6 @@ const igState = (st: IgState): InstagramState => (st.state === "on" ? "on" : st.
 export const nicheEnabled = () => dataforseoConfigured() || !!process.env.META_AD_LIBRARY_TOKEN
 export const adLibraryEnabled = () => !!process.env.META_AD_LIBRARY_TOKEN
 
-export const PLATFORM_LABEL: Record<NichePlatform, string> = { instagram: "Instagram", youtube: "YouTube", tiktok: "TikTok", facebook: "Facebook", meta_ad: "Facebook & Instagram ad" }
 
 const n = (x: number) => Math.round(x).toLocaleString("en-US")
 const str = (v: unknown): string | null => (typeof v === "string" && v.trim() ? v.trim() : null)
@@ -105,66 +83,6 @@ const dateOnly = (v: unknown): string | null => {
   const t = Date.parse(s)
   return Number.isFinite(t) ? new Date(t).toISOString().slice(0, 10) : null
 }
-const humanDay = (d: string) => new Date(`${d}T12:00:00Z`).toLocaleDateString("en-US", { month: "short", day: "numeric", timeZone: "UTC" })
-
-/** The metrics as one plain line (also the only numbers the writer may use). */
-export function metricLine(i: Pick<NicheItem, "metrics" | "postedAt" | "platform">): string {
-  const m = i.metrics
-  const parts: string[] = []
-  if (m.daysRunning != null) parts.push(`running for ${n(m.daysRunning)} days`)
-  if (m.views != null && m.views > 0) parts.push(`${n(m.views)} views`)
-  if (m.likes != null) parts.push(`${n(m.likes)} likes`)
-  if (m.comments != null) parts.push(`${n(m.comments)} comments`)
-  if (m.shares != null && m.shares > 0) parts.push(`${n(m.shares)} shares`)
-  if (m.followers != null && m.followers > 0) parts.push(`${n(m.followers)} followers`)
-  if (i.postedAt && i.platform !== "meta_ad") parts.push(`posted ${humanDay(i.postedAt)}`)
-  if (i.postedAt && i.platform === "meta_ad") parts.push(`since ${humanDay(i.postedAt)}`)
-  return parts.join(" · ")
-}
-
-type Raw = Omit<NicheItem, "id" | "about" | "why" | "angle"> & { caption: string; kind?: string | null; /** Rough age (YouTube says "2 years ago"): for the freshness filter only, never shown. */ ageAt?: string | null }
-
-/** The post's own opening line: first line, no hashtags, mentions or links, at most 140 characters. */
-export function hookOf(caption: string): string | null {
-  const line = caption.split(/\n+/).map((l) => l.replace(/https?:\/\/\S+/g, "").replace(/[#@][\p{L}\p{N}_.]+/gu, "").replace(/\s+/g, " ").trim()).find((l) => l.length >= 12)
-  if (!line) return null
-  if (line.length <= 140) return line
-  const cut = line.slice(0, 140)
-  return `${cut.slice(0, Math.max(cut.lastIndexOf(" "), 60)).trim()}…`
-}
-
-/** A 1-2 word format tag, read from the post type and its own words. */
-export function formatOf(caption: string, kind: string | null | undefined, platform: NichePlatform): string | null {
-  const c = caption.toLowerCase()
-  if (platform === "meta_ad") return "Long-running ad"
-  if (/\bpov\b/.test(c)) return "POV"
-  if (/\b(how to|tutorial|step[- ]by[- ]step|here'?s how|tips?)\b/.test(c)) return "Tutorial"
-  if (/\b(before (and|&) after|transformation)\b/.test(c)) return "Before & after"
-  if (/\b(behind the scenes|bts|day in the life)\b/.test(c)) return "Behind the scenes"
-  if (/^\s*\d+\s+(ways|tips|things|mistakes|reasons)\b/.test(c)) return "List"
-  if (/\b(founder|ceo|i started|i built|my business)\b/.test(c)) return "Founder story"
-  if (/\b(review|testimonial|customer said)\b/.test(c)) return "Testimonial"
-  if (/\?\s*$/.test(c.split("\n")[0] ?? "")) return "Question hook"
-  if (platform === "youtube") return kind === "shorts" ? "Short video" : "Video"
-  if (kind === "Sidecar" || kind === "CAROUSEL_ALBUM") return "Carousel"
-  if (kind === "Video" || kind === "clips" || kind === "VIDEO" || kind === "REELS" || platform === "tiktok") return platform === "tiktok" ? "Short video" : "Reel"
-  if (kind === "Image" || kind === "IMAGE") return "Photo"
-  return null
-}
-
-/** Interactions per view, or per follower when views aren't reported. Null when there's no base. */
-export function engagementRate(m: NicheMetrics): number | null {
-  const inter = (m.likes ?? 0) + (m.comments ?? 0) + (m.shares ?? 0)
-  const base = m.views && m.views > 0 ? m.views : m.followers && m.followers > 0 ? m.followers : null
-  return base ? inter / base : null
-}
-export function median(xs: number[]): number | null {
-  if (!xs.length) return null
-  const a = [...xs].sort((x, y) => x - y)
-  const k = Math.floor(a.length / 2)
-  return a.length % 2 ? a[k] : (a[k - 1] + a[k]) / 2
-}
-
 /** One Instagram post from Meta's API (counts, link, type, date; never the caption). */
 function fromIgMedia(m: IgMedia, source: NicheSource, via: string, handle: string | null, followers: number | null): Raw | null {
   if (!m.url) return null
@@ -178,8 +96,9 @@ function fromIgMedia(m: IgMedia, source: NicheSource, via: string, handle: strin
 }
 
 /** One YouTube video from DataForSEO's YouTube results (views from YouTube). */
-function fromYoutube(v: { url: string; title: string; channel: string | null; views: number | null; timestamp: string | null; seconds: number | null; shorts: boolean; thumb: string | null }, via: string): Raw | null {
+function fromYoutube(v: { url: string; title: string; channel: string | null; views: number | null; timestamp: string | null; seconds: number | null; shorts: boolean; thumb: string | null; published?: string | null }, via: string): Raw | null {
   if (!v.url || v.views == null) return null
+  const age = ageDays(v.published, v.timestamp)
   return {
     url: v.url, platform: "youtube", source: "keyword", via, handle: v.channel,
     metrics: { views: v.views },
@@ -190,6 +109,20 @@ function fromYoutube(v: { url: string; title: string; channel: string | null; vi
     duration: v.seconds,
     kind: v.shorts ? "shorts" : "video",
     ageAt: v.timestamp,
+    ageDays: age,
+  }
+}
+
+/** One Instagram post from Google's results (link, handle, Google's like count and age; the caption only for the writer). */
+function fromIgSerp(p: IgSerpPost, via: string): Raw {
+  return {
+    url: p.url, platform: "instagram", source: "google", via, handle: p.handle,
+    metrics: p.likes != null ? { likes: p.likes, ...(p.likesPlus ? { likesAtLeast: true } : {}) } : {},
+    postedAt: null,
+    caption: p.caption,
+    kind: /\/reel\//.test(p.url) ? "REELS" : null,
+    ageDays: ageDays(p.ago),
+    googleRank: p.rank,
   }
 }
 
@@ -243,17 +176,21 @@ async function metaAds(terms: string[], country: string): Promise<Raw[]> {
 const TermSchema = z.object({
   hashtags: z.array(z.string()).describe("3 to 4 Instagram hashtags without #, lowercase, no spaces, that people in this niche and area actually use"),
   keywords: z.array(z.string()).describe("1 or 2 short search phrases (2-4 words) customers of this business would search on YouTube"),
+  trend: z.string().describe("ONE short head term (1-3 words) for Google Trends: the main service customers search for, no city, no brand (e.g. teeth whitening, roof repair, local seo)"),
+  forum: z.string().describe("ONE search (3-7 words) that finds forum threads (Reddit, Quora, local groups) where this business's customers discuss the service; may include the city"),
 })
 
 type Biz = { businessName: string | null; businessType: string | null; city: string | null; state: string | null }
 
-async function pickTerms(u: Biz): Promise<{ hashtags: string[]; keywords: string[] }> {
+async function pickTerms(u: Biz): Promise<{ hashtags: string[]; keywords: string[]; trend: string | null; forum: string | null }> {
   const type = u.businessType?.trim()
   const city = u.city?.trim()
   const slug = (s: string) => s.toLowerCase().normalize("NFKD").replace(/[^a-z0-9]/g, "")
   const fallback = {
     hashtags: [type && city ? slug(`${city}${type}`) : null, type ? slug(type) : null].filter((x): x is string => !!x && x.length >= 3 && x.length <= 40),
     keywords: type ? [`${type}${city ? ` ${city}` : ""}`.toLowerCase()] : [],
+    trend: type ? type.toLowerCase().split(/[,/(]/)[0].trim().split(/\s+/).slice(0, 3).join(" ") || null : null,
+    forum: type ? `${type}${city ? ` ${city}` : ""} reddit`.toLowerCase() : null,
   }
   if (!type) return fallback
   try {
@@ -268,7 +205,8 @@ Never use a tag whose main word also means something else in another language or
     const out = msg.parsed_output
     const hashtags = Array.from(new Set((out?.hashtags ?? []).map((h) => slug(h.replace(/^#/, ""))).filter((h) => h.length >= 3 && h.length <= 40 && !/^(fyp|foryou|love|instagood|viral)$/.test(h)))).slice(0, 4)
     const keywords = Array.from(new Set((out?.keywords ?? []).map((k) => k.trim().toLowerCase()).filter((k) => k.length >= 3 && k.length <= 60))).slice(0, 2)
-    return { hashtags: hashtags.length ? hashtags : fallback.hashtags, keywords: keywords.length ? keywords : fallback.keywords }
+    const one = (v: string | undefined, max: number) => { const t = (v ?? "").replace(/[#"]/g, "").replace(/\s+/g, " ").trim().toLowerCase(); return t.length >= 3 && t.length <= max ? t : null }
+    return { hashtags: hashtags.length ? hashtags : fallback.hashtags, keywords: keywords.length ? keywords : fallback.keywords, trend: one(out?.trend, 40) ?? fallback.trend, forum: one(out?.forum, 80) ?? fallback.forum }
   } catch (err) {
     console.error("[niche] terms", err instanceof Error ? err.message : err)
     return fallback
@@ -305,79 +243,6 @@ async function rivalSocials(userId: string): Promise<{ name: string; instagram?:
   return out
 }
 
-// ── Ranking ──────────────────────────────────────────────────────────────────
-
-function engagement(m: NicheMetrics): number {
-  return (m.likes ?? 0) + 2 * (m.comments ?? 0) + 3 * (m.shares ?? 0) + (m.views ?? 0) / 50
-}
-
-const interactions = (m: NicheMetrics) => (m.likes ?? 0) + (m.comments ?? 0) + (m.shares ?? 0)
-
-/**
- * What a post is judged on, and the group it's judged within: YouTube by views, posts with a
- * follower or view count by engagement rate, hashtag posts (Meta gives no follower count for
- * them) by interactions against the other top posts of that hashtag.
- */
-function measureOf(r: Raw): { group: string; value: number | null; kind: "views" | "engagement" } {
-  if (r.platform === "youtube") return { group: "youtube", value: r.metrics.views ?? null, kind: "views" }
-  const rate = engagementRate(r.metrics)
-  if (rate != null) return { group: `${r.platform}:${r.source}:rate`, value: rate, kind: "engagement" }
-  if (r.source === "hashtag") return { group: `${r.platform}:hashtag:${r.via ?? ""}`, value: interactions(r.metrics), kind: "engagement" }
-  return { group: "none", value: null, kind: "engagement" }
-}
-
-/** Best first within each source group, then taken in turn so one platform doesn't fill the list. */
-function rank(raw: Raw[], ownHandles: Set<string>): Raw[] {
-  const cutoff = Date.now() - 120 * DAY
-  const ytCutoff = Date.now() - 365 * DAY
-  const seen = new Set<string>()
-  const ok = raw.filter((r) => {
-    if (seen.has(r.url)) return false
-    seen.add(r.url)
-    if (r.handle && ownHandles.has(r.handle.toLowerCase().replace(/^@/, ""))) return false
-    if (r.platform === "meta_ad") return true
-    if (r.postedAt && Date.parse(r.postedAt) < cutoff) return false
-    if (r.ageAt && Date.parse(r.ageAt) < ytCutoff) return false
-    return engagement(r.metrics) >= 10
-  })
-  // Engagement gate: only posts that beat the median of their own group in this same pull (ads are
-  // judged by how long they've run instead). A post with nothing to compare can't be judged and is left out.
-  const groups0 = new Map<string, { r: Raw; v: number }[]>()
-  for (const r of ok) {
-    if (r.platform === "meta_ad") continue
-    const m = measureOf(r)
-    r.liftKind = m.kind
-    if (m.value == null) continue
-    groups0.set(m.group, [...(groups0.get(m.group) ?? []), { r, v: m.value }])
-  }
-  const passes = new Set<Raw>()
-  for (const list of groups0.values()) {
-    const mid = median(list.map((x) => x.v))
-    for (const x of list) {
-      x.r.rate = x.v
-      x.r.lift = mid ? x.v / mid : null
-      if (mid != null && x.v > mid) passes.add(x.r)
-    }
-  }
-  for (let i = ok.length - 1; i >= 0; i--) if (ok[i].platform !== "meta_ad" && !passes.has(ok[i])) ok.splice(i, 1)
-  const score = (r: Raw) => (r.platform === "meta_ad" ? r.metrics.daysRunning ?? 0 : r.lift ?? 0)
-  const groups = new Map<string, Raw[]>()
-  for (const r of ok) {
-    const k = r.platform === "meta_ad" ? "ad" : r.source === "rival" ? `rival:${r.platform}` : r.platform
-    groups.set(k, [...(groups.get(k) ?? []), r])
-  }
-  for (const g of groups.values()) g.sort((a, b) => score(b) - score(a))
-  const order = ["ad", "rival:instagram", "instagram", "youtube"].filter((k) => groups.has(k))
-  const out: Raw[] = []
-  for (let i = 0; out.length < 8 && order.some((k) => (groups.get(k)?.length ?? 0) > i); i++) {
-    for (const k of order) {
-      const r = groups.get(k)?.[i]
-      if (r && out.length < 8) out.push(r)
-    }
-  }
-  return out
-}
-
 // ── Writing: paraphrase, why it works, your version ──────────────────────────
 
 const WriteSchema = z.object({
@@ -404,7 +269,8 @@ function copies(text: string, caption: string, k = 8): boolean {
 async function describe(items: (Raw & { id: string })[], u: Biz): Promise<NicheItem[]> {
   const fallback = (r: Raw & { id: string }): NicheItem => ({
     ...strip(r),
-    hook: hookOf(r.caption),
+    // Google's Instagram results: the caption is for understanding only, never stored or quoted.
+    hook: r.source === "google" ? null : hookOf(r.caption),
     format: formatOf(r.caption, r.kind, r.platform),
     about: r.platform === "meta_ad" ? `An ad from ${r.handle ?? "a business in your niche"} that is still running.` : r.platform === "youtube" ? `A YouTube video from ${r.handle ?? "a channel in your niche"}${r.via ? ` found for “${r.via}”` : ""}.` : `A ${PLATFORM_LABEL[r.platform]} post from ${r.handle ? `@${r.handle.replace(/^@/, "")}` : "an account in your niche"}${r.via && r.source !== "rival" ? ` found under ${r.source === "hashtag" ? `#${r.via}` : `“${r.via}”`}` : ""}.`,
     why: "",
@@ -465,13 +331,22 @@ async function build(userId: string): Promise<Omit<NichePosts, "v" | "status" | 
   const tags = terms.hashtags.slice(0, 2)
   const country = user.state && CA.test(user.state.trim()) ? "CA" : "US"
   const phrase = terms.keywords[0] ?? (user.businessType ? `${user.businessType} tips` : null)
+  // Trends + forums use the shared country rules (state, city markers, .ca/.co.uk/.com.au).
+  const cc = countryFor({ city: user.city, state: user.state, websiteUrl: user.websiteUrl })
+  let cost = 0
+  const onCost = (usd: number) => { if (usd > 0) cost += usd }
 
-  const [ig, rIg, yt, ads] = await Promise.all([
+  // Instagram without Meta: the posts Google shows for the niche (until hashtag search is approved).
+  const igQuery = !st.can.hashtags && (terms.trend || phrase) ? `${terms.trend ?? phrase} reel` : null
+  const [ig, rIg, yt, ads, tq, threads, igGoogle] = await Promise.all([
     // Instagram through Meta's own API, only when the connected account allows it.
     (async () => { const out: { m: IgMedia; tag: string }[] = []; for (const t of tags) for (const m of await hashtagTopMedia(userId, st, t)) out.push({ m, tag: t }); return out })(),
     Promise.all(rivalIg.slice(0, 2).map(async (r) => ({ r, d: await businessDiscovery(st, r.user, 12) }))),
-    phrase ? youtubeSearch(phrase, { country: country.toLowerCase(), mode: "standard", max: 20 }) : Promise.resolve([]),
+    phrase ? youtubeSearch(phrase, { country: country.toLowerCase(), mode: "standard", max: 20, onCost }) : Promise.resolve([]),
     metaAds([...rivals.map((r) => r.name), ...terms.keywords].filter(Boolean), country),
+    terms.trend ? googleTrendsQueries(terms.trend, { country: cc, mode: "standard", onCost }) : Promise.resolve(null),
+    terms.forum ? forumSearch(terms.forum, { city: user.city, state: user.state, websiteUrl: user.websiteUrl, mode: "standard", onCost }) : Promise.resolve(null),
+    igQuery ? instagramSearch(igQuery, { country: cc, mode: "standard", onCost }) : Promise.resolve(null),
   ])
   const raw: Raw[] = []
   for (const { m, tag } of ig) { const r = fromIgMedia(m, "hashtag", tag, null, null); if (r) raw.push(r) }
@@ -480,11 +355,15 @@ async function build(userId: string): Promise<Omit<NichePosts, "v" | "status" | 
     for (const m of d.media) { const r = fromIgMedia(m, "rival", rival.name, d.username, d.followers); if (r) raw.push(r) }
   }
   for (const v of yt) { const r = fromYoutube(v, phrase ?? ""); if (r) raw.push(r) }
+  for (const p of igGoogle ?? []) raw.push(fromIgSerp(p, igQuery ?? ""))
   raw.push(...ads)
   if (ig.length) sources.add("Instagram")
+  if (igGoogle?.length) sources.add("Instagram (from Google)")
   if (rIg.some((x) => x.d?.media.length)) sources.add("your competitors’ Instagram")
   if (yt.length) sources.add("YouTube")
   if (ads.length) sources.add("the Meta Ad Library")
+  if (tq?.rising.length) sources.add("Google Trends")
+  if (threads?.length) sources.add("forums")
 
   // The owner's own handles never count as "your niche".
   const s = await db.user.findUnique({ where: { id: userId }, select: { websiteUrl: true } })
@@ -496,7 +375,7 @@ async function build(userId: string): Promise<Omit<NichePosts, "v" | "status" | 
       for (const u of Object.values(links)) { const h = u.match(/\.com\/@?([A-Za-z0-9_.\-]+)/)?.[1]; if (h) own.add(h.toLowerCase()) }
     } catch { /* fine */ }
   }
-  const top = rank(raw, own).map((r) => ({ ...r, id: hash(r.url) }))
+  const top = rankNiche(raw, own).map((r) => ({ ...r, id: hash(r.url) }))
   // Off-niche posts (the writer says they're about something else) never get stored.
   const items = (await describe(top, user)).filter((i) => i.fit !== false)
   const at = new Date().toISOString()
@@ -504,7 +383,58 @@ async function build(userId: string): Promise<Omit<NichePosts, "v" | "status" | 
     name: rival.name, username: d.username, followers: d.followers, mediaCount: d.mediaCount, at,
     posts: d.media.slice(0, 12).map((m) => ({ url: m.url, type: m.product ?? m.type, likes: m.likes, comments: m.comments, views: m.views, postedAt: m.postedAt })),
   }] : [])
-  return { terms: [...(st.can.hashtags ? terms.hashtags.map((h) => `#${h}`) : []), ...terms.keywords], sources: [...sources], items, instagram: igState(st), rivalsIg }
+  // Trending: rising Google searches + active forum threads, gated in code, then one cheap writer
+  // pass for the niche verdict and the owner's angle (numbers checked against each fact).
+  const where = COUNTRY_NAME[cc]
+  const risingRaw = terms.trend && tq ? risingGate(tq.rising, { term: terms.trend, ownName: user.businessName }) : []
+  const rising0: RisingItem[] = risingRaw.map((q) => ({ id: hash(`rise:${cc}:${q.query.toLowerCase()}`), query: q.query, value: q.value, breakout: isBreakout(q.value), geo: cc, where, url: trendsUrl(q.query, cc), fact: riseFact(q, where), angle: "" }))
+  const forums0: ForumItem[] = forumGate(threads ?? []).map((t) => ({ id: hash(`forum:${t.url}`), url: t.url, title: t.title, site: t.site, community: t.community, replies: t.replies, ageDays: t.ageDays, line: threadLine(t), fact: forumFact(t), angle: "" }))
+  const verdicts = await describeTrends([...rising0.map((r) => ({ id: r.id, kind: "search" as const, fact: r.fact })), ...forums0.map((f) => ({ id: f.id, kind: "forum" as const, fact: f.fact }))], user)
+  const withVerdict = <T extends { id: string; fact: string; angle: string; fit?: boolean }>(x: T): T => { const v = verdicts.get(x.id); return v ? { ...x, fit: v.fits, angle: v.angle } : x }
+  const rising = rising0.map(withVerdict).filter((r) => r.fit !== false).slice(0, 5)
+  const forums = forums0.map(withVerdict).filter((f) => f.fit !== false).slice(0, 4)
+
+  return {
+    terms: [...(st.can.hashtags ? terms.hashtags.map((h) => `#${h}`) : []), ...terms.keywords], sources: [...sources], items, instagram: igState(st), rivalsIg,
+    rising, forums, trendTerm: terms.trend, forumQuery: terms.forum, cost: Math.round(cost * 100000) / 100000,
+  }
+}
+
+const TrendSchema = z.object({
+  items: z.array(z.object({
+    id: z.string(),
+    fits: z.boolean().describe("true only if this search or thread is about this business's own service and customers; false for another company's product or brand name, a far away city, or an unrelated meaning"),
+    angle: z.string().describe("One sentence to the owner: the post they could make about their own business that answers this. Never copy the thread title."),
+  })),
+})
+
+/** Haiku: niche verdict + the owner's angle per rising search / thread. An angle with a number not in its fact is dropped. */
+async function describeTrends(list: { id: string; kind: "search" | "forum"; fact: string }[], u: Biz): Promise<Map<string, { fits: boolean; angle: string }>> {
+  const out = new Map<string, { fits: boolean; angle: string }>()
+  if (!list.length) return out
+  try {
+    const msg = await anthropic.messages.parse({
+      model: HAIKU,
+      max_tokens: 1500,
+      output_config: { format: zodOutputFormat(TrendSchema) },
+      messages: [{ role: "user", content: `A ${u.businessType ?? "small business"}${u.city ? ` in ${u.city}${u.state ? `, ${u.state}` : ""}` : ""}${u.businessName ? ` (${u.businessName})` : ""} wants to post about what is trending in its niche.
+For each item say whether it really fits this business ("fits"), and write "angle": one plain sentence to the owner, using "you", for a post about their own business that answers it. Use no numbers except ones in that item's FACT. Never say "best", "#1", "leading" or "viral". No dashes.
+
+${list.map((x) => `ID: ${x.id}\nKIND: ${x.kind === "search" ? "a Google search that is rising" : "a forum thread people are replying to"}\nFACT: ${x.fact}`).join("\n\n")}` }],
+    })
+    const byId = new Map(list.map((x) => [x.id, x]))
+    for (const v of msg.parsed_output?.items ?? []) {
+      const src = byId.get(v.id)
+      if (!src) continue
+      const allowed = new Set(numbers(src.fact))
+      const a = v.angle.trim().replace(/\s+/g, " ").slice(0, 240)
+      const okAngle = a && !numbers(a).some((x) => !allowed.has(x)) && !/\b(best|#1|leading|viral)\b/i.test(a) && !/[—–]/.test(a)
+      out.set(v.id, { fits: v.fits, angle: okAngle ? a : "" })
+    }
+  } catch (err) {
+    console.error("[niche] trends describe", err instanceof Error ? err.message : err)
+  }
+  return out
 }
 
 export async function latestNichePosts(userId: string): Promise<(NichePosts & { rowId: string }) | null> {
@@ -574,6 +504,20 @@ export async function nicheFacts(userId: string): Promise<{ key: string; text: s
     key: `niche:${i.id}`,
     text: `${i.platform === "meta_ad" ? "An ad" : i.platform === "youtube" ? "A YouTube video" : `A ${PLATFORM_LABEL[i.platform]} post`}${i.handle ? ` by ${i.handle}` : ""} in your niche (${metricLine(i)}): ${i.about}${i.why ? ` Why it works: ${i.why}` : ""}`,
   }))
+}
+
+/**
+ * Rising Google searches and active forum threads as facts (week plan, insights ideas, ad plans):
+ * `trend:rise:<id>` / `trend:forum:<id>`. The text carries the only numbers a writer may use, so
+ * the usual number check applies. Only from a look in the last 14 days.
+ */
+export async function trendFacts(userId: string): Promise<{ key: string; text: string }[]> {
+  const p = await lastReadyNichePosts(userId)
+  if (!p || Date.now() - Date.parse(p.at) > 14 * DAY) return []
+  return [
+    ...(p.rising ?? []).slice(0, 3).map((r) => ({ key: `trend:rise:${r.id}`, text: r.fact })),
+    ...(p.forums ?? []).slice(0, 2).map((f) => ({ key: `trend:forum:${f.id}`, text: f.fact })),
+  ]
 }
 
 /** What the thread shows. `kick` starts a background refresh when the last one is over a week old. */

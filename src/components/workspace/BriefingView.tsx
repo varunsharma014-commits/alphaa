@@ -205,6 +205,19 @@ export function BriefingView({ data, notice }: { data: BriefingData; notice?: Me
 
       <AiRow cards={data.ai} open={open} pages={data.pagesInProgress} />
 
+      {data.trending && (
+        <List card label="Trending in your niche">
+          <ListRow
+            lead={<RowIcon><Glyph name="trend" size={18} /></RowIcon>}
+            title={data.trending.title}
+            meta={<><span className="ax-proof">{data.trending.pill}</span><span>Trending in your niche · {data.trending.meta}</span></>}
+            href={data.trending.href}
+            chevron
+            label={`${data.trending.title}. See what’s trending in your niche`}
+          />
+        </List>
+      )}
+
       <SectionHeader title="Calls and leads" sub={h.total != null ? "Last 30 days, from every source that’s connected." : "Every call and lead I can count, once its source is connected."} />
       {setupMode ? (
         <section className="ax-card xb-num">

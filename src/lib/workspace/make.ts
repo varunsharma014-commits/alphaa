@@ -5,6 +5,8 @@ import type { User } from "@prisma/client"
 import { db } from "@/lib/db"
 import { hasPro } from "@/lib/billing"
 import { lastReadyNichePosts } from "@/lib/niche-posts"
+import { webTrendId } from "@/lib/niche-trends"
+import type { Trend } from "@/lib/trends"
 import { writePost, writeSocial } from "@/lib/content"
 import { renderSocialCard } from "@/lib/social-card"
 import { ensureBrandKit } from "@/lib/brand-kit"
@@ -43,6 +45,34 @@ export async function makeFromNiche(user: User, itemId: string): Promise<Made | 
   const topic = item.angle || `A post for your business in the spirit of this: ${item.about}`
   const context = `A ${item.platform === "meta_ad" ? "long-running ad" : "post"} in this business's niche is getting attention. What it is: ${item.about}${item.why ? ` Why it works: ${item.why}` : ""} Make an original post for this business in the same spirit. Never copy or mention the other account.`
   tallyUsage(user.id, "niche_version")
+  return social(user, topic, context)
+}
+
+/**
+ * "Make my version" of a trend (a rising Google search, a forum thread or a timely web item): an
+ * original social post for the brand that answers it. The context carries only the stored fact line
+ * (real numbers) and never the thread's posts. Null when the trend is no longer in the newest look.
+ */
+export async function makeFromTrend(user: User, id: string): Promise<Made | null> {
+  const p = await lastReadyNichePosts(user.id)
+  const rise = p?.rising?.find((r) => r.id === id)
+  const forum = rise ? null : p?.forums?.find((f) => f.id === id)
+  let topic = ""
+  let context = ""
+  if (rise) {
+    topic = rise.angle || `What people searching for “${rise.query}” want to know, answered by this business`
+    context = `${rise.fact} Write an original post that helps these searchers, about this business's own service. Only use numbers from that sentence, and only if it helps.`
+  } else if (forum) {
+    topic = forum.angle || `Answer the question behind “${forum.title}” for this business's customers`
+    context = `Customers are discussing this on ${forum.site}: “${forum.title}”. Write an original post that answers what they're asking, about this business's own service. Never quote the thread or mention who posted.`
+  } else {
+    const row = await db.mockActivity.findFirst({ where: { userId: user.id, type: "trends" }, orderBy: { createdAt: "desc" }, select: { metadata: true } })
+    const t = ((row?.metadata as { trends?: Trend[] } | null)?.trends ?? []).find((x) => x.url && webTrendId(x.url) === id)
+    if (!t) return null
+    topic = `${t.title}: what it means for this business's customers`
+    context = `Timely this week: ${t.title}${t.when ? ` (${t.when})` : ""}. ${t.why} Write an original post tying it to this business.`
+  }
+  tallyUsage(user.id, "trend_version")
   return social(user, topic, context)
 }
 

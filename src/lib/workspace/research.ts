@@ -7,7 +7,8 @@ import { db } from "@/lib/db"
 import { repurposablePosts } from "@/lib/repurpose"
 import { hasPro } from "@/lib/billing"
 import { latestInsights } from "@/lib/insights"
-import { engagementRate, lastReadyNichePosts, median, metricLine, nicheEnabled, PLATFORM_LABEL, type InstagramState, type NicheItem } from "@/lib/niche-posts"
+import { engagementRate, lastReadyNichePosts, median, metricLine, nicheEnabled, nicheRunning, PLATFORM_LABEL, type InstagramState, type NicheItem } from "@/lib/niche-posts"
+import { agoWords, niceWhen, paceLine, riseLabel, webTrendId } from "@/lib/niche-trends"
 import { nicheFitVerdicts } from "@/lib/niche-fit"
 import { claudeFor } from "@/lib/claude"
 import { getAgentSettings as settingsOf, saveAgentSettings } from "@/lib/agent/settings"
@@ -41,6 +42,42 @@ export type WorkingCard = {
   art: string
   rows: [string, string][]
   makeChip: Chip
+  /** YouTube: "312,000 views in 3 weeks" (views since posting). */
+  pace?: string | null
+  platform?: string
+  /** Instagram post found in Google's results (no Meta access). */
+  fromGoogle?: boolean
+}
+/** One trending search, forum thread or timely item: what it is, why (real numbers), the source link. */
+export type TrendRow = {
+  id: string
+  kind: "search" | "forum" | "web"
+  title: string
+  /** "+350%" / "Breakout" / "12 replies". */
+  pill: string | null
+  meta: string
+  /** The fact line with the real numbers. */
+  why: string
+  /** My version, one sentence (empty when the writer had none). */
+  angle: string
+  url: string
+  srcLabel: string
+}
+export type TrendingData = {
+  /** When I last looked (the weekly look or the owner's refresh). */
+  at: string | null
+  running: boolean
+  videos: WorkingCard[]
+  searches: TrendRow[]
+  forums: TrendRow[]
+  web: TrendRow[]
+  /** Where the trends come from right now ("YouTube, Google Trends, forums, a web search"). */
+  sources: string[]
+  /** One honest line about Instagram while Meta's review is open. */
+  instagramLine: string | null
+  /** What I looked up ("teeth whitening" in Canada), for the subtitle. */
+  term: string | null
+  where: string | null
 }
 export type IdeaRow = {
   kind: string
@@ -64,6 +101,7 @@ export type ResearchData = {
   instagram: InstagramState
   working: WorkingCard[]
   trends: Trend[]
+  trending: TrendingData
   ideas: IdeaRow[]
   hooks: IdeaRow[]
   moves: MoveCard[]
@@ -149,7 +187,8 @@ export async function getResearchData(user: User): Promise<ResearchData> {
   const mid = median(rates)
   const liftOf = (i: NicheItem) => i.lift ?? (() => { const r = i.rate ?? engagementRate(i.metrics); return r != null && mid ? r / mid : null })()
   const items = onTopic
-    .filter((i) => i.platform === "meta_ad" ? (i.metrics.daysRunning ?? 0) >= 30 : (liftOf(i) ?? 0) > 1)
+    // Google-ranked Instagram posts with no counts are kept by position (labelled "#N on Google").
+    .filter((i) => i.platform === "meta_ad" ? (i.metrics.daysRunning ?? 0) >= 30 : i.source === "google" && i.lift == null ? !!i.googleRank : (liftOf(i) ?? 0) > 1)
     .sort((a, b) => (liftOf(b) ?? 0) - (liftOf(a) ?? 0))
   const droppedPosts = all.length - items.length
   const firstSentence = (t: string) => { const m = t.trim().match(/^.*?[.!?](?=\s|$)/); return (m ? m[0] : t.trim()).trim() }
@@ -158,13 +197,16 @@ export async function getResearchData(user: User): Promise<ResearchData> {
     const lift = liftOf(i)
     return {
       id: i.id,
-      where: `${PLATFORM_LABEL[i.platform] ?? i.platform}${i.platform === "instagram" && i.source === "hashtag" && i.via ? ` · #${i.via.replace(/^#/, "")}` : ""}`,
+      where: `${PLATFORM_LABEL[i.platform] ?? i.platform}${i.platform === "instagram" && i.source === "hashtag" && i.via ? ` · #${i.via.replace(/^#/, "")}` : i.source === "google" ? " · via Google" : ""}`,
       title: short(i.about, 110),
       hook: i.hook ?? null,
       format: i.format ?? null,
       thumb: i.thumb ?? null,
       duration: dur(i.duration),
-      badge: i.platform === "meta_ad" ? (i.metrics.daysRunning ? `Running ${n(i.metrics.daysRunning)} days` : null) : lift && lift >= 1.05 ? `${lift >= 10 ? Math.round(lift) : lift.toFixed(1)}× typical ${i.liftKind === "views" ? "views" : "engagement"}` : null,
+      badge: i.platform === "meta_ad" ? (i.metrics.daysRunning ? `Running ${n(i.metrics.daysRunning)} days` : null) : lift && lift >= 1.05 ? `${lift >= 10 ? Math.round(lift) : lift.toFixed(1)}× typical ${i.liftKind === "pace" ? "views a day" : i.liftKind === "likes" ? "likes a day" : i.liftKind === "views" ? "views" : "engagement"}` : i.source === "google" && i.googleRank ? `#${i.googleRank} on Google for “${short(i.via ?? "", 30)}”` : null,
+      pace: i.platform === "youtube" ? paceLine(i.metrics.views, i.ageDays) : i.source === "google" && i.metrics.likes != null ? `${n(i.metrics.likes)}${i.metrics.likesAtLeast ? "+" : ""} likes${i.ageDays != null ? ` · posted ${agoWords(i.ageDays) === "today" ? "today" : `${agoWords(i.ageDays)} ago`}` : ""}` : null,
+      fromGoogle: i.source === "google",
+      platform: i.platform,
       why: i.why,
       stats: stats(i),
       use: i.angle ? firstSentence(i.angle) : "",
@@ -185,6 +227,35 @@ export async function getResearchData(user: User): Promise<ResearchData> {
 
   const trends = ((trendRow?.metadata as { trends?: Trend[] } | null)?.trends ?? []).filter((t) => t.url)
 
+  // ── Trending in your niche: YouTube by pace, rising Google searches, forum threads, timely news ──
+  const trending: TrendingData = {
+    at: niche?.at ?? null,
+    running: nicheRunning(user.id),
+    videos: working.filter((w) => w.platform === "youtube" || w.fromGoogle),
+    searches: (niche?.rising ?? []).map((r) => ({
+      id: r.id, kind: "search" as const, title: r.query, pill: riseLabel(r.value), meta: `Google searches · ${r.where} · last 30 days`,
+      why: r.fact, angle: r.angle, url: r.url, srcLabel: "Google Trends",
+    })),
+    forums: (niche?.forums ?? []).map((f) => ({
+      id: f.id, kind: "forum" as const, title: f.title, pill: f.replies != null ? `${n(f.replies)} ${f.replies === 1 ? "reply" : "replies"}` : null, meta: f.line.replace(/ · [\d,]+ repl(y|ies)/, ""),
+      why: f.fact, angle: f.angle, url: f.url, srcLabel: f.site,
+    })),
+    web: trends.map((t) => ({
+      id: webTrendId(t.url), kind: "web" as const, title: t.title, pill: null, meta: niceWhen(t.when) ?? "This week", why: t.why, angle: "", url: t.url,
+      srcLabel: (() => { try { return new URL(t.url).hostname.replace(/^www\./, "") } catch { return "Source" } })(),
+    })),
+    sources: [
+      ...(working.some((w) => w.platform === "youtube") ? ["YouTube"] : []),
+      ...(niche?.rising?.length ? ["Google Trends"] : []),
+      ...(niche?.forums?.length ? ["forums"] : []),
+      ...(trends.length ? ["a live web search"] : []),
+      ...(working.some((w) => w.platform === "instagram") ? [working.some((w) => w.platform === "instagram" && !w.fromGoogle) ? "Instagram" : "Instagram (from Google)"] : []),
+    ],
+    instagramLine: null,
+    term: niche?.trendTerm ?? null,
+    where: niche?.rising?.[0]?.where ?? null,
+  }
+
   // Ideas: the proof pill comes from the fact each idea cites (lib/insights.ts keys).
   const latestRank = await db.keywordRanking.findFirst({ where: { userId: user.id }, orderBy: { date: "desc" }, select: { date: true } })
   const ranks = latestRank ? await db.keywordRanking.findMany({ where: { userId: user.id, date: latestRank.date }, select: { query: true, position: true, clicks: true, impressions: true }, take: 2000 }) : []
@@ -200,6 +271,14 @@ export async function getResearchData(user: User): Promise<ResearchData> {
       if (kind === "ai" && sub === "rival" && qs) {
         const r = qs.scan.rivals.find((x) => x.name === arg)
         if (r) return `AIs name ${short(r.name, 24)} ${r.count}×, not you`
+      }
+      if (kind === "trend" && sub === "rise") {
+        const r = niche?.rising?.find((x) => x.id === arg)
+        if (r) return `${riseLabel(r.value)} Google searches`
+      }
+      if (kind === "trend" && sub === "forum") {
+        const f = niche?.forums?.find((x) => x.id === arg)
+        if (f) return f.replies != null ? `${n(f.replies)} replies on ${f.site}` : `Discussed on ${f.site}`
       }
       if (kind === "gsc") {
         const r = ranks.find((x) => x.query === arg)
@@ -253,6 +332,10 @@ export async function getResearchData(user: User): Promise<ResearchData> {
   const rivals = await getRivals(user, { strategy, niche, qs })
   const hasIg = (await listAccounts(user.id).catch(() => [])).some((a) => a.platform === "instagram" && a.status === "active")
   const instagram: InstagramState = !hasIg ? "connect" : niche?.instagram === "on" ? "on" : "pending"
+  const igFromGoogle = trending.videos.some((w) => w.fromGoogle)
+  trending.instagramLine = instagram === "on" ? null
+    : igFromGoogle ? "The Instagram posts here come from Google’s results, with the likes Google shows. Full Instagram numbers turn on once Meta approves Alphaa (in review)."
+    : "Instagram trends turn on once Meta approves Alphaa (in review)."
   const ads = strategy?.competitors?.ads ?? []
 
   const sources = niche?.sources?.length ? niche.sources.join(", ") : null
@@ -290,7 +373,7 @@ export async function getResearchData(user: User): Promise<ResearchData> {
       : working.length ? `Found ${working.length} posts working in your niche` : ""
 
   return {
-    summary, nicheOn: nicheEnabled(), instagram, working, trends, ideas, hooks,
+    summary, nicheOn: nicheEnabled(), instagram, working, trends, trending, ideas, hooks,
     moves: rivals.moves, comps: rivals.comps, compGaps: (strategy?.competitors?.gaps ?? []).slice(0, 4),
     strategyAt: strategy?.at ?? null, hiddenComps: rivals.hidden, hiddenGaps: rivals.hiddenGaps, lastChecked: rivals.lastChecked, compared: rivals.compared,
     autopilot: !!settings.autoApprove && consentCurrent(settings), siteConnected: !!(settings.wp || settings.site), top, island,
@@ -303,3 +386,4 @@ export async function getResearchData(user: User): Promise<ResearchData> {
     siteHost: (user.websiteUrl ?? "").replace(/^https?:\/\//i, "").replace(/^www\./i, "").split(/[/?#]/)[0].toLowerCase() || null,
   }
 }
+

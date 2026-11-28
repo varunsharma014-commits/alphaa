@@ -23,6 +23,8 @@ import type { Chip } from "@/lib/agent/types"
 import { getAiCards, type AiCard } from "./ai-cards"
 import { scheduledSitePosts } from "./site-posts"
 import { pendingLinkNews } from "@/lib/seo/site-watch"
+import { lastReadyNichePosts } from "@/lib/niche-posts"
+import { agoWords, isBreakout, RECENT_DAYS, riseLabel } from "@/lib/niche-trends"
 import { ART, ago, cached, headlineOf, n, pctChange, short, whenAhead, within } from "./common"
 import type { Channel } from "@/components/workspace/ds/channel"
 
@@ -83,6 +85,29 @@ export type BriefingData = {
   siteAlerts?: { text: string; href: string }[]
   /** Teams: sent for review / approved and waiting for a publisher (lib/team/queue.ts). Empty without a team. */
   team?: QueueItem[]
+  /** One strong trend from this week's look (Research → Ideas, Trending in your niche), else absent. */
+  trending?: TrendTeaser | null
+}
+export type TrendTeaser = { title: string; meta: string; pill: string; href: string }
+
+/**
+ * The Briefing teaser: shown only when this week's look (8 days) found something strong: a Google
+ * search rising 300%+ (or a breakout), or a video / Instagram post from the last 30 days getting 3×
+ * the usual views or likes a day. Built from the stored numbers only.
+ */
+export async function getTrendTeaser(userId: string): Promise<TrendTeaser | null> {
+  const p = await lastReadyNichePosts(userId)
+  if (!p || Date.now() - Date.parse(p.at) > 8 * DAY) return null
+  const href = "/dashboard/research?tab=ideas#trending"
+  const rise = (p.rising ?? []).filter((r) => r.value >= 300).sort((a, b) => b.value - a.value)[0]
+  if (rise) return { title: `More people are searching for “${short(rise.query, 60)}”`, meta: isBreakout(rise.value) ? `Google calls it a breakout in ${rise.where} this month` : `Up ${n(Math.round(rise.value))}% on Google in ${rise.where} this month`, pill: riseLabel(rise.value), href }
+  const v = p.items.filter((i) => i.fit !== false && (i.liftKind === "pace" || i.liftKind === "likes") && (i.lift ?? 0) >= 3 && i.ageDays != null && i.ageDays <= RECENT_DAYS).sort((a, b) => (b.lift ?? 0) - (a.lift ?? 0))[0]
+  if (v) {
+    const lift = v.lift ?? 0
+    const what = v.platform === "youtube" ? "video" : "Instagram post"
+    return { title: `A ${what} in your niche is catching on`, meta: `${v.liftKind === "pace" ? `${n(v.metrics.views ?? 0)} views` : `${n(v.metrics.likes ?? 0)}${v.metrics.likesAtLeast ? "+" : ""} likes`} in ${agoWords(v.ageDays) ?? "a few days"}. I can make your version.`, pill: `${lift >= 10 ? Math.round(lift) : lift.toFixed(1)}× usual`, href }
+  }
+  return null
 }
 
 /** Calls from the Google listing over [start, end], cached 6h (Google's data lags ~3 days). */
@@ -406,15 +431,16 @@ export async function getBriefingData(user: User): Promise<BriefingData> {
   ])
   const team = await teamQueue(user.id).catch(() => [])
   const question = await getQuestion(user, waiting, autopilot).catch(() => null)
-  const [plan, pagesInProgress, published, connected, siteAlerts] = await Promise.all([
+  const [plan, pagesInProgress, published, connected, siteAlerts, trending] = await Promise.all([
     going.length ? Promise.resolve(null) : getPlan(user).catch(() => null),
     db.mockActivity.count({ where: { userId: user.id, type: "post_draft", OR: [{ metadata: { path: ["status"], equals: "ready" } }, { metadata: { path: ["status"], equals: "scheduled" } }] } }),
     db.mockActivity.count({ where: { userId: user.id, type: { in: ["gbp_post", "social_published", "site_change", "review_reply", "email_campaign_sent"] }, createdAt: { gte: new Date(Date.now() - 30 * DAY) } } }),
     getConnected(user).catch(() => ({ n: 0, total: 0, next: null })),
     getSiteAlerts(user.id).catch(() => []),
+    hasPaidPlan(user) || isComped(user.email) ? getTrendTeaser(user.id).catch(() => null) : Promise.resolve(null),
   ])
   const recapReady = published > 0 || (headline.total ?? 0) > 0
-  return { plan, pagesInProgress, recapReady, connected, firstName: user.fullName?.trim().split(/\s+/)[0] || null, ai, headline, tiles, question, going, waiting: waiting.total, waitingTopic: waiting.topic, autopilot, done, siteAlerts, team }
+  return { plan, pagesInProgress, recapReady, connected, firstName: user.fullName?.trim().split(/\s+/)[0] || null, ai, headline, tiles, question, going, waiting: waiting.total, waitingTopic: waiting.topic, autopilot, done, siteAlerts, team, trending }
 }
 
 const KIND_WORD = { blog: ["page that answers AI questions", "pages that answer AI questions"], google: ["Google update", "Google updates"], social: ["social post", "social posts"] } as const

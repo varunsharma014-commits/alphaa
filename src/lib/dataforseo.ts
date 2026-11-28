@@ -18,9 +18,9 @@
 // account codes) pause every call for 15 minutes, are logged once, and send the founders one email
 // per UTC day (MockActivity "data_alert" on the founder account).
 import {
-  COUNTRY_LOCATION, countryFor, DFS_NO_RESULTS, DFS_OK, DFS_WAITING, firstTask, parseAdsSearch, parseGoogleBusiness, parseLocations, parseOrganic,
-  parseReviewSite, parseYoutube, pickLocation, type Country, type DfsLocation, type GoogleBusiness, type PickedLocation, type Rating, type SerpResult,
-  type TransparencyAd, type YoutubeVideo,
+  COUNTRY_LOCATION, countryFor, DFS_NO_RESULTS, DFS_OK, DFS_WAITING, firstTask, parseAdsSearch, parseForums, parseGoogleBusiness, parseInstagramSerp, type IgSerpPost, parseLocations, parseOrganic,
+  parseReviewSite, parseTrendsQueries, parseYoutube, pickLocation, type Country, type DfsLocation, type ForumThread, type GoogleBusiness, type PickedLocation, type Rating,
+  type SerpResult, type TransparencyAd, type TrendsQueries, type YoutubeVideo,
 } from "@/lib/dataforseo-parse"
 
 export type { SerpResult } from "@/lib/dataforseo-parse"
@@ -37,6 +37,7 @@ const authHeader = () => `Basic ${Buffer.from(`${process.env.DATAFORSEO_LOGIN ??
 export const ENDPOINTS = {
   organic: { live: "/serp/google/organic/live/advanced", post: "/serp/google/organic/task_post", get: "/serp/google/organic/task_get/advanced" },
   youtube: { live: "/serp/youtube/organic/live/advanced", post: "/serp/youtube/organic/task_post", get: "/serp/youtube/organic/task_get/advanced" },
+  trends: { live: "/keywords_data/google_trends/explore/live", post: "/keywords_data/google_trends/explore/task_post", get: "/keywords_data/google_trends/explore/task_get" },
   adsSearch: { live: "/serp/google/ads_search/live/advanced", post: "/serp/google/ads_search/task_post", get: "/serp/google/ads_search/task_get/advanced" },
   googleBusiness: { live: "/business_data/google/my_business_info/live", post: "/business_data/google/my_business_info/task_post", get: "/business_data/google/my_business_info/task_get" },
   trustpilot: { live: null, post: "/business_data/trustpilot/reviews/task_post", get: "/business_data/trustpilot/reviews/task_get" },
@@ -335,13 +336,67 @@ export async function googleSerp(query: string, opts: SearchOpts = {}): Promise<
 // ── YouTube ──────────────────────────────────────────────────────────────────────────────────────
 
 /** YouTube's results for a phrase (views from YouTube itself). Standard mode by default. */
-export async function youtubeSearch(keyword: string, opts: { country?: string; mode?: Mode; max?: number } = {}): Promise<YoutubeVideo[]> {
+export async function youtubeSearch(keyword: string, opts: { country?: string; mode?: Mode; max?: number; onCost?: (usd: number) => void } = {}): Promise<YoutubeVideo[]> {
   if (!dataforseoConfigured() || dataPaused() || !keyword.trim()) return []
   const use = await searchUse()
   if (!use.ok) return []
   const r = await runTask("youtube", { keyword: keyword.slice(0, 700), location_code: countryCode(opts.country), language_code: "en", block_depth: Math.min(40, opts.max ?? 20) }, { mode: opts.mode ?? "standard", estUsd: 0.002 })
+  opts.onCost?.(r.cost)
   if (!r.ok) { use.refund(); return [] }
   return parseYoutube(r.result)
+}
+
+// ── Google Trends ────────────────────────────────────────────────────────────────────────────────
+
+/**
+ * Google Trends related queries (top + rising) for ONE term over the last 30 days in a country
+ * (web search). Measured 2026-11-28: live $0.011; standard (the default here) costs less. On
+ * data_usd only (not a results page). Null when not run or failed; empty lists = Google had nothing.
+ */
+export async function googleTrendsQueries(keyword: string, opts: { country?: string; mode?: Mode; timeRange?: "past_7_days" | "past_30_days" | "past_90_days"; onCost?: (usd: number) => void } = {}): Promise<TrendsQueries | null> {
+  // Trends refuses these characters in a keyword (docs).
+  const kw = keyword.replace(/[<>|"\-+=~!:*()[\]{}]/g, " ").replace(/\s+/g, " ").trim().slice(0, 100)
+  if (!dataforseoConfigured() || dataPaused() || kw.length < 2) return null
+  const r = await runTask("trends", { keywords: [kw], location_code: countryCode(opts.country), language_code: "en", type: "web", time_range: opts.timeRange ?? "past_30_days", item_types: ["google_trends_queries_list"] }, { mode: opts.mode ?? "standard", estUsd: 0.012 })
+  opts.onCost?.(r.cost)
+  if (!r.ok) return null
+  return r.result ? parseTrendsQueries(r.result) : { top: [], rising: [], checkUrl: null }
+}
+
+// ── Instagram posts on Google ────────────────────────────────────────────────────────────────────
+
+/**
+ * Instagram posts Google shows for a query (`site:instagram.com <query>`), with the like counts and
+ * age Google prints. No Meta access needed. Standard mode (real links; live gives redirects). A
+ * site: query costs more than a plain one (live $0.01, measured 2026-11-28). Search + data_usd
+ * quotas. Null when not run or failed. The caption is for the writer only, never stored.
+ */
+export async function instagramSearch(query: string, opts: { country?: string; mode?: Mode; onCost?: (usd: number) => void } = {}): Promise<IgSerpPost[] | null> {
+  const q = query.replace(/site:\S+/gi, "").replace(/\s+/g, " ").trim()
+  if (!dataforseoConfigured() || dataPaused() || !q) return null
+  const use = await searchUse()
+  if (!use.ok) return null
+  const r = await serpTask(`site:instagram.com ${q}`, { country: opts.country, mode: opts.mode ?? "standard", results: 20 })
+  opts.onCost?.(r.cost)
+  if (!r.ok) { use.refund(); return null }
+  return parseInstagramSerp(r.result)
+}
+
+// ── Forums on Google ─────────────────────────────────────────────────────────────────────────────
+
+/**
+ * Forum threads Google shows for a query (the "Discussions and forums" box + Reddit/Quora/forum
+ * results), on the search + data_usd quotas. Standard mode by default so links are real (live
+ * results only carry Google redirects). Null when not run or failed.
+ */
+export async function forumSearch(query: string, opts: SearchOpts & { onCost?: (usd: number) => void } = {}): Promise<ForumThread[] | null> {
+  if (!dataforseoConfigured() || dataPaused() || !query.trim()) return null
+  const use = await searchUse()
+  if (!use.ok) return null
+  const r = await serpTask(query, { ...opts, mode: opts.mode ?? "standard", results: opts.results ?? 20 })
+  opts.onCost?.(r.cost)
+  if (!r.ok) { use.refund(); return null }
+  return parseForums(r.result)
 }
 
 // ── Google Ads Transparency Center ───────────────────────────────────────────────────────────────

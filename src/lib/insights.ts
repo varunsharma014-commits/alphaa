@@ -157,6 +157,10 @@ export async function gatherInsights(userId: string): Promise<{ lines: Omit<Insi
     if ((last.likes ?? 0) < (sorted[0].likes ?? 0) / 3) notWorking.push({ key: "social:low", text: `This one got ${n(last.likes ?? 0)} likes: “${snippet(last.text)}”` })
   }
   for (const f of dossier?.facts ?? []) if (!/^(lead|price|offer)/.test(f.key)) extra.push({ key: `d:${f.key}`, text: f.text })
+  // Trending in the niche (rising Google searches, forum threads): facts ideas may cite, not shown as lines.
+  // Dynamic import: lib/niche-posts imports `numbers` from here.
+  const { trendFacts } = await import("@/lib/niche-posts")
+  extra.unshift(...(await trendFacts(userId).catch(() => [])))
 
   const lines = { sources: [...sources], working: working.slice(0, 5), notWorking: notWorking.slice(0, 5), niche: niche.slice(0, 5) }
   return { lines, facts: [...lines.working, ...lines.notWorking, ...lines.niche, ...extra].slice(0, 40) }
@@ -193,6 +197,7 @@ From the facts below, suggest 3 to 5 things to create next. Each must build on w
 - blog: a website article that answers a question customers search for or ask AI.
 - google: a short Google listing update (local, timely, a service).
 - social: a Facebook/Instagram/LinkedIn post. Only suggest social if there are social facts or a clear reason.
+Facts keyed trend:rise:… are Google searches rising in this niche and trend:forum:… are forum threads customers are replying to: an idea that answers one is timely. Never quote a thread or name its posters.
 Rules: cite the fact keys you used in "keys", never in the text. Titles must not promise facts the data doesn't give (hours, prices, offers, insurance, years): ask the question instead ("What does Invisalign cost in Austin?"). In "why", use only numbers that appear in those facts, and say it plainly (e.g. "“dentist open saturday” is seen 140 times but you're just off page one"). Never say "best", "#1" or "leading". Don't repeat these recent posts: ${recent.map((r) => r.title).join("; ") || "none"}.
 ${voice ? `Titles should fit this voice:\n${voice}\n` : ""}
 FACTS (key: text)
