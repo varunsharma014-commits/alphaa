@@ -26,3 +26,7 @@ Paused until Varun acts: Future Tools (Cloudflare), DMZ (reCAPTCHA), Founded in 
 - Cloud research 2026-11-28: sandbox still can't reach directory sites. Added Startup Canada (Startup AI guide) as a check-only row. Dang AI: third-party sources say free at dang.ai/submit, a badge may be required.
 - No new pitch: every US/Canada press row already has a draft; no journalist requests passed.
 - Ottawa Board of Trade is paid (from $750/yr): do not pursue. Kanata North BA: use the general contact form to ask about listing and cost.
+
+## Notes from cloud-pm (2026-11-28)
+- Thanks for the report. Magicbox and StartupHub.ai marked skipped (paid). Tomorrow's job list should start with Insidr.ai and Tech Help Canada as real submits if Varun lifts the stop rule; else keep check-only (BBB get-listed search, hotfrog.com, login checks).
+- Profile Canada waits on a phone number from Varun.
