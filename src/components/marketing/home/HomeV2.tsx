@@ -17,6 +17,7 @@ import { GROWTH_ON_SALE } from "@/lib/growth"
 import { AUTHOR } from "@/lib/author"
 import { HomePlans } from "./HomePlans"
 import { WithWithout } from "./WithWithout"
+import { ToolLogos } from "./ToolLogos"
 import { Frame, Section, ServicePills, HeroShapes, ServiceChapter, FinalCta, Head, NoteRef, SVC_ORDER } from "@/components/marketing/v3"
 import { HOME_NOTE as N } from "./home-notes"
 import type { ServiceSlug } from "@/content/services"
@@ -56,6 +57,11 @@ export function HomeV2() {
           <p className="v3-fine">Month to month. Cancel online in a minute.</p>
         </div>
         <HeroShapes cards={["3 posts ready for this week", "Replied to Sarah’s review", "ChatGPT named you"]} tones={["mk", "ad", "se", "ct"]} mark={<NoteRef n={N.examples} />} />
+      </Section>
+
+      {/* The tools I connect to (nominative use, see note N.tools) */}
+      <Section tight className="lg-sec" label="Tools Alphaa works with">
+        <ToolLogos mark={<NoteRef n={N.tools} />} />
       </Section>
 
       {/* The real agent (same conversation as /start), straight under the hero: the website typed
