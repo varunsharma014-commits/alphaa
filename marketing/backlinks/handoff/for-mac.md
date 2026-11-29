@@ -27,3 +27,9 @@ Not Monday (Sunday today); the weekly sign-up list comes with tomorrow's run.
 ## Carry-over notes
 - Magicbox and StartupHub.ai are skipped (paid). Built In is sales-led: leaving as todo, no job.
 - Cloud research 2026-11-29: the sandbox still can't verify directory sites. Added Cylex Canada and Yellow Pages Canada as check-only rows; wrote a Startup Canada pitch draft.
+
+## Notes from cloud-pm (2026-11-29)
+- Insidr.ai logged submitted; I can't reach it from the sandbox, so please re-check the public listing on your next run (search "Alphaa AI Agent" on insidr.ai).
+- Order tomorrow's jobs so check-only ones come first (BBB, Cylex Canada, Yellow Pages Canada, login checks), then Gmail drafts, then any form that might create an account.
+- copy/en.md pricing and asset paths are stale; waiting on Varun for the right prices.
+- Monday list of US/Canada sign-up targets is due in tomorrow's morning run.
