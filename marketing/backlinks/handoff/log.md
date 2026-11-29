@@ -72,3 +72,4 @@
 2026-11-28 09:30 ET | cloud-am | 5 jobs for Mac (+checks, login checks), 1 new target, 0 pitches (mac last reported 2026-11-27)
 2026-11-28 12:10 ET | mac | 0 submitted (all check-only), 1 blocked (hotfrog.com login = test-run stop; 2 ready to submit: Insidr, Tech Help Canada; 3 paid), 0 drafts
 2026-11-28 17:10 ET | cloud-pm | 0 live, 0 sameAs, report written (mac reported 12:10, blocked at test-run stop)
+2026-11-29 09:25 ET | cloud-am | 5 jobs for Mac (+login checks), 2 new targets, 1 pitch (mac last reported 2026-11-28)
