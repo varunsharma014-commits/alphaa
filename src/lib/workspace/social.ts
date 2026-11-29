@@ -60,6 +60,9 @@ export type SocialData = {
   audience: { platform: string; name: string; followers: number; change: number | null; since: string | null; points: number[] }[]
   /** Shown when a connected Meta account can't share reach/saves yet: reconnect (once the login asks for it) or "coming soon". */
   statsAsk: { title: string; text: string; href: string | null } | null
+  /** What a post needs that's missing (no account connected), and the posts already approved that wait for it (lib/needs.ts). */
+  need?: import("@/lib/needs-rules").Need | null
+  waitingIds?: string[]
 }
 
 export async function getSocialData(user: User): Promise<SocialData> {
@@ -155,5 +158,7 @@ export async function getSocialData(user: User): Promise<SocialData> {
     tabs,
     audience: audience.filter((a) => a.followers != null).map((a) => ({ platform: PLATFORM_NAME[a.platform], name: displayName(a.name), followers: a.followers!, change: a.change, since: a.since, points: a.points.map((p) => p.n) })),
     statsAsk,
+    need: await import("@/lib/needs").then((m) => m.needForItem(user, "social")).catch(() => null),
+    waitingIds: (settings.waiting ?? []).filter((w) => w.kind === "social").map((w) => w.id),
   }
 }

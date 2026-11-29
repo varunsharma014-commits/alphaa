@@ -10,6 +10,8 @@ import {
 import { ViewSwitch } from "./CalendarView"
 import { SizePreview } from "./SizePreview"
 import { CreativeWhy } from "./CreativeWhy"
+import type { Need } from "@/lib/needs-rules"
+import { NeedConnection, waitingNeed } from "./NeedConnection"
 import "./social.css"
 
 // Social Studio: ready for your OK (autopilot off) / going out soon (with Stop) / posted (with the
@@ -37,6 +39,9 @@ export function SocialView({ data }: { data: SocialData | null }) {
   const [busy, setBusy] = useState<string | null>(null)
   const [preview, setPreview] = useState<SocialCard | null>(null)
   const [fix, setFix] = useState<SocialData["accounts"][number] | null>(null)
+  // No account connected: an approval is kept and the post goes out as planned once one is (lib/needs.ts).
+  const [held, setHeld] = useState<Record<string, boolean>>(() => Object.fromEntries((data?.waitingIds ?? []).map((id) => [id, true])))
+  const [need, setNeed] = useState<Need | null>(data?.need ?? null)
   // Headline swaps / "Use this version" / "Improve this post" on this visit (lib/creative).
   const [over, setOver] = useState<Record<string, Partial<SocialCard>>>({})
   const [cbusy, setCbusy] = useState<string | null>(null)
@@ -69,6 +74,28 @@ export function SocialView({ data }: { data: SocialData | null }) {
         <div style={{ marginTop: 26 }}><PlanGate plan="Pro" title="Social media comes with the Pro plan" text="Pro adds branded posts for your social accounts, posted as each platform allows." /></div>
       </>
     )
+  }
+
+  // No account connected: the approval is kept and the post goes out as planned once one is (lib/needs.ts).
+  async function approveWaiting(p: SocialCard) {
+    setBusy(p.id)
+    const res = await fetch("/api/workspace/schedule", { method: "POST", headers: { "Content-Type": "application/json" }, body: JSON.stringify({ kind: "social", id: p.id, window: false }) }).catch(() => null)
+    const d = (await res?.json().catch(() => null)) as { error?: string; review?: string; message?: string } | null
+    setBusy(null)
+    if (!res?.ok) return toast(d?.error ?? "That didn’t save. Try again.")
+    if (d?.review) return toast(d.message ?? "Sent for review.")
+    const wait = waitingNeed(d)
+    if (wait) { setNeed(wait); setHeld((h) => ({ ...h, [p.id]: true })); return toast("Approved. It goes out once an account is connected.") }
+    setLocal((l) => ({ ...l, [p.id]: "approved" }))
+    toast("Approved. It goes out on schedule.")
+  }
+  async function undoWaiting(p: SocialCard) {
+    setBusy(p.id)
+    const res = await fetch("/api/workspace/needs", { method: "POST", headers: { "Content-Type": "application/json" }, body: JSON.stringify({ op: "undo", kind: "social", id: p.id }) }).catch(() => null)
+    setBusy(null)
+    if (!res?.ok) return toast("That didn’t save. Try again.")
+    setHeld((h) => { const n = { ...h }; delete n[p.id]; return n })
+    toast("Undone. It waits for your OK again.")
   }
 
   async function act(p: SocialCard, op: "stop" | "undo" | "approve") {
@@ -120,6 +147,7 @@ export function SocialView({ data }: { data: SocialData | null }) {
   const ready = visible.filter((p) => lane(p) === "ready")
   const going = visible.filter((p) => lane(p) === "going")
   const posted = visible.filter((p) => lane(p) === "posted")
+  const heldReady = ready.filter((p) => held[p.id])
   const stoppedHere = (p: SocialCard) => local[p.id] === "stopped"
   const approvedHere = (p: SocialCard) => local[p.id] === "approved"
   const noAccount = (p: SocialCard) => p.nets[0] === "No account yet"
@@ -130,6 +158,7 @@ export function SocialView({ data }: { data: SocialData | null }) {
     if (p.status === "publishing") return <Pill tone="info" dot>Posting now</Pill>
     if (p.status === "published") return <Pill tone="ok">Posted</Pill>
     if (stoppedHere(p)) return <Pill tone="idle">Stopped</Pill>
+    if (held[p.id] && lane(p) === "ready") return <Pill tone="warn" dot>Approved, waiting for a connection</Pill>
     if (lane(p) === "going") return <Pill tone="info" dot>Scheduled</Pill>
     return <Pill tone="info">Ready for your OK</Pill>
   }
@@ -157,9 +186,11 @@ export function SocialView({ data }: { data: SocialData | null }) {
             <span className="xs-acts">
               {p.links.map((l) => <a key={l.url} className="ax-src" href={l.url} target="_blank" rel="noopener noreferrer">{l.label} ↗</a>)}
               {lane(p) === "posted" && data.canBoost && p.links.length > 0 && <Button size="sm" href="/dashboard/ads?tab=promote">Boost this post</Button>}
-              {lane(p) === "ready" && (noAccount(p)
-                ? <Button size="sm" onClick={() => askAlphaa({ topic: "social", label: "Connect an account" })}>Connect an account</Button>
-                : <Button size="sm" variant="primary" loading={busy === p.id} onClick={() => void act(p, "approve")}>Approve & schedule</Button>)}
+              {lane(p) === "ready" && (held[p.id]
+                ? <Button size="sm" variant="undo" loading={busy === p.id} onClick={() => void undoWaiting(p)}>Undo</Button>
+                : noAccount(p)
+                  ? <Button size="sm" variant="primary" loading={busy === p.id} onClick={() => void approveWaiting(p)}>Approve</Button>
+                  : <Button size="sm" variant="primary" loading={busy === p.id} onClick={() => void act(p, "approve")}>Approve & schedule</Button>)}
               {approvedHere(p) && <Button size="sm" variant="undo" loading={busy === p.id} onClick={() => void act(p, "stop")}>Undo</Button>}
               {lane(p) === "going" && !approvedHere(p) && (stopped
                 ? <Button size="sm" variant="undo" loading={busy === p.id} onClick={() => void act(p, "undo")}>Undo</Button>
@@ -223,7 +254,7 @@ export function SocialView({ data }: { data: SocialData | null }) {
 
       {visible.length ? (
         <>
-          {ready.length > 0 && <><SectionHeader title="Ready for your OK" sub={data.auto ? "Written outside the schedule. Approve to send them out." : "Approve one and it goes out on its planned day."} end={<Pill tone="info">{ready.length}</Pill>} /><div className="xs-grid">{ready.map((p) => card(p))}</div></>}
+          {ready.length > 0 && <><SectionHeader title="Ready for your OK" sub={data.auto ? "Written outside the schedule. Approve to send them out." : "Approve one and it goes out on its planned day."} end={<Pill tone="info">{ready.length}</Pill>} />{need && heldReady.length > 0 && <NeedConnection className="xs-need" need={need} approved count={heldReady.length} />}<div className="xs-grid">{ready.map((p) => card(p))}</div></>}
           {going.length > 0 && (
             <>
               <SectionHeader title="Going out soon" sub="These go out on their own. Stop anything before it goes out." end={<Pill tone="ok" dot>{going.filter((p) => !stoppedHere(p)).length} scheduled</Pill>} />
@@ -238,11 +269,9 @@ export function SocialView({ data }: { data: SocialData | null }) {
         <EmptyState
           icon={<Glyph name="spark" size={22} />}
           title={data.drafting ? "I’m drafting your next posts" : "No posts yet"}
-          text={data.drafting ? "They show up here in a few minutes, in your voice and with your brand." : data.accounts.length ? "Ask me to run your week and I’ll plan, write and design your posts." : "Connect Facebook and Instagram, or LinkedIn, and I’ll plan, write and design your posts."}
+          text={data.drafting ? "They show up here in a few minutes, in your voice and with your brand." : data.accounts.length ? "Ask me to run your week and I’ll plan, write and design your posts." : "Ask me to run your week and I’ll plan, write and design your posts. I’ll ask you to connect an account when the first one is ready to go out."}
           bullets={data.drafting ? undefined : ["Posts in your voice, with your brand on every picture", "Approve each one, or let Autopilot post them", "The numbers each platform shares, per post"]}
-          actions={data.drafting ? null : data.accounts.length
-            ? <Button variant="primary" onClick={() => askAlphaa({ say: "Run my marketing for this week" })}>Run my marketing for this week</Button>
-            : <Button variant="primary" onClick={() => askAlphaa({ topic: "social", label: "Connect an account" })}>Connect an account</Button>}
+          actions={data.drafting ? null : <Button variant="primary" onClick={() => askAlphaa({ say: "Run my marketing for this week" })}>Run my marketing for this week</Button>}
         />
       )}
 

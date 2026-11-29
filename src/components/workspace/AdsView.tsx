@@ -258,7 +258,7 @@ export function AdsView({ data, initialTab, note, connect = null, connectPreview
       {tab === "ads" && (
         <div className="x3-adsgrid">
           <div className="x3-col">
-            <AdsConnect focus={connect} preview={connectPreview} />
+            <AdsConnect focus={connect} preview={connectPreview} choice={data.adsChoice ?? null} connected={{ meta: data.metaConnected, google: data.googleConnected }} allowed={data.adAllowed === undefined ? 1 : data.adAllowed} ready={!!connect || data.planState === "ready" || data.firstAds.length > 0 || data.live} />
             {data.live ? campaigns : firstAds}
             {!data.live && campaigns}
             <List card label="More">

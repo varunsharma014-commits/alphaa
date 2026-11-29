@@ -5,21 +5,23 @@
 // connecting it says what I do the moment it's connected, and back from the round trip
 // (?connected=&payoff=) the result shows right here (PayoffCard, GET /api/agent/setup?payoff=). Every status and detail comes from GET /api/workspace/first-run; nothing here invents
 // progress. Data + polling live in FirstRunGate.
-import { useEffect, useState } from "react"
+import { useState } from "react"
 import { toast } from "@/lib/workspace/events"
 import { isWorking, weekReady, weekStep, type FirstRun, type FirstRunCtx, type FirstRunMade, type FirstRunStep } from "@/lib/workspace/first-run-view"
 import { ActButton, Button, ChannelMark, Glyph, Pill, SectionHeader, Skeleton, Spinner, type Channel, type GlyphName } from "./ui"
 import { useCan } from "./role"
 import { PayoffCard, useReturnedPayoff } from "./PayoffCard"
+import { NeedConnection, waitingNeed } from "./NeedConnection"
+import type { Need } from "@/lib/needs-rules"
+import { useRouter } from "next/navigation"
 import "./first-run.css"
 
-const SKIP_NEXT = "alphaa.firstrun.skipNext"
-const KIND: Record<FirstRunMade["kind"], { label: string; channel: Channel | null; glyph: GlyphName; send: "site" | "social" | "gbp" | null; needs: string }> = {
-  page: { label: "Website page", channel: "web", glyph: "globe", send: "site", needs: "Goes live once your website is connected." },
-  social: { label: "Social post", channel: null, glyph: "chat", send: "social", needs: "Goes out once a social account is connected." },
-  google: { label: "Google update", channel: "google", glyph: "globe", send: "gbp", needs: "Goes out once your Google listing is connected." },
-  email: { label: "Customer email", channel: "email", glyph: "mail", send: null, needs: "" },
-  idea: { label: "Idea", channel: null, glyph: "spark", send: null, needs: "" },
+const KIND: Record<FirstRunMade["kind"], { label: string; channel: Channel | null; glyph: GlyphName; send: "site" | "social" | "gbp" | null }> = {
+  page: { label: "Website page", channel: "web", glyph: "globe", send: "site" },
+  social: { label: "Social post", channel: null, glyph: "chat", send: "social" },
+  google: { label: "Google update", channel: "google", glyph: "globe", send: "gbp" },
+  email: { label: "Customer email", channel: "email", glyph: "mail", send: null },
+  idea: { label: "Idea", channel: null, glyph: "spark", send: null },
 }
 
 export function FirstRunView({ fr, ctx, stale, onDismiss, onReview }: {
@@ -43,8 +45,19 @@ export function FirstRunView({ fr, ctx, stale, onDismiss, onReview }: {
 
   // Back from connecting something: its first result, and what went wrong if it didn't connect.
   const back = useReturnedPayoff()
-  const [skipNext, setSkipNext] = useState(false)
-  useEffect(() => { try { setSkipNext(sessionStorage.getItem(SKIP_NEXT) === "1") } catch {} }, [])
+  const router = useRouter()
+  const [stepBusy, setStepBusy] = useState<string | null>(null)
+  const ess = ctx.essentials
+  const canConnect = useCan("connect") && ctx.canConnect !== false
+  const canSettings = useCan("settings")
+  // The essentials: one tap finishes voice or brand, "Do it later" is remembered (POST /api/agent/setup).
+  async function setupStep(op: "done" | "skip", step: string) {
+    setStepBusy(op)
+    const res = await fetch("/api/agent/setup", { method: "POST", headers: { "Content-Type": "application/json" }, body: JSON.stringify({ op, step }) }).catch(() => null)
+    setStepBusy(null)
+    if (!res?.ok) return toast("That didn’t save. Try again.")
+    router.refresh()
+  }
 
   const line = ready
     ? "Your first week is ready. Have a look, change anything, and approve what you like."
@@ -125,22 +138,38 @@ export function FirstRunView({ fr, ctx, stale, onDismiss, onReview }: {
 
       <PayoffCard keys={back.keys} />
 
-      {ctx.next && !skipNext && (
-        <section className="ax-card xf-next" aria-label="One optional step">
+      {ctx.next ? (
+        <section className="ax-card xf-next" aria-label="Three quick things">
           <span className="xf-next__ic" aria-hidden="true">{ctx.next.icon ? <ChannelMark channel={ctx.next.icon} size={26} /> : <Glyph name="spark" size={22} />}</span>
           <div className="xf-next__b">
-            <span className="ax-eb">{back.keys.length ? "Optional · next step" : "Optional · one step"}</span>
+            <span className="ax-eb">{ess ? `Optional · ${Math.min(ess.done + 1, ess.total)} of ${ess.total} quick things` : "Optional · one step"}</span>
             <b>{ctx.next.title}</b>
             <p>{ctx.next.text}</p>
             {ctx.next.promise && <p className="xf-next__p">{ctx.next.promise}</p>}
+            {ess && (
+              <ul className="xf-ess" aria-label="The three quick things">
+                {ess.steps.map((x) => <li key={x.key} className={x.ok ? "ok" : x.key === ctx.next!.key ? "now" : ""}><span aria-hidden="true">{x.ok ? <Glyph name="check" size={11} stroke={2.6} /> : null}</span>{x.label}<span className="sr-only">{x.ok ? " (done)" : x.key === ctx.next!.key ? " (now)" : ""}</span></li>)}
+              </ul>
+            )}
+            <p className="xf-next__l">That’s all I ask for now. I’ll ask for anything else when I need it.</p>
             {back.error && <p className="xf-next__e" role="alert">That didn’t connect: {back.error} Nothing changed. You can try again.</p>}
+            {ctx.next.payoffKey && !canConnect && <p className="xf-next__l">Ask your account owner to do this one.</p>}
           </div>
           <div className="xf-next__a">
-            <ActButton act={{ ...ctx.next.act, primary: !ready }} />
-            <Button onClick={() => { setSkipNext(true); try { sessionStorage.setItem(SKIP_NEXT, "1") } catch {} }}>Skip for now</Button>
+            {(ctx.next.payoffKey ? canConnect : canSettings) && <ActButton act={{ ...ctx.next.act, primary: !ready && !ctx.next.quick }} />}
+            {ctx.next.quick && canSettings && <Button variant={ready ? "secondary" : "primary"} loading={stepBusy === "done"} onClick={() => void setupStep("done", ctx.next!.quick!.step)}>{ctx.next.quick.label}</Button>}
+            {canSettings && <Button loading={stepBusy === "skip"} onClick={() => void setupStep("skip", ctx.next!.key)}>Do it later</Button>}
           </div>
         </section>
-      )}
+      ) : ess ? (
+        <section className="ax-card xf-set" aria-label="You’re set">
+          <span className="xf-next__ic ok" aria-hidden="true"><Glyph name="check" size={18} stroke={2.4} /></span>
+          <div className="xf-next__b">
+            <b>You’re set.</b>
+            <p>I’ll ask for anything else when I need it, right next to the work it unlocks.</p>
+          </div>
+        </section>
+      ) : null}
 
       <div className="xf-foot">
         <Button onClick={onDismiss}>{working ? "Go to my Briefing. I’ll keep working" : "Go to my Briefing"}</Button>
@@ -173,7 +202,9 @@ function MadeCard({ m, can }: { m: FirstRunMade; can: FirstRunCtx["can"] }) {
   const canPublish = useCan("publish")
   const [busy, setBusy] = useState(false)
   const [state, setState] = useState<string | null>(null)
-  const connected = m.kind === "page" ? can.page : m.kind === "google" ? can.google : m.kind === "social" ? can.social : false
+  // Not connected yet: the approval is kept and the ask shows right here (lib/needs.ts).
+  const [need, setNeed] = useState<Need | null>(null)
+  void can
 
   async function approve() {
     if (!k.send) return
@@ -183,6 +214,10 @@ function MadeCard({ m, can }: { m: FirstRunMade; can: FirstRunCtx["can"] }) {
     const d = (await res?.json().catch(() => null)) as { error?: string; at?: string | null; url?: string | null } | null
     setBusy(false)
     if (!res?.ok) return toast(d?.error ?? "That didn’t go through. Nothing changed.")
+    const wait = waitingNeed(d)
+    if (wait) { setNeed(wait); return toast("Approved") }
+    const held = (d as { review?: string; message?: string } | null)
+    if (held?.review) { setState(held.message ?? "Sent on for review"); return toast("Sent on") }
     setState(d?.url ? "Approved and live" : "Approved, going out on schedule")
     toast("Approved")
   }
@@ -200,10 +235,11 @@ function MadeCard({ m, can }: { m: FirstRunMade; can: FirstRunCtx["can"] }) {
           {m.fromFreeCheck && <Pill tone="idle">From your free check</Pill>}
         </div>
         <h3>{m.title}</h3>
-        {state ? <Pill tone="ok" dot>{state}</Pill> : k.send && !connected ? <p className="xf-card__n">{k.needs}</p> : null}
+        {state ? <Pill tone="ok" dot>{state}</Pill> : null}
+        {need && <NeedConnection need={need} approved compact />}
         <div className="xf-card__a">
           <Button size="sm" href={m.href}>Open</Button>
-          {k.send && connected && canPublish && !state && <Button size="sm" variant="primary" loading={busy} onClick={() => void approve()}>Approve</Button>}
+          {k.send && canPublish && !state && !need && <Button size="sm" variant="primary" loading={busy} onClick={() => void approve()}>Approve</Button>}
         </div>
       </div>
     </article>

@@ -11,6 +11,7 @@ import { ScriptInstall } from "./ScriptInstall"
 import { WordPressConnect } from "./WordPressConnect"
 import { PayoffCard, cleanPayoffKeys } from "@/components/workspace/PayoffCard"
 import { safeFrom } from "@/lib/workspace/from"
+import { SendSteps } from "@/components/workspace/NeedConnection"
 import "./settings.css"
 
 // Your website: which site I publish to, whether the connection still works (live ping), and
@@ -237,6 +238,7 @@ export function WebsiteView() {
             <SectionHeader title="Where is your site built?" sub="Pick yours. It takes about a minute." />
             {picker}
             {custom && script && <ScriptInstall script={script} onChange={(s) => { setScript(s); if (s.live) setPaid(["site"]) }} />}
+            {!custom && <SendSteps step="site" className="xs-sendsteps" label="Someone else runs your site? Send this to my web person" />}
           </>
         )}
       </div>

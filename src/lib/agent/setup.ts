@@ -1,14 +1,16 @@
-// Guided setup: the one-time steps a new owner needs, asked one at a time.
+// Guided setup: the essentials, asked one at a time right after paying (owner decision 2026-11-29).
 //
-// Order (lib/agent/setup-order.ts): the zero-effort, look-what-I-made steps first (voice, brand),
-// then connections ordered by what pays off first for this business, then what I do without
-// asking (not on Starter: nothing publishes there), then optional extras that never block
-// "all set" (email platform on Pro and up, ads access on Growth).
+// Order (lib/agent/setup-order.ts): pick your voice (1 tap), confirm your brand (1 tap), then ONE
+// key connection: the Google listing for a local business, the website for an online one. That is
+// all setup ever asks for. Then: "You're set. I'll ask for anything else when I need it."
+// Everything else (social, searches, lead tracking, what I do without asking, the email platform,
+// ads access) is asked at the moment of need, beside the work it unlocks (lib/needs.ts), and
+// listed as "When you're ready" in the folded list of this card and on Tracking & Setup.
 //
 // Every connection says what I do the moment it is connected (lib/agent/payoff.ts promise) and
 // shows the result right after (latestPayoffs). Every "done" is read from real state, except
 // the brand check, which only the owner can confirm. Steps waiting on us (no social app keys)
-// show "Opening soon" and aren't counted. Progress ("2 of 5") is a quiet line, never the headline.
+// show "Opening soon" and aren't counted. Progress ("2 of 3") is a quiet line, never the headline.
 import { db } from "@/lib/db"
 import { agent, type Block, type Chip, type Message } from "@/lib/agent/types"
 import { getAgentSettings, saveAgentSettings, type AgentSettings } from "@/lib/agent/settings"
@@ -147,7 +149,7 @@ async function steps(user: User, s: AgentSettings): Promise<Step[]> {
     email: {
       key: "email",
       name: "Connect your email platform",
-      why: "Optional. Mailchimp, Klaviyo and five others. I write your emails and hand them to the platform you already use.",
+      why: "Mailchimp, Klaviyo and five others. I write your emails and hand them to the platform you already use.",
       payoff: pEmail,
       payoffKey: "email",
       ok: emails.length > 0,
@@ -157,10 +159,10 @@ async function steps(user: User, s: AgentSettings): Promise<Step[]> {
     ads: {
       key: "ads",
       name: "Give me access to your ads",
-      why: "Optional. You add me as a partner on your Google or Meta ad account, the way you would add an agency. No passwords, and you can remove me any time. Nothing spends without a monthly limit you set.",
+      why: "Once your ad plan is ready, you add me as a partner on the ad account you want me to run, the way you would add an agency. No passwords, and you can remove me any time. Nothing spends without a monthly limit you set.",
       ok: ads,
       optional: true,
-      chips: [link("Open the access cards", "/dashboard/ads")],
+      chips: [link("Open Ads", "/dashboard/ads")],
     },
   }
   const order = setupOrder({ tier: tierOf(user), local: isLocal(user) })
@@ -186,7 +188,7 @@ async function view(user: User, s: AgentSettings): Promise<View> {
   return { all, next: all.find((x) => x.key === pick.next) ?? null, nextOptional: pick.nextOptional, done: pick.done, total: pick.total, complete: pick.complete, skipped }
 }
 
-const statusOf = (x: Step, v: View) => (x.ok ? "Done" : x.soon ? "Opening soon" : v.skipped.has(x.key) ? "Skipped for now" : x === v.next ? "Next" : x.optional ? "Optional" : "To do")
+const statusOf = (x: Step, v: View) => (x.ok ? "Done" : x.soon ? "Opening soon" : v.skipped.has(x.key) ? "Skipped for now" : x.optional ? "When you’re ready" : x === v.next ? "Next" : "To do")
 /** A connection made in the last half hour: its result leads the card ("pays off immediately"). */
 const FRESH_MS = 30 * 60_000
 const fresh = (p: Payoff[]) => p.filter((x) => Date.now() - Date.parse(x.at) < FRESH_MS).sort((a, b) => Date.parse(b.at) - Date.parse(a.at))[0] ?? null
@@ -204,10 +206,11 @@ export async function setupMessages(user: User): Promise<Message[]> {
   if (!v.next) {
     return [agent([
       ...lead,
-      { kind: "text", text: "You’re all set.", big: true },
-      { kind: "text", text: "Everything I need is in place. Want me to plan and write your first week of marketing now?" },
+      { kind: "text", text: "You’re set.", big: true },
+      { kind: "text", text: "I’ll ask for anything else when I need it, right next to the work it unlocks. Want me to plan and write your first week of marketing now?" },
       { kind: "chips", items: [
         { label: "Run my marketing for this week", primary: true, action: { type: "ask", text: "Run my marketing for this week" } },
+        { label: "See what I can connect later", action: { type: "link", href: "/dashboard/tracking" } },
         op({ op: "dismiss" }, "Not now"),
       ] },
       { kind: "sources", title: quiet, collapseOk: true, items: rows },
@@ -220,8 +223,8 @@ export async function setupMessages(user: User): Promise<Message[]> {
     { kind: "text", text: n.name, big: true },
     { kind: "text", text: n.why },
     ...(n.payoff && !n.ok ? [{ kind: "text", text: n.payoff } as Block] : []),
-    { kind: "chips", items: [...n.chips, op({ op: "skip", step: n.key }, "Skip for now"), ...(v.complete ? [op({ op: "dismiss" }, "I’m done with setup")] : [])] },
-    { kind: "sources", title: v.complete ? `${quiet} · this one is optional` : quiet, collapseOk: true, items: rows },
+    { kind: "chips", items: [...n.chips, op({ op: "skip", step: n.key }, "Do it later")] },
+    { kind: "sources", title: quiet, collapseOk: true, items: rows },
   ], "setup")]
 }
 
@@ -280,14 +283,40 @@ export async function setupOverview(user: User): Promise<{ progress: SetupProgre
 }
 
 /**
- * The first-run screen's "one optional next step": the first connection in this brand's setup
- * order that isn't made, skipped or waiting on us, with what I promise to do the moment it is
- * connected (lib/agent/payoff.ts). Null when every connection is in place.
+ * The essentials' one connection (the Google listing for a local business, the website for an
+ * online one) while it isn't made, skipped or waiting on us, with what I promise to do the moment
+ * it is connected (lib/agent/payoff.ts). Null once it's in place: nothing else is asked upfront.
  */
 export type NextConnection = { key: SetupStepKey; name: string; why: string; payoff: string | null; payoffKey: PayoffKey; chip: Chip | null }
 export async function nextConnection(user: User): Promise<NextConnection | null> {
   const s = await getAgentSettings(user.id)
   const v = await view(user, s)
-  const x = v.all.find((st) => st.payoffKey && !st.ok && !st.soon && !v.skipped.has(st.key))
+  const x = v.all.find((st) => !st.optional && st.payoffKey && !st.ok && !st.soon && !v.skipped.has(st.key))
   return x?.payoffKey ? { key: x.key, name: x.name, why: x.why, payoff: x.payoff || null, payoffKey: x.payoffKey, chip: x.chips[0] ?? null } : null
+}
+
+/**
+ * The essentials flow for the first-run screen: the three steps with their real state, and the one
+ * to do now. `quick` = the one-tap way to finish a step that needs no connection (POST
+ * /api/agent/setup { op: "done", step }). `next` null = "You're set."
+ */
+const SHORT: Partial<Record<SetupStepKey, string>> = { voice: "Pick your voice", brand: "Confirm your brand", google: "Connect your Google listing", site: "Connect your website" }
+export type Essentials = {
+  steps: { key: SetupStepKey; label: string; ok: boolean; skipped: boolean }[]
+  done: number
+  total: number
+  next: { key: SetupStepKey; name: string; why: string; payoff: string | null; payoffKey: PayoffKey | null; chip: Chip | null; quick: { label: string; step: SetupStepKey } | null } | null
+}
+export async function setupEssentials(user: User): Promise<Essentials> {
+  const s = await getAgentSettings(user.id)
+  const v = await view(user, s)
+  const core = v.all.filter((x) => !x.optional && !x.soon)
+  const n = v.next
+  const quickChip = n?.chips.find((c) => c.action.type === "agent-op" && (c.action.body as { op?: string } | undefined)?.op === "done") ?? null
+  return {
+    steps: core.map((x) => ({ key: x.key, label: SHORT[x.key] ?? x.name, ok: x.ok, skipped: v.skipped.has(x.key) })),
+    done: v.done,
+    total: v.total,
+    next: n ? { key: n.key, name: n.name, why: n.why, payoff: n.payoff || null, payoffKey: n.payoffKey ?? null, chip: n.chips[0] ?? null, quick: quickChip ? { label: quickChip.label, step: n.key } : null } : null,
+  }
 }

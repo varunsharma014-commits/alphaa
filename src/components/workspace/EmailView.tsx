@@ -6,6 +6,7 @@ import { PROVIDER_NAME } from "@/lib/email-integrations/types"
 import { askAlphaa, ISLAND_EVENT } from "@/lib/workspace/events"
 import { Button, EmptyState, Glyph, List, ListRow, PageHeader, Pill, PlanGate, SectionHeader, Skeleton, Tabs, useInspector, useTabParam } from "./ui"
 import { CopyEmail, HandOffButton, YourPlatform } from "./EmailSetup"
+import { NeedConnection } from "./NeedConnection"
 import "./p3.css"
 
 // Email & Flows: I write the customer emails, the business's own email platform sends them (owner
@@ -96,11 +97,23 @@ export function EmailView({ data }: { data: EmailData | null }) {
                   <div className="x3-issue__t">{tool ? `This month’s note. Put it in ${tool} and send it from there.` : data.address ? "This month’s note. Copy it into your email tool, or connect your platform above." : "This month’s note. Add your mailing address and it’s ready to hand off."}</div>
                 </div>
                 <div className="x3-acts">
-                  {data.address && <HandOffButton campaignId={data.issue.id} tools={data.tools} />}
-                  <CopyEmail issue={data.issue} />
+                  {data.address && tool && <HandOffButton campaignId={data.issue.id} tools={data.tools} />}
+                  {(tool || !data.need) && <CopyEmail issue={data.issue} />}
                   {!data.address && <Button variant="primary" onClick={() => askAlphaa({ chip: data.chips.address })}>Add my address</Button>}
                 </div>
               </div>
+              {/* No platform yet: the same ask as everywhere else, right beside the email it unlocks. */}
+              {!tool && data.need && data.address && (
+                <NeedConnection
+                  className="x3-issue__need"
+                  compact
+                  need={{ ...data.need, options: [] }}
+                  extra={<>
+                    {data.need.options.length > 0 && <Button size="sm" variant="primary" onClick={toPlatform}>Pick my email platform</Button>}
+                    <CopyEmail issue={data.issue} />
+                  </>}
+                />
+              )}
               <iframe title={`Issue #${data.issue.number}`} srcDoc={data.issue.html} sandbox="" loading="lazy" />
             </section>
           ) : data.writingIssue ? (

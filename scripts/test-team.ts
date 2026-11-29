@@ -96,6 +96,10 @@ async function main() {
       assert.equal(memberRequestAllowed(role, "POST", null).ok, false)
       assert.equal(memberRequestAllowed(role, "POST", "/api/agent/chat").ok, true, "create")
       assert.equal(memberRequestAllowed(role, "POST", "/api/workspace/schedule").ok, true, "self route")
+      // Moment-of-need asks (lib/needs.ts): reading what's missing is a read; the POST checks the role per op itself.
+      assert.equal(memberRequestAllowed(role, "GET", "/api/workspace/needs").ok, true, "needs read")
+      assert.equal(memberRequestAllowed(role, "POST", "/api/workspace/needs").ok, true, "needs = self route")
+      assert.equal(memberRequestAllowed(role, "DELETE", "/api/workspace/needs").ok, false, "needs: method not listed")
     }
     for (const [role, ok] of [["admin", true], ["publisher", false], ["reviewer", false], ["creator", false]] as const) {
       assert.equal(memberRequestAllowed(role, "GET", "/api/social/connect/meta").ok, ok, `${role} social connect`)

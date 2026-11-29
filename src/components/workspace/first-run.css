@@ -115,3 +115,16 @@
 @media (max-width: 760px) { .ax .xf-hero__a, .ax .xf-hero__a .ax-btn { width: 100%; } }
 @media (max-width: 760px) { .ax .xf .ax-btn, .ax .xf-entry .ax-btn { min-height: 44px; } .ax .xf-card__img img { object-position: left center; } }
 .ax .xf-top { height: 0; scroll-margin-top: 400px; }
+/* The essentials: three quick things, then "You're set." */
+.ax .xf-ess { list-style: none; margin: 8px 0 2px; padding: 0; display: flex; gap: 6px 14px; flex-wrap: wrap; font-size: var(--x-fs-sm); color: var(--x-mut); }
+.ax .xf-ess li { display: inline-flex; align-items: center; gap: 6px; min-width: 0; }
+.ax .xf-ess li > span:first-child { width: 16px; height: 16px; border-radius: 999px; border: 1.5px solid var(--x-line); display: inline-flex; align-items: center; justify-content: center; flex: none; }
+.ax .xf-ess li.ok { color: var(--x-ink); }
+.ax .xf-ess li.ok > span:first-child { background: var(--x-ok); border-color: var(--x-ok); color: #fff; }
+.ax .xf-ess li.now { color: var(--x-ink); font-weight: 600; }
+.ax .xf-ess li.now > span:first-child { border-color: var(--x-blue); }
+.ax .xf-next__b p.xf-next__l { font-size: var(--x-fs-xs); }
+.ax .xf-set { padding: 18px 22px; display: flex; gap: 16px; align-items: center; }
+.ax .xf-next__ic.ok { color: var(--x-ok-ink); background: var(--x-gbg); }
+.ax .xf-card .xn { margin-top: 2px; }
+@media (max-width: 560px) { .ax .xf-set { padding: 16px; } }

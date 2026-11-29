@@ -78,6 +78,8 @@ export async function runPayoffs(userId: string, keys: PayoffKey[]): Promise<Pay
   const user = await db.user.findUnique({ where: { id: userId } })
   if (!user) return []
   if (keys.includes("google") || keys.includes("gsc")) await syncGoogle(userId)
+  // Anything the owner approved while this wasn't connected goes out now, as planned (lib/needs.ts).
+  const released = await import("@/lib/needs").then((m) => m.releaseWaiting(userId, keys)).catch((e) => { console.error("[payoff] release", e instanceof Error ? e.message : e); return { sent: 0, kept: 0 } })
   const out: Payoff[] = []
   for (const k of keys) {
     let p: Payoff
@@ -86,6 +88,9 @@ export async function runPayoffs(userId: string, keys: PayoffKey[]): Promise<Pay
     } catch (e) {
       console.error("[payoff]", k, e instanceof Error ? e.message : e)
       p = { key: k, status: "failed", at: new Date().toISOString(), title: RUNNING_TITLE[k].failed, lines: ["I couldn’t finish the first check just now. I’ll run it again on my next pass."] }
+    }
+    if (released.sent && (k === "social" || k === "google" || k === "site") && k === keys.find((x) => x === "social" || x === "google" || x === "site")) {
+      p = { ...p, lines: [`${released.sent === 1 ? "The item you approved is" : `The ${released.sent} items you approved are`} on the schedule now.`, ...p.lines] }
     }
     await save(userId, p)
     out.push(p)

@@ -6,6 +6,7 @@ import { z } from "zod"
 import { currentUser } from "@/lib/connector/user"
 import { scheduleMade } from "@/lib/workspace/schedule"
 import { goLive } from "@/lib/team/review"
+import { holdForConnection } from "@/lib/needs"
 
 const body = z.object({ kind: z.enum(["social", "gbp", "site"]), id: z.string().min(5).max(40), window: z.boolean() })
 
@@ -18,6 +19,12 @@ export async function POST(req: Request) {
   const held = await goLive(user.id, input.kind, input.id)
   if (held) return held
   const r = await scheduleMade(user.id, input.kind, input.id, input.window)
+  // Approved, but the place it goes isn't connected: the OK is kept and it goes out as planned once
+  // it is (lib/needs.ts). The answer says what to connect, right where the owner approved it.
+  if (!r.ok && r.need) {
+    const held = await holdForConnection(user, input.kind, input.id)
+    return NextResponse.json({ ok: true, waiting: true, at: null, need: held.need, message: held.need?.approved ?? "Approved. It goes out once its connection is made." })
+  }
   if (!r.ok && r.banned) return NextResponse.json({ error: r.error, banned: r.banned, confirmBanned: true }, { status: 409 })
   return r.ok ? NextResponse.json(r) : NextResponse.json({ error: r.error, ...(r.quota ? { quota: true, buy: true } : {}) }, { status: r.quota ? 429 : 409 })
 }

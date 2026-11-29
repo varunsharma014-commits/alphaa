@@ -11,7 +11,8 @@ import { getGadsAccount } from "@/lib/gads/store"
 import { healthItems } from "@/lib/tracking-health"
 import { eventDays } from "@/lib/tracking-events"
 import { getDone } from "./briefing"
-import { getTrackingData } from "./tracking"
+import { blockingCount } from "@/lib/needs-rules"
+import { waitingCount } from "@/lib/needs"
 import { scheduledSitePosts } from "./site-posts"
 import { PRO_RE } from "@/lib/agent/autopilot"
 import { consentCurrent } from "@/lib/auto-approve-text"
@@ -35,7 +36,7 @@ export type ShellData = {
   channels: number
   /** Lead-tracking checks that pass / all (Pro and up with tracking on), else null. */
   signals: { ok: number; total: number } | null
-  /** Rows under "Needs you" on Tracking & Setup (same function as that page). */
+  /** Only what blocks work the owner approved: approvals waiting for a connection, and an expired social login with posts scheduled behind it. Optional connections never count (lib/needs-rules.ts blockingCount). */
   trackingNeeds: number
   doneThisWeek: number
   /** The signed-in person's role on this brand (lib/team): "owner" unless they're a team member. */
@@ -88,7 +89,10 @@ export async function getShellData(user: User, viewer?: { role: Role; name: stri
     channels,
     signals,
     doneThisWeek: done,
-    trackingNeeds: await getTrackingData(user).then((d) => d.needs).catch(() => 0),
+    trackingNeeds: blockingCount({
+      waiting: waitingCount(s, { social: accounts.some((a) => a.status === "active"), google: !!integ?.gmbLocationId, site: !!(s.wp || s.site?.platform) }),
+      brokenWithScheduled: socialScheduled > 0 && accounts.some((a) => a.status === "expired" || (!!a.expiresAt && Date.parse(a.expiresAt) < Date.now() && !a.refreshEnc)) ? 1 : 0,
+    }),
     role: viewer?.role ?? "owner",
   }
 }

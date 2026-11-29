@@ -1,0 +1,34 @@
+/* "Ask at the moment of need" (components/workspace/NeedConnection.tsx). */
+.ax .xn { display: flex; gap: 12px; align-items: flex-start; min-width: 0; }
+.ax .xn.ax-card { padding: 16px 18px; }
+.ax .xn--c { padding: 12px 14px; border-radius: var(--x-r-sm); background: var(--x-soft); border: 1px solid var(--x-line); }
+.ax .xn.wait { border-color: color-mix(in srgb, var(--x-warn) 45%, var(--x-line)); }
+.ax .xn__ic { width: 30px; height: 30px; border-radius: 999px; flex: none; display: inline-flex; align-items: center; justify-content: center; background: var(--x-soft); color: var(--x-mut); border: 1px solid var(--x-line); }
+.ax .xn--c .xn__ic { background: var(--x-card, #fff); }
+.ax .xn.wait .xn__ic { color: var(--x-warn-ink); }
+.ax .xn__b { flex: 1 1 auto; min-width: 0; display: flex; flex-direction: column; gap: 6px; align-items: flex-start; }
+.ax .xn__b > b { font-size: var(--x-fs-md); font-weight: 650; letter-spacing: -.01em; line-height: 1.35; overflow-wrap: anywhere; }
+.ax .xn--c .xn__b > b { font-size: var(--x-fs-sm); }
+.ax .xn__b p { margin: 0; font-size: var(--x-fs-sm); color: var(--x-mut); line-height: 1.5; }
+.ax .xn__ask { color: var(--x-ink) !important; }
+.ax .xn__items { margin: 2px 0 0; padding: 0 0 0 16px; font-size: var(--x-fs-sm); color: var(--x-mut); line-height: 1.5; list-style: disc; }
+.ax .xn__items li { overflow-wrap: anywhere; }
+.ax .xn__a { display: flex; gap: 8px; flex-wrap: wrap; margin-top: 4px; max-width: 100%; }
+.ax .xn__a:empty { display: none; }
+.ax .xn-send { width: 100%; margin-top: 4px; }
+.ax .xn-send summary { cursor: pointer; font-size: var(--x-fs-sm); color: var(--x-blue); list-style: none; }
+.ax .xn-send summary::-webkit-details-marker { display: none; }
+.ax .xn-send summary:focus-visible { outline: 2px solid var(--x-focus); outline-offset: 2px; border-radius: 4px; }
+.ax .xn-send[open] summary { margin-bottom: 10px; }
+.ax .xn-send__f { display: flex; gap: 10px; align-items: flex-end; flex-wrap: wrap; }
+.ax .xn-send__f > :first-child { flex: 1 1 220px; min-width: 0; }
+.ax .xn-send__ok { margin: 0; font-size: var(--x-fs-sm); color: var(--x-ok-ink); font-weight: 600; }
+/* Sheet footers: the strip takes the whole row above the buttons. */
+.ax .ax-sheet footer .xn { flex: 1 1 100%; }
+@media (max-width: 560px) {
+  .ax .xn.ax-card { padding: 14px; }
+  .ax .xn__ic { display: none; }
+  .ax .xn__a .ax-btn, .ax .xn__a .xd-btn { flex: 1 1 100%; justify-content: center; }
+  .ax .xn-send__f .ax-btn, .ax .xn-send__f .xd-btn { width: 100%; }
+}
+.ax .ax-kw-need { margin: 12px 0; }

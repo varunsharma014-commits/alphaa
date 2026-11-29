@@ -6,6 +6,7 @@ import type { ManagerState } from "@/lib/gads/manager"
 import { ACCEPT_URL } from "@/lib/gads/manager-api"
 import { toast } from "@/lib/workspace/events"
 import { Button, ChannelMark, Field, Pill, Skeleton, TextInput, useConfirm } from "./ui"
+import { SendSteps } from "./NeedConnection"
 import "./p3.css"
 
 // Google Ads, linked agency-style (docs/ads-agency-access.md): the owner gives their ad account ID,
@@ -156,6 +157,7 @@ export function GoogleManagerCard({ focus = false, preview }: { focus?: boolean;
       </ol>
       {note && <p className="x3-link__note" role="status">{note}</p>}
       {error && <p className="x3-link__err" role="alert">{error}</p>}
+      {!preview && <SendSteps step="gads" label={pending ? "Someone else runs your Google Ads? Send them the accept steps" : "Someone else runs your Google Ads? Send them these steps"} />}
       {state.oauth && !pending && (
         <p className="x3-link__alt">Prefer to sign in? <a href="/api/gads/connect">{state.needs === "reconnect" ? "Reconnect with Google instead" : state.needs === "pick" ? "Pick from your Google sign in instead" : "Sign in with Google instead"}</a></p>
       )}

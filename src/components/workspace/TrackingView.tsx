@@ -5,14 +5,18 @@ import type { Conn, SiteHealth, TrackingData } from "@/lib/workspace/tracking"
 import type { Upkeep } from "@/lib/seo/upkeep"
 import type { SiteVitals as VitalsData } from "@/lib/seo/site-vitals"
 import { askAlphaa, toast } from "@/lib/workspace/events"
-import { MetaPartnerCard } from "./MetaPartnerCard"
+import { SendSteps } from "./NeedConnection"
+import { useRouter } from "next/navigation"
 import { ActButton, Button, ChannelMark, ConnectionRow, EmptyState, Glyph, IssueList, List, ListRow, PageHeader, Pill, SectionHeader, StaleBadge, StatRow, StatTile, StatusDot, Tabs, When, useInspector, type ConnState } from "./ui"
 import { SiteUpkeep } from "./SiteUpkeep"
 import { SiteVitals } from "./SiteVitals"
 import "./p3.css"
 
-// Tracking & Setup, two tabs. Connections: every connection I rely on, read from the real thing,
-// one status per row (the dot + one sentence), live activity only once something has arrived.
+// Tracking & Setup, two tabs. Connections (owner decision 2026-11-29, one card at a time, never a
+// wall of cards): ONE "Next step" card on top (the most valuable missing connection for what they
+// have already done, with its payoff, "Skip for now" shows the next one), "Connected" as a compact
+// row of chips, and everything else folded under "When you're ready" (one line each + Connect).
+// Live activity shows only once something has arrived.
 // Site health: the weekly website check (problems grouped once with their pages), links to fix,
 // pages losing Google traffic, speed for real visitors and structured data. /dashboard/audit and
 // /dashboard/speed redirect here (?tab=health).
@@ -25,6 +29,7 @@ function logoFor(key: string): ReactNode {
   if (key === "meta" || key === "social") return <ChannelMark channel="facebook" size={18} />
   if (key === "site") return <span className="x3-connlogo"><Glyph name="globe" size={18} /></span>
   if (key === "leads") return <span className="x3-connlogo"><Glyph name="link" size={18} /></span>
+  if (key === "email") return <ChannelMark channel="email" size={18} />
   if (key === "ga") return <span className="x3-connlogo"><Glyph name="spark" size={18} /></span>
   return <span className="x3-connlogo"><Glyph name="check" size={18} /></span>
 }
@@ -50,10 +55,19 @@ export function TrackingView({ data, health, upkeep, vitals, initialTab }: { dat
     window.setTimeout(() => document.querySelector(h)?.scrollIntoView({ behavior: "smooth", block: "start" }), 120)
   }, [])
 
-  const needs = data.conns.filter((c) => c.state === "needs")
-  const ok = data.conns.filter((c) => c.state === "ok")
-  const optional = data.conns.filter((c) => c.state === "optional")
-  const counted = needs.length + ok.length
+  const router = useRouter()
+  const [skipBusy, setSkipBusy] = useState(false)
+  const next = data.next ? data.conns.find((c) => c.key === data.next!.key) ?? null : null
+  const ok = data.conns.filter((c) => c.state === "ok" && !c.warn && c.key !== next?.key)
+  const later = data.conns.filter((c) => !ok.includes(c) && c.key !== next?.key)
+
+  async function skip(key: string | null) {
+    setSkipBusy(true)
+    const res = await fetch("/api/workspace/needs", { method: "POST", headers: { "Content-Type": "application/json" }, body: JSON.stringify(key ? { op: "skip", key } : { op: "unskip" }) }).catch(() => null)
+    setSkipBusy(false)
+    if (!res?.ok) return toast("That didn’t save. Try again.")
+    router.refresh()
+  }
 
   async function checkSite() {
     setChecking(true)
@@ -66,26 +80,6 @@ export function TrackingView({ data, health, upkeep, vitals, initialTab }: { dat
   }
 
   const details = (c: Conn) => open({ eb: "Tracking & Setup", title: c.name, rows: [{ k: "Status", v: c.state === "ok" ? "Working." : c.state === "optional" ? "Optional. Only needed if you use it." : c.warn ?? "Not working yet." }, { k: "What it does", v: c.detail, box: true }, { k: "Right now", v: c.sum }, ...(c.key === "leads" && data.health.length ? [{ k: "Each check", v: data.health.map((h) => `${h.ok ? "✓" : "•"} ${h.name}: ${h.status}${h.detail ? ` (${h.detail})` : ""}`).join("\n") }] : [])], cta: c.act ? { ...c.act, primary: true } : null })
-
-  const row = (c: Conn) => {
-    const state: ConnState = c.state === "ok" ? "ok" : c.state === "optional" ? "off" : "warn"
-    return (
-      <ConnectionRow
-        key={c.key}
-        logo={logoFor(c.key)}
-        name={c.name}
-        state={state}
-        status={<>
-          {c.warn ? `${c.warn}. ` : ""}{c.sum}
-          {c.state === "ok" && c.verified && <span className="x3-ev"><When at={c.verified.at} mode="ago" prefix={`${c.verified.verb} `} fallback={c.verified.verb} /></span>}
-        </>}
-        action={<>
-          {c.act && <ActButton small act={{ ...c.act, primary: c.state === "needs" }} />}
-          <Button size="sm" variant="undo" onClick={() => details(c)} ariaLabel={`Details about ${c.name}`}>Details</Button>
-        </>}
-      />
-    )
-  }
 
   const healthStats = health && health.at ? (
     <StatRow>
@@ -101,23 +95,85 @@ export function TrackingView({ data, health, upkeep, vitals, initialTab }: { dat
       <PageHeader
         title="Tracking & Setup"
         sub="Every connection I rely on, checked from the real thing, and how healthy your website is."
-        pill={<Pill tone={needs.length ? "warn" : "ok"} dot>{ok.length} of {counted} working</Pill>}
-        tabs={<Tabs<Tab> label="Tracking sections" value={tab} onChange={setTab} tabs={[{ key: "conn", label: "Connections", count: needs.length || undefined }, { key: "health", label: "Site health" }]} />}
+        pill={<Pill tone={data.needs ? "warn" : "ok"} dot>{data.needs ? `${data.needs} waiting for a connection` : `${ok.length} connected`}</Pill>}
+        tabs={<Tabs<Tab> label="Tracking sections" value={tab} onChange={setTab} tabs={[{ key: "conn", label: "Connections", count: data.needs || undefined }, { key: "health", label: "Site health" }]} />}
       />
 
       {tab === "conn" && (
         <div className="x3-col x3-top">
-          {data.turnOn && (
-            <section className="ax-card x3-banner">
-              <Glyph name="link" size={18} />
-              <span><b>Lead tracking is off.</b> {data.turnOn.auto ? "One tap and I add it through your WordPress plugin. Phone taps, emails and form sends start showing here." : `${data.turnOn.platform} doesn’t let apps add site code with the access I have, so it takes one line pasted once. I’ll show you exactly where.`}</span>
-              <Button size="sm" variant="primary" onClick={() => askAlphaa({ topic: "tracking", label: `Turn on lead tracking on ${data.turnOn!.platform}` })}>Turn it on</Button>
+          {next && data.next ? (
+            <section className={`ax-card x3-next${data.next.waiting ? " wait" : ""}`} aria-label="Next step">
+              <span className="x3-next__ic" aria-hidden="true">{logoFor(next.key)}</span>
+              <div className="x3-next__b">
+                <span className="ax-eb">Next step</span>
+                {data.next.waiting > 0 && <Pill tone="warn" dot>{data.next.waiting === 1 ? "1 approved item is waiting for this" : `${data.next.waiting} approved items are waiting for this`}</Pill>}
+                <b>{next.name}</b>
+                <p>{next.warn ? `${next.warn}. ` : ""}{next.sum}</p>
+                {data.next.payoff && <p className="x3-next__p">{data.next.payoff}</p>}
+                {data.next.waiting > 0 && <p>Nothing is lost. The moment it’s connected, {data.next.waiting === 1 ? "it goes" : "they go"} out as planned.</p>}
+                {!data.canConnect && <p className="x3-next__p">Ask your account owner to connect this one.</p>}
+                {data.canConnect && data.next.handoff && <SendSteps step={data.next.handoff} />}
+              </div>
+              <div className="x3-next__a">
+                {data.canConnect && next.act && <ActButton act={{ ...next.act, primary: true }} />}
+                {data.canConnect && !data.next.waiting && <Button loading={skipBusy} onClick={() => void skip(next.key)}>Skip for now</Button>}
+                <Button variant="undo" onClick={() => details(next)} ariaLabel={`Details about ${next.name}`}>Details</Button>
+              </div>
             </section>
+          ) : (
+            <section className="ax-card x3-next done" aria-label="Next step">
+              <span className="x3-next__ic" aria-hidden="true"><Glyph name="check" size={18} stroke={2.4} /></span>
+              <div className="x3-next__b">
+                <b>Nothing I need from you right now</b>
+                <p>I’ll ask for anything else when I need it, right next to the work it unlocks.</p>
+              </div>
+              {data.skipped.length > 0 && data.canConnect && <div className="x3-next__a"><Button loading={skipBusy} onClick={() => void skip(null)}>Show what I skipped</Button></div>}
+            </section>
+          )}
+
+          <section>
+            <SectionHeader title={`Connected (${ok.length})`} sub={ok.length ? "I check these myself and fix what breaks." : undefined} />
+            {ok.length ? (
+              <div className="x3-chips" role="list" aria-label="Connected">
+                {ok.map((c) => (
+                  <button key={c.key} type="button" role="listitem" className="x3-chip" onClick={() => details(c)} aria-label={`${c.name}, connected. Details`}>
+                    <span className="x3-chip__l" aria-hidden="true">{logoFor(c.key)}</span>
+                    <span className="x3-chip__n">{c.name}</span>
+                    <StatusDot tone="ok" />
+                    {c.verified && <span className="x3-chip__v"><When at={c.verified.at} mode="ago" prefix={`${c.verified.verb} `} fallback={c.verified.verb} /></span>}
+                  </button>
+                ))}
+              </div>
+            ) : <p className="ax-note x3-flat">Nothing connected yet. The next step above takes about a minute.</p>}
+          </section>
+
+          {later.length > 0 && (
+            <details className="ax-card x3-later">
+              <summary><span><b>When you’re ready</b><span className="x3-later__n">{later.length} optional. I ask for each one only when I need it.</span></span><Glyph name="down" size={16} /></summary>
+              <List label="When you’re ready">
+                {later.map((c) => {
+                  const state: ConnState = c.warn ? "warn" : "off"
+                  return (
+                    <ConnectionRow
+                      key={c.key}
+                      logo={logoFor(c.key)}
+                      name={c.name}
+                      state={state}
+                      status={<>{c.warn ? `${c.warn}. ` : ""}{c.sum}</>}
+                      action={<>
+                        {c.act && data.canConnect && <ActButton small act={{ ...c.act, primary: false }} />}
+                        <Button size="sm" variant="undo" onClick={() => details(c)} ariaLabel={`Details about ${c.name}`}>Details</Button>
+                      </>}
+                    />
+                  )
+                })}
+              </List>
+            </details>
           )}
 
           {data.signals.length > 0 && (
             <section>
-              <SectionHeader first title={<span className="x3-ttl"><StatusDot tone="ok" />Live activity</span>} sub="Newest first. Leads from your site, visits from AI assistants and leads from your ads." />
+              <SectionHeader title={<span className="x3-ttl"><StatusDot tone="ok" />Live activity</span>} sub="Newest first. Leads from your site, visits from AI assistants and leads from your ads." />
               <div className="ax-card x3-feed" role="list" aria-label="Live activity">
                 {data.signals.map((s, i) => (
                   <div key={i} className="x3-feedrow" role="listitem">
@@ -130,25 +186,6 @@ export function TrackingView({ data, health, upkeep, vitals, initialTab }: { dat
             </section>
           )}
 
-          {needs.length > 0 && (
-            <section>
-              <SectionHeader first={!data.signals.length} title={`Needs you (${needs.length})`} sub="Each one has one thing to do." />
-              <div className="ax-card x3-conns">{needs.map(row)}</div>
-            </section>
-          )}
-          <section>
-            <SectionHeader first={!data.signals.length && !needs.length} title={`Working (${ok.length})`} sub="I check these myself and fix what breaks." />
-            {ok.length ? <div className="ax-card x3-conns">{ok.map(row)}</div> : <EmptyState title="Nothing connected yet" text="Start with the first one under Needs you. Each takes about a minute." />}
-          </section>
-          {optional.length > 0 && (
-            <section>
-              <SectionHeader title="Optional" sub="Only needed if you use them." />
-              <div className="ax-card x3-conns">{optional.map(row)}</div>
-            </section>
-          )}
-
-          <section id="connect-meta"><MetaPartnerCard /></section>
-
           {data.health.length > 0 && (
             <section>
               <SectionHeader title="Lead tracking checks" sub="From my last look at your live site." end={<Button size="sm" onClick={() => askAlphaa({ topic: "tracking", label: "Check my tracking now" })}>Check now</Button>} />
@@ -159,7 +196,6 @@ export function TrackingView({ data, health, upkeep, vitals, initialTab }: { dat
               </List>
             </section>
           )}
-          {!data.signals.length && <p className="ax-note x3-flat">{data.trackingOn ? "Leads from your website show up here as they happen." : data.growth ? "Once lead tracking is on, phone taps, emails and form sends show up here as they happen." : "Visits from AI assistants show up here once your website is connected."}</p>}
         </div>
       )}
 

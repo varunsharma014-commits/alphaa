@@ -284,3 +284,55 @@
 .ax .x3-pa-err { margin: 16px 0 0; font-size: var(--x-fs-sm); color: var(--x-warn-ink); }
 .ax .x3-pa-note { margin: 10px 0 0; font-size: var(--x-fs-sm); color: var(--x-mut); line-height: 1.45; }
 @media (max-width: 520px) { .ax .x3-pa > li { padding-left: 0; padding-top: 34px; } }
+.ax .x3-issue__need { margin: 14px 20px; }
+/* Tracking & Setup → Connections: one next step, connected chips, the rest folded (2026-11-29). */
+.ax .x3-next { padding: 20px 22px; display: flex; gap: 16px; align-items: flex-start; flex-wrap: wrap; }
+.ax .x3-next.wait { border-color: color-mix(in srgb, var(--x-warn) 45%, var(--x-line)); }
+.ax .x3-next__ic { width: 44px; height: 44px; border-radius: 14px; background: var(--x-soft); border: 1px solid var(--x-line); display: inline-flex; align-items: center; justify-content: center; flex: none; }
+.ax .x3-next.done .x3-next__ic { color: var(--x-ok-ink); background: var(--x-gbg); }
+.ax .x3-next__b { flex: 1 1 300px; min-width: 0; display: flex; flex-direction: column; gap: 5px; align-items: flex-start; }
+.ax .x3-next__b > b { font-size: var(--x-fs-lg); font-weight: 650; letter-spacing: -.015em; line-height: 1.3; }
+.ax .x3-next__b p { margin: 0; font-size: var(--x-fs-sm); color: var(--x-mut); line-height: 1.5; overflow-wrap: anywhere; }
+.ax .x3-next__b p.x3-next__p { color: var(--x-ink); font-weight: 550; }
+.ax .x3-next__a { display: flex; gap: 8px; flex-wrap: wrap; align-items: center; align-self: center; }
+.ax .x3-chips { display: flex; gap: 8px; flex-wrap: wrap; }
+.ax .x3-chip { display: inline-flex; align-items: center; gap: 8px; min-height: 40px; max-width: 100%; padding: 6px 12px 6px 8px; border-radius: 999px; background: var(--x-card, #fff); border: 1px solid var(--x-line); font: inherit; font-size: var(--x-fs-sm); color: var(--x-ink); cursor: pointer; transition: background .15s var(--x-ease), box-shadow .15s var(--x-ease); }
+.ax .x3-chip:hover { background: var(--x-soft); }
+.ax .x3-chip:focus-visible { outline: 2px solid var(--x-focus); outline-offset: 2px; }
+.ax .x3-chip__l { display: inline-flex; flex: none; }
+.ax .x3-chip__l .x3-connlogo { width: 22px; height: 22px; }
+.ax .x3-chip__n { font-weight: 600; min-width: 0; overflow: hidden; text-overflow: ellipsis; white-space: nowrap; }
+.ax .x3-chip__v { color: var(--x-mut); font-size: var(--x-fs-xs); white-space: nowrap; }
+.ax .x3-later { padding: 0; overflow: hidden; }
+.ax .x3-later > summary { list-style: none; cursor: pointer; padding: 14px 18px; display: flex; gap: 12px; align-items: center; justify-content: space-between; min-height: 44px; }
+.ax .x3-later > summary::-webkit-details-marker { display: none; }
+.ax .x3-later > summary:focus-visible { outline: 2px solid var(--x-focus); outline-offset: -2px; border-radius: var(--x-r-md); }
+.ax .x3-later > summary > span { display: flex; flex-direction: column; gap: 2px; min-width: 0; }
+.ax .x3-later > summary b { font-size: var(--x-fs-md); font-weight: 650; }
+.ax .x3-later__n { font-size: var(--x-fs-sm); color: var(--x-mut); }
+.ax .x3-later > summary > svg { flex: none; color: var(--x-mut); transition: transform .2s var(--x-ease); }
+.ax .x3-later[open] > summary > svg { transform: rotate(180deg); }
+.ax .x3-later[open] > summary { border-bottom: 1px solid var(--x-line); }
+.ax .x3-later > :not(summary) { padding: 4px 10px; }
+@media (max-width: 560px) {
+  .ax .x3-next { padding: 16px; }
+  .ax .x3-next__ic { display: none; }
+  .ax .x3-next__a, .ax .x3-next__a .ax-btn { width: 100%; }
+  .ax .x3-chip__v { display: none; }
+}
+/* Ads: where should I run your ads? */
+.ax .x3-where { padding: 20px 22px; display: flex; flex-direction: column; gap: 12px; }
+.ax .x3-where h3 { margin: 0; font-size: var(--x-fs-lg); font-weight: 650; letter-spacing: -.015em; }
+.ax .x3-where p { margin: 0; font-size: var(--x-fs-sm); color: var(--x-mut); line-height: 1.5; }
+.ax .x3-where__o { display: grid; grid-template-columns: repeat(3, minmax(0, 1fr)); gap: 10px; }
+.ax .x3-where__b { display: flex; flex-direction: column; gap: 6px; align-items: flex-start; text-align: left; padding: 14px; min-height: 44px; border-radius: var(--x-r-md); border: 1px solid var(--x-line); background: var(--x-card, #fff); font: inherit; color: var(--x-ink); cursor: pointer; transition: border-color .15s var(--x-ease), background .15s var(--x-ease); }
+.ax .x3-where__b:hover { background: var(--x-soft); }
+.ax .x3-where__b:focus-visible { outline: 2px solid var(--x-focus); outline-offset: 2px; }
+.ax .x3-where__b[aria-pressed="true"] { border-color: var(--x-blue); box-shadow: 0 0 0 1px var(--x-blue) inset; }
+.ax .x3-where__b:disabled { opacity: .6; cursor: default; }
+.ax .x3-where__b b { font-size: var(--x-fs-md); font-weight: 650; display: inline-flex; gap: 8px; align-items: center; flex-wrap: wrap; }
+.ax .x3-where__b span { font-size: var(--x-fs-xs); color: var(--x-mut); line-height: 1.45; }
+.ax .x3-where__m { display: inline-flex; gap: 4px; }
+.ax .x3-addads { display: flex; gap: 10px; align-items: center; flex-wrap: wrap; font-size: var(--x-fs-sm); color: var(--x-mut); }
+.ax .x3-addads > span { flex: 1 1 220px; min-width: 0; }
+@media (max-width: 640px) { .ax .x3-where { padding: 16px; } .ax .x3-where__o { grid-template-columns: minmax(0, 1fr); } }

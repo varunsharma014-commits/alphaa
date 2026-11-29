@@ -60,7 +60,7 @@ export type Question = { id: string; eyebrow: string; title: string; text: strin
  */
 export type DoneItem = { id: string; kind: string; channel: Channel | null; text: string; when: string; at: string; href: string | null; open: string | null; draftId: string | null }
 
-export type PlanItem = { kind: "blog" | "google" | "social"; title: string; day: string; status: string; needsOk: boolean }
+export type PlanItem = { kind: "blog" | "google" | "social"; title: string; day: string; status: string; needsOk: boolean; /** Approved, waiting for a connection (lib/needs.ts). */ waiting?: boolean }
 export type WeekPlan = { runId: string; running: boolean; items: PlanItem[]; summary: string; needsOk: number } | null
 
 export type ConnectStep = { key: string; label: string; ok: boolean; act: Act }
@@ -91,6 +91,10 @@ export type BriefingData = {
   team?: QueueItem[]
   /** One strong trend from this week's look (Research → Ideas, Trending in your niche), else absent. */
   trending?: TrendTeaser | null
+  /** Approved work that waits for a connection (lib/needs.ts): never lost, shown until it's connected. */
+  blocked?: import("@/lib/needs").WaitingGroup[]
+  /** Asked only when the owner opens "Calls and leads" with nothing counted: what would start the count (lib/needs.ts). */
+  countNeeds?: import("@/lib/needs-rules").Need[]
 }
 export type TrendTeaser = { title: string; meta: string; pill: string; href: string }
 
@@ -351,17 +355,16 @@ export async function getQuestion(user: User, waiting: { total: number; topic: s
       acts: [{ label: "Fix the links", href: "/dashboard/tracking#links", primary: true }],
     }
   }
-  // 3. A first-time connection, one at a time (lib/agent/setup.ts).
+  // 3. The essentials, one at a time (lib/agent/setup.ts): voice, brand, then the ONE key
+  // connection. Everything else is asked at the moment of need (lib/needs.ts), never here.
   const next = setup?.next
-  // Voice and brand come first (something to look at, nothing to connect), then connections by
-  // payoff; optional extras (email platform, ads access) never show here as a question.
   if (next && !next.optional) {
     const chip = next.chip
     const act: Act = chip?.action.type === "link" ? { label: chip.label, href: chip.action.href, primary: true } : chip?.action.type === "thread" ? { label: chip.label, topic: chip.action.topic, primary: true } : chip ? { label: chip.label, chip, primary: true } : { label: "Set it up", topic: "setup", primary: true }
     return {
       id: `setup:${next.key}`, eyebrow: "Setup", step: { n: next.n, total: setup!.total }, title: next.name, text: next.payoff ? `${next.why} ${next.payoff}` : next.why,
-      fallback: "Until then, I keep working with what I have.",
-      acts: [act, { label: "See all steps", topic: "setup" }],
+      fallback: "That’s all I need to start. I’ll ask for anything else when I need it.",
+      acts: [act],
     }
   }
   // 3. Money: ads never run without a monthly limit the owner set.
@@ -447,7 +450,13 @@ export async function getBriefingData(user: User): Promise<BriefingData> {
     hasPaidPlan(user) || isComped(user.email) ? getTrendTeaser(user.id).catch(() => null) : Promise.resolve(null),
   ])
   const recapReady = published > 0 || (headline.total ?? 0) > 0
-  return { plan, pagesInProgress, recapReady, connected, firstName: user.fullName?.trim().split(/\s+/)[0] || null, businessName: user.businessName, ai, headline, tiles, question, going, waiting: waiting.total, waitingTopic: waiting.topic, autopilot, done, siteAlerts, team, trending }
+  // Moment of need (lib/needs.ts): approvals waiting on a connection, and what would start the count.
+  const { connState, waitingView, needsFor } = await import("@/lib/needs")
+  const st = await connState(user, { settings }).catch(() => null)
+  const blocked = st ? await waitingView(user, st, settings).catch(() => []) : []
+  const count = st && headline.total == null ? await needsFor(user, ["leads", "calls"], st).catch(() => null) : null
+  const countNeeds = count ? [count.calls, count.leads].filter((n): n is NonNullable<typeof n> => !!n) : []
+  return { plan, pagesInProgress, recapReady, connected, firstName: user.fullName?.trim().split(/\s+/)[0] || null, businessName: user.businessName, ai, headline, tiles, question, going, waiting: waiting.total, waitingTopic: waiting.topic, autopilot, done, siteAlerts, team, trending, blocked, countNeeds }
 }
 
 const KIND_WORD = { blog: ["page that answers AI questions", "pages that answer AI questions"], google: ["Google update", "Google updates"], social: ["social post", "social posts"] } as const
@@ -470,10 +479,13 @@ export async function getPlan(user: User): Promise<WeekPlan> {
   }
   const run = row.metadata as WeekRun
   if (run.status === "failed") return null
-  const items: PlanItem[] = (run.items ?? []).filter((i) => i.status !== "failed").map((i) => ({
-    kind: i.kind, title: i.title, day: i.day, status: i.status,
-    needsOk: (i.kind === "social" && i.socialId && i.socialStatus === "draft") || (i.kind === "google" && i.postId && i.status === "ready") || (i.kind === "blog" && i.draftId && i.status === "ready") ? true : false,
-  }))
+  // Items the owner approved that wait for a connection don't ask for an OK again (lib/needs.ts).
+  const held = new Set(((await getAgentSettings(user.id)).waiting ?? []).map((w) => w.id))
+  const items: PlanItem[] = (run.items ?? []).filter((i) => i.status !== "failed").map((i) => {
+    const open = (i.kind === "social" && i.socialId && i.socialStatus === "draft") || (i.kind === "google" && i.postId && i.status === "ready") || (i.kind === "blog" && i.draftId && i.status === "ready") ? true : false
+    const waiting = open && held.has((i.kind === "social" ? i.socialId : i.kind === "google" ? i.postId : i.draftId) ?? "")
+    return { kind: i.kind, title: i.title, day: i.day, status: i.status, needsOk: open && !waiting, waiting }
+  })
   const counts = (["social", "blog", "google"] as const).map((k) => [k, items.filter((i) => i.kind === k).length] as const).filter(([, c]) => c)
   const summary = counts.map(([k, c]) => `${c} ${KIND_WORD[k][c === 1 ? 0 : 1]}`).join(" · ")
   return { runId: row.id, running: run.status === "running", items, summary, needsOk: items.filter((i) => i.needsOk).length }

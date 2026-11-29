@@ -14,8 +14,10 @@ import {
   useInspector, type Activity, type Channel, type Insp,
 } from "./ui"
 import { PlanRow } from "./PlanRow"
-import { ChecklistStep, StepDots } from "./ChecklistStep"
+import { StepDots } from "./ChecklistStep"
 import { useCan } from "./role"
+import { NeedConnection } from "./NeedConnection"
+import type { Need } from "@/lib/needs-rules"
 import "./briefing.css"
 
 // Scheduled website posts open in the saved editor; the saved text is what the cron publishes.
@@ -77,6 +79,8 @@ export function BriefingView({ data, notice, lead }: { data: BriefingData; notic
   const [recap, setRecap] = useState<number | null>(null)
   const [planBusy, setPlanBusy] = useState(false)
   const [planDone, setPlanDone] = useState(false)
+  const [planNeeds, setPlanNeeds] = useState<Need[]>([])
+  const [counting, setCounting] = useState(false)
   const [mounted, setMounted] = useState(false)
   // Teams (lib/team): reviewers and up may stop an item; only publishers put it back or approve the plan.
   const canStop = useCan("review")
@@ -99,11 +103,14 @@ export function BriefingView({ data, notice, lead }: { data: BriefingData; notic
     if (!data.plan) return
     setPlanBusy(true)
     const res = await fetch("/api/workspace/approve-plan", { method: "POST", headers: { "Content-Type": "application/json" }, body: JSON.stringify({ runId: data.plan.runId }) }).catch(() => null)
-    const d = (await res?.json().catch(() => null)) as { done?: number; problems?: string[]; error?: string } | null
+    const d = (await res?.json().catch(() => null)) as { done?: number; problems?: string[]; error?: string; waiting?: number; needs?: Need[] } | null
     setPlanBusy(false)
     if (!res?.ok) return toast(d?.error ?? "That didn’t go through. Nothing changed.")
     setPlanDone(true)
-    toast(d?.problems?.length ? `Approved ${d.done}. ${d.problems[0]}` : `Approved ${d?.done ?? 0}. They go out on schedule.`)
+    if (d?.needs?.length) setPlanNeeds(d.needs)
+    const held = d?.waiting ?? 0
+    toast(d?.problems?.length ? `Approved ${d.done}. ${d.problems[0]}` : held ? `Approved. ${d?.done ? `${d.done} on the schedule, ` : ""}${held} waiting for a connection.` : `Approved ${d?.done ?? 0}. They go out on schedule.`)
+    if (held) router.refresh()
   }
 
   // Back from connecting a website (?connected= …): say how it went, in the chat.
@@ -151,6 +158,9 @@ export function BriefingView({ data, notice, lead }: { data: BriefingData; notic
   const alerts = data.siteAlerts ?? []
   const needs = !!q || alerts.length > 0 || teamItems.length > 0
   const setupMode = h.total == null && data.tiles.filter((t) => !t.value).length >= 2
+  // Approved work that waits for a connection: from the server, plus what this visit's approval just held.
+  const blockedGroups = (data.blocked?.length ? data.blocked : planNeeds.map((need) => ({ need, items: [] as { title?: string | null }[] })))
+  const countNeeds = data.countNeeds ?? []
 
   return (
     <>
@@ -168,6 +178,14 @@ export function BriefingView({ data, notice, lead }: { data: BriefingData; notic
 
       {lead}
 
+      {blockedGroups.length > 0 && (
+        <div className="xb-needs" id="waiting">
+          {blockedGroups.map((g) => (
+            <NeedConnection key={g.need.key} need={g.need} approved count={g.items.length} items={g.items.map((w) => w.title ?? "An approved item").filter(Boolean)} />
+          ))}
+        </div>
+      )}
+
       {needs && (
         <>
           <SectionHeader title="Needs you" sub={q ? "One thing at a time. I keep working on everything else." : "These wait for you."} />
@@ -180,7 +198,12 @@ export function BriefingView({ data, notice, lead }: { data: BriefingData; notic
                   <p className="xb-q__s">{q.text} <b>{q.fallback}</b></p>
                 </div>
                 <div className="xb-q__a">
-                  <Button onClick={() => { setSkipped(q.id); try { sessionStorage.setItem(SKIP_KEY, q.id) } catch {}; toast("Okay. I’ll keep going without it.") }}>Not now</Button>
+                  <Button onClick={() => {
+                    setSkipped(q.id); try { sessionStorage.setItem(SKIP_KEY, q.id) } catch {}
+                    // A setup essential: "Do it later" is remembered, so I don't ask again (it stays one tap away on Tracking & Setup).
+                    if (q.id.startsWith("setup:")) void fetch("/api/agent/setup", { method: "POST", headers: { "Content-Type": "application/json" }, body: JSON.stringify({ op: "skip", step: q.id.slice(6) }) }).catch(() => null)
+                    toast(q.id.startsWith("setup:") ? "Okay. I’ll ask again only when I need it." : "Okay. I’ll keep going without it.")
+                  }}>{q.id.startsWith("setup:") ? "Do it later" : "Not now"}</Button>
                   {q.review
                     ? <Button variant="primary" onClick={() => open({ eb: `${q.review!.ai} · a fact to check`, title: "Review & fix", rows: [{ k: `What ${q.review!.ai} tells customers`, v: `“${q.review!.claim}”`, box: true }, { k: "What your website says", v: q.review!.truth, box: true }, { k: "What I do when you confirm", v: "I write a short correction for your site in your voice. You see it before it goes live, and I check the AI answer again next week." }], cta: { label: "Confirm & write the correction", chip: q.review!.fix } })}>Review & fix</Button>
                     : q.acts.slice().reverse().map((a, i) => <ActButton key={i} act={a} />)}
@@ -240,15 +263,12 @@ export function BriefingView({ data, notice, lead }: { data: BriefingData; notic
         <section className="ax-card xb-num">
           <div className="xb-setup">
             <div>
-              <h3>{data.connected.n} of {data.connected.total} connected</h3>
-              <p>{h.missing[0] ?? "Each one you connect adds its calls and leads here."}</p>
+              <h3>Not counted yet</h3>
+              <p>{countNeeds.length ? "I can count every call and lead your marketing brings. It takes one connection." : h.missing[0] ?? "Calls and leads show here as soon as the first one comes in."}</p>
             </div>
-            <div className="xb-checks" role="list" aria-label="Connections">
-              {(data.connected.steps ?? []).map((s) => (
-                <ChecklistStep key={s.key} done={s.ok} label={s.label} hint={s.ok ? "Connected" : undefined} action={!s.ok && data.connected.next?.label === s.act.label ? <ActButton act={{ ...s.act, primary: false }} small /> : null} />
-              ))}
-            </div>
+            {countNeeds.length > 0 && !counting && <Button onClick={() => setCounting(true)}>Start counting</Button>}
           </div>
+          {counting && countNeeds.slice(0, 2).map((n) => <NeedConnection key={n.key} need={n} compact />)}
           {data.tiles.some((t) => t.value) && (
             <StatRow>{data.tiles.filter((t) => t.value).map((t) => <Tile key={t.key} t={t} />)}</StatRow>
           )}
@@ -268,8 +288,9 @@ export function BriefingView({ data, notice, lead }: { data: BriefingData; notic
                 </>
               )}
             </div>
-            {data.connected.next && h.total == null && <ActButton act={{ ...data.connected.next, primary: false }} small />}
+            {countNeeds.length > 0 && h.total == null && !counting && <Button size="sm" onClick={() => setCounting(true)}>Start counting</Button>}
           </div>
+          {counting && h.total == null && countNeeds.slice(0, 2).map((n) => <NeedConnection key={n.key} need={n} compact />)}
           {h.total != null && h.missing.length > 0 && <p className="ax-note" style={{ margin: 0 }}>{h.missing.join(" ")}</p>}
           {data.tiles.length > 0 && (
             <StatRow>
@@ -319,12 +340,12 @@ export function BriefingView({ data, notice, lead }: { data: BriefingData; notic
               <div className="xb-plan__h">
                 <div><span className="ax-eb">This week’s plan</span><b>{data.plan.summary || "This week’s plan"}</b></div>
                 {!data.autopilot && data.plan.needsOk > 0 && !planDone && canPublish && <Button variant="primary" loading={planBusy} onClick={() => void approvePlan()}>Approve this week’s plan</Button>}
-                {(data.autopilot || planDone) && <Pill tone="ok" dot>{planDone ? "Approved, going out on schedule" : "Goes out on its own"}</Pill>}
+                {(data.autopilot || planDone) && !planNeeds.length && !blockedGroups.length && <Pill tone="ok" dot>{planDone ? "Approved, going out on schedule" : "Goes out on its own"}</Pill>}
               </div>
               <List label="This week’s plan">
                 {data.plan.items.map((it, i) => {
                   const c = PLAN_CHANNEL[it.kind]
-                  return <PlanRow key={i} channels={c.channels} label={c.label} title={it.title} when={it.day} actions={it.needsOk && !planDone && data.plan!.needsOk < data.plan!.items.length ? <Pill tone="idle">Waiting for your OK</Pill> : null} />
+                  return <PlanRow key={i} channels={c.channels} label={c.label} title={it.title} when={it.day} actions={it.waiting ? <Pill tone="warn" dot>Approved, waiting for a connection</Pill> : it.needsOk && !planDone && data.plan!.needsOk < data.plan!.items.length ? <Pill tone="idle">Waiting for your OK</Pill> : null} />
                 })}
               </List>
             </>

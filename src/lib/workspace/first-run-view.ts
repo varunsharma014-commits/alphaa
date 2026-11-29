@@ -27,11 +27,17 @@ export type FirstRunCtx = {
   /** Which kinds can go out today (their destination is connected). */
   can: { page: boolean; google: boolean; social: boolean }
   /**
-   * The one optional connection worth making now (the guided setup's next connection), null when
-   * they are all in place. `promise` = what I do the moment it's connected (real counts or none);
-   * `payoffKey` = the result that shows here after the round trip (GET /api/agent/setup?payoff=).
+   * The essentials flow (lib/agent/setup.ts setupEssentials), the only thing the screen ever asks
+   * for: pick your voice, confirm your brand, ONE key connection. `next` = the one to do now, null
+   * once they're done or put off ("You're set. I'll ask for anything else when I need it.").
+   * `promise` = what I do the moment it's connected (real counts or none); `payoffKey` = the result
+   * that shows here after the round trip (GET /api/agent/setup?payoff=); `quick` = finish it in one
+   * tap (POST /api/agent/setup { op: "done", step }).
    */
-  next: { key: string; payoffKey: string; icon: "google" | "web" | "email" | null; title: string; text: string; promise: string | null; act: Act } | null
+  next: { key: string; payoffKey: string | null; icon: "google" | "web" | "email" | null; title: string; text: string; promise: string | null; act: Act; quick?: { label: string; step: string } | null } | null
+  essentials?: { steps: { key: string; label: string; ok: boolean; skipped: boolean }[]; done: number; total: number }
+  /** Team: may this person connect accounts (else "Ask your account owner…"). */
+  canConnect?: boolean
 }
 
 /** Where the round trip comes back to (lib/connect-return.ts: app paths only). */
@@ -110,6 +116,7 @@ export const SAMPLE_CTX: FirstRunCtx = {
   planName: "Pro",
   autopilot: false,
   can: { page: false, google: false, social: true },
+  essentials: { steps: [{ key: "voice", label: "Pick your voice", ok: true, skipped: false }, { key: "brand", label: "Confirm your brand", ok: true, skipped: false }, { key: "google", label: "Connect your Google listing", ok: false, skipped: false }], done: 2, total: 3 },
   next: {
     key: "google",
     payoffKey: "google",

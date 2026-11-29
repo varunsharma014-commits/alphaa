@@ -322,7 +322,7 @@ export function WorkspaceShell({ data, theme: initialTheme, admin, children, sho
               {ni("calendar", "/dashboard/social/calendar", "Calendar", "calendar")}
               {ni("email", "/dashboard/email", "Email & Flows", "email", tag("Pro"))}
               {ni("ads", "/dashboard/ads", "Ads", "ads", tag("Growth"))}
-              {ni("tracking", "/dashboard/tracking", "Tracking & Setup", "tracking", data.trackingNeeds ? <span className="ax-bdg amber" title={`${data.trackingNeeds} to finish`}>{data.trackingNeeds}</span> : null)}
+              {ni("tracking", "/dashboard/tracking", "Tracking & Setup", "tracking", data.trackingNeeds ? <span className="ax-bdg amber" title={`${data.trackingNeeds} approved ${data.trackingNeeds === 1 ? "item is" : "items are"} waiting for a connection`}>{data.trackingNeeds}</span> : null)}
             </nav>
             <nav className="ax-nav">
               {ni("settings", "/dashboard/settings", "Settings", "rules")}

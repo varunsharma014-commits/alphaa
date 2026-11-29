@@ -113,6 +113,7 @@ export function ReviewsView({ data, action }: { data: ReviewsData; action?: Reac
   if (!data.connected) {
     return (
       <GoogleListingConnect
+        kind="review"
         title="Reviews"
         sub="Your Google reviews in one place, with a reply ready for each one."
         what={["I bring in every new Google review each day", "I write a warm reply for you to read, edit and post", "Your rating and reply rate, week by week"]}

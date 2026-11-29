@@ -15,6 +15,8 @@ import type { ContentBrief } from "@/lib/content-brief"
 import { BriefView } from "./BriefView"
 import { RepurposeButton } from "./RepurposeButton"
 import { goLiveLabel, reviewMessage, useRole } from "./role"
+import type { Need } from "@/lib/needs-rules"
+import { NeedConnection, waitingNeed } from "./NeedConnection"
 
 // "Draft it": a side sheet that plans the page first (POST /api/agent/brief → lib/content-brief.ts:
 // their real page, my own pages to link, the facts, the FAQ), then writes it from that brief
@@ -40,6 +42,8 @@ export function DraftSheet({ move, autopilot, siteConnected, onClose, cluster = 
   const [done, setDone] = useState<string | null>(null)
   const [editing, setEditing] = useState(false)
   const [live, setLive] = useState(false)
+  // Approved with no website connected: the ask shows right here (lib/needs.ts).
+  const [need, setNeed] = useState<Need | null>(null)
   const [orig, setOrig] = useState<OriginalityResult | null>(null)
   const started = useRef(false)
   const role = useRole()
@@ -120,6 +124,23 @@ export function DraftSheet({ move, autopilot, siteConnected, onClose, cluster = 
     }
   }
 
+  /** No website connected: the owner's OK is kept and the page goes live once the site is connected. */
+  async function approveWaiting() {
+    if (!draft) return
+    setBusy(true)
+    const res = await fetch("/api/workspace/schedule", { method: "POST", headers: { "Content-Type": "application/json" }, body: JSON.stringify({ kind: "site", id: draft.draftId, window: false }) }).catch(() => null)
+    const d = (await res?.json().catch(() => null)) as { error?: string; url?: string | null } | null
+    setBusy(false)
+    if (!res?.ok) return toast(d?.error ?? "That didn’t go through. Nothing changed.")
+    const held = reviewMessage(d)
+    if (held) { setDone(held); return toast(goLiveLabel(role, "Done") === "Send for review" ? "Sent for review" : "Approved") }
+    const wait = waitingNeed(d)
+    if (wait) { setNeed(wait); return toast("Approved") }
+    setDone(d?.url ? `Live on your site: ${d.url}` : "Published to your site.")
+    setLive(true)
+  }
+  const handoff = () => { if (!draft) return; onClose(); askAlphaa({ chip: { label: "Email it to my web person", action: { type: "handoff", what: "post", title: draft.title, text: draft.text, draftId: draft.draftId } } }) }
+
   const metaTitle = draft ? (draft.title.length > 60 ? `${draft.title.slice(0, 57).trimEnd()}…` : draft.title) : ""
   const metaDesc = draft?.excerpt ? (draft.excerpt.length > 160 ? `${draft.excerpt.slice(0, 157).trimEnd()}…` : draft.excerpt) : null
 
@@ -164,8 +185,10 @@ export function DraftSheet({ move, autopilot, siteConnected, onClose, cluster = 
           <p className="ax-note" role="note" style={{ marginTop: 0 }}>{AI_NOTE}</p>
         </div>
         <footer>
-          {draft && !done && <button className="ax-btn s" type="button" disabled={busy} onClick={() => setEditing(true)} style={{ marginRight: "auto" }}>Edit</button>}
-          {done ? (
+          {draft && !done && !need && <button className="ax-btn s" type="button" disabled={busy} onClick={() => setEditing(true)} style={{ marginRight: "auto" }}>Edit</button>}
+          {need && draft ? (
+            <><NeedConnection need={need} approved compact copyText={draft.text} onHandoff={handoff} /><button className="ax-btn s" type="button" onClick={onClose}>Close</button></>
+          ) : done ? (
             <><span style={{ flex: 1, fontSize: 13, color: "var(--x-mut)", alignSelf: "center" }}>{done}</span>{live && draft && <RepurposeButton draftId={draft.draftId} small={false} label="Repurpose it" />}<button className="ax-btn s" type="button" onClick={onClose}>Close</button></>
           ) : !draft ? (
             <button className="ax-btn s" type="button" onClick={onClose}>Close</button>
@@ -174,7 +197,7 @@ export function DraftSheet({ move, autopilot, siteConnected, onClose, cluster = 
           ) : hasPlaceholders(draft.text) ? (
             <button className="ax-btn p" type="button" onClick={() => setEditing(true)}>Fill in the facts</button>
           ) : !siteConnected ? (
-            <button className="ax-btn p" type="button" onClick={() => { onClose(); askAlphaa({ chip: { label: "Email it to my web person", action: { type: "handoff", what: "post", title: draft.title, text: draft.text, draftId: draft.draftId } } }) }}>Send it to my web person</button>
+            <button className="ax-btn p" type="button" disabled={busy} onClick={() => void approveWaiting()}>{busy ? "Approving…" : goLiveLabel(role, "Approve it")}</button>
           ) : !publisher ? (
             <button className="ax-btn p" type="button" disabled={busy} onClick={() => void act("publish")}>{busy ? "Sending…" : goLiveLabel(role, "Publish")}</button>
           ) : autopilot ? (

@@ -37,6 +37,8 @@ export type CalItem = {
   movable: boolean
   /** Why it can't be moved (shown in the picker). */
   why: string | null
+  /** The only thing in the way is a missing connection: the picker shows the shared ask (lib/needs.ts). */
+  needKind?: "social" | "gbp" | "site" | null
   ownerOk: boolean
   /** Autopilot stop window end, when one applies (scheduled by Autopilot, not yet OK'd by the owner). */
   windowEnd: string | null
@@ -95,7 +97,7 @@ export async function calendarItems(user: User, from: Date, to: Date): Promise<C
     out.push({
       key: `social:${p.id}`, kind: "social", id: p.id, channels: plats.length ? plats : ["facebook"],
       title: p.title?.trim() || headlineOf(p.text), text: short(p.text, 220), image: p.imageId ? imageUrl(p.imageId) : null,
-      status, at, movable: !why, why, ownerOk: !!p.ownerOk,
+      status, at, movable: !why, why, needKind: why?.startsWith("Connect a social account") ? "social" : null, ownerOk: !!p.ownerOk,
       windowEnd: status === "scheduled" && auto && !p.ownerOk ? new Date(windowEndFor(p.stopUntil, p.createdAt)).toISOString() : null,
       links: ok.filter((r) => r.url).map((r) => ({ label: PLATFORM_NAME[r.platform], url: r.url! })),
       result: stats.length ? stats.join(" · ") : null,
@@ -113,7 +115,7 @@ export async function calendarItems(user: User, from: Date, to: Date): Promise<C
     const ok = gbpOk(s, g.id)
     out.push({
       key: `gbp:${g.id}`, kind: "gbp", id: g.id, channels: ["google"], title: headlineOf(g.content), text: short(g.content, 220), image: null,
-      status, at, movable: !why, why, ownerOk: ok,
+      status, at, movable: !why, why, needKind: why === "Connect your Google listing first." ? "gbp" : null, ownerOk: ok,
       windowEnd: status === "scheduled" && auto && !ok ? new Date(windowEndFor(null, g.createdAt)).toISOString() : null,
       links: [], result: null,
     })
@@ -132,7 +134,7 @@ export async function calendarItems(user: User, from: Date, to: Date): Promise<C
     const why = done ? "It’s already live." : !site ? "Connect your website first, so I can publish it there." : hasPlaceholders(m.markdown ?? "") ? "This draft still has [bracketed] facts only you know. Fill them in first." : null
     out.push({
       key: `site:${r.id}`, kind: "site", id: r.id, channels: ["site"], title: m.title?.trim() || "New post", text: short((m.markdown ?? "").replace(/[#*_>`]/g, ""), 220), image: m.imageId ? imageUrl(m.imageId) : null,
-      status, at, movable: !why, why, ownerOk: !!m.ownerOk,
+      status, at, movable: !why, why, needKind: why?.startsWith("Connect your website first") ? "site" : null, ownerOk: !!m.ownerOk,
       windowEnd: status === "scheduled" && auto && !m.ownerOk ? new Date(windowEndFor(m.stopUntil, r.createdAt)).toISOString() : null,
       links: done && m.url ? [{ label: "Live post", url: m.url }] : [], result: m.scheduleError && status === "draft" ? `Didn’t publish: ${m.scheduleError}` : null,
     })

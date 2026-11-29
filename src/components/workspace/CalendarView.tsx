@@ -7,6 +7,7 @@ import { bestFor, CHANNEL_NAME, nextSlots, timeOnDay, type Best, type Channel } 
 import { addDays, DAY_SHORT, dateKey, dowOfKey, hourLabel, isValidTz, parseKey, tzLabel, whenLabel, zonedParts, zonedToUtc, type TzFrom } from "@/lib/calendar/tz"
 import { toast as sonner } from "sonner"
 import { AI_NOTE, toast } from "@/lib/workspace/events"
+import { NeedConnection, useNeed } from "./NeedConnection"
 import { Button, ChannelMark, FilterPills, Modal, Pill, Segmented, Sheet, Skeleton, useTabParam, type Channel as Mark } from "./ui"
 
 // Content calendar (Social Studio → Calendar). Month and week grids, an agenda on phones, every
@@ -512,7 +513,7 @@ function Picker({ it, tz, auto, best, busy, onClose, onSave, onStop }: { it: Cal
               {waitingForOk && <p className="note">Picking a time is your OK: it goes out then.</p>}
               {past && <p className="note warn">Pick a time at least 5 minutes from now.</p>}
             </div>
-          ) : it.why ? <p className="ax-note" style={{ marginTop: 0 }}>{it.why}</p> : null}
+          ) : it.needKind ? <CalNeed kind={it.needKind} text={it.text} /> : it.why ? <p className="ax-note" style={{ marginTop: 0 }}>{it.why}</p> : null}
           <p className="ax-note" style={{ marginTop: 0 }}>{AI_NOTE}</p>
               </div>
     </Sheet>
@@ -527,4 +528,11 @@ export function ViewSwitch({ on }: { on: "calendar" | "lists" }) {
       <Link href="/dashboard/social" className={on === "lists" ? "on" : ""} aria-current={on === "lists" ? "page" : undefined}>Lists</Link>
     </nav>
   )
+}
+
+/** Something to connect first: the same ask as everywhere else, beside the piece it unlocks (lib/needs.ts). */
+function CalNeed({ kind, text }: { kind: "social" | "gbp" | "site"; text: string }) {
+  const need = useNeed(kind)
+  if (!need) return <p className="ax-note" style={{ marginTop: 0 }}>Something needs connecting before this can go out.</p>
+  return <NeedConnection need={need} compact copyText={text} />
 }

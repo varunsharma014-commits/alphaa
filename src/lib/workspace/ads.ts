@@ -39,6 +39,10 @@ export type WatchedAd = { page: string; text: string; days: number | null; url: 
 export type AdsData = {
   metaConnected: boolean
   googleConnected: boolean
+  /** "Where should I run your ads?" (settings adsPlatforms): only the chosen platform's connect card shows. */
+  adsChoice?: import("@/lib/needs-rules").AdsChoice | null
+  /** Ad accounts the plan covers in total, Google or Meta (lib/ad-accounts.ts); null = no limit (founder accounts). */
+  adAllowed?: number | null
   results: ResultBox[]
   budget: number | null
   campaigns: AdCard[]
@@ -210,6 +214,8 @@ export async function getAdsData(user: User): Promise<AdsData> {
     watching, beatIt: (plan?.competitors?.gaps ?? []).slice(0, 3), sevenDays, fetchFailed, tired,
     metaConnected: !!access,
     googleConnected: !!gacc?.customerId,
+    adsChoice: settings.adsPlatforms?.choice ?? null,
+    adAllowed: await import("@/lib/ad-accounts").then((m) => m.adAccountAllowance(user)).then((n) => (Number.isFinite(n) ? n : null)).catch(() => 1),
     results,
     budget,
     campaigns,

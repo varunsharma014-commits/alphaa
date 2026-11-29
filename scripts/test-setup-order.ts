@@ -2,6 +2,7 @@
 // Google scopes each button asks for. Pure: no database, no network.
 //   npx tsx scripts/test-setup-order.ts
 import { pickNext, setupOrder, type SetupStepKey } from "../src/lib/agent/setup-order"
+import { essentials } from "../src/lib/needs-rules"
 import { landing, openReturn, pickReturn, returnFromReferer, safeReturnPath, sealReturn, RETURN_MAX_AGE } from "../src/lib/connect-return"
 import { CONNECT_CODE_MS, connectCode, connectionKey, verifyConnectCode, verifyConnectionKey } from "../src/lib/connector/keys"
 import { wpAdminLinks, wpBase, wpReturnUrl } from "../src/lib/connector/wp-links"
@@ -18,43 +19,38 @@ function ok(name: string, cond: unknown) {
 }
 const eq = (name: string, a: unknown, b: unknown) => { const same = JSON.stringify(a) === JSON.stringify(b); if (!same) console.error(`  got ${JSON.stringify(a)}\n  want ${JSON.stringify(b)}`); ok(name, same) }
 
-// ── Order ───────────────────────────────────────────────────────────────────
+// ── Order: the essentials are the ONLY steps setup asks for (owner decision 2026-11-29) ──
 const tiers = ["starter", "pro", "growth"] as const
 for (const tier of tiers) for (const local of [true, false]) {
   const o = setupOrder({ tier, local })
   const tag = `${tier}/${local ? "local" : "online"}`
-  eq(`${tag}: voice then brand lead`, o.core.slice(0, 2), ["voice", "brand"])
-  eq(`${tag}: first connection`, o.core[2], local ? "google" : "site")
+  eq(`${tag}: essentials = voice, brand, ONE key connection`, o.core, ["voice", "brand", local ? "google" : "site"])
+  eq(`${tag}: same three as lib/needs-rules essentials()`, o.core, essentials({ local }))
   ok(`${tag}: no step twice`, new Set([...o.core, ...o.optional]).size === o.core.length + o.optional.length)
-  ok(`${tag}: email and ads never core`, !o.core.includes("email") && !o.core.includes("ads"))
-  ok(`${tag}: autopilot ${tier === "starter" ? "absent" : "after every connection"}`, tier === "starter" ? !o.core.includes("autopilot") && !o.optional.includes("autopilot") : o.core[o.core.length - 1] === "autopilot")
-  ok(`${tag}: social/tracking only on Pro and up`, (tier === "starter") === !o.core.includes("social") && (tier === "starter") === !o.core.includes("tracking"))
-  ok(`${tag}: email optional on Pro and up only`, o.optional.includes("email") === (tier !== "starter"))
-  ok(`${tag}: ads optional on Growth only`, o.optional.includes("ads") === (tier === "growth"))
-  ok(`${tag}: online listing is optional, local listing is core`, local ? o.core.includes("google") : o.optional.includes("google") && !o.core.includes("google"))
-  ok(`${tag}: website before searches`, o.core.indexOf("site") < o.core.indexOf("search"))
+  ok(`${tag}: nothing else is ever core`, !["social", "search", "tracking", "autopilot", "email", "ads"].some((k) => o.core.includes(k as SetupStepKey)))
+  ok(`${tag}: the other of listing/website is "when you're ready"`, o.optional.includes(local ? "site" : "google"))
+  ok(`${tag}: autopilot ${tier === "starter" ? "absent" : "only when ready"}`, tier === "starter" ? !o.optional.includes("autopilot") : o.optional.includes("autopilot"))
+  ok(`${tag}: social/tracking/email only on Pro and up`, ["social", "tracking", "email"].every((k) => o.optional.includes(k as SetupStepKey) === (tier !== "starter")))
+  ok(`${tag}: ads listed on Growth only, never core`, o.optional.includes("ads") === (tier === "growth"))
+  ok(`${tag}: searches are when you're ready`, o.optional.includes("search"))
 }
-eq("starter/local exact", setupOrder({ tier: "starter", local: true }), { core: ["voice", "brand", "google", "site", "search"], optional: [] })
-eq("starter/online exact", setupOrder({ tier: "starter", local: false }), { core: ["voice", "brand", "site", "search"], optional: ["google"] })
-eq("pro/local exact", setupOrder({ tier: "pro", local: true }), { core: ["voice", "brand", "google", "site", "social", "search", "tracking", "autopilot"], optional: ["email"] })
-eq("growth/online exact", setupOrder({ tier: "growth", local: false }), { core: ["voice", "brand", "site", "search", "social", "tracking", "autopilot"], optional: ["google", "email", "ads"] })
+eq("starter/local exact", setupOrder({ tier: "starter", local: true }), { core: ["voice", "brand", "google"], optional: ["site", "search"] })
+eq("starter/online exact", setupOrder({ tier: "starter", local: false }), { core: ["voice", "brand", "site"], optional: ["google", "search"] })
+eq("pro/local exact", setupOrder({ tier: "pro", local: true }), { core: ["voice", "brand", "google"], optional: ["site", "social", "search", "tracking", "autopilot", "email"] })
+eq("growth/online exact", setupOrder({ tier: "growth", local: false }), { core: ["voice", "brand", "site"], optional: ["google", "social", "search", "tracking", "autopilot", "email", "ads"] })
 
-// ── One step at a time ──────────────────────────────────────────────────────
+// ── One step at a time, essentials only ─────────────────────────────────────
 const pro = setupOrder({ tier: "pro", local: true })
-eq("nothing done: voice is next, 0 of 8", pickNext(pro, { ok: [] }), { next: "voice", nextOptional: false, done: 0, total: 8, complete: false })
+eq("nothing done: voice is next, 0 of 3", pickNext(pro, { ok: [] }), { next: "voice", nextOptional: false, done: 0, total: 3, complete: false })
+eq("after voice: brand", pickNext(pro, { ok: ["voice"] }).next, "brand")
 eq("after voice+brand: the listing", pickNext(pro, { ok: ["voice", "brand"] }).next, "google")
-eq("after connecting the listing the card advances to the website", pickNext(pro, { ok: ["voice", "brand", "google"] }).next, "site")
-eq("skip moves on", pickNext(pro, { ok: ["voice", "brand"], skipped: ["google"] }).next, "site")
-const soon = pickNext(pro, { ok: [], soon: ["social"] })
-ok("opening-soon steps aren't counted or asked", soon.total === 7 && soon.next !== "social")
-const allCore = pro.core as SetupStepKey[]
-eq("core done: the optional email step, already complete", pickNext(pro, { ok: allCore }), { next: "email", nextOptional: true, done: 8, total: 8, complete: true })
-eq("optional skipped: nothing left, still complete", pickNext(pro, { ok: allCore, skipped: ["email"] }), { next: null, nextOptional: false, done: 8, total: 8, complete: true })
-const parked = pickNext(pro, { ok: allCore.filter((k) => k !== "site"), skipped: ["site"] })
-ok("a skipped core step: optional first, not complete", parked.next === "email" && parked.nextOptional && !parked.complete)
-eq("…then the skipped core step again", pickNext(pro, { ok: allCore.filter((k) => k !== "site"), skipped: ["site", "email"] }).next, "site")
-const starter = setupOrder({ tier: "starter", local: true })
-ok("Starter never reaches an Autopilot, email or ads step", (() => { const seen: (SetupStepKey | null)[] = []; const done: SetupStepKey[] = []; for (let i = 0; i < 12; i++) { const n = pickNext(starter, { ok: done }).next; seen.push(n); if (!n) break; done.push(n) } return !seen.includes("autopilot") && !seen.includes("email") && !seen.includes("ads") && seen[seen.length - 1] === null })())
+eq("essentials done: nothing else is asked, complete", pickNext(pro, { ok: ["voice", "brand", "google"] }), { next: null, nextOptional: false, done: 3, total: 3, complete: true })
+eq("do it later: not asked again, and not complete", pickNext(pro, { ok: ["voice", "brand"], skipped: ["google"] }), { next: null, nextOptional: false, done: 2, total: 3, complete: false })
+eq("skip moves on to the next essential", pickNext(pro, { ok: [], skipped: ["voice"] }).next, "brand")
+ok("an optional step is never next, whatever is done", (() => { for (const tier of tiers) for (const local of [true, false]) { const o = setupOrder({ tier, local }); const done: SetupStepKey[] = []; for (let i = 0; i < 6; i++) { const n = pickNext(o, { ok: done }); if (n.nextOptional || (n.next && !o.core.includes(n.next))) return false; if (!n.next) break; done.push(n.next) } } return true })())
+const online = setupOrder({ tier: "growth", local: false })
+eq("online: the website is the one connection", pickNext(online, { ok: ["voice", "brand"] }).next, "site")
+eq("a connection waiting on me is not counted or asked", pickNext(online, { ok: ["voice", "brand"], soon: ["site"] }), { next: null, nextOptional: false, done: 2, total: 2, complete: true })
 
 // ── Return param ────────────────────────────────────────────────────────────
 const good = ["/dashboard", "/dashboard/tracking", "/dashboard/settings/website?tab=a", "/onboarding?step=3", "/dashboard/social/calendar"]
@@ -154,6 +150,7 @@ eq("payoff keys: nothing", [cleanPayoffKeys(null), cleanPayoffKeys(""), cleanPay
 eq("next: website opens its settings page and returns", nextAct({ key: "site", chip: { label: "Connect my website", primary: true, action: { type: "wp-connect" } } }), { label: "Connect my website", href: "/dashboard/settings/website?from=%2Fdashboard" })
 eq("next: email platform returns too", nextAct({ key: "email", chip: { label: "Connect my email platform", action: { type: "link", href: "/dashboard/email" } } }).href, "/dashboard/email?tab=flow&from=%2Fdashboard#sender")
 eq("next: Google keeps its own round trip", nextAct({ key: "google", chip: { label: "Connect my Google listing", action: { type: "link", href: "/api/integrations/google/connect?go=1&want=listing" } } }), { label: "Connect my Google listing", href: "/api/integrations/google/connect?go=1&want=listing" })
+eq("next: voice opens the three options", nextAct({ key: "voice", chip: { label: "Show me the three", primary: true, action: { type: "thread", topic: "voice" } } }), { label: "Show me the three", topic: "voice" })
 eq("next: social opens its thread", nextAct({ key: "social", chip: { label: "Connect", action: { type: "thread", topic: "social" } } }), { label: "Connect", topic: "social" })
 
 // ── Email platform: the draft is offered once a list is picked ──────────────

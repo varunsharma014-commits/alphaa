@@ -1,6 +1,9 @@
-// Tracking & Setup: every connection the agent relies on, read from real state, split into
-// "Needs you" (broken or not connected) and "Watching on my own" (working), with optional ones
-// apart. Each working row says when it was last verified or last used, from stored data only.
+// Tracking & Setup: every connection the agent relies on, read from real state. Connections tab
+// (owner decision 2026-11-29, one card at a time): ONE "Next step" (the most valuable missing
+// connection for what they've already done, lib/needs-rules.ts pickNextStep, with its payoff and
+// "Skip for now"), "Connected" as a compact row, and everything else folded under "When you're
+// ready". Each working row says when it was last verified or last used, from stored data only.
+// Ad accounts are never a next step: ads access is asked on the Ads page, per chosen platform.
 // Onboarding steps that aren't connections (voice, brand, autopilot) live in Your rules / setup.
 import type { User } from "@prisma/client"
 import { db } from "@/lib/db"
@@ -20,7 +23,9 @@ import { issueText } from "@/lib/humanize"
 import { scriptState } from "@/lib/connector/script"
 import { GA_SCOPE, LISTING_SCOPE, SEARCH_SCOPE, grantedScopes } from "@/lib/google-scopes"
 import { gaScopeAllowed } from "@/lib/google"
-import { GOOGLE_LISTING_HREF, GOOGLE_SEARCH_HREF } from "@/lib/agent/setup"
+import { GOOGLE_LISTING_HREF, GOOGLE_SEARCH_HREF, isLocal } from "@/lib/agent/setup"
+import { adsView, blockingCount, pickNextStep, type StepCand } from "@/lib/needs-rules"
+import type { ConnectStep } from "@/lib/connect-handoff"
 
 export type Act = { label: string; href?: string; topic?: string; chip?: Chip }
 export type Conn = {
@@ -45,7 +50,14 @@ export type TrackingData = {
   growth: boolean
   /** Lead tracking is off and a website is connected: the one action inside the signals box. */
   turnOn: { platform: string; auto: boolean } | null
+  /** Only what blocks approved work (the sidebar badge; lib/needs-rules.ts blockingCount). */
   needs: number
+  /** The one card on top: null = nothing left to offer (or every one was skipped). */
+  next: { key: string; payoff: string | null; waiting: number; waitingTitles: string[]; handoff: ConnectStep | null } | null
+  /** Connection keys the owner skipped on the next-step card. */
+  skipped: string[]
+  /** Team: may this person connect accounts. */
+  canConnect: boolean
 }
 
 const KIND_TEXT: Record<string, string> = { phone: "Phone tap", email: "Email tap", form: "Form sent", hubspot: "HubSpot form sent", typeform: "Typeform sent", calendly: "Calendly booking", test: "Test lead (self-check)" }
@@ -55,7 +67,7 @@ export async function getTrackingData(user: User, opts: { wait?: boolean } = {})
   // Lead tracking is Pro and up (2026-11-26); the ad accounts stay Growth.
   const growth = hasGrowth(user)
   const pro = hasPro(user)
-  const [s, integ, accounts, meta, gacc, days, visits, leads, snap, rank, review, posts, mCamps] = await Promise.all([
+  const [s, integ, accounts, meta, gacc, days, visits, leads, snap, rank, review, posts, mCamps, emails, gbpDrafts, pageDrafts, canConnect] = await Promise.all([
     getAgentSettings(user.id),
     db.integration.findUnique({ where: { userId: user.id }, select: { gmbLocationId: true, gaPropertyId: true, gscSiteUrl: true } }),
     pro ? listAccounts(user.id).catch(() => []) : Promise.resolve([]),
@@ -69,6 +81,10 @@ export async function getTrackingData(user: User, opts: { wait?: boolean } = {})
     db.gmbReview.findFirst({ where: { userId: user.id }, orderBy: { createdAt: "desc" }, select: { createdAt: true } }),
     pro ? listPosts(user.id, 30).catch(() => []) : Promise.resolve([]),
     growth ? metaCampaigns(user.id, 10).catch(() => []) : Promise.resolve([]),
+    pro ? import("@/lib/email-integrations/store").then((m) => m.listIntegrations(user.id)).catch(() => []) : Promise.resolve([]),
+    pro ? db.gbpPost.count({ where: { userId: user.id, status: "draft" } }).catch(() => 0) : Promise.resolve(0),
+    db.mockActivity.count({ where: { userId: user.id, type: "post_draft", metadata: { path: ["status"], equals: "ready" } } }).catch(() => 0),
+    import("@/lib/needs").then((m) => m.mayConnect()).catch(() => true),
   ])
   // Each button asks Google only for what it names (lib/google-scopes.ts); a permission that is
   // already granted but matched nothing goes to the picker instead of another consent screen.
@@ -142,18 +158,31 @@ export async function getTrackingData(user: User, opts: { wait?: boolean } = {})
       detail: "Facebook, Instagram and LinkedIn accounts I post to. I read each account’s login state before every post.",
     })
   }
+  if (pro) {
+    const tool = emails[0] ?? null
+    conns.push({
+      key: "email", name: "Email platform", state: tool ? "ok" : "optional",
+      sum: tool ? `Connected${tool.list ? `: “${tool.list.name}”` : ". Pick the list I should use."}` : "Not connected. I write your customer emails, and you copy them into the tool you use.",
+      act: tool ? undefined : { label: "Pick my email platform", href: "/dashboard/email?tab=flow&from=%2Fdashboard%2Ftracking#platform" },
+      verified: null,
+      detail: "Mailchimp, Klaviyo and five others. I put each approved email in your platform as a draft. You press send there, never me.",
+    })
+  }
   if (growth) {
     const metaUsed = mCamps.some((c) => c.status !== "dismissed")
     const lastPoll = mCamps.map((c) => c.lastLeadPollAt).filter((x): x is string => !!x).sort().pop() ?? null
-    conns.push({
+    // Ads stay separate and per platform: only the platform(s) they chose on the Ads page show here.
+    const ads = adsView({ choice: s.adsPlatforms?.choice, connected: { meta: !!meta, google: !!gacc?.customerId }, allowed: 1 })
+    if (ads.ask) conns.push({ key: "ads", name: "Ad account", state: "optional", sum: "Not chosen yet. When your ad plan is ready, tell me where to run your ads: Facebook & Instagram, Google or both.", act: { label: "Open Ads", href: "/dashboard/ads" }, verified: null, detail: "Ads access is asked on the Ads page, for the platform you choose. I never ask for it during setup." })
+    if (ads.show.includes("meta")) conns.push({
       key: "meta", name: "Meta ads account", state: meta ? "ok" : metaUsed ? "needs" : "optional",
       sum: meta ? "Connected. I read results and leads from the campaigns I build." : "Not connected. Only needed if you run ads on Facebook & Instagram.",
-      act: meta ? undefined : { label: "Connect", topic: "ads" },
+      act: meta ? undefined : { label: "Connect", href: "/dashboard/ads?connect=meta" },
       verified: meta && lastPoll ? { verb: "Leads checked", at: lastPoll } : null,
       detail: "Your Facebook & Instagram ad account, for the campaigns I build and their results.",
     })
     const gLink = gacc?.customerId ? null : await getLinkRequest(user.id).catch(() => null)
-    conns.push({
+    if (ads.show.includes("google")) conns.push({
       key: "gads", name: "Google Ads account", state: gacc?.customerId ? "ok" : gacc || gLink ? "needs" : "optional",
       sum: gacc?.customerId ? `${gacc.kind === "manager" ? "Linked to my manager account" : "Connected"}${gacc.customerName ? `: ${gacc.customerName}` : ""}.` : gacc ? "Signed in, but no ad account picked yet." : gLink ? "Waiting for you to accept my request in Google Ads." : "Not connected. Only needed if you run ads on Google.",
       act: gacc?.customerId ? undefined : gacc ? { label: "Pick the account", topic: "ads" } : gadsManagerConfigured() ? { label: gLink ? "Finish linking" : "Connect", href: "/dashboard/ads?connect=google" } : { label: "Connect", topic: "ads" },
@@ -181,6 +210,43 @@ export async function getTrackingData(user: User, opts: { wait?: boolean } = {})
   signals.sort((a, b) => Date.parse(b.at) - Date.parse(a.at))
 
   const trackingOn = !!s.tracking?.on
+  // ── The one "Next step": the most valuable missing connection for what they've already done ──
+  const waiting = s.waiting ?? []
+  const waitFor = (kind: string) => waiting.filter((w) => w.kind === kind)
+  const socialDrafts = posts.filter((p) => p.status === "draft").length
+  const essential = isLocal(user) ? "gbp" : "site"
+  const meta_: Record<string, { waiting?: number; made?: number; later?: boolean }> = {
+    gbp: { waiting: waitFor("gbp").length, made: gbpDrafts },
+    // The custom script counts as connected, but pages still wait for a site I can publish to.
+    site: { waiting: site ? 0 : waitFor("site").length, made: site ? 0 : pageDrafts },
+    social: { waiting: waitFor("social").length, made: socialDrafts },
+    meta: { later: true }, gads: { later: true }, ads: { later: true }, sales: { later: true },
+  }
+  const cands: StepCand[] = conns.map((c) => ({
+    key: c.key,
+    missing: c.state !== "ok" || !!c.warn || (c.key === "site" && !site && (meta_.site.waiting ?? 0) > 0),
+    broken: !!c.warn,
+    essential: c.key === essential,
+    // Analytics isn't offered until Google lets me ask for it.
+    later: meta_[c.key]?.later || (c.key === "ga" && !c.act),
+    waiting: meta_[c.key]?.waiting,
+    made: meta_[c.key]?.made,
+  }))
+  const skipped = s.connectSkipped ?? []
+  const nextKey = pickNextStep(cands, skipped)
+  const PROMISE: Record<string, "google" | "gsc" | "site" | "social" | "email"> = { gbp: "google", gsc: "gsc", site: "site", social: "social", email: "email" }
+  const HANDOFF: Record<string, ConnectStep> = { site: "site", leads: "tracking", gsc: "search" }
+  let next: TrackingData["next"] = null
+  if (nextKey) {
+    const kind = nextKey === "gbp" ? "gbp" : nextKey
+    const w = waitFor(kind)
+    const payoff = nextKey === "leads" ? "The moment it’s on, I count every phone tap, email tap and form send, and test it myself every morning."
+      : nextKey === "ga" ? "The moment it’s connected, I show your website visits, and the ones AI assistants sent."
+        : PROMISE[nextKey] ? await import("@/lib/agent/payoff").then((m) => m.promise(user, PROMISE[nextKey])).catch(() => null) : null
+    next = { key: nextKey, payoff, waiting: w.length, waitingTitles: w.map((x) => x.title ?? "An approved item"), handoff: HANDOFF[nextKey] ?? null }
+  }
+  const brokenSocial = accounts.some((a) => a.status === "expired" || (!!a.expiresAt && Date.parse(a.expiresAt) < Date.now() && !a.refreshEnc))
+  const scheduledSocial = posts.some((p) => p.status === "scheduled")
   return {
     conns,
     health,
@@ -190,7 +256,10 @@ export async function getTrackingData(user: User, opts: { wait?: boolean } = {})
     growth: pro,
     // WordPress (plugin 1.3.0+) installs it itself; other builders need the Alphaa tag pasted once.
     turnOn: pro && !trackingOn && site ? { platform: PLATFORM_LABEL[platform ?? ""] ?? "your website", auto: platform === "wordpress" } : null,
-    needs: conns.filter((c) => c.state === "needs").length,
+    needs: blockingCount({ waiting: cands.reduce((n, c) => n + (c.missing ? c.waiting ?? 0 : 0), 0), brokenWithScheduled: brokenSocial && scheduledSocial ? 1 : 0 }),
+    next,
+    skipped,
+    canConnect,
   }
 }
 

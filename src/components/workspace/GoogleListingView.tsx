@@ -139,6 +139,7 @@ export function GoogleListingView({ data }: { data: ListingData }) {
         title="Google listing posts"
         sub="Fresh posts on your Google listing, so people who find you there see you’re open and active."
         what={["I write up to 4 posts a week in your voice", "You OK each one, or let Autopilot post them", "Offers and events go out on the right day"]}
+        copyText={real?.content ?? null}
         preview={real ? <><span className="xp-sample__k">A draft I already wrote for you</span>{real.content.length > 280 ? `${real.content.slice(0, 277)}…` : real.content}</> : undefined}
       />
     )

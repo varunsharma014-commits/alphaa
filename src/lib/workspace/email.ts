@@ -28,6 +28,8 @@ export type CampaignCard = {
 }
 export type EmailTool = { configured: boolean; connection: IntegrationView | null }
 export type EmailData = {
+  /** No email platform connected: the same moment-of-need ask as everywhere else (lib/needs.ts). */
+  need?: import("@/lib/needs-rules").Need | null
   address: string | null
   auto: boolean
   campaigns: CampaignCard[]
@@ -99,6 +101,7 @@ export async function getEmailData(user: User): Promise<EmailData> {
     return tools[p].configured && c?.list && c.status !== "broken" && (PLATFORMS[p].sender === "default" || !!c.fromEmail)
   }) ?? null
   return {
+    need: await import("@/lib/needs").then((m) => m.needForItem(user, "email")).catch(() => null),
     address,
     auto: settings.autopilot?.email === "auto",
     campaigns,

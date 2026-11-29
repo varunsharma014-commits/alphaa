@@ -52,6 +52,12 @@ export type AgentSettings = {
   images?: import("@/lib/post-images").ImageSettings
   /** Guided first-run setup (lib/agent/setup.ts). */
   setup?: import("@/lib/agent/setup").SetupState
+  /** Approvals that wait for a connection (lib/needs.ts): never lost, sent as planned once it's connected. */
+  waiting?: import("@/lib/needs-rules").Waiting[]
+  /** "Skip for now" on the Tracking & Setup next-step card (connection keys). */
+  connectSkipped?: string[]
+  /** "Where should I run your ads?" (Ads page): only the chosen platform's connect card shows. */
+  adsPlatforms?: { choice: import("@/lib/needs-rules").AdsChoice; at: string }
   /** Brand library (Drive / Dropbox links): the video picked for the next post, a one-time note (lib/library). */
   library?: import("@/lib/library/types").LibrarySettings
   /** Retired 2026-11-27 (the old dashboard v2 flag); kept so stored settings still parse. */

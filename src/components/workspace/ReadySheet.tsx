@@ -7,6 +7,8 @@ import { AI_NOTE, askAlphaa, toast } from "@/lib/workspace/events"
 import { goLiveLabel, reviewMessage, useRole } from "./role"
 import type { IdeaRow, TrendRow, WorkingCard } from "@/lib/workspace/research"
 import type { Made } from "@/lib/workspace/make"
+import type { Need } from "@/lib/needs-rules"
+import { NeedConnection, waitingNeed } from "./NeedConnection"
 
 // X-Ray / Make my version / Write it: the hook, why it worked (from the data), my ready version
 // for the owner's brand, and ONE action. Autopilot on = "Add to Going out soon" (stoppable for up
@@ -22,6 +24,8 @@ export function ReadySheet({ source, make, flags, onClose }: { source: ReadySour
   const [error, setError] = useState<string | null>(null)
   const [busy, setBusy] = useState(false)
   const [done, setDone] = useState<string | null>(null)
+  // Approved, but the place it goes isn't connected: the ask shows right here (lib/needs.ts).
+  const [need, setNeed] = useState<Need | null>(null)
   const started = useRef(false)
   // Teams: a reviewer approves it for a publisher, a creator sends it for review (lib/team).
   const role = useRole()
@@ -58,6 +62,8 @@ export function ReadySheet({ source, make, flags, onClose }: { source: ReadySour
     if (!res?.ok) return toast(d?.error ?? "That didn’t go through. Nothing changed.")
     const held = reviewMessage(d)
     if (held) { setDone(held); return toast(goLiveLabel(role, "Done") === "Send for review" ? "Sent for review" : "Approved") }
+    const wait = waitingNeed(d)
+    if (wait) { setNeed(wait); return toast("Approved") }
     const when = d?.at ? new Date(d.at).toLocaleString("en-US", { weekday: "long", hour: "numeric", minute: "2-digit" }) : null
     setDone(d?.url ? `Live: ${d.url}` : when ? `In “Going out soon”. It goes out ${when}${window ? " unless you stop it" : ""}.` : "Done.")
     toast(window ? "Added to Going out soon" : "Scheduled")
@@ -72,11 +78,12 @@ export function ReadySheet({ source, make, flags, onClose }: { source: ReadySour
   const action = (() => {
     if (!made) return null
     if (made.kind === "copy") return <button className="ax-btn p" type="button" onClick={() => { navigator.clipboard?.writeText(made.text).then(() => toast("Copied"), () => toast("Couldn’t copy")) }}>Copy it</button>
-    if (made.kind === "social" && !made.accounts) return <button className="ax-btn p" type="button" onClick={() => { onClose(); askAlphaa({ topic: "social", label: "Connect a social account" }) }}>Connect an account to post it</button>
-    if (made.kind === "gbp" && !flags.gmbConnected) return <a className="ax-btn p" href="/api/integrations/google/connect?go=1&want=listing">Connect your Google listing</a>
-    if (made.kind === "site" && !flags.siteConnected) return <button className="ax-btn p" type="button" onClick={() => { onClose(); askAlphaa({ chip: { label: "Email it to my web person", action: { type: "handoff", what: "post", title: made.title, text: made.text, draftId: made.id ?? undefined } } }) }}>Send it to my web person</button>
+    // Nothing connected for it yet: the owner still approves it here. The OK is kept ("Approved,
+    // waiting for a connection") and the ask shows beside it; it goes out once it's connected.
+    const unconnected = (made.kind === "social" && !made.accounts) || (made.kind === "gbp" && !flags.gmbConnected) || (made.kind === "site" && !flags.siteConnected)
     if (hasPlaceholders(made.text)) return <button className="ax-btn p" type="button" onClick={() => { onClose(); askAlphaa({ topic: made.kind === "social" ? "social" : "content", label: "My drafts" }) }}>Fill in the facts</button>
     if (!publisher) return <button className="ax-btn p" type="button" disabled={busy} onClick={() => void go(false)}>{busy ? "Sending…" : goLiveLabel(role, "Schedule")}</button>
+    if (unconnected) return <button className="ax-btn p" type="button" disabled={busy} onClick={() => void go(false)}>{busy ? "Approving…" : "Approve it"}</button>
     return flags.autopilot
       ? <button className="ax-btn p" type="button" disabled={busy} onClick={() => void go(true)}>{busy ? "Adding…" : "Add to Going out soon"}</button>
       : <button className="ax-btn p" type="button" disabled={busy} onClick={() => void go(false)}>{busy ? "Scheduling…" : "Schedule"}</button>
@@ -138,7 +145,8 @@ export function ReadySheet({ source, make, flags, onClose }: { source: ReadySour
           <p className="ax-note" role="note" style={{ marginTop: 0 }}>{AI_NOTE}</p>
         </div>
         <footer>
-          {done ? <><span style={{ flex: 1, fontSize: "var(--x-fs-sm)", color: "var(--x-mut)", alignSelf: "center" }}>{done}</span><button className="ax-btn s" type="button" onClick={onClose}>Close</button></>
+          {need && made ? <><NeedConnection need={need} approved compact copyText={made.text} onHandoff={made.kind === "site" ? () => { onClose(); askAlphaa({ chip: { label: "Email it to my web person", action: { type: "handoff", what: "post", title: made.title, text: made.text, draftId: made.id ?? undefined } } }) } : null} /><button className="ax-btn s" type="button" onClick={onClose}>Close</button></>
+            : done ? <><span style={{ flex: 1, fontSize: "var(--x-fs-sm)", color: "var(--x-mut)", alignSelf: "center" }}>{done}</span><button className="ax-btn s" type="button" onClick={onClose}>Close</button></>
             : action ?? <button className="ax-btn s" type="button" onClick={onClose}>Close</button>}
         </footer>
       </aside>

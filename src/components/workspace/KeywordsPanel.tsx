@@ -12,6 +12,7 @@ import { toast } from "@/lib/workspace/events"
 import { Button, DataTable, EmptyState, FilterPills, Glyph, Pill, Skeleton, When, type Column, type MenuItem, type Tone } from "./ui"
 import { DraftSheet } from "./DraftSheet"
 import "./keywords.css"
+import { NeedConnection, useNeed } from "./NeedConnection"
 
 const LABEL: Record<KwSource, string> = { gsc: "Your Google searches", ai: "AI question", plan: "Topic plan", gap: "Competitor page", pin: "You picked it", idea: "Related search" }
 type Filter = "all" | KwSource
@@ -58,6 +59,7 @@ export function KeywordsPanel({ autopilot, siteConnected }: { autopilot: boolean
   }, [main])
   const rows = main.filter((r) => filter === "all" || r.sources.includes(filter))
 
+  const searchNeed = useNeed("searches")
   async function post(body: object, key: string) {
     setBusy(key)
     const r = await fetch("/api/workspace/keywords", { method: "POST", headers: { "Content-Type": "application/json" }, body: JSON.stringify(body) }).catch(() => null)
@@ -79,7 +81,7 @@ export function KeywordsPanel({ autopilot, siteConnected }: { autopilot: boolean
 
   if (failed && !v) return <div className="ax-kw-top"><EmptyState icon={<Glyph name="globe" size={22} />} title="I couldn’t load your keywords" text="That’s on my side. Try again in a minute." actions={<Button onClick={() => void load()}>Try again</Button>} /></div>
   if (!v) return <div className="ax-kw-top ax-card ax-kw-sk" aria-busy="true" aria-label="Loading your searches"><Skeleton kind="row" rows={6} /></div>
-  if (!v.rows.length) return <div className="ax-kw-top"><EmptyState icon={<Glyph name="globe" size={22} />} title="No searches to measure yet" text={v.notes[0]} bullets={["How many people search each one a month", "How hard page one is, and where you are now", "Which ones I’d write a page for"]} actions={<Button variant="primary" href="/dashboard/tracking">Connect Search Console</Button>} /></div>
+  if (!v.rows.length) return <div className="ax-kw-top"><EmptyState icon={<Glyph name="globe" size={22} />} title="No searches to measure yet" text={v.notes[0]} bullets={["How many people search each one a month", "How hard page one is, and where you are now", "Which ones I’d write a page for"]} actions={searchNeed ? undefined : <Button variant="primary" href="/dashboard/tracking">Open Tracking & Setup</Button>} />{searchNeed && <NeedConnection className="ax-kw-need" need={searchNeed} />}</div>
 
   const waiting = v.refreshing
   const volumeCell = (r: KeywordRow) => r.volume === "Not measured yet"
@@ -120,6 +122,8 @@ export function KeywordsPanel({ autopilot, siteConnected }: { autopilot: boolean
           ? <Pill tone="info" dot>Getting Google’s numbers, about a minute</Pill>
           : <Button size="sm" loading={busy === "refresh"} disabled={!v.canRefresh} title={v.canRefresh ? undefined : "Fresh today. I check again tomorrow."} onClick={() => void refresh()}>{v.canRefresh ? "Refresh numbers" : "Fresh today"}</Button>}
       </div>
+      {/* Offered next to the first place its data would show (lib/needs.ts). */}
+      {searchNeed && <NeedConnection className="ax-kw-need" need={searchNeed} compact />}
       <p className="ax-kw-note">
         Searches a month from Google’s Keyword Planner{v.measuredAt ? <> · updated <When at={v.measuredAt} mode="ago" fallback="recently" /></> : null}. Difficulty is 0 to 100: how hard page one is.
       </p>
