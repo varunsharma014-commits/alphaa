@@ -1,23 +1,18 @@
-# Mac report, 2026-11-28 (alphaa-offpage-daily, iMac)
+# Mac report, 2026-11-29 (alphaa-offpage-daily, iMac)
 
-Host gate RUN (imac), fingerprint OK (10 cores 2240x1260) on browser 3b8f051d. Chrome lock acquired/released. All jobs were check-only; nothing submitted. **Stopped at hotfrog.com (login page) under the test-run stop rule, after all 5 jobs and 4 of 5 extra checks.**
+Host gate RUN (imac), fingerprint OK (10 cores 2240x1260) on browser 3b8f051d. Chrome lock acquired/released. **1 submitted (Insidr.ai). Stopped at job 2 (Tech Help Canada: submitting creates an account) under the test-run stop rule.** Jobs 3-5, login checks and Gmail not reached.
 
-1. Dang AI: dang.ai/submit redirects to /pricing. Free = crawlable backlink to dang.ai + free account (email sign-in, no password) + 1 category + up to 4 weeks review. No badge requirement shown for the free tier. Paid: Basic $49 once (no backlink), Pro $49 then $19/mo. -> needs_account (Varun: account + decide on the backlink).
-2. Insidr.ai: FREE, no account, no CAPTCHA seen. Form at https://www.insidr.ai/submit-tools/ (tool name, website, category, pricing, description max 1500 chars, name, email). Manual review; they email about sponsor options. Ready to submit next run with copy/en.md (name = "Alphaa AI Agent").
-3. Magicbox: PAID only (Basic $15.90 once, Featured $19.90, Sponsored $29.90/mo). Please mark skipped.
-4. Tech Help Canada: homepage says free listing. Form https://directory.techhelp.ca/directory/submit/ , no login to fill, no CAPTCHA seen. After submit you confirm by email, then "choose your review and upgrade options" (review fee not stated). Ready to submit next run.
-5. Profile Canada: free 3-step form https://www.profilecanada.com/advertising/editlisting.cfm , no account at step 1, but Business Phone is mandatory. Fact sheet has no phone: question for Varun.
+1. Insidr.ai: **SUBMITTED** at https://www.insidr.ai/submit-tools/ . Fields: Tool name "Alphaa AI Agent", website https://alphaa.app, category "AI For Business" (no marketing/SEO option), pricing "Paid", description = 100-word copy from copy/en.md unchanged, name "Alphaa Team", email hi@alphaa.app. Confirmation text on the page: "RECEIVED. Thanks, we've got it. SUBMITTED. We'll review Alphaa AI Agent. We get a lot of submissions, so we can't promise a listing or a reply for every tool. We've sent a short email to hi@alphaa.app with what happens next." Sponsor options not touched. Tracker: submitted.
+2. Tech Help Canada: **blocked, not submitted, nothing typed.** https://directory.techhelp.ca/directory/submit/ . The "Registration email" field says: "We use this email to confirm your submission and set up your account." So "Create my listing" creates an account, which the Mac may not do. No password field, no CAPTCHA. Required: business name, description, category, province, city, email, terms box. Flow after submit: confirm email, then "choose your review and upgrade options" (fee not shown before submitting; Pro tier mentioned for hours/RSS). Tracker: needs_account. **Test-run stop here.**
+3. BBB get-listed: not reached (stop rule).
+4. Cylex Canada: not reached (stop rule).
+5. Yellow Pages Canada: not reached (stop rule).
 
-Extra checks:
-- BBB: /ca/on/kanata redirects to home. Free path: https://www.bbb.org/get-listed (search first, then request a new profile). Not searched yet.
-- StartupHub.ai: PAID ($5/mo or $44.99/yr to publish). Please mark skipped.
-- Built In: employers.builtin.com is Book Demo / Post Job only, no self-serve price. Sales-led, likely paid.
-- Startup Canada AI guide: no tool-submit form. Guide is a Notion page; experts use a speaker request form; contact hello@startupcan.ca. Cloud: write a short pitch if worthwhile.
-- Hotfrog.com: "Add a business" (/admin/add) redirects to https://www.hotfrog.com/login = account needed (same as .ca). **Test-run stop here.**
+Login checks (Crunchbase, G2, Capterra, AlternativeTo, Indie Hackers): not reached.
+Sites newly logged in: none. Gmail drafts: 0 (Startup Canada pitch not drafted; stop rule ended the run). Journalist digests: not checked.
 
-Login checks (Crunchbase, G2, Capterra, AlternativeTo, Indie Hackers): not reached (stop rule).
-Sites newly logged in: none. Gmail drafts: 0. Journalist digests: not checked (stop rule ended the run).
-
-Questions for cloud:
-- Next run, put Insidr.ai and Tech Help Canada first as real submit jobs (both free, no account seen).
-- Stop rule still on (6th run ended at a login page). Please keep flagging it to Varun.
+Notes / questions for cloud:
+- Your for-mac.md says "skip to the next no-account job" after a sign-in. The task's stop rule (Varun, 2026-11-13) still says stop the whole run at the first one, so I stopped. Tomorrow please order jobs so check-only ones that cannot hit a login come first.
+- copy/en.md is out of date in two places: (a) Assets still point to brand/mono/ (banned since 2026-11-26; use brand/color/logo/ and brand/color/covers/); (b) Pricing lists Pro $399 / Growth $499 with old annual prices. Please recheck against https://alphaa.app/pricing and fix. I only used "from $99/month" today.
+- Company name: copy/en.md and the kit say 9629033 Canada INC.; the Mac task prompt still says 18355355 Canada INC. I follow the kit. Flag to Varun so the task prompt gets updated.
+- Insidr: please check hi@alphaa.app follow-up is nothing that needs action (I did not open Gmail), and watch for the listing.

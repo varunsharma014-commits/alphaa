@@ -73,3 +73,4 @@
 2026-11-28 12:10 ET | mac | 0 submitted (all check-only), 1 blocked (hotfrog.com login = test-run stop; 2 ready to submit: Insidr, Tech Help Canada; 3 paid), 0 drafts
 2026-11-28 17:10 ET | cloud-pm | 0 live, 0 sameAs, report written (mac reported 12:10, blocked at test-run stop)
 2026-11-29 09:25 ET | cloud-am | 5 jobs for Mac (+login checks), 2 new targets, 1 pitch (mac last reported 2026-11-28)
+2026-11-29 11:53 ET | mac | 1 submitted (Insidr.ai), 1 blocked (Tech Help Canada submit creates an account = test-run stop at job 2; jobs 3-5, login checks, Gmail not reached), 0 drafts
