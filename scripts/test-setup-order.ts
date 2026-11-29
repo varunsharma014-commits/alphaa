@@ -3,6 +3,12 @@
 //   npx tsx scripts/test-setup-order.ts
 import { pickNext, setupOrder, type SetupStepKey } from "../src/lib/agent/setup-order"
 import { landing, openReturn, pickReturn, returnFromReferer, safeReturnPath, sealReturn, RETURN_MAX_AGE } from "../src/lib/connect-return"
+import { CONNECT_CODE_MS, connectCode, connectionKey, verifyConnectCode, verifyConnectionKey } from "../src/lib/connector/keys"
+import { wpAdminLinks, wpBase, wpReturnUrl } from "../src/lib/connector/wp-links"
+import { cleanPayoffKeys, safeFrom } from "../src/lib/workspace/from"
+import { emailPayoff } from "../src/lib/agent/payoff-words"
+import { cleanBusiness, cleanWaitlistEmail } from "../src/lib/growth-waitlist-rules"
+import { nextAct } from "../src/lib/workspace/first-run-view"
 import { BASE_SCOPES, GA_SCOPE, LISTING_SCOPE, SEARCH_SCOPE, grantedScopes, parseWants, scopesFor } from "../src/lib/google-scopes"
 
 let pass = 0, fail = 0
@@ -100,6 +106,73 @@ eq("wants parse", parseWants("search, listing,bogus,search"), ["search", "listin
 eq("older connections had listing + searches", grantedScopes(undefined, { gaPropertyId: null }), [SEARCH_SCOPE, LISTING_SCOPE])
 eq("no connection, nothing granted", grantedScopes(undefined, null), [])
 eq("recorded scopes win", grantedScopes([LISTING_SCOPE, "openid"], { gaPropertyId: "x" }), [LISTING_SCOPE])
+
+// ── WordPress: connect link instead of a pasted key ─────────────────────────
+process.env.CONNECTOR_SECRET ||= "test-secret"
+const uid = "cmabc123def456ghi789jkl0"
+const t0 = 1_800_000_000_000
+const code = connectCode(uid, t0)
+ok("code: looks like c1.<id>.<expiry>.<sig>", /^c1\.[a-z0-9]+\.[a-z0-9]+\.[a-f0-9]{40}$/.test(code))
+eq("code: opens for its own account", verifyConnectCode(code, t0 + 60_000), uid)
+eq("code: good until 30 minutes", verifyConnectCode(code, t0 + CONNECT_CODE_MS), uid)
+eq("code: expired after 30 minutes", verifyConnectCode(code, t0 + CONNECT_CODE_MS + 1), null)
+eq("code: a changed account is refused", verifyConnectCode(code.replace(uid, "cmzzz123def456ghi789jkl0"), t0), null)
+eq("code: a later expiry is refused", verifyConnectCode(code.replace(/\.([a-z0-9]+)\.([a-f0-9]{40})$/, (_m, _e, sig) => `.${(t0 + 9e9).toString(36)}.${sig}`), t0), null)
+eq("code: the key is not a code", verifyConnectCode(connectionKey(uid), t0), null)
+eq("code: a code is not a key", verifyConnectionKey(code), null)
+eq("code: garbage refused", [verifyConnectCode("", t0), verifyConnectCode(null, t0), verifyConnectCode("c1.a.b.c", t0), verifyConnectCode(5, t0)], [null, null, null, null])
+eq("key: still verifies (older plugins)", verifyConnectionKey(connectionKey(uid)), uid)
+
+eq("wp base: bare domain", wpBase("example.com"), "https://example.com")
+eq("wp base: keeps a folder install", wpBase("https://www.example.com/blog/"), "https://www.example.com/blog")
+eq("wp base: strips wp-admin", wpBase("https://example.com/wp-admin/index.php"), "https://example.com")
+eq("wp base: nothing usable", [wpBase(""), wpBase(null), wpBase("localhost"), wpBase("ftp://example.com"), wpBase("https://user:pw@example.com")], [null, null, null, null, null])
+const links = wpAdminLinks("www.example.com", code)!
+eq("wp links: upload screen", links.upload, "https://www.example.com/wp-admin/plugin-install.php?tab=upload")
+ok("wp links: connect opens Settings → Alphaa with the code", links.connect.startsWith("https://www.example.com/wp-admin/options-general.php?page=alphaa&alphaa_code=c1.") && links.host === "example.com")
+ok("wp links: the key is never in a link", !links.connect.includes(connectionKey(uid)) && !links.upload.includes(connectionKey(uid)))
+eq("wp links: no website, no links", wpAdminLinks(null, code), null)
+const back = "https://example.com/wp-admin/options-general.php?page=alphaa"
+ok("wp return: own site, with code and state", wpReturnUrl({ back, websiteUrl: "www.example.com", code, state: "a1b2c3d4e5" })?.startsWith("https://example.com/wp-admin/options-general.php?page=alphaa&alphaa_code=c1.") === true)
+ok("wp return: carries the state back", wpReturnUrl({ back, websiteUrl: "example.com", code, state: "a1b2c3d4e5" })?.endsWith("&alphaa_state=a1b2c3d4e5") === true)
+eq("wp return: another site refused", wpReturnUrl({ back: "https://evil.com/wp-admin/options-general.php?page=alphaa", websiteUrl: "example.com", code, state: "a1b2c3d4e5" }), null)
+eq("wp return: lookalike host refused", wpReturnUrl({ back: "https://example.com.evil.com/wp-admin/options-general.php?page=alphaa", websiteUrl: "example.com", code, state: "a1b2c3d4e5" }), null)
+eq("wp return: not the Alphaa screen refused", wpReturnUrl({ back: "https://example.com/wp-admin/options-general.php?page=other", websiteUrl: "example.com", code, state: "a1b2c3d4e5" }), null)
+eq("wp return: not wp-admin refused", wpReturnUrl({ back: "https://example.com/anything?page=alphaa", websiteUrl: "example.com", code, state: "a1b2c3d4e5" }), null)
+eq("wp return: extra params are dropped", wpReturnUrl({ back: `${back}&next=https://evil.com`, websiteUrl: "example.com", code, state: "a1b2c3d4e5" })?.includes("evil"), false)
+eq("wp return: no state, no account site, bad state", [wpReturnUrl({ back, websiteUrl: "example.com", code, state: null }), wpReturnUrl({ back, websiteUrl: null, code, state: "a1b2c3d4e5" }), wpReturnUrl({ back, websiteUrl: "example.com", code, state: "a b&c=1" })], [null, null, null])
+
+// ── "Back to where I was" and the results a page may ask for ────────────────
+eq("from: the dashboard", safeFrom("/dashboard"), "/dashboard")
+eq("from: a page with its query", safeFrom("/dashboard/email?tab=flow"), "/dashboard/email?tab=flow")
+eq("from: hash dropped", safeFrom("/dashboard#x"), "/dashboard")
+eq("from: other sites, api routes and tricks refused", ["https://evil.com", "//evil.com", "/api/agent/setup", "/dashboardx", "/dashboard/../api/x", "/dashboard\\evil", "/onboarding", "", null].map((x) => safeFrom(x)), [null, null, null, null, null, null, null, null, null])
+eq("payoff keys: known only, no repeats", cleanPayoffKeys("google,gsc,google,evil, site"), ["google", "gsc", "site"])
+eq("payoff keys: nothing", [cleanPayoffKeys(null), cleanPayoffKeys(""), cleanPayoffKeys("<script>")], [[], [], []])
+
+// ── First run: the one optional step comes back to the first-run screen ─────
+eq("next: website opens its settings page and returns", nextAct({ key: "site", chip: { label: "Connect my website", primary: true, action: { type: "wp-connect" } } }), { label: "Connect my website", href: "/dashboard/settings/website?from=%2Fdashboard" })
+eq("next: email platform returns too", nextAct({ key: "email", chip: { label: "Connect my email platform", action: { type: "link", href: "/dashboard/email" } } }).href, "/dashboard/email?tab=flow&from=%2Fdashboard#sender")
+eq("next: Google keeps its own round trip", nextAct({ key: "google", chip: { label: "Connect my Google listing", action: { type: "link", href: "/api/integrations/google/connect?go=1&want=listing" } } }), { label: "Connect my Google listing", href: "/api/integrations/google/connect?go=1&want=listing" })
+eq("next: social opens its thread", nextAct({ key: "social", chip: { label: "Connect", action: { type: "thread", topic: "social" } } }), { label: "Connect", topic: "social" })
+
+// ── Email platform: the draft is offered once a list is picked ──────────────
+const noList = emailPayoff({ name: "Mailchimp", provider: "mailchimp", list: null, drafts: 1 })
+eq("email: no list yet = pick the list", noList.act, { label: "Pick the list", href: "/dashboard/email?tab=flow&connect=pick&p=mailchimp#sender" })
+ok("email: no list, never offers the draft", !/as a draft/.test(noList.act?.label ?? ""))
+const ready = emailPayoff({ name: "Mailchimp", provider: "mailchimp", list: { name: "Customers", count: 412 }, drafts: 1 })
+eq("email: list picked + email written = the draft offer", ready.act, { label: "Put this month’s email in as a draft", href: "/dashboard/email?tab=flow&handoff=1#issue" })
+ok("email: names the real list and its size", ready.lines[0].includes("“Customers” (412 people)"))
+ok("email: one person reads right", emailPayoff({ name: "Kit", provider: "kit", list: { name: "A", count: 1 }, drafts: 1 }).lines[0].includes("(1 person)"))
+const writing = emailPayoff({ name: "Mailchimp", provider: "mailchimp", list: { name: "Customers", count: null }, drafts: 0 })
+ok("email: list picked, nothing written yet = no draft offer, no invented count", writing.act?.label === "See this month’s email" && !/\d/.test(writing.title))
+for (const p of [noList, ready, writing]) ok(`email: I never send (${p.title})`, p.lines.join(" ").includes("never me") && !/[—–]/.test(`${p.title} ${p.lines.join(" ")}`))
+
+// ── Growth early access form ────────────────────────────────────────────────
+eq("waitlist: business name trimmed to one line", cleanBusiness("  Kanata\n Dental \t Care  "), "Kanata Dental Care")
+eq("waitlist: empty or not text = none", [cleanBusiness(""), cleanBusiness("   "), cleanBusiness(5), cleanBusiness(null)], [null, null, null, null])
+eq("waitlist: long names are cut", cleanBusiness("x".repeat(500))?.length, 120)
+eq("waitlist: email cleaned", cleanWaitlistEmail(" Sam@Example.com "), "sam@example.com")
 
 console.log(`${pass} passed, ${fail} failed`)
 if (fail) process.exit(1)

@@ -1,0 +1,14 @@
+/* Growth early access form (components/common/GrowthWaitlist.tsx). Sits inside a plan card: text takes
+   the card's own colour (marketing pages follow the visitor's light or dark setting), fields stay white. */
+.gw { display: flex; flex-direction: column; gap: 6px; width: 100%; min-width: 0; text-align: left; }
+.gw--form { margin-top: auto; padding-top: 8px; }
+.gw label { font-size: 13px; font-weight: 600; color: inherit; }
+.gw input[type="email"], .gw input[type="text"] { width: 100%; min-width: 0; box-sizing: border-box; min-height: 44px; padding: 0 12px; border: 1px solid rgba(0, 0, 0, .2); border-radius: 10px; background: #fff; color: #1d1d1f; font: inherit; font-size: 16px; margin-bottom: 4px; }
+.gw input:focus-visible { outline: 2px solid #0071e3; outline-offset: 1px; border-color: transparent; }
+.gw .gw__trap { position: absolute !important; left: -9999px; width: 1px; height: 1px; opacity: 0; pointer-events: none; }
+.gw button { width: 100%; cursor: pointer; }
+.gw button[disabled] { opacity: .6; cursor: default; }
+.gw__err { margin: 2px 0 0; font-size: 13px; line-height: 1.4; color: #e5484d; }
+.gw__fine { margin: 2px 0 0; font-size: 12px; line-height: 1.45; color: inherit; opacity: .7; }
+.gw--done { padding: 12px 14px; border-radius: 12px; background: #eef7f0; border: 1px solid #cfe8d5; color: #1d1d1f; font-size: 14px; line-height: 1.45; margin-top: auto; }
+.gw--done b { font-weight: 650; }

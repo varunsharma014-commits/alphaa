@@ -3,7 +3,7 @@
  * Plugin Name:       Alphaa Connector
  * Plugin URI:        https://alphaa.app
  * Description:       Lets your Alphaa agent publish the pages, structured data and llms.txt you approve — and undo them in one tap. Also tells you when ChatGPT, Perplexity, Claude or Gemini send you a visitor.
- * Version:           1.6.0
+ * Version:           1.7.0
  * Requires at least: 5.6
  * Requires PHP:      7.4
  * Author:            Alphaa
@@ -14,7 +14,7 @@
 
 if (!defined('ABSPATH')) exit;
 
-define('ALPHAA_VERSION', '1.6.0');
+define('ALPHAA_VERSION', '1.7.0');
 if (!defined('ALPHAA_API')) define('ALPHAA_API', 'https://alphaa.app');
 
 /* ─── Helpers ─────────────────────────────────────────────────────────── */
@@ -514,7 +514,7 @@ add_action('wp_footer', function () {
   <?php
 }, 99);
 
-/* ─── Settings screen: paste your key once ───────────────────────────── */
+/* ─── Settings screen: connect in one tap, or paste your key ─────────── */
 
 add_action('admin_menu', function () {
   add_options_page('Alphaa', 'Alphaa', 'manage_options', 'alphaa', 'alphaa_settings_page');
@@ -525,45 +525,109 @@ add_filter('plugin_action_links_' . plugin_basename(__FILE__), function ($links)
   return $links;
 });
 
-function alphaa_hello($key) {
+// Right after activation, open the Alphaa screen so the next step is one tap away.
+register_activation_hook(__FILE__, function () {
+  if (!alphaa_key()) set_transient('alphaa_activated', 1, 60);
+});
+add_action('admin_init', function () {
+  if (!get_transient('alphaa_activated')) return;
+  delete_transient('alphaa_activated');
+  if (isset($_GET['activate-multi']) || wp_doing_ajax() || is_network_admin() || !current_user_can('manage_options')) return;
+  wp_safe_redirect(admin_url('options-general.php?page=alphaa'));
+  exit;
+});
+
+/**
+ * Tell Alphaa about this site. With a key (pasted), or with a connect code from a connect link:
+ * Alphaa then answers with the key, so nothing is pasted. Returns true or an error message.
+ */
+function alphaa_hello($key, $code = '') {
+  $payload = array(
+    'siteUrl' => home_url('/'),
+    'restUrl' => rest_url('alphaa/v1/'),
+    'version' => ALPHAA_VERSION,
+  );
+  if ($code) $payload['code'] = $code; else $payload['key'] = $key;
   $res = wp_remote_post(ALPHAA_API . '/api/connect/wp/hello', array(
     'timeout' => 20,
     'headers' => array('Content-Type' => 'application/json'),
-    'body' => wp_json_encode(array(
-      'key' => $key,
-      'siteUrl' => home_url('/'),
-      'restUrl' => rest_url('alphaa/v1/'),
-      'version' => ALPHAA_VERSION,
-    )),
+    'body' => wp_json_encode($payload),
   ));
   if (is_wp_error($res)) return $res->get_error_message();
   $body = json_decode(wp_remote_retrieve_body($res), true);
-  if (wp_remote_retrieve_response_code($res) !== 200 || empty($body['ok'])) return isset($body['error']) ? $body['error'] : 'Alphaa did not accept that key.';
+  if (wp_remote_retrieve_response_code($res) !== 200 || empty($body['ok'])) return isset($body['error']) ? $body['error'] : ($code ? 'Alphaa did not accept that connect link.' : 'Alphaa did not accept that key.');
+  if ($code) {
+    $got = isset($body['key']) ? sanitize_text_field($body['key']) : '';
+    if (!preg_match('/^[A-Za-z0-9]{10,40}\.[a-f0-9]{40}$/', $got)) return 'Alphaa did not send a key back. Paste your connection key instead.';
+    update_option('alphaa_key', $got, false);
+  }
   if (!empty($body['indexnow'])) update_option('alphaa_indexnow', sanitize_key($body['indexnow']), false);
   return true;
 }
 
+/** A connect code from a link (c1.<id>.<expiry>.<signature>), or '' when it is not one. */
+function alphaa_connect_code($raw) {
+  $c = sanitize_text_field(wp_unslash($raw));
+  return preg_match('/^c1\.[A-Za-z0-9]{10,40}\.[a-z0-9]{6,12}\.[a-f0-9]{40}$/i', $c) ? $c : '';
+}
+
 function alphaa_settings_page() {
   if (!current_user_can('manage_options')) return;
-  $msg = ''; $ok = false;
+  $msg = ''; $ok = false; $ask = '';
+  $done = 'Connected. Go back to Alphaa. Your agent can see your site now.';
   if (isset($_POST['alphaa_key']) && check_admin_referer('alphaa_connect')) {
+    // A pasted key.
     $key = sanitize_text_field(wp_unslash($_POST['alphaa_key']));
     $prev = alphaa_key();
     update_option('alphaa_key', $key, false);
     $r = alphaa_hello($key);
-    if ($r === true) { $ok = true; $msg = 'Connected. Go back to Alphaa — your agent can see your site now.'; }
+    if ($r === true) { $ok = true; $msg = $done; }
     else { update_option('alphaa_key', $prev, false); $msg = 'Couldn’t connect: ' . $r; }
+  } elseif (isset($_POST['alphaa_code']) && check_admin_referer('alphaa_connect_code')) {
+    // The Connect button under a connect link from Alphaa.
+    $code = alphaa_connect_code($_POST['alphaa_code']);
+    $r = $code ? alphaa_hello('', $code) : 'That connect link isn’t valid. Go back to Alphaa and tap Connect my site again.';
+    if ($r === true) { $ok = true; $msg = $done; } else { $msg = 'Couldn’t connect: ' . $r; }
+  } elseif (isset($_GET['alphaa_code'])) {
+    $code = alphaa_connect_code($_GET['alphaa_code']);
+    $state = isset($_GET['alphaa_state']) ? sanitize_text_field(wp_unslash($_GET['alphaa_state'])) : '';
+    if ($code && $state && wp_verify_nonce($state, 'alphaa_start')) {
+      // Back from "Connect to Alphaa" below: this screen started it, so finish it.
+      $r = alphaa_hello('', $code);
+      if ($r === true) { $ok = true; $msg = $done; } else { $msg = 'Couldn’t connect: ' . $r; }
+    } elseif ($code) {
+      // Arrived by a link from Alphaa: ask once before connecting.
+      $ask = $code;
+    } else {
+      $msg = 'That connect link isn’t valid. Go back to Alphaa and tap Connect my site again.';
+    }
   }
   $connected = (bool) alphaa_key();
+  $start = ALPHAA_API . '/api/connect/wp/start?back=' . rawurlencode(admin_url('options-general.php?page=alphaa')) . '&state=' . rawurlencode(wp_create_nonce('alphaa_start'));
   ?>
   <div class="wrap" style="max-width:640px">
     <h1>Alphaa</h1>
     <?php if ($msg): ?><div class="notice <?php echo $ok ? 'notice-success' : 'notice-error'; ?>"><p><?php echo esc_html($msg); ?></p></div><?php endif; ?>
-    <p style="font-size:14px">Paste the connection key from your Alphaa agent. After that, nothing goes live on this site until you approve it in Alphaa, and every change can be undone there in one tap.</p>
-    <form method="post">
+    <p style="font-size:14px">Nothing goes live on this site until you approve it in Alphaa, and every change can be undone there in one tap.</p>
+    <?php if ($ask): ?>
+      <div class="card" style="max-width:none;padding:16px 20px">
+        <h2 style="margin-top:0">Connect this site to your Alphaa account?</h2>
+        <p>You opened this page from Alphaa. Click Connect and this site is linked to the Alphaa account you came from.</p>
+        <form method="post" action="<?php echo esc_url(admin_url('options-general.php?page=alphaa')); ?>">
+          <?php wp_nonce_field('alphaa_connect_code'); ?>
+          <input type="hidden" name="alphaa_code" value="<?php echo esc_attr($ask); ?>" />
+          <p><button class="button button-primary button-hero">Connect</button></p>
+        </form>
+      </div>
+    <?php elseif (!$connected): ?>
+      <p><a class="button button-primary button-hero" href="<?php echo esc_url($start); ?>">Connect to Alphaa</a></p>
+      <p style="color:#646970">Opens Alphaa, checks you are signed in, and brings you straight back here connected.</p>
+    <?php endif; ?>
+    <h2 style="font-size:14px;margin-top:24px"><?php echo $connected ? 'Connection key' : 'Or paste your connection key'; ?></h2>
+    <form method="post" action="<?php echo esc_url(admin_url('options-general.php?page=alphaa')); ?>">
       <?php wp_nonce_field('alphaa_connect'); ?>
       <p><input name="alphaa_key" type="text" class="regular-text code" style="width:100%" value="<?php echo esc_attr(alphaa_key()); ?>" placeholder="Paste your key" autocomplete="off" /></p>
-      <p><button class="button button-primary"><?php echo $connected ? 'Reconnect' : 'Connect'; ?></button></p>
+      <p><button class="button<?php echo $connected ? '' : ' button-secondary'; ?>"><?php echo $connected ? 'Reconnect' : 'Connect with this key'; ?></button></p>
     </form>
     <p style="color:#646970">Status: <?php echo $connected ? '<strong>connected</strong>' : 'not connected'; ?></p>
   </div>

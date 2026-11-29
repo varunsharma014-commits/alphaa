@@ -6,6 +6,8 @@ import { connectMessage } from "@/lib/agent/connect-notice"
 import { getBriefingData } from "@/lib/workspace/briefing"
 import { FirstRunGate } from "@/components/workspace/FirstRunGate"
 import { firstRunCtx } from "@/lib/workspace/first-run-ctx"
+import { readFirstRun } from "@/lib/workspace/first-run-view"
+import { getFirstRun } from "@/lib/first-run"
 import { pageTitle } from "@/lib/page-title"
 
 export const metadata = { title: pageTitle("Briefing") }
@@ -18,12 +20,15 @@ export default async function DashboardPage({ searchParams }: { searchParams: Pr
   if (!userId) redirect("/login")
   const user = await db.user.findUnique({ where: { clerkId: userId } })
   if (!user) redirect("/login")
-  const data = await getBriefingData(user)
+  // The first run is read here, on the server, so someone who just paid sees the first-run screen
+  // at once (never the Briefing first). A failed read = the gate asks the endpoint itself.
+  const [data, firstRun] = await Promise.all([getBriefingData(user), getFirstRun(user.id).then((f) => JSON.parse(JSON.stringify(f)) as unknown, () => undefined)])
   // Back from connecting a website (?connected= / ?connect_error= / ?connect=): said in the chat.
   const sp = await searchParams
   const notice = connectMessage(sp)
-  // Right after paying (?upgraded=) and until it is dismissed: the first-run screen (FirstRunGate
-  // asks GET /api/workspace/first-run; no first run = this Briefing as always).
+  // Right after paying (?upgraded=) and until it is dismissed: the first-run screen (no first run =
+  // this Briefing as always). Its one optional step and that step's promise come from the setup.
   const ctx = await firstRunCtx(user, data)
-  return <FirstRunGate data={data} notice={notice} ctx={ctx} upgraded={typeof sp.upgraded === "string"} />
+  const initial = firstRun === undefined ? undefined : readFirstRun(firstRun)
+  return <FirstRunGate data={data} notice={notice} ctx={ctx} initial={initial} upgraded={typeof sp.upgraded === "string"} />
 }

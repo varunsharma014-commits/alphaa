@@ -74,6 +74,8 @@
 .ax .xf-next__b { flex: 1 1 280px; min-width: 0; display: flex; flex-direction: column; gap: 4px; }
 .ax .xf-next__b b { font-size: var(--x-fs-lg); font-weight: 650; letter-spacing: -.015em; }
 .ax .xf-next__b p { margin: 0; font-size: var(--x-fs-sm); color: var(--x-mut); line-height: 1.5; }
+.ax .xf-next__b p.xf-next__p { color: var(--x-ink); font-weight: 550; }
+.ax .xf-next__b p.xf-next__e { color: var(--x-bad-ink); }
 .ax .xf-next__a { display: flex; gap: 8px; flex-wrap: wrap; align-items: center; }
 .ax .xf-foot { display: flex; justify-content: center; }
 

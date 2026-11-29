@@ -24,6 +24,29 @@ export function verifyConnectionKey(key: string): string | null {
   return want.length === got.length && timingSafeEqual(want, got) ? userId : null
 }
 
+// Connect codes (WordPress plugin 1.7.0+): a short-lived stand-in for the key, safe to put in a
+// link. "Connect my site" opens the owner's own wp-admin with ?alphaa_code=…; the plugin sends the
+// code to /api/connect/wp/hello and gets the real key back, so nobody copies or pastes anything.
+// Format: c1.<userId>.<expiry, base 36 ms>.<hmac>. Stateless; good for 30 minutes.
+export const CONNECT_CODE_MS = 30 * 60_000
+export const CONNECT_CODE_RE = /^c1\.[a-z0-9]{10,40}\.[a-z0-9]{6,12}\.[a-f0-9]{40}$/i
+
+export function connectCode(userId: string, now = Date.now()): string {
+  const exp = (now + CONNECT_CODE_MS).toString(36)
+  return `c1.${userId}.${exp}.${mac("wp-code", `${userId}.${exp}`).slice(0, 40)}`
+}
+
+/** The userId when the code is genuine and not expired, otherwise null. */
+export function verifyConnectCode(code: unknown, now = Date.now()): string | null {
+  if (typeof code !== "string" || !CONNECT_CODE_RE.test(code.trim())) return null
+  const [, userId, exp, sig] = code.trim().split(".")
+  const want = Buffer.from(mac("wp-code", `${userId}.${exp}`).slice(0, 40))
+  const got = Buffer.from(sig.toLowerCase())
+  if (want.length !== got.length || !timingSafeEqual(want, got)) return null
+  const until = parseInt(exp, 36)
+  return Number.isFinite(until) && until >= now ? userId : null
+}
+
 /** IndexNow key the plugin serves at /<key>.txt on the customer's own domain. */
 export function indexNowKey(userId: string): string {
   return mac("indexnow", userId).slice(0, 32)

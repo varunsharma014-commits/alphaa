@@ -152,7 +152,7 @@ async function steps(user: User, s: AgentSettings): Promise<Step[]> {
       payoffKey: "email",
       ok: emails.length > 0,
       optional: true,
-      chips: [link("Connect my email platform", "/dashboard/email?tab=flow#sender")],
+      chips: [link("Connect my email platform", "/dashboard/email?tab=flow&from=%2Fdashboard#sender")],
     },
     ads: {
       key: "ads",
@@ -277,4 +277,17 @@ export async function setupOverview(user: User): Promise<{ progress: SetupProgre
     payoffs,
     steps: v.all.map((x) => ({ key: x.key, name: x.name, why: x.why, payoff: x.payoff || null, payoffKey: x.payoffKey ?? null, status: statusOf(x, v), ok: x.ok, optional: !!x.optional, soon: !!x.soon, chip: x.chips[0] ?? null })),
   }
+}
+
+/**
+ * The first-run screen's "one optional next step": the first connection in this brand's setup
+ * order that isn't made, skipped or waiting on us, with what I promise to do the moment it is
+ * connected (lib/agent/payoff.ts). Null when every connection is in place.
+ */
+export type NextConnection = { key: SetupStepKey; name: string; why: string; payoff: string | null; payoffKey: PayoffKey; chip: Chip | null }
+export async function nextConnection(user: User): Promise<NextConnection | null> {
+  const s = await getAgentSettings(user.id)
+  const v = await view(user, s)
+  const x = v.all.find((st) => st.payoffKey && !st.ok && !st.soon && !v.skipped.has(st.key))
+  return x?.payoffKey ? { key: x.key, name: x.name, why: x.why, payoff: x.payoff || null, payoffKey: x.payoffKey, chip: x.chips[0] ?? null } : null
 }

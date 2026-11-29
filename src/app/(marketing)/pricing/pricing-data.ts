@@ -1,4 +1,4 @@
-import { GROWTH_ON_SALE, GROWTH_EARLY_ACCESS_HREF, GROWTH_CTA } from "@/lib/growth"
+import { GROWTH_ON_SALE, GROWTH_CTA } from "@/lib/growth"
 import { GROWTH_FEATURES, PRO_FEATURES, STARTER_FEATURES } from "@/lib/plan-features"
 import { PLAN_PRICES, EXTRA_AD_ACCOUNT_PRICE, ANNUAL_DISCOUNT_PERCENT } from "@/lib/constants"
 
@@ -18,8 +18,8 @@ export type PricingPlan = {
   badge?: string
   features: string[]
   cta: string
-  /** Early access: a link instead of checkout. */
-  href?: string
+  /** Early access: the in-page waitlist form (components/common/GrowthWaitlist) instead of checkout. */
+  waitlist?: boolean
   /** Shown under the price, e.g. the extra ad account price. */
   extra?: { monthly: string; annual: string }
   priceId: { monthly: string; annual: string }
@@ -36,7 +36,7 @@ export const plans: PricingPlan[] = [
     badge: GROWTH_ON_SALE ? "New" : "Early access",
     features: GROWTH_FEATURES,
     cta: GROWTH_CTA,
-    href: GROWTH_ON_SALE ? undefined : GROWTH_EARLY_ACCESS_HREF,
+    waitlist: !GROWTH_ON_SALE,
     extra: {
       monthly: `+$${EXTRA_AD_ACCOUNT_PRICE.monthly}/month per additional ad account (Google or Meta)`,
       annual: `+$${EXTRA_AD_ACCOUNT_PRICE.annual}/month per additional ad account (Google or Meta), billed yearly`,
@@ -69,7 +69,7 @@ export const plans: PricingPlan[] = [
 ]
 
 /** Where a plan's button goes for the picked billing period. */
-export const planHref = (p: PricingPlan, annual: boolean) => p.href ?? `/signup?plan=${p.priceId[annual ? "annual" : "monthly"]}`
+export const planHref = (p: PricingPlan, annual: boolean) => `/signup?plan=${p.priceId[annual ? "annual" : "monthly"]}`
 
 export const ANNUAL_LABEL = `Annual · save ${ANNUAL_DISCOUNT_PERCENT}%`
 

@@ -206,6 +206,40 @@ async function pure() {
     assert.equal(steps[1].href, undefined)
     assert.deepEqual(Object.keys(F.NO_FIRST_RUN).sort(), ["active", "dismissedAt", "finishedAt", "made", "startedAt", "steps"])
   })
+  await t("screen: what the server hands the page (getFirstRun) reads as the same first run, so there is no Briefing flash", async () => {
+    const V = await import("../src/lib/workspace/first-run-view")
+    let s = F.newState("checkout", T0)
+    s = F.finish(F.begin(s, "import", T0), "import", { status: "done", detail: "I brought over the page I drafted." }, T0)
+    // The page serialises it (Dates → strings) before the client reads it.
+    const wire = JSON.parse(JSON.stringify({ active: true, startedAt: s.startedAt, finishedAt: s.finishedAt, steps: F.publicSteps(s), made: [{ kind: "idea", id: "i1", title: "A page idea", href: "/dashboard/research?tab=ideas", fromFreeCheck: true }], dismissedAt: null }))
+    const fr = V.readFirstRun(wire)!
+    assert.equal(fr.active, true)
+    assert.equal(fr.steps.length, 7)
+    assert.equal(V.isWorking(fr), true)
+    assert.equal(fr.made[0].href, "/dashboard/research?tab=ideas")
+    // No first run = a real answer too (active false), never "unknown": the Briefing shows at once.
+    const none = V.readFirstRun(JSON.parse(JSON.stringify(F.NO_FIRST_RUN)))!
+    assert.equal(none.active, false)
+    assert.equal(none.startedAt, "")
+    assert.equal(V.isWorking(none), false)
+    assert.equal(V.readFirstRun({ error: "Unauthorized" }), null)
+  })
+  await t("Research → Ideas: the free check’s page ideas are listed after this week’s, once each", async () => {
+    const { mergeFreeCheckIdeas } = await import("../src/lib/workspace/research-ideas")
+    const mine = [{ kind: "Blog post", text: "What does a tap repair cost in Kanata?", why: "w", src: null, url: null }]
+    const out = mergeFreeCheckIdeas(mine, [
+      { title: "what does a TAP repair cost in kanata", why: "same idea, other case" },
+      { title: "How to stop a running toilet", why: "No AI named you for “running toilet fix”." },
+      { title: "How to stop a running toilet", why: "twice" },
+      { title: "  ", why: "empty" },
+    ])
+    assert.deepEqual(out.map((i) => i.text), ["What does a tap repair cost in Kanata?", "How to stop a running toilet"])
+    const carried = out[1]
+    assert.equal(carried.proof, "From your free check")
+    assert.equal(carried.why, "No AI named you for “running toilet fix”.")
+    assert.deepEqual(carried.chip, { label: "Write it", action: { type: "draft", topic: "How to stop a running toilet", mode: "post" } })
+    assert.deepEqual(mergeFreeCheckIdeas(mine, []), mine)
+  })
 }
 
 async function withDb() {

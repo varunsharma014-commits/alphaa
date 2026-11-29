@@ -1,0 +1,16 @@
+/* The result of a connection just made (components/workspace/PayoffCard.tsx). */
+.ax .xp-pay { padding: 18px 20px; display: flex; gap: 14px; align-items: flex-start; }
+.ax .xp-pay__ic { width: 32px; height: 32px; border-radius: 999px; flex: none; display: inline-flex; align-items: center; justify-content: center; background: var(--x-gbg); color: var(--x-ok-ink); border: 1px solid var(--x-line); }
+.ax .xp-pay.running .xp-pay__ic, .ax .xp-pay.failed .xp-pay__ic { background: var(--x-soft); color: var(--x-mut); }
+.ax .xp-pay__b { flex: 1 1 auto; min-width: 0; display: flex; flex-direction: column; gap: 4px; }
+.ax .xp-pay__b > b { font-size: var(--x-fs-lg); font-weight: 650; letter-spacing: -.015em; line-height: 1.3; overflow-wrap: anywhere; }
+.ax .xp-pay__b p { margin: 0; font-size: var(--x-fs-sm); color: var(--x-mut); line-height: 1.5; }
+.ax .xp-pay__items { list-style: none; margin: 8px 0 0; padding: 0; display: flex; flex-direction: column; border-top: 1px solid var(--x-line); }
+.ax .xp-pay__items li { padding: 9px 0; border-bottom: 1px solid var(--x-line); display: flex; flex-direction: column; gap: 2px; min-width: 0; }
+.ax .xp-pay__items li b { font-size: var(--x-fs-sm); font-weight: 600; overflow-wrap: anywhere; }
+.ax .xp-pay__items li span { font-size: var(--x-fs-xs); color: var(--x-mut); line-height: 1.45; overflow-wrap: anywhere; }
+.ax .xp-pay__a { margin-top: 10px; display: flex; gap: 8px; flex-wrap: wrap; }
+@media (max-width: 560px) {
+  .ax .xp-pay { padding: 16px; gap: 12px; }
+  .ax .xp-pay__a .ax-btn { width: 100%; }
+}

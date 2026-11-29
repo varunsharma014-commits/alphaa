@@ -22,9 +22,10 @@ export function connectMessage(q: Record<string, string | string[] | undefined>)
       ...(missing ? [{ kind: "chips" as const, items: [{ label: "Pick it", primary: true, action: { type: "link" as const, href: "/dashboard/settings/integrations" } }] }] : []),
     ], "connect-result")
   }
+  if (ok === "email") return agent([{ kind: "text", text: "Your email platform is connected. ✓", big: true }], "connect-result")
   if (ok === "social") return agent([{ kind: "text", text: "Your social account is connected. ✓", big: true }], "connect-result")
   if (ok && one("payoff") === "site") return agent([{ kind: "text", text: `I’m connected to your ${PLATFORM_NAME[ok] ?? ok} site. ✓`, big: true }, { kind: "text", text: "From now on, when you approve a post or page, I publish it there myself, and every change has an Undo. I’m checking your site now." }], "connect-result")
-  if (ok) return agent([{ kind: "text", text: `I’m connected to your ${PLATFORM_NAME[ok] ?? ok} site. ✓`, big: true }, { kind: "text", text: "From now on, when you approve a post or page, I publish it there myself — and every change has an Undo." }], "connect-result")
+  if (ok) return agent([{ kind: "text", text: `I’m connected to your ${PLATFORM_NAME[ok] ?? ok} site. ✓`, big: true }, { kind: "text", text: "From now on, when you approve a post or page, I publish it there myself, and every change has an Undo." }], "connect-result")
   if (err) return agent([{ kind: "text", text: `That didn’t connect: ${err.slice(0, 300)}` }, { kind: "chips", items: [{ label: "Try again", action: /google/i.test(err) ? { type: "thread", topic: "setup" } : { type: "wp-connect" }, primary: true }] }], "connect-result")
   if (na === "pick") return agent(platformPickerBlocks(platformAvailability(), "Which website builder is your site on? Pick it and I’ll connect it."), "connect-result")
   if (na === "wordpress") return agent([{ kind: "text", text: "Let’s connect your WordPress site." }, { kind: "chips", items: [{ label: "Show me how", action: { type: "wp-connect", direct: true }, primary: true }] }], "connect-result")

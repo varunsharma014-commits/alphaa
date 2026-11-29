@@ -2,8 +2,10 @@
 
 // Decides what /dashboard shows: the first-run screen while the first run is active and not
 // dismissed, else the Briefing (with a small "Your first week" entry until that week is reviewed).
-// Reads GET /api/workspace/first-run every 3s while work is running; a 404 (endpoint not there)
-// or anything that isn't a first run = the normal Briefing, silently.
+// The page passes the first run from the server (`initial`, lib/first-run.ts getFirstRun), so a new
+// customer goes straight to the first-run screen with no Briefing in between. After that it reads
+// GET /api/workspace/first-run every 3s while work is running; a 404 (endpoint not there) or
+// anything that isn't a first run = the normal Briefing, silently.
 import { useCallback, useEffect, useRef, useState } from "react"
 import type { BriefingData } from "@/lib/workspace/briefing"
 import type { Message } from "@/lib/agent/types"
@@ -59,7 +61,14 @@ export function FirstRunGate({ data, notice, ctx, initial, upgraded = false, sam
     setHidden(flag(DISMISSED) === id && !!id)
     setReviewed(flag(REVIEWED) === id && !!id)
   }, [fr, id])
-  useEffect(() => { if (initial === undefined) void load() }, [initial, load])
+  useEffect(() => {
+    if (initial === undefined) { void load(); return }
+    // The server found no first run yet. One can start a moment after this page was built (a
+    // comped account's first load, a payment still being confirmed): ask once more, quietly.
+    if (sample || initial?.startedAt) return
+    const t = window.setTimeout(() => void load(), upgraded ? 2500 : 6000)
+    return () => window.clearTimeout(t)
+  }, [initial, load, sample, upgraded])
 
   const dismissed = !!fr && (!!fr.dismissedAt || hidden) && !reopened
   const show = !!fr && ((fr.active && !dismissed) || reopened)

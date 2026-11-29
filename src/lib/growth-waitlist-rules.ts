@@ -8,6 +8,13 @@ export function cleanWaitlistEmail(v: unknown): string | null {
   return e.length <= 254 && EMAIL_RE.test(e) ? e : null
 }
 
+/** The business name typed on the form: one line, no control characters, 120 at most. Null when empty. */
+export function cleanBusiness(v: unknown): string | null {
+  if (typeof v !== "string") return null
+  const b = v.replace(/[\u0000-\u001f\u007f]+/g, " ").replace(/\s+/g, " ").trim().slice(0, 120)
+  return b || null
+}
+
 // Public form: a few per visitor and a ceiling across everyone, per UTC day, in memory.
 const PER_IP = 5
 const PER_DAY = 300

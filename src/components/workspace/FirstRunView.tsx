@@ -1,13 +1,16 @@
 "use client"
 
 // The first screen after paying: a welcome, what I already made, the live work, and one optional
-// next step. Every status and detail comes from GET /api/workspace/first-run; nothing here invents
+// next step. That step is the guided setup's next connection (lib/agent/setup.ts): before
+// connecting it says what I do the moment it's connected, and back from the round trip
+// (?connected=&payoff=) the result shows right here (PayoffCard, GET /api/agent/setup?payoff=). Every status and detail comes from GET /api/workspace/first-run; nothing here invents
 // progress. Data + polling live in FirstRunGate.
 import { useEffect, useState } from "react"
 import { toast } from "@/lib/workspace/events"
 import { isWorking, weekReady, weekStep, type FirstRun, type FirstRunCtx, type FirstRunMade, type FirstRunStep } from "@/lib/workspace/first-run-view"
 import { ActButton, Button, ChannelMark, Glyph, Pill, SectionHeader, Skeleton, Spinner, type Channel, type GlyphName } from "./ui"
 import { useCan } from "./role"
+import { PayoffCard, useReturnedPayoff } from "./PayoffCard"
 import "./first-run.css"
 
 const SKIP_NEXT = "alphaa.firstrun.skipNext"
@@ -38,6 +41,8 @@ export function FirstRunView({ fr, ctx, stale, onDismiss, onReview }: {
   const made = [...fr.made].sort((a, b) => Number(b.fromFreeCheck) - Number(a.fromFreeCheck))
   const carried = made.some((m) => m.fromFreeCheck)
 
+  // Back from connecting something: its first result, and what went wrong if it didn't connect.
+  const back = useReturnedPayoff()
   const [skipNext, setSkipNext] = useState(false)
   useEffect(() => { try { setSkipNext(sessionStorage.getItem(SKIP_NEXT) === "1") } catch {} }, [])
 
@@ -118,13 +123,17 @@ export function FirstRunView({ fr, ctx, stale, onDismiss, onReview }: {
         </div>
       </section>
 
+      <PayoffCard keys={back.keys} />
+
       {ctx.next && !skipNext && (
         <section className="ax-card xf-next" aria-label="One optional step">
-          <span className="xf-next__ic" aria-hidden="true"><ChannelMark channel={ctx.next.key === "google" ? "google" : "web"} size={26} /></span>
+          <span className="xf-next__ic" aria-hidden="true">{ctx.next.icon ? <ChannelMark channel={ctx.next.icon} size={26} /> : <Glyph name="spark" size={22} />}</span>
           <div className="xf-next__b">
-            <span className="ax-eb">Optional · one step</span>
+            <span className="ax-eb">{back.keys.length ? "Optional · next step" : "Optional · one step"}</span>
             <b>{ctx.next.title}</b>
             <p>{ctx.next.text}</p>
+            {ctx.next.promise && <p className="xf-next__p">{ctx.next.promise}</p>}
+            {back.error && <p className="xf-next__e" role="alert">That didn’t connect: {back.error} Nothing changed. You can try again.</p>}
           </div>
           <div className="xf-next__a">
             <ActButton act={{ ...ctx.next.act, primary: !ready }} />

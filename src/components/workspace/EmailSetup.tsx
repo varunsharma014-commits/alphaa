@@ -6,6 +6,7 @@ import { toast } from "sonner"
 import type { EmailData, EmailTool } from "@/lib/workspace/email"
 import { PLATFORMS, PROVIDERS, PROVIDER_NAME, isProvider, type Provider, type RemoteList, type RemoteSender } from "@/lib/email-integrations/types"
 import { askAlphaa } from "@/lib/workspace/events"
+import { safeFrom } from "@/lib/workspace/from"
 import { Button, Field, Glyph, Pill, SectionHeader, Select, Sheet, Skeleton, TextInput, useConfirm } from "./ui"
 import "./email-setup.css"
 
@@ -21,6 +22,8 @@ async function post(url: string, body: unknown): Promise<Json> {
   if (!r.ok) throw new Error(j.error || "That didn’t work. Try again.")
   return j
 }
+/** Opens the "Put it in <platform>" sheet on this month's email (HandOffButton listens). */
+const HANDOFF_EVENT = "alphaa:email-handoff"
 const fail = (e: unknown) => toast(e instanceof Error ? e.message : "That didn’t work. Try again.")
 
 // ── 1. Your email platform (Mailchimp, Klaviyo, Constant Contact, Brevo, MailerLite, ActiveCampaign, Kit) ──
@@ -49,21 +52,25 @@ const CONNECT_NOTES: Record<string, (n: string) => string> = {
 }
 
 /** The platform tiles + the sheet that connects and manages the picked one. */
-export function PlatformTiles({ tools, compact = false }: { tools: Tools; compact?: boolean }) {
+export function PlatformTiles({ tools, compact = false, issueReady = false }: { tools: Tools; compact?: boolean; /** This month's email is written and can be handed over. */ issueReady?: boolean }) {
   const router = useRouter()
   const [state, setState] = useState(tools)
   useEffect(() => setState(tools), [tools])
   const [open, setOpen] = useState<Provider | null>(null)
   const cur = connectedOf(state)
+  // Opened from somewhere else (the first-run screen, setup): ?from=<that page> is the way back.
+  const [from, setFrom] = useState<string | null>(null)
   // Back from a platform's own sign in: /api/email/connect/<p>/callback adds ?connect=<result>&p=<provider>.
+  // ?connect=pick&p= (from "Pick the list" on another page) opens the sheet without a message.
   useEffect(() => {
     const u = new URL(window.location.href)
+    setFrom(safeFrom(u.searchParams.get("from")))
     const note = u.searchParams.get("connect")
     const p = u.searchParams.get("p")
     if (!note) return
     const name = p && isProvider(p) ? NAME[p] : "Your email platform"
-    toast((CONNECT_NOTES[note] ?? CONNECT_NOTES.failed)(name))
-    if (note === "connected" && p && isProvider(p)) setOpen(p)
+    if (note !== "pick") toast((CONNECT_NOTES[note] ?? CONNECT_NOTES.failed)(name))
+    if ((note === "connected" || note === "pick") && p && isProvider(p)) setOpen(p)
     u.searchParams.delete("connect")
     u.searchParams.delete("p")
     window.history.replaceState(null, "", u.toString())
@@ -90,12 +97,12 @@ export function PlatformTiles({ tools, compact = false }: { tools: Tools; compac
         })}
       </div>
       <button type="button" className="xe-link ax-t11" onClick={() => askAlphaa({ say: "My email platform isn’t in the list. Can you connect it?" })}>Don’t see yours? Tell me</button>
-      {open && <PlatformSheet p={open} tool={state[open]} onClose={() => setOpen(null)} onChange={(t) => { setState(t); router.refresh() }} />}
+      {open && <PlatformSheet p={open} tool={state[open]} from={from} issueReady={issueReady} onClose={() => setOpen(null)} onChange={(t) => { setState(t); router.refresh() }} />}
     </>
   )
 }
 
-function PlatformSheet({ p, tool, onClose, onChange }: { p: Provider; tool: EmailTool; onClose: () => void; onChange: (t: Tools) => void }) {
+function PlatformSheet({ p, tool, from: backTo, issueReady, onClose, onChange }: { p: Provider; tool: EmailTool; from: string | null; issueReady: boolean; onClose: () => void; onChange: (t: Tools) => void }) {
   const meta = PLATFORMS[p]
   const steps = KEY_STEPS[p]
   const c = tool.connection
@@ -203,7 +210,18 @@ function PlatformSheet({ p, tool, onClose, onChange }: { p: Provider; tool: Emai
               )}
             </div>
           )}
-          {c.list && senderOk && <p className="ax-t11 xe-mut">Ready. On each email I write, “Put it in {meta.name}” adds it there as a draft.</p>}
+          {c.list && senderOk && (
+            <div className="xe-pstep">
+              <div className="x3-row"><b>Ready</b><Pill tone="ok" dot>All set</Pill></div>
+              <p className="ax-t13 xe-mut">{issueReady
+                ? `This month’s email is written. Put it in ${meta.name} as a draft and read it there. You press send in ${meta.name}, never me.`
+                : `On each email I write, “Put it in ${meta.name}” adds it there as a draft. You press send in ${meta.name}, never me.`}</p>
+              <div className="x3-acts">
+                {issueReady && <Button size="sm" variant="primary" onClick={() => { onClose(); window.setTimeout(() => window.dispatchEvent(new CustomEvent(HANDOFF_EVENT)), 80) }}>Put this month’s email in as a draft</Button>}
+                {backTo && <Button size="sm" variant="secondary" href={`${backTo}${backTo.includes("?") ? "&" : "?"}connected=email&payoff=email`}>Back to where I was</Button>}
+              </div>
+            </div>
+          )}
         </div>
       )}
       {node}
@@ -222,6 +240,25 @@ export function HandOffButton({ campaignId, tools }: { campaignId: string; tools
   const [when, setWhen] = useState("")
   const [ok, setOk] = useState(false)
   const [busy, setBusy] = useState(false)
+  const can = ready.length > 0 && !!p
+  // "Put this month's email in as a draft" from the platform sheet, or ?handoff=1 from another page:
+  // open the same confirmation (the owner still ticks "I've read this email").
+  useEffect(() => {
+    if (!can) return
+    const show = () => {
+      setOk(false)
+      setOpen(true)
+      document.getElementById("issue")?.scrollIntoView({ behavior: "smooth", block: "start" })
+    }
+    window.addEventListener(HANDOFF_EVENT, show)
+    const u = new URL(window.location.href)
+    if (u.searchParams.get("handoff") === "1") {
+      u.searchParams.delete("handoff")
+      window.history.replaceState(null, "", u.toString())
+      show()
+    }
+    return () => window.removeEventListener(HANDOFF_EVENT, show)
+  }, [can])
   if (!ready.length || !p) return null
   const name = NAME[p]
   const list = tools[p].connection?.list
@@ -272,7 +309,7 @@ export function YourPlatform({ data }: { data: EmailData }) {
     <section id="platform" className="xe-send">
       <SectionHeader first title="Your email platform" sub={cur ? `I put each email in your ${NAME[cur]} as a draft. ${NAME[cur]} sends it to your list when you say so.` : "I write your emails and put them in your email platform, ready to send. Pick yours."} />
       <div className="ax-card x3-pad">
-        <PlatformTiles tools={data.tools} />
+        <PlatformTiles tools={data.tools} issueReady={!!data.issue && !!data.address} />
       </div>
       {!cur && (
         <div className="ax-card x3-pad">

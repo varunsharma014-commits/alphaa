@@ -5,7 +5,7 @@
 // window.__ccEu from the root layout, set by time zone or by the /uk /de /fr
 // /it /ae pages) get an unticked box and are enrolled only if they tick it.
 // German visitors (/de pages or a Europe/Berlin time zone) are not enrolled at
-// all, ticked or not: the German market expects double opt-in, which we don't
+// all, ticked or not: the German market expects double opt-in, which I don't
 // run. Everyone else gets the notice. Stored on the lead as
 // ScanLead.ogData.nurtureConsent and checked by /api/cron/nurture.
 

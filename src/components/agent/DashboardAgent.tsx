@@ -486,7 +486,7 @@ export function DashboardAgent({
           return
         }
         setBusy(true)
-        const st = await fetch("/api/connect/wp/status").then((r) => r.json()).catch(() => null) as { connected?: boolean; reachable?: boolean; siteUrl?: string; key?: string; error?: string } | null
+        const st = await fetch("/api/connect/wp/status").then((r) => r.json()).catch(() => null) as { connected?: boolean; reachable?: boolean; siteUrl?: string; key?: string | null; error?: string } | null
         setBusy(false)
         if (!st || (!st.connected && !st.key)) return fail("I couldn’t check your connection just now. Try again in a minute.")
         if (st.connected && st.reachable) {
@@ -510,20 +510,16 @@ export function DashboardAgent({
           ]))
           return
         }
+        // The steps live on the website settings page: a button for each, and a live check that
+        // turns green the moment the plugin says hello (components/workspace/settings/WordPressConnect).
         push(agent([
-          { kind: "text", text: "Connect your WordPress site — about two minutes, once.", big: true },
-          { kind: "receipt", title: "Three steps", sub: "you need to be a WordPress admin", items: [
-            "Download my plugin (a small zip file).",
-            "In WordPress: Plugins → Add New → Upload Plugin → choose the zip → Install → Activate.",
-            "Settings → Alphaa → paste the key below → Connect.",
-          ] },
-          { kind: "doc", title: "Your connection key", meta: "private — only for your site", text: st.key ?? "" },
+          { kind: "text", text: "Connect your WordPress site. About two minutes, once.", big: true },
+          { kind: "text", text: "Three short steps with a button for each: download my plugin, add it in WordPress, then tap Connect my site. No key to copy, and I see it the moment your site says hello." },
           { kind: "chips", items: [
-            { label: "Download the plugin", action: { type: "link", href: `${window.location.origin}/downloads/alphaa-connector.zip` }, primary: true },
-            { label: "Copy my key", action: { type: "copy", text: st.key ?? "", done: "Key copied. Paste it in Settings → Alphaa." } },
-            { label: "I’ve connected it", action: { type: "wp-connect", direct: true } },
+            { label: "Show me the steps", action: { type: "link", href: "/dashboard/settings/website?connect=wordpress&from=%2Fdashboard" }, primary: true },
+            { label: "Email my web person instead", action: { type: "handoff", what: "schema" } },
           ] },
-          { kind: "text", text: "Nothing goes live until you approve it here, pages are never deleted (Undo moves them to WordPress’s Trash), and the plugin only counts visitors who arrive from an AI assistant — no cookies, nothing personal." },
+          { kind: "text", text: "Nothing goes live until you approve it here. Pages are never deleted: Undo moves them to the WordPress Trash. The plugin only counts visitors who arrive from an AI assistant, with no cookies and nothing personal." },
         ]))
         return
       }

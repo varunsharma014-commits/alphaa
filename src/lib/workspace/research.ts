@@ -328,7 +328,7 @@ export async function getResearchData(user: User): Promise<ResearchData> {
     })()
     await Promise.race([job, new Promise((r) => setTimeout(r, 6000))])
   }
-  const ideas: IdeaRow[] = (insights?.ideas ?? []).map((i) => ({
+  const fromNumbers: IdeaRow[] = (insights?.ideas ?? []).map((i) => ({
     kind: FORMAT_NAME[i.format] ?? "Idea",
     text: i.title,
     why: i.why,
@@ -340,6 +340,10 @@ export async function getResearchData(user: User): Promise<ResearchData> {
     format: i.format,
     ai: i.keys.some((k) => k.startsWith("ai:")),
   }))
+  // Page ideas carried over from the free check (lib/free-check.ts, the first run's import step):
+  // listed after this week's own ideas, minus any the weekly ideas already cover.
+  const [{ freeCheckIdeas }, { mergeFreeCheckIdeas }] = await Promise.all([import("@/lib/free-check"), import("./research-ideas")])
+  const ideas = mergeFreeCheckIdeas(fromNumbers, await freeCheckIdeas(user.id).catch(() => []))
   // My top pick: the strongest AI-visibility idea (AIs name a rival but not you beats a lost question).
   const topIdea = ideas.find((i) => i.ai && i.proof?.includes("not you")) ?? ideas.find((i) => i.ai && i.proof) ?? ideas.find((i) => i.ai) ?? null
   const hooks: IdeaRow[] = (strategy?.hooks ?? []).slice(0, 12).map((h) => ({ kind: hookLabel(h.type), text: h.line, why: "", src: "Your ad plan", url: "/dashboard/ad-strategy" }))

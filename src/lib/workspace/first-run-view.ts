@@ -1,6 +1,7 @@
 // The first-run screen's view of `GET /api/workspace/first-run` (server: lib/first-run.ts
 // `getFirstRun`). Client-safe: types, small helpers and the dev preview samples only.
 import type { Act } from "./briefing"
+import type { Chip } from "@/lib/agent/types"
 
 export type FirstRunStepKey = "import" | "ai_scan" | "site_check" | "competitors" | "brand" | "week" | "keywords"
 export type FirstRunStatus = "waiting" | "running" | "done" | "skipped" | "failed"
@@ -25,8 +26,30 @@ export type FirstRunCtx = {
   autopilot: boolean
   /** Which kinds can go out today (their destination is connected). */
   can: { page: boolean; google: boolean; social: boolean }
-  /** The one optional connection worth making now, null when it's already connected. */
-  next: { key: "google" | "site"; title: string; text: string; act: Act } | null
+  /**
+   * The one optional connection worth making now (the guided setup's next connection), null when
+   * they are all in place. `promise` = what I do the moment it's connected (real counts or none);
+   * `payoffKey` = the result that shows here after the round trip (GET /api/agent/setup?payoff=).
+   */
+  next: { key: string; payoffKey: string; icon: "google" | "web" | "email" | null; title: string; text: string; promise: string | null; act: Act } | null
+}
+
+/** Where the round trip comes back to (lib/connect-return.ts: app paths only). */
+const HOME = "/dashboard"
+export const NEXT_ICON: Record<string, NonNullable<FirstRunCtx["next"]>["icon"]> = { google: "google", search: "google", site: "web", email: "email" }
+
+/** The setup step's own button, pointed back at the first-run screen. Pure (scripts/test-first-run.ts). */
+export function nextAct(n: { key: string; chip: Chip | null }): Act {
+  const label = n.chip?.label ?? "Connect"
+  // The website and the email platform have a page of their own (pick the platform, the WordPress
+  // steps, the list): they come back here once connected.
+  if (n.key === "site") return { label, href: `/dashboard/settings/website?from=${encodeURIComponent(HOME)}` }
+  if (n.key === "email") return { label, href: `/dashboard/email?tab=flow&from=${encodeURIComponent(HOME)}#sender` }
+  const a = n.chip?.action
+  // Google starts its own round trip and returns to the page the button was tapped on.
+  if (a?.type === "link") return { label, href: a.href }
+  if (a?.type === "thread") return { label, topic: a.topic }
+  return { label, chip: n.chip ?? undefined, topic: n.chip ? undefined : "setup" }
 }
 
 /** Accepts whatever the endpoint sent and returns a safe FirstRun, or null when it isn't one. */
@@ -89,8 +112,11 @@ export const SAMPLE_CTX: FirstRunCtx = {
   can: { page: false, google: false, social: true },
   next: {
     key: "google",
+    payoffKey: "google",
+    icon: "google",
     title: "Connect your Google listing",
-    text: "The Google update I wrote can go out as soon as you approve it, and I start counting the calls your listing brings in.",
+    text: "One tap, and I can reply to your reviews and post updates on your Google listing. I ask Google for your listing only.",
+    promise: "The moment it’s connected, I draft replies to your unanswered reviews and check your listing. (sample)",
     act: { label: "Connect your Google listing", href: "#" },
   },
 }

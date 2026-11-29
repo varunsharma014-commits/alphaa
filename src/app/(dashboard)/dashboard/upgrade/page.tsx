@@ -5,7 +5,9 @@ import { redirect } from "next/navigation"
 import { db } from "@/lib/db"
 import { hasPaidPlan, isComped } from "@/lib/billing"
 import { shopifyMerchantShop, shopifyPricingUrl } from "@/lib/connector/shopify-billing"
-import { GROWTH_CTA, GROWTH_EARLY_ACCESS_HREF, GROWTH_ON_SALE } from "@/lib/growth"
+import { GROWTH_CTA, GROWTH_ON_SALE } from "@/lib/growth"
+import { onGrowthWaitlist } from "@/lib/growth-waitlist"
+import { realEmail } from "@/lib/sites"
 import { ANNUAL_DISCOUNT_PERCENT, EXTRA_AD_ACCOUNT_PRICE } from "@/lib/constants"
 import { plans as PRICING_PLANS } from "@/app/(marketing)/pricing/pricing-data"
 import { seatCap } from "@/lib/quota-rules"
@@ -31,10 +33,11 @@ export default async function UpgradePage({ searchParams }: { searchParams: Prom
   const current = comped ? null : planKeyOf(user.plan)
   if (!hasPaidPlan(user) && !comped) redirect(`/onboarding?plan=${asked === "growth" || asked === "starter" ? asked : "pro"}`)
 
-  const [shop, summary, settings] = await Promise.all([
+  const [shop, summary, settings, onList] = await Promise.all([
     shopifyMerchantShop(user),
     billingSummary(user),
     getAgentSettings(user.id).catch(() => null),
+    GROWTH_ON_SALE ? Promise.resolve(false) : onGrowthWaitlist(realEmail(user.email)).catch(() => false),
   ])
 
   const plans: PlanInfo[] = PRICING_PLANS.map((p) => {
@@ -72,7 +75,7 @@ export default async function UpgradePage({ searchParams }: { searchParams: Prom
         billedYearly: summary.source === "stripe" && summary.interval ? summary.interval === "year" : null,
         shopifyUrl: shop ? shopifyPricingUrl(shop) : null,
         growthOnSale: GROWTH_ON_SALE,
-        growthHref: GROWTH_EARLY_ACCESS_HREF,
+        growthJoined: onList,
         growthCta: GROWTH_CTA,
         extraAd: { monthly: EXTRA_AD_ACCOUNT_PRICE.monthly, annual: EXTRA_AD_ACCOUNT_PRICE.annual },
         extraAdsNow: summary.source === "stripe" ? summary.extraAdAccounts : settings?.billing?.extraAdAccounts ?? 0,

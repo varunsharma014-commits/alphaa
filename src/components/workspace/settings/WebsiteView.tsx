@@ -8,6 +8,9 @@ import type { Platform } from "@/lib/connector/types"
 import type { ScriptState } from "@/lib/connector/script"
 import { SettingsTabs } from "./SettingsTabs"
 import { ScriptInstall } from "./ScriptInstall"
+import { WordPressConnect } from "./WordPressConnect"
+import { PayoffCard, cleanPayoffKeys } from "@/components/workspace/PayoffCard"
+import { safeFrom } from "@/lib/workspace/from"
 import "./settings.css"
 
 // Your website: which site I publish to, whether the connection still works (live ping), and
@@ -29,11 +32,15 @@ const WHAT: Record<Platform, string> = {
   wix: "blog posts and page titles and descriptions",
 }
 
-/** Where each platform's connect flow starts. WordPress (plugin + key) starts in the chat. */
-function startHref(p: Platform, shop?: string): string {
-  if (p === "wordpress") return "/dashboard?ask=site&connect=wordpress"
-  if (p === "shopify") return `/api/connect/shopify/start?shop=${encodeURIComponent(shop ?? "")}`
-  return `/api/connect/${p}/start`
+/**
+ * Where each platform's connect flow starts. WordPress has its steps on this page
+ * (WordPressConnect). `back` = the page to return to with the result (lib/connect-return.ts);
+ * without it the round trip comes back here.
+ */
+function startHref(p: Exclude<Platform, "wordpress">, shop?: string, back?: string | null): string {
+  const ret = back ? `return=${encodeURIComponent(back)}` : ""
+  if (p === "shopify") return `/api/connect/shopify/start?shop=${encodeURIComponent(shop ?? "")}${ret ? `&${ret}` : ""}`
+  return `/api/connect/${p}/start${ret ? `?${ret}` : ""}`
 }
 
 export function WebsiteView() {
@@ -47,7 +54,20 @@ export function WebsiteView() {
   // Sites not on the four platforms: the Alphaa script (lib/connector/script.ts).
   const [script, setScript] = useState<ScriptState | null>(null)
   const [custom, setCustom] = useState(false)
+  // WordPress: the steps, and what I did the moment it connected (lib/agent/payoff.ts).
+  const [wp, setWp] = useState(false)
+  const [paid, setPaid] = useState<string[]>([])
+  // Opened from somewhere else (the first-run screen, setup): the way back, and what came back with us.
+  const [from, setFrom] = useState<string | null>(null)
+  const [connectError, setConnectError] = useState<string | null>(null)
   const { confirm, node } = useConfirm()
+  useEffect(() => {
+    const q = new URLSearchParams(window.location.search)
+    setFrom(safeFrom(q.get("from")))
+    if (q.get("connect") === "wordpress") setWp(true)
+    setPaid(cleanPayoffKeys(q.get("payoff")))
+    setConnectError(q.get("connect_error")?.slice(0, 240) || null)
+  }, [])
 
   const load = useCallback(async () => {
     setLoading(true)
@@ -89,12 +109,20 @@ export function WebsiteView() {
 
   const choose = (p: Platform) => {
     setCustom(false)
+    setShopFor(false)
+    setWp(false)
+    if (p === "wordpress") return setWp(true)
     if (p === "shopify") return setShopFor(true)
-    window.location.href = startHref(p)
+    window.location.href = startHref(p, undefined, from)
   }
+  // The plugin said hello: show the connection, and the first check I ran on the site.
+  const wpConnected = useCallback(() => { setPaid(["site"]); setPicking(false); void load() }, [load])
+  const backBar = from && (connected || script?.live) ? (
+    <div className="xs-back"><Button variant="primary" href={paid.length ? `${from}${from.includes("?") ? "&" : "?"}payoff=${paid.join(",")}` : from}>Back to where I was</Button></div>
+  ) : null
 
   const shopForm = (
-        <form className="xs-invite" onSubmit={(e) => { e.preventDefault(); if (shop.trim()) window.location.href = startHref("shopify", shop.trim()) }}>
+        <form className="xs-invite" onSubmit={(e) => { e.preventDefault(); if (shop.trim()) window.location.href = startHref("shopify", shop.trim(), from) }}>
           <Field label="Your Shopify store address" hint="It ends in .myshopify.com. Find it in Shopify under Settings, then Domains.">
             <TextInput value={shop} onChange={(e) => setShop(e.target.value)} placeholder="yourstore.myshopify.com" autoFocus inputMode="url" />
           </Field>
@@ -118,7 +146,7 @@ export function WebsiteView() {
           )
         })}
         {!connected && (
-          <button type="button" aria-current={custom || undefined} onClick={() => { setCustom(true); setShopFor(false) }}>
+          <button type="button" aria-current={custom || undefined} onClick={() => { setCustom(true); setShopFor(false); setWp(false) }}>
             <ChannelMark channel="web" size={30} />
             <b>Other / custom site</b>
             <small>Add my script</small>
@@ -126,7 +154,8 @@ export function WebsiteView() {
         )}
       </div>
       {shopFor && shopForm}
-      {!custom && <p className="xs-fine">Someone else runs your site? Pick Other / custom site and I email them one line to add. On any fix, tap “Email it to my web person” and I send them the exact change.</p>}
+      {wp && <WordPressConnect onConnected={wpConnected} />}
+      {!custom && !wp && <p className="xs-fine">Someone else runs your site? Pick Other / custom site and I email them one line to add. On any fix, tap “Email it to my web person” and I send them the exact change.</p>}
     </div>
   )
 
@@ -136,10 +165,13 @@ export function WebsiteView() {
       <PageHeader title="Your website" sub="Connect your site once and I publish the fixes and posts you approve." tabs={<SettingsTabs />} />
       <div className="xs-stack">
         {error && <div className="xs-banner bad" role="alert">{error}</div>}
+        {connectError && <div className="xs-banner bad" role="alert">That didn’t connect: {connectError} Nothing changed.</div>}
         {loading && !status ? (
           <section className="ax-card xs-card"><Skeleton kind="row" rows={1} /></section>
         ) : connected ? (
           <>
+            <PayoffCard keys={paid} />
+            {backBar}
             <ConnectionCard
               logo={<PlatformIcon platform={connected.platform as Platform} size={26} />}
               name={PLATFORM_NAME[connected.platform as Platform]}
@@ -163,6 +195,8 @@ export function WebsiteView() {
           </>
         ) : script?.live ? (
           <>
+            <PayoffCard keys={paid} />
+            {backBar}
             <ConnectionCard
               logo={<ChannelMark channel="web" size={28} />}
               name="Your website"
@@ -188,6 +222,7 @@ export function WebsiteView() {
                 ))}
               </div>
               {shopFor && shopForm}
+              {wp && <WordPressConnect onConnected={wpConnected} />}
             </div>
           </>
         ) : (
@@ -201,7 +236,7 @@ export function WebsiteView() {
             />
             <SectionHeader title="Where is your site built?" sub="Pick yours. It takes about a minute." />
             {picker}
-            {custom && script && <ScriptInstall script={script} onChange={setScript} />}
+            {custom && script && <ScriptInstall script={script} onChange={(s) => { setScript(s); if (s.live) setPaid(["site"]) }} />}
           </>
         )}
       </div>

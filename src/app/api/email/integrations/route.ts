@@ -8,6 +8,7 @@ import { hasPro } from "@/lib/billing"
 import { requireCan } from "@/lib/team/actor"
 import type { Action } from "@/lib/team/permissions"
 import { logActivity } from "@/lib/activity"
+import { runPayoffs } from "@/lib/agent/payoff"
 import { PLATFORMS, PROVIDERS, PROVIDER_NAME, type Provider } from "@/lib/email-integrations/types"
 import { connectKey, pickList, pushCampaign, remoteLists, remoteSenders, scheduleCampaign, setSender } from "@/lib/email-integrations/client"
 import { getIntegration, listIntegrations, providerConfigured, publicView, removeIntegration } from "@/lib/email-integrations/store"
@@ -59,7 +60,9 @@ export async function POST(req: Request) {
     case "key": {
       if (PLATFORMS[p].auth === "oauth") return err(`${name} connects by signing in.`)
       const r = await connectKey(user.id, p, input.key, input.url)
-      return r.ok ? done({ note: `Connected ${name} (${r.account}). Now pick which ${PLATFORMS[p].listWord} to use.` }) : err(r.error)
+      if (!r.ok) return err(r.error)
+      await runPayoffs(user.id, ["email"]).catch(() => null)
+      return done({ note: `Connected ${name} (${r.account}). Now pick which ${PLATFORMS[p].listWord} to use.` })
     }
     case "lists": {
       const r = await remoteLists(user.id, p)
@@ -67,7 +70,10 @@ export async function POST(req: Request) {
     }
     case "pick": {
       const r = await pickList(user.id, p, input.listId)
-      return r.ok ? done({ note: `Using “${r.list.name}”.` }) : err(r.error)
+      if (!r.ok) return err(r.error)
+      // The list is picked: the result now offers this month's email as a draft (lib/agent/payoff.ts).
+      const [payoff] = await runPayoffs(user.id, ["email"]).catch(() => [])
+      return done({ note: `Using “${r.list.name}”.`, payoff: payoff ?? null })
     }
     case "senders": {
       const r = await remoteSenders(user.id, p)

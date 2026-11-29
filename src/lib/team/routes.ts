@@ -139,6 +139,7 @@ export const GET_POLICY: Entry[] = [
   entry("GET", "/api/connect/webflow/finish", "connect"),
   entry("GET", "/api/connect/wix/start", "connect"),
   entry("GET", "/api/connect/wix/callback", "connect"),
+  entry("GET", "/api/connect/wp/start", "connect"), // the WordPress plugin's "Connect to Alphaa" button: hands out a connect code
   entry("GET", "/api/email/connect/:provider", "connect"),
   entry("GET", "/api/email/connect/:provider/callback", "connect"),
   entry("GET", "/api/gads/connect", "connect"),

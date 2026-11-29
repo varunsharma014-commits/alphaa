@@ -12,6 +12,7 @@ import { db } from "@/lib/db"
 import { agent, type Block, type Chip, type Message } from "@/lib/agent/types"
 import { hasPro } from "@/lib/billing"
 import { runAsUser } from "@/lib/usage"
+import { emailPayoff } from "@/lib/agent/payoff-words"
 
 export type PayoffKey = "google" | "gsc" | "site" | "social" | "email"
 export const PAYOFF_KEYS: PayoffKey[] = ["google", "gsc", "site", "social", "email"]
@@ -205,21 +206,18 @@ const RUN: Record<PayoffKey, (user: User) => Promise<Payoff>> = {
     })
   },
 
-  // Email platform: connected, and the honest next step (I never send; the owner does, from their platform).
+  // Email platform: connected, and the honest next step (I never send; the owner does, from their
+  // platform). No list yet = pick the list. List picked = "Put this month's email in as a draft"
+  // (the owner still reads it and confirms: nothing is put anywhere from here).
   async email(user) {
     const { listIntegrations } = await import("@/lib/email-integrations/store")
     const { PROVIDER_NAME } = await import("@/lib/email-integrations/types")
     const { listCampaigns } = await import("@/lib/email-campaigns/store")
     const [integs, camps] = await Promise.all([listIntegrations(user.id), listCampaigns(user.id, 10).catch(() => [])])
-    const name = integs[0] ? PROVIDER_NAME[integs[0].provider] : "your email platform"
-    const drafts = camps.filter((c) => c.c.status === "draft").length
-    return done("email", {
-      title: `I’m connected to ${name}.`,
-      lines: [drafts
-        ? `${drafts === 1 ? "This month’s email is" : `${drafts} emails are`} written. Pick the list and I put ${drafts === 1 ? "it" : "them"} in ${name} as a draft. You press send there, never me.`
-        : `Pick the list and I write this month’s email and put it in ${name} as a draft. You press send there, never me.`],
-      act: { label: drafts ? "Put it in as a draft" : "Pick the list", href: "/dashboard/email?tab=flow#sender" },
-    })
+    const c = integs[0] ?? null
+    const name = c ? PROVIDER_NAME[c.provider] : "your email platform"
+    const drafts = camps.filter((x) => x.c.status === "draft").length
+    return done("email", emailPayoff({ name, provider: c?.provider ?? null, list: c?.list ? { name: c.list.name, count: c.list.count ?? null } : null, drafts }))
   },
 }
 

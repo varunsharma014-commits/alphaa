@@ -1,0 +1,61 @@
+// Links into the owner's own WordPress admin for the connect steps (pure; scripts/test-setup-order.ts).
+//
+//   upload   Plugins → Add New → Upload Plugin
+//   connect  Settings → Alphaa with a connect code: plugin 1.7.0+ shows one "Connect" button and
+//            fetches the key itself; an older plugin ignores the code and shows the box for the key.
+//
+// Built from the website address on the account. A WordPress installed in a folder
+// (example.com/blog) keeps its folder; a site with a moved admin address falls back to the key.
+
+/** https://host[/folder] for a website address, or null when it isn't a public web address. */
+export function wpBase(websiteUrl: string | null | undefined): string | null {
+  const raw = websiteUrl?.trim()
+  if (!raw) return null
+  let u: URL
+  try {
+    u = new URL(/^https?:\/\//i.test(raw) ? raw : `https://${raw}`)
+  } catch {
+    return null
+  }
+  if (!/^https?:$/.test(u.protocol) || !u.hostname.includes(".") || u.username || u.password) return null
+  const folder = u.pathname.replace(/\/+$/, "").replace(/\/wp-admin(\/.*)?$/, "")
+  return `https://${u.host}${folder}`
+}
+
+export type WpAdminLinks = { host: string; upload: string; connect: string }
+
+export function wpAdminLinks(websiteUrl: string | null | undefined, code: string): WpAdminLinks | null {
+  const base = wpBase(websiteUrl)
+  if (!base) return null
+  return {
+    host: new URL(base).host.replace(/^www\./, ""),
+    upload: `${base}/wp-admin/plugin-install.php?tab=upload`,
+    connect: `${base}/wp-admin/options-general.php?page=alphaa&alphaa_code=${encodeURIComponent(code)}`,
+  }
+}
+
+/**
+ * The plugin's own "Connect to Alphaa" button sends the admin here with `back` = their settings
+ * screen. It may only go back to a wp-admin page on the site this account is for. Returns the
+ * address to send them to (with the code and their state), or null.
+ */
+export function wpReturnUrl(o: { back: string | null | undefined; websiteUrl: string | null | undefined; code: string; state: string | null | undefined }): string | null {
+  if (!o.back || o.back.length > 600 || !o.state || !/^[A-Za-z0-9]{6,40}$/.test(o.state)) return null
+  const base = wpBase(o.websiteUrl)
+  if (!base) return null
+  let u: URL
+  try {
+    u = new URL(o.back)
+  } catch {
+    return null
+  }
+  const bare = (h: string) => h.toLowerCase().replace(/^www\./, "")
+  if (!/^https?:$/.test(u.protocol) || u.username || u.password) return null
+  if (bare(u.hostname) !== bare(new URL(base).hostname)) return null
+  if (!/\/wp-admin\/(options-general|admin)\.php$/.test(u.pathname) || u.searchParams.get("page") !== "alphaa") return null
+  const out = new URL(`${u.origin}${u.pathname}`)
+  out.searchParams.set("page", "alphaa")
+  out.searchParams.set("alphaa_code", o.code)
+  out.searchParams.set("alphaa_state", o.state)
+  return out.toString()
+}

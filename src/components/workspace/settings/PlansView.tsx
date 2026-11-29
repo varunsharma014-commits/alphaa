@@ -4,6 +4,7 @@ import { useEffect, useState, type ReactNode } from "react"
 import { Button, Glyph, PageHeader, Pill, PlanCard, PlanGrid, SectionHeader, Segmented } from "@/components/workspace/ui"
 import { UpgradeButton } from "@/app/(dashboard)/dashboard/upgrade/UpgradeButton"
 import { PortalButton } from "./PortalButton"
+import { GrowthWaitlist } from "@/components/common/GrowthWaitlist"
 import "./settings.css"
 
 // The Plans page (/dashboard/upgrade): the same three plans as the marketing pricing page,
@@ -34,7 +35,8 @@ export type PlansData = {
   /** Shopify-billed: plan changes happen on this Shopify page. */
   shopifyUrl: string | null
   growthOnSale: boolean
-  growthHref: string
+  /** Already on the Growth early access list. */
+  growthJoined: boolean
   growthCta: string
   extraAd: { monthly: number; annual: number }
   extraAdsNow: number
@@ -78,7 +80,13 @@ export function PlansView({ data }: { data: PlansData }) {
     if (p.key === "growth" && shopifyUrl) return { node: <Button disabled>Not on Shopify yet</Button>, fine: "Growth isn’t available for Shopify stores yet." }
     if (shopifyUrl) return { node: <Button variant="primary" href={shopifyUrl}>Switch in Shopify</Button>, fine: "Plan changes happen in Shopify." }
     if (p.key === "growth" && !data.growthOnSale) {
-      return { node: <Button href={data.growthHref}>{data.growthCta}</Button>, fine: "Ads open as Google and Meta approve access. Nobody is charged until then." }
+      // Early access: one tap adds this account to the list (no checkout, nobody is charged).
+      return {
+        node: data.growthJoined
+          ? <Pill tone="ok" dot>You’re on the early access list</Pill>
+          : <GrowthWaitlist mode="tap" source="upgrade" annual={yearly} label={data.growthCta} buttonClass="ax-btn s" />,
+        fine: data.growthJoined ? "I’ll email you when ads open. Nobody is charged until then." : "Ads open as Google and Meta approve access. Nobody is charged until then.",
+      }
     }
     const price = yearly ? p.annual : p.monthly
     const stayYearly = data.billedYearly === true && !yearly

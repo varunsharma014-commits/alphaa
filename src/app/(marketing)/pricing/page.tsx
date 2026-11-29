@@ -7,6 +7,7 @@ import { V3Page, Frame, Section, ServicePills, FinalCta, type SvcKey } from "@/c
 import { ExBox, Note, Engines } from "@/components/marketing/v3/pages/Examples"
 import { plans, billingFaqs, planHref, ANNUAL_LABEL } from "./pricing-data"
 import { GUARANTEE_LINE, RENEWAL_LINE } from "@/lib/offer-copy"
+import { GrowthWaitlist } from "@/components/common/GrowthWaitlist"
 
 
 // Each plan gets its own example "product shot": what that plan looks like in use.
@@ -78,9 +79,11 @@ export default function PricingPage() {
                     <div className="pg-plan__note">
                       {annual ? `Billed yearly: $${plan.annualTotal.toLocaleString("en-US")}/yr` : "Month to month · cancel anytime"}
                       {plan.extra && <><br /><b style={{ color: "var(--v-fg)" }}>{annual ? plan.extra.annual : plan.extra.monthly}</b></>}
-                      {plan.href && <><br />Early access: nobody is charged until ads open. The button opens an email; if it doesn’t, write to <a href="mailto:hi@alphaa.app" style={{ textDecoration: "underline" }}>hi@alphaa.app</a>.</>}
+                      {plan.waitlist && <><br />Early access: nobody is charged until ads open.</>}
                     </div>
-                    {href.startsWith("mailto:") ? <a href={href} className={cn("v3-btn", !plan.highlight && "v3-btn--ghost")}>{plan.cta}</a> : <Link href={href} className={cn("v3-btn", !plan.highlight && "v3-btn--ghost")}>{plan.cta}</Link>}
+                    {plan.waitlist
+                      ? <GrowthWaitlist source="pricing" annual={annual} label={plan.cta} buttonClass={cn("v3-btn", !plan.highlight && "v3-btn--ghost")} />
+                      : <Link href={href} className={cn("v3-btn", !plan.highlight && "v3-btn--ghost")}>{plan.cta}</Link>}
                     <p className="pg-plan__fine">{GUARANTEE_LINE} {RENEWAL_LINE}</p>
                     <ul>
                       {plan.features.map((f) => <li key={f}>{f}</li>)}

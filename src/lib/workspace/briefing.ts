@@ -373,8 +373,9 @@ export async function getQuestion(user: User, waiting: { total: number; topic: s
       acts: [{ label: "Set my monthly limit", primary: true, chip: { label: "Set my monthly budget", action: { type: "agent-op", endpoint: "autopilot", body: { op: "budget" }, form: { text: "What’s the most you want to spend on ads each month, across Google and Meta together?", fields: [{ name: "amount", label: "Monthly ad budget", type: "text", placeholder: "500", value: "", required: true }], cta: "Save my budget", fine: "A number in the currency you pay Google and Meta in. I never go over it." } } } }],
     }
   }
-  // 4. Autopilot is off and finished work is waiting: one switch instead of a queue.
-  if (!autopilot && waiting.total > 0) {
+  // 4. Autopilot is off and finished work is waiting: one switch instead of a queue. Not on Starter:
+  // nothing goes out on its own there, so there is no Autopilot to offer.
+  if (!autopilot && waiting.total > 0 && hasPro(user)) {
     return {
       id: `autopilot:${waiting.total}`, eyebrow: "Autopilot",
       title: `${waiting.total} thing${waiting.total === 1 ? " is" : "s are"} ready. Let me send ${waiting.total === 1 ? "it" : "them"} on my own from now on?`,

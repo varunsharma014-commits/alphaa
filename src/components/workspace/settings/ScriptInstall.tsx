@@ -43,7 +43,7 @@ export function ScriptInstall({ script, onChange }: { script: ScriptState; onCha
     if (!r?.ok || !d) return setNote({ ok: false, text: d?.error ?? "I couldn’t check just now. Try again in a minute." })
     onChange(d)
     if (d.noSite) return setNote({ ok: false, text: "I don’t have your website address yet. Add it under Business details, then check again." })
-    if (d.inHtml) return setNote({ ok: true, text: "I can see your script on your homepage. You’re connected." })
+    if (d.inHtml) return setNote({ ok: true, text: "I can see your script on your homepage. You’re connected. I’m checking your site now." })
     if (d.seenAt) return setNote({ ok: true, text: `Your script is running on your site. I last saw it ${sinceText(d.seenAt)}.` })
     if (d.reachable === false) return setNote({ ok: false, text: "I couldn’t open your homepage just now. Check the address under Business details, or try again in a minute." })
     setNote({ ok: false, text: "I don’t see it yet. If you added it through Google Tag Manager or your site builds pages in the browser, open your site once, then check again." })

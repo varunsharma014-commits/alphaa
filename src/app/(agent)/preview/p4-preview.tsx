@@ -24,6 +24,7 @@ const STUB: Record<string, (empty: boolean) => unknown> = {
   "/api/integrations/google/status": (e) => ({ connected: !e, gaPropertyId: e ? null : "123", gaPropertyName: e ? null : "Sample property", gscSiteUrl: e ? null : "sc-domain:example.com", gmbLocationName: null, lastSyncedAt: new Date(Date.now() - 2 * 3_600_000).toISOString() }),
   "/api/connect/script": () => ({ snippet: '<script async src="https://alphaa.app/tag.js?id=sample"></script>', seenAt: null, seenHost: null, checkedAt: null, inHtml: false, live: false }),
   "/api/agent/settings": () => ({ webPersonEmail: null }),
+  "/api/connect/wp/status": () => ({ connected: false, key: "sampleaccount.0000000000000000000000000000000000000000", links: { host: "example.com", upload: "https://example.com/wp-admin/plugin-install.php?tab=upload", connect: "https://example.com/wp-admin/options-general.php?page=alphaa" } }),
   "/api/connect/status": (e) => ({ platform: e ? "none" : "webflow", siteUrl: e ? null : "https://example.com", label: e ? null : "example.com", connectedAt: "2026-11-02T10:00:00Z", health: "ok", available: { wordpress: true, shopify: true, webflow: true, wix: false } }),
 }
 let patched = false
@@ -44,7 +45,7 @@ const plan = (key: "starter" | "pro" | "growth", name: string, m: number, a: num
 function plansSample(empty: boolean, asked: string | null): PlansData {
   return {
     plans: [plan("growth", "Growth", 799, 679, "Everything in Pro", ["Sample ads feature", "Sample feature"]), plan("pro", "Pro", 499, 424, "Everything in Starter", ["Sample social feature", "Sample Google feature", "Sample email feature"]), plan("starter", "Starter", 99, 84, null, ["Sample AI search feature", "Sample blog feature", "Sample support"])],
-    current: empty ? null : "starter", comped: empty, billedYearly: empty ? null : false, shopifyUrl: null, growthOnSale: false, growthHref: "mailto:hi@alphaa.app", growthCta: "Join early access",
+    current: empty ? null : "starter", comped: empty, billedYearly: empty ? null : false, shopifyUrl: null, growthOnSale: false, growthJoined: false, growthCta: "Join early access",
     extraAd: { monthly: 200, annual: 170 }, extraAdsNow: 0, discount: 15, asked: asked === "pro" || asked === "growth" || asked === "starter" ? asked : null,
     compare: [
       { label: "Sample row with a check", values: { growth: true, pro: true, starter: true } },

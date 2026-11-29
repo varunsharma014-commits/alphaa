@@ -1,34 +1,35 @@
 // Server side of the first-run screen: what the page knows about the account (name, plan, what can
 // go out today, and the ONE connection worth offering). Real state only.
+//
+// The one optional step comes from the guided setup (lib/agent/setup.ts `nextConnection`): the
+// first connection in this brand's own order that isn't made yet, with the promise of what I do
+// the moment it's connected (lib/agent/payoff.ts). Its result shows on the same screen after the
+// round trip (?connected=&payoff=, components/workspace/PayoffCard).
 import type { User } from "@prisma/client"
 import { PLAN_NAMES } from "@/lib/constants"
 import { hasPaidPlan, hasPro } from "@/lib/billing"
 import { getAgentSettings } from "@/lib/agent/settings"
+import { nextConnection } from "@/lib/agent/setup"
 import { listAccounts } from "@/lib/social/store"
 import type { BriefingData } from "./briefing"
-import type { FirstRunCtx } from "./first-run-view"
+import { NEXT_ICON, nextAct, type FirstRunCtx } from "./first-run-view"
 
 export async function firstRunCtx(user: User, data: BriefingData): Promise<FirstRunCtx> {
-  const [s, accounts] = await Promise.all([
-    getAgentSettings(user.id).catch(() => null),
-    hasPro(user) ? listAccounts(user.id).catch(() => []) : Promise.resolve([]),
-  ])
-  const steps = data.connected.steps ?? []
-  const google = steps.find((x) => x.key === "google")
-  const site = steps.find((x) => x.key === "site")
   const pro = hasPro(user)
-  // Local businesses on Pro and up (the plans with Google listing posts): the listing first. Everyone else: the website.
-  const order = pro && user.city?.trim() ? [google, site] : [site, pro ? google : undefined]
-  const pick = order.find((x) => x && !x.ok)
+  const [s, accounts, next] = await Promise.all([
+    getAgentSettings(user.id).catch(() => null),
+    pro ? listAccounts(user.id).catch(() => []) : Promise.resolve([]),
+    nextConnection(user).catch(() => null),
+  ])
+  const google = (data.connected.steps ?? []).find((x) => x.key === "google")
   const planKey = user.plan === "fullservice" ? "pro" : user.plan
   return {
     name: data.firstName || user.businessName?.trim() || null,
     planName: hasPaidPlan(user) && (planKey === "starter" || planKey === "pro" || planKey === "growth") ? PLAN_NAMES[planKey] : null,
-    autopilot: data.autopilot,
+    // Starter has nothing that goes out on its own, so the screen never talks about Autopilot there.
+    autopilot: pro && data.autopilot,
     // A page needs a site I can publish to (the custom script alone can't publish).
     can: { page: !!(s?.wp || s?.site), google: !!google?.ok, social: accounts.length > 0 },
-    next: !pick ? null : pick.key === "google"
-      ? { key: "google", title: "Connect your Google listing", text: "The Google update I write can go out the moment you approve it, and I start counting the calls your listing brings in.", act: pick.act }
-      : { key: "site", title: "Connect your website", text: "The page I drafted can go live on your site with one tap, and I can make my website fixes for you.", act: pick.act },
+    next: next ? { key: next.key, payoffKey: next.payoffKey, icon: NEXT_ICON[next.key] ?? null, title: next.name, text: next.why, promise: next.payoff, act: nextAct(next) } : null,
   }
 }

@@ -1,16 +1,16 @@
 import { db } from "@/lib/db"
-import { FOUNDER_EMAILS } from "@/lib/billing"
+import { ADMIN_EMAILS, FOUNDER_EMAILS } from "@/lib/billing"
 import { resend } from "@/lib/resend"
 import { fromAs } from "@/lib/email-sender"
-import { SUPPORT_EMAIL } from "@/lib/constants"
-import { cleanWaitlistEmail } from "@/lib/growth-waitlist-rules"
+import { cleanBusiness, cleanWaitlistEmail } from "@/lib/growth-waitlist-rules"
 
-export { cleanWaitlistEmail, waitlistRoom } from "@/lib/growth-waitlist-rules"
+export { cleanBusiness, cleanWaitlistEmail, waitlistRoom } from "@/lib/growth-waitlist-rules"
 
 // The Growth early-access list (Growth = Pro + ads; nobody is charged until ads open,
 // lib/growth.ts). One row per address: MockActivity `growth_waitlist`, on the person's own
 // account when they are signed in, else on the founder account (same "house" pattern as
-// usage_house). Each new address also emails the team once. No marketing email is sent from
+// usage_house). Each new address also emails the founders once (ADMIN_EMAILS, the same plain-text
+// alert as the usage and DataForSEO alerts). No marketing email is sent from
 // here: joining is a request to be told when Growth opens, answered by a person.
 
 const TYPE = "growth_waitlist"
@@ -28,22 +28,23 @@ export async function joinGrowthWaitlist(o: { email: string; userId?: string | n
   if (!email) return { ok: false, added: false }
   const seen = await db.mockActivity.findFirst({ where: { type: TYPE, metadata: { path: ["email"], equals: email } }, select: { id: true } })
   if (seen) return { ok: true, added: false }
+  const business = cleanBusiness(o.business)
   const owner = o.userId ?? (await houseOwner())
   if (!owner) {
     console.error("[growth-waitlist] no account to store the request on")
     return { ok: false, added: false }
   }
   await db.mockActivity.create({
-    data: { userId: owner, type: TYPE, title: "Joined Growth early access", metadata: { email, source: o.source, annual: o.annual === true, account: !!o.userId, at: new Date().toISOString() } },
+    data: { userId: owner, type: TYPE, title: "Joined Growth early access", metadata: { email, ...(business ? { business } : {}), source: o.source, annual: o.annual === true, account: !!o.userId, at: new Date().toISOString() } },
   })
   if (process.env.RESEND_API_KEY) {
     try {
       await resend.emails.send({
         from: fromAs("Alphaa"),
-        to: SUPPORT_EMAIL,
+        to: ADMIN_EMAILS,
         replyTo: email,
-        subject: `Growth early access: ${o.business?.trim() || email}`,
-        text: `${email} asked to join Growth early access${o.business?.trim() ? ` (${o.business.trim()})` : ""}.\nFrom: ${o.source}${o.annual ? ", yearly billing" : ""}${o.userId ? `\nAccount: ${o.userId}` : "\nNo account yet."}\n\nNobody is charged until ads open. Reply to this email to answer them.`,
+        subject: `Growth early access: ${business || email}`,
+        text: `${email} asked to join Growth early access${business ? ` (${business})` : ""}.\nFrom: ${o.source}${o.annual ? ", yearly billing" : ""}${o.userId ? `\nAccount: ${o.userId}` : "\nNo account yet."}\n\nNobody is charged until ads open. Reply to this email to answer them.`,
       })
     } catch (e) {
       console.error("[growth-waitlist] team notice failed", e instanceof Error ? e.message : e)
