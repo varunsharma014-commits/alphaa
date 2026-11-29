@@ -52,6 +52,7 @@ const isPublicRoute = createRouteMatcher([
   "/api/connect/webflow/finish",
   "/api/connect/shopify/start",
   "/api/connect/wix/start",
+  "/api/connect/wp/start", // the WordPress plugin's "Connect to Alphaa" button (checks the session and the site itself)
   "/api/connect/wix/callback",
 ])
 
