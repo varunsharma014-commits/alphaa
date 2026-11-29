@@ -118,7 +118,9 @@ async function main() {
     assert.doesNotMatch(page, /: "starter"/)
     assert.match(page, /resolveChoice\(fromUrl, intent\)/)
     const signup = src("src/app/(auth)/signup/[[...sign-up]]/page.tsx")
-    assert.match(signup, /unsafeMetadata: \{ intent \}/)
+    // The page builds the intent; SignupView (plan + price beside the form) hands it to Clerk.
+    assert.match(signup, /\.\.\.\(intent \? \{ intent \} : \{\}\)/)
+    assert.match(src("src/app/(auth)/SignupView.tsx"), /unsafeMetadata: \{ intent: pick\.intent \}/)
     assert.match(src("src/app/api/webhooks/clerk/route.ts"), /rememberIntent\(created\.id/)
   })
 

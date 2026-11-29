@@ -356,8 +356,10 @@ export function StartAgent({
     resultRef.current = result
     const post = (url: string) => fetch(url, { method: "POST", headers: { "Content-Type": "application/json" }, body: JSON.stringify({ scanId }) }).then((r) => (r.ok ? r.json() : null)).catch(() => null)
     const snapP: Promise<Snapshot | null> = full ? post("/api/scan/snapshot").then((d) => (d?.snapshot as Snapshot) ?? null) : Promise.resolve(null)
-    // One finished post before the email ask (only when no address yet).
-    const teaserP: Promise<Teaser | null> = full && !emailRef.current ? post("/api/scan/week/teaser").then((d) => (d?.teaser as Teaser) ?? null) : Promise.resolve(null)
+    // One finished post (text only) before the email ask, or before the week for someone who
+    // signed up first (setup: the address is on file, they still see the same finished post).
+    const wantTeaser = full && (!emailRef.current || mode === "setup")
+    const teaserP: Promise<Teaser | null> = wantTeaser ? post("/api/scan/week/teaser").then((d) => (d?.teaser as Teaser) ?? null) : Promise.resolve(null)
     const offer = mode === "public"
       ? { href: proHref(scanId), label: "Hire your agent →", line: `Pro is ${localPrice("pro")} a month for all of it. Starter is ${localPrice()} a month for AI search only. ${GUARANTEE}` }
       : { href: CHECKOUT, label: "Get started →", line: `${PLAN_NAME[buyPlan]}: ${priceText(buyPlan, annual)} ${GUARANTEE}` }
@@ -391,7 +393,7 @@ export function StartAgent({
     const snap = await snapP
     snapRef.current = snap
     if (snap) push(...snapshotCards(snap, summary, ident.businessName))
-    if (!emailRef.current) {
+    if (wantTeaser) {
       const teaser = await teaserP
       teaserRef.current = teaser
       if (teaser?.text) {
