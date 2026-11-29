@@ -14,7 +14,7 @@ import { readSiteFacts, type SiteFacts } from "@/lib/site-facts"
 import { blockedHost, hostOf } from "@/lib/competitor-relevance"
 import { CHECK_IMPACT } from "@/lib/site-check-labels"
 import type { SiteChecks } from "@/lib/site-check"
-import { checkCounts, ideaWhy, summarizeScan, type QuestionSummary } from "@/lib/scan-summary"
+import { checkCounts, gapIdeas, ideaWhy, pickIdeas, summarizeScan, type PageIdea, type QuestionSummary } from "@/lib/scan-summary"
 
 const anthropic = claudeFor("scan-snapshot")
 const MODEL = "claude-haiku-5-5"
@@ -35,9 +35,9 @@ export type ContentCard = {
   social: string[]
   ideas: ContentIdea[]
 }
-/** `q` = which question it answers (1-based, lib/scan-summary.ts order). An idea without `q` is
- *  from before 2026-11-29, when a model wrote the "why": don't show that sentence. */
-export type ContentIdea = { title: string; why: string; q?: number }
+/** `q` = which question it answers (1-based, lib/scan-summary.ts order); `gap` = the site check
+ *  it closes. An idea with neither is an older saved one. */
+export type ContentIdea = PageIdea
 export type RivalCard = { name: string; domain: string | null; aiMentions: number; checked: number; googleRank: number | null; score: string | null; has: string[] }
 export type Snapshot = { v: 1; brand: BrandCard | null; content: ContentCard; competitors: RivalCard[]; at: string }
 
@@ -107,21 +107,20 @@ const IdeasSchema = z.object({
   })),
 })
 
-/** Titles + question numbers from the model → the stored ideas. Pure, so it can be tested. */
-export function ideasFrom(raw: { q: number; title: string }[], questions: QuestionSummary[], allowedNumbers: Set<string>): ContentIdea[] {
-  const seen = new Set<string>()
-  return raw
+/** Titles + question numbers from the model → the stored ideas: one per question, open slots
+ *  filled from the site's own gaps (lib/scan-summary.ts pickIdeas). Pure, so it can be tested. */
+export function ideasFrom(raw: { q: number; title: string }[], questions: QuestionSummary[], allowedNumbers: Set<string>, gaps: PageIdea[] = []): ContentIdea[] {
+  const fromQuestions = raw
     .map((i) => ({ title: String(i.title ?? "").replace(/\s*[—–]\s*/g, ", ").trim().slice(0, 90), q: Math.round(Number(i.q)) }))
     .filter((i) => i.title && questions[i.q - 1] && !/\b(best|#1|leading)\b/i.test(i.title) && !numbersIn(i.title).some((n) => !allowedNumbers.has(n)))
-    .filter((i) => (seen.has(i.title.toLowerCase()) ? false : (seen.add(i.title.toLowerCase()), true)))
     // The questions that left the business out most come first.
     .sort((x, y) => questions[y.q - 1].skipped - questions[x.q - 1].skipped)
-    .slice(0, 3)
     .map((i) => ({ title: i.title, why: ideaWhy(questions[i.q - 1]), q: i.q }))
+  return pickIdeas(fromQuestions, gaps)
 }
 
-async function contentIdeas(name: string, questions: QuestionSummary[], facts: SiteFacts | null): Promise<ContentIdea[]> {
-  if (!questions.length) return []
+async function contentIdeas(name: string, questions: QuestionSummary[], facts: SiteFacts | null, gaps: PageIdea[]): Promise<ContentIdea[]> {
+  if (!questions.length) return pickIdeas([], gaps)
   const site = facts?.home ? `Homepage title: ${facts.home.title}\nSection headings: ${facts.home.h2.join(" | ")}\nWhat it says: ${facts.home.text.slice(0, 1500)}` : "(site not readable)"
   const lines = questions.map((q, i) => `q${i + 1}: “${q.query}” (${q.named} of ${q.checked} AIs named ${name})`)
   try {
@@ -129,15 +128,15 @@ async function contentIdeas(name: string, questions: QuestionSummary[], facts: S
       model: MODEL,
       max_tokens: 1500,
       output_config: { effort: "low", format: zodOutputFormat(IdeasSchema) },
-      messages: [{ role: "user", content: `Suggest 2 or 3 new pages or blog posts for ${name}'s website that would answer the questions customers ask AI. Each must fit what the business actually sells (from its site). Give the title and the number of the question it answers; start with the questions where fewer AIs named ${name}. Titles only: no counts, no facts, prices or claims that aren't on the site. No "best", "#1", "leading".\n\nQUESTIONS ASKED TODAY\n${lines.join("\n")}\n\nTHE SITE\n${site}` }],
+      messages: [{ role: "user", content: `Suggest 2 or 3 new pages or blog posts for ${name}'s website that would answer the questions customers ask AI. Each must fit what the business actually sells (from its site). Give the title and the number of the question it answers. One page per question: never two ideas for the same question number, so with one question give one idea. Start with the questions where fewer AIs named ${name}. Titles only: no counts, no facts, prices or claims that aren't on the site. No "best", "#1", "leading".\n\nQUESTIONS ASKED TODAY\n${lines.join("\n")}\n\nTHE SITE\n${site}` }],
     })
     const out = msg.stop_reason === "refusal" ? null : msg.parsed_output
     // A number in a title must be on the site's own pages (a price, a year…).
     const siteText = [facts?.home, facts?.pricing, facts?.about].map((p) => (p ? `${p.title} ${p.description} ${p.h1.join(" ")} ${p.h2.join(" ")} ${p.text}` : "")).join(" ")
-    return ideasFrom(out?.ideas ?? [], questions, new Set(numbersIn(siteText)))
+    return ideasFrom(out?.ideas ?? [], questions, new Set(numbersIn(siteText)), gaps)
   } catch (err) {
     console.error("[snapshot] ideas", err instanceof Error ? err.message : err)
-    return []
+    return pickIdeas([], gaps)
   }
 }
 
@@ -187,7 +186,7 @@ export async function buildSnapshot(leadId: string): Promise<Snapshot | null> {
   const summary = summarizeScan(lead.engineResponses, og)
   const checked = summary.first?.checked ?? 0
   const sc = isRecord(og.siteChecks) ? (og.siteChecks as unknown as SiteChecks) : null
-  const ideas = await contentIdeas(name, summary.questions, facts)
+  const ideas = await contentIdeas(name, summary.questions, facts, gapIdeas(sc?.you && !sc.you.blocked ? sc.you.checks : [], name))
   const social = facts?.home?.social ?? []
 
   const snap: Snapshot = {

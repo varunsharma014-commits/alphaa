@@ -137,7 +137,7 @@ const LABELS: Record<CheckKey, string> = {
   faq: "Answers to customer questions (FAQ)",
   reviews: "Reviews AI can read on your site",
   profiles: "Links to your Google, Yelp and social profiles",
-  about: "About page — who you are",
+  about: "About page: who you are",
   blog: "Fresh content AI can quote",
 }
 
@@ -239,10 +239,10 @@ export async function checkSite(input: string, opts: { isLocal: boolean; city?: 
   // robots.txt — computable even when the homepage turns us away.
   const rf = robots && robots.ok && !/<html/i.test(robots.text) ? robotsFindings(robots.text) : { search: [], training: [], signalNo: false }
   const robotsItem = () => {
-    if (rf.search.length) return push("robots", false, `Blocks ${rf.search.slice(0, 4).join(", ")} — ${rf.search.length > 1 ? "those assistants" : "that assistant"} can’t use your site in answers`)
+    if (rf.search.length) return push("robots", false, `Blocks ${rf.search.slice(0, 4).join(", ")}: ${rf.search.length > 1 ? "those assistants" : "that assistant"} can’t use your site in answers`)
     if (rf.signalNo) return push("robots", false, "Tells AI not to use your pages in answers (ai-input=no)")
-    if (rf.training.length) return push("robots", true, `Search allowed · blocks training only (${rf.training.slice(0, 3).join(", ")}) — fine`)
-    push("robots", true, robots && robots.ok ? "Allowed" : "No robots.txt — allowed by default")
+    if (rf.training.length) return push("robots", true, `Search allowed · blocks training only (${rf.training.slice(0, 3).join(", ")}), which is fine`)
+    push("robots", true, robots && robots.ok ? "Allowed" : "No robots.txt, so AI is allowed by default")
   }
   const llmsOk = !!(llms && llms.ok && /^#|\w/.test(llms.text.trim()) && !/<html/i.test(llms.text))
 
@@ -261,8 +261,8 @@ export async function checkSite(input: string, opts: { isLocal: boolean; city?: 
       "AI can read your site"
     )
     robotsItem()
-    push("llms", llms ? llmsOk : null, llms ? (llmsOk ? "Present" : "Missing") : "Couldn’t check — site blocked the reader")
-    for (const k of ORDER) if (!items.some((c) => c.key === k)) push(k, null, "Couldn’t check — site blocked the reader")
+    push("llms", llms ? llmsOk : null, llms ? (llmsOk ? "Present" : "Missing") : "Couldn’t check: site blocked the reader")
+    for (const k of ORDER) if (!items.some((c) => c.key === k)) push(k, null, "Couldn’t check: site blocked the reader")
     return finish(domain, items, { found: false, posts: 0, lastDate: null }, { status, redirectedTo })
   }
 
@@ -290,20 +290,20 @@ export async function checkSite(input: string, opts: { isLocal: boolean; city?: 
   const metaRobots = [$('meta[name="robots" i]').attr("content"), $('meta[name="googlebot" i]').attr("content"), home.headers.get("x-robots-tag")].filter(Boolean).join(",").toLowerCase()
   const noindex = /noindex|\bnone\b/.test(metaRobots)
   const nosnippet = /nosnippet|max-snippet\s*:\s*(0|[1-4]\d?)\b/.test(metaRobots)
-  push("indexable", !noindex && !nosnippet, noindex ? "Your homepage says “noindex” — search and AI search are told to skip it" : nosnippet ? "Your homepage blocks snippets — Google’s AI answers can’t quote it" : "Allowed")
+  push("indexable", !noindex && !nosnippet, noindex ? "Your homepage says “noindex”: search and AI search are told to skip it" : nosnippet ? "Your homepage blocks snippets: Google’s AI answers can’t quote it" : "Allowed")
 
-  push("render", words >= 100, words >= 100 ? `${words.toLocaleString("en-US")} words readable` : `Only ${words} words readable before JavaScript runs — ChatGPT, Claude and Perplexity don’t run it`)
+  push("render", words >= 100, words >= 100 ? `${words.toLocaleString("en-US")} words readable` : `Only ${words} words readable before JavaScript runs. ChatGPT, Claude and Perplexity don’t run it`)
 
   // Canonical: the homepage must point at itself, and inner pages must not
   // point at the homepage (that silently de-indexes them — it happened to us).
   const homeNorm = normUrl(home.finalUrl, home.finalUrl)
   const canonHref = $('link[rel="canonical" i]').attr("href")
   const canonNorm = canonHref ? normUrl(canonHref, home.finalUrl) : null
-  let canonical: { ok: boolean | null; detail: string } = { ok: true, detail: "Not set — search engines choose" }
+  let canonical: { ok: boolean | null; detail: string } = { ok: true, detail: "Not set, so search engines choose" }
   if (canonHref && canonNorm && homeNorm && canonNorm !== homeNorm) {
     const canonHost = canonNorm.split("/")[0]
     canonical = canonHost !== domain
-      ? { ok: false, detail: `Your homepage says its real version is on ${canonHost} — that site gets the credit` }
+      ? { ok: false, detail: `Your homepage says its real version is on ${canonHost}, so that site gets the credit` }
       : { ok: false, detail: `Your homepage says its real version is ${canonNorm.slice(canonHost.length) || "/"}` }
   } else if (canonHref) {
     canonical = { ok: true, detail: "Correct" }
@@ -366,7 +366,7 @@ export async function checkSite(input: string, opts: { isLocal: boolean; city?: 
   const [innerRes, blog] = await Promise.all([innerTask, blogTask])
 
   if (canonical.ok !== false && innerRes.innerPath && innerRes.innerCanon && homeNorm && innerRes.innerCanon === homeNorm) {
-    canonical = { ok: false, detail: `Inner pages (like ${innerRes.innerPath}) say they’re copies of your homepage — Google drops them` }
+    canonical = { ok: false, detail: `Inner pages (like ${innerRes.innerPath}) say they’re copies of your homepage, so Google drops them` }
   }
   push("canonical", canonical.ok, canonical.detail)
 
@@ -402,7 +402,7 @@ export async function checkSite(input: string, opts: { isLocal: boolean; city?: 
   push("schema", hasBiz, hasBiz ? [...types].slice(0, 3).join(", ") : types.size ? `Only ${[...types].slice(0, 2).join(", ")}` : "None")
 
   if (!hasBiz) {
-    push("schemaFacts", false, "Nothing to check — no structured facts yet")
+    push("schemaFacts", false, "Nothing to check: no structured facts yet")
   } else {
     const has = (k: string) => biz.some((o) => o[k] != null && o[k] !== "")
     const need: [string, string][] = opts.isLocal
@@ -428,7 +428,7 @@ export async function checkSite(input: string, opts: { isLocal: boolean; city?: 
       const re = new RegExp(`\\b${city.replace(/[.*+?^${}()|[\]\\]/g, "\\$&")}\\b`, "i")
       const inTop = re.test(title) || h1s.some((h) => re.test(h))
       const inBody = re.test(text)
-      push("local", inTop, inTop ? `${city} is in your title or main heading` : inBody ? `${city} is only in the small print — not your title or heading` : `${city} isn’t mentioned`)
+      push("local", inTop, inTop ? `${city} is in your title or main heading` : inBody ? `${city} is only in the small print, not your title or heading` : `${city} isn’t mentioned`)
     } else {
       push("local", null, "Couldn’t tell which city you serve")
     }
@@ -466,13 +466,13 @@ export async function checkSite(input: string, opts: { isLocal: boolean; city?: 
   push(
     "reviews",
     reviewsOk,
-    hasRatingLd ? "Rating in structured facts" : reviewText || reviewBlock ? "Found on the page" : reviewPage ? `Found at ${reviewPage}` : reviewWidget ? "Only a review widget — AI readers can’t see it" : "None found"
+    hasRatingLd ? "Rating in structured facts" : reviewText || reviewBlock ? "Found on the page" : reviewPage ? `Found at ${reviewPage}` : reviewWidget ? "Only a review widget, which AI readers can’t see" : "None found"
   )
 
   const sameAs = ld.flatMap((o) => (Array.isArray(o.sameAs) ? o.sameAs : o.sameAs ? [o.sameAs] : [])).filter((x): x is string => typeof x === "string")
   const found = new Set(PROFILE_HOSTS.filter(([re]) => [...hrefs, ...sameAs].some((h) => re.test(h))).map(([, n]) => n))
   const noGoogle = opts.isLocal && !found.has("Google")
-  push("profiles", found.size >= 2 && !noGoogle, found.size ? `${[...found].slice(0, 4).join(", ")}${noGoogle ? " — no Google Maps link" : ""}` : "None linked")
+  push("profiles", found.size >= 2 && !noGoogle, found.size ? `${[...found].slice(0, 4).join(", ")}${noGoogle ? ", no Google Maps link" : ""}` : "None linked")
 
   const about = await findAbout($, hrefs, innerRes.paths, text, origin, domain, title)
   push("about", about.ok, about.detail)

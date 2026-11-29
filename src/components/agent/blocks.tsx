@@ -11,6 +11,7 @@ import { GradeCard } from "@/components/editor/GradeCard"
 import { ENGINE_LABEL } from "@/lib/agent/types"
 import { PlatformIcon } from "@/components/brand/PlatformIcon"
 import { PLATFORM_NAME } from "@/lib/connector/platforms"
+import { answerExcerpt, wholeAnswer } from "@/lib/answer-text"
 
 const DraftEditor = dynamic(() => import("@/components/editor/DraftEditor").then((m) => m.DraftEditor), { ssr: false })
 
@@ -27,21 +28,10 @@ function escapeRe(s: string): string {
   return s.replace(/[.*+?^${}()|[\]\\]/g, "\\$&")
 }
 
-/** Engines return markdown; the card shows plain text. */
-function stripMarkdown(s: string): string {
-  return s
-    .replace(/\*\*(.+?)\*\*/g, "$1")
-    .replace(/\*\s?\*/g, "")
-    .replace(/^#{1,6}\s+/gm, "")
-    .replace(/\[([^\]]+)\]\((?:https?:\/\/)[^)]+\)/g, "$1")
-    .replace(/^\s*[-*]\s+/gm, "• ")
-    .replace(/\n{3,}/g, "\n\n")
-    .trim()
-}
-
-/** Wrap the business name (solid black) and named competitors (grey) in <mark>. */
+/** Wrap the business name (solid black) and named competitors (grey) in <mark>. `answer` is
+ *  already plain text (lib/answer-text.ts). */
 function highlight(answer: string, you: string, them: string[]): string {
-  let html = escapeHtml(stripMarkdown(answer))
+  let html = escapeHtml(answer)
   const youRe = you.trim().length > 2 ? new RegExp(escapeRe(escapeHtml(you.trim())), "gi") : null
   if (youRe) html = html.replace(youRe, (m) => `<mark>${m}</mark>`)
   for (const t of them) {
@@ -68,27 +58,36 @@ export function TextBlock({
   const [shown, setShown] = useState(typing && !reduced() ? "" : text)
   const done = useRef(false)
   useEffect(() => {
-    if (!typing || reduced()) {
+    const finish = () => {
+      setShown(text)
       if (!done.current) {
         done.current = true
         onDone?.()
       }
-      return
     }
-    let i = 0
+    if (!typing || reduced() || document.hidden) return finish()
+    // Typed by the clock, not by counting ticks: a browser slows timers in a background tab,
+    // which used to leave a bubble sitting on its first word ("Here"). A hidden page gets the
+    // whole line at once.
     const speed = text.length > 160 ? 6 : 12
+    const t0 = performance.now()
     const id = window.setInterval(() => {
-      i += 1
-      setShown(text.slice(0, i))
+      const i = Math.floor((performance.now() - t0) / speed)
       if (i >= text.length) {
         window.clearInterval(id)
-        if (!done.current) {
-          done.current = true
-          onDone?.()
-        }
-      }
+        finish()
+      } else setShown(text.slice(0, i))
     }, speed)
-    return () => window.clearInterval(id)
+    const onHide = () => {
+      if (!document.hidden) return
+      window.clearInterval(id)
+      finish()
+    }
+    document.addEventListener("visibilitychange", onHide)
+    return () => {
+      window.clearInterval(id)
+      document.removeEventListener("visibilitychange", onHide)
+    }
     // eslint-disable-next-line react-hooks/exhaustive-deps
   }, [text, typing])
   const live = typing && shown.length < text.length
@@ -167,8 +166,13 @@ export function VerdictsBlock({ items }: { items: Extract<Block, { kind: "verdic
 
 export function AnswerBlock(b: Extract<Block, { kind: "answer" }>) {
   const [open, setOpen] = useState(false)
-  const html = useMemo(() => highlight(b.answer, b.businessName, b.mentioned), [b.answer, b.businessName, b.mentioned])
-  const long = b.answer.length > 520
+  // Plain words only (no markdown links or citation marks), and never a half sentence: an answer
+  // cut off by the AI's length limit ends at its last full sentence, and the short version
+  // shown first ends on a sentence or a line.
+  const full = useMemo(() => wholeAnswer(b.answer), [b.answer])
+  const excerpt = useMemo(() => answerExcerpt(full), [full])
+  const long = excerpt.length < full.length
+  const html = useMemo(() => highlight(open || !long ? full : excerpt, b.businessName, b.mentioned), [open, long, full, excerpt, b.businessName, b.mentioned])
   return (
     <div className="ag-gpt">
       <div className="ag-gpt__q">
@@ -178,7 +182,7 @@ export function AnswerBlock(b: Extract<Block, { kind: "answer" }>) {
         <span>as a customer would</span>
       </div>
       <div style={{ fontWeight: 500 }}>“{b.query}”</div>
-      <div className={`ag-gpt__body ${open || !long ? "ag-gpt__body--open" : ""}`} dangerouslySetInnerHTML={{ __html: html }} />
+      <div className="ag-gpt__body ag-gpt__body--open" dangerouslySetInnerHTML={{ __html: html }} />
       {long && !open && (
         <button className="ag-gpt__more" onClick={() => setOpen(true)}>
           Show the full answer
@@ -224,10 +228,11 @@ export function SourcesBlock({ items, title, collapseOk, limit, fold: folded }: 
       {title && <div className="ag-sources__h">{title}</div>}
       {shown.map((s, i) => {
         const unknown = !s.ok && s.status.toLowerCase().includes("check")
-        const cls = `ag-src ${s.ok ? "ag-src--ok" : unknown ? "ag-src--unknown" : collapseOk ? "ag-src--bad" : ""}`
+        const some = s.mark === "some"
+        const cls = `ag-src ${s.ok ? "ag-src--ok" : some ? "ag-src--some" : unknown ? "ag-src--unknown" : collapseOk ? "ag-src--bad" : ""}`
         const inner = (
           <>
-            <span className="ag-src__ic">{s.ok ? "✓" : unknown ? "?" : "✕"}</span>
+            <span className="ag-src__ic" role="img" aria-label={s.ok ? "Yes" : some ? "Partly" : unknown ? "Unknown" : "No"}>{s.ok ? "✓" : some ? "" : unknown ? "?" : "✕"}</span>
             <span className="ag-src__t">
               {s.name}
               {s.detail && <small>{s.detail}</small>}

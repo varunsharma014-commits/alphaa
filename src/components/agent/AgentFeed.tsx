@@ -82,7 +82,11 @@ export function AgentFeed({
     if (cursor.pause) return
     const msg = messages[cursor.m]
     const block = msg?.blocks[cursor.b]
-    if (!block || (block.kind === "text" && animate === "type")) return
+    if (!msg) return
+    // A message can lose blocks while it plays (its form is answered, its email ask is removed):
+    // step past the gap instead of waiting forever on a block that is gone.
+    if (!block) return advance()
+    if (block.kind === "text" && animate === "type") return
     const ms = animate === "type" ? 420 : animate === "stagger" ? 90 : 0
     const id = window.setTimeout(advance, ms)
     return () => window.clearTimeout(id)
@@ -151,7 +155,7 @@ export function AgentFeed({
 
   function pick(chip: Chip, msgId: string) {
     // Copying or opening a link doesn't use up the other choices in the message.
-    if (chip.action.type !== "copy" && chip.action.type !== "link") setPicked((p) => ({ ...p, [msgId]: true }))
+    if (chip.action.type !== "copy" && chip.action.type !== "link" && chip.action.type !== "growth-waitlist") setPicked((p) => ({ ...p, [msgId]: true }))
     void onChip(chip, msgId)
   }
 

@@ -1131,7 +1131,8 @@ function ScanResultsContent() {
             <p className="rp-hero__sub">{subline}</p>
             {loss && (
               <div className="rp-badge">
-                ✦ An estimated {loss.low.toLocaleString("en-US")}–{loss.high.toLocaleString("en-US")} buyers asked AI for{" "}
+                <span className="v3-orb rp-badge__orb" aria-hidden="true" />
+                An estimated {loss.low.toLocaleString("en-US")} to {loss.high.toLocaleString("en-US")} buyers asked AI for{" "}
                 {keyword ? <>&ldquo;{keyword}&rdquo;</> : <>{searchesLabel} {isLocal ? "near" : "in"} {result.city}</>} in the last 30 days.
               </div>
             )}

@@ -71,6 +71,7 @@
 .rp-hero h1 { font-size: clamp(30px, 5vw, 42px); line-height: 1.12; letter-spacing: -0.025em; font-weight: 700; margin: 0; }
 .rp-hero__sub { color: var(--rp-mute); font-size: 17px; line-height: 1.5; margin: 14px 0 0; }
 .rp-badge { display: inline-block; margin-top: 18px; background: var(--rp-blue); color: #fff; padding: 9px 16px; border-radius: 18px; font-size: 14px; font-weight: 500; line-height: 1.4; }
+.rp-badge__orb { width: 14px; height: 14px; margin-right: 8px; vertical-align: -2px; }
 .rp-hero__cta { text-align: center; margin: 6px 0 0; }
 .rp-dial { text-align: center; flex: none; }
 .rp-dial__ring { position: relative; margin: 0 auto; }

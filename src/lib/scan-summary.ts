@@ -119,6 +119,49 @@ export function ideaWhy(q: Pick<QuestionSummary, "query" | "named" | "checked" |
   return `${q.named} of ${q.checked} ${ais} named you for ${ask}. This page is for the ${q.skipped} that didn’t.`
 }
 
+/** A page worth writing. `q` = the question it answers (1-based); `gap` = the site check it
+ *  closes. An idea with neither is an older saved one: its title is shown without a reason. */
+export type PageIdea = { title: string; why: string; q?: number; gap?: string }
+
+/** Page ideas from what the site itself is missing (failed site checks), reasons written here. */
+export function gapIdeas(checks: { key: string; ok: boolean | null }[], businessName: string): PageIdea[] {
+  const failed = (k: string) => checks.some((c) => c.key === k && c.ok === false)
+  const out: PageIdea[] = []
+  if (failed("faq")) out.push({ title: `Frequently asked questions about ${businessName}`, why: "Your site has no FAQ, the page AI quotes most easily.", gap: "faq" })
+  if (failed("pages")) out.push({ title: "One page for each service you sell", why: "Your site has too few service pages for AI to quote.", gap: "pages" })
+  if (failed("about")) out.push({ title: `About ${businessName}`, why: "Your site has no About page saying who you are.", gap: "about" })
+  return out
+}
+
+/** "Pages I'd write next": one idea per question (the first one wins), never two with the same
+ *  title or the same reason; open slots are filled from the site's own gaps. */
+export function pickIdeas(ideas: PageIdea[], gaps: PageIdea[] = [], max = 3): PageIdea[] {
+  const qs = new Set<number>()
+  const titles = new Set<string>()
+  const whys = new Set<string>()
+  const out: PageIdea[] = []
+  for (const i of [...ideas, ...gaps]) {
+    if (out.length >= max) break
+    const title = i.title.trim().toLowerCase()
+    const why = i.why.trim().toLowerCase()
+    const reasoned = typeof i.q === "number" || !!i.gap
+    if (!title || titles.has(title)) continue
+    if (typeof i.q === "number" && qs.has(i.q)) continue
+    if (reasoned && why && whys.has(why)) continue
+    titles.add(title)
+    if (typeof i.q === "number") qs.add(i.q)
+    if (reasoned && why) whys.add(why)
+    out.push(i)
+  }
+  return out
+}
+
+/** The mark on a question's row: every AI on record named the business, some did, or none did. */
+export type NamedMark = "all" | "some" | "none"
+export function namedMark(q: Pick<QuestionSummary, "named" | "checked">): NamedMark {
+  return q.checked > 0 && q.named === q.checked ? "all" : q.named > 0 ? "some" : "none"
+}
+
 export type InsteadRival = { name: string; answers: number }
 
 /** Who was named in the answers that left the business out, most often first. Empty when every

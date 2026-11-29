@@ -8,8 +8,6 @@
 // NEXT_PUBLIC_GROWTH_ON_SALE=1 to open checkout (needs STRIPE_GROWTH_*_PRICE_ID on Railway).
 export const GROWTH_ON_SALE = process.env.NEXT_PUBLIC_GROWTH_ON_SALE === "1"
 
-export const GROWTH_EARLY_ACCESS_HREF = "mailto:hi@alphaa.app?subject=Growth%20plan%20early%20access"
-
 /** Button text on every Growth card while it's a waitlist. */
 export const GROWTH_CTA = GROWTH_ON_SALE ? "Get Growth" : "Join early access"
 

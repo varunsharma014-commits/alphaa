@@ -41,6 +41,7 @@ export type ChipAction =
   | { type: "questions-run" } // ask all tracked questions now
   | { type: "tracking-setup"; ga4?: string; pixel?: string } // form: GA4 Measurement ID + Meta Pixel ID (Growth)
   | { type: "tracking-off" } // remove the tracking the agent set up
+  | { type: "growth-waitlist" } // /start: the Growth early access form, in the conversation
   // Generic owner choice: POST body to /api/agent/<endpoint>, which answers with the thread's
   // updated messages (they replace the old ones with the same id). `form` asks for values first.
   | { type: "agent-op"; endpoint: AgentOpEndpoint; body: Record<string, string | number | boolean>; form?: { text: string; fields: FormField[]; cta: string; fine?: string } }
@@ -78,7 +79,7 @@ export type Block =
       businessName: string
       sources?: string[]
     }
-  | { kind: "sources"; title?: string; collapseOk?: boolean; limit?: number; fold?: boolean; items: { name: string; detail?: string; status: string; ok: boolean; href?: string }[] } // collapseOk: fold passing rows behind "N already right"; fold: the whole list sits behind its title line ("Show") until opened
+  | { kind: "sources"; title?: string; collapseOk?: boolean; limit?: number; fold?: boolean; items: { name: string; detail?: string; status: string; ok: boolean; mark?: "some"; href?: string }[] } // mark "some": partly true (half-filled mark, neither ✓ nor ✕); collapseOk: fold passing rows behind "N already right"; fold: the whole list sits behind its title line ("Show") until opened
   | { kind: "stat"; value: string; label: string }
   | { kind: "doc"; title: string; meta?: string; text?: string; html?: string; docId?: string; editable?: boolean; markdown?: boolean; image?: string; square?: boolean; draftId?: string; clamp?: boolean } // markdown: show text formatted, edit as text; draftId: a saved post_draft, "Edit" opens the saved editor (components/editor); clamp: a long draft shows its first lines with "Show more"
   | { kind: "diff"; beforeLabel: string; afterLabel: string; before: string[]; after: string[]; highlight?: string }

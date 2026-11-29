@@ -36,7 +36,7 @@ export const CHECK_SHORT: Record<CheckKey, string> = {
   aibots: "your site turns AI away at the door",
   robots: "a setting on your site tells AI to stay out",
   indexable: "your site tells Google not to show it",
-  render: "AI sees a blank page — your words only appear after the page loads extra code",
+  render: "AI sees a blank page, because your words only appear after the page loads extra code",
   canonical: "your pages tell Google to look at a different page",
   https: "your website has more than one address, or isn’t secure",
   bing: "no sign you’re set up with Bing, which ChatGPT search leans on",

@@ -5,8 +5,9 @@
 // Run: npx tsx scripts/test-scan-summary.ts
 import assert from "node:assert/strict"
 import {
-  checkCounts, checkScore, firstQuestionLine, ideaWhy, namedInstead, overallLine, postingTargets, shortDate, socialLine, summarizeScan,
+  checkCounts, checkScore, firstQuestionLine, gapIdeas, ideaWhy, namedInstead, namedMark, overallLine, pickIdeas, postingTargets, shortDate, socialLine, summarizeScan,
 } from "../src/lib/scan-summary"
+import { answerExcerpt, wholeAnswer } from "../src/lib/answer-text"
 
 const ev = (appeared: boolean, mentioned: string[] = [], query = "") => ({ query, response: "An answer long enough to count as one.", appeared, mentioned })
 
@@ -99,6 +100,62 @@ assert.deepEqual(postingTargets(["Facebook", "Instagram", "LinkedIn", "X", "TikT
 const social = socialLine(["Facebook", "Instagram", "LinkedIn", "X", "TikTok"])
 assert.equal(social, "Your homepage links to Facebook, Instagram and LinkedIn. On Pro I write and post there, and to your Google listing.")
 for (const line of [social, socialLine([]), socialLine(["X", "TikTok"])]) assert.doesNotMatch(line, /TikTok|\bX\b|Twitter/, "TikTok and X are never posting targets")
+
+// ── "Pages I'd write next": one idea per question, never the same reason twice. The live run of
+//    2026-11-29 listed two titles for “How do I find and market to accredited investors…”.
+const QA = "How do I find and market to accredited investors for my raise"
+const one = summarizeScan({ chatgpt: ev(true, [], QA), gemini: ev(true, [], QA), claude: ev(true, [], QA), perplexity: ev(false, ["DNA"], QA) }, {})
+const whyA = ideaWhy(one.questions[0])
+const gaps = gapIdeas([{ key: "faq", ok: false }, { key: "about", ok: true }, { key: "pages", ok: false }, { key: "blog", ok: false }, { key: "bing", ok: null }], "Growth Turbine")
+assert.deepEqual(gaps.map((g) => g.gap), ["faq", "pages"], "gap ideas only from checks that failed (not passed, not unknown)")
+const picked = pickIdeas([
+  { title: "How to Reach Accredited Investors", why: whyA, q: 1 },
+  { title: "Accredited Investor Marketing Guide", why: whyA, q: 1 },
+  { title: "Accredited Investor Marketing Checklist", why: whyA, q: 1 },
+], gaps)
+assert.equal(picked.length, 3)
+assert.deepEqual(picked.map((i) => i.q ?? i.gap), [1, "faq", "pages"], "one idea for the question, the rest from site gaps")
+assert.equal(new Set(picked.map((i) => i.why)).size, picked.length, "never two ideas with the same reason line")
+assert.equal(picked.filter((i) => i.why.includes(QA)).length, 1, "the question appears in one idea only")
+// No gaps on the site: one idea, not three for the same question.
+assert.equal(pickIdeas([{ title: "A", why: whyA, q: 1 }, { title: "B", why: whyA, q: 1 }]).length, 1)
+// Three questions keep one idea each, in the order given; a repeated title is dropped.
+const three3 = pickIdeas([
+  { title: "T3", why: ideaWhy(s.questions[2]), q: 3 }, { title: "T3 again", why: ideaWhy(s.questions[2]), q: 3 },
+  { title: "T2", why: ideaWhy(s.questions[1]), q: 2 }, { title: "t2", why: ideaWhy(s.questions[0]), q: 1 }, { title: "T1", why: ideaWhy(s.questions[0]), q: 1 },
+], gaps)
+assert.deepEqual(three3.map((i) => i.title), ["T3", "T2", "T1"])
+// Older saved ideas (no q, a model's sentence) are kept by title, once each.
+assert.deepEqual(pickIdeas([{ title: "Old", why: "x" }, { title: "old", why: "y" }, { title: "Older", why: "x" }]).map((i) => i.title), ["Old", "Older"])
+for (const g of gapIdeas([{ key: "faq", ok: false }, { key: "pages", ok: false }, { key: "about", ok: false }], "Growth Turbine")) assert.doesNotMatch(`${g.title} ${g.why}`, /[—–]|\bwe\b|\bour\b/i)
+
+// ── the mark on a question's row: all named (check), some (half mark + "3 of 4"), none (✕).
+assert.equal(namedMark(s.questions[0]), "all")
+assert.equal(namedMark(s.questions[1]), "some", "3 of 4 is never a ✕")
+assert.equal(namedMark(s.questions[2]), "none")
+assert.equal(namedMark({ named: 1, checked: 2 }), "some")
+assert.equal(namedMark({ named: 0, checked: 0 }), "none")
+
+// ── AI answers: plain words, never a half sentence. The ChatGPT excerpt ended in a stray "[C".
+const cut = "Here are some firms.\n\n**Growth Turbine** runs Reg CF campaigns ([growthturbine.com](https://growthturbine.com/?utm_source=openai)). It has raised a lot. Another option is [C"
+const whole = wholeAnswer(cut)
+assert.equal(whole, "Here are some firms.\n\nGrowth Turbine runs Reg CF campaigns (growthturbine.com). It has raised a lot.")
+assert.doesNotMatch(whole, /\[|\bC$|utm_source|https?:/, "no stray bracket, no cut-off word, no URL")
+assert.equal(wholeAnswer("See [Arora Project](https://arora"), "See Arora Project", "a link cut inside its URL keeps its words when nothing else is left")
+assert.equal(wholeAnswer("Two firms stand out.\n• Arora Project\n• DNA"), "Two firms stand out.\n• Arora Project\n• DNA", "a finished list is left alone")
+assert.equal(wholeAnswer("First point. Second point that never fin"), "First point.")
+assert.equal(wholeAnswer("All good here."), "All good here.")
+assert.equal(wholeAnswer("1. **Arora Project** is strong.\n2. **DN"), "1. Arora Project is strong.", "a list item cut inside its bold name is dropped")
+const longAnswer = Array.from({ length: 30 }, (_, i) => `Sentence number ${i + 1} about [a firm](https://example.com/${i}) and its work.`).join(" ")
+const ex = answerExcerpt(wholeAnswer(longAnswer), 520)
+assert.ok(ex.length <= 520 && ex.length > 200)
+assert.match(ex, /work\.$/, "the excerpt ends on a full sentence")
+assert.doesNotMatch(ex, /[\[\]()]/, "no brackets or links in the excerpt")
+assert.equal(answerExcerpt("Short answer."), "Short answer.")
+const lines = answerExcerpt(Array.from({ length: 40 }, (_, i) => `• Firm ${i + 1} in the list`).join("\n"), 300)
+assert.match(lines, /in the list$/, "a list is cut at a line, not mid-line")
+const oneLong = answerExcerpt("word ".repeat(300).trim(), 100)
+assert.match(oneLong, /word…$/, "one endless sentence stops at a word and says there is more")
 
 // ── no em or en dashes in any sentence this file writes.
 for (const line of [firstQuestionLine(s), overall, why1, why2, overallLine(allYes), firstQuestionLine(three), firstQuestionLine(none), social, checkScore(checks)]) {

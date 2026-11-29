@@ -16,10 +16,10 @@ import { BRAND } from "@/lib/brand"
 import { localPrice } from "@/lib/local-price"
 import { PLAN_PRICES } from "@/lib/constants"
 import { GUARANTEE_LINE } from "@/lib/offer-copy"
-import { GROWTH_ON_SALE, GROWTH_EARLY_ACCESS_HREF } from "@/lib/growth"
+import { GROWTH_ON_SALE } from "@/lib/growth"
 import type { Snapshot } from "@/lib/scan-snapshot"
 import { NURTURE_DE_FINE, NURTURE_EU_FINE, NURTURE_NOTICE, NURTURE_OPTIN_LABEL, visitorConsentRegion } from "@/lib/nurture-consent"
-import { SCAN_ENGINES, checkCounts, checkScore, firstQuestionLine, namedInstead, overallLine, shortDate, socialLine, summarizeScan, type ScanSummary } from "@/lib/scan-summary"
+import { SCAN_ENGINES, checkCounts, checkScore, firstQuestionLine, namedInstead, namedMark, overallLine, pickIdeas, shortDate, socialLine, summarizeScan, type ScanSummary } from "@/lib/scan-summary"
 
 type Phase = "website" | "manual" | "scanning" | "result" | "claimed"
 
@@ -459,7 +459,7 @@ export function StartAgent({
     ]
     const growth: Chip = GROWTH_ON_SALE
       ? { label: `Growth with ads: ${localPrice("growth")}/mo`, action: { type: "link", href: `/signup?plan=growth_monthly&scan=${scanId}` } }
-      : { label: "Join Growth early access (ads)", action: { type: "link", href: GROWTH_EARLY_ACCESS_HREF } }
+      : { label: "Join Growth early access (ads)", action: { type: "growth-waitlist" } }
     return agent([
       { kind: "text", text: afterWeek ? "Want me to post these and do this every week?" : "Here’s what I’d do this week.", big: true },
       { kind: "text", text: "I’m your marketing agent, not just an AI check. From what I found today:" },
@@ -651,6 +651,8 @@ export function StartAgent({
       push(user(chip.label), agent([{ kind: "text", text: "Sure. Where do I send it?" }, emailBlock()]))
     } else if (chip.action.type === "say") {
       push(user(chip.label), agent([{ kind: "text", text: chip.action.text }]))
+    } else if (chip.action.type === "growth-waitlist") {
+      growthForm(chip.label)
     } else if (chip.action.type === "link" && chip.action.href === CHECKOUT) {
       track("hire_click", { mode })
       await checkout()
@@ -700,12 +702,53 @@ export function StartAgent({
       window.location.href = data.url
     } catch {
       setBusy(false)
-      push(agent([{ kind: "text", text: "I couldn’t open checkout just now. Tap “Get started” again, or email hi@alphaa.app and we’ll set you up." }]))
+      push(agent([{ kind: "text", text: "I couldn’t open checkout just now. Tap “Get started” again, or email hi@alphaa.app and I’ll set you up." }]))
     }
+  }
+
+  // Growth early access (ads are not open yet): the form sits in the conversation, filled in
+  // with what I already know. Same list as /pricing (POST /api/growth/waitlist).
+  const growthAsked = useRef(false)
+  function growthForm(label: string) {
+    track("growth_waitlist_open", { from: "start" })
+    if (growthAsked.current) {
+      document.querySelector<HTMLElement>('[data-mid="growth-waitlist"]')?.scrollIntoView({ block: "center", behavior: "smooth" })
+      return
+    }
+    growthAsked.current = true
+    push(user(label), agent([
+      { kind: "text", text: "Ads open soon. Where should I email you when they do?" },
+      {
+        kind: "form",
+        formId: "growth-waitlist",
+        fields: [
+          { name: "email", label: "Your email", type: "email", placeholder: "you@yourbusiness.com", value: emailRef.current ?? "", required: true },
+          { name: "business", label: "Business name", type: "text", placeholder: "Your business", value: scanRef.current?.businessName ?? "" },
+        ],
+        cta: "Add me to the list",
+        fine: "I email you once, when ads open. Nobody is charged for Growth until then.",
+      },
+    ], "growth-waitlist"))
+  }
+  async function joinGrowth(values: Record<string, string | boolean>): Promise<string | null> {
+    const fallback = "I couldn’t add you just now. Email hi@alphaa.app and I’ll add you by hand."
+    const email = String(values.email ?? "").trim()
+    if (!/^\S+@\S+\.\S+$/.test(email)) return "Type your email and I’ll add you to the list."
+    try {
+      const res = await fetch("/api/growth/waitlist", { method: "POST", headers: { "Content-Type": "application/json" }, body: JSON.stringify({ email, business: String(values.business ?? "").trim(), annual, source: "start" }) })
+      const d = (await res.json().catch(() => null)) as { error?: string } | null
+      if (!res.ok) return d?.error ?? fallback
+    } catch {
+      return fallback
+    }
+    track("growth_waitlist_joined", { from: "start" })
+    patch("growth-waitlist", (m) => ({ ...m, blocks: [{ kind: "text", text: "You’re on the Growth early access list. I’ll email you when ads open. Nobody is charged for Growth until then." }] }))
+    return null
   }
 
   // setup: the optional first name asked while the check runs. Saved with the profile at checkout.
   async function onForm(formId: string, values: Record<string, string | boolean>): Promise<string | null> {
+    if (formId === "growth-waitlist") return joinGrowth(values)
     if (formId !== "first-name") return null
     const first = cleanName(values.firstName)
     patch("scan-name", (m) => ({ ...m, blocks: [{ kind: "text", text: first ? `Good to meet you, ${first}.` : "No problem." }] }))
@@ -831,7 +874,7 @@ export function StartAgent({
           <span>{BRAND.name} · {greet?.agentLabel ?? "AI agent · online"}</span>
         </div>
         <div className="ag-window__box" ref={boxRef}>
-          <AgentFeed messages={messages} animate="type" busy={busy} autoScroll={false} onChip={onChip} onEmail={onEmail} onSettled={() => setSettled(true)} />
+          <AgentFeed messages={messages} animate="type" busy={busy} autoScroll={false} onChip={onChip} onEmail={onEmail} onForm={onForm} onSettled={() => setSettled(true)} />
           {idle && (!greet || greet.work) && <AgentWorkPreview {...(greet?.work ?? {})} />}
           {idle && (!greet || greet.work) && <p className="ag-work__ask">{greet?.ask ?? "What’s your website?"}</p>}
         </div>
@@ -945,7 +988,9 @@ function narrate(result: ScanResult, s: ScanSummary, businessName: string, domai
         name: `“${q.query}”`,
         detail: ENGINES.map((e) => `${ENGINE_NAME[e]} ${q.states[e] === "found" ? "✓" : q.states[e] === "missing" ? "✕" : "?"}`).join("   "),
         status: `${q.named} of ${q.checked}`,
-        ok: q.skipped === 0,
+        // All named (check), some (half mark + the count), none (✕).
+        ok: namedMark(q) === "all",
+        ...(namedMark(q) === "some" ? { mark: "some" as const } : {}),
       })),
     })
     blocks.push({ kind: "text", text: overallLine(s) })
@@ -1091,7 +1136,7 @@ function narrate(result: ScanResult, s: ScanSummary, businessName: string, domai
 // The week plan is built from what the checks actually found, never a
 // generic list, so the close reads as "here is your situation, handled".
 function srcItem(c: SiteCheckItem) {
-  return { name: c.label, detail: c.detail, status: c.ok === true ? "Yes" : c.ok === false ? "No" : "Couldn’t check", ok: c.ok === true }
+  return { name: noDash(c.label), detail: c.detail ? noDash(c.detail) : c.detail, status: c.ok === true ? "Yes" : c.ok === false ? "No" : "Couldn’t check", ok: c.ok === true }
 }
 
 // Failures first (worst impact first), then unknowns, then passes.
@@ -1181,11 +1226,12 @@ function snapshotCards(snap: Snapshot, s: ScanSummary, businessName: string): Me
   const blogLine = !c.blog ? null : !c.blog.found ? "I didn’t find a blog or news section on your site." : c.blog.lastDate ? `Your newest post I found is from ${shortDate(c.blog.lastDate) ?? c.blog.lastDate}${posts}.` : `You have a blog${c.blog.posts ? ` with ${c.blog.posts} ${c.blog.posts === 1 ? "post" : "posts"} linked` : ""}, but I couldn’t find dates on it.`
   // An idea's reason is written in code from that question's counts (it carries `q`). Older
   // saved ideas had a model's sentence: show the title only.
-  const ideas = c.ideas.map((i) => (typeof i.q === "number" && i.why ? `${i.title}: ${i.why}` : i.title))
+  // One idea per question, never the same reason twice (also for snapshots saved before that rule).
+  const ideas = pickIdeas(c.ideas).map((i) => ((typeof i.q === "number" || i.gap) && i.why ? `${i.title}: ${i.why}` : i.title))
   if (blogLine || ideas.length) {
     out.push(agent([
       { kind: "text", text: [blogLine, socialLine(c.social)].filter(Boolean).join(" ") },
-      ...(ideas.length ? [{ kind: "receipt", title: "Pages I’d write next", sub: "from today’s AI questions", items: ideas } as Block] : []),
+      ...(ideas.length ? [{ kind: "receipt", title: "Pages I’d write next", sub: pickIdeas(c.ideas).some((i) => i.gap) ? "from today’s AI questions and your site" : "from today’s AI questions", items: ideas } as Block] : []),
     ]))
   }
   // "Named instead of you" only exists where an AI left you out, and only counts those answers.
