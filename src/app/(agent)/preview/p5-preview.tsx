@@ -7,6 +7,7 @@ import { VisibilityView } from "@/components/workspace/VisibilityView"
 import { EngineDetailView } from "@/components/workspace/EngineDetailView"
 import { ReportsView } from "@/components/workspace/ReportsView"
 import { ReviewsView } from "@/components/workspace/ReviewsView"
+import { needFor, type ConnState } from "@/lib/needs-rules"
 import { GoogleListingView } from "@/components/workspace/GoogleListingView"
 import { VaultView } from "@/components/workspace/VaultView"
 import { Button, PageHeader } from "@/components/workspace/ui"
@@ -56,7 +57,10 @@ function engine(empty: boolean): EngineDetail {
 
 export const P5_PATHS: Record<string, string> = { engine: "/dashboard/visibility/chatgpt" }
 
-export const P5_PAGES: Record<string, (empty: boolean) => ReactNode> = {
+// `asked` = the &plan= value. Reviews: &plan=held = the listing isn't connected but its reviews are
+// still here (one reply approved and waiting for it).
+const HELD_STATE: ConnState = { tier: "pro", canConnect: true, social: true, socialOpen: ["meta"], google: false, site: true, email: false, tracking: true, search: true, analytics: false, analyticsOpen: false }
+export const P5_PAGES: Record<string, (empty: boolean, asked?: string | null) => ReactNode> = {
   visibility: (empty) => <VisibilityView data={visibility(empty)} action={fakeBtn(empty ? "Ask the AIs now" : "Check again now", empty)} />,
   engine: (empty) => <EngineDetailView data={engine(empty)} action={fakeBtn("Check again now")} />,
   sandbox: () => (
@@ -70,7 +74,7 @@ export const P5_PAGES: Record<string, (empty: boolean) => ReactNode> = {
     { id: "r2", at: ago(47), summary: "Sample summary.", emailed: true, counts: { google: 1, reviews: 0, social: 2, replies: 0, emails: 1, ads: 0 }, ai: [], movers: [] },
     { id: "r3", at: ago(54), summary: null, emailed: false, counts: { google: 0, reviews: 0, social: 0, replies: 0, emails: 0, ads: 0 }, ai: [], movers: [] },
   ] }} />,
-  reviews: (empty) => <ReviewsView action={empty ? undefined : fakeBtn("Check for new reviews")} data={{ connected: !empty, canReply: true, location: "Sample Dental · Sampleton", reviews: [
+  reviews: (empty, asked) => <ReviewsView action={empty || asked === "held" ? undefined : fakeBtn("Check for new reviews")} data={{ connected: !empty && asked !== "held", canReply: true, ...(asked === "held" ? { need: needFor("review", HELD_STATE), waitingIds: ["v1"] } : {}), location: "Sample Dental · Sampleton", reviews: [
     { id: "v1", author: "Sample Person", rating: 5, comment: "Sample review text (preview only). Friendly team and a quick visit.", at: ago(1), reply: null, draft: "Thank you so much for the kind words! (sample reply)" },
     { id: "v2", author: "Another Sample", rating: 3, comment: "Sample review text about waiting a bit long.", at: ago(4), reply: null, draft: null },
     { id: "v3", author: "Third Sample", rating: 5, comment: "Sample review.", at: ago(12), reply: "Thanks for visiting! (sample reply)", draft: null },

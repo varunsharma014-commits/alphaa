@@ -81,7 +81,10 @@ export async function POST(req: Request) {
     }
     case "sender": {
       const r = await setSender(user.id, p, input.email, input.name)
-      return r.ok ? done({ note: `Emails will come from ${r.email}.` }) : err(r.error)
+      if (!r.ok) return err(r.error)
+      // The From address can be the last thing missing: an email approved earlier goes in as a draft now (lib/needs.ts).
+      await runPayoffs(user.id, ["email"]).catch(() => null)
+      return done({ note: `Emails will come from ${r.email}.` })
     }
     case "push": {
       const r = await pushCampaign(user.id, p, input.id, input.when)

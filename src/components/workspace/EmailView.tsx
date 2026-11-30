@@ -1,9 +1,11 @@
 "use client"
 
-import { useEffect } from "react"
+import { useEffect, useState } from "react"
 import type { EmailData, CampaignCard } from "@/lib/workspace/email"
 import { PROVIDER_NAME } from "@/lib/email-integrations/types"
-import { askAlphaa, ISLAND_EVENT } from "@/lib/workspace/events"
+import { askAlphaa, ISLAND_EVENT, toast } from "@/lib/workspace/events"
+import type { Need } from "@/lib/needs-rules"
+import { useCan } from "./role"
 import { Button, EmptyState, Glyph, List, ListRow, PageHeader, Pill, PlanGate, SectionHeader, Skeleton, Tabs, useInspector, useTabParam } from "./ui"
 import { CopyEmail, HandOffButton, YourPlatform } from "./EmailSetup"
 import { NeedConnection } from "./NeedConnection"
@@ -21,6 +23,20 @@ const tone = (pc: CampaignCard["pc"]) => (pc === "g" ? "ok" : pc === "b" ? "info
 export function EmailView({ data }: { data: EmailData | null }) {
   const { node, open } = useInspector()
   const [tab, setTab] = useTabParam<Tab>(TABS, "flow")
+  // Approved with no email platform: "Approved, waiting for a connection" (lib/needs.ts).
+  const [held, setHeld] = useState<boolean>(!!data?.issueWaiting)
+  const [holdBusy, setHoldBusy] = useState(false)
+  const canPublish = useCan("publish")
+  async function hold(on: boolean) {
+    if (!data?.issue) return
+    setHoldBusy(true)
+    const res = await fetch("/api/workspace/needs", { method: "POST", headers: { "Content-Type": "application/json" }, body: JSON.stringify(on ? { op: "hold", kind: "email", id: data.issue.id } : { op: "undo", kind: "email", id: data.issue.id }) }).catch(() => null)
+    const d = (await res?.json().catch(() => null)) as { error?: string; message?: string; need?: Need | null } | null
+    setHoldBusy(false)
+    if (!res?.ok) return toast(d?.error ?? "That didn’t go through. Nothing changed.")
+    setHeld(on)
+    toast(on ? d?.need?.held ?? "Approved. It goes into your email platform as a draft as soon as one is connected." : "Back to a draft")
+  }
   useEffect(() => {
     if (!data?.island) return
     const t = window.setTimeout(() => window.dispatchEvent(new CustomEvent<string | null>(ISLAND_EVENT, { detail: data.island })), 0)
@@ -107,9 +123,12 @@ export function EmailView({ data }: { data: EmailData | null }) {
                 <NeedConnection
                   className="x3-issue__need"
                   compact
+                  approved={held}
                   need={{ ...data.need, options: [] }}
+                  onUndo={held && canPublish ? () => void hold(false) : null}
                   extra={<>
-                    {data.need.options.length > 0 && <Button size="sm" variant="primary" onClick={toPlatform}>Pick my email platform</Button>}
+                    {!held && canPublish && <Button size="sm" variant="primary" loading={holdBusy} onClick={() => void hold(true)}>Approve it</Button>}
+                    {data.need.options.length > 0 && <Button size="sm" variant={held || !canPublish ? "primary" : "secondary"} onClick={toPlatform}>Pick my email platform</Button>}
                     <CopyEmail issue={data.issue} />
                   </>}
                 />

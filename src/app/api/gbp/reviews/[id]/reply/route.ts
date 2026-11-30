@@ -6,6 +6,7 @@ import { approveReviewReply, draftReviewReply, savedReviewDraft, REVIEW_DRAFT } 
 import { GuardrailError } from "@/lib/guardrails"
 import { goLive } from "@/lib/team/review"
 import { db } from "@/lib/db"
+import { heldBody, holdForConnection } from "@/lib/needs"
 
 export const dynamic = "force-dynamic"
 export const maxDuration = 60
@@ -39,6 +40,12 @@ export async function POST(request: NextRequest, { params }: { params: Promise<{
         return held
       }
       const r = await approveReviewReply(user.id, id, text)
+      // The listing isn't connected (any more): keep the OK and the exact words, post it once it is.
+      if (!r.ok && r.need) {
+        await db.mockActivity.create({ data: { userId: user.id, type: REVIEW_DRAFT, title: "Approved a review reply", metadata: { reviewId: id, text: text.slice(0, 4000) } } })
+        const held = await holdForConnection(user, "review", id)
+        return NextResponse.json(heldBody(held.need))
+      }
       if (!r.ok && r.banned) return NextResponse.json({ error: r.error, banned: r.banned, confirmBanned: true }, { status: 409 })
       if (!r.ok) return NextResponse.json({ error: r.error }, { status: 400 })
       return NextResponse.json({ success: true, reply: text })

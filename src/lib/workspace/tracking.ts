@@ -216,7 +216,8 @@ export async function getTrackingData(user: User, opts: { wait?: boolean } = {})
   const socialDrafts = posts.filter((p) => p.status === "draft").length
   const essential = isLocal(user) ? "gbp" : "site"
   const meta_: Record<string, { waiting?: number; made?: number; later?: boolean }> = {
-    gbp: { waiting: waitFor("gbp").length, made: gbpDrafts },
+    gbp: { waiting: waitFor("gbp").length + waitFor("review").length, made: gbpDrafts },
+    email: { waiting: waitFor("email").length },
     // The custom script counts as connected, but pages still wait for a site I can publish to.
     site: { waiting: site ? 0 : waitFor("site").length, made: site ? 0 : pageDrafts },
     social: { waiting: waitFor("social").length, made: socialDrafts },

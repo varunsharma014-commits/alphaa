@@ -67,6 +67,9 @@ export async function channelsMessages(user: User): Promise<Message[]> {
   rows.push({ name: "Lead tracking", detail: t?.on ? [t.ga4 && "Google Analytics", t.pixel && "Meta Pixel"].filter(Boolean).join(" and ") + " counting calls, emails and forms" : "Counts the calls, emails and forms your marketing brings", status: t?.on ? "On" : pro ? "Not set up" : "Pro plan", ok: !!t?.on })
   if (pro && !t?.on) chips.push({ label: "Set up tracking", action: { type: "thread", topic: "tracking" } })
 
+  const adsPlanNow = growth ? await import("@/lib/agent/ads-thread").then((m) => m.adsPlan(user)).catch(() => null) : null
+  const adsShow: string[] = adsPlanNow ? adsPlanNow.show : ["meta", "google"]
+  const adsAsk = !!adsPlanNow?.ask
   // Google Ads (lib/gads): real status once it's open to this brand (GOOGLE_ADS_ENABLED=1 or a founder).
   const gads = growth && gadsAvailable(user) ? await getGadsAccount(user.id) : null
   if (growth && gadsAvailable(user)) {
@@ -78,14 +81,17 @@ export async function channelsMessages(user: User): Promise<Message[]> {
       status: !gads ? "Not connected" : !live ? "Reconnect needed" : !gads.customerId ? "Pick your ad account" : c?.status === "ENABLED" ? "Running" : c ? "Ready, paused" : "Connected",
       ok: live && !!gads?.customerId,
     })
-    chips.push(!gads || !live ? connectAdsChip(gads ? "Reconnect Google Ads" : "Connect Google Ads") : { label: c ? "See my ads" : "Plan my Google Ads", action: { type: "thread", topic: "ads" } })
+    // Only the platform the owner chose on the Ads page is offered (lib/needs-rules.ts adsThread).
+    if (adsShow.includes("google")) chips.push(!gads || !live ? connectAdsChip(gads ? "Reconnect Google Ads" : "Connect Google Ads") : { label: c ? "See my ads" : "Plan my Google Ads", action: { type: "thread", topic: "ads" } })
   } else {
     rows.push({ name: "Google Ads", detail: "Campaigns built and tuned every week, inside your budget", status: growth ? "Opens soon" : "Growth plan · early access", ok: false })
   }
   // Meta Ads (lib/metaads): Facebook + Instagram campaigns on the same Meta login as posting.
   const meta = await metaAdsChannel(user, accounts)
   rows.push(meta.row)
-  if (meta.chip && !chips.some((c) => c.label === meta.chip!.label)) chips.push(meta.chip)
+  if (meta.chip && adsShow.includes("meta") && !chips.some((c) => c.label === meta.chip!.label)) chips.push(meta.chip)
+  // Nothing chosen yet: one chip that asks "Where should I run your ads?" in the Ads thread.
+  if (growth && adsAsk) chips.push({ label: "Choose where my ads run", action: { type: "thread", topic: "ads" } })
   if (pro) {
     const [tool, s2] = await Promise.all([readyPlatform(user.id), getAgentSettings(user.id)])
     const ready = !!tool && !!s2.emailOutreach?.address

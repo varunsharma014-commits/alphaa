@@ -74,5 +74,5 @@ export async function scheduleMade(userId: string, kind: "social" | "gbp" | "sit
     return r.ok ? { ok: true, at: r.at } : r
   }
   const r = await approveSitePost(userId, id)
-  return r.ok ? { ok: true, at: null, url: r.url ?? null } : { ok: false, error: r.error, quota: r.quota, banned: r.banned }
+  return r.ok ? { ok: true, at: null, url: r.url ?? null } : { ok: false, error: r.error, quota: r.quota, banned: r.banned, ...(r.need === "site" ? { need: "site" as const } : {}) }
 }

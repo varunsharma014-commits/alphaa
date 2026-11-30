@@ -6,7 +6,7 @@ import { z } from "zod"
 import { currentUser } from "@/lib/connector/user"
 import { scheduleMade } from "@/lib/workspace/schedule"
 import { goLive } from "@/lib/team/review"
-import { holdForConnection } from "@/lib/needs"
+import { heldBody, holdForConnection } from "@/lib/needs"
 
 const body = z.object({ kind: z.enum(["social", "gbp", "site"]), id: z.string().min(5).max(40), window: z.boolean() })
 
@@ -23,7 +23,7 @@ export async function POST(req: Request) {
   // it is (lib/needs.ts). The answer says what to connect, right where the owner approved it.
   if (!r.ok && r.need) {
     const held = await holdForConnection(user, input.kind, input.id)
-    return NextResponse.json({ ok: true, waiting: true, at: null, need: held.need, message: held.need?.approved ?? "Approved. It goes out once its connection is made." })
+    return NextResponse.json({ ...heldBody(held.need), message: held.need?.approved ?? heldBody(null).message })
   }
   if (!r.ok && r.banned) return NextResponse.json({ error: r.error, banned: r.banned, confirmBanned: true }, { status: 409 })
   return r.ok ? NextResponse.json(r) : NextResponse.json({ error: r.error, ...(r.quota ? { quota: true, buy: true } : {}) }, { status: r.quota ? 429 : 409 })

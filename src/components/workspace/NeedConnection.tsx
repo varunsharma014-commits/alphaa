@@ -91,7 +91,9 @@ export function NeedConnection({ need, approved = false, count, copyText, downlo
       <div className="xn__b">
         {waiting && <Pill tone="warn" dot>{need.waiting}</Pill>}
         <b>{title}</b>
-        {waiting && !need.soon && <p>Nothing is lost. The moment it’s connected, {count && count > 1 ? "they go" : "it goes"} out as planned.</p>}
+        {waiting && !need.soon && (need.kind === "email"
+          ? <p>Nothing is lost. The moment it’s connected, it goes into your platform as a draft. You press send there, never me.</p>
+          : <p>Nothing is lost. The moment it’s connected, {count && count > 1 ? "they go" : "it goes"} out as planned.</p>)}
         {!!items?.length && <ul className="xn__items">{items.slice(0, 4).map((t, i) => <li key={i}>{t}</li>)}{items.length > 4 && <li>and {items.length - 4} more</li>}</ul>}
         {need.askOwner && <p className="xn__ask">{need.askOwner}</p>}
         <div className="xn__a">

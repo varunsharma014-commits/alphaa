@@ -2,9 +2,22 @@ import type { Metadata } from "next"
 import Link from "next/link"
 import { readApproveToken } from "@/lib/approve-token"
 import { approvalPreview } from "@/lib/approvals"
-import { ApproveButton } from "./ApproveButton"
+import { ApproveButton, HeldNote } from "./ApproveButton"
 import { db } from "@/lib/db"
-import { goLiveMode, isMemberRole, type Role } from "@/lib/team/permissions"
+import { can, goLiveMode, isMemberRole, type Role } from "@/lib/team/permissions"
+import { getAgentSettings } from "@/lib/agent/settings"
+import { connState } from "@/lib/needs"
+import { WAIT_ITEM, isWaiting, needFor, type Need, type WaitKind } from "@/lib/needs-rules"
+
+const WAIT_KIND: Record<"review" | "gbp" | "post", WaitKind> = { review: "review", gbp: "gbp", post: "site" }
+
+/** Already approved through this link (or in the app) and still waiting for its connection: the Need to show, else null. */
+async function heldNeed(brandId: string, kind: WaitKind, id: string, canConnect: boolean): Promise<Need | null> {
+  const s = await getAgentSettings(brandId)
+  if (!isWaiting(s.waiting, kind, id)) return null
+  const brand = await db.user.findUnique({ where: { id: brandId } })
+  return brand ? needFor(WAIT_ITEM[kind], await connState(brand, { settings: s, canConnect })) : null
+}
 
 // Where "Approve & publish" in the weekly briefing email lands. The link names
 // one item; the owner sees exactly what goes live and taps once more to publish
@@ -25,6 +38,8 @@ export default async function ApprovePage({ searchParams }: { searchParams: Prom
     role = m && isMemberRole(m.role) ? m.role : null
   }
   const mode = goLiveMode(role)
+  // Approved earlier with its connection missing: say so instead of asking again (lib/needs.ts).
+  const held = claim && item && !item.done && mode === "publish" ? await heldNeed(claim.u, WAIT_KIND[claim.k], claim.i, role ? can(role, "connect") : false).catch(() => null) : null
 
   return (
     <main className="min-h-screen flex items-start justify-center px-4 py-12 bg-white text-black">
@@ -41,6 +56,8 @@ export default async function ApprovePage({ searchParams }: { searchParams: Prom
             <div className="whitespace-pre-wrap border border-neutral-200 rounded-2xl p-4 text-[15px] leading-relaxed mb-5 max-h-[50vh] overflow-auto">{item.text}</div>
             {item.done ? (
               <p className="font-medium">Already published. Nothing else to do.</p>
+            ) : held ? (
+              <HeldNote need={held} />
             ) : (
               <ApproveButton token={t} kind={claim.k} id={claim.i} {...(mode === "approve" ? { label: "Approve for a publisher", busyLabel: "Approving…" } : {})} />
             )}

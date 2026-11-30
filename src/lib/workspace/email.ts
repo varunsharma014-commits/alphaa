@@ -30,6 +30,8 @@ export type EmailTool = { configured: boolean; connection: IntegrationView | nul
 export type EmailData = {
   /** No email platform connected: the same moment-of-need ask as everywhere else (lib/needs.ts). */
   need?: import("@/lib/needs-rules").Need | null
+  /** This month's email was approved with no platform connected: it goes in as a draft once one is (lib/needs.ts). */
+  issueWaiting?: boolean
   address: string | null
   auto: boolean
   campaigns: CampaignCard[]
@@ -69,7 +71,8 @@ export async function getEmailData(user: User): Promise<EmailData> {
   })
   // This month's note: the newest draft if it's under a month old, else write one in the background
   // (the existing writer: facts-only claims, no invented offers). One write per brand at a time.
-  const newestDraft = rows.find((r) => r.c.status === "draft")
+  const heldIds = new Set((settings.waiting ?? []).filter((w) => w.kind === "email").map((w) => w.id))
+  const newestDraft = rows.find((r) => r.c.status === "draft" && heldIds.has(r.id)) ?? rows.find((r) => r.c.status === "draft")
   const fresh = newestDraft && Date.now() - newestDraft.createdAt.getTime() < 30 * 86_400_000 ? newestDraft : null
   let writingIssue = writing.has(user.id)
   if (!fresh && !writingIssue) {
@@ -78,7 +81,8 @@ export async function getEmailData(user: User): Promise<EmailData> {
     void runAsUser(user.id, async () => {
       const avoid = rows.filter((r) => r.c.status === "handed").slice(0, 4).map((r) => r.c.subject)
       const c = await writeCampaign(user.id, { avoid })
-      for (const d of rows.filter((r) => r.c.status === "draft")) await updateCampaign(d.id, { status: "deleted" })
+      // An email the owner approved that waits for a platform is never thrown away.
+      for (const d of rows.filter((r) => r.c.status === "draft" && !heldIds.has(r.id))) await updateCampaign(d.id, { status: "deleted" })
       await createCampaign(user.id, { v: 1, status: "draft", ...c })
     }).catch((e) => console.error("[workspace/email] issue", e instanceof Error ? e.message : e)).finally(() => setTimeout(() => writing.delete(user.id), 60_000))
   }
@@ -102,6 +106,7 @@ export async function getEmailData(user: User): Promise<EmailData> {
   }) ?? null
   return {
     need: await import("@/lib/needs").then((m) => m.needForItem(user, "email")).catch(() => null),
+    issueWaiting: !!fresh && heldIds.has(fresh.id),
     address,
     auto: settings.autopilot?.email === "auto",
     campaigns,

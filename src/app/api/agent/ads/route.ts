@@ -6,7 +6,8 @@ import { z } from "zod"
 import { currentUser } from "@/lib/connector/user"
 import { hasGrowth } from "@/lib/billing"
 import { agent, type Message } from "@/lib/agent/types"
-import { getAgentSettings } from "@/lib/agent/settings"
+import { getAgentSettings, saveAgentSettings } from "@/lib/agent/settings"
+import { adsThreadMessages } from "@/lib/agent/ads-thread"
 import { gadsAvailable } from "@/lib/gads/oauth"
 import { adsErrorText, forgetToken } from "@/lib/gads/client"
 import { pickAccount } from "@/lib/gads/connect"
@@ -34,6 +35,8 @@ const body = z.discriminatedUnion("op", [
   z.object({ op: z.literal("tune_skip"), id }),
   z.object({ op: z.literal("tune_undo"), id }),
   z.object({ op: z.literal("disconnect") }),
+  // "Where should I run your ads?" answered in the chat: the same setting as the Ads page.
+  z.object({ op: z.literal("where"), choice: z.enum(["meta", "google", "both"]) }),
 ])
 
 export async function GET() {
@@ -46,10 +49,20 @@ export async function GET() {
 export async function POST(req: Request) {
   const user = await currentUser()
   if (!user) return NextResponse.json({ error: "Unauthorized" }, { status: 401 })
-  if (!hasGrowth(user)) return NextResponse.json({ error: "Google Ads comes with the Growth plan." }, { status: 403 })
-  if (!gadsAvailable(user)) return NextResponse.json({ error: "Google Ads opens soon." }, { status: 403 })
   let input: z.infer<typeof body>
   try { input = body.parse(await req.json()) } catch { return NextResponse.json({ error: "That doesn’t look right." }, { status: 400 }) }
+  if (input.op === "where") {
+    // The platform choice (settings adsPlatforms, same as POST /api/workspace/needs op "ads"). It
+    // connects nothing and spends nothing; the ad account allowance is enforced when an account is picked.
+    if (!hasGrowth(user)) return NextResponse.json({ error: "Ads come with the Growth plan." }, { status: 403 })
+    const no = await requireCan("ads")
+    if (no) return no
+    await saveAgentSettings(user.id, { adsPlatforms: { choice: input.choice, at: new Date().toISOString() } })
+    const said = input.choice === "both" ? "Both it is: Google, and Facebook & Instagram." : input.choice === "meta" ? "Facebook & Instagram it is." : "Google it is."
+    return NextResponse.json({ messages: await adsThreadMessages(user, said) })
+  }
+  if (!hasGrowth(user)) return NextResponse.json({ error: "Google Ads comes with the Growth plan." }, { status: 403 })
+  if (!gadsAvailable(user)) return NextResponse.json({ error: "Google Ads opens soon." }, { status: 403 })
   // Teams (lib/team/routes.ts "self"): what this op needs.
   const denied = await requireCan(({ pick: "connect", disconnect: "connect", plan: "create" } as Record<string, Action>)[input.op] ?? "ads")
   if (denied) return denied

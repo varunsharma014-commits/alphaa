@@ -50,6 +50,10 @@ export type Need = {
   approved: string
   /** The status the item carries until then. */
   waiting: string
+  /** What gets connected, in words: "your Google listing". */
+  thing: string
+  /** Approved where the ask can't sit beside the work (the email link, the team queue): "Approved. It goes out as soon as your Google listing is connected." */
+  held: string
   options: NeedOption[]
   alts: NeedAlt[]
   /** "Send this to my web person": which steps email goes out (null = nothing technical here). */
@@ -67,6 +71,14 @@ export const planCovers = (kind: ItemKind, tier: PlanTier) => tier !== "starter"
 
 export const NEED_OF: Record<ItemKind, NeedKey> = { social: "social", gbp: "google", review: "google", calls: "google", site: "site", email: "email", leads: "tracking", searches: "search", visits: "analytics" }
 export const isConnected = (key: NeedKey, st: ConnState) => (key === "tracking" ? st.tracking : key === "search" ? st.search : key === "analytics" ? st.analytics : st[key])
+
+/** The one sentence an approval gets when its connection is missing and the ask can't sit beside the work. */
+export function heldLine(kind: ItemKind, thing: string, soon = false): string {
+  if (soon) return "Approved. It goes out as soon as posting to your accounts opens."
+  if (kind === "email") return `Approved. It goes into ${thing} as a draft as soon as one is connected.`
+  if (kind === "review") return `Approved. Your reply is posted as soon as ${thing} is connected.`
+  return `Approved. It goes out as soon as ${thing} is connected.`
+}
 
 const list = (xs: string[]) => (xs.length <= 1 ? xs.join("") : `${xs.slice(0, -1).join(", ")} or ${xs[xs.length - 1]}`)
 const GOOGLE = "/api/integrations/google/connect?go=1&want="
@@ -98,6 +110,8 @@ export function needFor(kind: ItemKind, st: ConnState): Need | null {
       key, kind, title,
       approved: o.soon ? `Approved. ${title}` : `Approved. ${title}.`,
       waiting: WAITING_TEXT,
+      thing: o.thing,
+      held: heldLine(kind, o.thing, !!o.soon),
       options: st.canConnect ? o.options : [],
       alts: o.alts ?? [],
       handoff: st.canConnect ? o.handoff ?? null : null,
@@ -149,9 +163,13 @@ export function essentials(o: { local: boolean }): SetupStepKey[] {
 }
 
 // ── Approvals that wait for a connection ────────────────────────────────────
-export type WaitKind = "social" | "gbp" | "site"
+export type WaitKind = "social" | "gbp" | "site" | "review" | "email"
+export const WAIT_KINDS: WaitKind[] = ["social", "gbp", "site", "review", "email"]
+export const isWaitKind = (v: unknown): v is WaitKind => typeof v === "string" && (WAIT_KINDS as string[]).includes(v)
 export type Waiting = { kind: WaitKind; id: string; at: string; title?: string | null; /** Why it didn't go out when its connection was made (shown, retried on the next connect). */ problem?: string | null }
-export const WAIT_NEED: Record<WaitKind, NeedKey> = { social: "social", gbp: "google", site: "site" }
+export const WAIT_NEED: Record<WaitKind, NeedKey> = { social: "social", gbp: "google", site: "site", review: "google", email: "email" }
+/** The piece of work each waiting kind is (what `needFor` is asked about). */
+export const WAIT_ITEM: Record<WaitKind, ItemKind> = { social: "social", gbp: "gbp", site: "site", review: "review", email: "email" }
 const MAX_WAITING = 60
 
 export function addWaiting(cur: Waiting[] | null | undefined, w: Waiting): Waiting[] {
@@ -164,6 +182,24 @@ export const isWaiting = (cur: Waiting[] | null | undefined, kind: WaitKind, id:
 export const releasable = (cur: Waiting[] | null | undefined, made: NeedKey[]): Waiting[] => (cur ?? []).filter((w) => made.includes(WAIT_NEED[w.kind]))
 /** Waiting approvals whose connection is still missing (one that is connected again is no longer blocked by it). */
 export const blocked = (cur: Waiting[] | null | undefined, st: ConnState): Waiting[] => (cur ?? []).filter((w) => !isConnected(WAIT_NEED[w.kind], st))
+
+/** How many approved pieces a missing connection is holding back. */
+export const waitingBlocked = (cur: Waiting[] | null | undefined, st: Pick<ConnState, "social" | "google" | "site" | "email">): number => (cur ?? []).filter((w) => !st[WAIT_NEED[w.kind] as "social" | "google" | "site" | "email"]).length
+
+/**
+ * The line on the connection's result card once the waiting approvals went out. Posts go on the
+ * schedule, a review reply is posted, a customer email lands in their platform as a draft (never sent).
+ */
+export function releasedLine(sent: Partial<Record<WaitKind, number>>): string | null {
+  const n = (k: WaitKind) => Math.max(0, sent[k] ?? 0)
+  const posts = n("social") + n("gbp") + n("site"), replies = n("review"), emails = n("email")
+  const total = posts + replies + emails
+  if (!total) return null
+  if (replies === total) return replies === 1 ? "The reply you approved is posted now." : `The ${replies} replies you approved are posted now.`
+  if (emails === total) return emails === 1 ? "The email you approved is in your email platform as a draft now. You press send there, never me." : `The ${emails} emails you approved are in your email platform as drafts now. You press send there, never me.`
+  if (posts === total) return total === 1 ? "The item you approved is on the schedule now." : `The ${total} items you approved are on the schedule now.`
+  return `The ${total} items you approved are on their way now.`
+}
 
 /**
  * The sidebar badge on Tracking & Setup: only what blocks work the owner approved. Optional
@@ -249,4 +285,23 @@ export function adsView(o: { choice: AdsChoice | null | undefined; connected: { 
 export function bothNote(allowed: number): string {
   if (!Number.isFinite(allowed) || allowed >= 2) return "Both are covered by your plan."
   return `Your plan covers ${allowed} ad account${allowed === 1 ? "" : "s"} in total, so both means one extra ad account: ${EXTRA_AD_ACCOUNT_COPY}.`
+}
+
+// ── The chat ads thread follows the same choice ─────────────────────────────
+/**
+ * From the owner's choice on the Ads page ("Where should I run your ads?"): which platform's
+ * messages the chat shows, whether to ask that question first, and what adding the other one costs.
+ */
+export type AdsThreadPlan = { ask: boolean; show: ("meta" | "google")[]; add: { platform: "meta" | "google"; label: string; line: string } | null; note: string | null; bothLine: string }
+export const ADS_ADD_LABEL = { google: "Add Google Ads", meta: "Add Facebook & Instagram" } as const
+const ADS_NAME = { meta: "Facebook & Instagram", google: "Google" } as const
+export function adsThread(o: { choice: AdsChoice | null | undefined; connected: { meta: boolean; google: boolean }; allowed: number }): AdsThreadPlan {
+  const v = adsView(o)
+  return {
+    ask: v.ask,
+    show: v.show,
+    add: v.add ? { platform: v.add, label: ADS_ADD_LABEL[v.add], line: `Only ${ADS_NAME[v.show[0]]} for now. ${bothNote(o.allowed)}` } : null,
+    note: v.note,
+    bothLine: bothNote(o.allowed),
+  }
 }

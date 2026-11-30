@@ -20,9 +20,8 @@ import { autopilotMessages } from "@/lib/agent/autopilot"
 import { workMessages } from "@/lib/agent/worklog"
 import { socialThreadFor } from "@/lib/social/thread"
 import { channelsMessages } from "@/lib/agent/channels"
-import { adsMessages } from "@/lib/gads/thread"
+import { adsThreadMessages } from "@/lib/agent/ads-thread"
 import { adPlanMessages } from "@/lib/ad-strategy/thread"
-import { metaAdsMessages } from "@/lib/metaads/narration"
 import { emailMessages } from "@/lib/email-campaigns/narration"
 import { setupMessages } from "@/lib/agent/setup"
 import { imagesMessages } from "@/lib/agent/images-panel"
@@ -245,7 +244,8 @@ async function buildThreadInner(topic: Topic, userId: string): Promise<Thread> {
       return { autorun: [], messages: await adPlanMessages(user) }
 
     case "ads":
-      return { autorun: [], messages: [...(await adsMessages(user)), ...(await metaAdsMessages(user))] }
+      // Only the platform(s) the owner chose on the Ads page; none chosen = that question first.
+      return { autorun: [], messages: await adsThreadMessages(user) }
 
     case "autopilot":
       return { autorun: [], messages: await autopilotMessages(user) }

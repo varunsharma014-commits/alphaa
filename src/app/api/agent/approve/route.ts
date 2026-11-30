@@ -14,7 +14,9 @@ import { saveDraftText } from "@/lib/draft-versions"
 import { holdSitePost } from "@/lib/workspace/site-posts"
 import { getActor, type Actor } from "@/lib/team/actor"
 import { goLive, type ReviewKind } from "@/lib/team/review"
-import { goLiveMode, isMemberRole } from "@/lib/team/permissions"
+import { can, goLiveMode, isMemberRole } from "@/lib/team/permissions"
+import { heldBody, holdForConnection } from "@/lib/needs"
+import type { WaitKind } from "@/lib/needs-rules"
 
 // One-tap approvals from the briefing. Signed in: any of the brand's items, by the person's role
 // on the brand (lib/team/review.ts: publishers publish, reviewers approve for a publisher,
@@ -29,6 +31,7 @@ const body = z.object({
 })
 
 const REVIEW_KIND: Record<ApprovalKind, ReviewKind> = { review: "review", gbp: "gbp", post: "site" }
+const WAIT_KIND: Record<ApprovalKind, WaitKind> = { review: "review", gbp: "gbp", post: "site" }
 
 export async function POST(req: Request) {
   let input: z.infer<typeof body>
@@ -74,6 +77,18 @@ export async function POST(req: Request) {
       if (held) return held
     }
     const r = await approve(userId, input.kind, input.id, input.text)
+    // Everything is right except the connection: the OK is kept ("Approved, waiting for a
+    // connection") and it goes out as planned the moment it is connected (lib/needs.ts). Nothing
+    // is published here. From an email link there is no session, so the link's own person decides
+    // whether the connect button shows (the owner, or a member with connect rights).
+    if (!r.ok && r.need) {
+      const brand = await db.user.findUnique({ where: { id: userId } })
+      if (brand) {
+        if (input.text?.trim() && input.kind !== "post") await keepEdit(userId, input.kind, input.id, input.text.trim())
+        const held = await holdForConnection(brand, WAIT_KIND[input.kind], input.id, input.t ? { canConnect: actor ? can(actor, "connect") : true } : {})
+        return NextResponse.json(heldBody(held.need))
+      }
+    }
     if (!r.ok && r.banned) return NextResponse.json({ error: r.error, banned: r.banned, confirmBanned: true }, { status: 409 })
     return r.ok ? NextResponse.json({ ok: true, url: r.url ?? null }) : NextResponse.json({ error: r.error, ...(r.quota ? { quota: true, buy: true } : {}) }, { status: r.quota ? 429 : 400 })
   } catch (err) {

@@ -20,7 +20,7 @@ import { gaScopeAllowed } from "@/lib/google"
 import { can } from "@/lib/team/permissions"
 import { getActor } from "@/lib/team/actor"
 import {
-  WAIT_NEED, addWaiting, blocked, dropWaiting, needFor, releasable,
+  WAIT_ITEM, WAIT_KINDS, WAIT_NEED, addWaiting, blocked, dropWaiting, needFor, releasable, waitingBlocked,
   type ConnState, type ItemKind, type Need, type NeedKey, type SocialProviderKey, type WaitKind, type Waiting,
 } from "@/lib/needs-rules"
 
@@ -69,8 +69,6 @@ export async function needsFor<K extends ItemKind>(user: User, kinds: K[], st?: 
   return Object.fromEntries(kinds.map((k) => [k, needFor(k, state)])) as Record<K, Need | null>
 }
 
-const ITEM_OF: Record<WaitKind, ItemKind> = { social: "social", gbp: "gbp", site: "site" }
-
 async function titleOf(userId: string, kind: WaitKind, id: string): Promise<string | null> {
   if (kind === "social") {
     const r = await db.mockActivity.findFirst({ where: { id, userId, type: "social_post" }, select: { metadata: true } })
@@ -81,6 +79,14 @@ async function titleOf(userId: string, kind: WaitKind, id: string): Promise<stri
     const g = await db.gbpPost.findFirst({ where: { id, userId }, select: { content: true } })
     return g?.content.slice(0, 90) ?? null
   }
+  if (kind === "review") {
+    const r = await db.gmbReview.findFirst({ where: { id, userId }, select: { authorName: true } })
+    return r ? `Reply to ${r.authorName}’s review`.slice(0, 90) : null
+  }
+  if (kind === "email") {
+    const c = await import("@/lib/email-campaigns/store").then((m) => m.getCampaign(userId, id))
+    return c ? `Email: ${c.c.subject}`.slice(0, 90) : null
+  }
   const d = await db.mockActivity.findFirst({ where: { id, userId, type: "post_draft" }, select: { metadata: true } })
   return ((d?.metadata ?? {}) as { title?: string }).title?.slice(0, 90) ?? null
 }
@@ -90,11 +96,16 @@ async function titleOf(userId: string, kind: WaitKind, id: string): Promise<stri
  * ("Approved, waiting for a connection") and say what to connect. Nothing is published or
  * scheduled; `releaseWaiting` sends it as planned the moment the connection is made.
  */
-export async function holdForConnection(user: User, kind: WaitKind, id: string): Promise<{ waiting: Waiting; need: Need | null }> {
+export async function holdForConnection(user: User, kind: WaitKind, id: string, o: { /** No session (an email link): say whether this person may connect. */ canConnect?: boolean } = {}): Promise<{ waiting: Waiting; need: Need | null }> {
   const s = await getAgentSettings(user.id)
   const w: Waiting = { kind, id, at: new Date().toISOString(), title: await titleOf(user.id, kind, id).catch(() => null) }
   await saveAgentSettings(user.id, { waiting: addWaiting(s.waiting, w) })
-  return { waiting: w, need: await needForItem(user, ITEM_OF[kind], await connState(user, { settings: s })) }
+  return { waiting: w, need: await needForItem(user, WAIT_ITEM[kind], await connState(user, { settings: s, canConnect: o.canConnect })) }
+}
+
+/** The answer every approval route gives when it kept the OK instead of publishing (200, nothing went out). */
+export function heldBody(need: Need | null): { ok: true; waiting: true; at: null; need: Need | null; message: string } {
+  return { ok: true, waiting: true, at: null, need, message: need?.held ?? "Approved. It goes out as soon as its connection is made." }
 }
 
 /** The owner changed their mind (Undo): the piece goes back to a plain draft. */
@@ -103,8 +114,29 @@ export async function dropHeld(userId: string, kind: WaitKind, id: string): Prom
   if (s.waiting?.some((w) => w.kind === kind && w.id === id)) await saveAgentSettings(userId, { waiting: dropWaiting(s.waiting, kind, id) })
 }
 
-const PAYOFF_NEED: Record<string, NeedKey> = { google: "google", site: "site", social: "social" }
-const GONE = /isn’t here any more/
+const PAYOFF_NEED: Record<string, NeedKey> = { google: "google", site: "site", social: "social", email: "email" }
+const GONE = /isn’t here any more|isn’t a draft any more/
+
+type Sent = { ok: true } | { ok: false; error: string; /** Its connection still isn't usable: it keeps waiting. */ still?: boolean }
+/** One approved piece through its usual approval path. Nothing new is decided here: the owner already said yes. */
+async function sendWaiting(userId: string, w: Waiting): Promise<Sent> {
+  if (w.kind === "review") {
+    // The reply the owner approved (their edit was kept as the newest draft) is posted to Google.
+    const r = await import("@/lib/approvals").then((m) => m.approveReviewReply(userId, w.id))
+    return r.ok ? { ok: true } : { ok: false, error: r.error, still: !!r.need }
+  }
+  if (w.kind === "email") {
+    // Into their platform as a DRAFT, never scheduled or sent: they press send there.
+    const { readyPlatform, pushCampaign } = await import("@/lib/email-integrations/client")
+    const p = await readyPlatform(userId)
+    if (!p) return { ok: false, error: "Pick the list it goes to first.", still: true }
+    const r = await pushCampaign(userId, p, w.id)
+    return r.ok ? { ok: true } : { ok: false, error: r.error, still: /Pick which list|Connect .* first/.test(r.error) }
+  }
+  const { scheduleMade } = await import("@/lib/workspace/schedule")
+  const r = await scheduleMade(userId, w.kind, w.id, false)
+  return r.ok ? { ok: true } : { ok: false, error: r.error, still: !!r.need }
+}
 
 /**
  * A connection was just made (every connect callback runs its payoff, lib/agent/payoff.ts):
@@ -113,28 +145,31 @@ const GONE = /isn’t here any more/
  * any account existed are pointed at the new accounts. A piece that can't go (a banned word, a
  * [placeholder]) goes back to its usual queue with the reason on record.
  */
-export async function releaseWaiting(userId: string, keys: string[]): Promise<{ sent: number; kept: number }> {
+export async function releaseWaiting(userId: string, keys: string[]): Promise<{ sent: number; kept: number; byKind: Partial<Record<WaitKind, number>> }> {
+  const byKind: Partial<Record<WaitKind, number>> = {}
   const made = keys.map((k) => PAYOFF_NEED[k]).filter((k): k is NeedKey => !!k)
-  if (!made.length) return { sent: 0, kept: 0 }
+  if (!made.length) return { sent: 0, kept: 0, byKind }
   if (made.includes("social")) await adoptAccounts(userId).catch((e) => console.error("[needs] adopt", e instanceof Error ? e.message : e))
   const s = await getAgentSettings(userId)
   const todo = releasable(s.waiting, made)
-  if (!todo.length) return { sent: 0, kept: 0 }
-  const { scheduleMade } = await import("@/lib/workspace/schedule")
+  if (!todo.length) return { sent: 0, kept: 0, byKind }
   let sent = 0, kept = 0
   const problems: string[] = []
   let list = s.waiting ?? []
   for (const w of todo) {
-    const r = await scheduleMade(userId, w.kind, w.id, false).catch((e) => ({ ok: false as const, error: e instanceof Error ? e.message : "It didn’t go through." }))
+    const r: Sent = await sendWaiting(userId, w).catch((e) => ({ ok: false as const, error: e instanceof Error ? e.message : "It didn’t go through." }))
+    // What was connected can't take it yet (the custom script can't publish a page; an email
+    // platform with no list picked): the approval keeps waiting, nothing is lost.
+    if (!r.ok && r.still) continue
     // Connected now, so it no longer waits on a connection either way: sent, or back in its
     // usual "ready for your OK" queue with the reason on record.
     list = dropWaiting(list, w.kind, w.id)
-    if (r.ok) sent++
+    if (r.ok) { sent++; byKind[w.kind] = (byKind[w.kind] ?? 0) + 1 }
     else if (!GONE.test(r.error)) { kept++; problems.push(`${w.title ?? "One item"}: ${r.error}`.slice(0, 240)) }
   }
   await saveAgentSettings(userId, { waiting: list })
   if (sent || kept) await db.mockActivity.create({ data: { userId, type: "waiting_released", title: `Sent ${sent} approved item${sent === 1 ? "" : "s"} that waited for a connection`, metadata: { sent, kept, problems, keys: made } } }).catch(() => null)
-  return { sent, kept }
+  return { sent, kept, byKind }
 }
 
 /** Posts written before any social account was connected have nowhere to go: give them the active accounts. Drafts and waiting posts only. */
@@ -155,16 +190,20 @@ export async function waitingView(user: User, st?: ConnState, settings?: AgentSe
   if (!s.waiting?.length) return []
   const state = st ?? (await connState(user, { settings: s }))
   const open = blocked(s.waiting, state)
+  // One group per connection: a Google update and a review reply both wait for the listing.
   const groups: WaitingGroup[] = []
-  for (const kind of ["social", "gbp", "site"] as WaitKind[]) {
+  for (const kind of WAIT_KINDS) {
     const items = open.filter((w) => w.kind === kind)
-    const need = items.length ? needFor(ITEM_OF[kind], state) : null
+    if (!items.length) continue
+    const same = groups.find((g) => g.need.key === WAIT_NEED[kind])
+    if (same) { same.items.push(...items); continue }
+    const need = needFor(WAIT_ITEM[kind], state)
     if (need) groups.push({ need, items })
   }
   return groups
 }
 
 /** How many approved pieces a missing connection is holding back (the sidebar badge). Settings only: no outside calls. */
-export function waitingCount(s: AgentSettings, st: Pick<ConnState, "social" | "google" | "site">): number {
-  return (s.waiting ?? []).filter((w) => !st[WAIT_NEED[w.kind] as "social" | "google" | "site"]).length
+export function waitingCount(s: AgentSettings, st: Pick<ConnState, "social" | "google" | "site"> & { /** Not known without a read: an email only waits while its platform can't take it, so it counts. */ email?: boolean }): number {
+  return waitingBlocked(s.waiting, { ...st, email: st.email ?? false })
 }

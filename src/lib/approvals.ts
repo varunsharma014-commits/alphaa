@@ -15,11 +15,12 @@ import { markPublished, textToPublish } from "@/lib/draft-versions"
 import { enforce, finishReview } from "@/lib/guardrails"
 import { ownerBannedHit } from "@/lib/owner-edit-check"
 import { originalityGate } from "@/lib/originality"
+import { getAgentSettings } from "@/lib/agent/settings"
 
 const anthropic = claudeFor("approvals")
 
 export type ApprovalKind = "review" | "gbp" | "post"
-export type ApprovalResult = { ok: true; url?: string | null } | { ok: false; error: string; /** Out of a plan quota: the dashboard offers "Buy more". */ quota?: boolean; /** The owner's text uses one of their banned words: they confirm, then it's sent again (lib/owner-edit-check.ts). */ banned?: string; /** Held by the originality check (lib/originality.ts): "Rewrite these lines". */ held?: boolean }
+export type ApprovalResult = { ok: true; url?: string | null } | { ok: false; error: string; /** Out of a plan quota: the dashboard offers "Buy more". */ quota?: boolean; /** The owner's text uses one of their banned words: they confirm, then it's sent again (lib/owner-edit-check.ts). */ banned?: string; /** Held by the originality check (lib/originality.ts): "Rewrite these lines". */ held?: boolean; /** The ONLY thing wrong is the missing connection: the caller keeps the approval waiting (lib/needs.ts holdForConnection). */ need?: "google" | "site" }
 
 /** Review replies are written ahead of time (overnight) and kept here until approved. */
 export const REVIEW_DRAFT = "review_draft"
@@ -97,7 +98,7 @@ export async function approveReviewReply(userId: string, reviewId: string, rawTe
   const hit = await ownerBannedHit(userId, [text])
   if (hit) return { ok: false, error: hit.message, banned: hit.word }
   const integration = await db.integration.findUnique({ where: { userId } })
-  if (!integration?.gmbAccountId || !integration.gmbLocationId) return { ok: false, error: "Your Google listing isn’t connected." }
+  if (!integration?.gmbAccountId || !integration.gmbLocationId) return { ok: false, error: "Your Google listing isn’t connected.", need: "google" }
   const result = await postReviewReply(integration, review.reviewId, text)
   if (!result.success) return { ok: false, error: "Google didn’t accept the reply. Nothing was posted." }
   await db.gmbReview.update({ where: { id: review.id }, data: { reply: text } })
@@ -116,7 +117,7 @@ export async function approveGbpPost(userId: string, postId: string, text?: stri
   const hit = await ownerBannedHit(userId, [content])
   if (hit) return { ok: false, error: hit.message, banned: hit.word }
   const integration = await db.integration.findUnique({ where: { userId } })
-  if (!integration?.gmbAccountId || !integration.gmbLocationId) return { ok: false, error: "Your Google listing isn’t connected." }
+  if (!integration?.gmbAccountId || !integration.gmbLocationId) return { ok: false, error: "Your Google listing isn’t connected.", need: "google" }
   if (content !== post.content) await db.gbpPost.update({ where: { id: post.id }, data: { content } })
   // One Google post on the plan's publish quota (lib/quotas.ts publish:gbp).
   const q = await checkQuota(userId, "publish:gbp")
@@ -133,6 +134,13 @@ export async function approveGbpPost(userId: string, postId: string, text?: stri
   return { ok: true }
 }
 
+const NO_SITE = "Your website isn’t connected yet."
+/** A site I can publish to (WordPress, Webflow, Shopify, Wix). The custom script alone can't publish. */
+async function canPublishToSite(userId: string): Promise<boolean> {
+  const s = await getAgentSettings(userId)
+  return !!(s.wp || s.site?.platform)
+}
+
 /** Publish a drafted website post (a post_draft row) to the connected site. */
 export async function approveSitePost(userId: string, draftId: string, text?: string): Promise<ApprovalResult> {
   const [user, draft] = await Promise.all([
@@ -147,6 +155,7 @@ export async function approveSitePost(userId: string, draftId: string, text?: st
     // A refresh is long-form too: it goes through the originality check (a link fix doesn't).
     const gate = await originalityGate(userId, { draftId })
     if (!gate.ok) return { ok: false, error: gate.error, held: true }
+    if (!(await canPublishToSite(userId))) return { ok: false, error: NO_SITE, need: "site" }
     const { publishRefreshDraft } = await import("@/lib/seo/refresh")
     const r = await publishRefreshDraft(userId, draftId)
     return r.ok ? { ok: true, url: r.url } : { ok: false, error: r.error, ...(r.quota ? { quota: true } : {}) }
@@ -163,6 +172,8 @@ export async function approveSitePost(userId: string, draftId: string, text?: st
   // Too close to another page = held as a draft with the reason (Autopilot and the owner alike).
   const gate = await originalityGate(userId, { draftId, text: pub.markdown })
   if (!gate.ok) return { ok: false, error: gate.error, held: true }
+  // Everything else is right and there is nowhere to publish it: the approval can wait for the site.
+  if (!(await canPublishToSite(userId))) return { ok: false, error: NO_SITE, need: "site" }
   const res = await pushChange(user, { op: "post", title: pub.title, text: pub.markdown, draftId })
   const data = (await res.json().catch(() => ({}))) as { url?: string; error?: string }
   if (!res.ok || !data.url) return { ok: false, error: data.error ?? "Your site didn’t accept it. Nothing changed.", ...(res.status === 429 ? { quota: true } : {}) }

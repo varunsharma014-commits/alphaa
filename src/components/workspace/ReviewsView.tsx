@@ -5,6 +5,8 @@ import { useRouter } from "next/navigation"
 import { toast } from "@/lib/workspace/events"
 import { Button, EmptyState, Glyph, PageHeader, Pill, PlanGate, SectionHeader, StatRow, StatTile, TextArea, When } from "./ui"
 import { GoogleListingConnect } from "./GoogleListingConnect"
+import { NeedConnection } from "./NeedConnection"
+import type { Need } from "@/lib/needs-rules"
 import "./detail.css"
 
 // Google reviews: rating up top, then every review that still needs a reply with my draft right
@@ -26,6 +28,10 @@ export type ReviewsData = {
   canReply: boolean
   location: string | null
   reviews: ReviewItem[]
+  /** The listing isn't connected but its reviews are still here: what to connect (lib/needs.ts). */
+  need?: Need | null
+  /** Replies already approved that wait for the listing. */
+  waitingIds?: string[]
 }
 
 function Stars({ n }: { n: number }) {
@@ -44,13 +50,13 @@ function ReviewHead({ r }: { r: ReviewItem }) {
   )
 }
 
-function ReplyBox({ r, onPosted }: { r: ReviewItem; onPosted: (text: string) => void }) {
+function ReplyBox({ r, onPosted, need = null, held = false, onHeld }: { r: ReviewItem; onPosted: (text: string) => void; /** Listing not connected: approving keeps the OK. */ need?: Need | null; held?: boolean; onHeld?: (on: boolean, need?: Need | null) => void }) {
   const [text, setText] = useState(r.draft ?? "")
   const [editing, setEditing] = useState(false)
   const [busy, setBusy] = useState<"write" | "post" | null>(null)
   const [error, setError] = useState<string | null>(null)
 
-  async function call(body: object): Promise<{ reply?: string; success?: boolean; error?: string; review?: boolean; message?: string } | null> {
+  async function call(body: object): Promise<{ reply?: string; success?: boolean; error?: string; review?: boolean; message?: string; waiting?: boolean; need?: Need | null } | null> {
     const res = await fetch(`/api/gbp/reviews/${r.id}/reply`, { method: "POST", headers: { "Content-Type": "application/json" }, body: JSON.stringify(body) })
     const data = await res.json().catch(() => null)
     if (!res.ok) throw new Error(data?.error ?? "That didn’t work this time. Try again in a minute.")
@@ -73,9 +79,31 @@ function ReplyBox({ r, onPosted }: { r: ReviewItem; onPosted: (text: string) => 
     try {
       const d = await call({ action: "post", text: t })
       if (d?.review) { toast(d.message ?? "Sent for review."); return }
+      // Approved with the listing not connected: the OK and these exact words are kept.
+      if (d?.waiting) { setEditing(false); onHeld?.(true, d.need ?? null); toast(d.need?.held ?? d.message ?? "Approved. Your reply is posted as soon as your Google listing is connected."); return }
       toast("Reply posted to your Google listing")
       onPosted(t)
     } catch (e) { setError(e instanceof Error ? e.message : String(e)) } finally { setBusy(null) }
+  }
+
+  async function undo() {
+    const res = await fetch("/api/workspace/needs", { method: "POST", headers: { "Content-Type": "application/json" }, body: JSON.stringify({ op: "undo", kind: "review", id: r.id }) }).catch(() => null)
+    if (!res?.ok) return toast("That didn’t go through. Nothing changed.")
+    onHeld?.(false)
+    toast("Back to a draft")
+  }
+
+  if (held) {
+    return (
+      <div className="xp-stack">
+        <div className="xp-reply"><div className="xp-reply__k">My reply · approved, posted once your Google listing is connected</div><p>{text}</p></div>
+        <div className="xp-row-actions">
+          <Pill tone="warn" dot>{need?.waiting ?? "Approved, waiting for a connection"}</Pill>
+          <Button onClick={() => { navigator.clipboard?.writeText(text).then(() => toast("Copied"), () => toast("Couldn’t copy")) }}>Copy it</Button>
+          <Button variant="undo" onClick={() => void undo()}>Undo</Button>
+        </div>
+      </div>
+    )
   }
 
   if (!text && !editing) {
@@ -93,10 +121,10 @@ function ReplyBox({ r, onPosted }: { r: ReviewItem; onPosted: (text: string) => 
       {editing ? (
         <TextArea value={text} onChange={(e) => setText(e.target.value)} aria-label={`Reply to ${r.author}`} disabled={busy === "post"} autoFocus />
       ) : (
-        <div className="xp-reply"><div className="xp-reply__k">My reply · nothing is posted until you tap Post</div><p>{text}</p></div>
+        <div className="xp-reply"><div className="xp-reply__k">{need ? "My reply · nothing is posted until you approve it and your listing is connected" : "My reply · nothing is posted until you tap Post"}</div><p>{text}</p></div>
       )}
       <div className="xp-row-actions">
-        <Button variant="primary" loading={busy === "post"} disabled={!text.trim() || busy === "write"} onClick={post}>{busy === "post" ? "Posting" : "Post reply"}</Button>
+        <Button variant="primary" loading={busy === "post"} disabled={!text.trim() || busy === "write"} onClick={post}>{need ? (busy === "post" ? "Approving" : "Approve reply") : busy === "post" ? "Posting" : "Post reply"}</Button>
         {editing ? <Button onClick={() => setEditing(false)} disabled={!!busy || !text.trim()}>Done editing</Button> : <Button onClick={() => setEditing(true)} disabled={!!busy}>Edit</Button>}
         <Button variant="undo" loading={busy === "write"} disabled={busy === "post"} onClick={write}>Write another</Button>
       </div>
@@ -109,8 +137,13 @@ export function ReviewsView({ data, action }: { data: ReviewsData; action?: Reac
   const router = useRouter()
   const [posted, setPosted] = useState<Record<string, string>>({})
   const [showAll, setShowAll] = useState(false)
+  const [held, setHeld] = useState<Record<string, boolean>>(() => Object.fromEntries((data.waitingIds ?? []).map((id) => [id, true])))
+  const [heldNeed, setHeldNeed] = useState<Need | null>(null)
+  // Not connected, but replies can still be approved (they wait for the listing).
+  const need = !data.connected ? data.need ?? heldNeed : null
+  const heldCount = Object.values(held).filter(Boolean).length
 
-  if (!data.connected) {
+  if (!data.connected && !(need && data.canReply && data.reviews.some((r) => !r.reply))) {
     return (
       <GoogleListingConnect
         kind="review"
@@ -144,6 +177,9 @@ export function ReviewsView({ data, action }: { data: ReviewsData; action?: Reac
             <StatTile label="New this week" value={fresh} />
           </StatRow>
 
+          {/* The listing isn't connected: the same ask as everywhere else, beside the replies it unlocks. */}
+          {need && <NeedConnection need={need} approved={heldCount > 0} count={heldCount || undefined} />}
+
           <SectionHeader title="Needs a reply" sub={needs.length ? undefined : "You’re all caught up."} end={needs.length ? <Pill tone="warn">{needs.length} waiting</Pill> : <Pill tone="ok" dot>All answered</Pill>} />
           {needs.length > 0 && !data.canReply && <PlanGate plan="Pro" title="Replies come with the Pro plan" text="I write a reply for every review and post it once you say OK." />}
           {needs.length > 0 && (
@@ -152,7 +188,7 @@ export function ReviewsView({ data, action }: { data: ReviewsData; action?: Reac
                 <article key={r.id} className="xp-rev">
                   <ReviewHead r={r} />
                   {r.comment ? <p className="xp-rev__c">{r.comment}</p> : <p className="ax-p">No written comment, only a rating.</p>}
-                  {data.canReply && <ReplyBox r={r} onPosted={(t) => { setPosted((p) => ({ ...p, [r.id]: t })); router.refresh() }} />}
+                  {data.canReply && <ReplyBox r={r} need={need} held={!!held[r.id]} onHeld={(on, n) => { setHeld((h) => ({ ...h, [r.id]: on })); if (n) setHeldNeed(n) }} onPosted={(t) => { setPosted((p) => ({ ...p, [r.id]: t })); router.refresh() }} />}
                 </article>
               ))}
             </div>

@@ -93,9 +93,18 @@ export function BriefingView({ data, notice, lead }: { data: BriefingData; notic
     const res = it.kind === "social"
       ? await fetch("/api/workspace/schedule", { method: "POST", headers: { "Content-Type": "application/json" }, body: JSON.stringify({ kind: "social", id: it.id, window: false }) }).catch(() => null)
       : await fetch("/api/agent/approve", { method: "POST", headers: { "Content-Type": "application/json" }, body: JSON.stringify({ kind: it.kind === "site" ? "post" : it.kind, id: it.id }) }).catch(() => null)
-    const d = (await res?.json().catch(() => null)) as { error?: string; review?: string; message?: string } | null
+    const d = (await res?.json().catch(() => null)) as { error?: string; review?: string; message?: string; waiting?: boolean; need?: Need | null } | null
     setBusy(null)
     if (!res?.ok) return toast(d?.error ?? "That didn’t go through. Nothing changed.")
+    // Approved with its connection missing: the OK is kept and the ask (connect, or "Ask your
+    // account owner…") shows at the top with the other waiting approvals.
+    if (d?.waiting) {
+      setTeamDone((x) => ({ ...x, [it.id]: d.need?.waiting ?? "Approved, waiting for a connection" }))
+      if (d.need) setPlanNeeds((cur) => (cur.some((n) => n.key === d.need!.key) ? cur : [...cur, d.need!]))
+      toast(d.need?.held ?? d.message ?? "Approved. It goes out as soon as its connection is made.")
+      router.refresh()
+      return
+    }
     setTeamDone((x) => ({ ...x, [it.id]: d?.review ? "Approved, waiting for a publisher" : "Done" }))
     toast(d?.review ? "Approved" : "Done")
   }
@@ -233,7 +242,7 @@ export function BriefingView({ data, notice, lead }: { data: BriefingData; notic
                         <Button variant="primary" size="sm" loading={busy === `t:${it.id}`} onClick={() => void teamGo(it)}>
                           {canPublish ? (it.kind === "social" ? "Approve & schedule" : "Approve & publish") : "Approve"}
                         </Button>
-                      ) : doneText ? <Pill tone="ok">{doneText}</Pill> : null}
+                      ) : doneText ? <Pill tone={/connection/.test(doneText) ? "warn" : "ok"} dot={/connection/.test(doneText)}>{doneText}</Pill> : null}
                     />
                   )
                 })}

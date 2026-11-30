@@ -8,6 +8,8 @@ import { pageTitle } from "@/lib/page-title"
 import { savedReviewDraft } from "@/lib/approvals"
 import { ReviewsView } from "@/components/workspace/ReviewsView"
 import { SyncReviewsButton } from "./SyncReviewsButton"
+import { getAgentSettings } from "@/lib/agent/settings"
+import { needForItem } from "@/lib/needs"
 
 export const metadata = { title: pageTitle("Reviews") }
 
@@ -24,7 +26,11 @@ export default async function ReviewsPage() {
   const canReply = hasPro(user)
   // The replies I already wrote overnight (review-drafts cron), shown inline so posting is one tap.
   const drafts = new Map<string, string | null>()
-  if (connected && canReply) {
+  // The listing can be disconnected while its reviews are still here: the replies can still be
+  // approved, and they wait for the listing (lib/needs.ts).
+  const open = user.gmbReviews.some((r) => !r.reply)
+  const [need, settings] = !connected && canReply && open ? await Promise.all([needForItem(user, "review").catch(() => null), getAgentSettings(user.id).catch(() => null)]) : [null, null]
+  if ((connected || need) && canReply) {
     await Promise.all(user.gmbReviews.filter((r) => !r.reply).slice(0, 30).map(async (r) => drafts.set(r.id, await savedReviewDraft(user.id, r.id).catch(() => null))))
   }
 
@@ -34,6 +40,8 @@ export default async function ReviewsPage() {
       data={{
         connected,
         canReply,
+        need,
+        waitingIds: (settings?.waiting ?? []).filter((w) => w.kind === "review").map((w) => w.id),
         location: user.integration?.gmbLocationName ?? null,
         reviews: user.gmbReviews.map((r) => ({
           id: r.id,
