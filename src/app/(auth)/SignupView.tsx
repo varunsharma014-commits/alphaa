@@ -5,7 +5,7 @@ import Link from "next/link"
 import { SignUp } from "@clerk/nextjs"
 import { clerkAppearance } from "@/lib/clerk-appearance"
 import { PLAN_PRICES } from "@/lib/constants"
-import { GUARANTEE_LINE, RENEWAL_LINE } from "@/lib/offer-copy"
+import { GUARANTEE_LINE, PATIENCE_LINE, RENEWAL_LINE } from "@/lib/offer-copy"
 import { GROWTH_FEATURES, PRO_FEATURES, STARTER_FEATURES } from "@/lib/plan-features"
 import { GROWTH_ON_SALE } from "@/lib/growth"
 import { localPrice } from "@/lib/local-price"
@@ -83,6 +83,7 @@ export function SignupView({ pick: fromUrl, explicit }: { pick: SignupPick; expl
           </div>
           <ul>{features.map((f) => <li key={f}>{f}</li>)}</ul>
         </div>
+        <p className="su__fine">{PATIENCE_LINE}</p>
         <p className="su__fine">{RENEWAL_LINE} <Link href="/pricing">Compare plans</Link></p>
       </aside>
       <div className="su__form">{form}</div>

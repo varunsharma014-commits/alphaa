@@ -9,6 +9,7 @@ import { hasPaidPlan } from "@/lib/billing"
 import { platformAvailability } from "@/lib/connector/availability"
 import { forgetReturn, landing, recallReturn } from "@/lib/connect-return"
 import { startPayoff } from "@/lib/agent/payoff"
+import { track } from "@/lib/track"
 
 export const dynamic = "force-dynamic"
 
@@ -120,6 +121,7 @@ export async function GET(req: NextRequest) {
     }
     // Pays off right away: I check the store and line up the first fix (lib/agent/payoff.ts).
     await startPayoff(user.id, ["site"]).catch(() => null)
+    void track(user.id, "connected", { what: ["site"], platform: "shopify" })
     return back({ connected: "shopify", payoff: "site" })
   } catch (e) {
     console.error("[shopify callback]", e instanceof Error ? e.message : e)

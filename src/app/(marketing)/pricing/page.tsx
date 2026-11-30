@@ -6,7 +6,7 @@ import { cn } from "@/lib/utils"
 import { V3Page, Frame, Section, ServicePills, FinalCta, type SvcKey } from "@/components/marketing/v3"
 import { ExBox, Note, Engines } from "@/components/marketing/v3/pages/Examples"
 import { plans, billingFaqs, planHref, ANNUAL_LABEL } from "./pricing-data"
-import { GUARANTEE_LINE, REFUND_LINE, RENEWAL_LINE } from "@/lib/offer-copy"
+import { GUARANTEE_LINE, PATIENCE_LINE, REFUND_LINE, RENEWAL_LINE } from "@/lib/offer-copy"
 import { GrowthWaitlist } from "@/components/common/GrowthWaitlist"
 
 
@@ -84,6 +84,7 @@ export default function PricingPage() {
                     {plan.waitlist
                       ? <GrowthWaitlist source="pricing" annual={annual} label={plan.cta} buttonClass={cn("v3-btn", !plan.highlight && "v3-btn--ghost")} />
                       : <Link href={href} className={cn("v3-btn", !plan.highlight && "v3-btn--ghost")}>{plan.cta}</Link>}
+                    <p className="pg-plan__fine">{PATIENCE_LINE}</p>
                     <p className="pg-plan__fine">{GUARANTEE_LINE} {RENEWAL_LINE} {REFUND_LINE}</p>
                     <ul>
                       {plan.features.map((f) => <li key={f}>{f}</li>)}

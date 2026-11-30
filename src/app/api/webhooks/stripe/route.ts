@@ -4,14 +4,16 @@ import { stripe, planFromPrice, planItem, extraAdAccounts } from "@/lib/stripe"
 import { activateCheckoutSession, saveAdAllowance } from "@/lib/plan-activation"
 import { packFor } from "@/lib/credit-rules"
 import { db } from "@/lib/db"
-import { sendPaymentFailureEmail } from "@/lib/email"
-import { formatCharge } from "@/emails/PaymentFailureEmail"
 import { resend } from "@/lib/resend"
 import { fromAs } from "@/lib/email-sender"
 import { noteInternal } from "@/lib/email-gate"
 import { logActivity } from "@/lib/activity"
 import { SUPPORT_EMAIL } from "@/lib/constants"
 import { sendAbandonedCheckoutEmail } from "@/lib/abandoned-checkout"
+import { onActivated, onPaymentFailed, onPaymentSucceeded, onSubscriptionDeleted, onSubscriptionUpdated, statusFor } from "@/lib/retention/run"
+
+// Retention side effects (lib/retention/run.ts) never fail the webhook: Stripe would retry the whole event.
+const quiet = (what: string, p: Promise<unknown>) => p.catch((e) => console.error(`[stripe] retention ${what}`, e instanceof Error ? e.message : e))
 
 export async function POST(req: NextRequest) {
   const body = await req.text()
@@ -32,7 +34,9 @@ export async function POST(req: NextRequest) {
       if (sub.subscription) {
         // Sets the plan (and, the first time, records the purchase and sends the welcome email).
         // Shared with the return from checkout, which may get here first: lib/plan-activation.ts.
-        await activateCheckoutSession(sub, "webhook")
+        const activated = await activateCheckoutSession(sub, "webhook")
+        // Someone who left and came back: the win-back stops, their saved work is all still there.
+        if (activated.ok) await quiet("reactivated", db.user.findMany({ where: { stripeCustomerId: customerId }, select: { id: true } }).then((rows) => onActivated(rows.map((r) => r.id))))
         await flagFirstMarketCustomer(customerId, sub.metadata?.market)
         // Start work now, not at the first page load (lib/first-run.ts). Background; never fails the webhook.
         await startWork({ stripeCustomerId: customerId })
@@ -88,16 +92,22 @@ export async function POST(req: NextRequest) {
     case "customer.subscription.updated": {
       // The event's price has metadata but an unexpanded product id; planFromPrice handles both.
       const plan = planFromPrice(planItem(sub.items?.data)?.price)
+      // "paused" while a pause the owner asked for is running (Stripe keeps the subscription "active").
+      const status = await statusFor(sub).catch(() => sub.status as string)
       await db.user.updateMany({
         where: { stripeSubscriptionId: sub.id },
-        data: { subscriptionStatus: sub.status, plan },
+        data: { subscriptionStatus: status, plan },
       })
+      // Cancel scheduled or undone on Stripe's own page, a pause that ended.
+      await quiet("updated", onSubscriptionUpdated(sub))
       await saveAdAllowance({ stripeSubscriptionId: sub.id }, sub.id, extraAdAccounts(sub.items?.data))
       // Moved up to Pro: the posts kept from the free check become real drafts (lib/free-check.ts).
       if (/pro|growth|full/i.test(plan)) await revealHeld({ stripeSubscriptionId: sub.id })
       break
     }
     case "customer.subscription.deleted": {
+      // Before the row is cleared: record why they left, hold anything scheduled, tell the founders.
+      await quiet("deleted", onSubscriptionDeleted(sub))
       await db.user.updateMany({
         where: { stripeSubscriptionId: sub.id },
         data: { subscriptionStatus: "cancelled", plan: "none" },
@@ -122,32 +132,18 @@ export async function POST(req: NextRequest) {
     }
     case "invoice.payment_succeeded": {
       await db.user.updateMany({
-        where: { stripeCustomerId: sub.customer as string },
+        // A paused plan stays paused; a plan that already ended is not switched back on by a late invoice.
+        where: { stripeCustomerId: sub.customer as string, stripeSubscriptionId: { not: null }, subscriptionStatus: { notIn: ["paused", "cancelled", "canceled"] } },
         data: { subscriptionStatus: "active" },
       })
+      await quiet("paid", onPaymentSucceeded(sub))
       break
     }
     case "invoice.payment_failed": {
-      const user = await db.user.findFirst({ where: { stripeCustomerId: sub.customer as string } })
-      if (user?.email) {
-        // The currency Stripe charged (EUR, GBP, AED customers too), never a bare "$".
-        const amount = formatCharge(sub.amount_due ?? 0, sub.currency)
-        const retryDate = sub.next_payment_attempt
-          ? new Date(sub.next_payment_attempt * 1000).toLocaleDateString("en-US", { month: "long", day: "numeric", year: "numeric" })
-          : null
-        try {
-          await sendPaymentFailureEmail(user.email, {
-            firstName: user.fullName?.trim().split(/\s+/)[0] || null,
-            // The business, never the person's name; null reads "your business".
-            businessName: user.businessName?.trim() || null,
-            amount,
-            retryDate,
-            updateUrl: `${process.env.NEXT_PUBLIC_APP_URL || "https://alphaa.app"}/dashboard/settings/billing`,
-          })
-        } catch (e) {
-          console.error("Payment failure email failed:", e)
-        }
-      }
+      // Reminder emails on day 0, 3 and 7 with the update-card link, a Briefing banner, and a note
+      // to the founders on day 7 (lib/retention/run.ts). Stripe's own retries fire this event
+      // again; only the first failure emails here, the rest come from /api/cron/retention.
+      await quiet("payment failed", onPaymentFailed(sub))
       break
     }
   }

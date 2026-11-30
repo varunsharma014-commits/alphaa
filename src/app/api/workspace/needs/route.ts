@@ -15,6 +15,7 @@ import { CONNECT_STEPS, connectEmail } from "@/lib/connect-handoff"
 import { codeBox, esc, sendAs, shell } from "@/lib/connector/mail"
 import { tagSnippet } from "@/lib/connector/script"
 import { realEmail } from "@/lib/sites"
+import { track } from "@/lib/track"
 
 // "Ask at the moment of need" (lib/needs.ts).
 // GET ?kind=social,gbp   what each kind of work needs that's missing: { needs: { social: Need | null, … }, waiting: [{ need, items }] }
@@ -73,6 +74,7 @@ export async function POST(req: Request) {
     const s = await getAgentSettings(user.id)
     const next = input.op === "unskip" ? [] : Array.from(new Set([...(s.connectSkipped ?? []), input.key])).slice(-30)
     await saveAgentSettings(user.id, { connectSkipped: next })
+    if (input.op === "skip") void track(user.id, "setup_skipped", { key: input.key })
     return NextResponse.json({ ok: true, skipped: next })
   }
   if (input.op === "ads") {

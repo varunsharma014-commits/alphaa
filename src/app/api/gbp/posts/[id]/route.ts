@@ -2,6 +2,7 @@ import { apiError } from "@/lib/api-error"
 import { NextRequest, NextResponse } from "next/server"
 import { auth } from "@/lib/auth"
 import { db } from "@/lib/db"
+import { track } from "@/lib/track"
 
 export const dynamic = "force-dynamic"
 
@@ -43,6 +44,7 @@ export async function DELETE(
     }
 
     await db.gbpPost.delete({ where: { id } })
+    void track(user.id, "draft_deleted", { kind: "gbp", id })
 
     return NextResponse.json({ success: true })
   } catch (err) {

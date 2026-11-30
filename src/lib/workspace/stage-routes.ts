@@ -39,6 +39,7 @@ const P4: string[] = [
   "/dashboard/settings/*",
   "/dashboard/upgrade",
   "/dashboard/admin/usage",
+  "/dashboard/admin/health",
 ]
 
 // Package 5: AI visibility and Google listing detail pages.

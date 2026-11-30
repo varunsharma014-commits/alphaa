@@ -14,6 +14,7 @@ import { MERGE } from "./payloads"
 import { EMAIL_RE } from "./platforms/common"
 import { getIntegration, listIntegrations, providerConfigured, saveIntegration, type EmailIntegration } from "./store"
 import { PLATFORMS, PROVIDER_NAME, scheduleProblem, type Provider, type PushInput, type RemoteList, type RemoteSender } from "./types"
+import { track } from "@/lib/track"
 
 export type { R }
 
@@ -31,6 +32,7 @@ const oneOnly = (other: Provider) => `You’re connected to ${PROVIDER_NAME[othe
 async function save(userId: string, p: Provider, patch: ConnectPatch) {
   const { token, refresh, ...rest } = patch
   await saveIntegration(userId, p, { ...rest, token, refresh: refresh ?? undefined, connectedAt: new Date().toISOString(), list: null, lastImport: undefined })
+  void track(userId, "connected", { what: ["email"], platform: p })
   await logActivity(userId, "email_integration_connected", `Connected ${PROVIDER_NAME[p]}`, "", { provider: p })
 }
 

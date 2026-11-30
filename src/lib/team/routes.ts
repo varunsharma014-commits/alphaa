@@ -69,6 +69,7 @@ export const ROUTE_POLICY: Entry[] = [
   entry("POST", "/api/content-gaps", "create"),
   entry("POST", "/api/crawl", "create"),
   entry("POST", "/api/billing/purchase-tracked", "view"), // the browser reported the purchase event (analytics dedupe only)
+  entry("POST", "/api/billing/retention", "billing"), // cancel flow, save offers, pause/resume, yearly offer: the owner only
   entry("POST", "/api/credits", "billing"),
   entry("POST", "/api/dashboard/scan", "create"),
   entry("POST", "/api/email/integrations", "self"), // push/schedule = publish; key/lists/pick/senders/sender/disconnect = connect

@@ -4,7 +4,7 @@ import { auth, resolveActive } from "@/lib/auth"
 import { membershipsFor } from "@/lib/team/store"
 import { redirect } from "next/navigation"
 import { db } from "@/lib/db"
-import { hasPaidPlan, isAdmin, isComped } from "@/lib/billing"
+import { hasPaidPlan, isAdmin, isComped, isPausedPlan } from "@/lib/billing"
 import { PurchaseTracker } from "@/components/common/PurchaseTracker"
 import { untrackedPurchase } from "@/lib/plan-activation"
 import type { DashboardTheme } from "@/lib/theme"
@@ -42,7 +42,7 @@ export default async function DashboardLayout({ children }: { children: React.Re
 
   // A team member whose own login has no finished, paid brand (new device, or removed from the
   // brand they had open) lands on a brand they work on instead of their own empty setup.
-  const ownUnready = role === "owner" && (!user.onboardingCompleted || (!hasPaidPlan(user) && !isComped(user.email)))
+  const ownUnready = role === "owner" && (!user.onboardingCompleted || (!hasPaidPlan(user) && !isPausedPlan(user) && !isComped(user.email)))
   if (ownUnready && active) {
     const shared = await membershipsFor(active.realClerkId).catch(() => [])
     if (shared[0]) redirect(`/api/team/open?id=${encodeURIComponent(shared[0].id)}`)
@@ -56,7 +56,8 @@ export default async function DashboardLayout({ children }: { children: React.Re
   // stripeSubscriptionId + status seconds after checkout completes. Status
   // alone isn't trusted: the column's DB default is "trialing".
   // Founder account bypasses so the owner can always dogfood.
-  if (!hasPaidPlan(user) && !isComped(user.email)) {
+  // A paused plan (lib/retention) keeps the app open: the data is there, the work waits.
+  if (!hasPaidPlan(user) && !isPausedPlan(user) && !isComped(user.email)) {
     redirect("/onboarding")
   }
 

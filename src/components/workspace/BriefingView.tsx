@@ -21,6 +21,7 @@ import { NeedConnection } from "./NeedConnection"
 import { ProofTop, SinceStrip } from "./ProofCards"
 import type { Need } from "@/lib/needs-rules"
 import "./briefing.css"
+import { PlanNoticesLive } from "./settings/PlanNotices"
 
 // Scheduled website posts open in the saved editor; the saved text is what the cron publishes.
 const DraftEditor = dynamic(() => import("@/components/editor/DraftEditor").then((m) => m.DraftEditor), { ssr: false })
@@ -186,6 +187,9 @@ export function BriefingView({ data, notice, lead }: { data: BriefingData; notic
           </>
         }
       />
+
+      {/* Failed payment, pause, a scheduled cancel, the yearly offer once (lib/retention). */}
+      <PlanNoticesLive />
 
       {lead}
 

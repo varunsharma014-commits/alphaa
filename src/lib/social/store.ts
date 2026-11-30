@@ -5,6 +5,7 @@ import { draftKey } from "@/lib/draft-dedupe"
 import { db } from "@/lib/db"
 import { decryptSecret, encryptSecret } from "@/lib/checks/bing-webmaster"
 import type { SocialAccount, SocialPost } from "./types"
+import { track } from "@/lib/track"
 
 const ACC = "social_account"
 const POST = "social_post"
@@ -31,6 +32,7 @@ export async function upsertAccount(userId: string, a: Omit<SocialAccount, "id" 
     return { ...meta, id: existing.id }
   }
   const row = await db.mockActivity.create({ data: { userId, type: ACC, title: `${a.platform}: ${a.name}`, metadata: meta as object } })
+  void track(userId, "connected", { what: ["social"], platform: a.platform })
   return { ...meta, id: row.id }
 }
 

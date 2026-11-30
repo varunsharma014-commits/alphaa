@@ -7,7 +7,7 @@ export async function activeUsers() {
     where: {
       onboardingCompleted: true,
       OR: [
-        { subscriptionStatus: { in: ["active", "trialing"] }, stripeSubscriptionId: { not: null } },
+        { subscriptionStatus: { in: ["active", "trialing", "past_due"] }, stripeSubscriptionId: { not: null } }, // past_due: Stripe is still retrying the card
         ...compedEmailWhere(),
         { createdAt: { gte: new Date(Date.now() - 14 * 86_400_000) } },
       ],

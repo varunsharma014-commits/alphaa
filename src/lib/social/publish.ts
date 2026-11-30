@@ -12,6 +12,7 @@ import { finishSocial, getGuardrails } from "@/lib/guardrails"
 import { refreshHousePost, variantFor } from "@/lib/image-variants"
 import { formatForPlatform } from "@/lib/image-formats"
 import { PLATFORM_NAME, type Provider, type PostResult, type SocialPlatform, type SocialPost } from "./types"
+import { wentLive } from "@/lib/track"
 
 export const providerFor = (p: SocialPlatform): Provider => (p === "facebook" || p === "instagram" ? meta : p === "linkedin" ? linkedin : p === "tiktok" ? tiktok : x)
 
@@ -73,6 +74,7 @@ export async function publishPost(userId: string, postId: string): Promise<Socia
   post.results = results
   post.status = ok === results.length && ok > 0 ? "published" : ok > 0 ? "partial" : "failed"
   if (ok) post.publishedAt = new Date().toISOString()
+  if (ok) wentLive(userId, "social") // product events (lib/track.ts)
   await savePost(userId, post)
   for (const r of results) if (r.ok) tallyUsage(userId, `posted_${r.platform}`)
   if (ok) {

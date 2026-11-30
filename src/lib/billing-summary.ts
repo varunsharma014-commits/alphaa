@@ -1,6 +1,6 @@
 import type Stripe from "stripe"
 import { stripe, planItem, extraAdAccounts, planFromPrice } from "@/lib/stripe"
-import { hasStripePlan, isComped, shopifyBilledShop } from "@/lib/billing"
+import { hasStripePlan, isComped, isPausedPlan, shopifyBilledShop } from "@/lib/billing"
 
 // What the owner pays for right now, read-only from Stripe (UI audit package 4: the Billing page
 // names the plan, price, next charge and card; the Plans page marks the current plan and period).
@@ -22,6 +22,8 @@ export type BillingSummary = {
   extraAdAccounts: number
   /** A coupon is on the subscription (e.g. the extra-brand 50% off). */
   discounted: boolean
+  /** The owner paused the plan (lib/retention): ISO date Stripe starts charging again. */
+  pausedUntil?: string | null
 }
 
 export function planKeyOf(plan: string): BillingPlan | null {
@@ -35,12 +37,12 @@ type U = { email: string; plan: string; subscriptionStatus: string; stripeSubscr
 
 export async function billingSummary(user: U): Promise<BillingSummary> {
   const base: BillingSummary = {
-    source: isComped(user.email) ? "comped" : shopifyBilledShop(user) ? "shopify" : hasStripePlan(user) ? "stripe" : "none",
+    source: isComped(user.email) ? "comped" : shopifyBilledShop(user) ? "shopify" : hasStripePlan(user) || isPausedPlan(user) ? "stripe" : "none",
     plan: planKeyOf(user.plan),
     status: user.subscriptionStatus,
-    interval: null, amount: null, currency: null, nextChargeAt: null, endsAt: null, card: null, extraAdAccounts: 0, discounted: false,
+    interval: null, amount: null, currency: null, nextChargeAt: null, endsAt: null, card: null, extraAdAccounts: 0, discounted: false, pausedUntil: null,
   }
-  if (!hasStripePlan(user) || !user.stripeSubscriptionId || !process.env.STRIPE_SECRET_KEY) return base
+  if (!(hasStripePlan(user) || isPausedPlan(user)) || !user.stripeSubscriptionId || !process.env.STRIPE_SECRET_KEY) return base
   try {
     const sub = await stripe.subscriptions.retrieve(user.stripeSubscriptionId, { expand: ["default_payment_method", "customer.invoice_settings.default_payment_method"] })
     const item = planItem(sub.items.data)
@@ -55,7 +57,8 @@ export async function billingSummary(user: U): Promise<BillingSummary> {
     return {
       ...base,
       plan: plan === "fullservice" ? "pro" : plan ?? base.plan,
-      status: sub.status,
+      // While a pause is running the row says "paused" (Stripe itself keeps the subscription "active").
+      status: user.subscriptionStatus === "paused" ? "paused" : sub.status,
       interval: item?.price.recurring?.interval === "year" ? "year" : item?.price.recurring?.interval === "month" ? "month" : null,
       amount: amount || null,
       currency: item?.price.currency?.toUpperCase() ?? null,
@@ -64,6 +67,7 @@ export async function billingSummary(user: U): Promise<BillingSummary> {
       card,
       extraAdAccounts: extraAdAccounts(sub.items.data),
       discounted: (sub.discounts?.length ?? 0) > 0,
+      pausedUntil: sub.pause_collection?.resumes_at ? new Date(sub.pause_collection.resumes_at * 1000).toISOString() : null,
     }
   } catch (e) {
     console.error("[billing-summary]", e instanceof Error ? e.message : e)

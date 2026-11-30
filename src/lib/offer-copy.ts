@@ -5,4 +5,6 @@
 // lib/proof/rules.ts guaranteeRule. Until 2026-11-30 the rule was "no AI names you at all".
 export const GUARANTEE_LINE = "If AI names you in fewer than 1 in 10 answers after 90 days, your next month is free."
 export const RENEWAL_LINE = "Renews automatically each billing period until you cancel. Cancel online in a minute."
+/** The honest expectation (owner, 2026-11-30: "it takes time, better to commit to 3 months"). Shown on the signup plan card, pricing and the first-run screen. No numbers, no promise of a date. */
+export const PATIENCE_LINE = "AI answers and search change slowly. Give me 3 months to show you what I can do."
 export const REFUND_LINE = "Not satisfied? Email hi@alphaa.app within 7 days of your first paid charge for a full refund."

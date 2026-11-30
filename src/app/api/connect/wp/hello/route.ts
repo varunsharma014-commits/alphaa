@@ -8,6 +8,7 @@ import { connectionKey, verifyConnectCode, verifyConnectionKey, indexNowKey } fr
 import { saveAgentSettings } from "@/lib/agent/settings"
 import { publicUrl, bareHost, assertPublicHost } from "@/lib/connector/user"
 import { startPayoff } from "@/lib/agent/payoff"
+import { track } from "@/lib/track"
 
 // Called by the WordPress plugin when the owner pastes their key (every plugin version), or when
 // they arrive with a connect link (plugin 1.7.0+: `code`, a 30 minute stand-in for the key; the
@@ -48,5 +49,6 @@ export async function POST(req: Request) {
   await db.mockActivity.create({ data: { userId: user.id, type: "site_connected", title: `Connected to ${bareHost(site.hostname)} (WordPress)`, metadata: { siteUrl: site.toString() } } })
   // Pays off right away: I check the site and line up the first fix (lib/agent/payoff.ts).
   await startPayoff(user.id, ["site"]).catch(() => null)
+  void track(user.id, "connected", { what: ["site"], platform: "wordpress" })
   return NextResponse.json({ ok: true, indexnow: indexNowKey(user.id), ...(byCode ? { key: connectionKey(user.id) } : {}) })
 }

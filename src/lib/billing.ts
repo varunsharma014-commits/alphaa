@@ -15,9 +15,18 @@ export function shopifyBilledShop(u: { stripeSubscriptionId: string | null }): s
   return u.stripeSubscriptionId?.startsWith(SHOPIFY_SUB_PREFIX) ? u.stripeSubscriptionId.slice(SHOPIFY_SUB_PREFIX.length) : null
 }
 
-/** A real, live subscription (Stripe or Shopify). Status alone isn't trusted: the column's DB default is "trialing". */
+/**
+ * A real, live subscription (Stripe or Shopify). Status alone isn't trusted: the column's DB default is "trialing".
+ * "past_due" counts (2026-11-30): while Stripe retries a failed charge the customer keeps the app
+ * and sees the "update your card" banner, instead of being sent to the pay step for a second plan.
+ */
 export function hasPaidPlan(u: { subscriptionStatus: string; stripeSubscriptionId: string | null }) {
-  return !!u.stripeSubscriptionId && ["active", "trialing"].includes(u.subscriptionStatus)
+  return !!u.stripeSubscriptionId && ["active", "trialing", "past_due"].includes(u.subscriptionStatus)
+}
+
+/** A plan the owner paused for 1 or 2 months (lib/retention): no work, no charges, data kept, the app stays open. */
+export function isPausedPlan(u: { subscriptionStatus: string; stripeSubscriptionId: string | null }) {
+  return !!u.stripeSubscriptionId?.startsWith("sub_") && u.subscriptionStatus === "paused"
 }
 
 /** A live subscription billed by Stripe specifically (not the Shopify marker). */

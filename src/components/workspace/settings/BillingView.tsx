@@ -1,11 +1,14 @@
 "use client"
 
 import { useState } from "react"
-import { Button, ConfirmSheet, PageHeader, Pill, SettingsSection, type Tone } from "@/components/workspace/ui"
+import { Button, PageHeader, Pill, SettingsSection, type Tone } from "@/components/workspace/ui"
 import { UsageCard } from "@/components/dashboard/UsageCard"
 import { UpgradeButton } from "@/app/(dashboard)/dashboard/upgrade/UpgradeButton"
 import { PortalButton } from "./PortalButton"
 import { SettingsTabs } from "./SettingsTabs"
+import { CancelFlow } from "./CancelFlow"
+import { PlanNotices } from "./PlanNotices"
+import type { Banner } from "@/lib/retention/flow"
 import type { BillingSummary } from "@/lib/billing-summary"
 import type { WorkSoFar } from "@/lib/work-so-far"
 import "./settings.css"
@@ -20,6 +23,8 @@ export type BillingData = {
   adAccounts: { extra: number; monthly: number; annual: number; plan: number } | null
   /** What I've done for this brand so far (real counts), shown before they cancel. */
   work?: WorkSoFar | null
+  /** Pause, scheduled cancel, yearly offer (lib/retention/flow.ts bannerFor). */
+  notices?: Banner | null
 }
 
 const DATE: Intl.DateTimeFormatOptions = { month: "long", day: "numeric", year: "numeric" }
@@ -30,6 +35,7 @@ const BRAND: Record<string, string> = { visa: "Visa", mastercard: "Mastercard", 
 function statusPill(s: BillingSummary): { tone: Tone; text: string } | null {
   if (s.source === "comped") return { tone: "ok", text: "No charge" }
   if (s.source === "none") return { tone: "idle", text: "No plan yet" }
+  if (s.status === "paused") return { tone: "warn", text: "Paused" }
   if (s.endsAt) return { tone: "warn", text: `Ends ${day(s.endsAt)}` }
   if (s.status === "past_due" || s.status === "unpaid") return { tone: "bad", text: "Payment failed" }
   if (s.status === "active" || s.status === "trialing") return { tone: "ok", text: "Active" }
@@ -58,28 +64,8 @@ export function BillingView({ data }: { data: BillingData }) {
   const work = workLines(data.work)
   const failed = s.status === "past_due" || s.status === "unpaid"
   const [asking, setAsking] = useState(false)
-  const [busy, setBusy] = useState(false)
-  const [error, setError] = useState<string | null>(null)
   const pill = statusPill(s)
   const stripe = s.source === "stripe"
-
-  async function cancel() {
-    setBusy(true)
-    setError(null)
-    try {
-      const res = await fetch("/api/stripe/portal", { method: "POST", headers: { "Content-Type": "application/json" }, body: JSON.stringify({ flow: "cancel" }) })
-      const d = await res.json().catch(() => ({}))
-      if (d.url) {
-        window.location.href = d.url
-        return
-      }
-      setError("That didn’t open. Try again in a minute, or email hi@alphaa.app.")
-    } catch {
-      setError("That didn’t open. Try again in a minute, or email hi@alphaa.app.")
-    }
-    setBusy(false)
-    setAsking(false)
-  }
 
   const price = stripe && s.amount ? `${money(s.amount, s.currency)} a ${s.interval === "year" ? "year" : "month"}` : null
 
@@ -87,6 +73,8 @@ export function BillingView({ data }: { data: BillingData }) {
     <>
       <PageHeader title="Plan & billing" sub="Your plan, what it costs and when you pay next." tabs={<SettingsTabs />} />
       <div className="xs-stack">
+        {/* Pause, a scheduled cancel ("Changed my mind"), the yearly offer from day 60. The failed-payment line lives in the plan card below. */}
+        {data.notices && <PlanNotices data={{ ...data.notices, dunning: null }} />}
         <section className="ax-card xs-hero">
           <div className="xs-hero__top">
             <div>
@@ -100,7 +88,7 @@ export function BillingView({ data }: { data: BillingData }) {
               {s.source === "none" && <p className="xs-hero__p">Pick a plan and I start on your marketing the same day.</p>}
               {price && <p className="xs-hero__p"><b>{price}</b>{s.discounted ? " before your discount" : ""}{s.extraAdAccounts ? `, including ${s.extraAdAccounts} extra ad account${s.extraAdAccounts === 1 ? "" : "s"}` : ""}</p>}
               {stripe && failed && !s.endsAt && <p className="xs-hero__p" role="status">Your last payment didn’t go through. This is usually an expired card. I’m still working. Update your card and I’ll try the payment again.</p>}
-              {stripe && (s.nextChargeAt || s.endsAt) && (
+              {stripe && s.status !== "paused" && (s.nextChargeAt || s.endsAt) && (
                 <p className="xs-hero__p">{s.endsAt ? <>Your plan stays on until <b>{day(s.endsAt)}</b>. No more charges after that.</> : <>Next charge on <b>{day(s.nextChargeAt!)}</b>{s.card ? <> to your {BRAND[s.card.brand] ?? s.card.brand} ending <b>{s.card.last4}</b></> : null}.</>}</p>
               )}
             </div>
@@ -134,35 +122,21 @@ export function BillingView({ data }: { data: BillingData }) {
         {(stripe || s.source === "shopify") && (
           <SettingsSection title="Cancel your plan" text="Your plan stays on until the end of the period you paid for, and I keep your data in case you come back.">
             <div className="xs-row">
-              {s.source === "shopify" && shopifyUrl ? (
-                <Button variant="ghost" href={shopifyUrl}>Cancel in Shopify</Button>
-              ) : s.endsAt ? (
-                <PortalButton>Keep my plan</PortalButton>
+              {s.endsAt ? (
+                <p className="xs-mute">Your plan is already set to end on {day(s.endsAt)}. “Changed my mind” at the top of this page puts it back.</p>
               ) : (
                 <Button variant="ghost" onClick={() => setAsking(true)}>Cancel my plan</Button>
               )}
             </div>
-            {error && <p role="alert" className="xs-err">{error}</p>}
             <p className="xs-fine">Something not working for you? Email <a href="mailto:hi@alphaa.app">hi@alphaa.app</a> first. A real person reads every message.</p>
           </SettingsSection>
         )}
       </div>
 
-      <ConfirmSheet
+      <CancelFlow
         open={asking}
         onClose={() => setAsking(false)}
-        busy={busy}
-        danger
-        title="Before you go"
-        text={<>
-          {work.did && <span className="xs-loss">{work.did}</span>}
-          {work.now.map((l) => <span key={l} className="xs-loss">{l}</span>)}
-          <span className="xs-loss">If you cancel, I stop{s.nextChargeAt ? ` on ${day(s.nextChargeAt)}` : " at the end of this billing period"}: no more weekly AI checks, no new posts{data.work?.waiting ? ", and those drafts stay unpublished" : ""}. Nothing is charged after that, and anything already published stays live.</span>
-          <span className="xs-loss">Next, Stripe asks you to confirm.</span>
-        </>}
-        confirmLabel="Cancel anyway"
-        cancelLabel="Keep my plan"
-        onConfirm={() => void cancel()}
+        work={{ did: work.did, now: work.now, stop: `If you cancel, I stop${s.nextChargeAt ? ` on ${day(s.nextChargeAt)}` : " at the end of this billing period"}: no more weekly AI checks, no new posts${data.work?.waiting ? ", and those drafts stay unpublished" : ""}. Nothing is charged after that, and anything already published stays live.` }}
       />
     </>
   )

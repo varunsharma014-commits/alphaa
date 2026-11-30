@@ -2,6 +2,7 @@ import { db } from "@/lib/db"
 import { ADMIN_EMAILS, FOUNDER_EMAILS } from "@/lib/billing"
 import { realEmail } from "@/lib/sites"
 import { GATE_LOOKBACK_MS, gateDecision, inboxKey, isReviewerAddress, isTransactional, type EmailKind, type GateDecision } from "@/lib/email-rules"
+import { suppressedReason } from "@/lib/retention/resend-events"
 
 // THE gate every email we send goes through (owner decision 2026-11-30, rules in lib/email-rules.ts):
 //   - NO_EMAIL: reviewer / test accounts and test brands get transactional email only.
@@ -48,8 +49,23 @@ async function brandFor(to: string, userId?: string | null): Promise<{ id: strin
   return row ? { id: row.id, name: row.businessName, url: row.websiteUrl } : null
 }
 
+/**
+ * Resend told us this address hard-bounced or marked our mail as spam (/api/webhooks/resend writes
+ * those rows): a dead address gets nothing more, a complaint stops everything but transactional mail.
+ */
+async function suppression(inbox: string): Promise<"bounced" | "complained" | null> {
+  try {
+    const rows = await db.emailLog.findMany({ where: { inbox, status: { in: ["bounced", "complained"] } }, select: { status: true }, take: 5 })
+    return rows.some((r) => r.status === "bounced") ? "bounced" : rows.length ? "complained" : null
+  } catch {
+    return null
+  }
+}
+
 async function decide(to: string, kind: EmailKind, ctx: GateCtx): Promise<{ decision: GateDecision; inbox: string; userId: string | null }> {
   const inbox = inboxKey(to)
+  const stopped = suppressedReason(await suppression(inbox), isTransactional(kind))
+  if (stopped) return { decision: { ok: false, reason: stopped }, inbox, userId: ctx.userId ?? null }
   if (isTransactional(kind)) return { decision: { ok: true }, inbox, userId: ctx.userId ?? null }
   try {
     const [brand, rows] = await Promise.all([

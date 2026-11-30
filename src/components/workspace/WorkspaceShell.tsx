@@ -345,6 +345,7 @@ export function WorkspaceShell({ data, theme: initialTheme, admin, children, sho
                   {admin && (
                     <div className="ax-more__g">
                       <p className="ax-more__h"><Icon name="shield" size={14} />Admin only</p>
+                      <Link href="/dashboard/admin/health" className={`ax-ni sm${pathname.startsWith("/dashboard/admin/health") ? " on" : ""}`}>Customer health</Link>
                       <Link href="/dashboard/admin/usage" className={`ax-ni sm${pathname.startsWith("/dashboard/admin/usage") ? " on" : ""}`}>Usage</Link>
                       <Link href="/dashboard/admin/ds" className={`ax-ni sm${pathname.startsWith("/dashboard/admin/ds") ? " on" : ""}`}>Design system</Link>
                     </div>

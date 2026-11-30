@@ -54,7 +54,7 @@ const inboxKeySafe = (x: string) => x.trim().toLowerCase()
 
 export type EmailKind =
   // Capped (non-transactional)
-  | "briefing" | "lifecycle" | "convert" | "nurture" | "abandoned_checkout" | "monthly_recap" | "day90_report" | "ad_report" | "win" | "alert"
+  | "briefing" | "lifecycle" | "convert" | "nurture" | "abandoned_checkout" | "monthly_recap" | "day90_report" | "ad_report" | "win" | "alert" | "winback"
   // Transactional: always sent, never counted
   | "welcome" | "payment" | "invite" | "security" | "report_requested" | "handoff" | "review_request" | "billing_notice"
   // To us (founders / support), not to a customer

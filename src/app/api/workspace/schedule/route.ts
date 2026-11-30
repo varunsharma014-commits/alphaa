@@ -8,6 +8,7 @@ import { currentUser } from "@/lib/connector/user"
 import { scheduleMade } from "@/lib/workspace/schedule"
 import { goLive } from "@/lib/team/review"
 import { heldBody, holdForConnection } from "@/lib/needs"
+import { track } from "@/lib/track"
 
 const body = z.object({ kind: z.enum(["social", "gbp", "site"]), id: z.string().min(5).max(40), window: z.boolean() })
 
@@ -27,5 +28,6 @@ export async function POST(req: Request) {
     return NextResponse.json({ ...heldBody(held.need), message: held.need?.approved ?? heldBody(null).message })
   }
   if (!r.ok && r.banned) return NextResponse.json({ error: r.error, banned: r.banned, confirmBanned: true }, { status: 409 })
+  if (r.ok) void track(user.id, "draft_approved", { kind: input.kind, id: input.id, via: "schedule" })
   return r.ok ? NextResponse.json(r) : NextResponse.json({ error: r.error, ...(r.quota ? { quota: true, buy: true } : {}) }, { status: r.quota ? 429 : 409 })
 }

@@ -15,6 +15,7 @@ import { PayoffCard, useReturnedPayoff } from "./PayoffCard"
 import { NeedConnection, waitingNeed } from "./NeedConnection"
 import type { Need } from "@/lib/needs-rules"
 import { useRouter } from "next/navigation"
+import { PATIENCE_LINE } from "@/lib/offer-copy"
 import "./first-run.css"
 
 const KIND: Record<FirstRunMade["kind"], { label: string; channel: Channel | null; glyph: GlyphName; send: "site" | "social" | "gbp" | null }> = {
@@ -76,6 +77,7 @@ export function FirstRunView({ fr, ctx, stale, onDismiss, onReview }: {
           {ctx.planName && <Pill tone="info">{ctx.planName} plan</Pill>}
           <h1>You’re in{ctx.name ? `, ${ctx.name}` : ""}.</h1>
           <p>{line}</p>
+          <p className="xf-live__n">{PATIENCE_LINE}</p>
           {ready && <div className="xf-hero__a"><Button variant="primary" onClick={onReview}>Review your first week</Button></div>}
         </div>
       </section>

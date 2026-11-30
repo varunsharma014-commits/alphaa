@@ -5,6 +5,7 @@ import { attachWebflow, sealPending, WF_PENDING_COOKIE, WF_PENDING_MAX_AGE, WF_S
 import { platformAvailability } from "@/lib/connector/availability"
 import { forgetReturn, landing, recallReturn } from "@/lib/connect-return"
 import { startPayoff } from "@/lib/agent/payoff"
+import { track } from "@/lib/track"
 
 export const dynamic = "force-dynamic"
 
@@ -91,6 +92,7 @@ export async function GET(request: NextRequest) {
     if (err) return fail(err)
     // Pays off right away: I check the site and line up the first fix (lib/agent/payoff.ts).
     await startPayoff(user.id, ["site"]).catch(() => null)
+    void track(user.id, "connected", { what: ["site"], platform: "webflow" })
     return back({ connected: "webflow", payoff: "site" }, ret)
   } catch (e) {
     console.error("[Webflow Callback]", e instanceof Error ? e.message : "error")

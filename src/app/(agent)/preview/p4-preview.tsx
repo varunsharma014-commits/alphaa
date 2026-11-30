@@ -27,6 +27,16 @@ const STUB: Record<string, (empty: boolean) => unknown> = {
   "/api/connect/wp/status": () => ({ connected: false, key: "sampleaccount.0000000000000000000000000000000000000000", links: { host: "example.com", upload: "https://example.com/wp-admin/plugin-install.php?tab=upload", connect: "https://example.com/wp-admin/options-general.php?page=alphaa" } }),
   "/api/connect/status": (e) => ({ platform: e ? "none" : "webflow", siteUrl: e ? null : "https://example.com", label: e ? null : "example.com", connectedAt: "2026-11-02T10:00:00Z", health: "ok", available: { wordpress: true, shopify: true, webflow: true, wix: false } }),
 }
+const RETENTION: Record<string, unknown> = {
+  start: { ok: true, source: "stripe", plan: "pro", lines: ["14 posts written for you"], kept: ["How your business sounds, learned from your own words", "Your brand colours, logo and rules", "Every week of AI check history"], endsAt: "2026-12-26T00:00:00Z" },
+  reason: { ok: true, offers: [
+    { key: "discount", title: "Results take time. Give it a fair run at half price.", text: "AI answers and search change slowly, and I can't promise a date. What I can do is keep working and take 50% off your next 3 months, so you can judge me on a fair run.", cta: "Take 50% off for 3 months", trend: "In my first check AI named you in 2 of 40 answers. In the newest one it was 5 of 40, after 12 weekly checks.", was: 499, now: 250 },
+    { key: "pause", title: "Pause for 1 or 2 months", text: "I stop the work and you skip those charges. Your voice, drafts and AI check history stay saved. I start again by myself and email you 3 days before.", cta: "Pause my plan", months: [1, 2] },
+    { key: "downgrade", title: "Move down to Starter", text: "Starter is $99 a month: the weekly AI checks, website fixes and 2 blog posts a month. Social posts, Google posts, review replies and customer emails stop. The unused part of what you paid comes off your next bills.", cta: "Move to Starter", price: 99, url: null },
+  ] },
+  accept: { ok: true, offer: "discount", message: "Done. Your next 3 monthly charges are 50% off. I keep working as usual." },
+  cancel: { ok: true, endsAt: "2026-12-26T00:00:00Z", keptDays: 90 },
+}
 let patched = false
 function stubFetch(empty: boolean) {
   if (patched || typeof window === "undefined") return
@@ -34,6 +44,11 @@ function stubFetch(empty: boolean) {
   const orig = window.fetch.bind(window)
   window.fetch = async (input, init) => {
     const url = new URL(typeof input === "string" ? input : input instanceof URL ? input.href : input.url, window.location.href)
+    // The cancel flow (lib/retention): sample answers per op, so every step can be looked at.
+    if (url.pathname === "/api/billing/retention" && init?.method === "POST") {
+      const op = (JSON.parse(String(init.body ?? "{}")) as { op?: string }).op ?? ""
+      return new Response(JSON.stringify(RETENTION[op] ?? { ok: true }), { status: 200, headers: { "Content-Type": "application/json" } })
+    }
     const s = STUB[url.pathname] as ((e: boolean) => unknown) | undefined
     if (s && (!init?.method || init.method === "GET")) return new Response(JSON.stringify(s(empty)), { status: 200, headers: { "Content-Type": "application/json" } })
     if (s) return new Response(JSON.stringify({ ok: true, said: "Saved (preview)." }), { status: 200, headers: { "Content-Type": "application/json" } })
@@ -67,7 +82,7 @@ export function P4Preview({ page, empty, asked }: { page: string; empty: boolean
   if (page === "plans") return <PlansView data={plansSample(empty, asked)} />
   if (page === "admin") return <AdminUsageView data={ADMIN} />
   const body = page === "billing" ? (
-    <BillingView data={{ summary: empty ? { source: "comped", plan: null, status: "active", interval: null, amount: null, currency: null, nextChargeAt: null, endsAt: null, card: null, extraAdAccounts: 0, discounted: false } : { source: "stripe", plan: "pro", status: "active", interval: "month", amount: 499, currency: "USD", nextChargeAt: "2026-12-26T00:00:00Z", endsAt: null, card: { brand: "visa", last4: "4242" }, extraAdAccounts: 0, discounted: false }, planName: empty ? null : "Pro", shopifyUrl: null, adAccounts: null, work: empty ? null : { since: "2026-09-02T00:00:00Z", posts: 14, replies: 6, checks: 12, waiting: 2, naming: 1 } }} />
+    <BillingView data={{ summary: empty ? { source: "comped", plan: null, status: "active", interval: null, amount: null, currency: null, nextChargeAt: null, endsAt: null, card: null, extraAdAccounts: 0, discounted: false } : { source: "stripe", plan: "pro", status: "active", interval: "month", amount: 499, currency: "USD", nextChargeAt: "2026-12-26T00:00:00Z", endsAt: null, card: { brand: "visa", last4: "4242" }, extraAdAccounts: 0, discounted: false }, planName: empty ? null : "Pro", shopifyUrl: null, adAccounts: null, work: empty ? null : { since: "2026-09-02T00:00:00Z", posts: 14, replies: 6, checks: 12, waiting: 2, naming: 1 }, notices: empty ? null : { dunning: null, pause: null, cancel: null, annual: { plan: "pro", monthly: 499, yearly: 5090, perMonth: 424, save: 898 } } }} />
   ) : page === "business" ? <BusinessView /> : page === "google" ? <GoogleView /> : page === "website" ? <WebsiteView /> : (
     <PageHeader title="Your account" sub="Clerk’s profile renders here when signed in (preview has no session)." tabs={<SettingsTabs />} />
   )

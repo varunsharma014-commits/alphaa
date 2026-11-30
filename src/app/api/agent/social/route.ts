@@ -13,6 +13,7 @@ import { socialThread as thread } from "@/lib/social/thread"
 import { agent } from "@/lib/agent/types"
 import { bannedBody, ownerBannedHit } from "@/lib/owner-edit-check"
 import { requireCan } from "@/lib/team/actor"
+import { track } from "@/lib/track"
 
 const body = z.object({ op: z.enum(["approve", "post_now", "unschedule", "delete", "disconnect"]), id: z.string().min(5).max(40) })
 
@@ -34,7 +35,9 @@ export async function POST(req: Request) {
   if (input.op === "disconnect") {
     said = (await removeAccount(user.id, input.id)) ? "Disconnected. I won’t post there any more." : "That account isn’t connected."
   } else if (input.op === "delete") {
-    said = (await deletePost(user.id, input.id)) ? "Deleted." : "That post isn’t here any more."
+    const gone = await deletePost(user.id, input.id)
+    if (gone) void track(user.id, "draft_deleted", { kind: "social", id: input.id })
+    said = gone ? "Deleted." : "That post isn’t here any more."
   } else {
     const p = await getPost(user.id, input.id)
     if (!p) return NextResponse.json({ error: "That post isn’t here any more." }, { status: 404 })
@@ -58,6 +61,7 @@ export async function POST(req: Request) {
       p.ownerOk = true
       if (!p.scheduledFor || Date.parse(p.scheduledFor) < Date.now()) p.scheduledFor = new Date(Date.now() + 5 * 60_000).toISOString()
       await savePost(user.id, p)
+      void track(user.id, "draft_approved", { kind: "social", id: p.id })
       said = "Approved. It goes out on schedule."
     } else {
       p.status = "draft"

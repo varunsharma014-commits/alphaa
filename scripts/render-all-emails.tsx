@@ -174,6 +174,33 @@ async function main() {
     const credited = { ...base.report, named: 9, asked: 480, line: "AI named you in 9 of the 480 answers I checked in your first 90 days.", guarantee: { applies: true, credited: "499", via: "stripe" as const, text: guaranteeText({ applies: true, credited: "499", via: "stripe" }) } }
     out.push({ group: "Checkout", name: "Day-90 report: the guarantee applies, next month free", when: "Day 90, named in fewer than 1 in 10 of the tracked answers: the credit is applied automatically and this email says so", to: "The account owner", cadence: "Once per account, ever", kind: "billing_notice", unsub: "One-click + footer link (always sent: it is a billing notice)", subject: day90Subject(credited), source: "lib/guarantee.ts (credit) + lib/proof/day90.ts → emails/Day90Email.tsx", html: await r(Day90Email, { ...base, report: credited, footer }) })
   }
+  // ── Keeping customers (lib/retention): reminders, pause, cancel, win-back ──
+  {
+    const { default: NoticeEmail } = await import("../src/emails/NoticeEmail")
+    const rc = await import("../src/lib/retention/copy")
+    const B = "https://alphaa.app/dashboard/settings/billing"
+    const notice = (n: { preview: string; paragraphs: string[]; button?: { label: string; url: string } | null; after?: string | null }) => r(NoticeEmail, { preview: n.preview, firstName: "James", paragraphs: n.paragraphs, button: n.button, after: n.after })
+    for (const step of [3, 7]) {
+      const n = rc.dunningCopy(step, { business: "CoolAir Pro", amount: "$499.00", updateUrl: B })
+      out.push({ group: "Billing and keeping customers", name: `Payment reminder: day ${step}`, when: `${step} days after a failed payment that is still unpaid (hourly retention cron). Day 0 is the "Payment failed" email above`, to: "The account owner", cadence: "Once per failed payment", kind: "payment", unsub: "None (billing)", subject: n.subject, source: "api/cron/retention → lib/retention/run.ts → emails/NoticeEmail.tsx", html: await notice(n) })
+    }
+    {
+      const n = rc.cardCopy({ business: "CoolAir Pro", brand: "visa", last4: "4242", expMonth: 12, expYear: 2026, updateUrl: B })
+      out.push({ group: "Billing and keeping customers", name: "Card ending soon", when: "The card on file expires this month or next (checked weekly per paying account)", to: "The account owner", cadence: "Once per card", kind: "billing_notice", unsub: "None (billing)", subject: n.subject, source: "api/cron/retention → lib/retention/run.ts", html: await notice(n) })
+    }
+    {
+      const n = rc.pauseReminderCopy({ business: "CoolAir Pro", resumesAt: Date.parse("2027-01-14T22:00:00Z"), billingUrl: B })
+      out.push({ group: "Billing and keeping customers", name: "Pause ends in 3 days", when: "3 days before a paused plan starts again", to: "The account owner", cadence: "Once per pause", kind: "billing_notice", unsub: "None (billing)", subject: n.subject, source: "api/cron/retention → lib/retention/run.ts", html: await notice(n) })
+    }
+    {
+      const n = rc.cancelConfirmCopy({ business: "CoolAir Pro", endsAt: Date.parse("2026-12-15T10:00:00Z"), billingUrl: B })
+      out.push({ group: "Billing and keeping customers", name: "Cancel confirmed", when: "The owner finishes the cancel flow in Plan & billing", to: "The account owner", cadence: "Once per cancel", kind: "billing_notice", unsub: "None (billing)", subject: n.subject, source: "lib/retention/flow.ts confirmCancel", html: await notice(n) })
+    }
+    for (const step of [30, 60, 90]) {
+      const w = rc.winbackCopy(step, { business: "CoolAir Pro", plan: "pro", changes: ["A content calendar where you see and move every post by day.", "You can pause your plan for a month or two instead of cancelling, and I keep everything."], saved: ["41 posts written for you", "12 AI checks run across ChatGPT, Gemini, Claude and Perplexity"], backUrl: "https://alphaa.app/onboarding?plan=pro" })
+      out.push({ group: "Billing and keeping customers", name: `Win-back: day ${step}`, when: `${step} days after a plan ended (the changes list is lib/product-changes.ts; the saved-work lines are the account's own counts)`, to: "Former customers (never reviewer logins or test brands)", cadence: "Once per step; stops when they come back or unsubscribe", kind: "winback", unsub: "One-click + footer link", subject: w.subject, source: "api/cron/retention → lib/retention/emails.ts sendWinback → emails/NurtureEmail.tsx", html: await r(NurtureEmail, { preview: w.preview, blocks: w.blocks, cta: w.cta, after: w.after, footer: { reason: "You’re getting this because you had an Alphaa plan.", address: ADDRESS, unsubscribeUrl: UNSUB } }) })
+    }
+  }
 
   // ── Monthly ────────────────────────────────────────────────────────────────
   {
@@ -240,6 +267,8 @@ async function main() {
   // ── To us (never to a customer) ────────────────────────────────────────────
   const internal = (name: string, when: string, cadence: string, subject: string, source: string, text: string) =>
     out.push({ group: "Internal notices (to the founders only)", name, when, to: "ADMIN_EMAILS / hi@alphaa.app. Never a customer, never the reviewer logins", cadence, kind: "internal", unsub: "None (internal)", subject, source, html: plain(text) })
+  internal("Customer health digest", "Daily from 12:00 UTC: one line per paying brand, at-risk ones first with the reason", "Once per UTC day", "Customer health: 1 at risk of 4", "api/cron/retention → lib/retention/health.ts", "4 brands, 1 at risk.\nAt risk:\n• CoolAir Pro · pro · day 44 · renews in 12d · 2 connected · approved 19d ago · published 16d ago · 5 waiting · AI answers 2 of 40 → 5 of 40 (6 checks) · AT RISK: No approval in 19 days")
+  internal("Cancel flow notes", "An owner gives a cancel reason, takes an offer, cancels, undoes it; a plan ends; a payment has failed for 7 days; a former customer comes back", "Once per event", "Cancelled: CoolAir Pro (ends December 15, 2026)", "lib/retention/emails.ts founderNote", "CoolAir Pro (james@coolairpro.com), pro, day 44\nReason: It costs too much. \"tight month\"\nEnds December 15, 2026. They can undo it until then.\n\nAccount so far:\n• 41 posts written for you\n• 12 AI checks run")
   internal("AI usage alert", "A brand passes 80% of its daily AI ceiling, or the platform passes 80% of the daily budget (checked hourly)", "At most once per UTC day", "Alphaa AI usage at 80%+ (2026-11-30)", "api/cron/usage-alert", "Alphaa AI usage, 2026-11-30 (UTC), as of 14:00:\n\nPlatform: $16.40 of the $20 daily budget (AI_DAILY_BUDGET_USD).\n\nBrands at 80%+ of their daily AI ceiling:\n- CoolAir Pro (pro): $3.31 of its $4 daily AI ceiling\n\nDetails: https://alphaa.app/dashboard/admin/usage\nRaise a limit without a deploy: QUOTAS_JSON or AI_DAILY_BUDGET_USD on Railway.")
   internal("Data source failing (DataForSEO)", "DataForSEO refuses calls (no balance, payment, paused account)", "At most once per UTC day", "DataForSEO calls are failing (2026-11-30)", "lib/dataforseo.ts", "DataForSEO is refusing calls: 40200 Payment Required.\n\nUntil it's fixed: the free scan skips its Google results, the weekly AI Overview check, competitor discovery, Google ads of competitors, YouTube ideas and the ratings are skipped. Nothing breaks.\n\nYou get at most one of these emails a day.")
   internal("Growth early access request", "Someone joins the Growth early-access list (once per new address)", "Once per new address", "Growth early access: CoolAir Pro", "lib/growth-waitlist.ts", "james@coolairpro.com asked to join Growth early access (CoolAir Pro).\nFrom: pricing page, yearly billing\nAccount: sample\n\nNobody is charged until ads open. Reply to this email to answer them.")

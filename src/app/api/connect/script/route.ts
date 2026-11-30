@@ -8,6 +8,7 @@ import { getAgentSettings } from "@/lib/agent/settings"
 import { checkScript, scriptState } from "@/lib/connector/script"
 import { requireCan } from "@/lib/team/actor"
 import { latestPayoffs, startPayoff } from "@/lib/agent/payoff"
+import { track } from "@/lib/track"
 
 // The Alphaa script for custom sites (lib/connector/script.ts).
 // GET = the one line to paste + whether it has been seen. POST = "Check it's installed"; the
@@ -27,6 +28,7 @@ export async function POST() {
   let payoff = false
   if (r.live && !(await latestPayoffs(user.id, ["site"]).catch(() => [])).length) {
     await startPayoff(user.id, ["site"]).catch(() => null)
+    void track(user.id, "connected", { what: ["site"], platform: "script" })
     payoff = true
   }
   return NextResponse.json({ ...r, payoff })

@@ -17,6 +17,8 @@ import { enforce, finishReview } from "@/lib/guardrails"
 import { ownerBannedHit } from "@/lib/owner-edit-check"
 import { originalityGate } from "@/lib/originality"
 import { getAgentSettings } from "@/lib/agent/settings"
+import { track, wentLive } from "@/lib/track"
+import { ownerRequest } from "@/lib/usage"
 
 const anthropic = claudeFor("approvals")
 
@@ -104,6 +106,7 @@ export async function approveReviewReply(userId: string, reviewId: string, rawTe
   if (!result.success) return { ok: false, error: "Google didn’t accept the reply. Nothing was posted." }
   await db.gmbReview.update({ where: { id: review.id }, data: { reply: text } })
   await logActivity(userId, "review_reply", "Reply posted to a Google review", text.length > 60 ? `${text.slice(0, 60)}…` : text)
+  wentLive(userId, "review") // product events (lib/track.ts)
   return { ok: true }
 }
 
@@ -132,6 +135,7 @@ export async function approveGbpPost(userId: string, postId: string, text?: stri
   }
   await db.gbpPost.update({ where: { id: post.id }, data: { status: "posted", gmbPostId: result.gmbPostId ?? null, postedAt: new Date() } })
   await logActivity(userId, "gbp_post", "Published a Google post on your listing", content.length > 80 ? `${content.slice(0, 80)}…` : content)
+  wentLive(userId, "gbp")
   return { ok: true }
 }
 
@@ -179,6 +183,7 @@ export async function approveSitePost(userId: string, draftId: string, text?: st
   const data = (await res.json().catch(() => ({}))) as { url?: string; error?: string }
   if (!res.ok || !data.url) return { ok: false, error: friendlyError(data.error, "Your website didn’t accept it. Nothing changed. Try again in a minute."), ...(res.status === 429 ? { quota: true } : {}) }
   await markPublished(userId, draftId, by).catch(() => {})
+  wentLive(userId, "site")
   // When it went live, for the content calendar (lib/calendar/items.ts).
   const fresh = await db.mockActivity.findUnique({ where: { id: draftId } }).catch(() => null)
   if (fresh) await db.mockActivity.update({ where: { id: draftId }, data: { metadata: { ...(fresh.metadata as object), publishedAt: new Date().toISOString() } } }).catch(() => null)
@@ -186,9 +191,10 @@ export async function approveSitePost(userId: string, draftId: string, text?: st
 }
 
 export async function approve(userId: string, kind: ApprovalKind, id: string, text?: string): Promise<ApprovalResult> {
-  if (kind === "review") return approveReviewReply(userId, id, text)
-  if (kind === "gbp") return approveGbpPost(userId, id, text)
-  return approveSitePost(userId, id, text)
+  const r = kind === "review" ? await approveReviewReply(userId, id, text) : kind === "gbp" ? await approveGbpPost(userId, id, text) : await approveSitePost(userId, id, text)
+  // An approval from the email link has no signed-in request, so wentLive() can't see it was the owner.
+  if (r.ok && !ownerRequest()) void track(userId, "draft_approved", { kind, via: "email" })
+  return r
 }
 
 /** What the owner is approving, for the no-login approval page. */

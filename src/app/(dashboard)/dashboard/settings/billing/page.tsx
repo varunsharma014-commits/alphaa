@@ -11,6 +11,7 @@ import { billingSummary } from "@/lib/billing-summary"
 import { pageTitle } from "@/lib/page-title"
 import { BillingView } from "@/components/workspace/settings/BillingView"
 import { workSoFar } from "@/lib/work-so-far"
+import { bannerFor } from "@/lib/retention/flow"
 
 export const metadata = { title: pageTitle("Plan & billing") }
 
@@ -28,5 +29,7 @@ export default async function BillingSettingsPage() {
   const adAccounts = GROWTH_ON_SALE && !shop && summary.source === "stripe" && summary.plan === "growth"
     ? { extra: summary.extraAdAccounts || ((await getAgentSettings(user.id)).billing?.extraAdAccounts ?? 0), monthly: EXTRA_AD_ACCOUNT_PRICE.monthly, annual: EXTRA_AD_ACCOUNT_PRICE.annual, plan: PLAN_PRICES.growth.monthly }
     : null
-  return <BillingView data={{ summary, planName: summary.plan ? NAME[summary.plan] : null, shopifyUrl: shop ? shopifyPricingUrl(shop) : null, adAccounts, work }} />
+  // Pause, scheduled cancel and (from day 60 on a monthly plan) the yearly offer.
+  const notices = await bannerFor(user, { interval: summary.interval }).catch(() => null)
+  return <BillingView data={{ summary, planName: summary.plan ? NAME[summary.plan] : null, shopifyUrl: shop ? shopifyPricingUrl(shop) : null, adAccounts, work, notices }} />
 }

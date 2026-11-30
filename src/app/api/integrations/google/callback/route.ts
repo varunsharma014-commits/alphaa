@@ -6,6 +6,7 @@ import { GA_SCOPE, LISTING_SCOPE, SEARCH_SCOPE, grantedScopes, parseWants } from
 import { getAgentSettings, saveAgentSettings } from '@/lib/agent/settings'
 import { landing, openReturn } from '@/lib/connect-return'
 import { startPayoff, type PayoffKey } from '@/lib/agent/payoff'
+import { track } from '@/lib/track'
 
 export const dynamic = 'force-dynamic'
 
@@ -129,6 +130,7 @@ export async function GET(request: NextRequest) {
       ...(asked('listing') && scopes.includes(LISTING_SCOPE) ? (['google'] as const) : []),
       ...(asked('search') && scopes.includes(SEARCH_SCOPE) ? (['gsc'] as const) : []),
     ]
+    if (payoff.length) void track(user.id, 'connected', { what: payoff })
     if (path && payoff.length) {
       await startPayoff(user.id, payoff).catch((e) => console.error('[Google Callback] payoff:', e instanceof Error ? e.message : e))
     } else if (now?.gscSiteUrl || now?.gmbLocationId || now?.gaPropertyId) {

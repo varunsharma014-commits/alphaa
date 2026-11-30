@@ -1,0 +1,43 @@
+/* Retention UI (lib/retention): the cancel flow sheet, the plan notices on the Briefing and on
+   Plan & billing, and the founders' health page. Scoped under .ax, tokens from workspace.css. */
+
+/* ── Cancel flow ────────────────────────────────────────────────────────── */
+.ax .xr-list { margin: 0; padding: 0; list-style: none; display: flex; flex-direction: column; gap: 8px; }
+.ax .xr-list li { position: relative; padding: 10px 12px 10px 34px; border-radius: var(--x-r-sm); background: var(--x-soft); font-size: var(--x-fs-md); font-weight: 600; line-height: 1.4; }
+.ax .xr-list li::before { content: ""; position: absolute; left: 14px; top: 17px; width: 8px; height: 8px; border-radius: 999px; background: var(--x-ok); }
+.ax .xr-list.soft li { font-weight: 500; background: transparent; padding-top: 2px; padding-bottom: 2px; color: var(--x-mut); }
+.ax .xr-list.soft li::before { top: 9px; background: var(--x-idle); }
+.ax .xr-mut { margin: 0; font-size: var(--x-fs-sm); color: var(--x-mut); }
+
+.ax .xr-reasons { display: flex; flex-direction: column; gap: 8px; }
+.ax .xr-reason { display: flex; align-items: center; gap: 12px; width: 100%; min-height: 46px; padding: 10px 14px; border: 1px solid var(--x-line); border-radius: var(--x-r-sm); background: var(--x-surf); color: var(--x-ink); font: inherit; font-size: var(--x-fs-md); text-align: left; cursor: pointer; transition: background .15s, border-color .15s; }
+.ax .xr-reason:hover { background: var(--x-tint); }
+.ax .xr-reason:focus-visible { outline: none; box-shadow: var(--x-focus); }
+.ax .xr-reason i { flex: none; width: 18px; height: 18px; border-radius: 999px; border: 2px solid var(--x-line); transition: border-color .15s, box-shadow .15s; }
+.ax .xr-reason.on { border-color: var(--x-blue); background: var(--x-tint); font-weight: 600; }
+.ax .xr-reason.on i { border-color: var(--x-blue); box-shadow: inset 0 0 0 4px var(--x-surf), inset 0 0 0 9px var(--x-blue); }
+
+.ax .xr-offer { display: flex; flex-direction: column; align-items: flex-start; gap: 8px; padding: 14px 16px; border: 1px solid var(--x-line); border-radius: var(--x-r-md); }
+.ax .xr-offer.main { border-color: var(--x-blue); background: var(--x-tint); padding: 18px; gap: 10px; }
+.ax .xr-offer h3 { margin: 0; font-size: var(--x-fs-md); font-weight: 650; letter-spacing: -.01em; line-height: 1.3; }
+.ax .xr-offer.main h3 { font-size: var(--x-fs-lg); }
+.ax .xr-offer p { margin: 0; font-size: var(--x-fs-sm); color: var(--x-mut); line-height: 1.5; }
+.ax .xr-offer .xr-trend { color: var(--x-ink); font-weight: 600; }
+@media (max-width: 480px) { .ax .xr-offer .ax-btn { width: 100%; } }
+
+/* ── Plan notices (Briefing + Plan & billing) ───────────────────────────── */
+.ax .xr-notes { display: flex; flex-direction: column; gap: 10px; margin: 0 0 18px; }
+.ax .xr-note { display: flex; align-items: center; justify-content: space-between; gap: 12px 16px; flex-wrap: wrap; padding: 14px 16px; border-radius: var(--x-r-md); background: var(--x-soft); font-size: var(--x-fs-sm); line-height: 1.5; }
+.ax .xr-note.bad { background: var(--x-rbg); color: var(--x-bad-ink); }
+.ax .xr-note.warn { background: var(--x-abg); color: var(--x-warn-ink); }
+.ax .xr-note.info { background: var(--x-tint); }
+.ax .xr-note > div:first-child { flex: 1 1 260px; min-width: 0; }
+.ax .xr-note b { display: block; font-size: var(--x-fs-md); font-weight: 650; color: inherit; }
+.ax .xr-note__a { display: flex; gap: 8px; flex-wrap: wrap; }
+@media (max-width: 480px) { .ax .xr-note__a, .ax .xr-note__a .ax-btn { width: 100%; } }
+
+/* ── Founders' health page ──────────────────────────────────────────────── */
+.ax .xr-risk { display: flex; flex-wrap: wrap; gap: 4px; }
+.ax .xr-sub { display: block; font-size: var(--x-fs-xs); color: var(--x-mut); font-weight: 400; }
+.ax .xr-funnel { display: grid; grid-template-columns: repeat(auto-fit, minmax(150px, 1fr)); gap: 12px; }
+.ax .xs-stack > .xr-notes { margin: 0; }

@@ -123,6 +123,10 @@ export function startCron(): void {
     if (recapDue(now)) hit("/api/cron/monthly-recap")
     // Mon 12:00 UTC — Google Ads weekly tune-up for Growth brands with a campaign (Google Ads API only)
     if (dow === 1 && hour === 12) hit("/api/cron/ads-tune")
+    // Hourly — retention (lib/retention): pauses that start or end + the reminder, failed-payment
+    // reminders (day 3 and 7), the card heads-up, win-back emails (day 30/60/90) and, once a day
+    // from 12:00 UTC, the founders' customer health digest. Every step is recorded per brand.
+    hit("/api/cron/retention")
     // Hourly — founder alert when a brand or the platform passes 80% of its AI ceiling (once a day max)
     hit("/api/cron/usage-alert")
     // Hourly — new leads from Facebook & Instagram lead forms (Meta API only, lib/metaads)

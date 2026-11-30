@@ -4,7 +4,7 @@ import { auth } from "@/lib/auth"
 import { redirect } from "next/navigation"
 import { getAgentSettings } from "@/lib/agent/settings"
 import { db } from "@/lib/db"
-import { hasPaidPlan, isComped } from "@/lib/billing"
+import { hasPaidPlan, isComped, isPausedPlan } from "@/lib/billing"
 import { completeOnboardingFromScan } from "@/lib/onboarding"
 import { StartAgent } from "@/components/agent/StartAgent"
 import { ConversionTracker } from "@/components/common/ConversionTracker"
@@ -62,6 +62,8 @@ export default async function OnboardingPage({ searchParams }: { searchParams: P
       return <SettingUp next={`/onboarding?${q}`} stuck={tries >= 5} />
     }
   }
+  // A paused plan is not sold a second one: Plan & billing has "Start again now".
+  if (isPausedPlan(user) && user.onboardingCompleted) redirect("/dashboard/settings/billing")
   if (hasPaidPlan(user)) {
     // Paid without finishing the agent setup (e.g. billed through Shopify, which never runs
     // completeOnboardingFromScan): mark it done, or the dashboard layout bounces back here forever.
