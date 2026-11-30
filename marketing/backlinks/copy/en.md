@@ -32,7 +32,7 @@ Primary: AI Search Optimization / GEO. Fallback: SEO Software > Local SEO; Marke
 Tags: AI search, AI visibility, GEO, AEO, ChatGPT, Gemini, Claude, Perplexity, local SEO, AI agent, llms.txt, Google Business Profile, small business.
 
 ## Pricing
-Starter $99/mo (1 location), Pro $399/mo (up to 3 locations, adds social media), Growth $499/mo (adds ads, email, lead tracking). Annual: $79, $319, $399 a month. Month to month. Model: Paid / Subscription. Free trial: No. Free check at alphaa.app/start.
+Starter $99/mo (AI search only, 1 location), Pro $499/mo (adds social media, Google posts, review replies, email, lead tracking, up to 3 locations), Growth $799/mo (adds ads; early-access waitlist). Annual: $84, $424, $679 a month. Month to month. Model: Paid / Subscription. Free trial: No. Free check at alphaa.app/start. (Per repo CLAUDE.md 2026-11-26; recheck alphaa.app/pricing before quoting. Safe line: "from $99/month".)
 
 ## Assets
-Icon: brand/mono/alphaa-mono-icon-512.png | Wordmark: brand/mono/Alphaa logo.png | Screenshots: brand/apps/listing/mono/s1.png, s2.png, s3.png | Feature: brand/apps/listing/mono/feature.png
+Icon: brand/color/logo/alphaa-orb-512.png | Wordmark: brand/color/logo/alphaa-lockup.png | Screenshots: brand/apps/listing/color/ (s1-s3) | Feature: brand/apps/listing/f.png (check it is the colour version)
