@@ -11,12 +11,15 @@ import { canEmail, EmailSkipped } from "@/lib/email-gate"
 // Three sends, all deduped via the MockActivity ledger (type "email_sent",
 // metadata.emailKey identifies which email):
 // Only for accounts with a live plan or comped access (lifecycleEligible): never an unpaid signup.
-//   connect-nudge-1  — onboarded, no Google connection, signed up 1-3 days ago
-//   connect-nudge-2  — still not connected, signed up 4-6 days ago
-//   week-one-recap   — connected, signed up 7-10 days ago (real activity recap)
+//   connect-nudge-1  Pro and up, Google listing not connected, signed up 1-3 days ago
+//   connect-nudge-2  still not connected at 4-6 days, AND Google posts I wrote are waiting for it
+//   week-one-recap   every eligible account, signed up 7-10 days ago (real activity recap)
+// Starter is AI search only and works without Google, so it gets no connect reminder.
+// Every one carries the postal address and a signed unsubscribe link (lib/email.ts legalFor);
+// someone who unsubscribed gets none of them.
 //
 // Eligibility windows are bounded on both sides so old users are never
-// backfilled. Per-user try/catch — one failure never aborts the loop.
+// backfilled. Per-user try/catch: one failure never aborts the loop.
 
 export const dynamic = "force-dynamic"
 export const maxDuration = 300
@@ -75,18 +78,15 @@ export async function GET(request: NextRequest) {
         continue
       }
       const ageDays = (now - user.createdAt.getTime()) / DAY
-      const connected = Boolean(
-        user.integration &&
-          (user.integration.gscSiteUrl ||
-            user.integration.gmbLocationId ||
-            user.integration.gaPropertyId),
-      )
+      // The Google listing (posts + review replies) is part of Pro and up. Nothing else waits on Google.
+      const listingOn = Boolean(user.integration?.gmbLocationId)
+      const needsListing = hasPro(user) && !listingOn
 
       // Pick at most one email for this user today.
       let emailKey: EmailKey | null = null
-      if (!connected && ageDays >= 1 && ageDays < 3) emailKey = "connect-nudge-1"
-      else if (!connected && ageDays >= 4 && ageDays < 6) emailKey = "connect-nudge-2"
-      else if (connected && ageDays >= 7 && ageDays < 10) emailKey = "week-one-recap"
+      if (needsListing && ageDays >= 1 && ageDays < 3) emailKey = "connect-nudge-1"
+      else if (needsListing && ageDays >= 4 && ageDays < 6) emailKey = "connect-nudge-2"
+      else if (ageDays >= 7 && ageDays < 10) emailKey = "week-one-recap"
 
       if (!emailKey || alreadySent.has(`${user.id}:${emailKey}`) || recentlyEmailed.has(user.id)) {
         skipped++
@@ -103,7 +103,7 @@ export async function GET(request: NextRequest) {
       }
 
       if (!process.env.RESEND_API_KEY) {
-        console.log(`[lifecycle] RESEND_API_KEY unset — skipping ${emailKey} for ${user.id}`)
+        console.log(`[lifecycle] RESEND_API_KEY unset: skipping ${emailKey} for ${user.id}`)
         skipped++
         continue
       }
@@ -115,40 +115,28 @@ export async function GET(request: NextRequest) {
       if (emailKey === "week-one-recap") {
         // Real numbers from the activity ledger (last 7 days) + latest audit.
         const since = new Date(now - 7 * DAY)
-        const [grouped, firstKeywordSync, latestAudit] = await Promise.all([
-          db.mockActivity.groupBy({
-            by: ["type"],
-            where: { userId: user.id, createdAt: { gte: since } },
-            _count: { type: true },
-          }),
-          // keywords_synced is logged once ever (first sync), possibly >7d ago.
-          db.mockActivity.findFirst({
-            where: { userId: user.id, type: "keywords_synced" },
-            select: { id: true },
-          }),
-          db.audit.findFirst({
-            where: { userId: user.id },
-            orderBy: { createdAt: "desc" },
-            select: { visibilityScore: true },
-          }),
-        ])
+        const grouped = await db.mockActivity.groupBy({
+          by: ["type"],
+          where: { userId: user.id, createdAt: { gte: since } },
+          _count: { type: true },
+        })
         const countOf = (type: string) =>
           grouped.find((g) => g.type === type)?._count.type ?? 0
 
         await sendWeekOneRecapEmail(user.email, {
           firstName,
           businessName,
+          aiChecks: countOf("question_scan") + countOf("visibility_scan"),
+          siteChecks: countOf("site_check"),
           postsPublished: countOf("gbp_post"),
           competitorRuns: countOf("competitors"),
           contentGapRuns: countOf("content_gaps"),
-          keywordTrackingOn: Boolean(firstKeywordSync),
           newReviewAlerts: countOf("reviews"),
-          visibilityScore: latestAudit?.visibilityScore ?? null,
-          gbpConnected: Boolean(user.integration?.gmbLocationId),
-          // Same filter as /api/cron/weekly: only paying subscribers get the report.
-          weeklyReportOn:
-            Boolean(user.stripeSubscriptionId) && ["active", "trialing"].includes(user.subscriptionStatus ?? ""),
-        })
+          // Google posts are Pro and up, and only with the listing connected.
+          gbpConnected: hasPro(user) && listingOn,
+          // Everyone here has a live plan or comped access, so the Monday report is on.
+          weeklyReportOn: true,
+        }, { userId: user.id })
         await logActivity(
           user.id,
           "email_sent",
@@ -157,18 +145,20 @@ export async function GET(request: NextRequest) {
           { emailKey },
         )
       } else {
-        await sendConnectGoogleNudgeEmail(user.email, {
-          firstName,
-          businessName,
-          isSecondNudge: emailKey === "connect-nudge-2",
-          // Google listing posts and review replies are Pro and up; Starter is AI search only.
-          listing: hasPro(user),
-        })
+        // The second reminder only goes when it has something real to say: Google posts I wrote
+        // that are waiting for the listing.
+        const second = emailKey === "connect-nudge-2"
+        const postsWaiting = second ? await db.gbpPost.count({ where: { userId: user.id, status: "draft" } }) : 0
+        if (second && postsWaiting === 0) {
+          skipped++
+          continue
+        }
+        await sendConnectGoogleNudgeEmail(user.email, { firstName, businessName, isSecondNudge: second, listing: true, postsWaiting }, { userId: user.id })
         await logActivity(
           user.id,
           "email_sent",
-          "I sent you a setup reminder",
-          "Connect Google so I can do the rest",
+          "I sent you a reminder about your Google listing",
+          "Connect it and I can post for you and draft replies to your reviews",
           { emailKey },
         )
       }
@@ -182,6 +172,6 @@ export async function GET(request: NextRequest) {
     }
   }
 
-  console.log(`[lifecycle] done — ${sent} sent, ${skipped} skipped, ${failed} failed, ${users.length} candidates`)
+  console.log(`[lifecycle] done: ${sent} sent, ${skipped} skipped, ${failed} failed, ${users.length} candidates`)
   return NextResponse.json({ success: true, candidates: users.length, sent, skipped, failed })
 }

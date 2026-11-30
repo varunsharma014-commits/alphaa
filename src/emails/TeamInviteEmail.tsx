@@ -1,4 +1,5 @@
 import { Body, Button, Container, Head, Html, Preview, Section, Text } from "@react-email/components"
+import { postalAddress } from "@/emails/copy"
 
 // Sent when the owner (or an admin) invites someone to work on a brand (lib/team/store.ts).
 // Transactional: the invitee asked for nothing yet, so it says who invited them and why, once.
@@ -15,7 +16,7 @@ export default function TeamInviteEmail({ inviter, brand, role, roleHint, accept
   return (
     <Html>
       <Head />
-      <Preview>{`${inviter} invited you to work on ${brand} in Alphaa.`}</Preview>
+      <Preview>{`${inviter} invited you to help with the marketing for ${brand}.`}</Preview>
       <Body style={body}>
         <Container style={container}>
           <Section style={header}>
@@ -24,11 +25,13 @@ export default function TeamInviteEmail({ inviter, brand, role, roleHint, accept
           <Section style={content}>
             <Text style={paragraph}>Hi,</Text>
             <Text style={paragraph}>
-              {inviter} invited you to work on <strong>{brand}</strong> in Alphaa as a <strong>{role}</strong>. {roleHint}
+              {inviter} invited you to help with the marketing for <strong>{brand}</strong> in Alphaa, as a <strong>{role}</strong>. {roleHint}
             </Text>
-            <Text style={paragraph}>Sign in or create a free login with this email address to accept. The link works for 14 days.</Text>
+            <Text style={paragraph}>Alphaa is the AI agent that does the marketing for {brand}. I write the posts, replies and pages, and people like you check them.</Text>
+            <Text style={paragraph}>To accept, sign in with this email address, or create a login with it. The link works for 14 days.</Text>
             <Button style={button} href={acceptUrl}>Accept the invite</Button>
             <Text style={small}>Not expecting this? Ignore it and nothing happens.</Text>
+            <Text style={small}>Alphaa · {postalAddress()}</Text>
           </Section>
         </Container>
       </Body>

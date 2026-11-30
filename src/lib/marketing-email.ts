@@ -5,6 +5,7 @@ import type { UnsubLinks } from "@/lib/unsubscribe"
 import { realEmail } from "@/lib/sites"
 import { gated } from "@/lib/email-gate"
 import type { EmailKind } from "@/lib/email-rules"
+import { COMPANY_POSTAL, postalAddress } from "@/emails/copy"
 
 // Sender for marketing email (scan-lead nurture, abandoned checkout, weekly report).
 // From "Alphaa AI Agent" <RESEND_FROM_EMAIL>, replies to hi@alphaa.app.
@@ -18,9 +19,9 @@ export function mailingAddress(): string | null {
 }
 
 /** The company address for email footers that must always carry one (report, review request). */
-export const COMPANY_POSTAL = "9629033 Canada INC, 1000 Innovation Drive, Suite 500, Kanata, ON K2K 3E7, Canada"
+export { COMPANY_POSTAL }
 export function footerAddress(): string {
-  return mailingAddress() ?? COMPANY_POSTAL
+  return postalAddress()
 }
 
 export async function sendMarketingEmail(opts: {

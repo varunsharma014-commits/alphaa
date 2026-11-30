@@ -1,5 +1,5 @@
 // Builds the "email it to my web person" message: what the change is, why it
-// matters for being recommended by AI, where it goes, and how to check it.
+// matters for being named by AI, where it goes, and how to check it.
 // Shared by the API route and scripts, so a test email is the real email.
 import { db } from "@/lib/db"
 import { hasPlaceholders } from "@/lib/brackets"
@@ -36,12 +36,12 @@ Allow: /`
 function why(what: HandoffWhat, biz: string, user: U): string {
   const where = user.city ? ` in ${user.city}` : ""
   switch (what) {
-    case "schema": return `When someone asks ChatGPT, Gemini, Claude or Perplexity for a business like ${esc(biz)}${esc(where)}, the AI favours businesses whose facts it can read with confidence. Structured data states ${esc(biz)}’s facts in the format these systems are built to read, so they don’t have to guess — or skip us.`
+    case "schema": return `When someone asks ChatGPT, Gemini, Claude or Perplexity for a business like ${esc(biz)}${esc(where)}, the AI leans on businesses whose facts it can read with confidence. Structured data states ${esc(biz)}’s facts in the format these systems are built to read, so they don’t have to guess, or skip us.`
     case "llms": return "AI assistants increasingly look for a short, plain summary of a business. This file gives them one in our own words instead of leaving them to piece it together from scattered pages."
-    case "robots": return "Some AI search crawlers are currently being turned away from the site. If an assistant can’t read our pages, it recommends businesses whose pages it can."
-    case "meta": return "The page title and description are the first thing Google and AI assistants read about a page. Saying clearly what we do and where makes it far more likely we’re the business they name."
+    case "robots": return "Some AI search crawlers are currently being turned away from the site. If an assistant can’t read our pages, it names businesses whose pages it can."
+    case "meta": return "The page title and description are the first thing Google and AI assistants read about a page. Saying clearly what we do and where helps them name us for the right things."
     case "headers": return "Browsers and security scanners check for these standard headers. They take minutes to add and don’t change how the site looks."
-    case "sitemap": return "A sitemap lets search engines and AI crawlers find every page, so new pages get picked up in days rather than weeks."
+    case "sitemap": return "A sitemap lets search engines and AI crawlers find every page, so new pages get picked up sooner."
     case "tag": return `One line that adds ${esc(biz)}’s business details for Google (structured data) to every page, and keeps them up to date from Alphaa without anyone editing the site again.`
     case "refresh": return "This page has been losing visits from Google (or has links that no longer work). An up-to-date page that answers what people search for today is what Google and AI assistants keep showing."
     case "post":
@@ -59,9 +59,9 @@ export async function buildHandoffEmail(user: U, input: HandoffInput): Promise<{
     const blocks = trustedSchemas(latest?.schemas).map((x) => x.jsonLd)
     if (!blocks.length) return { error: "I haven’t written your structured facts yet." }
     code = blocks.map((b) => `<script type="application/ld+json">\n${JSON.stringify(b, null, 2)}\n</script>`).join("\n\n")
-    what = "Structured data (JSON-LD) that tells Google, ChatGPT, Claude and Perplexity our business facts — name, services, area, phone and hours."
+    what = "Structured data (JSON-LD) that tells Google, ChatGPT, Claude and Perplexity our business facts: name, services, area, phone and hours."
     where = "Paste it once into the &lt;head&gt; of every page (the site-wide header). It doesn’t change how the site looks."
-    check = "Run the homepage through https://validator.schema.org — it should show the blocks with no errors."
+    check = "Run the homepage through https://validator.schema.org. It should show the blocks with no errors."
   } else if (input.what === "tag") {
     code = tagSnippet(user.id)
     what = "The Alphaa script: one line that adds our business details (structured data) to every page and runs the lead tracking we set up. It doesn’t change how the site looks."
@@ -71,17 +71,17 @@ export async function buildHandoffEmail(user: U, input: HandoffInput): Promise<{
     code = generateLlmsTxt(user)
     what = "An llms.txt file: a short plain-text summary of the business that AI assistants can read."
     where = `Save it as a plain-text file at the site root so it loads at ${esc(site.replace(/\/$/, ""))}/llms.txt (Content-Type: text/plain).`
-    check = "Open /llms.txt in a browser — you should see this text."
+    check = "Open /llms.txt in a browser. It should show this text."
   } else if (input.what === "robots") {
     code = ROBOTS
     what = "robots.txt rules that allow the AI search crawlers from OpenAI, Anthropic and Perplexity. Right now they may be blocked."
-    where = "Add these groups to /robots.txt. If a firewall or CDN (e.g. Cloudflare bot protection) blocks bots, allow these user agents there too — that is the more common blocker."
+    where = "Add these groups to /robots.txt. If a firewall or CDN (e.g. Cloudflare bot protection) blocks bots, allow these user agents there too. That is the more common blocker."
     check = "Open /robots.txt and confirm the groups are there and no rule disallows these bots."
   } else if (input.what === "meta") {
     const { title, description } = parseMeta(input.text ?? "")
     if (!title && !description) return { error: "There’s no title or description to send." }
     code = `<title>${title}</title>\n<meta name="description" content="${description.replace(/"/g, "&quot;")}">`
-    what = "A clearer page title and meta description — what Google and AI assistants read first about the page."
+    what = "A clearer page title and meta description: what Google and AI assistants read first about the page."
     where = `For ${esc(input.url ?? site)}: if the site uses an SEO plugin (Yoast, Rank Math, etc.), paste them into its title and description fields for that page. Otherwise replace the page’s &lt;title&gt; and meta description with these.`
     check = "View the page source (or share the link in a chat app) and confirm the new title and description show."
   } else if (input.what === "headers") {
@@ -90,13 +90,13 @@ X-Content-Type-Options: nosniff
 X-Frame-Options: SAMEORIGIN
 Referrer-Policy: strict-origin-when-cross-origin`
     what = "Standard HTTP security headers. They tell browsers to always use HTTPS and block a few common attacks; security scanners look for them."
-    where = "Add them as response headers for the whole site — in the host’s settings, the CDN (e.g. Cloudflare → Rules → Transform Rules), or the server config. Only add Strict-Transport-Security if every page works over HTTPS."
-    check = "Run the homepage through https://securityheaders.com — these four should show green."
+    where = "Add them as response headers for the whole site: in the hosting settings, the CDN (for example Cloudflare, Rules, Transform Rules), or the server config. Only add Strict-Transport-Security if every page works over HTTPS."
+    check = "Run the homepage through https://securityheaders.com. These four should show green."
   } else if (input.what === "sitemap") {
     code = `Sitemap: ${site.replace(/\/$/, "")}/sitemap.xml`
     what = "An XML sitemap listing every page, so search engines and AI crawlers find all of them."
     where = "Most site builders and SEO plugins can generate one (WordPress has one built in at /wp-sitemap.xml). Then add the line below to /robots.txt, pointing at the real sitemap address, and submit it in Google Search Console and Bing Webmaster Tools."
-    check = "Open the sitemap address in a browser — it should list your pages."
+    check = "Open the sitemap address in a browser. It should list our pages."
   } else if (input.what === "refresh") {
     // Body HTML of an existing page, refreshed (lib/seo/refresh.ts). Same address, same slug.
     const html = input.text ?? ""
@@ -107,15 +107,15 @@ Referrer-Policy: strict-origin-when-cross-origin`
     check = "Load the page and compare: same address, the new text and links in place, nothing else on the page changed."
   } else if (input.what === "post") {
     const text = input.text ?? ""
-    if (hasPlaceholders(text)) return { error: "Fill in the [bracketed] details first — tap the draft to edit it." }
+    if (hasPlaceholders(text)) return { error: "Fill in the [bracketed] details first. Tap the draft to edit it." }
     const faq = mdFaq(text)
     code = `${mdToHtml(text)}${faq.length ? `\n\n<script type="application/ld+json">\n${JSON.stringify({ "@context": "https://schema.org", "@type": "FAQPage", mainEntity: faq.map((f) => ({ "@type": "Question", name: f.q, acceptedAnswer: { "@type": "Answer", text: f.a } })) }, null, 2)}\n</script>` : ""}`
-    what = "A blog post we approved. Headings are questions and each section opens with the direct answer — that’s what AI assistants quote."
+    what = "A blog post we approved. Headings are questions and each section opens with the direct answer. That’s what AI assistants quote."
     where = "Publish it as a new blog post with this title, keeping the headings as H2/H3. The script tag (if any) goes on the same page."
     check = "Load the post and run it through https://validator.schema.org."
   } else {
     const text = input.text ?? ""
-    if (hasPlaceholders(text)) return { error: "Fill in the [bracketed] details first — tap the draft to edit it." }
+    if (hasPlaceholders(text)) return { error: "Fill in the [bracketed] details first. Tap the draft to edit it." }
     if (!/^Q:/im.test(text)) {
       const faq = mdFaq(text)
       code = `${mdToHtml(text)}${faq.length ? `\n\n<script type="application/ld+json">\n${JSON.stringify({ "@context": "https://schema.org", "@type": "FAQPage", mainEntity: faq.map((f) => ({ "@type": "Question", name: f.q, acceptedAnswer: { "@type": "Answer", text: f.a } })) }, null, 2)}\n</script>` : ""}`
@@ -127,9 +127,9 @@ Referrer-Policy: strict-origin-when-cross-origin`
     if (!faq.length) return { error: "That draft is empty." }
     const jsonld = { "@context": "https://schema.org", "@type": "FAQPage", mainEntity: faq.map((f) => ({ "@type": "Question", name: f.q, acceptedAnswer: { "@type": "Answer", text: f.a } })) }
     code = `${html}\n\n<script type="application/ld+json">\n${JSON.stringify(jsonld, null, 2)}\n</script>`
-    what = "A short FAQ page we approved. Each question is a heading; the first sentence of each answer answers it directly — that’s what AI assistants quote."
+    what = "A short FAQ page we approved. Each question is a heading, and the first sentence of each answer answers it directly. That’s what AI assistants quote."
     where = "Publish it as a new page (or a section on the relevant service page). Keep the questions as H2 headings. The script tag goes on the same page."
-    check = "Load the page and run it through https://validator.schema.org — it should show an FAQPage."
+    check = "Load the page and run it through https://validator.schema.org. It should show an FAQPage."
     }
   }
 
@@ -138,7 +138,7 @@ Referrer-Policy: strict-origin-when-cross-origin`
   const ownerName = user.fullName?.trim() || null
   const forWhat = bizKnown || "our website"
   const opener = ownerName
-    ? `${ownerName} asked us to send you a quick website update for ${forWhat}.`
+    ? `${ownerName} asked me to send you a quick website update for ${forWhat}.`
     : `Here is a quick website update for ${forWhat}.`
   const replyTo = ownerName || "the owner"
   const reason = why(input.what, biz, user)
@@ -149,15 +149,15 @@ Referrer-Policy: strict-origin-when-cross-origin`
 <p style="margin:0 0 4px"><b>Where it goes</b></p><p style="margin:0 0 4px">${where}</p>
 ${codeBox(code)}
 <p style="margin:0 0 16px"><b>To check it:</b> ${check}</p>
-<p style="margin:0">If you have any questions, just reply to this email. Your reply goes straight to ${esc(replyTo)}.</p>
+<p style="margin:0">Any questions? Reply to this email. Your reply goes straight to ${esc(replyTo)}.</p>
 <p style="margin:16px 0 0;color:#6e6e73">Thank you,<br>Alphaa (on behalf of ${esc(biz)})</p>`
   const plain = (h: string) => h.replace(/&lt;/g, "<").replace(/&gt;/g, ">").replace(/&amp;/g, "&").replace(/&quot;/g, '"')
-  const text = `Hi,\n\n${opener} It is ready to paste and should only take a few minutes.\n\nWHAT IT IS\n${plain(what)}\n\nWHY IT MATTERS\n${plain(reason)}\n\nWHERE IT GOES\n${plain(where)}\n\n${code}\n\nTO CHECK IT\n${plain(check)}\n\nIf you have any questions, just reply to this email. Your reply goes straight to ${replyTo}.\n\nThank you,\nAlphaa (on behalf of ${biz})`
+  const text = `Hi,\n\n${opener} It is ready to paste and should only take a few minutes.\n\nWHAT IT IS\n${plain(what)}\n\nWHY IT MATTERS\n${plain(reason)}\n\nWHERE IT GOES\n${plain(where)}\n\n${code}\n\nTO CHECK IT\n${plain(check)}\n\nAny questions? Reply to this email. Your reply goes straight to ${replyTo}.\n\nThank you,\nAlphaa (on behalf of ${biz})`
   // One subject for every update type (owner's 2026-10 copy).
   const subject = `${bizKnown || "Our business"}: Website update request.`
   return {
     subject,
-    html: shell(inner, `Sent by Alphaa on behalf of ${esc(biz)}. Alphaa is the AI agent ${esc(biz)} uses to get recommended by AI assistants like ChatGPT.`),
+    html: shell(inner, `Sent by Alphaa on behalf of ${esc(biz)}. Alphaa is the AI agent ${esc(biz)} uses to get named by AI assistants like ChatGPT.`),
     text,
   }
 }

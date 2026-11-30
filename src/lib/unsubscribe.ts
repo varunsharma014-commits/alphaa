@@ -80,6 +80,28 @@ export async function campaignUnsubBusiness(subject: string): Promise<string | n
   return u?.businessName?.trim() || "this business"
 }
 
+/**
+ * A team member's own copy of the Monday report: subject "m_<TeamMember.id>", signed over the
+ * member's address. Unsubscribing switches the report off for that person on every brand they
+ * help with (TeamMember.briefing); the owner's own emails are untouched.
+ */
+export function memberUnsubLinks(memberId: string, email: string): UnsubLinks | null {
+  return unsubscribeLinks(`m_${memberId}`, email)
+}
+
+/**
+ * The extra address an owner typed for the monthly ad report: subject "a_<userId>", signed over
+ * that address. Unsubscribing removes the address from that business's report.
+ */
+export function adReportUnsubLinks(userId: string, email: string): UnsubLinks | null {
+  return unsubscribeLinks(`a_${userId}`, email)
+}
+
+/** What a signed link stops, for the confirmation page. */
+export function unsubKind(subject: string): "campaign" | "review" | "member" | "ad_report" | "account" {
+  return subject.startsWith("c_") ? "campaign" : subject.startsWith("r_") ? "review" : subject.startsWith("m_") ? "member" : subject.startsWith("a_") ? "ad_report" : "account"
+}
+
 export function unsubscribeLinks(subject: string, email: string): UnsubLinks | null {
   const t = makeUnsubToken(subject, email)
   if (!t) return null
@@ -137,6 +159,25 @@ export async function unsubscribeBySignedLink(subject: string, token: string): P
     const owner = await db.user.findUnique({ where: { id: userId }, select: { id: true } })
     if (!owner) return false
     await db.mockActivity.create({ data: { userId, type: REVIEW_OPTOUT, title: "A customer opted out of review request emails", metadata: { to } } })
+    return true
+  }
+  const m = /^m_([a-z0-9]{10,64})$/i.exec(subject)
+  if (m) {
+    if (!/^[a-f0-9]{32}$/.test(token)) return false
+    const member = await db.teamMember.findUnique({ where: { id: m[1] }, select: { email: true } })
+    if (!member?.email || !verify(subject, member.email, token)) return false
+    await db.teamMember.updateMany({ where: { email: member.email }, data: { briefing: false } })
+    return true
+  }
+  const a = /^a_([a-z0-9]{10,64})$/i.exec(subject)
+  if (a) {
+    if (!/^[a-f0-9]{32}$/.test(token)) return false
+    const { getAgentSettings, saveAgentSettings } = await import("@/lib/agent/settings")
+    const mail = (await getAgentSettings(a[1])).adReportMail
+    // Already removed (or replaced by another address): the link has done its job.
+    if (!mail?.to) return true
+    if (!verify(subject, mail.to, token)) return false
+    await saveAgentSettings(a[1], { adReportMail: { ...mail, to: null } })
     return true
   }
   const email = await resolve(subject, token)

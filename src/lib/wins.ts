@@ -209,14 +209,14 @@ async function maybeSendWinEmail(user: WinUser, wins: DetectedWin[], auditId: st
           : null,
       measuredOn,
       winUrl,
-    })
+    }, { userId: user.id })
 
     // Ledger marker that enforces the 7-day cap (and reads honestly in the feed).
     await logActivity(
       user.id,
       "win_email",
       "Emailed you a win alert",
-      `"${headline}" — win emails are capped at one per week.`,
+      `"${headline}". I send at most one of these a week.`,
       { winId: win.id },
     )
   } catch (err) {

@@ -57,7 +57,6 @@ async function main() {
   const { default: ReconnectEmail } = await import("../src/emails/ReconnectEmail")
   const { default: WinEmail } = await import("../src/emails/WinEmail")
   const { default: AuditResultsEmail } = await import("../src/emails/AuditResultsEmail")
-  const { default: WeeklyReportEmail } = await import("../src/emails/WeeklyReportEmail")
   const { digestProps } = await import("../src/lib/agent/briefing-digest")
   const { buildNurtureCopy, NURTURE_DAYS } = await import("../src/lib/nurture")
   const { buildConvertFallback, CONVERT_DAYS } = await import("../src/lib/personal/briefs")
@@ -65,6 +64,9 @@ async function main() {
   const { connectEmail, CONNECT_STEPS, HANDOFF_WHO } = await import("../src/lib/connect-handoff")
   const { partnerEmail } = await import("../src/lib/metaads/partner-rules")
   const { shell, codeBox } = await import("../src/lib/connector/mail")
+  const { reviewRequestEmail } = await import("../src/lib/review-request-email")
+  const { adReportSubject } = await import("../src/emails/AdReportEmail")
+
   const { buildHandoffEmail } = await import("../src/lib/connector/handoff")
 
   const el = React.createElement as (c: unknown, p: unknown) => React.ReactElement
@@ -79,7 +81,7 @@ async function main() {
   const mk = (brand: string, o: { ledger: string[]; reply?: boolean; post?: boolean; lights: string; delta?: Record<string, number>; plan?: string; result?: string; setup?: boolean }): Built => {
     const inbox = [
       ...(o.reply ? [{ needsOk: true, title: "Dan left you a 5-star review. Here’s my reply:", quote: "Fast and friendly, sorted us out the same day.", text: "Thank you, Dan! We’re glad we could help the same day.", approveUrl: "https://alphaa.app/approve?t=sample", openUrl: "https://alphaa.app/briefing", openLabel: "Open Alphaa" }] : []),
-      ...(o.post ? [{ needsOk: true, title: "I wrote this week’s Google update:", text: "Wondering how long a furnace should last? Most run 15 to 20 years. Here are three signs yours is near the end, and what a check-up costs.", approveUrl: "https://alphaa.app/approve?t=sample2", openUrl: "https://alphaa.app/briefing", openLabel: "Open Alphaa" }] : []),
+      ...(o.post ? [{ needsOk: true, title: "I wrote this week’s Google post:", text: "Wondering how long a furnace should last? Most run 15 to 20 years. Here are three signs yours is near the end, and what a check-up costs.", approveUrl: "https://alphaa.app/approve?t=sample2", openUrl: "https://alphaa.app/briefing", openLabel: "Open Alphaa" }] : []),
       ...(o.setup ? [{ title: "Connect your Google listing", text: "So I can post updates and reply to reviews for you.", openUrl: "https://alphaa.app/dashboard/tracking", openLabel: "Connect Google" }] : []),
     ]
     const week = { brandId: slug(brand), brand, done: o.ledger.length, needsOk: inbox.filter((i) => i.needsOk).length, everChecked: true }
@@ -91,7 +93,7 @@ async function main() {
       preview: rules.previewLine({ firstDone: o.ledger[0] ?? null, done: week.done, needsOk: week.needsOk, standing }),
       quiet: week.done === 0 && week.needsOk === 0,
       firstName: "Maria",
-      headline: "I’m working on getting all four AIs to recommend you.",
+      headline: "I’m working on getting all four AIs to name you.",
       lights: L,
       plan: o.plan ?? "When they don’t name you, they name Smith Heating instead. I’m writing pages that answer the questions your customers ask them.",
       result: o.result ?? null,
@@ -104,14 +106,14 @@ async function main() {
   const strip = (b: Built) => { const { week, ...rest } = b; void week; return rest }
   const footer = { address: ADDRESS, unsubscribeUrl: UNSUB }
   const A = mk("CoolAir Pro", { ledger: ["Posted an update to your Google listing", "Wrote a page that answers “How much does a new furnace cost in Austin?”", "Replied to 2 Google reviews", "Published 3 social posts", "Checked the links on your site: 1 fixed", "Asked the four AIs 10 of your customers’ questions"], reply: true, lights: "ynyn", delta: { Claude: 1 }, result: "14 people found you through AI in the last 30 days, up 5 from the month before." })
-  const B = mk("CoolAir Plumbing", { ledger: ["Published 2 social posts", "Wrote the background file AI assistants read about you (llms.txt) and added it to your site", "Asked the four AIs 10 of your customers’ questions"], lights: "nnnn" })
+  const B = mk("CoolAir Plumbing", { ledger: ["Published 2 social posts", "Wrote the background file AI assistants read about you and added it to your site", "Asked the four AIs 10 of your customers’ questions"], lights: "nnnn" })
   const C = mk("CoolAir Electric", { ledger: ["Posted an update to your Google listing"], post: true, lights: "ynnn" })
   const Q = mk("CoolAir Pro", { ledger: [], lights: "ynnn", setup: true })
   const Q2 = mk("CoolAir Plumbing", { ledger: [], lights: "nnnn" })
   const none0 = mk("CoolAir Pro", { ledger: ["Asked the four AIs 10 of your customers’ questions", "Wrote a page that answers “Who fixes AC on a Sunday in Austin?”", "Added the behind-the-scenes code AI uses to confirm who you are and where you are"], post: true, lights: "nnnn" })
 
   const briefing = (name: string, when: string, cadence: string, plan: { send: "single" | "digest" | "quiet"; sections: Built[] }, html: Promise<string>, note?: string) =>
-    html.then((h) => out.push({ group: "Weekly briefing", name, when, to: "The owner (one email per PERSON, all their brands) and team members who switched it on", cadence, kind: "briefing", unsub: "One-click + footer link (marketing unsubscribe); per-brand switch in Settings → Your business", subject: rules.briefingSubject({ send: plan.send, sections: plan.sections.map((s) => s.week) }), source: "api/cron/weekly → lib/agent/briefing-send.ts → emails/BriefingEmail.tsx / BriefingDigestEmail.tsx", note, html: h }))
+    html.then((h) => out.push({ group: "Weekly briefing", name, when, to: "The owner (one email per PERSON, all their brands) and team members who switched it on", cadence, kind: "briefing", unsub: "One-click + footer link (the owner’s is signed for the account; a team member’s copy carries the member’s own link, which switches off their copy only); per-brand switch in Settings → Your business", subject: rules.briefingSubject({ send: plan.send, sections: plan.sections.map((s) => s.week) }), source: "api/cron/weekly → lib/agent/briefing-send.ts → emails/BriefingEmail.tsx / BriefingDigestEmail.tsx", note, html: h }))
   // Proof of value (lib/proof): a milestone reached this week and the hours line, as the real email carries them.
   Object.assign(A, { milestones: [{ title: "10 review replies posted", shareUrl: "https://alphaa.app/w/sample" }], hoursLine: "About 4 hours of work this week" })
   await briefing("Briefing: one brand", "Monday 13:00 UTC, when the person has exactly one brand with something to show", "Weekly", { send: "single", sections: [A] }, r(BriefingEmail, { ...strip(A), footer }))
@@ -122,18 +124,20 @@ async function main() {
 
   // ── Welcome ────────────────────────────────────────────────────────────────
   for (const plan of ["starter", "pro", "growth", "comped"] as const) {
-    const props = { firstName: "James", businessName: "CoolAir Pro", plan }
+    const props = { firstName: "James", businessName: "CoolAir Pro", plan, footer: { address: ADDRESS } }
     out.push({ group: "Welcome", name: `Welcome: ${plan === "comped" ? "comped account" : `${plan[0].toUpperCase()}${plan.slice(1)} plan`}`, when: plan === "comped" ? "A comped (founder / partner) account finishes setup, within 7 days of creation" : "The plan turns on (Stripe checkout or Shopify billing)", to: "The account owner", cadence: "Once per brand, ever", kind: "welcome", unsub: "None (confirms a purchase)", subject: subjects.welcome(props), source: "lib/welcome.ts → emails/WelcomeEmail.tsx", html: await r(WelcomeEmail, props) })
   }
 
   // ── Lifecycle ──────────────────────────────────────────────────────────────
-  for (const [second, listing] of [[false, true], [true, true], [false, false]] as const) {
-    const props = { firstName: "James", businessName: "CoolAir Pro", isSecondNudge: second, listing }
-    out.push({ group: "Lifecycle (setup)", name: `Connect Google reminder ${second ? "2" : "1"}${listing ? "" : " (Starter: AI search only)"}`, when: second ? "Days 4-6 after signup, Google still not connected" : "Days 1-3 after signup, Google not connected", to: "Owners with a live plan or comped access (never unpaid signups, reviewer logins or test brands)", cadence: "Once each", kind: "lifecycle", unsub: "No link today (flagged in docs/email-map.md)", subject: subjects.connectNudge(props), source: "api/cron/lifecycle → emails/ConnectGoogleNudgeEmail.tsx", html: await r(ConnectGoogleNudgeEmail, props) })
+  const acctUnsub = "One-click + footer link (signed for the account; the postal address is in the footer)"
+  for (const second of [false, true]) {
+    const props = { firstName: "James", businessName: "CoolAir Pro", isSecondNudge: second, listing: true, postsWaiting: second ? 4 : 0, footer }
+    out.push({ group: "Lifecycle (setup)", name: `Connect your Google listing: reminder ${second ? "2" : "1"}`, when: second ? "Days 4-6 after signup, the Google listing still not connected AND Google posts I wrote are waiting for it (no posts waiting = no email)" : "Days 1-3 after signup, the Google listing not connected", to: "Pro and Growth owners with a live plan, and comped accounts. Never Starter (AI search works without Google), unpaid signups, reviewer logins or test brands", cadence: "Once each", kind: "lifecycle", unsub: acctUnsub, subject: subjects.connectNudge(props), source: "api/cron/lifecycle → emails/ConnectGoogleNudgeEmail.tsx", html: await r(ConnectGoogleNudgeEmail, props) })
   }
-  {
-    const props = { ...(WeekOneRecapEmail as unknown as { PreviewProps: Record<string, unknown> }).PreviewProps }
-    out.push({ group: "Lifecycle (setup)", name: "Week-one recap", when: "Days 7-10 after signup, Google connected", to: "Owners with a live plan or comped access", cadence: "Once", kind: "lifecycle", unsub: "No link today (flagged in docs/email-map.md)", subject: subjects.weekOneRecap(), source: "api/cron/lifecycle → emails/WeekOneRecapEmail.tsx", html: await r(WeekOneRecapEmail, props) })
+  for (const empty of [false, true]) {
+    const P = (WeekOneRecapEmail as unknown as { PreviewProps: Record<string, unknown> }).PreviewProps
+    const props = (empty ? { firstName: "James", businessName: "CoolAir Pro", postsPublished: 0, competitorRuns: 0, contentGapRuns: 0, newReviewAlerts: 0, gbpConnected: false, footer } : { ...P, footer }) as unknown as Parameters<typeof subjects.weekOneRecap>[0]
+    out.push({ group: "Lifecycle (setup)", name: empty ? "Week-one recap (nothing in the ledger yet)" : "Week-one recap", when: "Days 7-10 after signup. Every line is a real count from the last 7 days; a zero is left out", to: "Owners with a live plan or comped access, on every plan, with or without Google connected", cadence: "Once", kind: "lifecycle", unsub: acctUnsub, subject: subjects.weekOneRecap(props), source: "api/cron/lifecycle → emails/WeekOneRecapEmail.tsx", html: await r(WeekOneRecapEmail, props) })
   }
 
   // ── Convert (signed up, hasn't paid) ───────────────────────────────────────
@@ -157,8 +161,8 @@ async function main() {
     out.push({ group: "Checkout", name: "Abandoned checkout", when: "A Stripe checkout for a plan expires unpaid", to: "The account that started checkout (not if already subscribed or unsubscribed)", cadence: "Once per account, ever", kind: "abandoned_checkout", unsub: "One-click + footer link", subject: copy.subject, source: "webhooks/stripe (checkout.session.expired) → lib/abandoned-checkout.ts", html: await r(NurtureEmail, { preview: copy.preview, blocks: copy.blocks, cta: copy.cta, footer: { reason: "You’re getting this because you started checkout at alphaa.app.", address: ADDRESS, unsubscribeUrl: UNSUB } }) })
   }
   {
-    const props = (PaymentFailureEmail as unknown as { PreviewProps: Record<string, unknown> }).PreviewProps
-    out.push({ group: "Checkout", name: "Payment failed", when: "Stripe could not charge the card (invoice.payment_failed)", to: "The account owner", cadence: "Each failed attempt", kind: "payment", unsub: "None (billing)", subject: subjects.paymentFailure(), source: "webhooks/stripe → emails/PaymentFailureEmail.tsx", html: await r(PaymentFailureEmail, props) })
+    const props = { ...(PaymentFailureEmail as unknown as { PreviewProps: Record<string, unknown> }).PreviewProps, footer: { address: ADDRESS } }
+    out.push({ group: "Checkout", name: "Payment failed", when: "Stripe could not charge the card (invoice.payment_failed)", to: "The account owner", cadence: "Each failed attempt", kind: "payment", unsub: "None (billing); postal address in the footer", subject: subjects.paymentFailure(), source: "webhooks/stripe → emails/PaymentFailureEmail.tsx", html: await r(PaymentFailureEmail, props) })
   }
   {
     // Day 90: every customer gets the report; the guarantee result is part of it (lib/proof/day90.ts).
@@ -179,29 +183,34 @@ async function main() {
     const quiet = { ...recap, quiet: true, subject: "Your October: a quiet month, and what I do next", summary: "Nothing new went out and nothing I measure moved. I kept checking the four AIs and your site. Here’s what I do next.", lines: recap.lines.filter((l) => l.key === "rating" || l.key === "ai").map((l) => ({ ...l, dir: "flat" as const, vsPrev: l.key === "rating" ? "Same as September" : "September: 11 of 40" })), changing: false, jobs: 0, milestones: [], hours: { ...recap.hours, minutes: 0, hours: 0, line: null, valueLine: null, jobs: [] }, next: ["Nothing is scheduled yet. Ask me to run your marketing for the week and I’ll plan it.", "I ask the four AIs your customers’ questions again on Wednesday."] }
     out.push({ group: "Monthly", name: "Monthly recap: a quiet month", when: "Same email when nothing went out and nothing moved: the short version, still sent", to: "Same as the monthly recap", cadence: "Once a month per brand", kind: "monthly_recap", unsub: "One-click + footer link", subject: quiet.subject, source: "api/cron/monthly-recap → emails/MonthlyRecapEmail.tsx", html: await r(MonthlyRecapEmail, { ...props, recap: quiet }) })
   }
-  out.push({ group: "Monthly", name: "Monthly ad report", when: "1st of the month 15:00 UTC, only for owners who switched it on (Ads → Share a report). Skipped when no ads ran", to: "The owner, plus the one extra address the owner typed", cadence: "Once a month", kind: "ad_report", unsub: "Switch it off in Ads → Share a report (no link in the email today)", subject: "Your ad report for October 2026", source: "api/cron/ad-report → lib/ad-report/links.ts → emails/AdReportEmail.tsx", html: await r(AdReportEmail, { businessName: "CoolAir Pro", period: "October 2026", summary: ["Your ads were shown 48,200 times and brought 31 leads.", "You spent $1,240, so each lead cost about $40.", "The Google search campaign brought 19 of the 31 leads."], url: "https://alphaa.app/w/ads/sample", expires: "Jan 30, 2027" }) })
+  for (const shared of [false, true]) {
+    const summary = ["In October 2026, your ads spent $1,240 and brought 31 leads, $40 each.", "People clicked 2.4% of the times they saw an ad: 912 clicks from 38,000 views, $1.36 a click.", "I made 4 changes to your ads in this period. Each one is listed below."]
+    const props = { firstName: "James", businessName: "CoolAir Pro", period: "October 2026", summary, url: "https://alphaa.app/w/ads/sample", expires: "Jan 30, 2027", shared, footer }
+    out.push({ group: "Monthly", name: shared ? "Monthly ad report (the extra address the owner typed)" : "Monthly ad report", when: "1st of the month 15:00 UTC, only for owners who switched it on (Ads → Share a report). Skipped when no ads ran", to: shared ? "The one extra address the owner typed" : "The owner", cadence: "Once a month", kind: "ad_report", unsub: shared ? "One-click + footer link of their own: it removes that address from this business’s report" : "One-click + footer link (signed for the account); or switch it off in Ads → Share a report", subject: adReportSubject({ business: "CoolAir Pro", period: "October 2026", roas: null, leads: 31 }), source: "api/cron/ad-report → lib/ad-report/links.ts → emails/AdReportEmail.tsx", html: await r(AdReportEmail, props) })
+  }
 
   // ── Wins + alerts ──────────────────────────────────────────────────────────
   {
     const P = (WinEmail as unknown as { PreviewProps: Record<string, unknown> }).PreviewProps
-    const a = { ...P, winUrl: "https://alphaa.app/w/sample" }
-    const b = { ...P, engine: null, winUrl: "https://alphaa.app/w/sample" }
-    out.push({ group: "Wins and alerts", name: "Win: an AI started naming you", when: "The weekly AI check finds an AI naming the business for the first time", to: "The account owner", cadence: "At most one win email per 7 days", kind: "win", unsub: "No link today (flagged in docs/email-map.md)", subject: subjects.win(a as never), source: "lib/wins.ts → emails/WinEmail.tsx", html: await r(WinEmail, a) })
-    out.push({ group: "Wins and alerts", name: "Win: visibility score rose", when: "The weekly AI check shows a clear score rise (no new AI)", to: "The account owner", cadence: "At most one win email per 7 days", kind: "win", unsub: "No link today (flagged in docs/email-map.md)", subject: subjects.win(b as never), source: "lib/wins.ts → emails/WinEmail.tsx", html: await r(WinEmail, b) })
+    const a = { ...P, winUrl: "https://alphaa.app/w/sample", footer }
+    const b = { ...P, engine: null, winUrl: "https://alphaa.app/w/sample", footer }
+    const winUnsub = "One-click + footer link (signed for the account; the postal address is in the footer)"
+    out.push({ group: "Wins and alerts", name: "Win: an AI started naming you", when: "The weekly AI check finds an AI naming the business for the first time", to: "The account owner", cadence: "At most one win email per 7 days", kind: "win", unsub: winUnsub, subject: subjects.win(a as never), source: "lib/wins.ts → emails/WinEmail.tsx", html: await r(WinEmail, a) })
+    out.push({ group: "Wins and alerts", name: "Win: AI search score rose", when: "The weekly AI check shows a clear score rise (no new AI)", to: "The account owner", cadence: "At most one win email per 7 days", kind: "win", unsub: winUnsub, subject: subjects.win(b as never), source: "lib/wins.ts → emails/WinEmail.tsx", html: await r(WinEmail, b) })
   }
   {
-    const props = (ReconnectEmail as unknown as { PreviewProps: Record<string, unknown> }).PreviewProps
-    out.push({ group: "Wins and alerts", name: "Google access lost", when: "The daily Google sync is refused (the owner’s Google sign-in expired or was revoked)", to: "The account owner", cadence: "At most once per 72h while it stays broken", kind: "alert", unsub: "None (service alert)", subject: subjects.reconnect(), source: "api/integrations/sync → emails/ReconnectEmail.tsx", html: await r(ReconnectEmail, props) })
+    const props = { ...(ReconnectEmail as unknown as { PreviewProps: Record<string, unknown> }).PreviewProps, footer }
+    out.push({ group: "Wins and alerts", name: "Google access lost", when: "The daily Google sync is refused (the owner’s Google sign-in expired or was revoked)", to: "The account owner", cadence: "At most once per 72h while it stays broken", kind: "alert", unsub: "One-click + footer link (signed for the account; the postal address is in the footer)", subject: subjects.reconnect(), source: "api/integrations/sync → emails/ReconnectEmail.tsx", html: await r(ReconnectEmail, props) })
   }
 
   // ── Asked for by a person ──────────────────────────────────────────────────
   {
-    const props = (AuditResultsEmail as unknown as { PreviewProps: { overallScore: number } & Record<string, unknown> }).PreviewProps
-    out.push({ group: "Asked for by a person", name: "Free AI check report", when: "Someone runs the free AI check and gives their email (or taps “Email me this report”)", to: "The address they typed", cadence: "Once per check", kind: "report_requested", unsub: "The nurture emails that follow carry the unsubscribe; this one is the report they asked for", subject: subjects.auditResults(props), source: "lib/scan-email.ts, api/scan/email-report → emails/AuditResultsEmail.tsx", html: await r(AuditResultsEmail, props) })
+    const props = { ...(AuditResultsEmail as unknown as { PreviewProps: Parameters<typeof subjects.auditResults>[0] & Record<string, unknown> }).PreviewProps, address: ADDRESS, unsubscribeUrl: UNSUB }
+    out.push({ group: "Asked for by a person", name: "Free AI check report", when: "Someone runs the free AI check and gives their email (or taps “Email me this report”)", to: "The address they typed", cadence: "Once per check", kind: "report_requested", unsub: "Footer link (signed for the lead) + postal address; it is the report they asked for, so it is always sent", subject: subjects.auditResults(props), source: "lib/scan-email.ts, api/scan/email-report → emails/AuditResultsEmail.tsx", html: await r(AuditResultsEmail, props) })
   }
   {
     const props = (TeamInviteEmail as unknown as { PreviewProps: { inviter: string; brand: string } & Record<string, unknown> }).PreviewProps
-    out.push({ group: "Asked for by a person", name: "Team invite", when: "An owner or admin invites someone to a brand (or taps Resend)", to: "The invited address", cadence: "Per invite", kind: "invite", unsub: "None (an invitation)", subject: `${props.inviter} invited you to work on ${props.brand}`, source: "lib/team/store.ts → emails/TeamInviteEmail.tsx", html: await r(TeamInviteEmail, props) })
+    out.push({ group: "Asked for by a person", name: "Team invite", when: "An owner or admin invites someone to a brand (or taps Resend)", to: "The invited address", cadence: "Per invite", kind: "invite", unsub: "None (an invitation); postal address in the email", subject: subjects.teamInvite(props), source: "lib/team/store.ts → emails/TeamInviteEmail.tsx", html: await r(TeamInviteEmail, props) })
   }
   for (const step of CONNECT_STEPS) {
     const mail = connectEmail({ step, business: "CoolAir Pro", owner: "James Carter", site: "coolairpro.com", snippet: step === "site" || step === "tracking" ? `<script async src="https://alphaa.app/tag.js?id=sample"></script>` : null, ownerEmail: "james@coolairpro.com", managerId: "664-083-6362", requestedFor: null })
@@ -224,8 +233,8 @@ async function main() {
     }
   }
   {
-    const ask = "If you have a minute, would you mind leaving us a quick review on Google? Mentioning the specific service we provided really helps other people nearby find us."
-    out.push({ group: "Hand-offs the owner sends", name: "Review request to a customer", when: "The owner types a customer’s name and email and taps Send (never automatic)", to: "The business’s own customer. From the business, replies go to the owner", cadence: "One per customer per 90 days, daily cap per brand", kind: "review_request", unsub: "Footer link (signed; only a fingerprint of the address is kept)", subject: "How did we do?", source: "api/agent/review-request", note: "Built inline in the route; this sample repeats its words.", html: shell(`<p style="margin:0 0 16px">Hi Dana,</p><p style="margin:0 0 16px">Thanks for choosing <b>CoolAir Pro</b>.</p><p style="margin:0 0 16px">${esc(ask)}</p><p style="margin:24px 0"><a href="https://g.page/r/sample/review" style="display:inline-block;background:#000000;color:#fff;text-decoration:none;border-radius:980px;padding:12px 24px;font-size:16px">Leave a review →</a></p><p style="margin:0">Thank you,<br>James Carter</p>`, `You’re getting this one-time note because you were a customer of CoolAir Pro in Austin. Reply to reach them directly. Sent with Alphaa, 12 Main St, Austin, TX. <a href="${UNSUB}" style="color:#6e6e73">Unsubscribe</a>`) })
+    const mail = reviewRequestEmail({ first: "Dan", business: "CoolAir Pro", owner: "James Carter", city: "Austin", link: "https://g.page/r/sample/review", address: ADDRESS, unsubscribeUrl: "https://alphaa.app/unsubscribe?s=r_sample&t=sample" })
+    out.push({ group: "Hand-offs the owner sends", name: "Review request to a customer", when: "The owner types a customer’s name and email and taps Send (never automatic)", to: "The business’s own customer. From the business, replies go to the owner", cadence: "One per customer per 90 days, daily cap per brand", kind: "review_request", unsub: "Footer link (signed; only a fingerprint of the address is kept) + postal address", subject: mail.subject, source: "api/agent/review-request → lib/review-request-email.ts", note: "Rendered from the real builder. Written as the business, so it says “we”. This is the one email to a business’s own customer that goes out through Alphaa, and only when the owner sends it by hand.", html: mail.html })
   }
 
   // ── To us (never to a customer) ────────────────────────────────────────────
@@ -237,12 +246,6 @@ async function main() {
   internal("First paying customer in a new market", "The first paid plan through a country page (e.g. alphaa.app/fr)", "Once per market", "First paying customer in France: time to translate", "webhooks/stripe", "CoolAir Pro (james@coolairpro.com) just became the first paying customer through alphaa.app/fr.\n\nReminder you asked for (2026-10-30): now translate the scan report, the weekly briefing and the customer emails for France. Until then this customer gets them in English.")
   internal("Setup fee paid (retired product)", "The old $149 setup fee is paid. Not on sale any more; the code path remains", "Per payment", "Setup PAID — CoolAir Pro", "webhooks/stripe", "CoolAir Pro (james@coolairpro.com) paid the setup fee.\n\nSLA: Install and verify within 2 business days.\nWebsite: coolairpro.com")
   internal("Guarantee credit to issue (Shopify)", "A Shopify-billed store qualifies for the 90-day guarantee", "Once per store", "Action: issue a $499 Shopify app credit to coolair.myshopify.com", "lib/guarantee.ts", "james@coolairpro.com (coolair.myshopify.com) qualified for the 90-day AI Visibility Guarantee. Issue a one-month app credit of $499 in the Shopify Partner Dashboard within 5 business days.")
-
-  // ── Not sent ───────────────────────────────────────────────────────────────
-  {
-    const props = (WeeklyReportEmail as unknown as { PreviewProps: Record<string, unknown> }).PreviewProps
-    out.push({ group: "Not sent any more", name: "Old weekly report (retired)", when: "Never: the briefing replaced it. The template is still in the repo; no code path sends it", to: "Nobody", cadence: "Never", kind: "briefing", unsub: "n/a", subject: subjects.weeklyReport(props as never), source: "emails/WeeklyReportEmail.tsx (no caller)", html: await r(WeeklyReportEmail, props) })
-  }
 
   // ── Write the gallery ──────────────────────────────────────────────────────
   const capShort = (k: Kind) => (rules.isTransactional(k) ? (k === "internal" ? "Internal: not capped" : "Transactional: always sent") : k === "briefing" ? "1 per person per 5 days + shared 20h cap" : "Shared cap: 1 per inbox per 20h, 1 of this kind per day")
@@ -324,12 +327,19 @@ Generated by \`npx tsx scripts/render-all-emails.tsx\` (edit that script, not th
 |---|---|---|---|---|---|---|
 ${out.map((e) => `| ${cell(e.name)} | ${cell(e.when)} | ${cell(e.to)} | ${cell(e.cadence)} | ${cell(capShort(e.kind))} (\`${e.kind}\`) | ${cell(e.unsub)} | \`${cell(e.source)}\` |`).join("\n")}
 
-## Known gaps (not changed on 2026-11-30)
+## Legal footer (every email, since 2026-11-30)
 
-- The connect-Google reminders, the week-one recap, the win email and the monthly ad report have no unsubscribe link in the email. They are capped and go only to people with a plan, but they should carry the marketing footer.
-- A team member's briefing copy carries an unsubscribe link signed for the brand, as before; the cleaner way for a member to stop it is the switch on Settings → Your business → Team.
-- The nurture and convert emails are written per person by AI from their own scan facts; the gallery shows the template each one falls back to.
+- Every email carries the company postal address (\`COMPANY_MAILING_ADDRESS\`, else the registered address in \`emails/copy.ts\`).
+- Every non-transactional email carries a signed unsubscribe link in the footer and the one-click \`List-Unsubscribe\` headers, and is not sent to someone who unsubscribed: briefing, connect reminders, week-one recap, convert, nurture, abandoned checkout, monthly recap, ad report, win, Google signed me out.
+- The link belongs to the person it was sent to: an account's link stops tips, reminders and Monday reports for that account; a team member's link (\`m_\`) switches off only their own copy; the ad report's extra address (\`a_\`) removes only that address; a review-request or customer-email recipient opts out for themselves.
+- Without the signing key (\`CRON_SECRET\`) the lifecycle, win, alert and ad report emails are not sent at all.
+
+## Notes
+
+- The nurture and convert emails are written per person by AI from their own check facts (rules in \`lib/personal/writer.ts\`); the gallery shows the template each one falls back to.
+- The guarantee sentence in the nurture, convert and abandoned-checkout emails is \`GUARANTEE_LINE\` from \`lib/offer-copy.ts\`. A customer who qualifies is told in the day-90 report (there is no separate guarantee email any more).
 - Customer emails (the monthly note to a business's own customers) are not in this list: Alphaa writes them and the business's own email platform sends them.
+- The old weekly report template (\`WeeklyReportEmail.tsx\`) was deleted on 2026-11-30; the briefing replaced it.
 `
   writeFileSync("docs/email-map.md", md)
   console.log(`wrote docs/email-gallery.html (${out.length} emails, ${(page.length / 1024).toFixed(0)} KB) and docs/email-map.md`)

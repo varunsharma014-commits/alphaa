@@ -88,7 +88,7 @@ function headlineFor(lights: Briefing["lights"]): string {
 // and bookkeeping rows are left out.
 const SITE_OP: Record<string, string> = {
   schema: "Added the behind-the-scenes code AI uses to confirm who you are and where you are",
-  llms: "Wrote the background file AI assistants read about you (llms.txt) and added it to your site",
+  llms: "Wrote the background file AI assistants read about you and added it to your site",
   robots: "Opened your website to ChatGPT, Claude and Perplexity",
   sitemap: "Turned on your sitemap so search engines can find every page",
   headers: "Added basic security settings to your site",

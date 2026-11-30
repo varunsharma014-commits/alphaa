@@ -12,7 +12,7 @@ import { canEmail, EmailSkipped, isReviewer, lastQuietBriefing } from "@/lib/ema
 import { briefingBrandBlock, briefingSubject, inboxKey, planPerson, type BriefingBrand } from "@/lib/email-rules"
 import { mailingAddress, sendMarketingEmail } from "@/lib/marketing-email"
 import { sendEmail } from "@/lib/resend"
-import { isEmailSuppressed, unsubscribeLinks } from "@/lib/unsubscribe"
+import { isEmailSuppressed, memberUnsubLinks, unsubscribeLinks } from "@/lib/unsubscribe"
 import BriefingEmail from "@/emails/BriefingEmail"
 import BriefingDigestEmail from "@/emails/BriefingDigestEmail"
 
@@ -148,9 +148,11 @@ export async function sendWeeklyBriefings(opts: { dryRun?: boolean; all?: boolea
       if (opts.dryRun) { people.push(outcome); continue }
 
       // Unsubscribe link: signed for one of their own brand rows (lib/unsubscribe.ts); the check
-      // above looks at all of their brands, so one unsubscribe stops the whole briefing.
+      // above looks at all of their brands, so one unsubscribe stops the whole briefing. Someone who
+      // only gets it as a team member gets their OWN link (it switches their copy off on every brand
+      // they help with), never one that would unsubscribe the owner.
       const own = sections.find((s) => !s.entry.member)?.entry ?? list.find((e) => !e.member)
-      const unsub = own ? unsubscribeLinks(`u_${own.brandId}`, own.rowEmail) : unsubscribeLinks(`u_${main.brandId}`, to)
+      const unsub = own ? unsubscribeLinks(`u_${own.brandId}`, own.rowEmail) : main.member ? memberUnsubLinks(main.member.id, to) : null
       const footer = { address, unsubscribeUrl: unsub?.pageUrl ?? null }
       const strip = (b: Built & { entry: Entry }) => {
         const { week, entry, ...rest } = b

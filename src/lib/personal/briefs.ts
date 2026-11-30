@@ -5,11 +5,11 @@
 import type { NurtureCopy } from "@/lib/nurture"
 import { ENGINE_NAME, type Dossier } from "./research"
 import type { Brief } from "./writer"
+import { GUARANTEE_LINE } from "@/lib/offer-copy"
 
-/** The guarantee, exactly as the Day 3 template states it. */
-export function guaranteeSentence(d: Dossier): string {
-  const you = d.business.nameIsGeneric ? "you" : d.business.name
-  return `If AI names ${you} in fewer than 1 in 10 of the answers I check over your first 90 days, your next month is free.`
+/** The guarantee: the one canonical line (lib/offer-copy.ts), never retyped. The writer must use it verbatim. */
+export function guaranteeSentence(_d?: Dossier): string {
+  return GUARANTEE_LINE
 }
 
 const firstRival = (d: Dossier) => d.rivals[0]?.name ?? "the businesses AI named"
@@ -34,7 +34,6 @@ export function leadBrief(day: number, d: Dossier): Brief {
       return {
         day, prefer: ["fresh:", "rival:", "scan:"],
         required: [guaranteeSentence(d), "Once per customer."],
-        allowNumbers: [4, 90],
         goal: "Nobody controls what an AI says, so nobody honest promises a spot. Tie it to one concrete fact about them (a rival AI named, or what an AI said). Then state the guarantee using the required sentences. Ask them to start.",
       }
     case 4:
@@ -83,7 +82,7 @@ export function leadBrief(day: number, d: Dossier): Brief {
       return {
         day, prefer: ["fresh:", "rival:", "scan:"],
         required: ["This is my last email."],
-        goal: "The last email in the sequence. One final, specific fact about them (who an AI named most recently, or a rival's latest move). No guilt, no pressure. I saved their scan so we can pick up where we left off. Tell them a reply of \"later\" is fine and a real person reads replies. Ask them to start.",
+        goal: "The last email in the sequence. One final, specific fact about them (who an AI named most recently, or a rival's latest move). No guilt, no pressure. Their free AI check is saved, so I can pick up where I left off. Tell them a reply of \"later\" is fine and a real person reads replies. Ask them to start.",
       }
   }
 }
@@ -126,8 +125,8 @@ export function convertBrief(day: ConvertDay, d: Dossier): Brief {
       return {
         day, prefer: ["rival:", "scan:", "fresh:"],
         required: [guaranteeSentence(d), "That is $99 a month."],
-        allowNumbers: [4, 90, 99],
-        goal: `${start} One concrete fact about a rival AI names, then the guarantee and the price using the required sentences. Month to month.`,
+        allowNumbers: [99],
+        goal: `${start} One concrete fact about a competitor AI names, then the guarantee and the price using the required sentences. Month to month.`,
       }
     case 12:
       return {
@@ -147,13 +146,13 @@ export function convertBrief(day: ConvertDay, d: Dossier): Brief {
     case 31:
       return {
         day, prefer: ["rival:", "gap:", "contentgap:", "fresh:"],
-        goal: `${start} A named rival's website advantage (FAQ, service pages, blog, the code AI reads) vs ${d.business.name}, and the page I'd draft first to close it.`,
+        goal: `${start} A named rival's website advantage (FAQ, service pages, blog, business facts stated in the form AI reads) vs ${d.business.name}, and the page I'd draft first to close it.`,
       }
     default:
       return {
         day, prefer: ["fresh:", "rival:", "scan:", "audit:"],
         required: ["This is my last email."],
-        goal: `${start} The last email. One final, specific fact about them (who an AI named most recently, or a rival's latest move). No pressure. Their account and scan are saved. A reply of "later" is fine; a real person reads replies.`,
+        goal: `${start} The last email. One final, specific fact about them (who an AI named most recently, or a rival's latest move). No pressure. Their account and their free AI check are saved. A reply of "later" is fine; a real person reads replies.`,
       }
   }
 }
@@ -162,7 +161,6 @@ export function convertBrief(day: ConvertDay, d: Dossier): Brief {
 export function buildConvertFallback(day: ConvertDay, d: Dossier, cta: NurtureCopy["cta"]): NurtureCopy {
   const name = d.business.nameIsGeneric ? "your business" : d.business.name
   const rivals = d.rivals.slice(0, 2).map((r) => r.name)
-  const rivalLine = rivals.length ? ` The names I saw most were ${rivals.join(" and ")}.` : ""
   const gaps = d.leadFacts.gaps
   const p = (text: string) => ({ kind: "p" as const, text })
   const common = { cta }
@@ -170,7 +168,7 @@ export function buildConvertFallback(day: ConvertDay, d: Dossier, cta: NurtureCo
     return {
       ...common,
       subject: `What I put in writing for ${name}.`.slice(0, 60),
-      preview: "Nobody controls what ChatGPT says. Here is what I promise instead.",
+      preview: "Nobody controls what ChatGPT says. Here’s what I promise instead.",
       blocks: [
         p("Nobody controls what ChatGPT says. Anyone who promises you a top spot is guessing."),
         p("What I can do is fix the facts AI reads about you, then check every week to see if it worked."),
@@ -181,24 +179,26 @@ export function buildConvertFallback(day: ConvertDay, d: Dossier, cta: NurtureCo
   if (day === 45) {
     return {
       ...common,
-      subject: `Should I stop writing about ${name}?`.slice(0, 60),
+      subject: `Last note from me about ${name}.`.slice(0, 60),
       preview: "This is my last email.",
       blocks: [
-        p("I have written a few times since you created your account. I do not want to be noise."),
-        p("This is my last email."),
-        p("Your account and scan are saved, so we can pick up right where we left off. If the timing is wrong, just reply \"later.\" A real person reads every reply."),
+        p("This is my last email. Your account and your free AI check are saved, so I can pick up where I left off whenever you’re ready."),
+        p("If the timing is wrong, reply \"later\". A person reads every reply."),
       ],
     }
   }
+  const opener = rivals.length
+    ? `When I asked the four AIs your customers’ question, they named ${rivals.join(" and ")}.${gaps.length ? ` Here’s what ${rivals.length === 1 ? "their website has" : "their websites have"} that yours doesn’t yet:` : ""}`
+    : `I asked the four AIs your customers’ question about ${name}.${gaps.length ? " Here’s what the businesses they named have on their websites that yours doesn’t yet:" : ""}`
   const blocks = [
-    p(`When I checked ${name}, the AIs named other businesses for your customers' question.${rivalLine}`),
-    ...(gaps.length ? [p("Here is what their websites have that yours doesn't:"), { kind: "bullets" as const, items: gaps.map((g) => g.charAt(0).toUpperCase() + g.slice(1)) }] : []),
-    p("Once you start, I fix these first: clear answers to customer questions, the same facts everywhere, and the code AI reads. You approve each change before it goes live."),
+    p(opener),
+    ...(gaps.length ? [{ kind: "bullets" as const, items: gaps.map((g) => g.charAt(0).toUpperCase() + g.slice(1)) }] : []),
+    p("Once you start, I fix these first: clear answers to customer questions, the same facts everywhere, and your business details in the form AI reads. You approve each change before it goes live."),
   ]
   return {
     ...common,
-    subject: `${rivals[0] ?? "Your rivals"} vs ${name}: what I found.`.slice(0, 60),
-    preview: "What the AIs named instead of you, and what I'd fix first.",
+    subject: `What I found when I checked ${name}.`.slice(0, 60),
+    preview: "Who the AIs named, and what I’d fix first.",
     blocks,
   }
 }

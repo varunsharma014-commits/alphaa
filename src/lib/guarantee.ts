@@ -94,7 +94,7 @@ export async function applyGuarantee(userId: string): Promise<GuaranteeVerdict> 
   } else {
     await getStripe().customers.createBalanceTransaction(
       user.stripeCustomerId!,
-      { amount: -v.amountCents, currency: "usd", description: "Alphaa 90-day AI Visibility Guarantee — next month free" },
+      { amount: -v.amountCents, currency: "usd", description: "Alphaa guarantee: next month free" },
       { idempotencyKey: `alphaa-guarantee-${userId}` },
     )
     await db.mockActivity.create({ data: { userId, type: "guarantee_credit", title: `Next month is free. The AI Visibility Guarantee applied $${dollars} to your account`, metadata: { amountCents: v.amountCents, start: v.start.toISOString(), checks: v.checks, named: v.named, asked: v.asked, via: "stripe" } } })

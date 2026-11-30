@@ -46,8 +46,8 @@ async function handleAuthFailure(userId: string): Promise<void> {
     await logActivity(
       userId,
       'integration_error',
-      'alphaa lost access to your Google account',
-      'Reconnect in one click to keep autopilot running',
+      'Google signed me out',
+      'Sign in to Google again so I can keep posting to your Google listing and answering reviews',
     )
 
     const user = await db.user.findUnique({
@@ -58,7 +58,7 @@ async function handleAuthFailure(userId: string): Promise<void> {
       await sendReconnectEmail(user.email, {
         firstName: user.fullName?.trim().split(/\s+/)[0] || null,
         businessName: user.businessName?.trim() || null,
-      })
+      }, { userId })
     }
   } catch (err) {
     console.error(`[Sync] Failed to handle auth failure for ${userId}:`, err)
@@ -158,7 +158,7 @@ export async function POST(request: NextRequest) {
             await logActivity(
               userId,
               'keywords_synced',
-              'alphaa is now tracking your Google rankings',
+              'I can now see which Google searches bring people to you',
               `${keywordCount} search terms monitored daily`,
             )
           }
@@ -283,7 +283,7 @@ export async function POST(request: NextRequest) {
             userId,
             'reviews',
             `${newReviews} new review${newReviews === 1 ? '' : 's'} on your Google listing`,
-            'alphaa is keeping an eye on your reputation',
+            'I read every new review',
           )
         }
       } catch (err) {

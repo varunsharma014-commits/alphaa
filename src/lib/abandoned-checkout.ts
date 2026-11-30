@@ -6,6 +6,7 @@ import { isEmailSuppressed, unsubscribeLinks } from "@/lib/unsubscribe"
 import NurtureEmail from "@/emails/NurtureEmail"
 import { PLAN_LABEL, onboardingPath, parsePlanKey, resolveChoice } from "@/lib/plan-intent"
 import { getIntent } from "@/lib/plan-intent-store"
+import { GUARANTEE_LINE } from "@/lib/offer-copy"
 
 // One email when a subscription checkout expires unpaid (Stripe
 // checkout.session.expired). The guarantee + 7-day refund + a link back.
@@ -17,20 +18,19 @@ const EMAIL_KEY = "checkout-abandoned"
 /** The email's words (also rendered by scripts/render-all-emails.tsx). */
 export function abandonedCheckoutCopy(o: { plan: string; business: string | null; back: string }) {
   return {
-    subject: "You were one step away.",
-    preview: "You were not charged. Here is what protects you when you start.",
+    subject: "Your checkout is saved. You weren’t charged.",
+    preview: "Three things protect you when you start.",
     blocks: [
-      { kind: "p" as const, text: `You started checkout for the ${o.plan} plan for ${o.business || "your business"} but did not finish. You were not charged.` },
-      { kind: "p" as const, text: "If it helps you decide, here is what protects you when you start:" },
+      { kind: "p" as const, text: `You started checkout for the ${o.plan} plan for ${o.business || "your business"} and didn’t finish. You weren’t charged. Three things protect you when you start:` },
       {
         kind: "bullets" as const,
         items: [
           "A full refund if you ask within 7 days of your first charge.",
-          "The 90-day AI Visibility Guarantee (if AI names you in fewer than 1 in 10 answers after 90 days, your next month is free).",
-          "No contracts. Cancel online in a minute.",
+          GUARANTEE_LINE,
+          "No contract. Cancel online in a minute.",
         ],
       },
-      { kind: "p" as const, text: "If something broke during checkout, just reply and tell me." },
+      { kind: "p" as const, text: "If something broke during checkout, reply and tell me." },
     ],
     cta: { label: "Pick up where you left off", href: o.back },
   }

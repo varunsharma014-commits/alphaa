@@ -5,7 +5,9 @@ import type { User } from "@prisma/client"
 import { getAgentSettings, saveAgentSettings } from "@/lib/agent/settings"
 import { sendEmail } from "@/lib/resend"
 import { canEmail } from "@/lib/email-gate"
-import AdReportEmail from "@/emails/AdReportEmail"
+import AdReportEmail, { adReportSubject } from "@/emails/AdReportEmail"
+import { postalAddress } from "@/emails/copy"
+import { adReportUnsubLinks, isEmailSuppressed, unsubscribeLinks } from "@/lib/unsubscribe"
 import { adReportFor } from "./data"
 import { fmtDay, makeReportToken, MAX_LINKS, newLinkId, rangeFor, reportUrl, type ReportLink, type ReportRange } from "./token"
 
@@ -74,13 +76,27 @@ export async function sendMonthly(user: User, now = new Date()): Promise<"sent" 
   // next cron hit (1st to 3rd of the month) sends it.
   const gate = await canEmail(user.email, "ad_report", { userId: user.id })
   if (!gate.ok) return "skipped"
+  // Every copy carries the postal address and its own unsubscribe link: the owner's is the account
+  // link, the extra address gets one that removes it from this report. No signing key = no email.
+  const extra = cleanEmail(mail.to)
+  const ownerUnsub = (await isEmailSuppressed(user.email)) ? null : unsubscribeLinks(`u_${user.id}`, user.email)
+  const extraUnsub = extra && extra !== user.email.trim().toLowerCase() ? adReportUnsubLinks(user.id, extra) : null
+  if (!ownerUnsub && !extraUnsub) return "skipped"
   const link = await createLink(user.id, range, 90, "monthly")
   if (!link?.url) return "skipped"
   // Mark first so a crash mid-send never sends twice.
   await saveAgentSettings(user.id, { adReportMail: { ...mail, lastSent: month } })
-  const to = [user.email, cleanEmail(mail.to)].filter((x): x is string => !!x)
-  for (const addr of Array.from(new Set(to))) {
-    await sendEmail({ kind: "ad_report", userId: addr === user.email ? user.id : null, to: addr, subject: `Your ad report for ${range.label}`, react: createElement(AdReportEmail, { businessName: report.business, period: range.label, summary: report.summary, url: link.url, expires: fmtDay(link.expiresAt.slice(0, 10)) }) })
+  const subject = adReportSubject({ business: report.business, period: range.label, roas: report.kpis?.roas ?? null, leads: report.totals ? Math.round(report.totals.conversions) : null })
+  const copies = [
+    ...(ownerUnsub ? [{ addr: user.email, unsub: ownerUnsub, shared: false }] : []),
+    ...(extra && extraUnsub ? [{ addr: extra, unsub: extraUnsub, shared: true }] : []),
+  ]
+  for (const c of copies) {
+    await sendEmail({
+      kind: "ad_report", userId: c.shared ? null : user.id, to: c.addr, subject,
+      headers: { "List-Unsubscribe": `<${c.unsub.oneClickUrl}>`, "List-Unsubscribe-Post": "List-Unsubscribe=One-Click" },
+      react: createElement(AdReportEmail, { firstName: user.fullName?.trim().split(/\s+/)[0] || null, businessName: report.business, period: range.label, summary: report.summary, url: link.url, expires: fmtDay(link.expiresAt.slice(0, 10)), shared: c.shared, footer: { address: postalAddress(), unsubscribeUrl: c.unsub.pageUrl } }),
+    })
   }
   return "sent"
 }

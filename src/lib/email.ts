@@ -1,60 +1,68 @@
 import { Resend } from "resend"
 import { render } from "@react-email/render"
 import WelcomeEmail, { WELCOME_PLAN_NAME, type WelcomePlan } from "@/emails/WelcomeEmail"
-import WeeklyReportEmail from "@/emails/WeeklyReportEmail"
-import AuditResultsEmail from "@/emails/AuditResultsEmail"
+import AuditResultsEmail, { auditCopy } from "@/emails/AuditResultsEmail"
 import PaymentFailureEmail from "@/emails/PaymentFailureEmail"
 import ReconnectEmail from "@/emails/ReconnectEmail"
-import ConnectGoogleNudgeEmail from "@/emails/ConnectGoogleNudgeEmail"
-import WeekOneRecapEmail from "@/emails/WeekOneRecapEmail"
-import WinEmail from "@/emails/WinEmail"
+import ConnectGoogleNudgeEmail, { connectNudgeCopy } from "@/emails/ConnectGoogleNudgeEmail"
+import WeekOneRecapEmail, { weekOneCopy } from "@/emails/WeekOneRecapEmail"
+import WinEmail, { winCopy } from "@/emails/WinEmail"
 import TeamInviteEmail from "@/emails/TeamInviteEmail"
 import { agentFrom, REPLY_TO } from "@/lib/email-sender"
-import { orYou } from "@/emails/copy"
+import { orYou, postalAddress, type LegalFooterProps } from "@/emails/copy"
 import { realEmail } from "@/lib/sites"
-import { gated } from "@/lib/email-gate"
+import { EmailSkipped, gated } from "@/lib/email-gate"
 import type { EmailKind } from "@/lib/email-rules"
+import { isEmailSuppressed, unsubscribeLinks, type UnsubLinks } from "@/lib/unsubscribe"
 
 const resend = new Resend(process.env.RESEND_API_KEY)
 
 // Every send names its kind and goes through the shared gate (lib/email-gate.ts): transactional
 // kinds always go out, the rest are capped per inbox and throw EmailSkipped when held.
-async function send(kind: EmailKind, to: string, subject: string, react: React.ReactElement) {
+// `unsub` adds the one-click List-Unsubscribe headers (every non-transactional email carries them).
+async function send(kind: EmailKind, to: string, subject: string, react: React.ReactElement, unsub?: UnsubLinks | null) {
   const [html, text] = await Promise.all([render(react), render(react, { plainText: true })])
   await gated(to, kind, { subject }, async () => {
-    const { error } = await resend.emails.send({ from: agentFrom(), replyTo: REPLY_TO, to: realEmail(to), subject, html, text })
+    const { error } = await resend.emails.send({
+      from: agentFrom(), replyTo: REPLY_TO, to: realEmail(to), subject, html, text,
+      ...(unsub ? { headers: { "List-Unsubscribe": `<${unsub.oneClickUrl}>`, "List-Unsubscribe-Post": "List-Unsubscribe=One-Click" } } : {}),
+    })
     if (error) throw new Error(`Resend error: ${error.message}`)
   })
 }
 
+/**
+ * The legal footer for a non-transactional email to an account: the postal address and an
+ * unsubscribe link signed for this person (`to` must be the account row's own address). Someone who
+ * unsubscribed gets nothing (EmailSkipped), and without a signing key nothing is sent.
+ */
+async function legalFor(kind: EmailKind, userId: string, to: string): Promise<{ footer: LegalFooterProps; unsub: UnsubLinks }> {
+  if (await isEmailSuppressed(to)) throw new EmailSkipped("unsubscribed", kind)
+  const unsub = unsubscribeLinks(`u_${userId}`, to)
+  if (!unsub) throw new EmailSkipped("no unsubscribe signing key", kind)
+  return { footer: { address: postalAddress(), unsubscribeUrl: unsub.pageUrl }, unsub }
+}
+
 // Subjects live next to the send so the template file and the subject line
-// never drift. Templates own the fallbacks for the body copy (emails/copy.ts).
+// never drift. Templates own the body copy and its fallbacks (emails/copy.ts).
 
 export const subjects = {
   welcome: (p: { plan: WelcomePlan; businessName?: string | null }) =>
-    p.plan === "comped" ? `I am ready to work for ${orYou(p.businessName)}.` : `Your ${WELCOME_PLAN_NAME[p.plan]} plan is active. I am starting on ${orYou(p.businessName) === "you" ? "your marketing" : orYou(p.businessName)}.`,
-  weeklyReport: (p: { businessName?: string | null }) =>
-    p.businessName?.trim() ? `Your weekly report for ${p.businessName.trim()}.` : "Your weekly report.",
-  auditResults: (p: { overallScore: number }) => `Your AI visibility score is ${p.overallScore}/100.`,
-  paymentFailure: () => "Action required: Your payment failed.",
-  reconnect: () => "I lost access to your Google account.",
-  connectNudge: (p: { isSecondNudge?: boolean }) =>
-    p.isSecondNudge ? "Reminder: I still need your Google account." : "One step left: connect your Google account.",
-  weekOneRecap: () => "Your first week on autopilot.",
-  win: (p: { engine?: string | null; businessName?: string | null; scoreRise?: { from: number; to: number } | null }) =>
-    p.engine
-      ? `🎉 ${p.engine} just recommended ${orYou(p.businessName)}.`
-      : p.scoreRise
-        ? `🎉 Your AI visibility score rose from ${p.scoreRise.from} to ${p.scoreRise.to}.`
-        : "🎉 New win on your latest visibility scan.",
+    p.plan === "comped" ? `I’ve started on ${orYou(p.businessName) === "you" ? "your marketing" : orYou(p.businessName)}.` : `Your ${WELCOME_PLAN_NAME[p.plan]} plan is on. I’ve started on ${orYou(p.businessName) === "you" ? "your marketing" : orYou(p.businessName)}.`,
+  auditResults: (p: Parameters<typeof auditCopy>[0]) => auditCopy(p).subject,
+  paymentFailure: () => "Your card didn’t go through. It takes a minute to fix.",
+  reconnect: () => "Google signed me out. 30 seconds to fix.",
+  connectNudge: (p: Parameters<typeof connectNudgeCopy>[0]) => connectNudgeCopy(p).subject,
+  weekOneRecap: (p: Parameters<typeof weekOneCopy>[0]) => weekOneCopy(p).subject,
+  win: (p: Parameters<typeof winCopy>[0]) => winCopy(p).subject,
+  teamInvite: (p: { inviter: string; brand: string }) => `${p.inviter} invited you to help with ${p.brand}`,
 }
+
+/** Who a non-transactional email is for: the account row (its id signs the unsubscribe link). */
+export type Recipient = { userId: string }
 
 export async function sendWelcomeEmail(to: string, props: Parameters<typeof WelcomeEmail>[0]) {
-  await send("welcome", to, subjects.welcome(props), WelcomeEmail(props))
-}
-
-export async function sendWeeklyReportEmail(to: string, props: Parameters<typeof WeeklyReportEmail>[0]) {
-  await send("briefing", to, subjects.weeklyReport(props), WeeklyReportEmail(props))
+  await send("welcome", to, subjects.welcome(props), WelcomeEmail({ ...props, footer: { address: postalAddress() } }))
 }
 
 export async function sendAuditResultsEmail(to: string, props: Parameters<typeof AuditResultsEmail>[0]) {
@@ -62,25 +70,29 @@ export async function sendAuditResultsEmail(to: string, props: Parameters<typeof
 }
 
 export async function sendPaymentFailureEmail(to: string, props: Parameters<typeof PaymentFailureEmail>[0]) {
-  await send("payment", to, subjects.paymentFailure(), PaymentFailureEmail(props))
+  await send("payment", to, subjects.paymentFailure(), PaymentFailureEmail({ ...props, footer: { address: postalAddress() } }))
 }
 
-export async function sendReconnectEmail(to: string, props: Parameters<typeof ReconnectEmail>[0]) {
-  await send("alert", to, subjects.reconnect(), ReconnectEmail(props))
+export async function sendReconnectEmail(to: string, props: Parameters<typeof ReconnectEmail>[0], who: Recipient) {
+  const { footer, unsub } = await legalFor("alert", who.userId, to)
+  await send("alert", to, subjects.reconnect(), ReconnectEmail({ ...props, footer }), unsub)
 }
 
-export async function sendConnectGoogleNudgeEmail(to: string, props: Parameters<typeof ConnectGoogleNudgeEmail>[0]) {
-  await send("lifecycle", to, subjects.connectNudge(props), ConnectGoogleNudgeEmail(props))
+export async function sendConnectGoogleNudgeEmail(to: string, props: Parameters<typeof ConnectGoogleNudgeEmail>[0], who: Recipient) {
+  const { footer, unsub } = await legalFor("lifecycle", who.userId, to)
+  await send("lifecycle", to, subjects.connectNudge(props), ConnectGoogleNudgeEmail({ ...props, footer }), unsub)
 }
 
-export async function sendWeekOneRecapEmail(to: string, props: Parameters<typeof WeekOneRecapEmail>[0]) {
-  await send("lifecycle", to, subjects.weekOneRecap(), WeekOneRecapEmail(props))
+export async function sendWeekOneRecapEmail(to: string, props: Parameters<typeof WeekOneRecapEmail>[0], who: Recipient) {
+  const { footer, unsub } = await legalFor("lifecycle", who.userId, to)
+  await send("lifecycle", to, subjects.weekOneRecap(props), WeekOneRecapEmail({ ...props, footer }), unsub)
 }
 
 export async function sendTeamInviteEmail(to: string, props: Parameters<typeof TeamInviteEmail>[0]) {
-  await send("invite", to, `${props.inviter} invited you to work on ${props.brand}`, TeamInviteEmail(props))
+  await send("invite", to, subjects.teamInvite(props), TeamInviteEmail(props))
 }
 
-export async function sendWinEmail(to: string, props: Parameters<typeof WinEmail>[0]) {
-  await send("win", to, subjects.win(props), WinEmail(props))
+export async function sendWinEmail(to: string, props: Parameters<typeof WinEmail>[0], who: Recipient) {
+  const { footer, unsub } = await legalFor("win", who.userId, to)
+  await send("win", to, subjects.win(props), WinEmail({ ...props, footer }), unsub)
 }

@@ -49,3 +49,10 @@ export function leadName(businessName: string | null | undefined, businessUrl: s
 }
 
 export const appUrl = () => process.env.NEXT_PUBLIC_APP_URL || "https://alphaa.app"
+
+/** The company postal address every email footer carries (CASL / CAN-SPAM). COMPANY_MAILING_ADDRESS wins when set. */
+export const COMPANY_POSTAL = "9629033 Canada INC, 1000 Innovation Drive, Suite 500, Kanata, ON K2K 3E7, Canada"
+export const postalAddress = () => process.env.COMPANY_MAILING_ADDRESS?.trim() || COMPANY_POSTAL
+
+/** What a template needs for its legal footer (lib/email.ts fills it in). */
+export type LegalFooterProps = { address?: string | null; unsubscribeUrl?: string | null }

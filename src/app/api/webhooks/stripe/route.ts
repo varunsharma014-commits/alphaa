@@ -5,6 +5,7 @@ import { activateCheckoutSession, saveAdAllowance } from "@/lib/plan-activation"
 import { packFor } from "@/lib/credit-rules"
 import { db } from "@/lib/db"
 import { sendPaymentFailureEmail } from "@/lib/email"
+import { formatCharge } from "@/emails/PaymentFailureEmail"
 import { resend } from "@/lib/resend"
 import { fromAs } from "@/lib/email-sender"
 import { noteInternal } from "@/lib/email-gate"
@@ -129,7 +130,8 @@ export async function POST(req: NextRequest) {
     case "invoice.payment_failed": {
       const user = await db.user.findFirst({ where: { stripeCustomerId: sub.customer as string } })
       if (user?.email) {
-        const amount = `$${((sub.amount_due ?? 0) / 100).toFixed(2)}`
+        // The currency Stripe charged (EUR, GBP, AED customers too), never a bare "$".
+        const amount = formatCharge(sub.amount_due ?? 0, sub.currency)
         const retryDate = sub.next_payment_attempt
           ? new Date(sub.next_payment_attempt * 1000).toLocaleDateString("en-US", { month: "long", day: "numeric", year: "numeric" })
           : null

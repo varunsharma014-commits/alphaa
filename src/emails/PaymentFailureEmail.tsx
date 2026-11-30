@@ -1,29 +1,41 @@
 import {
   Body, Button, Container, Head, Html,
-  Preview, Section, Text, Link,
+  Preview, Section, Text,
 } from "@react-email/components"
-import { appUrl, hi, known, orYourBusiness } from "@/emails/copy"
+import { hi, known, orYourBusiness, type LegalFooterProps } from "@/emails/copy"
+import { LegalFooter } from "@/emails/LegalFooter"
 import { Mark } from "@/emails/Mark"
 
 interface PaymentFailureEmailProps {
   firstName?: string | null
   /** The user's business (never their personal name). */
   businessName?: string | null
+  /** Already formatted in the currency that was charged (formatCharge below). */
   amount: string
   /** Formatted date of Stripe's next attempt, or null when Stripe gave none. */
   retryDate?: string | null
   updateUrl: string
+  footer?: LegalFooterProps
+}
+
+/** "$499.00", "€459.00", "AED 1,839.00": the amount in the currency Stripe charged, never a bare "$". */
+export function formatCharge(amountMinor: number, currency: string | null | undefined): string {
+  const code = (currency || "usd").toUpperCase()
+  try {
+    return new Intl.NumberFormat("en-US", { style: "currency", currency: code }).format(amountMinor / 100)
+  } catch {
+    return `${(amountMinor / 100).toFixed(2)} ${code}`
+  }
 }
 
 export default function PaymentFailureEmail({
-  firstName, businessName, amount, retryDate, updateUrl,
+  firstName, businessName, amount, retryDate, updateUrl, footer: foot,
 }: PaymentFailureEmailProps) {
-  const base = appUrl()
   const retry = known(retryDate)
   return (
     <Html>
       <Head />
-      <Preview>Your subscription payment of {amount} was declined. Please update your payment method.</Preview>
+      <Preview>Usually an expired card. Updating it takes a minute, and nothing I’ve made for you is lost.</Preview>
       <Body style={body}>
         <Container style={container}>
           <Section style={header}>
@@ -31,35 +43,23 @@ export default function PaymentFailureEmail({
           </Section>
 
           <Section style={content}>
-            <Section style={alertBanner}>
-              <Text style={alertText}>⚠ PAYMENT FAILED</Text>
-            </Section>
-
             <Text style={paragraph}>{hi(firstName)}</Text>
             <Text style={paragraph}>
-              Your subscription payment of <strong>{amount}</strong> for <strong>{orYourBusiness(businessName)}</strong> was declined.
+              Your payment of <strong>{amount}</strong> for <strong>{orYourBusiness(businessName)}</strong> didn’t go through. This is usually an expired card.
             </Text>
             <Text style={paragraph}>
-              I am still working, but I will try the charge again {retry ? <>on <strong>{retry}</strong></> : "soon"}.
-            </Text>
-            <Text style={paragraph}>
-              If the next attempt fails, your account will be paused. Please update your payment method so I can keep running your marketing.
+              Nothing I’ve made for you is lost. {retry ? <>I’ll try the card again on <strong>{retry}</strong>.</> : "I’ll try the card again in a few days."} Updating it takes a minute.
             </Text>
 
             <Button style={button} href={updateUrl}>
-              Update payment method →
+              Update my card
             </Button>
 
+            <Text style={paragraph}>If something looks wrong, reply to this email. A person reads it.</Text>
             <Text style={paragraph}>Alphaa, your AI agent</Text>
           </Section>
 
-          <Section style={footer}>
-            <Text style={footerText}>
-              <Link href={`${base}/briefing/billing`} style={footerLink}>Billing</Link>
-              {" · "}
-              <Link href={`${base}/privacy`} style={footerLink}>Privacy</Link>
-            </Text>
-          </Section>
+          <LegalFooter reason="You’re getting this because you have an Alphaa plan. It’s about your billing, so it isn’t a marketing email." address={foot?.address} billing />
         </Container>
       </Body>
     </Html>
@@ -77,12 +77,6 @@ PaymentFailureEmail.PreviewProps = {
 const body = { backgroundColor: "#f5f5f7", fontFamily: "-apple-system, BlinkMacSystemFont, 'SF Pro Text', 'Helvetica Neue', Helvetica, Arial, sans-serif" }
 const container = { maxWidth: "560px", margin: "24px auto", backgroundColor: "#ffffff", borderRadius: "18px", overflow: "hidden" as const }
 const header = { padding: "32px 40px 20px", borderBottom: "1px solid #d2d2d7" }
-const logoText = { color: "#000000", fontSize: "20px", fontWeight: "600", margin: "0" }
-const content = { padding: "32px 40px 0" }
-const alertBanner = { backgroundColor: "rgba(239,68,68,0.08)", border: "1px solid rgba(239,68,68,0.25)", borderRadius: "8px", padding: "10px 16px", margin: "0 0 24px" }
-const alertText = { color: "#d70015", fontSize: "12px", fontWeight: "600", letterSpacing: "1px", margin: "0", textAlign: "center" as const }
+const content = { padding: "32px 40px 8px" }
 const paragraph = { color: "#424245", fontSize: "15px", lineHeight: "1.6", margin: "0 0 20px" }
 const button = { backgroundColor: "#000000", color: "#ffffff", borderRadius: "980px", fontSize: "16px", fontWeight: "400", padding: "14px 28px", textDecoration: "none", display: "inline-block", margin: "0 0 24px" }
-const footer = { padding: "20px 40px", borderTop: "1px solid #d2d2d7" }
-const footerText = { color: "#86868b", fontSize: "12px", textAlign: "center" as const, margin: "0" }
-const footerLink = { color: "#86868b", textDecoration: "none" }

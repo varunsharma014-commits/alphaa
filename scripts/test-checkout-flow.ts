@@ -262,7 +262,7 @@ async function main() {
   })
 
   await test("every email renders with the orb mark where it has a header, no sparkle, no dash sign-off", async () => {
-    const names = ["WelcomeEmail", "ConnectGoogleNudgeEmail", "WeekOneRecapEmail", "WeeklyReportEmail", "AuditResultsEmail", "PaymentFailureEmail", "ReconnectEmail", "WinEmail", "NurtureEmail", "BriefingEmail", "MonthlyRecapEmail"]
+    const names = ["WelcomeEmail", "ConnectGoogleNudgeEmail", "WeekOneRecapEmail", "AuditResultsEmail", "PaymentFailureEmail", "ReconnectEmail", "WinEmail", "NurtureEmail", "BriefingEmail", "MonthlyRecapEmail"]
     for (const n of names) {
       const mod = (await import(`../src/emails/${n}`)) as { default: ((p: never) => React.ReactElement) & { PreviewProps?: object } }
       const el = React.createElement(mod.default as never, (mod.default.PreviewProps ?? {}) as never)

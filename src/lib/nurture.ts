@@ -5,12 +5,15 @@
 // This module covers everything after it: a daily burst on Days 1-4 (when
 // people are most likely to buy), then one short, useful email a week on Days
 // 11-60. Day 60 is the last email, ever. Copy rules: the agent's first-person
-// voice, 60-130 words, one CTA, no em-dashes, only facts from the lead's own
-// scan, and exactly the four AIs we check.
+// voice ("I", contracted), short, one CTA, no dashes, only facts from the lead's own
+// check, exactly the four AIs, the CLAUDE.md glossary ("names you", "competitors",
+// "Google listing"), and nothing Pro promised beside the Starter price. The guarantee
+// is GUARANTEE_LINE (lib/offer-copy.ts), never retyped.
 
 import { CHECK_IMPACT, CHECK_SHORT, type CheckKey } from "@/lib/site-check-labels"
 import type { NurtureBlock } from "@/emails/NurtureEmail"
 import { scanEngineRows } from "@/lib/scan-engines"
+import { GUARANTEE_LINE } from "@/lib/offer-copy"
 
 export const NURTURE_DAYS = [1, 2, 3, 4, 11, 18, 25, 32, 39, 46, 53, 60] as const
 export type NurtureDay = (typeof NURTURE_DAYS)[number]
@@ -180,8 +183,9 @@ export function buildNurtureCopy(day: NurtureDay, f: LeadFacts, links: CopyLinks
   // [Business / you] and [Business / your website]
   const you = f.nameIsGeneric ? "you" : name
   const site = f.nameIsGeneric ? "your website" : name
+  const biz = f.nameIsGeneric ? "your business" : name
   const start = { label: "Start today", href: links.signup }
-  const recheck = { label: "Re-check your business", href: links.start }
+  const recheck = { label: "Check all four AIs again, free", href: links.start }
 
   switch (day) {
     // ---- Daily burst: the strongest emails, in order ----
@@ -192,13 +196,13 @@ export function buildNurtureCopy(day: NurtureDay, f: LeadFacts, links: CopyLinks
       blocks.push({ kind: "p", text: nl ? `When I checked ${site}, ${nl}.` : `I checked what the AIs say about ${site}.` })
       blocks.push({ kind: "p", text: `When people ask ChatGPT or Gemini who to hire${where}, they get one answer with a few names.${f.rivals.length ? ` The names I saw most were ${list(f.rivals)}.` : ""}` })
       if (f.gaps.length) {
-        blocks.push({ kind: "p", text: "When I compared your website with theirs, here is why AI likely skipped you:" })
+        blocks.push({ kind: "p", text: "I compared your website with theirs. Here’s what theirs has and yours doesn’t yet:" })
         blocks.push({ kind: "bullets", items: f.gaps.map(capital) })
       }
-      blocks.push({ kind: "p", text: "AI names businesses it can verify. It looks for clear answers, identical hours everywhere, and code it can read. None of this is hard. It just has to be done." })
+      blocks.push({ kind: "p", text: "AI names businesses it can check. It looks for clear answers, the same hours everywhere, and facts it can read on your website. None of this is hard. It just has to be done, and it’s the work I do." })
       return {
-        subject: `Why AI picked ${f.rivals[0] ?? "them"} instead of you.`,
-        preview: f.rivals.length ? `What ${f.rivals[0]} has that AI could verify.` : "What AI looks for before it names a business.",
+        subject: f.rivals[0] ? `Why AI named ${f.rivals[0]}, not ${you}.` : `Who AI named when I asked about ${biz}.`,
+        preview: f.rivals.length ? `What ${f.rivals[0]} has that AI could check.` : "What AI looks for before it names a business.",
         blocks,
         cta: { label: "See your full report", href: links.report },
       }
@@ -214,20 +218,20 @@ export function buildNurtureCopy(day: NurtureDay, f: LeadFacts, links: CopyLinks
             { kind: "p", text: "It answers a question your customers ask, written so AI can quote it easily:" },
             { kind: "quote", text: `"${f.draft.question} ${f.draft.answer}"` },
             { kind: "p", text: "Anything in brackets is a fact only you know, so I left it for you. I never guess." },
-            { kind: "p", text: "Once you start, I keep writing these, plus your blogs, and on Pro your Google posts and review replies. You approve each one before it goes live." },
+            { kind: "p", text: "Once you start, I keep writing these and your blog posts. You approve each one before it goes live." },
           ],
           cta: start,
         }
       }
       // No stored draft for this lead: don't claim one exists.
       return {
-        subject: `What I'd write first for ${you}.`,
-        preview: "A plain FAQ, written so AI can quote it.",
+        subject: `What I’d write first for ${you}.`,
+        preview: "A page of customer questions, written so AI can quote it.",
         blocks: [
-          { kind: "p", text: `Here is what I'd draft first for ${site}.` },
-          { kind: "p", text: `An FAQ that answers the questions your customers ask AI${where}. The answer comes in the first sentence, in plain words.` },
-          { kind: "p", text: "Then the code AI reads, stating your hours, address and services." },
-          { kind: "p", text: "That is one piece of the job. I also write your blogs, and on Pro your Google posts and review replies. I never guess facts, and you approve each piece before it goes live." },
+          { kind: "p", text: `Here’s what I’d draft first for ${site}.` },
+          { kind: "p", text: `A page that answers the questions your customers ask AI${where}. The answer comes in the first sentence, in plain words.` },
+          { kind: "p", text: "Then your hours, address and services, stated on your website in the form AI reads." },
+          { kind: "p", text: "After that I keep going: more answers and your blog posts. I never guess facts, and you approve each piece before it goes live." },
         ],
         cta: start,
       }
@@ -235,13 +239,12 @@ export function buildNurtureCopy(day: NurtureDay, f: LeadFacts, links: CopyLinks
 
     case 3:
       return {
-        subject: "Can anyone guarantee ChatGPT?",
-        preview: "Short answer: no. Here is what I put in writing.",
+        subject: `What I put in writing for ${you}.`,
+        preview: "Nobody controls what ChatGPT says. Here’s what I promise instead.",
         blocks: [
-          { kind: "p", text: "Short answer: no." },
           { kind: "p", text: "Nobody controls what ChatGPT says. Anyone who promises you a top spot is guessing." },
-          { kind: "p", text: "What can be done is fixing the facts AI reads about you, then checking every week to see if it worked." },
-          { kind: "p", text: `Here is what I put in writing. If AI names ${you} in fewer than 1 in 10 of the answers I check over your first 90 days, your next month is free. Once per customer.` },
+          { kind: "p", text: "What I can do is fix the facts AI reads about you, then check every week to see if it worked." },
+          { kind: "p", text: `Here’s what I put in writing. ${GUARANTEE_LINE} Once per customer.` },
         ],
         cta: start,
       }
@@ -249,13 +252,13 @@ export function buildNurtureCopy(day: NurtureDay, f: LeadFacts, links: CopyLinks
     case 4:
       return {
         subject: `What $99 a month does for ${you}.`,
-        preview: "I get you named by AI every week, so you can run the business.",
+        preview: "I work on getting you named by AI every week, so you can run the business.",
         blocks: [
-          { kind: "p", text: "You did not start a business to keep track of what AI says about you. Here is what I do every week, so you don't have to:" },
+          { kind: "p", text: "You didn’t start a business to keep track of what AI says about you. Here’s what I do every week, so you don’t have to:" },
           {
             kind: "bullets",
             items: [
-              "Ask ChatGPT, Gemini, Claude, and Perplexity about you, and tell you what changed.",
+              "Ask ChatGPT, Gemini, Claude and Perplexity about you, and tell you what changed.",
               "Fix your website so Google and AI can read it.",
               "Catch wrong facts AI states about you.",
               "Write 2 blog posts a month that answer what your customers ask AI.",
@@ -263,7 +266,7 @@ export function buildNurtureCopy(day: NurtureDay, f: LeadFacts, links: CopyLinks
           },
           { kind: "p", text: "That is $99 a month. Month to month. Cancel online in a minute." },
           { kind: "p", text: "Pro, at $499 a month, adds your Google posts, review replies, social media and emails to past customers." },
-          { kind: "p", text: "Agencies often charge $1,000+ a month. You approve everything I do with one tap." },
+          { kind: "p", text: "You approve everything I do with one tap." },
         ],
         cta: start,
       }
@@ -272,13 +275,11 @@ export function buildNurtureCopy(day: NurtureDay, f: LeadFacts, links: CopyLinks
 
     case 11:
       return {
-        subject: "AI answers change. Has yours?",
-        preview: "Last week's answer might be different today.",
+        subject: `I can ask the AIs about ${you} again.`,
+        preview: "Last week’s answer may not be today’s.",
         blocks: [
-          { kind: "p", text: `It has been over a week since I checked ${site}.` },
-          ...(nl ? [{ kind: "p" as const, text: `Back then, ${nl}.` }] : []),
-          { kind: "p", text: "AI answers shift as businesses publish new answers and update their details. Last week's answer might be different today." },
-          { kind: "p", text: "The only way to know is to ask again. It takes about a minute, and it is free." },
+          { kind: "p", text: `It’s been a week since I checked ${site}. Answers change as businesses publish and update, so last week’s answer may not be today’s.` },
+          { kind: "p", text: "The only way to know is to ask again. It takes about a minute, and it’s free." },
         ],
         cta: recheck,
       }
@@ -294,11 +295,10 @@ export function buildNurtureCopy(day: NurtureDay, f: LeadFacts, links: CopyLinks
             items: [
               "Clear answers to customer questions.",
               "The exact same hours and address everywhere.",
-              "Reviews it can actually read.",
+              "Reviews it can read.",
             ],
           },
-          { kind: "p", text: `If ${you} ${f.nameIsGeneric ? "are" : "is"} missing one, that is where I start.` },
-          { kind: "p", text: "Once you hire me, I work on this every week along with the rest of your marketing. You approve each change before it goes live." },
+          { kind: "p", text: `This is where I start for ${you}. You approve each change before it goes live.` },
         ],
         cta: start,
       }
@@ -308,12 +308,12 @@ export function buildNurtureCopy(day: NurtureDay, f: LeadFacts, links: CopyLinks
         subject: "Ask ChatGPT why it picked them.",
         preview: "A test you can run yourself today.",
         blocks: [
-          { kind: "p", text: "Here is a test you can run yourself today." },
-          { kind: "p", text: `Ask ChatGPT for a business like yours${where}. Then ask it: "Why did you recommend them and not us?"` },
-          { kind: "p", text: "It will often tell you. They had a clearer list of services, hours it could verify, or an FAQ that answered the question directly." },
-          { kind: "p", text: "Write down what it says. That is your to-do list. Or, you can have me do it for you." },
+          { kind: "p", text: "Here’s a test you can run yourself today." },
+          { kind: "p", text: `Ask ChatGPT for a business like yours${where}. Then ask it: "Why did you name them and not us?"` },
+          { kind: "p", text: "It will often tell you. They had a clearer list of services, hours it could check, or a page that answered the question directly." },
+          { kind: "p", text: "Write down what it says. That’s your to-do list. Or I can ask all four for you." },
         ],
-        cta: { label: "Run the free check to see all four AIs at once", href: links.start },
+        cta: { label: "Check all four AIs free", href: links.start },
       }
 
     case 32:
@@ -321,31 +321,31 @@ export function buildNurtureCopy(day: NurtureDay, f: LeadFacts, links: CopyLinks
         subject: "When AI gets your hours wrong.",
         preview: "AI repeats what it finds.",
         blocks: [
-          { kind: "p", text: "Here is how this can happen. Someone asks ChatGPT if a business is open on Saturday. It says no. The business is actually open, but an old directory listing had the wrong hours, and AI repeated it." },
-          { kind: "p", text: "AI repeats what it finds. A closed location or an old service can easily end up in the answer." },
-          { kind: "p", text: "The fix is putting the exact same facts on your website and Google profile, plus adding the specific code AI engines read." },
-          { kind: "p", text: "Once you start, I check these facts every week and fix what is wrong." },
+          { kind: "p", text: "Here’s how this can happen. Someone asks ChatGPT if a business is open on Saturday. It says no. The business is open, but an old directory listing had the wrong hours, and AI repeated it." },
+          { kind: "p", text: "AI repeats what it finds. A closed location or an old service can end up in the answer the same way." },
+          { kind: "p", text: "The fix is the same facts on your website and your Google listing, in a form AI can check." },
+          { kind: "p", text: "Once you start, I check these facts every week and tell you what’s wrong, with the fix ready." },
         ],
         cta: start,
       }
 
     case 39:
       return {
-        subject: "Reviews AI can actually read.",
-        preview: "Reviews help you get recommended, but only the ones AI can find.",
+        subject: "Reviews AI can read.",
+        preview: "Reviews help you get named, but only the ones AI can find.",
         blocks: [
-          { kind: "p", text: "Reviews help you get recommended, but only the ones AI can find." },
+          { kind: "p", text: "Reviews help you get named, but only the ones AI can find." },
           { kind: "p", text: "What counts:" },
           {
             kind: "bullets",
             items: [
               "Recent reviews.",
-              "Reviews that name the specific service provided.",
+              "Reviews that name the service you did.",
               "Your replies to the customer.",
             ],
           },
           { kind: "p", text: "A simple habit: after a great job, ask the customer to mention exactly what you fixed. Specific words give AI something to quote." },
-          { kind: "p", text: "Want to see what the AIs say about you today?" },
+          { kind: "p", text: "I can show you what the four AIs say about you today." },
         ],
         cta: recheck,
       }
@@ -353,12 +353,12 @@ export function buildNurtureCopy(day: NurtureDay, f: LeadFacts, links: CopyLinks
     case 46:
       return {
         subject: "One page per service.",
-        preview: "AI looks for a page dedicated to the service a customer asks about.",
+        preview: "AI looks for a page about the exact service a customer asks for.",
         blocks: [
-          { kind: "p", text: "When a customer asks AI for a specific service, AI looks for a page dedicated to that service." },
-          { kind: "p", text: "One long page listing ten different services gives it nothing specific to quote." },
-          { kind: "p", text: "Each service needs its own page stating what it is, who it is for, and answers to common questions." },
-          { kind: "p", text: `Once you start, I draft these pages for ${you}. You tap approve, and I publish them.` },
+          { kind: "p", text: "When a customer asks AI for a specific service, AI looks for a page about that service." },
+          { kind: "p", text: "One long page listing ten services gives it nothing specific to quote." },
+          { kind: "p", text: "Each service needs its own page: what it is, who it’s for, and answers to the common questions." },
+          { kind: "p", text: `Once you start, I draft these pages for ${you}. You tap Approve, and they go live.` },
         ],
         cta: start,
       }
@@ -371,20 +371,19 @@ export function buildNurtureCopy(day: NurtureDay, f: LeadFacts, links: CopyLinks
           { kind: "p", text: "One small writing change makes it easier for AI to quote you: put the answer first." },
           { kind: "p", text: "If someone asks \"Do you do same-day repairs?\", start your page with \"Yes, we do same-day repairs from Monday to Saturday.\" Then explain the details." },
           { kind: "p", text: "AI skips paragraphs of background. It looks for direct answers." },
-          { kind: "p", text: "Want to see if this changed your AI visibility today?" },
+          { kind: "p", text: "I can ask the four AIs about you again today and show you what they say." },
         ],
         cta: recheck,
       }
 
     case 60:
       return {
-        subject: "Should I stop checking?",
+        subject: `Last note from me about ${biz}.`,
         preview: "This is my last email.",
         blocks: [
-          { kind: "p", text: "I have written a few times since I first checked your AI visibility. I do not want to be noise." },
-          { kind: "p", text: "This is my last email." },
-          { kind: "p", text: "If you want me running your marketing, from Google posts and reviews to getting you recommended by AI, start today. I saved your scan, so we can pick up right where we left off." },
-          { kind: "p", text: "If the timing is wrong, just reply \"later.\" A real person reads every reply." },
+          { kind: "p", text: "This is my last email. Your check is saved, so I can pick up where I left off whenever you’re ready." },
+          { kind: "p", text: "If you start, I check what the four AIs say about you every week, fix your website and write your blog posts. Google posts, review replies, social media and email come with Pro." },
+          { kind: "p", text: "If the timing is wrong, reply \"later\". A person reads every reply." },
         ],
         cta: start,
       }

@@ -91,7 +91,7 @@ export default function BriefingEmail({ firstName, brand, lead: leadLine, standi
 
           {!quiet && (
             <Section style={sec}>
-              <Text style={lead}>{ledger.length ? "Here’s what I did for you this week:" : "My first full pass is running. Next week this lists everything I did."}</Text>
+              <Text style={lead}>{ledger.length ? "Here’s what I did for you this week:" : "My first full check is running. Next week this lists everything I did."}</Text>
               {ledger.slice(0, 12).map((l, i) => (
                 <Text key={i} style={row}>
                   <span style={{ color: "#1f9d55", fontWeight: 700 }}>✓</span>&nbsp; <span style={{ color: "#86868b" }}>{l.day}:</span> {l.text}
@@ -105,7 +105,7 @@ export default function BriefingEmail({ firstName, brand, lead: leadLine, standi
             <Row style={{ margin: "4px 0 12px" }}>
               {lights.map((l) => (
                 <Column key={l.name} style={{ ...light, ...(l.light === "yes" ? lightYes : {}) }}>
-                  <Text style={{ ...lightMark, color: l.light === "yes" ? "#1f9d55" : "#86868b" }}>{l.light === "yes" ? "✓" : l.light === "no" ? "✕" : "?"}</Text>
+                  <Text style={{ ...lightMark, color: l.light === "yes" ? "#1f9d55" : "#86868b" }}>{l.light === "yes" ? "Yes" : l.light === "no" ? "Not yet" : "Not checked"}</Text>
                   <Text style={{ ...lightName, color: l.light === "yes" ? "#1d1d1f" : "#86868b" }}>{l.name}</Text>
                 </Column>
               ))}
@@ -126,7 +126,7 @@ export default function BriefingEmail({ firstName, brand, lead: leadLine, standi
 
           <Section style={footer}>
             {hoursLine && <Text style={{ ...footerText, color: "#424245", margin: "0 0 8px" }}>{hoursLine}. My estimate of the time these jobs take a person.</Text>}
-            <Text style={footerText}>You’re receiving this once a week because {brand ? `${brand} has` : "you have"} an Alphaa plan. Alphaa, your AI agent</Text>
+            <Text style={footerText}>You’re getting this Monday report because {brand ? `${brand} has` : "you have"} an Alphaa plan. Alphaa, your AI agent</Text>
             <Text style={footerText}>Alphaa{foot?.address ? ` · ${foot.address}` : ""}</Text>
             {foot?.unsubscribeUrl && (
               <Text style={footerText}>
@@ -146,7 +146,7 @@ BriefingEmail.PreviewProps = {
   lead: "I got 2 things done for Bright Smile Dental this week, and one more is ready for your OK.",
   standing: "ChatGPT and Claude name you today; Gemini and Perplexity don’t yet. Claude started this week.",
   preview: "Posted an update to your Google listing, and 1 more. One thing is ready for your OK.",
-  headline: "ChatGPT and Claude are recommending you. Gemini and Perplexity aren’t yet.",
+  headline: "ChatGPT and Claude name you when customers ask. I’m working on Gemini and Perplexity next.",
   lights: [
     { name: "ChatGPT", light: "yes" },
     { name: "Gemini", light: "no" },
@@ -157,7 +157,7 @@ BriefingEmail.PreviewProps = {
   result: "6 people found you through AI in the last 30 days.",
   asOf: "As of Wednesday’s check. I check all four again Wednesday.",
   inbox: [{ needsOk: true, title: "Dan left you a 5-star review. Here’s my reply:", quote: "Fast and friendly, fixed my tooth the same day.", text: "Thank you, Dan! We’re glad we could see you the same day.", approveUrl: "https://alphaa.app/approve?t=x", openUrl: "https://alphaa.app/briefing", openLabel: "Open Alphaa" }],
-  ledger: [{ day: "Tuesday", text: "Posted an update to your Google listing" }, { day: "Monday", text: "Wrote the background file AI assistants read about you (llms.txt) and added it to your site" }],
+  ledger: [{ day: "Tuesday", text: "Posted an update to your Google listing" }, { day: "Monday", text: "Wrote the background file AI assistants read about you and added it to your site" }],
   dashboardUrl: "https://alphaa.app/briefing",
 } satisfies BriefingEmailProps
 
@@ -172,7 +172,7 @@ const headlineStyle = { color: "#1d1d1f", fontSize: "24px", lineHeight: "1.25", 
 const lead = { color: "#1d1d1f", fontSize: "17px", fontWeight: "600", margin: "0 0 12px" }
 const light = { width: "25%", border: "1px solid #e5e5ea", borderRadius: "12px", textAlign: "center" as const, padding: "8px 2px" }
 const lightYes = { borderColor: "#a6dcbc", backgroundColor: "#f0faf4" }
-const lightMark = { fontSize: "18px", fontWeight: "700", margin: "0" }
+const lightMark = { fontSize: "13px", fontWeight: "700", margin: "0" }
 const lightName = { fontSize: "12px", fontWeight: "600", margin: "2px 0 0" }
 const card = { border: "1px solid #e5e5ea", borderRadius: "14px", padding: "16px", margin: "0 0 12px" }
 const quote = { color: "#6e6e73", fontSize: "14px", fontStyle: "italic" as const, margin: "0 0 10px" }
