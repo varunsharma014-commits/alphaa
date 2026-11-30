@@ -4,6 +4,7 @@
 // monthly; "Look again" at most once a day). Google searches they bid on (DataForSEO Labs) and,
 // when ScrapeCreators is on, their Facebook, Instagram and LinkedIn ads as facts + my one-line
 // read of the angle. Their own images, video and copy are never shown.
+import { friendlyError } from "@/lib/errors"
 import { useState } from "react"
 import type { IntelView } from "@/lib/workspace/research"
 import { toast } from "@/lib/workspace/events"
@@ -22,7 +23,7 @@ export function CompetitorPaidPanel({ intel }: { intel: IntelView }) {
     const r = await fetch("/api/workspace/competitor", { method: "POST", headers: { "Content-Type": "application/json" }, body: JSON.stringify({ op: "intel" }) }).catch(() => null)
     const d = (await r?.json().catch(() => null)) as { started?: boolean; running?: boolean; error?: string } | null
     setBusy(false)
-    if (!r?.ok) return toast(d?.error ?? "That didn’t work. Try again later.")
+    if (!r?.ok) return toast(friendlyError(d?.error, "That didn’t work. Nothing changed. Try again in a minute."))
     setCanLook(false)
     if (d?.running) { setRunning(true); toast("I’m checking now. Come back in a few minutes.") } else toast("I already checked today. I’ll look again tomorrow.")
   }
@@ -53,7 +54,7 @@ export function CompetitorPaidPanel({ intel }: { intel: IntelView }) {
           ))}
         </div>
       ) : (
-        <p className="ax-note">{running ? "Their Google searches show up here when I’m done." : "No numbers yet. I fill this in on my next monthly check."}</p>
+        <p className="ax-note">{running ? "Their Google searches show up here when I’m done." : "I fill this in on my next monthly check. Tap Look again to get it today."}</p>
       )}
 
       {social && (

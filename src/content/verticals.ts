@@ -41,7 +41,7 @@ export const VERTICALS: Vertical[] = [
     plural: "dentists",
     examplePrompt: "who's the best dentist near me?",
     painLine:
-      "Patients pick a dentist from what they see online: a Google profile that looks active, recent review replies, clear answers on your website, and whether ChatGPT or Google names you when they ask. Keeping all of that going takes hours you spend in the chair instead. When it slips, new patients quietly book with the office down the street.",
+      "Patients pick a dentist from what they see online: a Google listing that looks active, recent review replies, clear answers on your website, and whether ChatGPT or Google names you when they ask. Keeping all of that going takes hours you spend in the chair instead. When it slips, new patients quietly book with the office down the street.",
     agencyCostMonthly: 2000,
     agencyCostLabel: "$1,500–$2,500/mo",
     playbook: [
@@ -50,8 +50,8 @@ export const VERTICALS: Vertical[] = [
         body: "Smile tips, new-patient offers, team moments. Posts and branded images written in your voice for you to approve. On Pro, ready to publish in one tap; direct posting opens as Meta and LinkedIn approve.",
       },
       {
-        title: "Keeps your Google profile busy (Pro)",
-        body: "Fresh Google Business Profile posts about cleanings, implants and emergency visits, on a steady schedule. Patients see an active practice before they call.",
+        title: "Keeps your Google listing busy (Pro)",
+        body: "Fresh Google posts about cleanings, implants and emergency visits, on a steady schedule. Patients see an active practice before they call.",
       },
       {
         title: "Writes blogs patients actually read",
@@ -73,7 +73,7 @@ export const VERTICALS: Vertical[] = [
     faq: [
       {
         q: "What does the AI agent actually do for my practice?",
-        a: "It runs the marketing you never have time for: blog posts, website fixes and SEO and AI search checks on every plan. On Pro it also writes Google posts, review replies and social posts, ready to publish in one tap, plus emails to past patients. Google and Meta ads are on the Growth plan, in early access. You get a weekly briefing and approve anything with one tap.",
+        a: "It runs the marketing you never have time for: blog posts, website fixes and SEO and AI search checks on every plan. On Pro it also writes Google posts, review replies and social posts, ready to publish in one tap, plus emails to past patients. Google and Meta ads are on the Growth plan, in early access. You get a Monday report and approve anything with one tap.",
       },
       {
         q: "I already pay a dental marketing agency. Why switch?",
@@ -81,7 +81,7 @@ export const VERTICALS: Vertical[] = [
       },
       {
         q: "Can you guarantee I show up on ChatGPT?",
-        a: "Nobody controls AI answers, so nobody can promise a spot. Alphaa strengthens the signals those engines read and checks your visibility every week. If none of ChatGPT, Gemini, Claude or Perplexity names your business within your first 90 days, your next month is free.",
+        a: "Nobody controls AI answers, so nobody can promise a spot. Alphaa strengthens the signals those engines read and checks your visibility every week. If none of ChatGPT, Gemini, Claude or Perplexity names your business in the weekly checks within your first 90 days, your next month is free.",
       },
       {
         q: "How much of my time does this take?",
@@ -136,7 +136,7 @@ export const VERTICALS: Vertical[] = [
       },
       {
         q: "Can you promise I'll be the top recommendation?",
-        a: "No. AI engines and Google decide their own results, and anyone promising a guaranteed spot is overselling. Alphaa does the work that influences them and shows you your trend week over week. If none of ChatGPT, Gemini, Claude or Perplexity names your business within your first 90 days, your next month is free.",
+        a: "No. AI assistants and Google decide their own results, and anyone promising a guaranteed spot is overselling. Alphaa does the work that influences them and shows you your trend week over week. If none of ChatGPT, Gemini, Claude or Perplexity names your business in the weekly checks within your first 90 days, your next month is free.",
       },
       {
         q: "How much of my time does this take?",
@@ -149,7 +149,7 @@ export const VERTICALS: Vertical[] = [
     slug: "hvac",
     noun: "HVAC company",
     plural: "HVAC companies",
-    examplePrompt: "my AC just died — who should I call?",
+    examplePrompt: "my AC just died, who should I call?",
     painLine:
       "HVAC is an emergency business. When a furnace dies at 11pm, homeowners grab their phone, check Google, glance at reviews or ask AI who to call, and take the first credible answer. You're on rooftops all day, so the marketing slides. That's a service call, and maybe a $12,000 system replacement, going to someone else.",
     agencyCostMonthly: 1250,
@@ -160,8 +160,8 @@ export const VERTICALS: Vertical[] = [
         body: "Seasonal tune-up reminders, before-and-after installs, financing offers. Written in your voice with branded images. On Pro, ready to publish in one tap; direct posting opens as Meta and LinkedIn approve.",
       },
       {
-        title: "Keeps your Google profile posting (Pro)",
-        body: "Tune-ups, emergency repair, new installs and financing. Fresh Google Business Profile posts so homeowners see an active company when they search.",
+        title: "Keeps your Google listing posting (Pro)",
+        body: "Tune-ups, emergency repair, new installs and financing. Fresh Google posts so homeowners see an active company when they search.",
       },
       {
         title: "Writes blogs homeowners search for",
@@ -183,7 +183,7 @@ export const VERTICALS: Vertical[] = [
     faq: [
       {
         q: "What does the AI agent actually do for my HVAC company?",
-        a: "It runs your marketing while you run jobs: blogs, website fixes and SEO and AI search checks on every plan. On Pro it also writes Google posts, review replies and social posts, ready to publish in one tap, plus tune-up reminder emails. Google and Meta ads are on the Growth plan, in early access. You get a weekly briefing and approve with one tap.",
+        a: "It runs your marketing while you run jobs: blogs, website fixes and SEO and AI search checks on every plan. On Pro it also writes Google posts, review replies and social posts, ready to publish in one tap, plus tune-up reminder emails. Google and Meta ads are on the Growth plan, in early access. You get a Monday report and approve with one tap.",
       },
       {
         q: "I pay a marketing company $1,200/month. Is this the same thing?",
@@ -191,7 +191,7 @@ export const VERTICALS: Vertical[] = [
       },
       {
         q: "Will this get me more emergency calls?",
-        a: "No honest company can guarantee call volume. What Alphaa does is keep the signals homeowners and search engines check (your Google profile, reviews, website, AI answers) strong every week, so you're a credible pick when the AC dies.",
+        a: "No honest company can guarantee call volume. What Alphaa does is keep the signals homeowners and search engines check (your Google listing, reviews, website, AI answers) strong every week, so you're a credible pick when the AC dies.",
       },
       {
         q: "How fast will I see something change?",
@@ -204,7 +204,7 @@ export const VERTICALS: Vertical[] = [
     slug: "plumbers",
     noun: "plumbing company",
     plural: "plumbers",
-    examplePrompt: "I have a burst pipe — who's a good plumber near me?",
+    examplePrompt: "I have a burst pipe, who's a good plumber near me?",
     painLine:
       "Nobody comparison-shops with water pouring through the ceiling. They check Google, scan the reviews or ask AI, and call the first name that looks trustworthy. If your profile is quiet and your reviews go unanswered because you're under a sink all day, that emergency job goes to someone else.",
     agencyCostMonthly: 1250,
@@ -215,8 +215,8 @@ export const VERTICALS: Vertical[] = [
         body: "Job photos, seasonal tips and offers, written in your voice with branded images. On Pro, ready to publish in one tap; direct posting opens as Meta and LinkedIn approve.",
       },
       {
-        title: "Keeps your Google profile fresh (Pro)",
-        body: "Emergency service, drain cleaning, water heaters, repiping. Regular Google Business Profile posts so you look open for business every time someone searches.",
+        title: "Keeps your Google listing fresh (Pro)",
+        body: "Emergency service, drain cleaning, water heaters, repiping. Regular Google posts so you look open for business every time someone searches.",
       },
       {
         title: "Writes blogs that answer homeowner questions",
@@ -246,11 +246,11 @@ export const VERTICALS: Vertical[] = [
       },
       {
         q: "Can you guarantee I'll get recommended?",
-        a: "No, and be wary of anyone who says yes. Google and AI engines decide their own results. Alphaa strengthens the signals they read and checks your visibility weekly. If none of ChatGPT, Gemini, Claude or Perplexity names your business within your first 90 days, your next month is free.",
+        a: "No, and be wary of anyone who says yes. Google and AI assistants decide their own results. Alphaa strengthens the signals they read and checks your visibility weekly. If none of ChatGPT, Gemini, Claude or Perplexity names your business in the weekly checks within your first 90 days, your next month is free.",
       },
       {
         q: "I'm on jobs all day. How much work is this for me?",
-        a: "About 2 minutes to get started. Then the agent drafts the work and sends you a weekly briefing. Approve with one tap, or let it run.",
+        a: "About 2 minutes to get started. Then the agent drafts the work and sends you a Monday report. Approve with one tap, or let it run.",
       },
     ],
     relatedPostSlug: "get-recommended-by-ai-local-service-business",
@@ -261,7 +261,7 @@ export const VERTICALS: Vertical[] = [
     plural: "lawyers",
     examplePrompt: "who's a good personal injury lawyer near me?",
     painLine:
-      "Legal clients are high-stakes and high-value, and they vet firms online before they ever call: your Google profile, your reviews, your practice-area pages and what ChatGPT says about firms in your city. Billable hours leave no time to keep all that current. When it goes stale, a five-figure case walks to the firm that looks more established.",
+      "Legal clients are high-stakes and high-value, and they vet firms online before they ever call: your Google listing, your reviews, your practice-area pages and what ChatGPT says about firms in your city. Billable hours leave no time to keep all that current. When it goes stale, a five-figure case walks to the firm that looks more established.",
     agencyCostMonthly: 2000,
     agencyCostLabel: "$1,500–$2,500/mo",
     playbook: [
@@ -270,7 +270,7 @@ export const VERTICALS: Vertical[] = [
         body: "Practice-area explainers and firm news for LinkedIn and Facebook, written in your voice for you to review. On Pro, ready to publish in one tap; direct posting opens as Meta and LinkedIn approve.",
       },
       {
-        title: "Keeps your Google profile active (Pro)",
+        title: "Keeps your Google listing active (Pro)",
         body: "Practice-area posts on injury, family, criminal defense and estate planning, published on schedule so your firm looks active and established.",
       },
       {
@@ -293,11 +293,11 @@ export const VERTICALS: Vertical[] = [
     faq: [
       {
         q: "Is this compliant with attorney advertising rules?",
-        a: "Alphaa drafts factual content about your firm and practice areas for your own website, Google profile and (on Pro) social accounts, the same channels firms already use. You can review everything before it publishes. As with any marketing, final compliance responsibility with your state bar rests with the firm.",
+        a: "Alphaa drafts factual content about your firm and practice areas for your own website, Google listing and (on Pro) social accounts, the same channels firms already use. You can review everything before it publishes. As with any marketing, final compliance responsibility with your state bar rests with the firm.",
       },
       {
         q: "What does the AI agent actually do for my firm?",
-        a: "Blog posts, website fixes and SEO and AI search checks on every plan. On Pro it also writes Google posts, review replies and social posts, ready to publish in one tap, plus client emails. Google and Meta ads are on the Growth plan, in early access. You get a weekly briefing and approve with one tap.",
+        a: "Blog posts, website fixes and SEO and AI search checks on every plan. On Pro it also writes Google posts, review replies and social posts, ready to publish in one tap, plus client emails. Google and Meta ads are on the Growth plan, in early access. You get a Monday report and approve with one tap.",
       },
       {
         q: "We already pay a legal marketing agency $2,000+/month. Why switch?",
@@ -305,7 +305,7 @@ export const VERTICALS: Vertical[] = [
       },
       {
         q: "Can you guarantee my firm gets recommended by ChatGPT?",
-        a: "No. AI engines decide their own answers, and any vendor guaranteeing placement should worry you. Legal is competitive, so expect 60+ days of consistent work. Alphaa tracks your visibility weekly, and if none of ChatGPT, Gemini, Claude or Perplexity names your business within your first 90 days, your next month is free.",
+        a: "No. AI assistants decide their own answers, and any vendor guaranteeing placement should worry you. Legal is competitive, so expect 60+ days of consistent work. Alphaa tracks your visibility weekly, and if none of ChatGPT, Gemini, Claude or Perplexity names your business in the weekly checks within your first 90 days, your next month is free.",
       },
     ],
     relatedPostSlug: "get-recommended-by-ai-local-service-business",
@@ -316,7 +316,7 @@ export const VERTICALS: Vertical[] = [
     plural: "restaurants",
     examplePrompt: "where should we eat tonight?",
     painLine:
-      "“Best tacos near me,” “romantic dinner spot,” “good place for a group of 8.” Diners decide from your Instagram, your Google profile, your reviews and the shortlist AI gives them. You're running a kitchen, so the posting and replying falls behind. Every night you're not on their radar, those tables fill up somewhere else.",
+      "“Best tacos near me,” “romantic dinner spot,” “good place for a group of 8.” Diners decide from your Instagram, your Google listing, your reviews and the shortlist AI gives them. You're running a kitchen, so the posting and replying falls behind. Every night you're not on their radar, those tables fill up somewhere else.",
     agencyCostMonthly: 1250,
     agencyCostLabel: "$1,000–$1,500/mo",
     playbook: [
@@ -325,7 +325,7 @@ export const VERTICALS: Vertical[] = [
         body: "New dishes, events and happy hour, written in your voice with branded images. On Pro, ready to publish in one tap; direct posting opens as Meta and LinkedIn approve.",
       },
       {
-        title: "Keeps your Google profile sizzling (Pro)",
+        title: "Keeps your Google listing sizzling (Pro)",
         body: "Menu items, specials, events and hours, posted to your Google Business Profile on a steady schedule so it always looks alive.",
       },
       {
@@ -352,11 +352,11 @@ export const VERTICALS: Vertical[] = [
       },
       {
         q: "What does the AI agent actually do for my restaurant?",
-        a: "Blog posts, website fixes and SEO and AI search checks on every plan. On Pro it also writes Google posts, review replies and social posts, ready to publish in one tap, plus emails to regulars. Google and Meta ads are on the Growth plan, in early access. You get a weekly briefing and approve with one tap.",
+        a: "Blog posts, website fixes and SEO and AI search checks on every plan. On Pro it also writes Google posts, review replies and social posts, ready to publish in one tap, plus emails to regulars. Google and Meta ads are on the Growth plan, in early access. You get a Monday report and approve with one tap.",
       },
       {
         q: "Can you guarantee AI will recommend my restaurant?",
-        a: "No. Google and AI engines make their own picks. Alphaa does the work that influences them and shows you your visibility every week. If none of ChatGPT, Gemini, Claude or Perplexity names your business within your first 90 days, your next month is free.",
+        a: "No. Google and AI assistants make their own picks. Alphaa does the work that influences them and shows you your visibility every week. If none of ChatGPT, Gemini, Claude or Perplexity names your business in the weekly checks within your first 90 days, your next month is free.",
       },
       {
         q: "I run a restaurant. I don't have time for marketing software.",
@@ -381,7 +381,7 @@ export const VERTICALS: Vertical[] = [
       },
       {
         title: "Writes comparison and alternative blogs",
-        body: "“X vs Y” and “best tools for [job]” posts are what buyers read and what Google and AI engines cite. Alphaa finds the gaps and writes them in your voice.",
+        body: "“X vs Y” and “best tools for [job]” posts are what buyers read and what Google and AI assistants cite. Alphaa finds the gaps and writes them in your voice.",
       },
       {
         title: "Fixes your site for search crawlers",
@@ -411,7 +411,7 @@ export const VERTICALS: Vertical[] = [
       },
       {
         q: "Can you guarantee ChatGPT recommends our product?",
-        a: "No. Engines choose their own answers, so be wary of anyone selling guaranteed AI placement. Alphaa shapes the public signals they read and tracks your category queries weekly. If none of ChatGPT, Gemini, Claude or Perplexity names your business within your first 90 days, your next month is free.",
+        a: "No. Engines choose their own answers, so be wary of anyone selling guaranteed AI placement. Alphaa shapes the public signals they read and tracks your category queries weekly. If none of ChatGPT, Gemini, Claude or Perplexity names your business in the weekly checks within your first 90 days, your next month is free.",
       },
       {
         q: "We sell globally, not locally. Does Alphaa still apply?",

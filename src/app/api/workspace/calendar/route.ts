@@ -4,6 +4,7 @@ export const dynamic = "force-dynamic"
 // published item in that range across channels + the drafts waiting for a time + best times to
 // post. POST op "move" reschedules one item (rules in lib/calendar/rules.ts), op "tz" saves the
 // owner's time zone (the picker; until then the business address decides, lib/calendar/tz.ts calendarTz).
+import { apiError } from "@/lib/api-error"
 import { NextResponse } from "next/server"
 import { z } from "zod"
 import { currentUser } from "@/lib/connector/user"
@@ -21,7 +22,7 @@ const DAY = 86_400_000
 
 export async function GET(req: Request) {
   const user = await currentUser()
-  if (!user) return NextResponse.json({ error: "Unauthorized" }, { status: 401 })
+  if (!user) return apiError("signed_out")
   const url = new URL(req.url)
   const now = Date.now()
   let from = Date.parse(url.searchParams.get("from") ?? "")
@@ -45,7 +46,7 @@ const body = z.discriminatedUnion("op", [
 
 export async function POST(req: Request) {
   const user = await currentUser()
-  if (!user) return NextResponse.json({ error: "Unauthorized" }, { status: 401 })
+  if (!user) return apiError("signed_out")
   let input: z.infer<typeof body>
   try { input = body.parse(await req.json()) } catch { return NextResponse.json({ error: "That doesn’t look right." }, { status: 400 }) }
   if (input.op === "tz") {

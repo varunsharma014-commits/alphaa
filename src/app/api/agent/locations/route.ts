@@ -1,5 +1,6 @@
 export const dynamic = "force-dynamic"
 
+import { apiError } from "@/lib/api-error"
 import { NextResponse } from "next/server"
 import { z } from "zod"
 import { randomBytes } from "crypto"
@@ -23,7 +24,7 @@ const add = z.object({
 export async function POST(req: Request) {
   { const denied = await requireCan("settings"); if (denied) return denied } // teams (lib/team)
   const user = await currentUser()
-  if (!user) return NextResponse.json({ error: "Unauthorized" }, { status: 401 })
+  if (!user) return apiError("signed_out")
   let input: z.infer<typeof add>
   try {
     input = add.parse(await req.json())
@@ -43,7 +44,7 @@ export async function POST(req: Request) {
 export async function DELETE(req: Request) {
   { const denied = await requireCan("settings"); if (denied) return denied } // teams (lib/team)
   const user = await currentUser()
-  if (!user) return NextResponse.json({ error: "Unauthorized" }, { status: 401 })
+  if (!user) return apiError("signed_out")
   const id = new URL(req.url).searchParams.get("id")
   const s = await getAgentSettings(user.id)
   await saveAgentSettings(user.id, { locations: (s.locations ?? []).filter((l) => l.id !== id) })

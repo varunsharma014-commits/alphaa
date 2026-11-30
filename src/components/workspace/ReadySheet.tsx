@@ -1,5 +1,6 @@
 "use client"
 
+import { friendlyError } from "@/lib/errors"
 import { useEffect, useRef, useState } from "react"
 import { hasPlaceholders } from "@/lib/brackets"
 import { mdToHtml } from "@/lib/markdown"
@@ -38,7 +39,7 @@ export function ReadySheet({ source, make, flags, onClose }: { source: ReadySour
     const res = await fetch("/api/workspace/make", { method: "POST", headers: { "Content-Type": "application/json" }, body: JSON.stringify(body) }).catch(() => null)
     const d = (await res?.json().catch(() => null)) as (Made & { error?: string }) | null
     setWriting(false)
-    if (!res?.ok || !d?.text) return setError(d?.error ?? "I couldn’t write that just now. Try again in a minute.")
+    if (!res?.ok || !d?.text) return setError(friendlyError(d?.error, "I couldn’t write that just now. Try again in a minute."))
     setMade(d)
   }
   useEffect(() => {
@@ -59,7 +60,7 @@ export function ReadySheet({ source, make, flags, onClose }: { source: ReadySour
     const res = await fetch("/api/workspace/schedule", { method: "POST", headers: { "Content-Type": "application/json" }, body: JSON.stringify({ kind: made.kind, id: made.id, window }) }).catch(() => null)
     const d = (await res?.json().catch(() => null)) as { error?: string; at?: string | null; url?: string | null } | null
     setBusy(false)
-    if (!res?.ok) return toast(d?.error ?? "That didn’t go through. Nothing changed.")
+    if (!res?.ok) return toast(friendlyError(d?.error, "That didn’t go through. Nothing changed."))
     const held = reviewMessage(d)
     if (held) { setDone(held); return toast(goLiveLabel(role, "Done") === "Send for review" ? "Sent for review" : "Approved") }
     const wait = waitingNeed(d)
@@ -77,7 +78,7 @@ export function ReadySheet({ source, make, flags, onClose }: { source: ReadySour
   // The single action, by what was made and what's connected.
   const action = (() => {
     if (!made) return null
-    if (made.kind === "copy") return <button className="ax-btn p" type="button" onClick={() => { navigator.clipboard?.writeText(made.text).then(() => toast("Copied"), () => toast("Couldn’t copy")) }}>Copy it</button>
+    if (made.kind === "copy") return <button className="ax-btn p" type="button" onClick={() => { navigator.clipboard?.writeText(made.text).then(() => toast("Copied"), () => toast("That didn’t copy. Select the text and copy it yourself.")) }}>Copy it</button>
     // Nothing connected for it yet: the owner still approves it here. The OK is kept ("Approved,
     // waiting for a connection") and the ask shows beside it; it goes out once it's connected.
     const unconnected = (made.kind === "social" && !made.accounts) || (made.kind === "gbp" && !flags.gmbConnected) || (made.kind === "site" && !flags.siteConnected)

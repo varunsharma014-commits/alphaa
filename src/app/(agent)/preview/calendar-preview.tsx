@@ -19,12 +19,12 @@ function sample(empty: boolean): CalData {
     { ...base, key: "social:s1", kind: "social", id: "s1", channels: ["instagram", "facebook"], title: "Sample post: a first-visit walk-through", status: "scheduled", at: at(26), windowEnd: at(60) },
     { ...base, key: "social:s2", kind: "social", id: "s2", channels: ["linkedin"], title: "Sample post: three questions to ask", status: "planned", at: at(50) },
     { ...base, key: "social:s3", kind: "social", id: "s3", channels: ["facebook"], title: "Sample post that went out", status: "published", at: at(-30), movable: false, why: "It already went out.", result: "1,204 views · 18 likes" },
-    { ...base, key: "gbp:g1", kind: "gbp", id: "g1", channels: ["google"], title: "Sample Google update about weekend hours", status: "scheduled", at: at(74), ownerOk: true },
+    { ...base, key: "gbp:g1", kind: "gbp", id: "g1", channels: ["google"], title: "Sample Google post about weekend hours", status: "scheduled", at: at(74), ownerOk: true },
     { ...base, key: "gbp:g2", kind: "gbp", id: "g2", channels: ["google"], title: "Sample Google draft", status: "draft", at: null },
     { ...base, key: "site:w1", kind: "site", id: "w1", channels: ["site"], title: "Sample page: what a first visit costs", status: "scheduled", at: at(98), windowEnd: at(98) },
     { ...base, key: "site:w2", kind: "site", id: "w2", channels: ["site"], title: "Sample published post", status: "published", at: at(-80), movable: false, why: "It’s already live." },
     { ...base, key: "email:e1", kind: "email", id: "e1", channels: ["email"], title: "Sample December note to customers", status: "draft", at: null },
-    { ...base, key: "social:s4", kind: "social", id: "s4", channels: ["tiktok"], title: "Sample TikTok idea", status: "scheduled", at: at(140), ownerOk: true },
+    { ...base, key: "social:s4", kind: "social", id: "s4", channels: ["linkedin"], title: "Sample LinkedIn post", status: "scheduled", at: at(140), ownerOk: true },
   ]
   const best: Partial<Record<Channel, Best>> = {}
   for (const c of CHANNELS) best[c] = typical(c)

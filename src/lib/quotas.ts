@@ -152,7 +152,7 @@ export async function withQuotaHere<T>(kind: QuotaKind, fn: () => Promise<T>, n 
 export function quotaBody(e: QuotaError | Decision): [{ error: string; quota: true; kind: string; period: string | null; buy: boolean }, { status: number }] {
   const d = e instanceof QuotaError ? e.decision : e
   // buy: the dashboard shows a "Buy more" button with the credit packs (components/workspace/CreditsSheet).
-  return [{ error: d.message ?? "I've done all the work your plan covers for now.", quota: true, kind: d.kind, period: d.period, buy: !!d.buy || creditCost(d.kind) !== null }, { status: 429 }]
+  return [{ error: d.message ?? "I've done all the work your plan covers for now. Everything already made is safe. Tap Buy more to keep going today.", quota: true, kind: d.kind, period: d.period, buy: !!d.buy || creditCost(d.kind) !== null }, { status: 429 }]
 }
 
 // ── Platform budget: crons ───────────────────────────────────────────────────

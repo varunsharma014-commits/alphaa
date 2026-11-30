@@ -96,7 +96,7 @@ export async function updateMetaOnSite(userId: string, url: string, title: strin
   const s = await getAgentSettings(userId)
   if (!s.site) throw new Error("Your website isn’t connected yet.")
   const c = CONNECTORS[s.site.platform]
-  if (!c.updateMeta) throw new Error(`${PLATFORM_NAME[s.site.platform]} doesn’t let apps change page titles — I’ll email your web person instead.`)
+  if (!c.updateMeta) throw new Error(`${PLATFORM_NAME[s.site.platform]} doesn’t let apps change page titles. I’ll email your web person instead.`)
   const site = s.site
   const r = await onSite(userId, () => c.updateMeta!(site, { url, title, description }))
   const out: Published = { url: r.url, changeId: `${s.site.platform}:${r.id}`, platform: s.site.platform, indexed: false, note: r.note }

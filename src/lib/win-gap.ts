@@ -69,7 +69,7 @@ Return ONLY valid JSON — no markdown fences, no explanation:
 }
 
 Rules:
-- ANSWER FIRST. The first two sentences of the body must answer targetQuestion directly and completely. AI engines quote the answer, not the wind-up. No introductions, no "In today's world", no restating the question.
+- ANSWER FIRST. The first two sentences of the body must answer targetQuestion directly and completely. AI assistants quote the answer, not the wind-up. No introductions, no "In today's world", no restating the question.
 - ${voiceLine}
 - ${avoidLine}
 - DO NOT INVENT FACTS about the business. No made-up credentials, awards, certifications, statistics, review counts, prices, or years in business. If a specific claim would make the piece stronger, write a clearly marked placeholder instead, exactly like [add your years in business] or [add your starting price]. Placeholders are expected and good — invented facts are not.

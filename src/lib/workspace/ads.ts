@@ -92,7 +92,7 @@ export async function getAdsData(user: User): Promise<AdsData> {
 
   const liveMeta = mCamps.some((c) => c.status === "active" && c.built?.campaignId)
   const meta = access ? await within(metaReport(user.id), 8000, null) : null
-  let fetchFailed: string | null = access && liveMeta && !meta ? "Couldn’t reach Meta just now. I’ll retry." : null
+  let fetchFailed: string | null = access && liveMeta && !meta ? "I couldn’t reach Meta just now. I’ll try again within the hour." : null
   if (meta) {
     const w = meta.d30
     results.push({

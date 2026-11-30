@@ -7,6 +7,7 @@
 // Autopilot only covers work Alphaa makes itself: anything a reviewer or creator sends on waits
 // here, whatever the switch says. Marks are MockActivity rows of type "team_review" on the brand
 // (metadata { kind, itemId, state, actor }), so the ledger shows "Sam approved …".
+import { apiError } from "@/lib/api-error"
 import { NextResponse } from "next/server"
 import { db } from "@/lib/db"
 import { logActivity } from "@/lib/activity"
@@ -18,7 +19,7 @@ export type ReviewKind = "social" | "gbp" | "site" | "review" | "email"
 export type ReviewState = "submitted" | "approved"
 export type ReviewMark = { state: ReviewState; by: ActorStamp; at: string }
 
-const NOUN: Record<ReviewKind, string> = { social: "a social post", gbp: "a Google update", site: "a website post", review: "a review reply", email: "a customer email" }
+const NOUN: Record<ReviewKind, string> = { social: "a social post", gbp: "a Google post", site: "a website post", review: "a review reply", email: "a customer email" }
 export { whoName }
 
 export async function markReview(brandId: string, kind: ReviewKind, itemId: string, state: ReviewState, by: ActorStamp): Promise<void> {
@@ -65,7 +66,7 @@ export type GoLiveBody ={ ok: true; review: ReviewState; message: string }
  */
 export async function goLive(brandId: string, kind: ReviewKind, itemId: string, actor?: Actor | null): Promise<NextResponse | null> {
   const a = actor ?? (await getActor())
-  if (!a) return NextResponse.json({ error: "Unauthorized" }, { status: 401 })
+  if (!a) return apiError("signed_out")
   const mode = goLiveMode(a.role)
   if (mode === "publish") return null
   const stamp = await actorStamp(a)

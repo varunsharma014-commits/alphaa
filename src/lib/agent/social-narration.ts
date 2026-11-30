@@ -41,20 +41,20 @@ export function socialMessages(o: { growth: boolean; accounts: SocialAccount[]; 
   if (open.length) {
     out.push(agent([{ kind: "text", text: open.some((p) => p.status === "draft") ? "Posts waiting for you, and what’s coming up:" : "Coming up:" }], "so-queue-h"))
     for (const p of open) {
-      const meta = p.status === "draft" ? "needs your OK" : p.status === "scheduled" ? `scheduled ${when(p.scheduledFor)}` : p.status === "partial" ? "posted to some accounts" : "didn’t post"
+      const meta = p.status === "draft" ? "needs your OK" : p.status === "scheduled" ? `scheduled ${when(p.scheduledFor)}` : p.status === "partial" ? "posted to some accounts" : "didn’t post · open it to try again"
       const blocks: Block[] = [{ kind: "doc", title: p.title ?? "Social post", meta: `${meta} · ${where(p)}`, text: p.text, image: p.imageId ? imageUrl(p.imageId) : undefined, square: true }]
       const errs = (p.results ?? []).filter((r) => !r.ok)
       if (errs.length) blocks.push({ kind: "text", text: errs.map((r) => `${PLATFORM_NAME[r.platform]}: ${r.error}`).join(" · ") })
       const chips: Chip[] =
         p.status === "draft" ? [op({ op: "approve", id: p.id }, p.scheduledFor ? `Approve for ${when(p.scheduledFor)}` : "Approve", true), op({ op: "post_now", id: p.id }, "Post now"), op({ op: "delete", id: p.id }, "Delete")]
-          : p.status === "scheduled" ? [op({ op: "post_now", id: p.id }, "Post now instead"), op({ op: "unschedule", id: p.id }, "Hold it"), op({ op: "delete", id: p.id }, "Delete")]
+          : p.status === "scheduled" ? [op({ op: "post_now", id: p.id }, "Post now instead"), op({ op: "unschedule", id: p.id }, "Stop"), op({ op: "delete", id: p.id }, "Delete")]
             : [op({ op: "post_now", id: p.id }, "Try again", true), op({ op: "delete", id: p.id }, "Delete")]
       if (!p.accountIds.length) chips.splice(0, chips.length - 1, { label: "Copy the post", action: { type: "copy", text: p.text, done: "Copied." }, primary: true })
       blocks.push({ kind: "chips", items: chips })
       out.push(agent(blocks, `so-p-${p.id}`))
     }
   } else if (o.accounts.length) {
-    out.push(agent([{ kind: "text", text: "Nothing in the queue. Say “run my marketing for this week” and I’ll write and schedule your posts." }], "so-queue-h"))
+    out.push(agent([{ kind: "text", text: "Your queue is clear. I write your next posts with this week’s marketing. Want them today? Say “run my marketing for this week”." }], "so-queue-h"))
   }
 
   if (sent.length) {

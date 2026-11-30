@@ -1,5 +1,6 @@
 "use client"
 
+import { friendlyError } from "@/lib/errors"
 import { AgentWorkPreview } from "@/components/agent/AgentWorkPreview"
 import { useCallback, useEffect, useRef, useState } from "react"
 import Link from "next/link"
@@ -43,7 +44,7 @@ const STEP_LABELS = (domain: string, local: boolean) => [
   `Reading ${domain}`,
   local ? "Working out what customers near you ask" : "Working out what customers ask",
   "Asking ChatGPT, Gemini, Claude and Perplexity",
-  "Checking who they recommended instead",
+  "Checking who they named instead",
 ]
 // Live status lines under the running step, so the 60-second wait never looks frozen.
 const STEP_TICKER = (domain: string): string[][] => [
@@ -57,7 +58,7 @@ const PROGRESS_DONE: Record<string, number> = { site: 0, profile: 1, engines: 2,
 // Not shown as pills (they invited doubt at checkout): answered when typed.
 const CANNED: Record<string, string> = {
   "What exactly will you do?":
-    "Every week I check what ChatGPT, Gemini, Claude and Perplexity say about you, fix your website so they and Google can recommend you, and write blog posts that answer what your customers ask. On Pro I also post to your Google listing in your voice, reply to your reviews, write 3 social posts a week in your brand colours and write emails for your past customers, ready in your email platform. On Growth (early access) I’ll run your Google or Meta ads too, when ads open. With Autopilot on, finished work goes out on its own after a stop window of up to 3 days; with it off, each item waits for your OK. You never touch code.",
+    "Every week I check what ChatGPT, Gemini, Claude and Perplexity say about you, fix your website so they and Google can name you, and write blog posts that answer what your customers ask. On Pro I also post to your Google listing in your voice, reply to your reviews, write 3 social posts a week in your brand colours and write emails for your past customers, ready in your email platform. On Growth (early access) I’ll run your Google or Meta ads too, when ads open. With Autopilot on, finished work goes out on its own after a stop window of up to 3 days; with it off, each item waits for your OK. You never touch code.",
   "Is this real?":
     "Yes. The answer above is what that AI returned a few seconds ago. I asked it live, the same way a customer would. The sources list is what Google shows for the same search. The people-per-month figure is an estimate, and I label it as one.",
   "How much?":
@@ -477,8 +478,8 @@ export function StartAgent({
     return agent([
       { kind: "text", text: shownOne ? "Want the rest of your week?" : "Now let me show you what I’d actually do.", big: true },
       { kind: "text", text: shownOne
-        ? `I’ll write ${name}’s Google update and another social post now, in your voice, planned around what’s happening this week. Where should I send them?`
-        : `I’ll write ${name}’s first week of marketing right now: a Google update and 2 social posts, in your voice, with your logo and colours, planned around what’s happening this week. Where should I send it?` },
+        ? `I’ll write ${name}’s Google post and another social post now, in your voice, planned around what’s happening this week. Where should I send them?`
+        : `I’ll write ${name}’s first week of marketing right now: a Google post and 2 social posts, in your voice, with your logo and colours, planned around what’s happening this week. Where should I send it?` },
       emailBlock(shownOne ? "Write the rest of my week" : "Write my first week"),
       // "Hire your agent" stays in reach in the bar at the bottom of the screen: no second button here.
       ...(scanId ? [{ kind: "text" as const, text: `Ready now? Hire me and I start this week: Pro is ${localPrice("pro")} a month for all of it.` }] : []),
@@ -496,7 +497,7 @@ export function StartAgent({
       const r = await fetch("/api/scan/week", { method: "POST", headers: { "Content-Type": "application/json" }, body: JSON.stringify({ scanId }) })
       const d = await r.json()
       if (!r.ok || !d.id) {
-        push(agent([{ kind: "text", text: d.error || "I couldn’t start writing just now." }]), priceMessage(scanId))
+        push(agent([{ kind: "text", text: friendlyError(d.error, "I couldn’t start writing just now. Try again in a minute.") }]), priceMessage(scanId))
         setBusy(false)
         return
       }
@@ -516,7 +517,7 @@ export function StartAgent({
     }
     push(agent([
       { kind: "text", text: again ? "You already have a first week from me. Here it is." : `Writing ${name}’s first week now. About a minute.` },
-      { kind: "steps", items: ["Reading your logo, colours and how you write", "Looking up what’s happening this week", "Planning your first week", "Writing your Google update", "Writing 2 social posts with your images"], done: 0 },
+      { kind: "steps", items: ["Reading your logo, colours and how you write", "Looking up what’s happening this week", "Planning your first week", "Writing your Google post", "Writing 2 social posts with your images"], done: 0 },
     ], "week-steps"))
     type W = import("@/lib/demo-week").PublicWeek
     let week: W | null = null
@@ -540,7 +541,7 @@ export function StartAgent({
     }
     track("week_preview_shown")
     weekRef.current = week.items.filter((i) => i.text).map((i) => ({ title: i.title, kind: i.kind }))
-    const label = { google: "Google update", social: "Social post" } as const
+    const label = { google: "Google post", social: "Social post" } as const
     const out: Message[] = [agent([
       { kind: "text", text: `Here’s your first week${nameRef.current ? `, ${nameRef.current}` : ""}, ready to go.`, big: true },
       { kind: "text", text: `Written in your voice${week.voiceName ? ` (“${week.voiceName}”)` : ""}, with your own logo and colours.` },
@@ -766,7 +767,7 @@ export function StartAgent({
         body: JSON.stringify({ scanId: scan.id, email, nurture: { ...visitorConsentRegion(), optIn: optIn === true }, ...(cleanName(firstName) ? { firstName: cleanName(firstName) } : {}) }),
       })
       const data = await res.json()
-      if (!res.ok) return data.error || "I couldn’t save that address. Try again?"
+      if (!res.ok) return friendlyError(data.error, "That address didn’t save. Nothing changed. Try again.")
       track("scan_completed", { scan_id: scan.id })
       track("generate_lead", { source: phaseRef.current === "scanning" ? "during_scan" : "after_scan" })
       fbTrack("Lead")
@@ -1011,7 +1012,7 @@ function narrate(result: ScanResult, s: ScanSummary, businessName: string, domai
       const rank = details.find((d) => slug(d.name) === slug(top.name))?.googleRank
       out.push(
         agent([
-          { kind: "text", text: `They recommended ${andList(instead.rivals.map((r) => r.name))} instead. ${top.name} was named in ${top.answers} of the ${s.checked} answers${rank ? ` and sits at #${rank} on Google` : ""}.` },
+          { kind: "text", text: `They named ${andList(instead.rivals.map((r) => r.name))} instead. ${top.name} was named in ${top.answers} of the ${s.checked} answers${rank ? ` and sits at #${rank} on Google` : ""}.` },
           { kind: "text", text: insightsLocal(result)
             ? "That’s not because they’re better. It’s because AI can find the facts about them (hours, prices, what makes them different) and can’t find yours."
             : "That’s not because they’re better. It’s because AI can find clear facts about them (what they do, who it’s for, pricing and proof) and can’t find the same about you." },
@@ -1037,7 +1038,7 @@ function narrate(result: ScanResult, s: ScanSummary, businessName: string, domai
     out.push(
       agent([
         { kind: "text", text: s.skipped > 0
-          ? `${instead.rivals.length > 0 ? "I can fix this and get you into those answers, starting this week." : "I can fix this, starting this week."}${rest}`
+          ? `${instead.rivals.length > 0 ? "I know what to work on to get you into those answers, starting this week." : "I know what to work on, starting this week."}${rest}`
           : `You’re named today. Keeping it that way is weekly work: the answers change as competitors publish, and I check them every week.${rest}` },
         { kind: "cta", chip: { label: offer.label, action: { type: "link", href: offer.href }, primary: true } },
         { kind: "text", text: offer.line },
@@ -1200,7 +1201,7 @@ function buildPlan(result: ScanResult, businessName: string): string[] {
     }
   }
   plan.push(`Ask ChatGPT, Gemini, Claude and Perplexity about ${businessName} again, and tell you what changed`)
-  plan.push("Send you one short note: what I did, what moved, what I need a yes on")
+  plan.push("Send you one short Monday report: what I did, what moved, what needs your OK")
   return plan
 }
 

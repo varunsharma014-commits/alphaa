@@ -23,13 +23,13 @@ export function securityMessages(c: SecurityCheck, wpConnected: boolean): Messag
   const out: Message[] = [
     agent([
       { kind: "text", text: bad.length ? `Security: ${c.passed} of ${c.total} checks pass.` : `Security: all ${c.total} checks pass.`, big: true },
-      { kind: "sources", title: "Is your site safe to recommend?", collapseOk: true, items: c.items.map((i) => ({ name: i.label, detail: i.detail, status: i.ok === true ? "Yes" : i.ok === false ? "No" : "Couldn’t check", ok: i.ok === true })) },
+      { kind: "sources", title: "Is your website safe to send people to?", collapseOk: true, items: c.items.map((i) => ({ name: i.label, detail: i.detail, status: i.ok === true ? "Yes" : i.ok === false ? "No" : "Couldn’t check", ok: i.ok === true })) },
     ], "sec-sum"),
   ]
   const fixableByPlugin = bad.some((i) => i.key === "hsts" || i.key === "headers")
   if (fixableByPlugin) {
     out.push(agent([
-      { kind: "text", text: "Browsers and AI crawlers trust sites that send a few standard security instructions. Yours doesn’t yet — it’s a small server setting." },
+      { kind: "text", text: "Browsers and AI assistants trust sites that send a few standard security instructions. Yours doesn’t yet. It’s a small server setting." },
       { kind: "chips", items: changeChips("headers", wpConnected) },
     ], "sec-headers"))
   }
@@ -48,18 +48,18 @@ export function profileMessages(r: ProfilesResult): Message[] {
   const blocked = r.findings.filter((f) => !f.readable)
   const issues = readable.flatMap((f) => f.issues.map((i) => ({ f, i })))
   const blocks: Block[] = [
-    { kind: "text", text: r.findings.length ? `I found ${r.findings.length} of your profiles${issues.length ? ` — ${issues.length} ${issues.length === 1 ? "thing needs" : "things need"} fixing.` : "."}` : "I couldn’t find any social or review profiles linked from your site.", big: true },
+    { kind: "text", text: r.findings.length ? `I found ${r.findings.length} of your profiles${issues.length ? `: ${issues.length} ${issues.length === 1 ? "thing needs" : "things need"} fixing.` : "."}` : "I couldn’t find any social or review profiles linked from your site.", big: true },
   ]
   if (r.findings.length) {
     blocks.push({ kind: "sources", title: "Your profiles", items: r.findings.map((f) => ({
       name: NET[f.network] ?? f.network,
-      detail: f.readable ? (f.issues[0] ?? (f.bio ? f.bio.slice(0, 90) : "Looks consistent")) : "Couldn’t read it this time — I’ll retry on my next pass",
+      detail: f.readable ? (f.issues[0] ?? (f.bio ? f.bio.slice(0, 90) : "Looks consistent")) : "Couldn’t read it this time. I’ll retry in my next check",
       status: !f.readable ? "Retrying" : f.issues.length ? "Fix" : "Good",
       ok: f.readable && f.issues.length === 0,
       href: f.url,
     })) })
   }
-  if (issues.length) blocks.push({ kind: "text", text: "AI compares these with your website. Fix each one marked Fix — same name, same phone, and a link back to your site." })
+  if (issues.length) blocks.push({ kind: "text", text: "AI compares these with your website. Fix each one marked Fix: same name, same phone, and a link back to your website." })
   if (r.missing.length) blocks.push({ kind: "text", text: `Missing: ${r.missing.map((n) => NET[n]).join(", ")}. These are the ones AI checks most for a business like yours.` })
   blocks.push({ kind: "chips", items: [{ label: "Add a profile I have", action: { type: "profile-add" } }] })
   return [agent(blocks, "prof-sum")]
@@ -70,12 +70,12 @@ export function listingsMessages(r: ListingsResult): Message[] {
   if (r.nap.length) {
     out.push(agent([
       { kind: "text", text: r.summary.mismatched ? `${r.summary.mismatched} ${r.summary.mismatched === 1 ? "listing shows" : "listings show"} different details from yours.` : r.summary.checked ? `Your details match on every listing I could read (${r.summary.checked}).` : "I couldn’t read your directory listings this time.", big: true },
-      { kind: "text", text: "AI cross-checks your name, phone and address across the web. When they disagree, it gets less sure about recommending you." },
+      { kind: "text", text: "AI compares your name, phone and address across the web. When they disagree, it gets less sure about naming you." },
       { kind: "sources", title: "Your details across the web", collapseOk: true, items: r.nap.map((n) => ({
         name: n.domain, detail: n.issue ?? (n.phoneOnPage ? `Shows ${n.phoneOnPage}` : "Matches"),
         status: !n.readable ? "Couldn’t read" : n.issue ? "Fix" : "Matches", ok: n.readable && !n.issue, href: n.url,
       })) },
-      ...(r.summary.mismatched ? [{ kind: "text", text: "Open each one marked Fix and update it — most let you claim or edit the listing for free." } as Block] : []),
+      ...(r.summary.mismatched ? [{ kind: "text", text: "Open each one marked Fix and update it. Most let you claim or edit the listing for free." } as Block] : []),
     ], "nap-sum"))
   }
   const rated = r.reviews.filter((v) => v.readable && v.rating !== null)
@@ -96,12 +96,12 @@ export function listingsMessages(r: ListingsResult): Message[] {
 }
 
 export function bingMessages(r: BingResult): Message[] {
-  if ("error" in r) return [agent([{ kind: "text", text: `I couldn’t read your Bing data: ${r.error}` }], "bing-err")]
+  if ("error" in r) return [agent([{ kind: "text", text: "I couldn’t read your Bing numbers just now. Nothing changed on your side. I’ll try again on my next check." }], "bing-err")]
   const trend = (a: number, b: number) => (b ? (a > b ? ` (up from ${b})` : a < b ? ` (down from ${b})` : "") : "")
   return [agent([
-    { kind: "text", text: `On Bing — which ChatGPT’s search draws on — you got ${r.clicks7} clicks${trend(r.clicks7, r.clicksPrev7)} from ${r.impressions7} appearances this week.`, big: true },
+    { kind: "text", text: `On Bing, which ChatGPT’s search partly draws on, you got ${r.clicks7} clicks${trend(r.clicks7, r.clicksPrev7)} from ${r.impressions7} appearances this week.`, big: true },
     ...(r.topQueries.length ? [{ kind: "sources", title: "What people searched on Bing", items: r.topQueries.slice(0, 6).map((q) => ({ name: q.query, detail: `${q.impressions} appearances`, status: `${q.clicks} clicks`, ok: q.clicks > 0 })) } as Block] : []),
-    ...((r.crawlErrors ?? 0) > 0 || (r.blockedByRobots ?? 0) > 0 ? [{ kind: "text", text: `Bing hit ${r.crawlErrors ?? 0} errors and ${r.blockedByRobots ?? 0} blocked pages crawling your site — worth a look by your web person.` } as Block] : []),
+    ...((r.crawlErrors ?? 0) > 0 || (r.blockedByRobots ?? 0) > 0 ? [{ kind: "text", text: `Bing hit ${r.crawlErrors ?? 0} errors and ${r.blockedByRobots ?? 0} blocked pages reading your website. That’s worth a look by your web person.` } as Block] : []),
   ], "bing-sum")]
 }
 
@@ -112,8 +112,8 @@ export function answersMessages(q: QuestionScan, at: Date): Message[] {
     const high = q.facts.issues.filter((i) => i.severity === "high")
     out.push(agent([
       { kind: "text", text: high.length ? `${ENGINE[high[0].engine]} is telling customers something wrong about you.` : "Some AI answers get a detail about you wrong.", big: true },
-      { kind: "receipt", title: "What the AIs say vs. the truth", sub: `checked ${when}`, items: q.facts.issues.map((i) => `${ENGINE[i.engine]}: “${i.claim}” — actually ${i.truth}`) },
-      { kind: "text", text: "AIs repeat what they find on your website, Google profile and directories. Fixing it there is what changes the answer — I check again every week." },
+      { kind: "receipt", title: "What the AIs say vs. the truth", sub: `checked ${when}`, items: q.facts.issues.map((i) => `${ENGINE[i.engine]}: “${i.claim}”. The truth: ${i.truth}`) },
+      { kind: "text", text: "AIs repeat what they find on your website, Google listing and directories. Fixing it there is what changes the answer. I check again every week." },
       { kind: "chips", items: [{ label: "Check my listings", action: { type: "thread", topic: "listings" }, primary: true }, { label: "Check my site", action: { type: "link", href: "/dashboard/t/site" } }] },
     ], "ans-facts"))
   }
@@ -129,11 +129,11 @@ export function answersMessages(q: QuestionScan, at: Date): Message[] {
   })
   const rivals = q.rivals.slice(0, 3).map((r) => r.name)
   const headline = q.named === 0
-    ? `None of the four AIs named you for any of your ${q.questions.length} customer questions yet.`
+    ? `No AI names you yet for your ${q.questions.length} customer questions. That’s normal at the start. I’m writing the pages that change it.`
     : `The AIs named you in ${q.named} of ${q.answers} answers across your ${q.questions.length} customer questions.`
   const who = rivals.length
-    ? `The names that keep coming up instead: ${rivals.join(", ")}${q.rivals[0] ? ` — ${q.rivals[0].name} in ${q.rivals[0].count} answers` : ""}.`
-    : "When they don’t name you, they mostly don’t name anyone specific — which means the answer is still up for grabs."
+    ? `Who they name today: ${rivals.join(", ")}${q.rivals[0] ? ` (${q.rivals[0].name} in ${q.rivals[0].count} answers)` : ""}.`
+    : "When they don’t name you, they mostly don’t name anyone specific, so the answer is still open."
   // Where you're closest: a question nobody owns yet, else the one with the fewest rivals.
   const target = [...rows].filter((r) => r.n === 0).sort((a, b) => a.others.length - b.others.length)[0]
   out.push(agent([
@@ -143,15 +143,15 @@ export function answersMessages(q: QuestionScan, at: Date): Message[] {
   ], "ans-sum"))
   if (target) {
     out.push(agent([
-      { kind: "text", text: target.others.length ? `Here’s where I’d start: “${target.q}” Right now the AIs send people to ${target.others.slice(0, 2).join(" and ")}.` : `Here’s where I’d start: “${target.q}” Nobody owns that answer yet — it’s the easiest one to win.` },
-      { kind: "text", text: "I’ll write a post that answers it directly, from your own facts — the kind of page AI quotes. You read it before anything goes live." },
+      { kind: "text", text: target.others.length ? `Here’s where I’d start: “${target.q}” Right now the AIs send people to ${target.others.slice(0, 2).join(" and ")}.` : `Here’s where I’d start: “${target.q}” Nobody owns that answer yet, so it’s the easiest one to win.` },
+      { kind: "text", text: "I’ll write a post that answers it directly, from your own facts. That’s the kind of page AI quotes. You read it before anything goes live." },
       { kind: "chips", items: [{ label: "Write it", action: { type: "draft", topic: target.q, mode: "post" }, primary: true }, { label: "Change the questions", action: { type: "questions-edit" } }] },
     ], "ans-next"))
   }
   out.push(agent([
     { kind: "sources", title: "Question by question", limit: 3, items: rows.map((r) => ({
       name: r.q,
-      detail: r.n ? `Named by ${r.namedBy.join(", ")}` : r.others.length ? `Named instead: ${r.others.slice(0, 2).join(", ")}` : "Nobody named yet",
+      detail: r.n ? `Named by ${r.namedBy.join(", ")}` : r.others.length ? `Names today: ${r.others.slice(0, 2).join(", ")}` : "Nobody named yet",
       status: `${r.n} of ${r.of}`, ok: r.n > 0,
     })) },
   ], "ans-table"))

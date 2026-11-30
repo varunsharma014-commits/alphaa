@@ -67,7 +67,7 @@ export function P4Preview({ page, empty, asked }: { page: string; empty: boolean
   if (page === "plans") return <PlansView data={plansSample(empty, asked)} />
   if (page === "admin") return <AdminUsageView data={ADMIN} />
   const body = page === "billing" ? (
-    <BillingView data={{ summary: empty ? { source: "comped", plan: null, status: "active", interval: null, amount: null, currency: null, nextChargeAt: null, endsAt: null, card: null, extraAdAccounts: 0, discounted: false } : { source: "stripe", plan: "pro", status: "active", interval: "month", amount: 499, currency: "USD", nextChargeAt: "2026-12-26T00:00:00Z", endsAt: null, card: { brand: "visa", last4: "4242" }, extraAdAccounts: 0, discounted: false }, planName: empty ? null : "Pro", shopifyUrl: null, adAccounts: null }} />
+    <BillingView data={{ summary: empty ? { source: "comped", plan: null, status: "active", interval: null, amount: null, currency: null, nextChargeAt: null, endsAt: null, card: null, extraAdAccounts: 0, discounted: false } : { source: "stripe", plan: "pro", status: "active", interval: "month", amount: 499, currency: "USD", nextChargeAt: "2026-12-26T00:00:00Z", endsAt: null, card: { brand: "visa", last4: "4242" }, extraAdAccounts: 0, discounted: false }, planName: empty ? null : "Pro", shopifyUrl: null, adAccounts: null, work: empty ? null : { since: "2026-09-02T00:00:00Z", posts: 14, replies: 6, checks: 12, waiting: 2, naming: 1 } }} />
   ) : page === "business" ? <BusinessView /> : page === "google" ? <GoogleView /> : page === "website" ? <WebsiteView /> : (
     <PageHeader title="Your account" sub="Clerk’s profile renders here when signed in (preview has no session)." tabs={<SettingsTabs />} />
   )

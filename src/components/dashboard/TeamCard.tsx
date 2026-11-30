@@ -1,5 +1,7 @@
 "use client"
 
+import Link from "next/link"
+import { friendlyError } from "@/lib/errors"
 import { useEffect, useState } from "react"
 import { Button, Field, Pill, Select, SettingsSection, Skeleton, TextInput, useConfirm } from "@/components/workspace/ui"
 import { MEMBER_ROLES, ROLE_HINT, ROLE_LABEL, type MemberRole, type Role } from "@/lib/team/permissions"
@@ -28,7 +30,7 @@ export function TeamCard() {
     const res = await fetch("/api/team", { method: "POST", headers: { "Content-Type": "application/json" }, body: JSON.stringify(body) }).catch(() => null)
     const data = ((await res?.json().catch(() => null)) ?? {}) as Record<string, unknown>
     setBusy(null)
-    if (!res?.ok) setNote({ ok: false, text: String(data.error ?? "That didn’t work. Try again in a moment.") })
+    if (!res?.ok) setNote({ ok: false, text: String(friendlyError(data.error, "That didn’t work. Try again in a moment.")) })
     return { ok: !!res?.ok, data }
   }
 
@@ -76,7 +78,7 @@ export function TeamCard() {
       id="team"
     >
       {d.seats === 0 ? (
-        <p className="xs-mute">Teams come with Pro and Growth. On your plan it’s just you. <a href="/dashboard/upgrade?plan=pro">See the plans</a></p>
+        <p className="xs-mute">Teams come with Pro and Growth. On your plan it’s just you. <Link href="/dashboard/upgrade?plan=pro">See the plans</Link></p>
       ) : (
         <>
           <div className="xs-row"><Pill tone={seatsLeft ? "idle" : "warn"}>{d.used} of {d.seats} seats used</Pill></div>

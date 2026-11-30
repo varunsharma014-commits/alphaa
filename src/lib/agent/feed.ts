@@ -101,18 +101,19 @@ export async function buildFeed(userId: string): Promise<FeedData | null> {
     })
     if (newlyNamed.length > 0) {
       blocks.push({ kind: "text", text: `${newlyNamed.map((e) => LABEL[e]).join(" and ")} named you ${ago(latest!.createdAt)}.`, big: true })
-      blocks.push({ kind: "text", text: previous ? `That’s new — ${ago(previous.createdAt)} it didn’t.` : "First time I’ve seen that." })
+      blocks.push({ kind: "text", text: previous ? `That’s new. ${ago(previous.createdAt)} it didn’t.` : "First time I’ve seen that." })
     } else if (lost.length > 0) {
-      blocks.push({ kind: "text", text: `${lost.map((e) => LABEL[e]).join(" and ")} stopped naming you.`, big: true })
-      blocks.push({ kind: "text", text: "AI answers move. I’ll keep asking and tell you when it comes back." })
+      blocks.push({ kind: "text", text: `${lost.map((e) => LABEL[e]).join(" and ")} didn’t name you this week.`, big: true })
+      blocks.push({ kind: "text", text: "Answers move. I’m refreshing the page it used to quote, and I’ll tell you when it names you again." })
     } else {
-      blocks.push({ kind: "text", text: `${named === 0 ? "None" : named === checked ? "All" : `${named} of ${checked}`} of the AIs ${named === 1 ? "names" : "name"} you${named === 0 ? " yet" : ""}.` })
+      blocks.push({ kind: "text", text: named === 0 ? "No AI names you yet. That’s normal at the start. I’m writing the pages that change it." : `${named === checked ? "All" : `${named} of ${checked}`} of the AIs ${named === 1 ? "names" : "name"} you.` })
+      if (named === 0) blocks.push({ kind: "chips", items: [{ label: "See what I’m writing", action: { type: "thread", topic: "content" } }] })
     }
     blocks.push({
       kind: "verdicts",
       items: ENGINES.map((e) => {
         const ev = evidence[e]
-        const note = ev?.at ? (ev.source === "sandbox" ? `you asked · ${ago(ev.at)}` : ev.source === "scan" ? `free scan · ${ago(ev.at)}` : `checked ${ago(ev.at)}`) : undefined
+        const note = ev?.at ? (ev.source === "sandbox" ? `you asked · ${ago(ev.at)}` : ev.source === "scan" ? `free AI check · ${ago(ev.at)}` : `checked ${ago(ev.at)}`) : undefined
         return { engine: e, state: ev?.state ?? "unknown", note }
       }),
     })
@@ -133,7 +134,7 @@ export async function buildFeed(userId: string): Promise<FeedData | null> {
     const high = wrong.filter((i) => i.severity === "high")
     if (wrong.length) {
       messages.push(agent([
-        { kind: "text", text: high.length ? `${LABEL[high[0].engine as EngineKey] ?? "An AI"} is telling customers “${high[0].claim}”. That’s wrong — ${high[0].truth}.` : `${wrong.length} AI ${wrong.length === 1 ? "answer gets" : "answers get"} a detail about you wrong.`, big: true },
+        { kind: "text", text: high.length ? `${LABEL[high[0].engine as EngineKey] ?? "An AI"} is telling customers “${high[0].claim}”. That’s wrong. The truth: ${high[0].truth}.` : `${wrong.length} AI ${wrong.length === 1 ? "answer gets" : "answers get"} a detail about you wrong.`, big: true },
         { kind: "chips", items: [{ label: "See my fix", action: { type: "thread", topic: "answers" }, primary: true }] },
       ], "facts"))
     }
@@ -162,9 +163,9 @@ export async function buildFeed(userId: string): Promise<FeedData | null> {
   if (draft && gmbConnected) {
     messages.push(
       agent([
-        { kind: "text", text: `I wrote a Google update for your listing${draft.createdAt ? ` ${ago(draft.createdAt)}` : ""}. Post it?` },
-        { kind: "doc", title: "Google Business Profile · update", meta: "draft", text: draft.content, docId: `post-${draft.id}`, editable: true },
-        { kind: "chips", items: [{ label: "Post it", action: { type: "post-publish", postId: draft.id }, primary: true }, { label: "Delete it", action: { type: "post-delete", postId: draft.id } }] },
+        { kind: "text", text: `I wrote a Google post for your listing${draft.createdAt ? ` ${ago(draft.createdAt)}` : ""}. It’s ready for your OK.` },
+        { kind: "doc", title: "Google post", meta: "draft", text: draft.content, docId: `post-${draft.id}`, editable: true },
+        { kind: "chips", items: [{ label: "Approve", action: { type: "post-publish", postId: draft.id }, primary: true }, { label: "Delete", action: { type: "post-delete", postId: draft.id } }] },
       ], `post-${draft.id}`)
     )
   }
@@ -175,7 +176,7 @@ export async function buildFeed(userId: string): Promise<FeedData | null> {
   if (waitingPosts.length) {
     const m = waitingPosts[0].metadata as { title?: string }
     messages.push(agent([
-      { kind: "text", text: `I wrote ${waitingPosts.length === 1 ? "a new post" : `${waitingPosts.length} new posts`} for your website${m.title ? ` — “${m.title}”` : ""}. Want to read ${waitingPosts.length === 1 ? "it" : "them"}?` },
+      { kind: "text", text: `I wrote ${waitingPosts.length === 1 ? "a new post" : `${waitingPosts.length} new posts`} for your website${m.title ? `: “${m.title}”` : ""}. ${waitingPosts.length === 1 ? "It’s" : "They’re"} ready for your OK.` },
       { kind: "chips", items: [{ label: "Read and approve", action: { type: "thread", topic: "content" }, primary: true }] },
     ], "posts"))
   }
@@ -189,7 +190,7 @@ export async function buildFeed(userId: string): Promise<FeedData | null> {
     const rival = user.competitors.find((c) => c.url === gap.competitorUrl)?.name ?? gap.competitorUrl.replace(/^https?:\/\//, "").replace(/^www\./, "").split("/")[0]
     messages.push(
       agent([
-        { kind: "text", text: `${rival} has a page on “${top.topic}”. You don’t. When AI gets asked about it, they’re the answer.` },
+        { kind: "text", text: `${rival} has a page on “${top.topic}”. You don’t yet. When AI gets asked about it, they’re the answer.` },
         { kind: "text", text: `It’s on my writing list${top.suggestedTitle ? ` as “${top.suggestedTitle}”` : ""}, from your own facts. The draft lands here for your OK.` },
       ], "gap")
     )
@@ -199,7 +200,7 @@ export async function buildFeed(userId: string): Promise<FeedData | null> {
   if (!user.integration) {
     messages.push(
       agent([
-        { kind: "text", text: "One thing I can’t do yet: reply to your reviews or post to your Google listing. Connect Google and I take those over." },
+        { kind: "text", text: "Connect Google and I take over your review replies and your Google posts." },
         { kind: "chips", items: [{ label: "Connect Google", action: { type: "link", href: "/api/integrations/google/connect?go=1" }, primary: true }] },
       ], "setup")
     )
@@ -214,7 +215,7 @@ export async function buildFeed(userId: string): Promise<FeedData | null> {
       ], "receipt")
     )
   } else {
-    messages.push(agent([{ kind: "text", text: "Nothing finished yet this week. My next pass is already scheduled." }], "receipt"))
+    messages.push(agent([{ kind: "text", text: `This week’s work is under way. My next check is on ${new Date(nextCheck(now)).toLocaleDateString("en-US", { weekday: "long" })}.` }], "receipt"))
   }
 
   const rail: RailData = {

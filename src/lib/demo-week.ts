@@ -143,7 +143,7 @@ export async function startDemoWeek(leadId: string, ip: string): Promise<StartRe
       { text: "Reading your logo, colours and how you write", done: false },
       { text: `Looking up what’s happening this week${lead.city && lead.city !== "your area" ? ` in ${lead.city}` : ""}`, done: false },
       { text: "Planning your first week", done: false },
-      { text: "Writing your Google update", done: false },
+      { text: "Writing your Google post", done: false },
       { text: "Writing 2 social posts with your images", done: false },
     ],
     items: [], trends: [],
@@ -237,7 +237,7 @@ async function runDemoWeek(leadId: string, week: DemoWeek): Promise<void> {
       output_config: { effort: "low", format: zodOutputFormat(PlanSchema) },
       messages: [{ role: "user", content: `Plan the first week of marketing for ${name}${industry ? `, a ${industry}` : ""}${city ? ` in ${city}` : ""}${site ? ` (${site})` : ""}.${desc ? `\nTheir website says: ${desc}` : ""}
 
-Create exactly 1 Google listing update and 2 social posts, spread over the next 7 days. Each should win customers: answer the question AI isn't naming them for, or tie into something happening this week (t1, t2…). Write "why" to the owner ("you") in plain words, never mentioning the fact keys, using only numbers that appear in the facts you cite. Titles must not promise facts the data doesn't give (prices, hours, offers). Never say "best", "#1" or "leading".
+Create exactly 1 Google post and 2 social posts, spread over the next 7 days. Each should win customers: answer the question AI isn't naming them for, or tie into something happening this week (t1, t2…). Write "why" to the owner ("you") in plain words, never mentioning the fact keys, using only numbers that appear in the facts you cite. Titles must not promise facts the data doesn't give (prices, hours, offers). Never say "best", "#1" or "leading".
 ${vText ? `\n${vText}\n` : ""}
 FACTS (key: text)
 ${facts.map((f) => `${f.key}: ${f.text}`).join("\n") || "none"}` }],

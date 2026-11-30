@@ -4,6 +4,7 @@ export const maxDuration = 120
 // The creative review's owner actions (lib/creative/actions.ts): "Try another headline" on a
 // waiting social post or a first ad, "Improve this post" (a proposal, applied only by
 // "Use this version"). Nothing here publishes; published posts can't change.
+import { apiError } from "@/lib/api-error"
 import { NextResponse } from "next/server"
 import { z } from "zod"
 import { currentUser } from "@/lib/connector/user"
@@ -28,12 +29,12 @@ const running = new Map<string, Promise<unknown>>()
 
 export async function POST(req: Request) {
   const user = await currentUser()
-  if (!user) return NextResponse.json({ error: "Unauthorized" }, { status: 401 })
+  if (!user) return apiError("signed_out")
   let input: z.infer<typeof body>
   try { input = body.parse(await req.json()) } catch { return NextResponse.json({ error: "That doesn’t look right." }, { status: 400 }) }
 
   if (input.op === "ad_swap") {
-    if (!hasPro(user) && !hasGrowth(user)) return NextResponse.json({ error: "Your ad plan comes with Pro and Growth." }, { status: 403 })
+    if (!hasPro(user) && !hasGrowth(user)) return NextResponse.json({ error: "I write your ad plan on Pro. Running the ads comes with Growth." }, { status: 403 })
     const denied = await requireCan("create")
     if (denied) return denied
     const r = await swapAd(user, input.which, input.option)

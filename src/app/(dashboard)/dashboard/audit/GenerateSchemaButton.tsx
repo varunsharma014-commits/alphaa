@@ -1,5 +1,6 @@
 "use client"
 
+import { friendlyError } from "@/lib/errors"
 import { useState } from "react"
 import { useRouter } from "next/navigation"
 
@@ -21,7 +22,7 @@ export default function GenerateSchemaButton({ prominent }: Props) {
       const data = await res.json()
 
       if (!res.ok) {
-        setError(data.error ?? "I couldn’t finish that. Try again?")
+        setError(friendlyError(data.error, "I couldn’t finish that. Nothing changed. Try again."))
         return
       }
 

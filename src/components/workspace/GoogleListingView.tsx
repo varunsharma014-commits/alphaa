@@ -1,5 +1,6 @@
 "use client"
 
+import { friendlyError } from "@/lib/errors"
 import { useState } from "react"
 import { useRouter } from "next/navigation"
 import { toast } from "@/lib/workspace/events"
@@ -36,14 +37,14 @@ function PostCard({ p, onChanged }: { p: ListingPost; onChanged: () => void }) {
     try {
       const res = await fetch(`/api/gbp/posts/${p.id}/publish`, { method: "POST" })
       const data = await res.json().catch(() => null)
-      if (!res.ok) throw new Error(data?.error === "No GMB account connected" ? "Your Google listing isn’t connected." : data?.error ?? "Google didn’t accept it this time. Try again in a minute.")
+      if (!res.ok) throw new Error(friendlyError(data, "google_post"))
       toast("Posted to your Google listing")
       onChanged()
     } catch (e) { setError(e instanceof Error ? e.message : String(e)) } finally { setBusy(null) }
   }
 
   async function discard() {
-    if (!(await confirm({ title: "Discard this draft?", text: "It’s removed for good. I’ll write new ones on my usual schedule.", confirmLabel: "Discard", danger: true }))) return
+    if (!(await confirm({ title: "Delete this draft?", text: "It’s removed for good. I’ll write new ones on my usual schedule.", confirmLabel: "Delete", danger: true }))) return
     setBusy("discard")
     try {
       const res = await fetch(`/api/gbp/posts/${p.id}`, { method: "DELETE" })
@@ -57,7 +58,7 @@ function PostCard({ p, onChanged }: { p: ListingPost; onChanged: () => void }) {
     <article className="xp-post">
       <div className="xp-post__top">
         <Pill tone={p.type === "OFFER" ? "ok" : p.type === "EVENT" ? "info" : "idle"}>{TYPE_LABEL[p.type] ?? "Update"}</Pill>
-        {p.status === "failed" && <Pill tone="bad">Didn’t go out</Pill>}
+        {p.status === "failed" && <Pill tone="bad">Didn’t go out · try again</Pill>}
         <span className="sp">
           {p.status === "posted" && p.postedAt ? <When at={p.postedAt} mode="ago" prefix="Posted " fallback="" />
             : p.status === "scheduled" && p.scheduledFor ? <When at={p.scheduledFor} mode="ahead" prefix="Goes out " fallback="" />
@@ -69,7 +70,7 @@ function PostCard({ p, onChanged }: { p: ListingPost; onChanged: () => void }) {
       {(p.status === "draft" || p.status === "failed") && (
         <div className="xp-row-actions">
           <Button variant="primary" loading={busy === "post"} disabled={busy === "discard"} onClick={publish}>{busy === "post" ? "Posting" : p.status === "failed" ? "Try again" : "Post it to Google"}</Button>
-          <Button variant="ghost" loading={busy === "discard"} disabled={busy === "post"} onClick={discard}>Discard</Button>
+          <Button variant="ghost" loading={busy === "discard"} disabled={busy === "post"} onClick={discard}>Delete</Button>
         </div>
       )}
       {error && <p className="xp-err">{error}</p>}
@@ -89,7 +90,7 @@ function WriteSheet({ open, onClose, onDone }: { open: boolean; onClose: () => v
     try {
       const res = await fetch("/api/gbp/generate", { method: "POST", headers: { "Content-Type": "application/json" }, body: JSON.stringify({ postType: type, topic: topic.trim() || undefined }) })
       const data = await res.json().catch(() => null)
-      if (!res.ok) throw new Error(data?.error ?? "I couldn’t write it this time. Try again in a minute.")
+      if (!res.ok) throw new Error(friendlyError(data?.error, "I couldn’t write it this time. Try again in a minute."))
       toast("Draft ready for your OK")
       setTopic("")
       onDone()

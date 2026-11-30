@@ -5,6 +5,7 @@ export const maxDuration = 180
 //   get     {draftId} → the saved result + whether it still matches the saved text
 //   check   {draftId} → runs it (the saved result is reused while the text is unchanged)
 //   rewrite {draftId} → rewrites only the flagged lines (saved as an AI version), checks again
+import { apiError } from "@/lib/api-error"
 import { NextResponse } from "next/server"
 import { z } from "zod"
 import { currentUser } from "@/lib/connector/user"
@@ -16,7 +17,7 @@ const body = z.object({ op: z.enum(["get", "check", "rewrite"]), draftId: z.stri
 
 export async function POST(req: Request) {
   const user = await currentUser()
-  if (!user) return NextResponse.json({ error: "Unauthorized" }, { status: 401 })
+  if (!user) return apiError("signed_out")
   let input: z.infer<typeof body>
   try { input = body.parse(await req.json()) } catch { return NextResponse.json({ error: "That doesn’t look right." }, { status: 400 }) }
   if (input.op === "get") {

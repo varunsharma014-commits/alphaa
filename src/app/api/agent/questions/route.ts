@@ -1,5 +1,6 @@
 export const dynamic = "force-dynamic"
 
+import { apiError } from "@/lib/api-error"
 import { NextResponse } from "next/server"
 import { z } from "zod"
 import { db } from "@/lib/db"
@@ -13,7 +14,7 @@ import { requireCan } from "@/lib/team/actor"
 // Railway). PUT: replace the question list.
 export async function GET() {
   const user = await currentUser()
-  if (!user) return NextResponse.json({ error: "Unauthorized" }, { status: 401 })
+  if (!user) return apiError("signed_out")
   const [questions, latest] = await Promise.all([trackedQuestions(user.id), latestQuestionScan(user.id)])
   const running = await db.mockActivity.findFirst({ where: { userId: user.id, type: "question_scan_started", createdAt: { gte: new Date(Date.now() - 10 * 60_000) } } })
   return NextResponse.json({ questions, latest, running: !!running && (!latest || latest.at < running.createdAt) })
@@ -21,9 +22,9 @@ export async function GET() {
 
 export async function POST() {
   const user = await currentUser()
-  if (!user) return NextResponse.json({ error: "Unauthorized" }, { status: 401 })
+  if (!user) return apiError("signed_out")
   const recent = await db.mockActivity.findFirst({ where: { userId: user.id, type: "question_scan_started", createdAt: { gte: new Date(Date.now() - 20 * 3_600_000) } } })
-  if (recent) return NextResponse.json({ error: "I ran them in the last day — I’ll run them again on my weekly pass." }, { status: 429 })
+  if (recent) return NextResponse.json({ error: "I asked them in the last day. I’ll ask again in my weekly check." }, { status: 429 })
   await db.mockActivity.create({ data: { userId: user.id, type: "question_scan_started", title: "Started asking the AIs your customer questions" } })
   void runQuestionScan(user.id).catch((err) => console.error("[questions] run", err instanceof Error ? err.message : err))
   return NextResponse.json({ ok: true, started: true })
@@ -34,7 +35,7 @@ const put = z.object({ questions: z.array(z.string().trim().min(8).max(200)).min
 export async function PUT(req: Request) {
   { const denied = await requireCan("settings"); if (denied) return denied } // teams (lib/team)
   const user = await currentUser()
-  if (!user) return NextResponse.json({ error: "Unauthorized" }, { status: 401 })
+  if (!user) return apiError("signed_out")
   let input: z.infer<typeof put>
   try {
     input = put.parse(await req.json())

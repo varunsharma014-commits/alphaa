@@ -5,7 +5,7 @@ import { Bot } from "lucide-react"
 import { pageMeta } from "@/lib/seo"
 
 export const metadata = pageMeta({
-  title: "Free AI Visibility Scan | Alphaa AI marketing agent",
+  title: "Free AI check | Alphaa AI marketing agent",
   description: "See what ChatGPT, Gemini, Claude and Perplexity say about your business, and who they name instead of you. Free, in about 60 seconds. Then let Alphaa's AI agent run your marketing.",
   path: "/scan",
 })
@@ -17,13 +17,13 @@ export default function ScanPage() {
         <Section flush>
           <div className="sc3">
             <div className="v3-center">
-              <p className="v3-kicker">Free scan</p>
+              <p className="v3-kicker">Free AI check</p>
               <h1 className="v3-h1 v3-h1--md">
                 See your free{" "}
                 <span className="v3-blue">visibility score</span>
               </h1>
               <p className="v3-lede">
-                We check Google, ChatGPT, Maps, and your website, and show you exactly what's stopping customers from finding you. Takes 2 minutes. Then your AI agent can run your marketing and fix it.
+                I ask ChatGPT, Gemini, Claude and Perplexity about your business, read your website, and show you what's stopping customers from finding you. It takes about a minute. Then I can get to work on it.
               </p>
             </div>
 

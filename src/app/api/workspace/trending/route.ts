@@ -1,5 +1,6 @@
 export const dynamic = "force-dynamic"
 
+import { apiError } from "@/lib/api-error"
 import { NextResponse } from "next/server"
 import { z } from "zod"
 import { currentUser } from "@/lib/connector/user"
@@ -21,16 +22,16 @@ async function state(userId: string) {
 
 export async function GET() {
   const user = await currentUser()
-  if (!user) return NextResponse.json({ error: "Unauthorized" }, { status: 401 })
+  if (!user) return apiError("signed_out")
   return NextResponse.json(await state(user.id))
 }
 
 export async function POST(req: Request) {
   const user = await currentUser()
-  if (!user) return NextResponse.json({ error: "Unauthorized" }, { status: 401 })
+  if (!user) return apiError("signed_out")
   if (!hasPaidPlan(user) && !isComped(user.email)) return NextResponse.json({ error: "This comes with every paid plan." }, { status: 403 })
   try { body.parse(await req.json()) } catch { return NextResponse.json({ error: "That doesn’t look right." }, { status: 400 }) }
-  if (!nicheEnabled()) return NextResponse.json({ error: "My research service isn’t switched on yet." }, { status: 409 })
+  if (!nicheEnabled()) return NextResponse.json({ error: "Trend research starts soon on your account. Everything else is already running." }, { status: 409 })
   const before = await state(user.id)
   if (before.running) return NextResponse.json({ ...before, message: "I’m already looking. This takes a few minutes." })
   if (before.readyAt && Date.now() - Date.parse(before.readyAt) < DAY) return NextResponse.json({ ...before, message: "These are from today already. I can look again tomorrow." })

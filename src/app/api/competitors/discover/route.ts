@@ -1,6 +1,7 @@
 export const dynamic = "force-dynamic"
 export const maxDuration = 300
 
+import { apiError } from "@/lib/api-error"
 import { NextResponse } from "next/server"
 import { auth } from "@/lib/auth"
 import { db } from "@/lib/db"
@@ -11,20 +12,20 @@ import { isSearchConfigured } from "@/lib/dataforseo"
 // Powers the "Find competitors now" button on Competitor Intel.
 export async function POST(): Promise<NextResponse> {
   const { userId: clerkId } = await auth()
-  if (!clerkId) return NextResponse.json({ error: "Unauthorized" }, { status: 401 })
+  if (!clerkId) return apiError("signed_out")
 
   const user = await db.user.findUnique({ where: { clerkId } })
-  if (!user) return NextResponse.json({ error: "User not found" }, { status: 404 })
+  if (!user) return apiError("no_account")
 
   if (!isSearchConfigured()) {
     return NextResponse.json(
-      { error: "Search is not configured yet. Please try again shortly." },
+      { error: "Finding competitors starts soon on your account. You can add one by hand now." },
       { status: 503 },
     )
   }
   if (!user.businessType) {
     return NextResponse.json(
-      { error: "Tell me about your business in Agent preferences first." },
+      { error: "Tell me what your business does in Settings first, then I’ll find your competitors." },
       { status: 400 },
     )
   }

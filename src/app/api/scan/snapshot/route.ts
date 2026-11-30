@@ -1,6 +1,7 @@
 export const dynamic = "force-dynamic"
 export const maxDuration = 60
 
+import { apiError } from "@/lib/api-error"
 import { NextRequest, NextResponse } from "next/server"
 import { z } from "zod"
 import { db } from "@/lib/db"
@@ -17,10 +18,10 @@ export async function POST(req: NextRequest) {
   try {
     ;({ scanId } = body.parse(await req.json()))
   } catch {
-    return NextResponse.json({ error: "Bad request" }, { status: 400 })
+    return apiError("bad_request")
   }
   const lead = await db.scanLead.findUnique({ where: { id: scanId }, select: { ogData: true, visibilityScore: true, businessUrl: true, businessName: true } })
-  if (!lead) return NextResponse.json({ error: "Not found" }, { status: 404 })
+  if (!lead) return apiError("not_found")
   const have = snapshotOf(lead.ogData)
   if (have) return NextResponse.json({ ready: true, snapshot: have })
   const cap = await publicHit("snapshot", req)
@@ -30,6 +31,6 @@ export async function POST(req: NextRequest) {
     return NextResponse.json({ ready: false })
   }
   const snapshot = await buildSnapshot(scanId)
-  if (!snapshot) return NextResponse.json({ error: "Not found" }, { status: 404 })
+  if (!snapshot) return apiError("not_found")
   return NextResponse.json({ ready: true, snapshot })
 }

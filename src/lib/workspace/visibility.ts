@@ -101,7 +101,7 @@ export type EngineDetail = {
   sites: { site: string; kindLabel: string; count: number }[]
 }
 
-const SOURCE_WORDS: Record<string, string> = { weekly: "my weekly check", scan: "your free scan", sandbox: "a question you asked live" }
+const SOURCE_WORDS: Record<string, string> = { weekly: "my weekly check", scan: "your free AI check", sandbox: "a question you asked live" }
 
 export async function getEngineDetail(user: User, engine: EngineKey): Promise<EngineDetail> {
   const [cards, cites, evidence] = await Promise.all([

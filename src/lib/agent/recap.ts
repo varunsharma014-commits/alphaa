@@ -55,7 +55,7 @@ export async function buildRecap(userId: string, range = lastMonth()): Promise<R
   }
   const highlights = [...new Set([...texts].map((t) => t.split("|")[1]))].slice(0, 5)
   const firsts = [...new Set(wins.map((w) => (w.metadata as { engine?: string } | null)?.engine).filter((e): e is string => !!e))]
-    .map((e) => `${ENGINE_NAME[e as keyof typeof ENGINE_NAME] ?? e} recommended you for the first time`)
+    .map((e) => `${ENGINE_NAME[e as keyof typeof ENGINE_NAME] ?? e} named you for the first time`)
   const recommending = ENGINE_ORDER.filter((e) => evidence[e]?.state === "found" || evidence[e]?.state === "partial").map((e) => ENGINE_NAME[e])
 
   return { month: start.toLocaleDateString("en-US", { month: "long", timeZone: "UTC" }), visitors, jobs: texts.size, highlights, firsts, recommending, value: value?.amount ?? null }

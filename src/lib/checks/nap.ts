@@ -261,10 +261,10 @@ async function checkOne(url: string, facts: NapFacts): Promise<NapFinding> {
 
     let issue: string | null = null
     if (phoneMatches === false && pagePhone) {
-      issue = `${site} shows ${pagePhone} — your phone is ${formatPhone(facts.phone!)}`
+      issue = `${site} shows ${pagePhone}. Your phone is ${formatPhone(facts.phone!)}`
     } else if (addressMatches === false) {
       const where = [facts.street, facts.city, facts.zip].filter(Boolean).join(", ")
-      issue = `${site} shows a different address — yours is ${where}`
+      issue = `${site} shows a different address. Yours is ${where}`
     }
 
     return { url, domain, readable: true, nameFound: true, phoneOnPage: pagePhone, phoneMatches, addressMatches, issue }
@@ -320,7 +320,7 @@ export function napSummary(f: NapFinding[]): { checked: number; mismatched: numb
   }
   const unread = f.filter((x) => !x.readable)
   if (unread.length) {
-    lines.push(`Couldn’t read ${unread.length} page${unread.length === 1 ? "" : "s"} (${unread.map((x) => siteLabel(x.domain)).join(", ")}) — not counted`)
+    lines.push(`Couldn’t read ${unread.length} page${unread.length === 1 ? "" : "s"} (${unread.map((x) => siteLabel(x.domain)).join(", ")}), not counted`)
   }
 
   return { checked: readable.length, mismatched: bad.length, lines }

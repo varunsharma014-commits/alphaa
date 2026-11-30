@@ -39,11 +39,11 @@ export async function holdSitePost(userId: string, id: string, op: "stop" | "und
   if (!row) return { ok: false, error: "That post isn’t here any more." }
   const m = row.metadata as Meta
   if (op === "stop") {
-    if (m.status !== "scheduled") return { ok: false, error: m.status === "published" ? "It already went out." : "It isn’t scheduled." }
+    if (m.status !== "scheduled") return { ok: false, error: m.status === "published" ? "It already went out." : "It isn’t scheduled any more, so there’s nothing to stop. Refresh to see where it is." }
     await db.mockActivity.update({ where: { id }, data: { metadata: { ...(row.metadata as object), status: "ready" } } })
     return { ok: true, status: "ready" }
   }
-  if (m.status !== "ready") return { ok: false, error: "It isn’t on hold." }
+  if (m.status !== "ready") return { ok: false, error: "It isn’t on hold any more. Refresh to see where it is." }
   const at = m.scheduledFor && Date.parse(m.scheduledFor) > Date.now() ? m.scheduledFor : new Date(Date.now() + 5 * 60_000).toISOString()
   await db.mockActivity.update({ where: { id }, data: { metadata: { ...(row.metadata as object), status: "scheduled", scheduledFor: at } } })
   return { ok: true, status: "scheduled" }

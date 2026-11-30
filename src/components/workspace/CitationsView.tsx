@@ -25,7 +25,7 @@ function pageName(url: string, title: string | null): { title: string; host: str
 function cellRows(c: EngineCell): InspRow[] {
   const rows: InspRow[] = [{ k: "Verdict", v: c.state === "named" ? `Names you${c.rank ? ` · #${c.rank} of the businesses it named` : ""}` : c.state === "error" ? "Didn’t answer this time" : "Doesn’t name you yet" }]
   if (c.tone) rows.push({ k: `How it talks about you · ${TONE_LABEL[c.tone]}`, v: c.quote ? `“${c.quote}”` : TONE_LABEL[c.tone], box: true })
-  if (c.ranks.length) rows.push({ k: c.state === "named" ? "Also named" : "Named instead of you", v: c.ranks.map((r) => `#${r.rank} ${r.name}`).join(" · ") })
+  if (c.ranks.length) rows.push({ k: c.state === "named" ? "Also named" : "Who it names today", v: c.ranks.map((r) => `#${r.rank} ${r.name}`).join(" · ") })
   const cited = c.pages.filter((p) => p.cited)
   const read = c.pages.filter((p) => !p.cited)
   cited.forEach((p, i) => rows.push({ k: i === 0 ? `Pages it cited (${cited.length})` : " ", v: `${p.title ? `${p.title} · ` : ""}${p.site}${p.kind === "own" ? " (your site)" : p.kind === "competitor" ? " (competitor)" : ""}`, href: p.url }))
@@ -84,14 +84,14 @@ export function CitationsView({ data }: { data: CitationsData }) {
         <StatTile label="Answers that name you" value={lastShare != null ? `${lastShare}%` : null} hint={own ? `Latest week, ${data.sov!.weeks[data.sov!.weeks.length - 1].answers} answers` : "Shown after two weekly checks"} />
         <StatTile label="Your site as a source" value={data.at ? `${data.ownCited} of ${data.totalCitations}` : null} hint={data.at ? "Pages cited in my latest check" : "Saved from my next weekly check"} />
         <StatTile label="How they talk about you" value={named ? `${data.tones.positive} positive` : null} empty="No mentions yet" hint={named ? `${data.tones.neutral} neutral, ${data.tones.mixed} mixed, ${data.tones.negative} negative` : "Once an AI names you"} />
-        <StatTile label="Google AI Overviews" value={ov.length ? `${ovShown.length} of ${ov.length}` : null} empty={data.overviewsOn ? "Not measured yet" : "Not checked"} hint={ov.length ? `questions show one, ${ov.filter((c) => c.cited).length} cite your site` : data.overviewsOn ? "Checked with my next weekly pass" : undefined} />
+        <StatTile label="Google AI Overviews" value={ov.length ? `${ovShown.length} of ${ov.length}` : null} empty={data.overviewsOn ? "Not measured yet" : "Not checked"} hint={ov.length ? `questions show one, ${ov.filter((c) => c.cited).length} cite your site` : data.overviewsOn ? "Checked with my next weekly check" : undefined} />
       </StatRow>
 
       <SectionHeader title="Share of voice" sub="Out of every answer to your customer questions, how many named you and each top competitor." />
       {data.sov ? (
         <section className="xp-card">
           <ShareOfVoiceChart data={data.sov} />
-          {lastShare === 0 && <p className="xp-note">No answer named you yet, so your line sits at 0%. It moves as soon as one AI names you.</p>}
+          {lastShare === 0 && <p className="xp-note">Your line starts at 0%. It moves the first time an AI names you. I’m writing the pages for that now.</p>}
         </section>
       ) : (
         <EmptyState title="Your trend starts after two weekly checks" text={`I have ${data.sovWeeks} week${data.sovWeeks === 1 ? "" : "s"} of answers so far. I ask again every week.`} />
@@ -99,7 +99,7 @@ export function CitationsView({ data }: { data: CitationsData }) {
 
       <SectionHeader title="Top sources in your niche" sub="The sites the AIs cited most when answering your customer questions." />
       {!data.at ? (
-        <EmptyState title="I start saving cited pages with my next weekly check" text="Older checks saved who the AIs named, not which pages they used." />
+        <EmptyState title="Cited pages show up after my next weekly check" text="From Wednesday you’ll see which pages each AI used for its answer." />
       ) : !data.topSites.length ? (
         <EmptyState title="No sources came back in my latest check" text="The AIs answered from what they already know, without citing pages." />
       ) : (

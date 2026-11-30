@@ -1,6 +1,7 @@
 export const dynamic = "force-dynamic"
 export const maxDuration = 60
 
+import { apiError } from "@/lib/api-error"
 import { NextRequest, NextResponse } from "next/server"
 import { z } from "zod"
 import { db } from "@/lib/db"
@@ -17,10 +18,10 @@ export async function POST(req: NextRequest) {
   try {
     ;({ scanId } = body.parse(await req.json()))
   } catch {
-    return NextResponse.json({ error: "Bad request" }, { status: 400 })
+    return apiError("bad_request")
   }
   const lead = await db.scanLead.findUnique({ where: { id: scanId }, select: { ogData: true, visibilityScore: true } })
-  if (!lead || lead.visibilityScore == null) return NextResponse.json({ error: "Not found" }, { status: 404 })
+  if (!lead || lead.visibilityScore == null) return apiError("not_found")
   const cached = teaserOf(lead.ogData)
   if (cached) return NextResponse.json({ teaser: publicTeaser(scanId, cached) })
   const cap = await publicHit("teaser", req)

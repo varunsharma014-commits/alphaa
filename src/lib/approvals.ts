@@ -2,6 +2,7 @@
 // routes and the no-login links in the weekly briefing email. Each function
 // takes our internal user id and checks the item belongs to that user.
 
+import { friendlyError } from "@/lib/errors"
 import { checkQuota, refundQuota, withQuota } from "@/lib/quotas"
 import { db } from "@/lib/db"
 import { claudeFor } from "@/lib/claude"
@@ -121,16 +122,16 @@ export async function approveGbpPost(userId: string, postId: string, text?: stri
   if (content !== post.content) await db.gbpPost.update({ where: { id: post.id }, data: { content } })
   // One Google post on the plan's publish quota (lib/quotas.ts publish:gbp).
   const q = await checkQuota(userId, "publish:gbp")
-  if (!q.allowed) return { ok: false, error: q.message ?? "I've posted all the Google updates your plan covers for now.", quota: true }
+  if (!q.allowed) return { ok: false, error: q.message ?? "I've posted all the Google posts your plan covers for now.", quota: true }
   const accessToken = await resolveAccessToken(integration)
   const result = await postToGmb(accessToken, integration.gmbAccountId, integration.gmbLocationId, content, post.postType)
   if (!result.success) {
     refundQuota(userId, "publish:gbp")
     await db.gbpPost.update({ where: { id: post.id }, data: { status: "failed" } })
-    return { ok: false, error: result.error ?? "Google didn’t accept the post. Nothing was published." }
+    return { ok: false, error: "Google didn’t take the post this time. Nothing was published. Try again in a minute." }
   }
   await db.gbpPost.update({ where: { id: post.id }, data: { status: "posted", gmbPostId: result.gmbPostId ?? null, postedAt: new Date() } })
-  await logActivity(userId, "gbp_post", "Published a post to your Google Business Profile", content.length > 80 ? `${content.slice(0, 80)}…` : content)
+  await logActivity(userId, "gbp_post", "Published a Google post on your listing", content.length > 80 ? `${content.slice(0, 80)}…` : content)
   return { ok: true }
 }
 
@@ -176,7 +177,7 @@ export async function approveSitePost(userId: string, draftId: string, text?: st
   if (!(await canPublishToSite(userId))) return { ok: false, error: NO_SITE, need: "site" }
   const res = await pushChange(user, { op: "post", title: pub.title, text: pub.markdown, draftId })
   const data = (await res.json().catch(() => ({}))) as { url?: string; error?: string }
-  if (!res.ok || !data.url) return { ok: false, error: data.error ?? "Your site didn’t accept it. Nothing changed.", ...(res.status === 429 ? { quota: true } : {}) }
+  if (!res.ok || !data.url) return { ok: false, error: friendlyError(data.error, "Your website didn’t accept it. Nothing changed. Try again in a minute."), ...(res.status === 429 ? { quota: true } : {}) }
   await markPublished(userId, draftId, by).catch(() => {})
   // When it went live, for the content calendar (lib/calendar/items.ts).
   const fresh = await db.mockActivity.findUnique({ where: { id: draftId } }).catch(() => null)

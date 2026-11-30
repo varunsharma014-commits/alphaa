@@ -1,5 +1,6 @@
 "use client"
 
+import { friendlyError } from "@/lib/errors"
 import { useState } from "react"
 import { BannedWordConfirm } from "@/components/workspace/BannedWordConfirm"
 import type { Need } from "@/lib/needs-rules"
@@ -41,7 +42,7 @@ export function ApproveButton({ token, kind, id, label = "Approve & publish", bu
     const data = (await res?.json().catch(() => ({}))) as { error?: string; url?: string | null; review?: string; message?: string; waiting?: boolean; need?: Need | null } | undefined
     if (!res?.ok) {
       setState("idle")
-      setError(data?.error ?? "That didn’t go through. Nothing was published.")
+      setError(friendlyError(data?.error, "That didn’t go through. Nothing was published."))
       return
     }
     if (data?.waiting) setHeld({ need: data.need ?? null, message: data.message ?? null })

@@ -1,5 +1,7 @@
 "use client"
 
+import Link from "next/link"
+import { friendlyError } from "@/lib/errors"
 import { useState, type ReactNode } from "react"
 import { useRouter } from "next/navigation"
 import { toast } from "@/lib/workspace/events"
@@ -65,7 +67,7 @@ export function VaultView({ data, mailtoHref, picker }: { data: VaultData; mailt
   async function write(): Promise<boolean> {
     const res = await fetch("/api/schema/generate", { method: "POST" })
     const d = await res.json().catch(() => null)
-    if (!res.ok) { toast(d?.error ?? "I couldn’t write it this time. Try again in a minute."); return false }
+    if (!res.ok) { toast(friendlyError(d?.error, "I couldn’t write it this time. Try again in a minute.")); return false }
     toast("Written from your real details and checked")
     router.refresh()
     return true
@@ -94,7 +96,7 @@ export function VaultView({ data, mailtoHref, picker }: { data: VaultData; mailt
     try {
       const res = await fetch("/api/connect/wp/push", { method: "POST", headers: { "Content-Type": "application/json" }, body: JSON.stringify({ op: "schema" }) })
       const d = await res.json().catch(() => null)
-      toast(res.ok ? "Added to your site. You can undo it from the plugin." : d?.error ?? "That didn’t go through. Nothing changed.")
+      toast(res.ok ? "Added to your site. You can undo it from the plugin." : friendlyError(d?.error, "That didn’t go through. Nothing changed."))
     } finally { setBusy(null) }
   }
 
@@ -157,12 +159,12 @@ export function VaultView({ data, mailtoHref, picker }: { data: VaultData; mailt
             <>
               <p>{data.hadOld
                 ? data.status === "good"
-                  ? "The code I wrote before filled gaps with guesses, so I took it down. Your site still has its own. I’ll write mine again from your real details to add what it doesn’t cover."
-                  : "The code I wrote before filled gaps with guesses, so I took it down. I’ll write it again from your real details."
+                  ? "I’m rewriting this from your confirmed details. Your website still has its own version, and mine will add what it doesn’t cover."
+                  : "I’m rewriting this from your confirmed details."
                 : "I write it from your business details. It takes a few seconds."}</p>
               <div className="xp-step__b"><div className="xp-row-actions">
                 <Button variant="primary" loading={busy === "write"} disabled={!data.hasSite} onClick={writeNow}>{busy === "write" ? "Writing" : "Write my code"}</Button>
-                {!data.hasSite && <span className="ax-p">Add your website in <a className="ax-lnk" href="/dashboard/settings">Your business</a> first.</span>}
+                {!data.hasSite && <span className="ax-p">Add your website in <Link className="ax-lnk" href="/dashboard/settings">Your business</Link> first.</span>}
               </div></div>
             </>
           )}
@@ -214,5 +216,5 @@ export function VaultView({ data, mailtoHref, picker }: { data: VaultData; mailt
 }
 
 function CopyAll({ code }: { code: string }) {
-  return <Button onClick={() => { navigator.clipboard?.writeText(code).then(() => toast("Copied"), () => toast("Couldn’t copy. Select the code and copy it instead.")) }}>Copy all the code</Button>
+  return <Button onClick={() => { navigator.clipboard?.writeText(code).then(() => toast("Copied"), () => toast("That didn’t copy. Select the code and copy it yourself.")) }}>Copy all the code</Button>
 }

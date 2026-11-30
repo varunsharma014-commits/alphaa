@@ -1,5 +1,6 @@
 "use client"
 
+import { friendlyError } from "@/lib/errors"
 import { useEffect, useRef, useState } from "react"
 import { Button, Modal } from "@/components/workspace/ui"
 import {
@@ -53,7 +54,7 @@ export function AutoApproveModal({ pro, growth }: { pro: boolean; growth: boolea
     }).catch(() => null)
     const data = (await res?.json().catch(() => null)) as { error?: string; messages?: AutoApproveChangedDetail["messages"] } | null
     setBusy(false)
-    if (!res?.ok) return setError(data?.error ?? "That didn’t save. Nothing changed. Try again.")
+    if (!res?.ok) return setError(friendlyError(data?.error, "That didn’t save. Nothing changed. Try again."))
     window.dispatchEvent(new CustomEvent<AutoApproveChangedDetail>(AUTO_APPROVE_CHANGED, { detail: { on: true, messages: data?.messages } }))
     setOpen(null)
   }

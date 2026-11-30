@@ -70,7 +70,7 @@ export const P5_PAGES: Record<string, (empty: boolean, asked?: string | null) =>
     </>
   ),
   reports: (empty) => <ReportsView data={{ email: "owner@example.com", weeks: empty ? [] : [
-    { id: "r1", at: ago(40), summary: "Sample summary (preview only). I asked ChatGPT and Claude about you this week. I published two Google updates and three social posts. One draft needs your OK.", emailed: true, counts: { google: 2, reviews: 1, social: 3, replies: 1, emails: 0, ads: 0 }, ai: [{ name: "Claude", change: 1 }], movers: [{ query: "sample dentist query", change: 4.5 }, { query: "another sample query", change: -2 }] },
+    { id: "r1", at: ago(40), summary: "Sample summary (preview only). I asked ChatGPT and Claude about you this week. I published two Google posts and three social posts. One draft needs your OK.", emailed: true, counts: { google: 2, reviews: 1, social: 3, replies: 1, emails: 0, ads: 0 }, ai: [{ name: "Claude", change: 1 }], movers: [{ query: "sample dentist query", change: 4.5 }, { query: "another sample query", change: -2 }] },
     { id: "r2", at: ago(47), summary: "Sample summary.", emailed: true, counts: { google: 1, reviews: 0, social: 2, replies: 0, emails: 1, ads: 0 }, ai: [], movers: [] },
     { id: "r3", at: ago(54), summary: null, emailed: false, counts: { google: 0, reviews: 0, social: 0, replies: 0, emails: 0, ads: 0 }, ai: [], movers: [] },
   ] }} />,

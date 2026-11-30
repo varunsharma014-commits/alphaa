@@ -15,7 +15,7 @@ const ROWS: [string, string, string][] = [
 export function AgencyVs() {
   return (
     <Section center>
-      <h2 className="v3-h2">Agencies often charge $1,000+ a month<br /><span className="v3-muted">for marketing an AI Agent now runs for you.</span></h2>
+      <h2 className="v3-h2">Agencies often charge $1,000+ a month<br /><span className="v3-muted">for marketing an AI agent now runs for you.</span></h2>
       <p className="v3-lede">Keep the money, get your time back, and show up where customers search and ask today.</p>
       <div className="vs3">
         <div className="vs3__col">

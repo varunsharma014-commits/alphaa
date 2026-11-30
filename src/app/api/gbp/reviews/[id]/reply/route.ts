@@ -1,3 +1,4 @@
+import { apiError } from "@/lib/api-error"
 import { isQuotaError, quotaBody } from "@/lib/quotas"
 import { hasPro } from "@/lib/billing"
 import { NextRequest, NextResponse } from "next/server"
@@ -19,7 +20,7 @@ export const maxDuration = 60
 // Logic lives in lib/approvals.ts (shared with the briefing email links).
 export async function POST(request: NextRequest, { params }: { params: Promise<{ id: string }> }) {
   const user = await currentUser()
-  if (!user) return NextResponse.json({ error: "Unauthorized" }, { status: 401 })
+  if (!user) return apiError("signed_out")
   if (!hasPro(user)) return NextResponse.json({ error: "Review replies come with the Pro plan." }, { status: 403 })
   const { id } = await params
   const body = (await request.json().catch(() => null)) as { action?: unknown; text?: unknown } | null
@@ -31,7 +32,7 @@ export async function POST(request: NextRequest, { params }: { params: Promise<{
     }
     if (body?.action === "post") {
       const text = typeof body.text === "string" ? body.text.trim() : ""
-      if (!text) return NextResponse.json({ error: "Reply text is required" }, { status: 400 })
+      if (!text) return NextResponse.json({ error: "The reply is empty. Write a line or two and I’ll post it." }, { status: 400 })
       const own = await db.gmbReview.findFirst({ where: { id, userId: user.id }, select: { id: true } })
       if (!own) return NextResponse.json({ error: "That review isn’t here any more." }, { status: 404 })
       const held = await goLive(user.id, "review", id)
@@ -50,11 +51,11 @@ export async function POST(request: NextRequest, { params }: { params: Promise<{
       if (!r.ok) return NextResponse.json({ error: r.error }, { status: 400 })
       return NextResponse.json({ success: true, reply: text })
     }
-    return NextResponse.json({ error: 'Invalid action — expected "generate" or "post"' }, { status: 400 })
+    return apiError("bad_request")
   } catch (err) {
     if (isQuotaError(err)) return NextResponse.json(...quotaBody(err))
     if (err instanceof GuardrailError) return NextResponse.json({ error: err.message, guardrail: true }, { status: 409 })
     console.error("[GBP] review reply error:", err)
-    return NextResponse.json({ error: "Something went wrong. Please try again." }, { status: 500 })
+    return NextResponse.json({ error: "I couldn’t reach Google just now. Your reply wasn’t posted. Try again in a minute." }, { status: 500 })
   }
 }

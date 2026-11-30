@@ -12,7 +12,7 @@ export function CodeBlock({ code, title, where, foldAt = 12, copyLabel = "Copy" 
   const [open, setOpen] = useState(lines <= foldAt)
   const [copied, setCopied] = useState(false)
   const copy = () => {
-    navigator.clipboard?.writeText(code).then(() => { setCopied(true); toast("Copied"); window.setTimeout(() => setCopied(false), 1600) }, () => toast("Couldn’t copy. Select the text and copy it instead."))
+    navigator.clipboard?.writeText(code).then(() => { setCopied(true); toast("Copied"); window.setTimeout(() => setCopied(false), 1600) }, () => toast("That didn’t copy. Select the text and copy it yourself."))
   }
   return (
     <div className={`xd-code${open ? "" : " folded"}`}>

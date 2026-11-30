@@ -1,4 +1,4 @@
-// "Vs" pages at /compare/[slug]. Written for buyers and for AI engines alike:
+// "Vs" pages at /compare/[slug]. Written for buyers and for AI assistants alike:
 // a ~50-word direct answer up top, an HTML comparison table, a fair "what they're good at",
 // question-shaped sections and an FAQ (emitted as FAQPage JSON-LD).
 // Competitor facts come from their own public pages — keep `sources` and `checked` current.
@@ -36,7 +36,7 @@ export const COMPARE_CHECKED = "2026-09-25"
 
 const ALPHAA_PRICE = "$99 or $499 a month, or $799 for Growth with ads (early access). Month to month, no contract"
 const ALPHAA_DOES =
-  "Runs your marketing for you: SEO and AI search, website fixes, blog posts and a weekly briefing on every plan, plus Google posts, review replies, social posts ready to publish in one tap, and email on Pro. Google and Meta ads are on the Growth plan (early access). You approve anything public with one tap"
+  "Runs your marketing for you: SEO and AI search, website fixes, blog posts and a Monday report on every plan, plus Google posts, review replies, social posts ready to publish in one tap, and email on Pro. Google and Meta ads are on the Growth plan (early access). You approve anything public with one tap"
 
 export const COMPARES: Compare[] = [
   // ─── Category 1: the old way of doing things ───────────────────────────
@@ -59,19 +59,19 @@ export const COMPARES: Compare[] = [
       ["Main target", "Google blue-link rankings and Maps", "Your whole marketing: Google, AI answers, content and reviews"],
       ["Who does the work", "Account manager + specialists, a few hours a month", "An AI agent, every week. You approve anything public"],
       ["Checks AI answers", "Rarely, and usually by hand", "Every week, across four AI assistants"],
-      ["What you get each month", "A report and a call", "Finished work: blog posts, FAQs, website fixes, a weekly briefing; Google posts and review replies on Pro"],
+      ["What you get each month", "A report and a call", "Finished work: blog posts, FAQs, website fixes, a Monday report; Google posts and review replies on Pro"],
       ["Speed", "Waits for the next sprint or meeting", "Starts in minutes; weekly cycle"],
       ["Social media posts", "Sometimes, usually as a separate service", "Pro plan: posts and branded images in your voice"],
       ["Google & Meta ads", "Often offered", "Growth plan (early access): $799/month for 1 ad account"],
       ["Email to past customers", "Sometimes, as a separate service", "Pro plan"],
-      ["Link building & PR", "Yes — a real strength", "No"],
+      ["Link building & PR", "Yes, a real strength", "No"],
       ["Website redesigns", "Often offered", "No. Alphaa makes approved website fixes, not redesigns"],
     ],
     leftGood: {
       title: "What a good agency does well",
       points: [
         "Human strategy for competitive, high-budget markets.",
-        "Link building, digital PR and outreach — work software can’t do.",
+        "Link building, digital PR and outreach: work software can’t do.",
         "Site rebuilds, paid ads and big technical projects.",
         "One throat to choke when you want someone accountable.",
       ],
@@ -106,14 +106,14 @@ export const COMPARES: Compare[] = [
       {
         q: "Why does AI search change the agency model?",
         a: [
-          "AI assistants don’t show ten links. They name two or three businesses. What decides that is readable facts on your site, structured data, reviews AI can read, consistent profiles and fresh answers to real questions — repeatable work an agent can do every week.",
+          "AI assistants don’t show ten links. They name two or three businesses. What decides that is readable facts on your site, structured data, reviews AI can read, consistent profiles and fresh answers to real questions, repeatable work an agent can do every week.",
           "That’s why Alphaa can cost $99. The same goes for most of a small business’s marketing: posts, replies, emails and ad tuning repeat every week. Software does the repeatable work, and you approve anything public.",
         ],
       },
       {
         q: "Can I use both an agency and Alphaa?",
         a: [
-          "Yes. Plenty of owners keep an agency for links or PR and let Alphaa run the weekly marketing. Alphaa’s weekly briefing shows what got done and which AI assistants name you, which also keeps the agency honest.",
+          "Yes. Plenty of owners keep an agency for links or PR and let Alphaa run the weekly marketing. Alphaa’s Monday report shows what got done and which AI assistants name you, which also keeps the agency honest.",
         ],
       },
     ],
@@ -121,7 +121,7 @@ export const COMPARES: Compare[] = [
       { q: "Is Alphaa cheaper than an SEO agency?", a: "Yes. A typical local SEO agency retainer is around $2,000 a month ($24,000 a year). Alphaa starts at $99 a month ($1,188 a year), which saves up to $22,800 a year." },
       { q: "Does Alphaa require a contract?", a: "No. Alphaa is month to month and you can cancel online in a minute. Many agencies ask for 6 to 12 months." },
       { q: "Do SEO agencies optimize for ChatGPT?", a: "Some are starting to, but most agency work and reporting is still built around Google rankings. Alphaa checks ChatGPT, Gemini, Claude and Perplexity every week and fixes what stops them naming you." },
-      { q: "Can Alphaa replace my SEO agency?", a: "For SEO and AI search, blog posts and website fixes, yes, from Starter. Google Business Profile posts, review replies, social posts and email are on Pro. Google and Meta ads are on the Growth plan, in early access. For link building, PR or website redesigns, keep a specialist." },
+      { q: "Can Alphaa replace my SEO agency?", a: "For SEO and AI search, blog posts and website fixes, yes, from Starter. Google posts, review replies, social posts and email are on Pro. Google and Meta ads are on the Growth plan, in early access. For link building, PR or website redesigns, keep a specialist." },
       { q: "Does Alphaa only do AI search?", a: "No. AI search is one strength. Alphaa is an AI agent that runs your marketing: SEO and content on every plan; reviews, social and email on Pro; and ads on the Growth plan (early access)." },
       { q: "Who publishes changes to my website?", a: "You approve everything public. Alphaa publishes it to WordPress, Shopify or Webflow with one tap, or emails your web person the exact change for other platforms." },
     ],
@@ -152,7 +152,7 @@ export const COMPARES: Compare[] = [
       ["Output", "Depends on the person", "Blog posts, FAQs and website fixes (plus Google posts and review replies on Pro), for your approval"],
       ["Social, ads & email", "Depends on the person", "Social posts and emails to past customers on Pro; ads on Growth (early access)"],
       ["If they leave", "Knowledge goes with them", "History and fixes stay in your account"],
-      ["Custom one-off projects", "Yes — flexible", "No; focused on running your weekly marketing"],
+      ["Custom one-off projects", "Yes, flexible", "No; focused on running your weekly marketing"],
     ],
     leftGood: {
       title: "What a good freelancer does well",
@@ -231,7 +231,7 @@ export const COMPARES: Compare[] = [
       title: "SEO still matters because",
       points: [
         "Google still sends a lot of traffic.",
-        "AI engines often read the pages search engines rank.",
+        "AI assistants often read the pages search engines rank.",
         "Crawlability, speed and clean HTML help both.",
       ],
     },
@@ -244,18 +244,18 @@ export const COMPARES: Compare[] = [
       ],
     },
     chooseLeft: ["Focus on SEO when most of your leads come from Google clicks today."],
-    chooseRight: ["Add AEO when customers ask AI for recommendations in your category — which is most local categories in 2026."],
+    chooseRight: ["Add AEO when customers ask AI for recommendations in your category, which is most local categories in 2026."],
     sections: [
       {
         q: "Is AEO replacing SEO?",
         a: [
-          "No — AEO is built on top of SEO. AI assistants still need to crawl and trust your site. What changes is the finish line: instead of a click from position three, you want to be the name in the answer.",
+          "No. AEO is built on top of SEO. AI assistants still need to crawl and trust your site. What changes is the finish line: instead of a click from position three, you want to be the name in the answer.",
         ],
       },
       {
         q: "What does AEO work actually involve?",
         a: [
-          "Letting AI crawlers in, putting your name, services, area, phone and hours in readable text and LocalBusiness structured data, writing question-and-answer content, getting reviews AI can read, keeping profiles consistent, and publishing an llms.txt file.",
+          "Letting AI assistants read your site, putting your name, services, area, phone and hours in readable text and LocalBusiness structured data, writing question-and-answer content, getting reviews AI can read, keeping profiles consistent, and publishing an llms.txt file.",
         ],
       },
       {
@@ -269,7 +269,7 @@ export const COMPARES: Compare[] = [
       { q: "What is AEO?", a: "AEO, or answer engine optimization, is making your business easy for AI assistants such as ChatGPT, Gemini, Claude and Perplexity to understand, trust and name in their answers." },
       { q: "What is the difference between SEO and AEO?", a: "SEO aims to rank a page in a list of links. AEO aims to get your business named in the answer an AI assistant gives. AEO leans more on clear facts, structured data and direct answers." },
       { q: "Do I still need SEO if I do AEO?", a: "Yes. AI assistants read the web, so crawlable, fast, well-structured pages help both. AEO adds the work that gets you picked as the answer." },
-      { q: "How do I check my AEO?", a: "Ask ChatGPT, Gemini, Claude and Perplexity the questions your customers ask and see who gets named. Alphaa’s free scan at alphaa.app/start does this for you." },
+      { q: "How do I check my AEO?", a: "Ask ChatGPT, Gemini, Claude and Perplexity the questions your customers ask and see who gets named. Alphaa’s free AI check at alphaa.app/start does this for you." },
     ],
     sources: [
       { label: "Google: AI features and your website", url: "https://developers.google.com/search/docs/appearance/ai-features" },
@@ -289,14 +289,14 @@ export const COMPARES: Compare[] = [
     h1: "Local SEO vs. GEO.",
     h1Quiet: "The Map Pack is no longer the only map.",
     tldr:
-      "Local SEO gets your business into Google Maps and the local pack, mostly through your Google Business Profile, reviews and citations. GEO (generative engine optimization) gets you named when someone asks ChatGPT, Gemini, Claude or Perplexity for a local recommendation. GEO reads your website, reviews and third-party mentions, not just your Google profile.",
+      "Local SEO gets your business into Google Maps and the local pack, mostly through your Google Business Profile, reviews and citations. GEO (generative engine optimization) gets you named when someone asks ChatGPT, Gemini, Claude or Perplexity for a local recommendation. GEO reads your website, reviews and third-party mentions, not just your Google listing.",
     rows: [
       ["Where it shows", "Google Maps and the local 3-pack", "AI answers in ChatGPT, Gemini, Claude, Perplexity"],
       ["Core asset", "Google Business Profile", "Your website’s readable facts + profiles across the web"],
       ["Key signals", "Proximity, relevance, reviews, citations", "Clear facts, structured data, reviews AI can read, mentions, freshness"],
       ["Who reads it", "Google’s local algorithm", "Several different AI models, each with its own sources"],
       ["What the customer sees", "Map pins and star ratings", "A written recommendation naming 1–3 businesses"],
-      ["Typical tools", "GBP, citation builders, rank grids", "AI answer tracking, schema, llms.txt, answer-first content"],
+      ["Typical tools", "Google Business Profile tools, citation builders, rank grids", "AI answer tracking, schema, llms.txt, answer-first content"],
     ],
     leftGood: {
       title: "Local SEO is still the base",
@@ -309,36 +309,36 @@ export const COMPARES: Compare[] = [
     rightGood: {
       title: "GEO covers what it misses",
       points: [
-        "ChatGPT and Claude don’t read your Google profile directly.",
+        "ChatGPT and Claude don’t read your Google listing directly.",
         "AI leans heavily on your own site and third-party pages.",
         "You need to know what each AI actually says.",
       ],
     },
     chooseLeft: ["Start with local SEO if your Google Business Profile isn’t claimed and complete."],
-    chooseRight: ["Add GEO once it is — that’s where most local businesses are missing out today."],
+    chooseRight: ["Add GEO once it is. That’s where most local businesses are missing out today."],
     sections: [
       {
         q: "Why isn’t a Google Business Profile enough anymore?",
         a: [
-          "Your Google profile lives inside Google. ChatGPT, Claude and Perplexity build answers from the open web — your site, review sites, directories and articles. If those don’t state your facts clearly, the AI names a competitor whose facts it can read.",
+          "Your Google listing lives inside Google. ChatGPT, Claude and Perplexity build answers from the open web: your site, review sites, directories and articles. If those don’t state your facts clearly, the AI names a competitor whose facts it can read.",
         ],
       },
       {
         q: "How do LLMs read local businesses differently?",
         a: [
-          "Instead of ranking pins by distance, an LLM writes a recommendation. It looks for clear evidence of what you do, where, for whom, and whether people trust you — then names a few businesses it’s confident about.",
+          "Instead of ranking pins by distance, an LLM writes a recommendation. It looks for clear evidence of what you do, where, for whom, and whether people trust you, then names a few businesses it’s confident about.",
         ],
       },
       {
         q: "Where does Alphaa fit?",
         a: [
-          "Alphaa covers both sides as part of running your marketing. It does the GEO work: weekly AI answer checks, 23 site checks, structured data, FAQs and llms.txt, from $99 a month, and on Pro it drafts Google Business Profile posts and review replies. Social media and email are on Pro too; ads are on the Growth plan (early access).",
+          "Alphaa covers both sides as part of running your marketing. It does the GEO work: weekly AI answer checks, 23 site checks, structured data, FAQs and llms.txt, from $99 a month, and on Pro it drafts Google posts and review replies. Social media and email are on Pro too; ads are on the Growth plan (early access).",
         ],
       },
     ],
     faq: [
       { q: "What is GEO?", a: "GEO, or generative engine optimization, is getting your business cited or named in answers written by generative AI such as ChatGPT, Gemini, Claude and Perplexity." },
-      { q: "Is GEO the same as local SEO?", a: "No. Local SEO targets Google Maps and the local pack. GEO targets AI-written answers, which draw on your website and third-party sources, not only your Google profile." },
+      { q: "Is GEO the same as local SEO?", a: "No. Local SEO targets Google Maps and the local pack. GEO targets AI-written answers, which draw on your website and third-party sources, not only your Google listing." },
       { q: "Does ChatGPT use Google Business Profile?", a: "Not directly. ChatGPT builds answers from web sources it can access, so your website, reviews and directory listings matter a lot." },
       { q: "Do I need both local SEO and GEO?", a: "Yes for most local businesses. Local SEO keeps you on the map; GEO gets you named when customers ask an AI." },
     ],
@@ -369,12 +369,12 @@ export const COMPARES: Compare[] = [
       ["Price (Sept 2026)", "Starter ~$95/mo (50 prompts), Pro ~$245/mo (150), Advanced ~$495/mo (350); Enterprise custom", "$99/mo (10 questions), Pro $499 (20 questions, 3 locations), Growth $799 (ads, early access)"],
       ["AI assistants", "ChatGPT, Perplexity, Gemini included; more models as paid add-ons", "ChatGPT, Gemini, Claude and Perplexity, all included"],
       ["How often it checks", "Daily", "Weekly, plus live checks on request"],
-      ["Competitor & sentiment analytics", "Deep — share of voice, sentiment, source analysis", "Who got named instead, question by question"],
-      ["Recommendations", "Yes — ranked recommended actions", "Yes — and it carries them out"],
-      ["Writes & publishes pages and posts", "No", "Yes — to WordPress, Shopify or Webflow with one-tap approval and Undo, or emailed to your web person"],
+      ["Competitor & sentiment analytics", "Deep: share of voice, sentiment, source analysis", "Who got named instead, question by question"],
+      ["Recommendations", "Yes, ranked recommended actions", "Yes, and it carries them out"],
+      ["Writes & publishes pages and posts", "No", "Yes, to WordPress, Shopify or Webflow with one-tap approval and Undo, or emailed to your web person"],
       ["Fixes structured data, llms.txt, robots.txt, titles", "No", "Yes"],
       ["Google reviews & Business Profile posts", "No", "On Pro: drafts replies and posts; you approve"],
-      ["Catches AI saying wrong facts about you", "Via sentiment and brand analysis", "Weekly fact check — closed, wrong phone, wrong address"],
+      ["Catches AI saying wrong facts about you", "Via sentiment and brand analysis", "Weekly fact check: closed, wrong phone, wrong address"],
       ["Social posts, ads & email", "Outside its focus (AI search analytics)", "Social posts and emails to past customers on Pro; ads on Growth (early access)"],
     ],
     leftGood: {
@@ -382,14 +382,14 @@ export const COMPARES: Compare[] = [
       points: [
         "Daily, granular AI-visibility data across many prompts.",
         "Share of voice, sentiment and source analysis for brands.",
-        "Unlimited seats — built for teams and agencies.",
+        "Unlimited seats, built for teams and agencies.",
         "Fast-growing and well-funded (Berlin-based, $21M Series A).",
       ],
     },
     rightGood: {
       title: "Where Alphaa is different",
       points: [
-        "It doesn’t hand you a chart — it does the fix.",
+        "It doesn’t hand you a chart. It does the fix.",
         "Publishes the page, updates the facts AI reads, answers the reviews.",
         "Runs the rest of your marketing too, not only AI search.",
         "Claude included, no model add-ons.",
@@ -402,21 +402,21 @@ export const COMPARES: Compare[] = [
     ],
     chooseRight: [
       "You run a local business and want your marketing done for you.",
-      "You want AI to recommend you, without another dashboard to read.",
+      "You want AI to name you, without another dashboard to read.",
       "You want one flat price with everything included.",
     ],
     sections: [
       {
         q: "Is Peec AI an analytics tool or an agent?",
         a: [
-          "Peec AI is primarily an analytics platform: it tracks how brands appear in AI answers, benchmarks competitors, analyses the sources AI cites and recommends actions. As of September 2026 its site also describes “agent actions” — ranked recommendations and workflow skills — but the publishing and fixing is still done by your team.",
+          "Peec AI is primarily an analytics platform: it tracks how brands appear in AI answers, benchmarks competitors, analyses the sources AI cites and recommends actions. As of September 2026 its site also describes “agent actions”: ranked recommendations and workflow skills, but the publishing and fixing is still done by your team.",
           "Alphaa is built the other way round: the agent writes the page, updates your structured data and llms.txt, drafts review replies and Google posts, and publishes after you tap approve.",
         ],
       },
       {
         q: "Why does ‘done for you’ matter for a local business?",
         a: [
-          "A dentist or plumber doesn’t have a content team to turn a visibility report into new pages. Knowing you’re missing from ChatGPT doesn’t change the answer — changing what AI can read about you does. That’s the part Alphaa does.",
+          "A dentist or plumber doesn’t have a content team to turn a visibility report into new pages. Knowing you’re missing from ChatGPT doesn’t change the answer. Changing what AI can read about you does. That’s the part Alphaa does.",
         ],
       },
     ],
@@ -451,10 +451,10 @@ export const COMPARES: Compare[] = [
       ["Built for", "Marketers, SMEs and agencies", "Local business owners"],
       ["Price (Sept 2026)", "Lite $29/mo (15 prompts), Standard $189 (100), Premium $489 (400); Enterprise custom", "$99/mo (10 questions), Pro $499 (20 questions, 3 locations), Growth $799 (ads, early access)"],
       ["AI assistants", "ChatGPT, Google AI Overviews, Perplexity, Copilot; Claude, Gemini and AI Mode as add-ons", "ChatGPT, Gemini, Claude and Perplexity, all included"],
-      ["Brand mentions & cited links", "Yes — a core strength", "Yes — who got named, and the pages AI reads"],
+      ["Brand mentions & cited links", "Yes, a core strength", "Yes: who got named, and the pages AI reads"],
       ["Page audits", "GEO URL audits (1,000–10,000/mo by plan)", "23 AI-readiness checks + security checks, weekly"],
-      ["Writes & publishes pages and posts", "No", "Yes — one-tap publish to WordPress, Shopify or Webflow with Undo, or emailed to your web person"],
-      ["Fixes structured data, llms.txt, robots.txt, titles", "No — recommends", "Yes"],
+      ["Writes & publishes pages and posts", "No", "Yes: one-tap publish to WordPress, Shopify or Webflow with Undo, or emailed to your web person"],
+      ["Fixes structured data, llms.txt, robots.txt, titles", "No, recommends", "Yes"],
       ["Google reviews & Business Profile posts", "No", "On Pro: drafts replies and posts; you approve"],
       ["Directory & profile consistency", "No", "Checks your name, phone and address across directories and social profiles"],
       ["Social posts, ads & email", "Outside its focus (AI search monitoring)", "Social posts and emails to past customers on Pro; ads on Growth (early access)"],
@@ -491,13 +491,13 @@ export const COMPARES: Compare[] = [
         q: "Does Otterly.AI fix my website?",
         a: [
           "No. As of September 2026, Otterly.AI monitors how AI assistants mention your brand and which links they cite, and audits pages with GEO recommendations. Making the changes is up to you or your team.",
-          "Alphaa writes the fix and, once you approve, publishes it — directly on WordPress, Shopify or Webflow, or by emailing your web person exactly what to change.",
+          "Alphaa writes the fix and, once you approve, publishes it, directly on WordPress, Shopify or Webflow, or by emailing your web person exactly what to change.",
         ],
       },
       {
         q: "Is Otterly.AI cheaper than Alphaa?",
         a: [
-          "Otterly’s Lite plan is $29 a month for 15 tracked prompts — cheaper if you only want to monitor. Its Standard plan is $189. Alphaa is $99 a month and includes the work: pages, posts, structured data and listings checks (review replies on Pro).",
+          "Otterly’s Lite plan is $29 a month for 15 tracked prompts, cheaper if you only want to monitor. Its Standard plan is $189. Alphaa is $99 a month and includes the work: pages, posts, structured data and listings checks (review replies on Pro).",
         ],
       },
     ],
@@ -521,17 +521,17 @@ export const COMPARES: Compare[] = [
     description:
       "BabyLoveGrowth auto-publishes lots of SEO articles and trades backlinks through its network. Alphaa is an AI agent that runs a local business’s marketing, including getting named by ChatGPT, Gemini, Claude and Perplexity, with your approval on everything. An honest comparison.",
     h1: "Alphaa vs. BabyLoveGrowth.",
-    h1Quiet: "More articles, or the right ones — without the risk.",
+    h1Quiet: "More articles, or the right ones, without the risk.",
     tldr:
       "The main difference between Alphaa and BabyLoveGrowth is volume versus local focus. BabyLoveGrowth is a content autopilot: it publishes dozens of SEO articles a month and exchanges backlinks through its customer network. Alphaa is an AI agent that runs a local business’s marketing: fewer, targeted posts answering the questions AI isn’t naming you for, plus reviews, listings and fixes, every change approved by you and undoable. Social media and email are on Pro; ads are on the Growth plan (early access).",
     rows: [
       ["What it is", "Automated SEO/AEO content + backlink platform", "AI agent that runs a local business’s marketing"],
       ["Price (Sept 2026)", "Listed from $49/mo (Grow, 30 articles) and $199/mo (Scale, 120 articles); 3-day trial", "$99/mo (Starter), $499 (Pro, 3 locations), $799 (Growth with ads, early access)"],
-      ["Articles", "High volume — 30 to 120 a month, 50+ languages", "2 (Starter) or 4 (Pro) a month, each answering a question the AIs don’t name you for"],
-      ["Publishing", "Automatic to WordPress, Shopify, Webflow and more", "WordPress, Shopify and Webflow today (Wix coming soon) — you approve, or turn on auto-publish (Pro); every change has Undo"],
-      ["Backlinks", "Automated link exchange between customers’ sites", "None — we don’t trade links (see below)"],
+      ["Articles", "High volume: 30 to 120 a month, 50+ languages", "2 (Starter) or 4 (Pro) a month, each answering a question the AIs don’t name you for"],
+      ["Publishing", "Automatic to WordPress, Shopify, Webflow and more", "WordPress, Shopify and Webflow today (Wix coming soon). You approve, or turn on Autopilot (Pro); every change has Undo"],
+      ["Backlinks", "Automated link exchange between customers’ sites", "None. Alphaa doesn’t trade links (see below)"],
       ["Reddit & Quora", "Suggests comments that mention your brand", "Drafts helpful replies that say plainly you own the business"],
-      ["AI tracking", "ChatGPT, Claude, Perplexity, Gemini (10–50 prompts)", "ChatGPT, Gemini, Claude, Perplexity — 10–20 customer questions weekly, plus a check for wrong facts"],
+      ["AI tracking", "ChatGPT, Claude, Perplexity, Gemini (10–50 prompts)", "ChatGPT, Gemini, Claude, Perplexity: 10–20 customer questions weekly, plus a check for wrong facts"],
       ["Google reviews & Business Profile", "Not listed", "On Pro: drafts review replies and posts; asks customers for reviews"],
       ["Listings & directories", "Not listed", "Bing Places, Apple, social profiles, and your details across directories"],
       ["Social posts, ads & email", "Outside its focus (content and backlinks)", "Social posts and emails to past customers on Pro; ads on Growth (early access)"],
@@ -549,10 +549,10 @@ export const COMPARES: Compare[] = [
     rightGood: {
       title: "Where Alphaa is different",
       points: [
-        "Runs a local business’s marketing: reviews, Google profile, listings, content.",
+        "Runs a local business’s marketing: reviews, Google listing, listings, content.",
         "Targets the exact questions AI isn’t naming you for.",
         "No link schemes, no undisclosed brand mentions.",
-        "You approve changes — and can undo any of them.",
+        "You approve changes, and can undo any of them.",
       ],
     },
     chooseLeft: [
@@ -575,7 +575,7 @@ export const COMPARES: Compare[] = [
       {
         q: "Does more content mean more AI visibility?",
         a: [
-          "Not by itself. Google’s policies also warn against “scaled content abuse” — mass-produced pages that add little value. For a local business, a handful of pages that answer real customer questions, plus accurate facts across the web, usually moves AI answers more than dozens of generic articles.",
+          "Not by itself. Google’s policies also warn against “scaled content abuse”: mass-produced pages that add little value. For a local business, a handful of pages that answer real customer questions, plus accurate facts across the web, usually moves AI answers more than dozens of generic articles.",
         ],
       },
     ],
@@ -583,7 +583,7 @@ export const COMPARES: Compare[] = [
       { q: "Is Alphaa a BabyLoveGrowth alternative?", a: "For local businesses that want their marketing run for them, with AI recommendations, reviews, listings and approvals, yes. For high-volume multilingual content, BabyLoveGrowth is built for that." },
       { q: "How much does BabyLoveGrowth cost?", a: "Its pricing page (September 2026) lists Grow from $49/month with 30 articles and Scale from $199/month with 120 articles, with a 3-day trial and a 90-day money-back guarantee." },
       { q: "Does Alphaa build backlinks?", a: "No. Alphaa doesn’t buy or trade links, because Google’s spam policies treat excessive link exchanges as a link scheme. It helps you get listed and mentioned on the pages AI actually reads." },
-      { q: "Does Alphaa publish automatically?", a: "Only if you want it to. By default you approve each post; Pro can turn on auto-publish for posts with no missing facts. Every change can be undone." },
+      { q: "Does Alphaa publish automatically?", a: "Only if you want it to. By default you approve each post; Pro can turn on Autopilot for posts with no missing facts. Every change can be undone." },
     ],
     sources: [
       { label: "BabyLoveGrowth", url: "https://www.babylovegrowth.ai/en" },
@@ -611,10 +611,10 @@ export const COMPARES: Compare[] = [
       ["What it is", "SEO and marketing research suite", "AI agent that runs your marketing"],
       ["Built for", "Marketers, SEOs, agencies", "Local business owners"],
       ["Price (Sept 2026)", "From $139/month billed monthly (SEO plan); higher tiers to $549", "$99/month. Pro $499, Growth $799 (early access)"],
-      ["AI search tracking", "Yes — Google, ChatGPT, Perplexity, Gemini and more", "Yes — ChatGPT, Gemini, Claude, Perplexity, weekly"],
+      ["AI search tracking", "Yes: Google, ChatGPT, Perplexity, Gemini and more", "Yes: ChatGPT, Gemini, Claude, Perplexity, weekly"],
       ["Keyword & backlink research", "Deep, industry-leading", "No"],
       ["Who does the fixes", "You or your team", "Alphaa drafts them; you approve"],
-      ["Learning curve", "Steep — many tools and reports", "None — it talks to you in plain English"],
+      ["Learning curve", "Steep: many tools and reports", "None. It talks to you in plain English"],
       ["Local-business checks", "Local SEO tools available", "23 AI-readiness checks on your site, every week"],
       ["Social & ads", "Tools in the suite for your team to run", "Pro: Alphaa writes the social posts, ready to publish in one tap. Ads: Growth plan (early access)"],
     ],
@@ -630,7 +630,7 @@ export const COMPARES: Compare[] = [
     rightGood: {
       title: "Where Alphaa is different",
       points: [
-        "It doesn’t hand you a to-do list — it does the to-dos.",
+        "It doesn’t hand you a to-do list. It does the to-dos.",
         "No dashboards to learn. You approve in one tap.",
         "Priced and built for one local business.",
         "Covers Claude as well as ChatGPT, Gemini and Perplexity.",
@@ -681,12 +681,12 @@ export const COMPARES: Compare[] = [
     h1: "Alphaa vs. Ahrefs.",
     h1Quiet: "Data on the problem, or the problem fixed.",
     tldr:
-      "The main difference between Alphaa and Ahrefs is that Ahrefs is a research platform for SEO professionals — backlinks, keywords and, with Brand Radar, AI mentions — while Alphaa is an AI agent that runs a local business’s marketing. Ahrefs tells experts what’s happening; Alphaa makes the changes, from $99 a month.",
+      "The main difference between Alphaa and Ahrefs is that Ahrefs is a research platform for SEO professionals: backlinks, keywords and, with Brand Radar, AI mentions, while Alphaa is an AI agent that runs a local business’s marketing. Ahrefs tells experts what’s happening; Alphaa makes the changes, from $99 a month.",
     rows: [
       ["What it is", "SEO research platform", "AI agent that runs your marketing"],
       ["Built for", "SEO professionals and marketing teams", "Local business owners"],
       ["Price (Sept 2026)", "Lite $129, Standard $249, Advanced $449/month; Brand Radar AI add-on from $199/month", "$99/month. Pro $499, Growth $799 (early access)"],
-      ["AI mention tracking", "Yes, via Brand Radar", "Yes — ChatGPT, Gemini, Claude, Perplexity, weekly"],
+      ["AI mention tracking", "Yes, via Brand Radar", "Yes: ChatGPT, Gemini, Claude, Perplexity, weekly"],
       ["Backlink index", "One of the largest available", "No"],
       ["Who does the fixes", "You or your team", "Alphaa drafts them; you approve"],
       ["Local-business checks", "Site audit (general)", "23 AI-readiness checks built for local businesses"],
@@ -756,8 +756,8 @@ export const COMPARES: Compare[] = [
       ["What it is", "Enterprise listings, reviews and pages platform", "AI agent that runs your marketing"],
       ["Built for", "Multi-location brands with a marketing team", "Local businesses, 1–3 locations"],
       ["Price", "Custom quote, typically billed annually", "$99/month. Pro $499, Growth $799 (early access). Month to month"],
-      ["Directory syncing", "200+ publishers — a real strength", "No; checks your profiles are linked and consistent"],
-      ["AI visibility", "Yes, via Scout", "Yes — ChatGPT, Gemini, Claude, Perplexity, weekly"],
+      ["Directory syncing", "200+ publishers, a real strength", "No; checks your profiles are linked and consistent"],
+      ["AI visibility", "Yes, via Scout", "Yes: ChatGPT, Gemini, Claude, Perplexity, weekly"],
       ["Who does the work", "Your team runs the platform", "Alphaa drafts it; you approve"],
       ["Website fixes", "Yext Pages for location pages", "FAQs, structured data and llms.txt for your existing site"],
     ],
@@ -783,7 +783,7 @@ export const COMPARES: Compare[] = [
       {
         q: "Are directories still important for AI?",
         a: [
-          "Consistent listings still help, because AI assistants cross-check facts. But customers increasingly ask an AI instead of browsing a directory — so what matters is whether the AI names you.",
+          "Consistent listings still help, because AI assistants cross-check facts. But customers increasingly ask an AI instead of browsing a directory, so what matters is whether the AI names you.",
         ],
       },
     ],
@@ -811,14 +811,14 @@ export const COMPARES: Compare[] = [
     h1: "Alphaa vs. BrightLocal.",
     h1Quiet: "From the Map Pack to every answer engine.",
     tldr:
-      "The main difference between Alphaa and BrightLocal is who does the work. BrightLocal is a local SEO toolkit — rank tracking, citations, reviews and now AI visibility tracking — mainly used by agencies and marketers. Alphaa is an AI agent that runs the marketing for a local business owner, AI search included, from a flat $99 a month.",
+      "The main difference between Alphaa and BrightLocal is who does the work. BrightLocal is a local SEO toolkit: rank tracking, citations, reviews and now AI visibility tracking, mainly used by agencies and marketers. Alphaa is an AI agent that runs the marketing for a local business owner, AI search included, from a flat $99 a month.",
     rows: [
       ["What it is", "Local SEO platform", "AI agent that runs your marketing"],
       ["Built for", "Agencies and local marketers", "Local business owners"],
-      ["Price (Sept 2026)", "Track, Manage, Grow plans — price on request; 14-day free trial; Managed SEO $1,299/month", "$99/month. Pro $499, Growth $799 (early access)"],
-      ["Google rank tracking", "Yes — local grids and rankings", "No; focus is getting you customers from Google and AI answers"],
+      ["Price (Sept 2026)", "Track, Manage, Grow plans: price on request; 14-day free trial; Managed SEO $1,299/month", "$99/month. Pro $499, Growth $799 (early access)"],
+      ["Google rank tracking", "Yes: local grids and rankings", "No; focus is getting you customers from Google and AI answers"],
       ["Citation building", "Yes, from $2 per citation", "No; checks your profiles are linked and consistent"],
-      ["AI visibility", "Yes — Local AI Visibility Tracker (ChatGPT and Google AI)", "Yes — ChatGPT, Gemini, Claude, Perplexity, weekly"],
+      ["AI visibility", "Yes: Local AI Visibility Tracker (ChatGPT and Google AI)", "Yes: ChatGPT, Gemini, Claude, Perplexity, weekly"],
       ["Who does the fixes", "You or your agency", "Alphaa drafts them; you approve"],
       ["Social posts, ads & email", "Outside its focus (local SEO)", "Social posts and email on Pro; ads on Growth (early access)"],
     ],
@@ -863,14 +863,14 @@ export const COMPARES: Compare[] = [
     h1: "Alphaa vs. Whitespark.",
     h1Quiet: "Citations built, or answers won.",
     tldr:
-      "The main difference between Alphaa and Whitespark is focus. Whitespark offers well-regarded local SEO tools and services — citation building, local rank tracking and review generation — priced per product. Alphaa is an AI agent that runs a local business’s marketing: it gets you named in ChatGPT, Gemini, Claude and Perplexity answers and writes the fixes and posts for you, from a flat $99 a month.",
+      "The main difference between Alphaa and Whitespark is focus. Whitespark offers well-regarded local SEO tools and services: citation building, local rank tracking and review generation, priced per product. Alphaa is an AI agent that runs a local business’s marketing: it gets you named in ChatGPT, Gemini, Claude and Perplexity answers and writes the fixes and posts for you, from a flat $99 a month.",
     rows: [
       ["What it is", "Local SEO tools and citation services", "AI agent that runs your marketing"],
       ["Built for", "Local SEOs, agencies and hands-on owners", "Local business owners"],
       ["Price (Sept 2026)", "Per product: Local Rank Tracker $14–$200/mo, Citation Finder $33–$149/mo, Reputation Builder $79/mo per location; citation packages $20–$999 one-time", "$99/month. Pro $499, Growth $799 (early access)"],
-      ["Citation building", "Yes — a core strength", "No"],
+      ["Citation building", "Yes, a core strength", "No"],
       ["Google rank tracking", "Yes, incl. ranking grids", "No; focus is getting you customers from Google and AI answers"],
-      ["AI answer tracking", "Not listed on its pricing page", "Yes — ChatGPT, Gemini, Claude, Perplexity, weekly"],
+      ["AI answer tracking", "Not listed on its pricing page", "Yes: ChatGPT, Gemini, Claude, Perplexity, weekly"],
       ["Who does the fixes", "You, or Whitespark’s services for citations", "Alphaa drafts them; you approve"],
       ["Social posts, ads & email", "Outside its focus (local SEO)", "Social posts and email on Pro; ads on Growth (early access)"],
     ],
@@ -892,7 +892,7 @@ export const COMPARES: Compare[] = [
       {
         q: "Do citations help with AI answers?",
         a: [
-          "Consistent citations help AI assistants trust your facts. Whitespark’s 2026 ranking-factors report found local and AI search signals now largely overlap. But AI also needs your own site to state your facts clearly — which is what Alphaa checks and fixes.",
+          "Consistent citations help AI assistants trust your facts. Whitespark’s 2026 ranking-factors report found local and AI search signals now largely overlap. But AI also needs your own site to state your facts clearly, which is what Alphaa checks and fixes.",
         ],
       },
     ],

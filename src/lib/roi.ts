@@ -83,7 +83,7 @@ export function roiLines(r: Roi): string[] {
   const visits = r.gaVisits ?? (r.pluginVisits ? { total: r.pluginVisits.total, bySource: r.pluginVisits.bySource } : null)
   if (visits && visits.total > 0) {
     const top = Object.entries(visits.bySource).sort((a, b) => b[1] - a[1]).map(([k, v]) => `${k} ${v}`).join(", ")
-    lines.push(`AI assistants sent ${plural(visits.total, "person", "people")} to your website this week — ${top}.${r.pluginVisits && !r.gaVisits ? trend(r.pluginVisits.total, r.pluginVisits.prev) : ""}`)
+    lines.push(`AI assistants sent ${plural(visits.total, "person", "people")} to your website this week: ${top}.${r.pluginVisits && !r.gaVisits ? trend(r.pluginVisits.total, r.pluginVisits.prev) : ""}`)
   } else if (visits) {
     lines.push("No visitors came from an AI assistant this week yet. I count every one the moment it happens.")
   }
@@ -100,7 +100,7 @@ export function roiLines(r: Roi): string[] {
   } else if (r.named) lines.push(`${r.named.count} of ${r.named.of} AI assistants named you in my latest check.`)
   if (r.traffic && r.traffic.sessions > 0) {
     const top = r.traffic.channels.map((c) => `${c.name} ${c.sessions}`).join(", ")
-    lines.push(`Your website had ${plural(r.traffic.sessions, "visit", "visits")} this week${trend(r.traffic.sessions, r.traffic.prev)} — ${top}.`)
+    lines.push(`Your website had ${plural(r.traffic.sessions, "visit", "visits")} this week${trend(r.traffic.sessions, r.traffic.prev)}: ${top}.`)
   }
   return lines
 }

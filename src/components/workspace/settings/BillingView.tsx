@@ -7,6 +7,7 @@ import { UpgradeButton } from "@/app/(dashboard)/dashboard/upgrade/UpgradeButton
 import { PortalButton } from "./PortalButton"
 import { SettingsTabs } from "./SettingsTabs"
 import type { BillingSummary } from "@/lib/billing-summary"
+import type { WorkSoFar } from "@/lib/work-so-far"
 import "./settings.css"
 
 // Plan & billing: which plan, what it costs, when the next charge is and which card pays, then
@@ -17,6 +18,8 @@ export type BillingData = {
   planName: string | null
   shopifyUrl: string | null
   adAccounts: { extra: number; monthly: number; annual: number; plan: number } | null
+  /** What I've done for this brand so far (real counts), shown before they cancel. */
+  work?: WorkSoFar | null
 }
 
 const DATE: Intl.DateTimeFormatOptions = { month: "long", day: "numeric", year: "numeric" }
@@ -30,11 +33,30 @@ function statusPill(s: BillingSummary): { tone: Tone; text: string } | null {
   if (s.endsAt) return { tone: "warn", text: `Ends ${day(s.endsAt)}` }
   if (s.status === "past_due" || s.status === "unpaid") return { tone: "bad", text: "Payment failed" }
   if (s.status === "active" || s.status === "trialing") return { tone: "ok", text: "Active" }
-  return { tone: "idle", text: s.status }
+  return { tone: "idle", text: STATUS_WORD[s.status] ?? "Not active" }
+}
+// Stripe's own status words never reach the screen.
+const STATUS_WORD: Record<string, string> = { canceled: "Cancelled", incomplete: "Payment not finished", incomplete_expired: "Payment not finished", paused: "Paused" }
+
+const plural = (n: number, one: string, many: string) => `${n.toLocaleString("en-US")} ${n === 1 ? one : many}`
+
+/** "Since March 3 I’ve written 12 posts, answered 4 reviews and run 9 AI checks for you." Only what is really there. */
+function workLines(w: WorkSoFar | null | undefined): { did: string | null; now: string[] } {
+  if (!w) return { did: null, now: [] }
+  const parts = [w.posts ? `written ${plural(w.posts, "post", "posts")}` : "", w.replies ? `answered ${plural(w.replies, "review", "reviews")}` : "", w.checks ? `run ${plural(w.checks, "AI check", "AI checks")}` : ""].filter(Boolean)
+  const list = parts.length <= 1 ? parts.join("") : `${parts.slice(0, -1).join(", ")} and ${parts[parts.length - 1]}`
+  const since = new Date(w.since).toLocaleDateString("en-US", { month: "long", day: "numeric" })
+  const now = [
+    w.naming ? `${w.naming} of the four AIs ${w.naming === 1 ? "names" : "name"} you now.` : "",
+    w.waiting ? `${plural(w.waiting, "draft is", "drafts are")} finished and waiting for your OK.` : "",
+  ].filter(Boolean)
+  return { did: list ? `Since ${since} I’ve ${list} for you.` : null, now }
 }
 
 export function BillingView({ data }: { data: BillingData }) {
   const { summary: s, shopifyUrl, adAccounts } = data
+  const work = workLines(data.work)
+  const failed = s.status === "past_due" || s.status === "unpaid"
   const [asking, setAsking] = useState(false)
   const [busy, setBusy] = useState(false)
   const [error, setError] = useState<string | null>(null)
@@ -77,12 +99,14 @@ export function BillingView({ data }: { data: BillingData }) {
               {s.source === "shopify" && <p className="xs-hero__p">Billed through Shopify. Change or cancel it in Shopify.</p>}
               {s.source === "none" && <p className="xs-hero__p">Pick a plan and I start on your marketing the same day.</p>}
               {price && <p className="xs-hero__p"><b>{price}</b>{s.discounted ? " before your discount" : ""}{s.extraAdAccounts ? `, including ${s.extraAdAccounts} extra ad account${s.extraAdAccounts === 1 ? "" : "s"}` : ""}</p>}
+              {stripe && failed && !s.endsAt && <p className="xs-hero__p" role="status">Your last payment didn’t go through. This is usually an expired card. I’m still working. Update your card and I’ll try the payment again.</p>}
               {stripe && (s.nextChargeAt || s.endsAt) && (
                 <p className="xs-hero__p">{s.endsAt ? <>Your plan stays on until <b>{day(s.endsAt)}</b>. No more charges after that.</> : <>Next charge on <b>{day(s.nextChargeAt!)}</b>{s.card ? <> to your {BRAND[s.card.brand] ?? s.card.brand} ending <b>{s.card.last4}</b></> : null}.</>}</p>
               )}
             </div>
             <div className="xs-row">
-              {s.source !== "comped" && <Button variant="primary" href={s.source === "shopify" && shopifyUrl ? shopifyUrl : "/dashboard/upgrade"}>{s.source === "none" ? "See the plans" : "Change plan"}</Button>}
+              {stripe && failed && !s.endsAt && <PortalButton flow="card" variant="primary">Update my card</PortalButton>}
+              {s.source !== "comped" && <Button variant={stripe && failed && !s.endsAt ? "secondary" : "primary"} href={s.source === "shopify" && shopifyUrl ? shopifyUrl : "/dashboard/upgrade"}>{s.source === "none" ? "See the plans" : "Change plan"}</Button>}
               {s.source === "comped" && <Button href="/dashboard/upgrade">See the plans</Button>}
             </div>
           </div>
@@ -129,9 +153,14 @@ export function BillingView({ data }: { data: BillingData }) {
         onClose={() => setAsking(false)}
         busy={busy}
         danger
-        title="Cancel your plan?"
-        text={`I stop new work at the end of this billing period${s.nextChargeAt ? `, on ${day(s.nextChargeAt)}` : ""}. Nothing is charged after that, and anything already published stays live. Next, Stripe asks you to confirm.`}
-        confirmLabel="Continue to cancel"
+        title="Before you go"
+        text={<>
+          {work.did && <span className="xs-loss">{work.did}</span>}
+          {work.now.map((l) => <span key={l} className="xs-loss">{l}</span>)}
+          <span className="xs-loss">If you cancel, I stop{s.nextChargeAt ? ` on ${day(s.nextChargeAt)}` : " at the end of this billing period"}: no more weekly AI checks, no new posts{data.work?.waiting ? ", and those drafts stay unpublished" : ""}. Nothing is charged after that, and anything already published stays live.</span>
+          <span className="xs-loss">Next, Stripe asks you to confirm.</span>
+        </>}
+        confirmLabel="Cancel anyway"
         cancelLabel="Keep my plan"
         onConfirm={() => void cancel()}
       />

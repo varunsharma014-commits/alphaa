@@ -85,7 +85,7 @@ export const weekReady = (fr: FirstRun) => !isWorking(fr) && weekStep(fr)?.statu
 const MADE: FirstRunMade[] = [
   { kind: "page", id: "sample-page", title: "Sample page: How much does teeth whitening cost in Kanata?", thumb: "/blog-covers/about-page-for-ai-search.jpg", href: "#", fromFreeCheck: true },
   { kind: "social", id: "sample-social", title: "Sample post: Three questions to ask before you whiten", thumb: null, href: "#", fromFreeCheck: true },
-  { kind: "google", id: "sample-google", title: "Sample Google update: New patient hours this month", thumb: null, href: "#", fromFreeCheck: true },
+  { kind: "google", id: "sample-google", title: "Sample Google post: New patient hours this month", thumb: null, href: "#", fromFreeCheck: true },
   { kind: "idea", id: "sample-idea", title: "Sample idea: A page on whitening for sensitive teeth", thumb: null, href: "#", fromFreeCheck: false },
 ]
 const step = (key: FirstRunStepKey, label: string, status: FirstRunStatus, detail?: string, href?: string): FirstRunStep => ({ key, label, status, detail, href })

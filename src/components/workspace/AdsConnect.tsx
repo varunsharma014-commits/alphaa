@@ -1,5 +1,6 @@
 "use client"
 
+import { friendlyError } from "@/lib/errors"
 import { useState } from "react"
 import type { ManagerState } from "@/lib/gads/manager"
 import { adsView, bothNote, type AdsChoice } from "@/lib/needs-rules"
@@ -43,7 +44,7 @@ export function AdsConnect({ focus = null, preview, choice: initial = null, conn
     const res = await fetch("/api/workspace/needs", { method: "POST", headers: { "Content-Type": "application/json" }, body: JSON.stringify({ op: "ads", choice: c }) }).catch(() => null)
     const d = (await res?.json().catch(() => null)) as { error?: string } | null
     setBusy(null)
-    if (!res?.ok) return toast(d?.error ?? "That didn’t save. Try again.")
+    if (!res?.ok) return toast(friendlyError(d?.error, "That didn’t save. Try again."))
     setChoice(c)
   }
 

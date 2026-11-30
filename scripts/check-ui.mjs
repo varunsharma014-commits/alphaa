@@ -2,7 +2,8 @@
 // UI acceptance check for workspace pages (package 0, 2026-11-28).
 // Usage: node scripts/check-ui.mjs <file> [file…]     (exit 1 when something is found)
 // Flags retired components/styles, solid black status, owner-copy dashes and third-person "we/us/alphaa"
-// in JSX text and string literals. It is a helper, not a parser: read each hit before changing it.
+// in JSX text and string literals, plus the retired copy terms (CLAUDE.md "Copy glossary") and raw error strings.
+// It is a helper, not a parser: read each hit before changing it.
 import { readFileSync } from "node:fs"
 
 const RULES = [
@@ -15,6 +16,20 @@ const RULES = [
   { re: /["'`>][^"'`<\n]*\b[Aa]lphaa (is|will|publishes|sends|checks|writes|pulls|keeps)\b/, why: "third-person 'Alphaa does…' (the agent speaks as I)" },
   { re: /Loading…|Loading\.\.\./, why: "loading text: use <Skeleton>" },
   { re: /style=\{\{[^}]*fontSize:\s*1[0-9](\.5)?\b/, why: "hand-set font size: use the --x-fs-* tokens or a ds component" },
+  // Copy glossary (CLAUDE.md "Copy glossary", language audit 2026-11-30): one name per thing.
+  { re: /["'`>][^"'`<\n]*\b[Aa]uto-(approve|publish)\b/, why: "retired term: say Autopilot (capital A, only for the publish-without-asking switch)" },
+  { re: /["'`>][^"'`<\n]*\b(GMB|GBP(?! ?\d)|Google profile|Google My Business)\b/, why: "retired term: say Google listing" },
+  { re: /["'`>][^"'`<\n]*Google Business Profile(?! listing| API|”|\))/, why: "say Google listing (a public SEO page may say “Google Business Profile listing” on first mention; the connect step may name it once)" },
+  { re: /["'`>][^"'`<\n]*Google (listing )?updates?\b/, why: "retired term: say Google post" },
+  { re: /["'`>][^"'`<\n]*\b(AI engines?|search bots|AI crawlers)\b/, why: "say the four AIs (ChatGPT, Gemini, Claude, Perplexity) or AI assistants" },
+  { re: /["'`>][^"'`<\n]*\b(free scan|visibility scan|AI Visibility Scan)\b/, why: "retired term: say free AI check" },
+  { re: /["'`>][^"'`<\n]*\b(recommend(s|ed|ing)? you|AIs recommend)\b/, why: "I measure whether an AI NAMES the business: say name / names you" },
+  { re: /["'`>][^"'`<\n]*\b([Ww]eekly [Bb]riefings?|weekly report)\b/, why: "say Monday report (the weekly email and its archive)" },
+  { re: /["'`>][^"'`<\n]*\b(rivals?|team seats?)\b/, why: "say competitors / team members" },
+  { re: /["'`>][^"'`<\n]*\b(TikTok|[Ff]ree trial|[Tt]rial ends|left in trial)\b/, why: "stale: there is no trial and no TikTok posting" },
+  { re: /["'`>][^"'`<\n]*(Named instead of you|Great news!|Nothing (yet|logged|posted yet|went out)|\b0 of 4\b)/, why: "discouraging framing: say what I am doing about it and offer one action" },
+  { re: /error:\s*["'`](Unauthorized|Bad request|Invalid (JSON|input|request)|User not found|Not found|No GMB account connected|Failed to [^"'`]*)["'`]/, why: "raw error: answer with apiError(code) from lib/api-error.ts (sentences live in lib/errors.ts)" },
+  { re: /\.error (\?\?|\|\|) ["'`][^"'`]/, why: "show errors through friendlyError(x.error, fallback) from lib/errors.ts" },
 ]
 
 const files = process.argv.slice(2)

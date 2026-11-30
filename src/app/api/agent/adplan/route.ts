@@ -1,5 +1,6 @@
 export const dynamic = "force-dynamic"
 
+import { apiError } from "@/lib/api-error"
 import { checkQuota } from "@/lib/quotas"
 import { NextResponse } from "next/server"
 import { z } from "zod"
@@ -13,14 +14,14 @@ const body = z.object({ op: z.enum(["make", "status"]) })
 
 export async function GET() {
   const user = await currentUser()
-  if (!user) return NextResponse.json({ error: "Unauthorized" }, { status: 401 })
+  if (!user) return apiError("signed_out")
   return NextResponse.json({ messages: await adPlanMessages(user) })
 }
 
 export async function POST(req: Request) {
   const user = await currentUser()
-  if (!user) return NextResponse.json({ error: "Unauthorized" }, { status: 401 })
-  if (!hasPro(user)) return NextResponse.json({ error: "Your ad plan comes with the Pro plan." }, { status: 403 })
+  if (!user) return apiError("signed_out")
+  if (!hasPro(user)) return NextResponse.json({ error: "I write your ad plan on Pro. Running the ads comes with Growth." }, { status: 403 })
   let input: z.infer<typeof body>
   try { input = body.parse(await req.json()) } catch { return NextResponse.json({ error: "That doesn’t look right." }, { status: 400 }) }
   if (input.op === "make" && !strategyRunning(user.id)) {

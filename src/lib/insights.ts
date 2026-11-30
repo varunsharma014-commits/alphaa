@@ -169,7 +169,7 @@ export async function gatherInsights(userId: string): Promise<{ lines: Omit<Insi
 const Schema = z.object({
   ideas: z.array(z.object({
     title: z.string().describe("The headline or topic of the piece, specific to this business"),
-    format: z.enum(["blog", "google", "social"]).describe("blog = website article; google = Google listing update; social = Facebook/Instagram/LinkedIn post"),
+    format: z.enum(["blog", "google", "social"]).describe("blog = website article; google = Google post; social = Facebook/Instagram/LinkedIn post"),
     why: z.string().describe("One sentence: why this, citing what the data shows"),
     keys: z.array(z.string()).describe("The fact keys this idea rests on"),
   })),
@@ -195,7 +195,7 @@ export async function ideasFrom(userId: string, facts: InsightLine[]): Promise<I
 
 From the facts below, suggest 3 to 5 things to create next. Each must build on what the data says is working, fix what isn't, or answer what competitors or AI answers show customers want.
 - blog: a website article that answers a question customers search for or ask AI.
-- google: a short Google listing update (local, timely, a service).
+- google: a short Google post (local, timely, a service).
 - social: a Facebook/Instagram/LinkedIn post. Only suggest social if there are social facts or a clear reason.
 Facts keyed trend:rise:… are Google searches rising in this niche and trend:forum:… are forum threads customers are replying to: an idea that answers one is timely. Never quote a thread or name its posters.
 Rules: cite the fact keys you used in "keys", never in the text. Titles must not promise facts the data doesn't give (hours, prices, offers, insurance, years): ask the question instead ("What does Invisalign cost in Austin?"). In "why", use only numbers that appear in those facts, and say it plainly (e.g. "“dentist open saturday” is seen 140 times but you're just off page one"). Never say "best", "#1" or "leading". Don't repeat these recent posts: ${recent.map((r) => r.title).join("; ") || "none"}.

@@ -1,6 +1,7 @@
 export const dynamic = "force-dynamic"
 export const maxDuration = 60
 
+import { apiError } from "@/lib/api-error"
 import { NextResponse } from "next/server"
 import { auth } from "@/lib/auth"
 import { db } from "@/lib/db"
@@ -11,10 +12,10 @@ import { checkSite, type SiteCheck } from "@/lib/site-check"
 // migration). Reused for 24h so opening the thread is instant after the first run.
 export async function POST(req: Request) {
   const { userId: clerkId } = await auth()
-  if (!clerkId) return NextResponse.json({ error: "Unauthorized" }, { status: 401 })
+  if (!clerkId) return apiError("signed_out")
   const user = await db.user.findUnique({ where: { clerkId } })
-  if (!user) return NextResponse.json({ error: "User not found" }, { status: 404 })
-  if (!user.websiteUrl) return NextResponse.json({ error: "No website on file" }, { status: 400 })
+  if (!user) return apiError("no_account")
+  if (!user.websiteUrl) return apiError("no_website")
 
   const force = new URL(req.url).searchParams.get("force") === "1"
   const cached = await db.mockActivity.findFirst({ where: { userId: user.id, type: "site_check" }, orderBy: { createdAt: "desc" } })
@@ -33,7 +34,7 @@ export async function POST(req: Request) {
     data: {
       userId: user.id,
       type: "site_check",
-      title: `Read ${check.domain} the way AI does — ${check.passed} of ${check.total} checks pass`,
+      title: `Read ${check.domain} the way AI does: ${check.passed} of ${check.total} checks pass`,
       metadata: check as unknown as object,
     },
   })

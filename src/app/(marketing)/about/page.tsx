@@ -52,7 +52,7 @@ export default function AboutPage() {
             <li>Writes blog posts in the owner&apos;s voice.</li>
             <li>Fixes the website for Google and AI search: it checks 23 things AI reads, from crawler access to structured facts, and writes FAQ answers, structured data and llms.txt.</li>
             <li>Asks ChatGPT, Gemini, Claude and Perplexity the questions customers ask, and reports who got named.</li>
-            <li>On the Pro plan: writes Google Business Profile posts and social media posts with images in the business&apos;s brand, ready to publish in one tap, replies to reviews, tracks leads and writes emails that bring past customers back, ready to send in the business&apos;s own email platform.</li>
+            <li>On the Pro plan: writes Google posts for the business&apos;s Google Business Profile listing and social media posts with images in the business&apos;s brand, ready to publish in one tap, replies to reviews, tracks leads and writes emails that bring past customers back, ready to send in the business&apos;s own email platform.</li>
             <li>On the Growth plan (early access): runs Google or Meta ads for 1 ad account, when ads open.</li>
             <li>Sends one short, plain-English note: what it did, what worked, and what needs a yes.</li>
           </ul>
@@ -83,7 +83,7 @@ export default function AboutPage() {
           <p>Alphaa is not affiliated with alphaa.ai or with OpenAI, Anthropic, Google or Perplexity.</p>
         </div>
       </Section>
-      <FinalCta title={<>Running a business is hard.<br /><span>Alphaa can help!</span></>} sub="Month to month. Cancel online in a minute." />
+      <FinalCta title={<>You run the business.<br /><span>I’ll run the marketing.</span></>} sub="Month to month. Cancel online in a minute." />
       </Frame>
     </V3Page>
   )

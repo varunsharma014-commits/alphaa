@@ -1,4 +1,5 @@
 export const dynamic = "force-dynamic"
+import { apiError } from "@/lib/api-error"
 import { NextRequest, NextResponse } from "next/server"
 import { DEFAULT_CHOICE, signupPath } from "@/lib/plan-intent"
 import { z } from "zod"
@@ -74,7 +75,7 @@ export async function POST(req: NextRequest) {
     return NextResponse.json({ ok: true })
   } catch (err: unknown) {
     if (err && typeof err === "object" && "name" in err && err.name === "ZodError") {
-      return NextResponse.json({ error: "Invalid input" }, { status: 400 })
+      return apiError("bad_request")
     }
     console.error("email-report error:", err instanceof Error ? err.message : String(err))
     return NextResponse.json({ error: "Could not send report" }, { status: 500 })

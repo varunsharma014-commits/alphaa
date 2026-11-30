@@ -1,5 +1,6 @@
 "use client"
 
+import { friendlyError } from "@/lib/errors"
 import { useCallback, useEffect, useRef, useState } from "react"
 import { useRouter } from "next/navigation"
 import type { ManagerState } from "@/lib/gads/manager"
@@ -44,7 +45,7 @@ export function GoogleManagerCard({ focus = false, preview }: { focus?: boolean;
     const d = (await res?.json().catch(() => null)) as Reply | null
     if (!quiet) setBusy(null)
     if (!res?.ok || !d) {
-      if (!quiet) setError(d?.error ?? "That didn’t go through. Nothing changed.")
+      if (!quiet) setError(friendlyError(d?.error, "That didn’t go through. Nothing changed."))
       return null
     }
     const was = state?.step

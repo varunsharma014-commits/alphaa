@@ -18,10 +18,10 @@ export const market: Market = {
     fine: "Your first check is free. No card needed. Month to month.",
     arrows: ["it's live, have a go", "your real answers, in 60s"],
     greet: {
-      work: { title: "What I do for you, every week", steps: ["Write your Google Business Profile posts and blog posts, in your voice", "Draft replies to your reviews", "Fix your website so Google and AI can read it", "Check what ChatGPT, Gemini, Claude and Perplexity say about you", "Send you a short weekly briefing: what I did, what's waiting for your yes"] },
+      work: { title: "What I do for you, every week", steps: ["Write your blog posts, in your voice", "On Pro: write your Google posts and draft replies to your reviews", "Fix your website so Google and AI can read it", "Check what ChatGPT, Gemini, Claude and Perplexity say about you", "Send you a short Monday report: what I did, what's waiting for your OK"] },
       startHere: "Start here",
       lines: [
-        "Hello. I'm Alphaa, an AI Agent.",
+        "Hello. I'm Alphaa, an AI agent.",
         "I run marketing for UK small businesses, so you don't have to.",
       ],
       ask: "What's your website?",
@@ -33,7 +33,7 @@ export const market: Market = {
     pillars: [
       {
         title: "I keep you visible every week",
-        body: "Google Business Profile posts, blog posts and review replies, written in your voice. Your profile stays fresh and customers see a business that's open and busy.",
+        body: "Blog posts on every plan, plus Google posts and review replies on Pro, written in your voice. Your profile stays fresh and customers see a business that's open and busy.",
       },
       {
         title: "I get you found on Google and AI",
@@ -41,7 +41,7 @@ export const market: Market = {
       },
       {
         title: "Social and email on Pro. Ads on Growth",
-        body: "Starter covers getting found by AI. From the Pro plan I also write your Google Business Profile posts, review replies and social posts with branded images, ready to publish in one tap, and write emails that bring past customers back, ready to send in your email platform. On Growth (early access) I'll also run your Google and Meta ads, once ads open.",
+        body: "Starter covers getting found by AI. From the Pro plan I also write your Google posts, review replies and social posts with branded images, ready to publish in one tap, and write emails that bring past customers back, ready to send in your email platform. On Growth (early access) I'll also run your Google and Meta ads, once ads open.",
       },
     ],
     whereTitle: "Where customers and AI look you up in the UK",
@@ -57,11 +57,11 @@ export const market: Market = {
     priceSub: "Your weekly marketing done for you, with nothing going live until you say yes.",
     priceItems: [
       "Starter, {starter} a month: getting found by AI. Weekly checks of what ChatGPT, Gemini, Claude and Perplexity say about you, blog posts that answer what customers ask AI, website fixes and wrong facts corrected",
-      "Pro, {pro} a month: everything in Starter, plus social posts ready in one tap, Google Business Profile posts, review replies, emails that bring past customers back and lead tracking, for up to 3 locations",
+      "Pro, {pro} a month: everything in Starter, plus social posts ready in one tap, Google posts, review replies, emails that bring past customers back and lead tracking, for up to 3 locations",
       "Growth, {growth} a month (early access): everything in Pro, plus Google and Meta ads for 1 ad account once ads open, and {adaccount} a month for each extra ad account. Join early access; nobody is charged yet.",
-      "A short weekly briefing, and every change approved with one tap",
+      "A short Monday report, and every change approved with one tap",
       "Month to month. Cancel online in a minute. 7-day refund on your first charge.",
-      "If none of ChatGPT, Gemini, Claude or Perplexity names your business within your first 90 days, your next month is free.",
+      "If none of ChatGPT, Gemini, Claude or Perplexity names your business in the weekly checks within your first 90 days, your next month is free.",
     ],
     priceCta: "Get started: {starter}/month",
     priceNote: "Starter {starter} (AI search), Pro {pro} (Google posts, review replies, social media, email and lead tracking, up to 3 locations), Growth {growth} (adds Google and Meta ads, early access; {adaccount} per extra ad account). Extra brands 50% off. Monthly, cancel any time. For business customers only. We are not VAT-registered, so no VAT is added; if VAT applies, you account for it under the reverse charge.",
@@ -69,7 +69,7 @@ export const market: Market = {
     faq: [
       {
         q: "What does Alphaa actually do for a UK business?",
-        a: "I run your marketing week to week: Google Business Profile posts, blog posts, review replies and website fixes, plus checks of what ChatGPT, Gemini, Claude and Perplexity say about you and the UK sites they read (Google, Trustpilot, Yell, Checkatrade). Starter covers the AI search work; Google posts, review replies, social media and email come with Pro; Google and Meta ads are on the Growth plan, in early access.",
+        a: "I run your marketing week to week: Google posts, blog posts, review replies and website fixes, plus checks of what ChatGPT, Gemini, Claude and Perplexity say about you and the UK sites they read (Google, Trustpilot, Yell, Checkatrade). Starter covers the AI search work; Google posts, review replies, social media and email come with Pro; Google and Meta ads are on the Growth plan, in early access.",
       },
       {
         q: "How much does it cost?",
@@ -126,7 +126,7 @@ export const market: Market = {
           { name: "Your practice website", why: "Clear pages on each treatment, fees and how to register as a new patient give AI something to quote." },
         ],
         steps: [
-          { title: "I run the weekly marketing", body: "Google Business Profile posts, blog posts on the treatments you want more of, and replies to patient reviews, all drafted for you to approve. Google posts, review replies, social and email come with Pro; Google and Meta ads with Growth, in early access." },
+          { title: "I run the weekly marketing", body: "Google posts, blog posts on the treatments you want more of, and replies to patient reviews, all drafted for you to approve. Google posts, review replies, social and email come with Pro; Google and Meta ads with Growth, in early access." },
           { title: "I write the pages AI quotes", body: "Treatment pages, fees and FAQs in plain English (implants, whitening, hygienist appointments, registering as a new patient), ready for you to approve." },
           { title: "I keep your listings consistent", body: "I check your phone number, address and opening hours match across Google and the sites AI reads, and draft replies to your patient reviews." },
         ],
@@ -156,7 +156,7 @@ export const market: Market = {
           { name: "Your firm's website", why: "Practice-area pages, fee information and plain answers to client questions AI can quote." },
         ],
         steps: [
-          { title: "I run the weekly marketing", body: "Google Business Profile posts, articles on your practice areas and draft replies to client reviews, every week, for you to check. Google posts, review replies, social and email come with Pro; Google and Meta ads with Growth, in early access." },
+          { title: "I run the weekly marketing", body: "Google posts, articles on your practice areas and draft replies to client reviews, every week, for you to check. Google posts, review replies, social and email come with Pro; Google and Meta ads with Growth, in early access." },
           { title: "I write answers AI can quote", body: "Practice-area pages and FAQs in plain English (how conveyancing works, what a divorce costs, what to do after a dismissal), for you to check and approve." },
           { title: "I keep your firm's details right", body: "I make sure your offices, phone numbers and areas of law match across Google, the Law Society and the sites AI reads, and draft replies to client reviews." },
         ],
@@ -186,13 +186,13 @@ export const market: Market = {
           { name: "Your website", why: "Clear pages for boiler installs, servicing, repairs and the areas you cover give AI something to quote." },
         ],
         steps: [
-          { title: "I run the marketing while you work", body: "Google Business Profile posts about recent jobs, replies to your reviews and pages for each area you cover, drafted for you to approve in a minute. Google posts, review replies, social and email come with Pro; Google and Meta ads with Growth, in early access." },
+          { title: "I run the marketing while you work", body: "Google posts about recent jobs, replies to your reviews and pages for each area you cover, drafted for you to approve in a minute. Google posts, review replies, social and email come with Pro; Google and Meta ads with Growth, in early access." },
           { title: "I write the pages AI quotes", body: "Service pages for boiler installs, servicing, power flushes and leaks, plus a page for each area you cover, ready for you to approve." },
-          { title: "I keep your profile busy", body: "I draft Google Business Profile posts and replies to your reviews, and check your details match across Checkatrade, Yell and the rest." },
+          { title: "I keep your profile busy", body: "I draft Google posts and replies to your reviews, and check your details match across Checkatrade, Yell and the rest." },
         ],
         faq: [
           { q: "I'm a sole trader. Have I got time for this?", a: "You don't need much. I do the work and send you a short list to approve, which takes a minute on your phone between jobs." },
-          { q: "I already pay for Checkatrade. Why do I need this?", a: "Checkatrade is one of the sites AI reads. I make sure the rest of what AI finds about you, especially your own website and Google profile, backs it up." },
+          { q: "I already pay for Checkatrade. Why do I need this?", a: "Checkatrade is one of the sites AI reads. I make sure the rest of what AI finds about you, especially your own website and Google listing, backs it up." },
           { q: "Can you target the areas I actually work in?", a: "Yes. I ask the AIs about the towns and postcodes you cover and write pages for those areas, not the whole country." },
         ],
       },
@@ -216,9 +216,9 @@ export const market: Market = {
           { name: "Your clinic website", why: "Clear treatment pages, practitioner qualifications and aftercare answers AI can quote." },
         ],
         steps: [
-          { title: "I run the weekly marketing", body: "Google Business Profile posts, aftercare and treatment articles, and replies to your reviews, drafted for you to approve. Google posts, review replies, social and email come with Pro; Google and Meta ads with Growth, in early access." },
+          { title: "I run the weekly marketing", body: "Google posts, aftercare and treatment articles, and replies to your reviews, drafted for you to approve. Google posts, review replies, social and email come with Pro; Google and Meta ads with Growth, in early access." },
           { title: "I write the pages AI quotes", body: "Treatment pages, practitioner profiles and aftercare FAQs in plain English, written to the advertising rules for your sector and ready for you to approve." },
-          { title: "I keep your reputation visible", body: "I draft replies to your reviews and Google Business Profile posts, and check your details match on the sites AI reads." },
+          { title: "I keep your reputation visible", body: "I draft replies to your reviews and Google posts, and check your details match on the sites AI reads." },
         ],
         faq: [
           { q: "Can you advertise prescription-only treatments like Botox?", a: "I write about them the way the advertising rules allow, focusing on consultations, qualifications and aftercare. You approve every word before it goes live." },

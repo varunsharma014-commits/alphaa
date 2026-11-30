@@ -18,8 +18,8 @@ export function worstFirst(check: Check): Item[] {
 export function siteCheckBlocks(check: Check): Block[] {
   if (check.blocked) {
     return [
-      { kind: "text", text: `${check.domain} turned me away${check.blocked.status ? ` (error ${check.blocked.status})` : ""}.`, big: true },
-      { kind: "text", text: "Some AI crawlers get the same door, so they fall back on what other sites say about you. It’s a one-line change for your host — I’ll write the exact instruction for them." },
+      { kind: "text", text: "Your website blocked me, and it blocks some AI assistants the same way.", big: true },
+      { kind: "text", text: "So they fall back on what other sites say about you. Your web person can fix it in one line. I’ll write the note to send them." },
       { kind: "sources", items: check.checks.filter((c) => c.ok !== null).map(srcItem) },
     ]
   }
@@ -30,7 +30,7 @@ export function siteCheckBlocks(check: Check): Block[] {
     ...groups.map(({ g, items }) => ({ kind: "sources", title: `${GROUP_TITLE[g]}  ·  ${items.filter((c) => c.ok === true).length} of ${items.length}`, collapseOk: true, items: [...items].sort((a, b) => rank(a) - rank(b)).map(srcItem) }) as Block),
     worst.length
       ? { kind: "text", text: `What’s hurting you most: ${worst.slice(0, 3).map((c) => CHECK_SHORT[c.key]).join("; ")}.` }
-      : { kind: "text", text: "Your site is in good shape for AI. The gap is what the rest of the web says about you — see Source Tracking." },
+      : { kind: "text", text: "Your website is in good shape for AI. The gap is what the rest of the web says about you. I check that every week." },
   ]
 }
 
@@ -46,7 +46,7 @@ export function describeSchemas(schemas: { type: string; jsonLd: Record<string, 
     if (j.openingHoursSpecification || j.openingHours) bits.push("your hours")
     if (j.areaServed) bits.push("where you work")
     if (Array.isArray(j.mainEntity)) bits.push(`${j.mainEntity.length} answers to customer questions`)
-    out.push(`${s.type}${bits.length ? ` — ${bits.join(", ")}` : ""}`)
+    out.push(`${s.type}${bits.length ? `: ${bits.join(", ")}` : ""}`)
   }
   return out
 }

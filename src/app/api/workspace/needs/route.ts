@@ -1,5 +1,6 @@
 export const dynamic = "force-dynamic"
 
+import { apiError } from "@/lib/api-error"
 import { NextResponse } from "next/server"
 import { z } from "zod"
 import { db } from "@/lib/db"
@@ -37,7 +38,7 @@ const body = z.discriminatedUnion("op", [
 
 export async function GET(req: Request) {
   const user = await currentUser()
-  if (!user) return NextResponse.json({ error: "Unauthorized" }, { status: 401 })
+  if (!user) return apiError("signed_out")
   const kinds = (new URL(req.url).searchParams.get("kind") ?? "").split(",").filter((k): k is ItemKind => (KINDS as string[]).includes(k))
   const st = await connState(user)
   const [needs, waiting] = await Promise.all([needsFor(user, kinds, st), waitingView(user, st)])
@@ -46,7 +47,7 @@ export async function GET(req: Request) {
 
 export async function POST(req: Request) {
   const user = await currentUser()
-  if (!user) return NextResponse.json({ error: "Unauthorized" }, { status: 401 })
+  if (!user) return apiError("signed_out")
   let input: z.infer<typeof body>
   try { input = body.parse(await req.json()) } catch { return NextResponse.json({ error: "That doesn’t look right." }, { status: 400 }) }
   // Teams (lib/team/routes.ts "self").

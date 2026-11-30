@@ -83,7 +83,7 @@ export function EngineDetailView({ data, action }: { data: EngineDetail; action:
               <section className="xp-card xp-stack">
                 {c.question && <div className="xp-eng__q">“{c.questionFull ?? c.question}”</div>}
                 {quote && <p className="xp-eng__quote">{quote}</p>}
-                {c.names.length > 0 && <div><div className="xp-eng__lbl">{c.state === "yes" ? "Also named" : "Named instead of you"}</div><div className="xp-chips">{c.names.map((n) => <span key={n} className="ax-chip">{n}</span>)}</div></div>}
+                {c.names.length > 0 && <div><div className="xp-eng__lbl">{c.state === "yes" ? "Also named" : "Who it names today"}</div><div className="xp-chips">{c.names.map((n) => <span key={n} className="ax-chip">{n}</span>)}</div></div>}
                 {c.answer && <div><Button size="sm" onClick={() => setFull(true)}>Read the full answer</Button></div>}
               </section>
             </>
@@ -93,7 +93,7 @@ export function EngineDetailView({ data, action }: { data: EngineDetail; action:
           {data.questions.length ? (
             <section className="xp-card flush">{data.questions.map((q) => <QuestionRow key={q.q} q={q} name={data.name} />)}</section>
           ) : (
-            <EmptyState title="No weekly questions saved for this AI yet" text="I save every question, answer and cited page from my next weekly check." />
+            <EmptyState title="Your questions show up after my next weekly check" text="On Wednesday I ask every customer question and save each answer and the pages it used. You can also ask one now." actions={<Button variant="primary" href="/dashboard/sandbox">Ask it now</Button>} />
           )}
 
           {data.sites.length > 0 && (

@@ -1,6 +1,8 @@
 export const dynamic = "force-dynamic"
 export const maxDuration = 120
 
+import { friendlyError } from "@/lib/errors"
+import { apiError } from "@/lib/api-error"
 import { NextResponse } from "next/server"
 import { z } from "zod"
 import { currentUser } from "@/lib/connector/user"
@@ -23,14 +25,14 @@ const body = z.discriminatedUnion("op", [
 
 export async function GET() {
   const user = await currentUser()
-  if (!user) return NextResponse.json({ error: "Unauthorized" }, { status: 401 })
+  if (!user) return apiError("signed_out")
   if (!hasGrowth(user)) return NextResponse.json({ error: "Ad rules come with the Growth plan." }, { status: 403 })
   return NextResponse.json({ ...(await rulesView(user)), presets: PRESETS })
 }
 
 export async function POST(req: Request) {
   const user = await currentUser()
-  if (!user) return NextResponse.json({ error: "Unauthorized" }, { status: 401 })
+  if (!user) return apiError("signed_out")
   if (!hasGrowth(user)) return NextResponse.json({ error: "Ad rules come with the Growth plan." }, { status: 403 })
   let input: z.infer<typeof body>
   try { input = body.parse(await req.json()) } catch { return NextResponse.json({ error: "That doesn’t look right." }, { status: 400 }) }
@@ -71,6 +73,6 @@ export async function POST(req: Request) {
   } catch (err) {
     if (isQuotaError(err)) { const [b, o] = quotaBody(err); return NextResponse.json(b, o) }
     console.error("[ad-rules]", input.op, err instanceof Error ? err.message : err)
-    return NextResponse.json({ error: err instanceof Error ? err.message.slice(0, 200) : "That didn’t work. Nothing changed." }, { status: 502 })
+    return NextResponse.json({ error: friendlyError(err, "That didn’t work. Nothing changed. Try again in a minute.") }, { status: 502 })
   }
 }

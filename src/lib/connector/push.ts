@@ -60,7 +60,7 @@ export const pushBody = z.object({
 const faqLd = (faq: { q: string; a: string }[]) => ({ "@context": "https://schema.org", "@type": "FAQPage", mainEntity: faq.map((f) => ({ "@type": "Question", name: f.q, acceptedAnswer: { "@type": "Answer", text: f.a } })) })
 // Markdown links/images/callouts are not placeholders (lib/brackets.ts).
 const hasBrackets = hasPlaceholders
-const BRACKETS = "Fill in the [bracketed] details first — they’re facts only you know. Tap the draft to edit it."
+const BRACKETS = "Fill in the [bracketed] details first. They’re facts only you know. Tap the draft to edit it."
 
 type PushResult = { ok: boolean; id: string; url: string; shadowed?: boolean }
 
@@ -108,7 +108,7 @@ export async function pushChange(user: User, input: PushInput): Promise<NextResp
         const loc = s.locations?.find((l) => l.id === input.locationId)
         if (loc) jsonld.push({
           "@context": "https://schema.org", "@type": "LocalBusiness",
-          name: `${user.businessName ?? loc.name} — ${loc.city}`,
+          name: `${user.businessName ?? loc.name}, ${loc.city}`,
           address: { "@type": "PostalAddress", streetAddress: loc.street, addressLocality: loc.city, addressRegion: loc.state, postalCode: loc.zip },
           ...(loc.phone ? { telephone: loc.phone } : {}),
           ...(user.websiteUrl ? { parentOrganization: { "@type": "Organization", name: user.businessName, url: user.websiteUrl } } : {}),

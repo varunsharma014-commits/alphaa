@@ -1,5 +1,6 @@
 export const dynamic = "force-dynamic"
 
+import { apiError } from "@/lib/api-error"
 import { NextResponse } from "next/server"
 import { z } from "zod"
 import { currentUser } from "@/lib/connector/user"
@@ -46,13 +47,13 @@ const SAID: Record<string, string> = {
 
 export async function GET() {
   const user = await currentUser()
-  if (!user) return NextResponse.json({ error: "Unauthorized" }, { status: 401 })
+  if (!user) return apiError("signed_out")
   return NextResponse.json({ messages: await autopilotMessages(user) })
 }
 
 export async function POST(req: Request) {
   const user = await currentUser()
-  if (!user) return NextResponse.json({ error: "Unauthorized" }, { status: 401 })
+  if (!user) return apiError("signed_out")
   let input: z.infer<typeof body>
   try {
     input = body.parse(await req.json())
@@ -95,7 +96,7 @@ export async function POST(req: Request) {
     if (!VALUES[key].includes(value)) return NextResponse.json({ error: "That one isn’t an option." }, { status: 400 })
     // Publishing without asking needs the accepted warning first (the page opens it).
     const only = needsConsent(key, value)
-    if (only && !consentCurrent(s)) return NextResponse.json({ needsConsent: true, key: only, value, error: "Accept the auto-approve terms first." }, { status: 409 })
+    if (only && !consentCurrent(s)) return NextResponse.json({ needsConsent: true, key: only, value, error: "Accept the Autopilot terms first." }, { status: 409 })
     if (key === "posts") {
       if (value === "auto" && !PRO_RE.test(user.plan)) return NextResponse.json({ error: "Publishing without asking comes with the Pro plan." }, { status: 403 })
       await saveAgentSettings(user.id, { autoPublishPosts: value === "auto" })

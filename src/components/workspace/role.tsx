@@ -2,6 +2,7 @@
 
 // The signed-in person's role on the open brand (lib/team), for hiding or relabelling what the
 // role can't do. The server enforces every rule on its own; this is only what the UI shows.
+import { friendlyError } from "@/lib/errors"
 import { createContext, useContext, useEffect } from "react"
 import { can, goLiveMode, type Action, type Role } from "@/lib/team/permissions"
 import { TOAST_EVENT } from "@/lib/workspace/events"
@@ -38,7 +39,7 @@ export function useMemberFetchNotice(role: Role) {
         const url = new URL(raw, window.location.href)
         if (method !== "GET" && url.origin === window.location.origin && url.pathname.startsWith("/api/") && (res.status === 401 || res.status === 403)) {
           const body = (await res.clone().json().catch(() => null)) as { error?: string; role?: boolean } | null
-          const text = res.status === 403 && body?.role && body.error ? body.error : "Your role on this brand can’t do that. Ask the owner or an admin."
+          const text = res.status === 401 ? friendlyError("signed_out") : body?.role && body.error ? body.error : friendlyError(body?.error, "role")
           window.dispatchEvent(new CustomEvent<string>(TOAST_EVENT, { detail: text }))
         }
       } catch {

@@ -93,7 +93,7 @@ export function Empty({ title, text, act, acts }: { title: string; text?: string
 
 export function CopyButton({ text }: { text: string }) {
   return (
-    <button className="ax-btn s sm" type="button" onClick={() => { navigator.clipboard?.writeText(text).then(() => toast("Copied"), () => toast("Couldn’t copy")) }}>Copy</button>
+    <button className="ax-btn s sm" type="button" onClick={() => { navigator.clipboard?.writeText(text).then(() => toast("Copied"), () => toast("That didn’t copy. Select the text and copy it yourself.")) }}>Copy</button>
   )
 }
 

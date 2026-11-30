@@ -74,9 +74,9 @@ export function wixErrorMessage(status: number, data: unknown): string {
   const said = d.details?.applicationError?.description || d.message || ""
   const lead =
     status === 401 || status === 403
-      ? "Wix refused the request — Alphaa may have been removed from the site or is missing a permission. Reconnect Wix."
+      ? "Wix refused the request. Alphaa may have been removed from the site or is missing a permission. Reconnect Wix."
       : status === 404
-        ? "Wix couldn’t find that item — it may have been deleted in Wix."
+        ? "Wix couldn’t find that item. It may have been deleted in Wix."
         : status === 428
           ? "Your Wix site is missing something this needs (usually the Wix Blog app). Add it in Wix, then try again."
           : status === 429

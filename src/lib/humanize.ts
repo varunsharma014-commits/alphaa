@@ -45,11 +45,6 @@ export function humanizeIssue(code: string | null | undefined): string {
   return t ? `${t.title}. ${t.why}` : "Something on your site needs a look."
 }
 
-/** Friendly fallback for any failed external call. Never leak errors. */
-export function friendlyError(): string {
-  return "That didn’t work just now. I’ll try again shortly. If it keeps happening, email hi@alphaa.app."
-}
-
 /** "morning" | "afternoon" | "evening" for greetings. */
 export function timeOfDayGreeting(date: Date = new Date()): "morning" | "afternoon" | "evening" {
   const h = date.getHours()

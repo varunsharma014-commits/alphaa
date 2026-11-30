@@ -1,4 +1,5 @@
 export const dynamic = "force-dynamic"
+import { apiError } from "@/lib/api-error"
 import { NextRequest, NextResponse } from "next/server"
 import { auth } from "@/lib/auth"
 import { runAutoDiscovery } from "@/lib/discover-competitors"
@@ -8,10 +9,10 @@ import { completeOnboardingFromScan } from "@/lib/onboarding"
 // knows the business, so finishing it is what completes onboarding.
 export async function POST(req: NextRequest) {
   const { userId: clerkId } = await auth()
-  if (!clerkId) return NextResponse.json({ error: "Unauthorized" }, { status: 401 })
+  if (!clerkId) return apiError("signed_out")
 
   const body = (await req.json().catch(() => ({}))) as { scanId?: unknown; businessType?: unknown; firstName?: unknown }
-  if (typeof body.scanId !== "string") return NextResponse.json({ error: "scanId required" }, { status: 400 })
+  if (typeof body.scanId !== "string") return apiError("bad_request")
 
   const user = await completeOnboardingFromScan(clerkId, body.scanId, typeof body.businessType === "string" ? body.businessType : undefined, typeof body.firstName === "string" ? body.firstName : undefined)
   if (!user) return NextResponse.json({ error: "Scan not found" }, { status: 404 })

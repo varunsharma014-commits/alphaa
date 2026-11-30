@@ -1,6 +1,7 @@
 export const dynamic = "force-dynamic"
 export const maxDuration = 60
 
+import { apiError } from "@/lib/api-error"
 import { NextResponse } from "next/server"
 import { z } from "zod"
 import { db } from "@/lib/db"
@@ -63,13 +64,13 @@ async function state(user: { id: string; plan: string; email?: string | null }) 
 
 export async function GET() {
   const user = await currentUser()
-  if (!user) return NextResponse.json({ error: "Unauthorized" }, { status: 401 })
+  if (!user) return apiError("signed_out")
   return NextResponse.json(await state(user))
 }
 
 export async function POST(req: Request) {
   const user = await currentUser()
-  if (!user) return NextResponse.json({ error: "Unauthorized" }, { status: 401 })
+  if (!user) return apiError("signed_out")
   const fail = (error: string, status = 400) => NextResponse.json({ error }, { status })
   let input: z.infer<typeof body>
   try { input = body.parse(await req.json()) } catch { return fail("That doesn’t look right.") }

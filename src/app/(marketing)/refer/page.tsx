@@ -152,7 +152,7 @@ function ApplyForm() {
 
   function handleSubmit(e: React.FormEvent) {
     e.preventDefault()
-    window.location.href = `mailto:hi@alphaa.app?subject=Partner Application — ${encodeURIComponent(name)}&body=Name: ${encodeURIComponent(name)}%0AEmail: ${encodeURIComponent(email)}`
+    window.location.href = `mailto:hi@alphaa.app?subject=Partner application: ${encodeURIComponent(name)}&body=Name: ${encodeURIComponent(name)}%0AEmail: ${encodeURIComponent(email)}`
     setSubmitted(true)
   }
 
@@ -160,8 +160,8 @@ function ApplyForm() {
     return (
       <div className="bg-brand-orange/10 border border-brand-orange/30 rounded-2xl p-8 text-center">
         <div className="text-4xl mb-3">🎉</div>
-        <h3 className="text-fg font-semibold text-xl mb-2">Application sent!</h3>
-        <p className="text-muted text-sm">We'll send your partner link within 24 hours. Check your inbox.</p>
+        <h3 className="text-fg font-semibold text-xl mb-2">Your email app should be open.</h3>
+        <p className="text-muted text-sm">Send that email and I reply with your partner link within a day. Nothing opened? Write to hi@alphaa.app.</p>
       </div>
     )
   }
@@ -206,9 +206,9 @@ export default function ReferPage() {
           </div>
 
           <h1 className="v3-h1 mb-6">
-            Get paid every month.{" "}
+            Get paid every month{" "}
             <span className="v3-blue">
-              Forever.
+              they stay.
             </span>
           </h1>
 
@@ -241,7 +241,7 @@ export default function ReferPage() {
           </OrangePillButton>
 
           <p className="text-fg/30 text-xs mt-4">
-            Founding partner program — early spots open now
+            Founding partner program · early spots open now
           </p>
         </div>
       </section>
@@ -272,17 +272,17 @@ export default function ReferPage() {
               {
                 step: "01",
                 title: "Apply",
-                desc: "Takes 2 minutes. No approval wait — you get instant access to your partner dashboard the moment you apply.",
+                desc: "It takes 2 minutes. I email your partner link within a day.",
               },
               {
                 step: "02",
                 title: "Share your link",
-                desc: "Custom tracking link, real-time referral dashboard, and all marketing materials provided. We make it easy to share.",
+                desc: "You get your own partner link. Share it with the business owners you know.",
               },
               {
                 step: "03",
                 title: "Get paid",
-                desc: "Monthly payouts via Stripe. 60-day cookie window. Commissions stack on annual plans. No minimums beyond $50.",
+                desc: "30% of what your referrals pay, every month they stay a customer. Payouts are monthly once you pass $50.",
               },
             ].map((s) => (
               <div
@@ -351,7 +351,7 @@ export default function ReferPage() {
           </div>
 
           <p className="text-fg/30 text-xs text-center mt-4">
-            Annual plan commissions are paid upfront in full — no waiting 12 months.
+            Annual plan commissions are paid upfront in full, with no 12 month wait.
           </p>
         </div>
       </section>
@@ -369,17 +369,17 @@ export default function ReferPage() {
               {
                 icon: "💻",
                 title: "Web designers & freelancers",
-                desc: "You build the site, Alphaa keeps it working: Google posts, blogs, reviews, SEO and AI search. Add it to every project and earn recurring revenue on work you've already done.",
+                desc: "You build the site, Alphaa keeps it working: AI search and blogs on every plan, Google posts, reviews and social on Pro. Add it to every project and earn recurring revenue on work you've already done.",
               },
               {
                 icon: "📊",
                 title: "Marketing consultants",
-                desc: "Add an AI marketing agent to your service stack. White-label available. Offer it as a premium add-on to every client, local shop or online brand.",
+                desc: "Add an AI marketing agent to your service stack. Offer it as a premium add-on to every client, local shop or online brand.",
               },
               {
                 icon: "🎙️",
                 title: "Content creators & bloggers",
-                desc: "If your audience includes business owners — local or online — this converts. Write one honest review and earn for months.",
+                desc: "If your audience includes business owners, local or online, this fits. Write one honest review and earn while they stay.",
               },
             ].map((p) => (
               <div
@@ -415,13 +415,13 @@ export default function ReferPage() {
               </ul>
             </div>
             <div>
-              <h2 className="text-2xl font-semibold mb-6">What we handle</h2>
+              <h2 className="text-2xl font-semibold mb-6">What Alphaa handles</h2>
               <ul className="space-y-3 text-muted text-sm">
                 {[
                   "No upfront costs, no inventory, no hassle",
                   "Billing and subscription management",
                   "Customer onboarding and support",
-                  "All customer success — you never touch a support ticket",
+                  "All customer success. You never touch a support ticket",
                 ].map((item) => (
                   <li key={item} className="flex gap-3">
                     <span className="text-brand-orange mt-0.5 flex-shrink-0">✓</span>
@@ -444,15 +444,15 @@ export default function ReferPage() {
             {[
               {
                 q: "When do I get paid?",
-                a: "Payouts are monthly, NET-30, via Stripe. So commissions earned in May are paid out by the end of June. You'll get an email when a payout lands.",
+                a: "Payouts are monthly, 30 days after the month closes. So commissions earned in May are paid out by the end of June.",
               },
               {
                 q: "What if a customer cancels?",
-                a: "Your commission stops when they cancel — no recurring payments for lapsed customers. But there are no clawbacks either. If they paid, you earned it.",
+                a: "Your commission stops when they cancel. There are no clawbacks either. If they paid, you earned it.",
               },
               {
                 q: "Is there a cap on earnings?",
-                a: "No cap, ever. Refer 5 customers or 500 — the 30% rate applies to every single one for as long as they stay subscribed.",
+                a: "No cap. Refer 5 customers or 500, and the 30% rate applies to every one for as long as they stay subscribed.",
               },
               {
                 q: "Can I refer myself?",
@@ -460,7 +460,7 @@ export default function ReferPage() {
               },
               {
                 q: "Do commissions stack on upgrades?",
-                a: "Yes. If a referral upgrades from Starter to Pro, your commission automatically adjusts to 30% of the new, higher amount. No action needed on your end.",
+                a: "Yes. If a referral upgrades from Starter to Pro, your commission becomes 30% of the new, higher amount.",
               },
             ].map((item) => (
               <FaqItem key={item.q} q={item.q} a={item.a} />
@@ -476,16 +476,16 @@ export default function ReferPage() {
       >
         <div className="relative max-w-xl mx-auto text-center">
           <h2 className="v3-h2 mb-3">
-            Start earning today
+            Become a partner
           </h2>
           <p className="text-muted mb-8">
-            Apply in 2 minutes. Get your link the same day.
+            Apply in 2 minutes. I email your partner link within a day.
           </p>
 
           <ApplyForm />
 
           <p className="text-fg/25 text-xs mt-5">
-            Founding partner program — early spots open now
+            Founding partner program · early spots open now
           </p>
         </div>
       </section>

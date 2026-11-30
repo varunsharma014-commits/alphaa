@@ -1,3 +1,4 @@
+import { apiError } from "@/lib/api-error"
 import { NextResponse } from 'next/server'
 import { auth } from '@/lib/auth'
 import { db } from '@/lib/db'
@@ -10,12 +11,12 @@ export async function DELETE() {
   try {
     const { userId: clerkId } = await auth()
     if (!clerkId) {
-      return NextResponse.json({ error: 'Unauthorized' }, { status: 401 })
+      return apiError("signed_out")
     }
 
     const user = await db.user.findUnique({ where: { clerkId } })
     if (!user) {
-      return NextResponse.json({ error: 'User not found' }, { status: 404 })
+      return apiError("no_account")
     }
 
     await db.integration.deleteMany({ where: { userId: user.id } })
@@ -24,7 +25,7 @@ export async function DELETE() {
   } catch (err) {
     console.error('[Google Disconnect] Error:', err)
     return NextResponse.json(
-      { error: 'Failed to disconnect Google integration' },
+      { error: "I couldn’t disconnect Google just now. It’s still connected. Try again in a minute." },
       { status: 500 },
     )
   }

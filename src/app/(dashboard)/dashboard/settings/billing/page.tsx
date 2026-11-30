@@ -10,6 +10,7 @@ import { EXTRA_AD_ACCOUNT_PRICE, PLAN_PRICES } from "@/lib/constants"
 import { billingSummary } from "@/lib/billing-summary"
 import { pageTitle } from "@/lib/page-title"
 import { BillingView } from "@/components/workspace/settings/BillingView"
+import { workSoFar } from "@/lib/work-so-far"
 
 export const metadata = { title: pageTitle("Plan & billing") }
 
@@ -23,9 +24,9 @@ export default async function BillingSettingsPage() {
   if (!userId) redirect("/login")
   const user = await db.user.findUnique({ where: { clerkId: userId } })
   if (!user) redirect("/dashboard")
-  const [shop, summary] = await Promise.all([shopifyMerchantShop(user), billingSummary(user)])
+  const [shop, summary, work] = await Promise.all([shopifyMerchantShop(user), billingSummary(user), workSoFar(user).catch(() => null)])
   const adAccounts = GROWTH_ON_SALE && !shop && summary.source === "stripe" && summary.plan === "growth"
     ? { extra: summary.extraAdAccounts || ((await getAgentSettings(user.id)).billing?.extraAdAccounts ?? 0), monthly: EXTRA_AD_ACCOUNT_PRICE.monthly, annual: EXTRA_AD_ACCOUNT_PRICE.annual, plan: PLAN_PRICES.growth.monthly }
     : null
-  return <BillingView data={{ summary, planName: summary.plan ? NAME[summary.plan] : null, shopifyUrl: shop ? shopifyPricingUrl(shop) : null, adAccounts }} />
+  return <BillingView data={{ summary, planName: summary.plan ? NAME[summary.plan] : null, shopifyUrl: shop ? shopifyPricingUrl(shop) : null, adAccounts, work }} />
 }

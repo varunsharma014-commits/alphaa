@@ -19,11 +19,11 @@ const TIMEOUT_MS = 15_000
 // ApiErrorCode enum values → what we tell a business owner.
 // https://learn.microsoft.com/en-us/dotnet/api/microsoft.bing.webmaster.api.interfaces.apierrorcode?view=bing-webmaster-dotnet
 const ERROR_TEXT: Record<number, string> = {
-  1: "Bing had an internal error — try again in a few minutes",
-  2: "Bing returned an unknown error — try again in a few minutes",
+  1: "Bing had an internal error. Try again in a few minutes",
+  2: "Bing returned an unknown error. Try again in a few minutes",
   3: "Bing didn’t accept that API key",
-  4: "Bing is rate-limiting this account — try again later",
-  5: "Bing is rate-limiting this site — try again later",
+  4: "Bing is rate-limiting this account. Try again later",
+  5: "Bing is rate-limiting this site. Try again later",
   6: "Bing has blocked this Webmaster Tools account",
   7: "Bing says that URL isn’t valid",
   8: "Bing rejected the request as invalid",
@@ -33,7 +33,7 @@ const ERROR_TEXT: Record<number, string> = {
   12: "That already exists in Bing Webmaster Tools",
   13: "Bing doesn’t allow that for this site",
   14: "That API key doesn’t have access to this site in Bing Webmaster Tools",
-  15: "Bing is in an unexpected state for this site — try again later",
+  15: "Bing is in an unexpected state for this site. Try again later",
   16: "Bing no longer supports that request",
 }
 
@@ -58,7 +58,7 @@ async function call<T>(
     })
   } catch (err) {
     const timedOut = err instanceof Error && (err.name === "TimeoutError" || err.name === "AbortError")
-    return { ok: false, error: timedOut ? "Bing took too long to answer — try again" : "Couldn’t reach Bing Webmaster Tools" }
+    return { ok: false, error: timedOut ? "Bing took too long to answer. Try again" : "Couldn’t reach Bing Webmaster Tools" }
   }
 
   let json: unknown = null
@@ -75,7 +75,7 @@ async function call<T>(
     return { ok: false, error: ERROR_TEXT[errCode] || "Bing Webmaster Tools returned an error" }
   }
   if (res.status === 401 || res.status === 403) return { ok: false, error: "Bing didn’t accept that API key" }
-  if (res.status === 429) return { ok: false, error: "Bing is rate-limiting this account — try again later" }
+  if (res.status === 429) return { ok: false, error: "Bing is rate-limiting this account. Try again later" }
   if (!res.ok) return { ok: false, error: `Bing Webmaster Tools returned an error (HTTP ${res.status})` }
 
   const d = json && typeof json === "object" && "d" in json ? (json as { d: T }).d : (null as T)
@@ -124,9 +124,9 @@ async function resolveSiteUrl(apiKey: string, siteUrl: string): Promise<string |
   const want = normSite(siteUrl)
   const match = sites.find((s) => normSite(s.url) === want)
   if (!match) {
-    return { error: "That site isn’t in your Bing Webmaster Tools account yet — add and verify it there first" }
+    return { error: "That site isn’t in your Bing Webmaster Tools account yet. Add and verify it there first" }
   }
-  if (!match.verified) return { error: "Bing hasn’t verified that site yet — finish verification in Bing Webmaster Tools" }
+  if (!match.verified) return { error: "Bing hasn’t verified that site yet. Finish verification in Bing Webmaster Tools" }
   return match.url
 }
 
@@ -240,9 +240,9 @@ export async function bingSubmitUrls(
     })
     if (quota.ok && quota.data && typeof quota.data.DailyQuota === "number") {
       const daily = quota.data.DailyQuota
-      if (daily <= 0) return { ok: false, error: "You’ve used today’s Bing URL submission quota — try again tomorrow" }
+      if (daily <= 0) return { ok: false, error: "You’ve used today’s Bing URL submission quota. Try again tomorrow" }
       if (list.length > daily) {
-        return { ok: false, error: `Bing only allows ${daily} more URL submission${daily === 1 ? "" : "s"} today — you tried ${list.length}` }
+        return { ok: false, error: `Bing only allows ${daily} more URL submission${daily === 1 ? "" : "s"} today. You tried ${list.length}` }
       }
     }
 

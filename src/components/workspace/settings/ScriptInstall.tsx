@@ -1,5 +1,6 @@
 "use client"
 
+import { friendlyError } from "@/lib/errors"
 import { useEffect, useState } from "react"
 import { Button, CodeBlock, Field, Tabs, TextInput, sinceText } from "@/components/workspace/ui"
 import { toast } from "@/lib/workspace/events"
@@ -40,7 +41,7 @@ export function ScriptInstall({ script, onChange }: { script: ScriptState; onCha
     const r = await fetch("/api/connect/script", { method: "POST" }).catch(() => null)
     const d = (await r?.json().catch(() => null)) as (ScriptState & { reachable?: boolean; noSite?: boolean; error?: string }) | null
     setBusy(null)
-    if (!r?.ok || !d) return setNote({ ok: false, text: d?.error ?? "I couldn’t check just now. Try again in a minute." })
+    if (!r?.ok || !d) return setNote({ ok: false, text: friendlyError(d?.error, "I couldn’t check just now. Try again in a minute.") })
     onChange(d)
     if (d.noSite) return setNote({ ok: false, text: "I don’t have your website address yet. Add it under Business details, then check again." })
     if (d.inHtml) return setNote({ ok: true, text: "I can see your script on your homepage. You’re connected. I’m checking your site now." })
@@ -54,7 +55,7 @@ export function ScriptInstall({ script, onChange }: { script: ScriptState; onCha
     const r = await fetch("/api/agent/handoff", { method: "POST", headers: { "Content-Type": "application/json" }, body: JSON.stringify({ what: "tag", email }) }).catch(() => null)
     const d = await r?.json().catch(() => null)
     setBusy(null)
-    toast(r?.ok ? `Sent to ${email}. I’ll show it as connected once it’s on your site.` : d?.error ?? "The email didn’t send. Try again in a minute.")
+    toast(r?.ok ? `Sent to ${email}. I’ll show it as connected once it’s on your site.` : friendlyError(d?.error, "The email didn’t send. Nothing went out. Try again in a minute."))
   }
 
   return (

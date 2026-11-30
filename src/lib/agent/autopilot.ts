@@ -35,21 +35,21 @@ export async function autopilotMessages(user: User): Promise<Message[]> {
   // "auto_open" never reaches the server: the page opens the warning instead.
   const autoOn = !!s.autoApprove
   out.push(agent([
-    { kind: "text", text: "Auto-approve and post" },
+    { kind: "text", text: "Autopilot" },
     { kind: "text", text: autoOn
       ? `On since ${new Date(s.autoApprove!.acceptedAt).toLocaleDateString("en-US", { month: "short", day: "numeric" })}. I publish what your plan allows without asking, and show every post in “What I’ve done”. I’ll still ask before anything that spends money.`
       : "Let me publish posts and review replies without asking. You check what went out once a week instead of approving each one. I’ll still ask before anything that spends money." },
     { kind: "chips", items: autoOn
-      ? [{ label: "Turn off auto-approve", action: { type: "agent-op", endpoint: "autopilot", body: { op: "auto_off" } } }]
-      : [{ label: "Turn on auto-approve", primary: true, action: { type: "agent-op", endpoint: "autopilot", body: { op: "auto_open" } } }] },
+      ? [{ label: "Turn Autopilot off", action: { type: "agent-op", endpoint: "autopilot", body: { op: "auto_off" } } }]
+      : [{ label: "Turn Autopilot on", primary: true, action: { type: "agent-op", endpoint: "autopilot", body: { op: "auto_open" } } }] },
   ], "ap-auto"))
 
   out.push(agent([
-    { kind: "text", text: "Blog posts and Google listing updates" },
-    { kind: "text", text: pro ? "With “without asking”, I only publish posts that have every fact filled in. Anything I’m unsure of still waits for you." : "Publishing without asking comes with the Pro plan. Until then I write them and you approve each one with a tap." },
+    { kind: "text", text: "Blog posts and Google posts" },
+    { kind: "text", text: pro ? "With Autopilot on, I only publish posts that have every fact filled in. Anything I’m unsure of still waits for you." : "Autopilot comes with the Pro plan. Until then I write them and you approve each one with a tap." },
     { kind: "chips", items: pro
       ? [op({ op: "set", key: "posts", value: "ask" }, "Ask me first", !posts), op({ op: "set", key: "posts", value: "auto" }, "Publish without asking", posts)]
-      : [{ label: "See plans", action: { type: "link", href: "/dashboard/settings/billing" } }] },
+      : [{ label: "See the Pro plan", action: { type: "link", href: "/dashboard/upgrade?plan=pro" } }] },
   ], "ap-posts"))
 
   if (social) out.push(agent([
@@ -66,7 +66,7 @@ export async function autopilotMessages(user: User): Promise<Message[]> {
   if (!social) {
     out.push(agent([
       { kind: "text", text: "Social posts, review replies and email campaigns" },
-      { kind: "text", text: "These come with the Pro plan: I post your social media and Google listing updates, reply to your reviews and write emails for your past customers. Google and Meta ads come with Growth, in early access." },
+      { kind: "text", text: "These come with the Pro plan: I post your social media and Google posts, reply to your reviews and write emails for your past customers. Google and Meta ads come with Growth, in early access." },
       { kind: "chips", items: [{ label: "See the Pro plan", action: { type: "link", href: "/dashboard/upgrade?plan=pro" }, primary: true }] },
     ], "ap-growth"))
     return out

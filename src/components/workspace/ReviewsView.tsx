@@ -1,5 +1,6 @@
 "use client"
 
+import { friendlyError } from "@/lib/errors"
 import { useState, type ReactNode } from "react"
 import { useRouter } from "next/navigation"
 import { toast } from "@/lib/workspace/events"
@@ -59,7 +60,7 @@ function ReplyBox({ r, onPosted, need = null, held = false, onHeld }: { r: Revie
   async function call(body: object): Promise<{ reply?: string; success?: boolean; error?: string; review?: boolean; message?: string; waiting?: boolean; need?: Need | null } | null> {
     const res = await fetch(`/api/gbp/reviews/${r.id}/reply`, { method: "POST", headers: { "Content-Type": "application/json" }, body: JSON.stringify(body) })
     const data = await res.json().catch(() => null)
-    if (!res.ok) throw new Error(data?.error ?? "That didn’t work this time. Try again in a minute.")
+    if (!res.ok) throw new Error(friendlyError(data?.error, "That didn’t work this time. Try again in a minute."))
     return data
   }
 

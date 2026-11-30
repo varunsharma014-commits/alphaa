@@ -44,14 +44,14 @@ export function EngineCard({ card, href }: { card: AiCard; href?: string }) {
       </div>
 
       {card.state === "unknown" ? (
-        <p className="ax-p">I haven’t asked {card.name} a customer question yet. My weekly check runs on Wednesday.</p>
+        <p className="ax-p">I haven’t asked {card.name} a customer question yet. My weekly check runs on Wednesday, or ask it a question now.</p>
       ) : (
         <>
           {card.question && <div className="xp-eng__q">“{card.question}”</div>}
           {quote && <p className="xp-eng__quote">{quote}</p>}
           {card.names.length > 0 && (
             <div>
-              <div className="xp-eng__lbl">{card.state === "yes" ? "Also named" : "Named instead of you"}</div>
+              <div className="xp-eng__lbl">{card.state === "yes" ? "Also named" : "Who it names today"}</div>
               <div className="xp-chips">{card.names.map((n) => <span key={n} className="ax-chip">{n}</span>)}</div>
             </div>
           )}

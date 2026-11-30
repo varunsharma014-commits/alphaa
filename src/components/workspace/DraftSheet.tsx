@@ -1,5 +1,6 @@
 "use client"
 
+import { friendlyError } from "@/lib/errors"
 import { useEffect, useMemo, useRef, useState } from "react"
 import dynamic from "next/dynamic"
 import { hasPlaceholders } from "@/lib/brackets"
@@ -79,7 +80,7 @@ export function DraftSheet({ move, autopilot, siteConnected, onClose, cluster = 
     const res = await post("/api/agent/draft", { topic: move.title, mode: "post", ...src, ...(b?.id ? { briefId: b.id } : {}) })
     window.clearInterval(t2)
     const d = (await res?.json().catch(() => null)) as (Partial<Draft> & { error?: string; brief?: ContentBrief | null }) | null
-    if (!res?.ok || !d?.text || !d.draftId) return setError(d?.error ?? "I couldn’t write that just now. Try again in a minute.")
+    if (!res?.ok || !d?.text || !d.draftId) return setError(friendlyError(d?.error, "I couldn’t write that just now. Try again in a minute."))
     if (!b && d.brief) setBrief(d.brief)
     setDraft({ title: d.title ?? move.title, text: d.text, excerpt: d.excerpt ?? null, draftId: d.draftId, image: d.image ?? null, imageAlt: d.imageAlt ?? null, checks: d.checks ?? null })
   }
@@ -111,7 +112,7 @@ export function DraftSheet({ move, autopilot, siteConnected, onClose, cluster = 
     const res = await fetch("/api/workspace/site-post", { method: "POST", headers: { "Content-Type": "application/json" }, body: JSON.stringify({ op, draftId: draft.draftId }) }).catch(() => null)
     const d = (await res?.json().catch(() => null)) as { error?: string; url?: string | null; at?: string } | null
     setBusy(false)
-    if (!res?.ok) return toast(d?.error ?? "That didn’t go through. Nothing changed.")
+    if (!res?.ok) return toast(friendlyError(d?.error, "That didn’t go through. Nothing changed."))
     const held = reviewMessage(d)
     if (held) { setDone(held); return toast(goLiveLabel(role, "Done") === "Send for review" ? "Sent for review" : "Approved") }
     if (op === "schedule") {
@@ -131,7 +132,7 @@ export function DraftSheet({ move, autopilot, siteConnected, onClose, cluster = 
     const res = await fetch("/api/workspace/schedule", { method: "POST", headers: { "Content-Type": "application/json" }, body: JSON.stringify({ kind: "site", id: draft.draftId, window: false }) }).catch(() => null)
     const d = (await res?.json().catch(() => null)) as { error?: string; url?: string | null } | null
     setBusy(false)
-    if (!res?.ok) return toast(d?.error ?? "That didn’t go through. Nothing changed.")
+    if (!res?.ok) return toast(friendlyError(d?.error, "That didn’t go through. Nothing changed."))
     const held = reviewMessage(d)
     if (held) { setDone(held); return toast(goLiveLabel(role, "Done") === "Send for review" ? "Sent for review" : "Approved") }
     const wait = waitingNeed(d)

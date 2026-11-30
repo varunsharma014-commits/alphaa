@@ -75,7 +75,7 @@ export const EXAMPLES: Record<BusinessKind, { label: string; pairs: { hook: Hook
   b2b_software: {
     label: "B2B, agency or software",
     pairs: [
-      { hook: "loss_aversion", good: "ChatGPT names your rival instead", bad: "Unlock your AI visibility potential" },
+      { hook: "loss_aversion", good: "ChatGPT names your competitor instead", bad: "Unlock your AI visibility potential" },
       { hook: "contrarian", good: "Stop paying for five agencies", bad: "The ultimate marketing solution" },
       { hook: "curiosity", good: "What AI says about you", bad: "Does AI have your hours wrong?" },
       { hook: "share", good: "Forward this to your marketer", bad: "Tag someone who needs this" },
@@ -152,7 +152,7 @@ export const VIDEO_RULES = [
 export const VISUAL_RULE = `For each option also give a one-sentence picture direction and its layout (${VISUAL_LAYOUTS.join(", ")}): what the image shows so the headline lands in 2 seconds. Real things only (their place, work, product, screen, or plain type); never AI people or stock.`
 
 /** The whole playbook as prompt text, with the example set for this business up front. `prefer` = triggers to lean on (least used this week). */
-export function hookPlaybookText(kind: BusinessKind = "local_service", o: { headline?: string; /** "line" = no image headline here (Google updates): the rules apply to one opening line, without the 4-5 word count. */ mode?: "headline" | "line"; prefer?: HookKey[] } = {}): string {
+export function hookPlaybookText(kind: BusinessKind = "local_service", o: { headline?: string; /** "line" = no image headline here (Google posts): the rules apply to one opening line, without the 4-5 word count. */ mode?: "headline" | "line"; prefer?: HookKey[] } = {}): string {
   const ex = EXAMPLES[kind]
   return [
     "HOOK TRIGGERS (each option uses a DIFFERENT trigger; give its key as hookType):",

@@ -1,5 +1,6 @@
 "use client"
 
+import { friendlyError } from "@/lib/errors"
 import { useCallback, useEffect, useState } from "react"
 import { askAlphaa, toast } from "@/lib/workspace/events"
 import { Button, ChannelMark, ConnectionCard, CopyButton, Field, Pill, Select, Sheet, Skeleton, TextInput, useConfirm } from "./ui"
@@ -53,7 +54,7 @@ export function MetaPartnerCard({ autoOpen = false }: { autoOpen?: boolean }) {
     setErr(null); setFound(null); setBusy("find")
     const { ok, d } = await post<Found>({ op: "find", adAccount: act })
     setBusy(null)
-    if (!ok || !d) return setErr(d?.error ?? "That didn’t work. Try again.")
+    if (!ok || !d) return setErr(friendlyError(d?.error, "That didn’t work. Try again."))
     setFound(d)
     setPage(d.pages.length === 1 ? d.pages[0].id : "")
     setPixel(d.pixels.length === 1 ? d.pixels[0].id : "")
@@ -64,7 +65,7 @@ export function MetaPartnerCard({ autoOpen = false }: { autoOpen?: boolean }) {
     const ig = found.pages.find((p) => p.id === page)?.ig?.id ?? null
     const { ok, d } = await post<State & { notes: string[] }>({ op: "connect", adAccount: found.account.id, page, instagram: ig, pixel: pixel || null })
     setBusy(null)
-    if (!ok || !d) return setErr(d?.error ?? "That didn’t work. Try again.")
+    if (!ok || !d) return setErr(friendlyError(d?.error, "That didn’t work. Try again."))
     setS(d); setNotes(d.notes ?? []); setFound(null); setAct(""); setRemoved(null)
     toast("Connected. I can see your ad account.")
     if (!(d.notes ?? []).length) setOpen(false)
@@ -73,7 +74,7 @@ export function MetaPartnerCard({ autoOpen = false }: { autoOpen?: boolean }) {
     setBusy("send")
     const { ok, d } = await post({ op: "send", email })
     setBusy(null)
-    toast(ok ? `Sent to ${email}` : d?.error ?? "The email didn’t send.")
+    toast(ok ? `Sent to ${email}` : friendlyError(d?.error, "The email didn’t send. Nothing went out. Try again in a minute."))
   }
   async function disconnect() {
     const yes = await confirm({ title: "Stop my access to your Facebook & Instagram ads?", text: "I pause any campaign I’m running first, so nothing keeps spending without me watching it.", confirmLabel: "Stop access", danger: true })
@@ -81,7 +82,7 @@ export function MetaPartnerCard({ autoOpen = false }: { autoOpen?: boolean }) {
     setBusy("off")
     const { ok, d } = await post<State & { said: string; remove: string }>({ op: "disconnect" })
     setBusy(null)
-    if (!ok || !d) return toast(d?.error ?? "That didn’t work. Nothing changed.")
+    if (!ok || !d) return toast(friendlyError(d?.error, "That didn’t work. Nothing changed."))
     setS(d); setRemoved(`${d.said} ${d.remove}`); setNotes([]); setOpen(false)
   }
 

@@ -1,6 +1,7 @@
 export const dynamic = "force-dynamic"
 export const maxDuration = 30
 
+import { apiError } from "@/lib/api-error"
 import { NextResponse } from "next/server"
 import { currentUser } from "@/lib/connector/user"
 import { db } from "@/lib/db"
@@ -21,7 +22,7 @@ const NOISE = ["sandbox_query", "agent_settings", "question_scan_started", "ai_v
 
 export async function GET() {
   const user = await currentUser()
-  if (!user) return NextResponse.json({ error: "Unauthorized" }, { status: 401 })
+  if (!user) return apiError("signed_out")
 
   const [settings, integration, work, siteRow, llmsPush] = await Promise.all([
     getAgentSettings(user.id),
@@ -48,7 +49,7 @@ export async function GET() {
   const connect = { href: "/dashboard/settings/integrations" }
   const health: Health[] = [
     { label: "Website connected", ok: !!(settings.wp || settings.site), fix: { href: "/dashboard/settings/website" } },
-    { label: "Google Business Profile", ok: !!integration?.gmbLocationId, fix: connect },
+    { label: "Google listing", ok: !!integration?.gmbLocationId, fix: connect },
     { label: "Google Search Console", ok: !!integration?.gscSiteUrl, fix: connect },
     { label: "Google Analytics", ok: !!integration?.gaPropertyId, fix: connect },
     { label: "AI bots allowed (robots.txt)", ok: check("aibots", "robots"), fix: siteFix },

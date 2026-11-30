@@ -52,7 +52,7 @@ export type RepurposeResult = { at: string; draftId: string; postTitle: string; 
 
 type PostMeta = { title?: string; markdown?: string; excerpt?: string; status?: string; url?: string; topic?: string; repurposed?: RepurposeResult }
 
-const LABEL: Record<RepurposeKind, string> = { social: "Social post", linkedin: "LinkedIn post", gbp: "Google listing update", email: "Email to your customers", video: "Short video script" }
+const LABEL: Record<RepurposeKind, string> = { social: "Social post", linkedin: "LinkedIn post", gbp: "Google post", email: "Email to your customers", video: "Short video script" }
 
 /** The post's sections as a short summary the writers can use (its own words, numbers already checked). */
 function digest(m: PostMeta): string {
@@ -172,7 +172,7 @@ export async function repurposePost(user: User, draftId: string, opts: { again?:
       const g = await generateGbpPost(integ?.gmbLocationName ?? user.businessName ?? "Our Business", user.businessType ?? "local business", user.city ?? "", "UPDATE", `Our new article “${title}”. ${m.excerpt ?? ""} ${url ? "Invite people to read it on our website." : ""}`.trim(), await voiceFor(user.id).catch(() => null))
       const post = await db.gbpPost.create({ data: { userId: user.id, content: g.content, postType: "UPDATE", status: "draft" } })
       await db.mockActivity.create({ data: { userId: user.id, type: "gbp_post_draft", title: "Wrote an update for your Google listing", metadata: { topic: title, postId: post.id, from: draftId } } })
-      return { kind: "gbp", status: "made", id: post.id, title: "Google listing update", text: g.content, where: integ?.gmbLocationId ? "Google posts, waiting for your OK" : "Google posts (connect your Google listing to post it)" }
+      return { kind: "gbp", status: "made", id: post.id, title: "Google post", text: g.content, where: integ?.gmbLocationId ? "Google posts, waiting for your OK" : "Google posts (connect your Google listing to post it)" }
     } catch (err) { return fail("gbp", err) }
   })()
 

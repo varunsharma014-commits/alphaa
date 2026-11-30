@@ -32,7 +32,7 @@ export async function GET(req: NextRequest) {
   const shop = q.get("shop")
   const code = q.get("code")
   if (!isShopDomain(shop) || !code) return fail("Shopify sent back an incomplete answer. Please try connecting again.")
-  if (!verifyShopifyHmac(q)) return fail("We couldn't confirm that answer came from Shopify. Please try connecting again.")
+  if (!verifyShopifyHmac(q)) return fail("I couldn’t confirm that answer came from Shopify. Nothing changed. Try connecting again.")
 
   let state: { userId?: string; shop?: string } = {}
   try {

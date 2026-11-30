@@ -7,6 +7,7 @@ export const maxDuration = 120
 //   get      {draftId}  → a refresh draft, for the preview
 //   publish  {draftId}  → approveSitePost → an UPDATE of the same page (Undo = /api/connect/wp/undo)
 //   schedule {draftId}  → Autopilot: "Going out soon" (+72h stop window), same as new posts
+import { apiError } from "@/lib/api-error"
 import { NextResponse } from "next/server"
 import { z } from "zod"
 import { db } from "@/lib/db"
@@ -30,7 +31,7 @@ function view(id: string, m: RefreshDraftMeta, blocker: string | null) {
 
 export async function POST(req: Request) {
   const user = await currentUser()
-  if (!user) return NextResponse.json({ error: "Unauthorized" }, { status: 401 })
+  if (!user) return apiError("signed_out")
   let input: z.infer<typeof body>
   try {
     input = body.parse(await req.json())

@@ -2,6 +2,7 @@ export const dynamic = "force-dynamic"
 
 // The draft editor's API (lib/draft-versions.ts). GET = the saved draft + its versions;
 // PUT = save (autosave, or checkpoint "save" for a manual "Save version").
+import { apiError } from "@/lib/api-error"
 import { NextResponse } from "next/server"
 import { z } from "zod"
 import { currentUser } from "@/lib/connector/user"
@@ -12,7 +13,7 @@ import { holdSitePost } from "@/lib/workspace/site-posts"
 
 export async function GET(_req: Request, { params }: { params: Promise<{ id: string }> }) {
   const user = await currentUser()
-  if (!user) return NextResponse.json({ error: "Unauthorized" }, { status: 401 })
+  if (!user) return apiError("signed_out")
   const { id } = await params
   const [draft, revisions] = await Promise.all([getDraft(user.id, id), listRevisions(user.id, id)])
   if (!draft) return NextResponse.json({ error: "That draft isn’t here any more." }, { status: 404 })
@@ -28,7 +29,7 @@ const body = z.object({
 
 export async function PUT(req: Request, { params }: { params: Promise<{ id: string }> }) {
   const user = await currentUser()
-  if (!user) return NextResponse.json({ error: "Unauthorized" }, { status: 401 })
+  if (!user) return apiError("signed_out")
   const { id } = await params
   let input: z.infer<typeof body>
   try { input = body.parse(await req.json()) } catch { return NextResponse.json({ error: "That doesn’t look right." }, { status: 400 }) }

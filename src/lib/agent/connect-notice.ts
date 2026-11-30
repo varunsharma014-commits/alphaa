@@ -26,10 +26,14 @@ export function connectMessage(q: Record<string, string | string[] | undefined>)
   if (ok === "social") return agent([{ kind: "text", text: "Your social account is connected. ✓", big: true }], "connect-result")
   if (ok && one("payoff") === "site") return agent([{ kind: "text", text: `I’m connected to your ${PLATFORM_NAME[ok] ?? ok} site. ✓`, big: true }, { kind: "text", text: "From now on, when you approve a post or page, I publish it there myself, and every change has an Undo. I’m checking your site now." }], "connect-result")
   if (ok) return agent([{ kind: "text", text: `I’m connected to your ${PLATFORM_NAME[ok] ?? ok} site. ✓`, big: true }, { kind: "text", text: "From now on, when you approve a post or page, I publish it there myself, and every change has an Undo." }], "connect-result")
-  if (err) return agent([{ kind: "text", text: `That didn’t connect: ${err.slice(0, 300)}` }, { kind: "chips", items: [{ label: "Try again", action: /google/i.test(err) ? { type: "thread", topic: "setup" } : { type: "wp-connect" }, primary: true }] }], "connect-result")
+  if (err) {
+    console.warn("[connect] failed:", err.slice(0, 300))
+    const google = /google/i.test(err)
+    return agent([{ kind: "text", text: google ? "Google didn’t connect. Nothing changed on your account. Try again, and tick every box Google shows." : "That didn’t connect. Nothing changed on your website. Try again, or I can email your web person the steps." }, { kind: "chips", items: [{ label: "Try again", action: google ? { type: "thread", topic: "setup" } : { type: "wp-connect" }, primary: true }] }], "connect-result")
+  }
   if (na === "pick") return agent(platformPickerBlocks(platformAvailability(), "Which website builder is your site on? Pick it and I’ll connect it."), "connect-result")
   if (na === "wordpress") return agent([{ kind: "text", text: "Let’s connect your WordPress site." }, { kind: "chips", items: [{ label: "Show me how", action: { type: "wp-connect", direct: true }, primary: true }] }], "connect-result")
-  if (na?.endsWith("-unavailable")) return agent([{ kind: "text", text: `Connecting ${PLATFORM_NAME[na.replace("-unavailable", "")] ?? "that platform"} is coming soon. In the meantime I’ll email your web person exactly what to change, or our team can do it.` }], "connect-result")
+  if (na?.endsWith("-unavailable")) return agent([{ kind: "text", text: `Connecting ${PLATFORM_NAME[na.replace("-unavailable", "")] ?? "that platform"} is coming soon. Until then I’ll email your web person exactly what to change.` }], "connect-result")
   return null
 }
 

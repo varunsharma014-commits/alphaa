@@ -37,7 +37,7 @@ export type AttackCard = {
   site: string
   favicon: string
   manual: boolean
-  tag: "Direct rival" | "Local leader" | "Ad spender" | "Content machine" | null
+  tag: "Direct competitor" | "Local leader" | "Ad spender" | "Content machine" | null
   winning: string | null
   weak: string | null
   counter: string | null
@@ -219,7 +219,7 @@ export async function getRivals(user: User, ctx: { strategy: AdStrategy | null; 
     const schema = strs(d.schemaTypes)
     const myMove = moves.find((m) => m.rivalHost === h)
 
-    const tag: AttackCard["tag"] = aiCount >= 3 ? (local ? "Local leader" : "Direct rival") : aiCount > 0 ? "Direct rival" : theirAds.length >= 2 ? "Ad spender" : social.length >= 3 ? "Content machine" : null
+    const tag: AttackCard["tag"] = aiCount >= 3 ? (local ? "Local leader" : "Direct competitor") : aiCount > 0 ? "Direct competitor" : theirAds.length >= 2 ? "Ad spender" : social.length >= 3 ? "Content machine" : null
     const longest = theirAds.reduce((a, x) => Math.max(a, x.daysRunning ?? 0), 0)
     const likes = social.reduce((a, i) => a + (i.metrics.likes ?? 0), 0)
     const winning = aiCount > 0

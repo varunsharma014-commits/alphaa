@@ -87,9 +87,9 @@ export function webflowErrorMessage(status: number, data: unknown): string {
   const said = [msg, details].filter(Boolean).join(" — ")
   const lead =
     status === 401 || status === 403
-      ? "Webflow refused the request — the connection may have been removed or is missing a permission. Reconnect Webflow."
+      ? "Webflow refused the request. The connection may have been removed or is missing a permission. Reconnect Webflow."
       : status === 404
-        ? "Webflow couldn’t find that item — it may have been deleted in Webflow."
+        ? "Webflow couldn’t find that item. It may have been deleted in Webflow."
         : status === 429
           ? "Webflow is rate-limiting us. Try again in a minute."
           : `Webflow answered ${status}.`

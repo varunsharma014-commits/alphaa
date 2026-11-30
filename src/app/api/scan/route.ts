@@ -1,4 +1,5 @@
 export const dynamic = "force-dynamic"
+import { apiError } from "@/lib/api-error"
 import { noteScanForAccount } from "@/lib/plan-intent-store"
 import { publicHit } from "@/lib/quotas"
 import { computeScore, buildFindings, findingsToIssues, type ReportEngine, type ReportQuestion } from "@/lib/scan-report"
@@ -124,7 +125,7 @@ export async function POST(req: NextRequest) {
     const msg = err instanceof Error ? err.message : String(err)
     console.error("Scan error:", msg)
     if (err && typeof err === "object" && "name" in err && err.name === "ZodError") {
-      return NextResponse.json({ error: "Invalid input" }, { status: 400 })
+      return apiError("bad_request")
     }
     return NextResponse.json({ error: msg }, { status: 500 })
   }

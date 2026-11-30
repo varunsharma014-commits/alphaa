@@ -102,8 +102,8 @@ async function detectAndRecordWins(user: WinUser, auditId: string): Promise<Dete
       engine: result.engine,
       title: `🎉 ${label} now mentions ${businessName}`,
       description: prevResult
-        ? `Your latest visibility scan found ${businessName} in ${label}'s answers — it wasn't there on the previous scan.`
-        : `Your latest visibility scan found ${businessName} in ${label}'s answers — it wasn't there before.`,
+        ? `My latest AI check found ${businessName} in ${label}'s answers. It wasn't there the time before.`
+        : `My latest AI check found ${businessName} in ${label}'s answers. It wasn't there before.`,
     })
   }
 
@@ -115,7 +115,7 @@ async function detectAndRecordWins(user: WinUser, auditId: string): Promise<Dete
       oldScore: prevAudit.visibilityScore,
       newScore: audit.visibilityScore,
       title: `Your visibility score jumped ${prevAudit.visibilityScore} → ${audit.visibilityScore}`,
-      description: `Measured across your last two visibility scans — up ${scoreDelta} points.`,
+      description: `Measured across my last two AI checks, up ${scoreDelta} points.`,
     })
   }
 

@@ -1,3 +1,4 @@
+import { apiError } from "@/lib/api-error"
 import { NextRequest, NextResponse } from 'next/server'
 import { auth } from '@/lib/auth'
 import { db } from '@/lib/db'
@@ -19,12 +20,12 @@ export async function POST(request: NextRequest) {
   try {
     const { userId: clerkId } = await auth()
     if (!clerkId) {
-      return NextResponse.json({ error: 'Unauthorized' }, { status: 401 })
+      return apiError("signed_out")
     }
 
     const user = await db.user.findUnique({ where: { clerkId } })
     if (!user) {
-      return NextResponse.json({ error: 'User not found' }, { status: 404 })
+      return apiError("no_account")
     }
 
     const body = (await request.json()) as SavePropertiesBody
@@ -73,7 +74,7 @@ export async function POST(request: NextRequest) {
   } catch (err) {
     console.error('[Save Properties] Error:', err)
     return NextResponse.json(
-      { error: 'Failed to save properties' },
+      { error: "That didn’t save. Nothing changed. Try again." },
       { status: 500 },
     )
   }

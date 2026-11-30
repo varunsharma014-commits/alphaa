@@ -1,4 +1,5 @@
 export const dynamic = "force-dynamic"
+import { apiError } from "@/lib/api-error"
 import { NextRequest, NextResponse } from "next/server"
 import { auth } from "@/lib/auth"
 import { stripe, STRIPE_PRICE_IDS, EXTRA_AD_ACCOUNT_PRICE_IDS, isAdAccountAddon, planItem } from "@/lib/stripe"
@@ -135,7 +136,7 @@ async function ensureExtraBrandCoupon(): Promise<boolean> {
 export async function POST(req: NextRequest) {
   { const denied = await requireCan("billing"); if (denied) return denied } // teams (lib/team)
   const { userId } = await auth()
-  if (!userId) return NextResponse.json({ error: "Unauthorized" }, { status: 401 })
+  if (!userId) return apiError("signed_out")
 
   // Plans are named ("starter" | "pro" | "growth", plus `annual`), and resolved to a price id
   // here, so the client never chooses an arbitrary price. A legacy `priceId` of the form
@@ -147,7 +148,7 @@ export async function POST(req: NextRequest) {
   const appUrl = process.env.NEXT_PUBLIC_APP_URL!
 
   const user = await db.user.findUnique({ where: { clerkId: userId } })
-  if (!user) return NextResponse.json({ error: "User not found" }, { status: 404 })
+  if (!user) return apiError("no_account")
   // Full Service and the one-time setup were retired from sale on 2026-11-18.
   if (purchase === "fullservice" || purchase === "setup") {
     return NextResponse.json({ error: "That service is no longer offered. See the plans at alphaa.app/pricing." }, { status: 410 })
@@ -183,7 +184,7 @@ export async function POST(req: NextRequest) {
   const shop = await shopifyMerchantShop(user)
   if (shop) {
     if (purchase === "growth") {
-      return NextResponse.json({ error: "This service isn't available for Shopify stores. Email hi@alphaa.app and we'll help." }, { status: 403 })
+      return NextResponse.json({ error: "This isn’t available for Shopify stores. Email hi@alphaa.app and I’ll sort it out with you." }, { status: 403 })
     }
     return NextResponse.json({ url: shopifyPricingUrl(shop) })
   }

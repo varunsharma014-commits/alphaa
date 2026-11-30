@@ -5,6 +5,7 @@
 // Volume ranges are shown as Google gives them. Rank colour by band (top 3 / page one / pages 2-3 /
 // further). Searches for the business's own name sit folded under the table. "Draft it" = the
 // DraftSheet (brief → page); "Add to topic plan" (row menu) pins it for the next plan.
+import { friendlyError } from "@/lib/errors"
 import { useEffect, useMemo, useRef, useState } from "react"
 import type { KeywordRow, KeywordsView, KwSource } from "@/lib/keywords/view"
 import type { MoveCard } from "@/lib/workspace/rivals"
@@ -65,7 +66,7 @@ export function KeywordsPanel({ autopilot, siteConnected }: { autopilot: boolean
     const r = await fetch("/api/workspace/keywords", { method: "POST", headers: { "Content-Type": "application/json" }, body: JSON.stringify(body) }).catch(() => null)
     const d = (await r?.json().catch(() => null)) as { view?: KeywordsView; started?: boolean; error?: string } | null
     setBusy(null)
-    if (!r?.ok || !d?.view) { toast(d?.error ?? "That didn’t work. Try again."); return null }
+    if (!r?.ok || !d?.view) { toast(friendlyError(d?.error, "That didn’t work. Try again.")); return null }
     setV(d.view)
     return d
   }

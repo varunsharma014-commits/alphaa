@@ -34,7 +34,7 @@ const SUGGEST: Record<string, Suggest[]> = {
   "/dashboard/research": [{ label: "What’s working in my niche?", topic: "niche" }, { label: "What are my competitors doing?", topic: "competitors" }, { label: "Ideas from my numbers", topic: "insights" }],
   "/dashboard/social": [{ label: "Plan this week’s posts", say: "Run my marketing for this week" }, { label: "My social accounts", topic: "social" }, { label: "How my images look", topic: "voice" }],
   "/dashboard/social/calendar": [{ label: "Plan this week’s posts", say: "Run my marketing for this week" }, { label: "Website posts & pages", topic: "content" }, { label: "Write an email", topic: "email" }],
-  "/dashboard/email": [{ label: "Write an email", topic: "email" }, { label: "Who is on my list?", topic: "email" }, { label: "What I send without asking", topic: "autopilot" }],
+  "/dashboard/email": [{ label: "Write an email", topic: "email" }, { label: "Who is on my list?", topic: "email" }, { label: "Autopilot", topic: "autopilot" }],
   "/dashboard/ads": [{ label: "How are my ads doing?", topic: "ads" }, { label: "Show my ad plan", topic: "adplan" }, { label: "My monthly limit", topic: "autopilot" }],
   "/dashboard/citations": [{ label: "Every question and answer", topic: "answers" }, { label: "What are my competitors doing?", topic: "competitors" }, { label: "What’s your plan?", topic: "insights" }],
   "/dashboard/tracking": [{ label: "Is everything counting?", topic: "tracking" }, { label: "Finish setting up", topic: "setup" }, { label: "All my channels", topic: "channels" }],
@@ -61,7 +61,7 @@ const MORE: { title: string; icon: IconName; items: MoreItem[] }[] = [
     { href: "/dashboard/reviews", label: "Reviews" },
   ] },
   { title: "Reports", icon: "doc", items: [
-    { href: "/dashboard/reports", label: "Weekly briefings" },
+    { href: "/dashboard/reports", label: "Monday reports" },
   ] },
 ]
 
@@ -71,7 +71,7 @@ const planLabel = (d: ShellData) => (d.comped ? "Full access" : d.growth ? "Grow
 function greeting(d: ShellData): Message {
   const hi = d.firstName ? `Hi ${d.firstName}.` : "Hi."
   const did = d.doneThisWeek ? ` This week I did ${d.doneThisWeek} thing${d.doneThisWeek === 1 ? "" : "s"} for ${d.businessName}${d.goingOut ? `, and ${d.goingOut} ${d.goingOut === 1 ? "is" : "are"} going out in the next 7 days` : ""}.` : ""
-  return agent([{ kind: "text", text: `${hi}${did}\n\nTell me what to focus on, or ask me anything. I do the work and tell you what I did.` }], "ws-hello")
+  return agent([{ kind: "text", text: `${hi}${did}\n\nTell me what to focus on, or ask me anything. You run the business. I’ll bring you customers.` }], "ws-hello")
 }
 
 // Dev preview only (showUser = false): sample account + websites so the menus can be looked at.
@@ -401,7 +401,7 @@ export function WorkspaceShell({ data, theme: initialTheme, admin, children, sho
               onSubmitCapture={() => setAsked(true)}>
               <header>
                 <span className="ax-orb" style={{ width: 26, height: 26 }} />
-                <div className="who"><b>Alphaa</b><small>I do the work and tell you what I did.</small></div>
+                <div className="who"><b>Alphaa</b><small>You run the business. I’ll bring you customers.</small></div>
                 <button className="ax-x" type="button" aria-label="Close chat" onClick={hideChat}><Icon name="x" size={16} /></button>
               </header>
               {!asked && (

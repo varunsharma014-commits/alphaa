@@ -179,7 +179,7 @@ export default function SandboxClient({
                       <p className="xp-eng__quote full xp-ans">{highlight(r.answer, businessName, r.mentioned)}</p>
                       {r.mentioned.length > 0 && (
                         <div>
-                          <div className="xp-eng__lbl">{r.appeared ? "Also named" : "Named instead of you"}</div>
+                          <div className="xp-eng__lbl">{r.appeared ? "Also named" : "Who it names today"}</div>
                           <div className="xp-chips">{r.mentioned.map((n) => <span key={n} className="ax-chip">{n}</span>)}</div>
                         </div>
                       )}

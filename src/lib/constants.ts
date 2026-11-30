@@ -14,7 +14,7 @@ export const PLAN_NAMES = {
   starter: "Starter",
   pro: "Pro",
   growth: "Growth",
-  fullservice: "Full Service (retired)",
+  fullservice: "Pro",
 } as const
 
 // Plans set 2026-11-26 (owner decision): Starter $99 = AI search (AEO) only, Pro $499 = everything

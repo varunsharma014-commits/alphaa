@@ -1,5 +1,6 @@
 "use client"
 
+import { friendlyError } from "@/lib/errors"
 import { useEffect, useRef, useState, type ReactNode } from "react"
 import { useRouter } from "next/navigation"
 import type { TrendingData, TrendRow, WorkingCard } from "@/lib/workspace/research"
@@ -31,7 +32,7 @@ export function TrendingPanel({ data, nicheOn, renderCard, onMake }: {
       const r = await fetch("/api/workspace/trending").then((x) => x.json()).catch(() => null) as { running?: boolean; failed?: boolean } | null
       if (r && !r.running) {
         setBusy(false)
-        if (r.failed) toast("I couldn’t finish that look. I’ll try again on my next pass.")
+        if (r.failed) toast("I couldn’t finish that look. I’ll try again in my next check.")
         router.refresh()
         return
       }
@@ -45,7 +46,7 @@ export function TrendingPanel({ data, nicheOn, renderCard, onMake }: {
     setBusy(true)
     const res = await fetch("/api/workspace/trending", { method: "POST", headers: { "Content-Type": "application/json" }, body: JSON.stringify({ op: "refresh" }) }).catch(() => null)
     const d = (await res?.json().catch(() => null)) as { running?: boolean; message?: string; error?: string } | null
-    if (!res?.ok) { setBusy(false); return toast(d?.error ?? "That didn’t work. Try again in a minute.") }
+    if (!res?.ok) { setBusy(false); return toast(friendlyError(d?.error, "That didn’t work. Try again in a minute.")) }
     if (d?.message) toast(d.message)
     if (!d?.running) setBusy(false)
   }
@@ -86,8 +87,8 @@ export function TrendingPanel({ data, nicheOn, renderCard, onMake }: {
       {count === 0 ? (
         <EmptyState
           icon={<Glyph name="trend" size={22} />}
-          title={busy ? "I’m looking at what’s trending now" : nicheOn ? "I haven’t looked at what’s trending yet" : "Trend research isn’t switched on yet"}
-          text={busy ? "This takes a few minutes. This page updates when I’m done." : nicheOn ? "Every week I check YouTube, Google searches, forums and the news for your niche, and show what’s catching on with a link to each one." : "It needs my research service, which isn’t set up on this account yet."}
+          title={busy ? "I’m looking at what’s trending now" : nicheOn ? "I haven’t looked at what’s trending yet" : "Trend research starts soon"}
+          text={busy ? "This takes a few minutes. This page updates when I’m done." : nicheOn ? "Every week I check YouTube, Google searches, forums and the news for your niche, and show what’s catching on with a link to each one." : "Everything else on this page is already running. I’ll show what’s catching on in your niche here as soon as it opens."}
           bullets={nicheOn && !busy ? ["Videos getting more views a day than usual", "Google searches rising in your area", "Forum threads your customers are replying to"] : undefined}
           actions={nicheOn && !busy ? <Button variant="primary" onClick={() => void lookAgain()}>Look now</Button> : null}
         />

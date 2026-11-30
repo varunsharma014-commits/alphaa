@@ -45,7 +45,7 @@ async function main() {
     assert.equal(new Date(`${cur.end}T00:00:00Z`).getUTCDay(), 0)
     // Same week → same windows (one snapshot per week)
     assert.deepEqual(gscWindows(new Date("2026-11-30T01:00:00Z")).cur, cur)
-    assert.equal(winLabel(cur), "Oct 26 – Nov 22")
+    assert.equal(winLabel(cur), "Oct 26 to Nov 22")
   })
 
   // ---- decay thresholds ----
@@ -83,7 +83,7 @@ async function main() {
     assert.deepEqual(d.map((p) => p.path), ["/big", "/mid", "/pos"])
     assert.equal(d[0].lostClicks, 27)
     const ev = evidenceLines(d[0], snap)
-    assert.equal(ev[0], "Clicks from Google: 48 → 21 (−56%), Sep 28 – Oct 25 vs Oct 26 – Nov 22")
+    assert.equal(ev[0], "Clicks from Google: 48 → 21 (−56%), Sep 28 to Oct 25 vs Oct 26 to Nov 22")
     assert.equal(detectDecay(null).length, 0)
     assert.equal(DECAY.clickDropPct, 0.3)
   })

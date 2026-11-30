@@ -8,6 +8,7 @@
 //    balance, the 3 packs (one-time Stripe Checkout via POST /api/stripe/credits) and the
 //    "Use credits when I run out" switch. Shopify-billed merchants see "Upgrade your plan in
 //    Shopify" instead (App Store billing rules); comped accounts never need credits.
+import { friendlyError } from "@/lib/errors"
 import { useCallback, useEffect, useRef, useState } from "react"
 import { toast } from "sonner"
 import { Button, Pill, PlanCard, Sheet, Skeleton, StatTile } from "./ds"
@@ -94,7 +95,7 @@ export function CreditsSheet() {
       const res = await fetch("/api/stripe/credits", { method: "POST", headers: { "Content-Type": "application/json" }, body: JSON.stringify({ pack: credits }) })
       const j = await res.json()
       if (res.ok && j.url) { window.location.href = j.url; return }
-      setError(j.error ?? "That didn’t go through. Try again in a minute.")
+      setError(friendlyError(j.error, "That didn’t go through. Try again in a minute."))
     } catch {
       setError("That didn’t go through. Try again in a minute.")
     }

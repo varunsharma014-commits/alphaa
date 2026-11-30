@@ -153,7 +153,7 @@ async function run(userId: string, deps: ImportDeps): Promise<ImportResult> {
       const text = finishGoogle(p.text, g).text
       const post = await db.gbpPost.create({ data: { userId, content: text, postType: "UPDATE", status: "draft" } })
       await db.mockActivity.create({ data: { userId, type: "gbp_post_draft", title: "Wrote an update for your Google listing", metadata: { topic: p.title, postId: post.id, source: FREE_CHECK } } })
-      await put({ key: p.key, kind: "google", status: "imported", title: p.title || "Google listing update", scanId: p.scanId, id: post.id })
+      await put({ key: p.key, kind: "google", status: "imported", title: p.title || "Google post", scanId: p.scanId, id: post.id })
       continue
     }
     const rv = reviews.get(p.key)

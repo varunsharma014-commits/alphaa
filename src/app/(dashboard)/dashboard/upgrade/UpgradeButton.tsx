@@ -1,5 +1,6 @@
 "use client"
 
+import { friendlyError } from "@/lib/errors"
 import { useState } from "react"
 import { track } from "@/lib/gtag"
 import { Button } from "@/components/workspace/ui"
@@ -37,7 +38,7 @@ export function UpgradeButton({ plan, value, addon, initialExtra = 0, label, ann
         window.location.href = data.url
         return
       }
-      setError(data.error ?? "That didn’t go through. Try again in a minute.")
+      setError(friendlyError(data.error, "That didn’t go through. Try again in a minute."))
     } catch {
       setError("That didn’t go through. Try again in a minute.")
     }

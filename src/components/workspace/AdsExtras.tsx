@@ -1,5 +1,6 @@
 "use client"
 
+import { friendlyError } from "@/lib/errors"
 import { useCallback, useEffect, useState } from "react"
 import { askAlphaa, toast } from "@/lib/workspace/events"
 import type { AdRule, RuleMetric } from "@/lib/ad-rules/engine"
@@ -13,7 +14,7 @@ import "./p3.css"
 async function call<T>(url: string, body?: unknown): Promise<(T & { said?: string }) | null> {
   const res = await fetch(url, body ? { method: "POST", headers: { "Content-Type": "application/json" }, body: JSON.stringify(body) } : undefined).catch(() => null)
   const d = (await res?.json().catch(() => null)) as (T & { error?: string; said?: string }) | null
-  if (!res?.ok) { toast(d?.error ?? "That didn’t work. Nothing changed."); return null }
+  if (!res?.ok) { toast(friendlyError(d?.error, "That didn’t work. Nothing changed.")); return null }
   if (d?.said) toast(d.said)
   return d
 }

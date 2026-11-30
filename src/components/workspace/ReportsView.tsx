@@ -10,7 +10,7 @@ import "./detail.css"
 const fmtWeek = (iso: string) => new Date(iso).toLocaleDateString("en-US", { month: "short", day: "numeric", year: "numeric" })
 
 const COUNTS: { key: keyof ReportWeek["counts"]; one: string; many: string }[] = [
-  { key: "google", one: "Google update", many: "Google updates" },
+  { key: "google", one: "Google post", many: "Google posts" },
   { key: "social", one: "social post", many: "social posts" },
   { key: "reviews", one: "new review", many: "new reviews" },
   { key: "replies", one: "review reply", many: "review replies" },
@@ -21,7 +21,7 @@ const cap = (s: string) => s.charAt(0).toUpperCase() + s.slice(1)
 
 function weekLine(w: ReportWeek): string {
   const parts = COUNTS.filter((c) => w.counts[c.key] > 0).map((c) => `${w.counts[c.key]} ${w.counts[c.key] === 1 ? c.one : c.many}`)
-  return parts.length ? parts.join(" · ") : "Nothing went out this week"
+  return parts.length ? parts.join(" · ") : "Checks and fixes this week"
 }
 
 function WeekBody({ w }: { w: ReportWeek }) {
@@ -34,12 +34,12 @@ function WeekBody({ w }: { w: ReportWeek }) {
           {shown.map((c) => <StatTile key={c.key} soft label={cap(w.counts[c.key] === 1 ? c.one : c.many)} value={w.counts[c.key]} />)}
         </StatRow>
       ) : (
-        <p className="ax-p">Nothing was published that week.</p>
+        <p className="ax-p">That week I ran your checks and worked on fixes. Nothing new needed publishing.</p>
       )}
       {w.ai.length > 0 && (
         <div>
           <div className="xp-eng__lbl">AI search that week</div>
-          <div className="xp-chips">{w.ai.map((a) => <Pill key={a.name} tone={a.change > 0 ? "ok" : "warn"}>{a.name} {a.change > 0 ? "started naming you" : "stopped naming you"}</Pill>)}</div>
+          <div className="xp-chips">{w.ai.map((a) => <Pill key={a.name} tone={a.change > 0 ? "ok" : "warn"}>{a.name} {a.change > 0 ? "started naming you" : "didn’t name you this week"}</Pill>)}</div>
         </div>
       )}
       {w.movers.length > 0 && (
@@ -63,7 +63,7 @@ function Freshness({ at }: { at: string }) {
   useEffect(() => { setNow(Date.now()) }, [])
   if (now == null) return null
   return isStale(at, 4, now)
-    ? <Pill tone="warn" dot>No new report since {fmtWeek(at)}</Pill>
+    ? <Pill tone="warn" dot>Next report due · last one {fmtWeek(at)}</Pill>
     : <span>Newest report {fmtWeek(at)}</span>
 }
 
@@ -85,7 +85,7 @@ export function ReportsView({ data }: { data: ReportsData }) {
           icon={<Glyph name="mail" size={26} />}
           title="Your first report arrives Monday"
           text={`I email it to ${data.email}. No login needed to read it.`}
-          bullets={["What I published, on every channel", "Which AIs started or stopped naming you", "Google searches that moved"]}
+          bullets={["What I published, on every channel", "Which AIs name you, and what changed", "Google searches that moved"]}
         />
       ) : (
         <>

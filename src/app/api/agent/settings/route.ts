@@ -1,5 +1,6 @@
 export const dynamic = "force-dynamic"
 
+import { apiError } from "@/lib/api-error"
 import { NextResponse } from "next/server"
 import { consentCurrent } from "@/lib/auto-approve-text"
 import { z } from "zod"
@@ -27,7 +28,7 @@ const body = z.object({
 
 export async function GET() {
   const user = await currentUser()
-  if (!user) return NextResponse.json({ error: "Unauthorized" }, { status: 401 })
+  if (!user) return apiError("signed_out")
   const s = await getAgentSettings(user.id)
   return NextResponse.json({
     webPersonEmail: s.webPersonEmail ?? null,
@@ -47,7 +48,7 @@ export async function GET() {
 export async function POST(req: Request) {
   { const denied = await requireCan("settings"); if (denied) return denied } // teams (lib/team)
   const user = await currentUser()
-  if (!user) return NextResponse.json({ error: "Unauthorized" }, { status: 401 })
+  if (!user) return apiError("signed_out")
   let input: z.infer<typeof body>
   try {
     input = body.parse(await req.json())
@@ -56,9 +57,9 @@ export async function POST(req: Request) {
   }
   const now = new Date().toISOString()
   if (input.autoPublishPosts !== undefined) {
-    if (input.autoPublishPosts && !/pro|full|growth/i.test(user.plan)) return NextResponse.json({ error: "Auto-publish comes with the Pro plan.", upgrade: true }, { status: 403 })
+    if (input.autoPublishPosts && !/pro|full|growth/i.test(user.plan)) return NextResponse.json({ error: "Autopilot comes with the Pro plan.", upgrade: true }, { status: 403 })
     // Publishing without asking needs the accepted auto-approve warning first (the page opens it).
-    if (input.autoPublishPosts && !consentCurrent(await getAgentSettings(user.id))) return NextResponse.json({ needsConsent: true, key: "posts", value: "auto", error: "Accept the auto-approve terms first." }, { status: 409 })
+    if (input.autoPublishPosts && !consentCurrent(await getAgentSettings(user.id))) return NextResponse.json({ needsConsent: true, key: "posts", value: "auto", error: "Accept the Autopilot terms first." }, { status: 409 })
     await saveAgentSettings(user.id, { autoPublishPosts: input.autoPublishPosts })
   }
   if (input.weeklyEmail !== undefined) await saveAgentSettings(user.id, { weeklyEmail: input.weeklyEmail })
@@ -66,7 +67,7 @@ export async function POST(req: Request) {
     await saveAgentSettings(user.id, { customerValue: { amount: input.customerValue, source: "owner", at: now } })
   }
   if (input.profileUrl) {
-    if (!networkOf(input.profileUrl)) return NextResponse.json({ error: "That isn’t a Facebook, Instagram, LinkedIn, Yelp, YouTube, TikTok, X, Nextdoor or Google link." }, { status: 400 })
+    if (!networkOf(input.profileUrl)) return NextResponse.json({ error: "That isn’t a Facebook, Instagram, LinkedIn, Yelp, YouTube, Nextdoor or Google link. Paste the profile’s full address." }, { status: 400 })
     const s = await getAgentSettings(user.id)
     await saveAgentSettings(user.id, { profiles: Array.from(new Set([...(s.profiles ?? []), input.profileUrl])) })
   }

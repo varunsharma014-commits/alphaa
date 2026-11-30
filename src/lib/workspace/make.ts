@@ -82,13 +82,13 @@ export async function makeFromIdea(user: User, idea: { title: string; format: "b
     // Google listing posts are Pro and up (2026-11-26): on Starter the text is copy-only.
     if (!hasPro(user)) {
       const g = await generateGbpPost(user.businessName ?? "Our Business", user.businessType ?? "local business", user.city ?? "", "UPDATE", idea.title, await voiceFor(user.id).catch(() => null))
-      return { kind: "copy", id: null, title: "Google listing update", text: g.content, image: null }
+      return { kind: "copy", id: null, title: "Google post", text: g.content, image: null }
     }
     const integ = await db.integration.findUnique({ where: { userId: user.id }, select: { gmbLocationName: true } })
     const g = await generateGbpPost(integ?.gmbLocationName ?? user.businessName ?? "Our Business", user.businessType ?? "local business", user.city ?? "", "UPDATE", idea.title, await voiceFor(user.id).catch(() => null))
     const post = await db.gbpPost.create({ data: { userId: user.id, content: g.content, postType: "UPDATE", status: "draft" } })
     await db.mockActivity.create({ data: { userId: user.id, type: "gbp_post_draft", title: "Wrote an update for your Google listing", metadata: { topic: idea.title, postId: post.id, creative: g.creative ?? null } as object } })
-    return { kind: "gbp", id: post.id, title: "Google listing update", text: g.content, image: null }
+    return { kind: "gbp", id: post.id, title: "Google post", text: g.content, image: null }
   }
   const p = await writePost(user, idea.title)
   const img = await blogCoverFor(user.id, { title: p.title, topic: p.topic })

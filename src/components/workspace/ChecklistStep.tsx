@@ -25,7 +25,7 @@ export function ChecklistStep({ done, label, hint, action }: { done: boolean; la
     <div className={`xb-check${done ? " done" : ""}`} role="listitem">
       <span className="xb-check__ic" aria-hidden="true">{done ? <Glyph name="check" size={13} stroke={2.4} /> : null}</span>
       <div className="xb-check__b">
-        <div className="xb-check__t">{label}<span className="sr-only">{done ? " (connected)" : " (not connected yet)"}</span></div>
+        <div className="xb-check__t">{label}<span className="sr-only">{done ? " (connected)" : " (ready to connect)"}</span></div>
         {hint && <div className="xb-check__h">{hint}</div>}
       </div>
       {action && <div className="xb-check__a">{action}</div>}

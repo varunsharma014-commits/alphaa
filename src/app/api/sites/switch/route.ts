@@ -1,3 +1,4 @@
+import { apiError } from "@/lib/api-error"
 import { NextRequest, NextResponse } from "next/server"
 import { realAuth } from "@/lib/auth"
 import { db } from "@/lib/db"
@@ -11,9 +12,9 @@ export const dynamic = "force-dynamic"
 // the cookie again on every request, so a member removed later loses access at once.
 export async function POST(req: NextRequest) {
   const { userId } = await realAuth()
-  if (!userId) return NextResponse.json({ error: "Unauthorized" }, { status: 401 })
+  if (!userId) return apiError("signed_out")
   const { id } = (await req.json().catch(() => ({}))) as { id?: string }
-  if (!id) return NextResponse.json({ error: "Missing id" }, { status: 400 })
+  if (!id) return apiError("bad_request")
 
   const row = await db.user.findFirst({
     where: { id, OR: [{ clerkId: userId }, { clerkId: { startsWith: sitePrefix(userId) } }] },
@@ -21,7 +22,7 @@ export async function POST(req: NextRequest) {
   })
   if (!row) {
     const m = await db.teamMember.findFirst({ where: { brandId: id, clerkId: userId, status: "active" }, select: { brand: { select: { id: true } } } })
-    if (!m) return NextResponse.json({ error: "Not found" }, { status: 404 })
+    if (!m) return apiError("not_found")
     const res = NextResponse.json({ ok: true, next: "/dashboard" })
     res.cookies.set(SITE_COOKIE, m.brand.id, { httpOnly: true, sameSite: "lax", secure: process.env.NODE_ENV === "production", path: "/", maxAge: 60 * 60 * 24 * 365 })
     return res

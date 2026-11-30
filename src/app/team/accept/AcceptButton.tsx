@@ -1,5 +1,6 @@
 "use client"
 
+import { friendlyError } from "@/lib/errors"
 import { useState } from "react"
 
 export function AcceptButton({ token, email }: { token: string; email: string }) {
@@ -13,7 +14,7 @@ export function AcceptButton({ token, email }: { token: string; email: string })
     const d = (await res?.json().catch(() => null)) as { error?: string; next?: string } | null
     if (!res?.ok) {
       setBusy(false)
-      setError(d?.error ?? "That didn’t work. Try again in a moment.")
+      setError(friendlyError(d?.error, "That didn’t work. Try again in a moment."))
       return
     }
     window.location.href = d?.next ?? "/dashboard"

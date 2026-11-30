@@ -48,7 +48,7 @@ export async function latestPayoffs(userId: string, keys: PayoffKey[] = PAYOFF_K
   for (const k of keys) {
     const p = rows.map((r) => r.metadata as unknown as Payoff).find((m) => m?.key === k)
     if (!p) continue
-    out.push(p.status === "running" && Date.now() - Date.parse(p.at) > RUNNING_MAX_MS ? { ...p, status: "failed", title: RUNNING_TITLE[k].failed, lines: ["That took longer than it should. I’ll finish it on my next pass."] } : p)
+    out.push(p.status === "running" && Date.now() - Date.parse(p.at) > RUNNING_MAX_MS ? { ...p, status: "failed", title: RUNNING_TITLE[k].failed, lines: ["That took longer than it should. I’ll finish it in my next check."] } : p)
   }
   return out
 }
@@ -91,7 +91,7 @@ export async function runPayoffs(userId: string, keys: PayoffKey[]): Promise<Pay
       p = await RUN[k](user)
     } catch (e) {
       console.error("[payoff]", k, e instanceof Error ? e.message : e)
-      p = { key: k, status: "failed", at: new Date().toISOString(), title: RUNNING_TITLE[k].failed, lines: ["I couldn’t finish the first check just now. I’ll run it again on my next pass."] }
+      p = { key: k, status: "failed", at: new Date().toISOString(), title: RUNNING_TITLE[k].failed, lines: ["I couldn’t finish the first check just now. I’ll run it again in my next check."] }
     }
     if (line && k === keys.find((x) => RELEASES.includes(x))) p = { ...p, lines: [line, ...p.lines] }
     await save(userId, p)

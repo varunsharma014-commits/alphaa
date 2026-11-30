@@ -310,7 +310,7 @@ async function main() {
     for (let i = 0; i < 4; i++) await off.check({ userId: "c3", plan: "starter" }, "content_piece:blog")
     const o = await off.check({ userId: "c3", plan: "starter" }, "content_piece:blog")
     assert.equal(o.allowed, false)
-    assert.match(o.message ?? "", /turn on "Use credits when I run out"/)
+    assert.match(o.message ?? "", /switch on "Use credits when I run out"/)
     // Background work (useCredits: false) never spends.
     const bg = createLimiter(memStore(() => new Date()), memCredits([buyAt(50, recent)]), (k) => creditCost(k, ""))
     for (let i = 0; i < 4; i++) await bg.check({ userId: "c4", plan: "starter" }, "content_piece:blog")

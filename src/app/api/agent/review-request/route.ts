@@ -1,5 +1,6 @@
 export const dynamic = "force-dynamic"
 
+import { apiError } from "@/lib/api-error"
 import { hasPro } from "@/lib/billing"
 import { NextResponse } from "next/server"
 import { createHash } from "crypto"
@@ -28,7 +29,7 @@ const DAILY_CAP = 50
 export async function POST(req: Request) {
   { const denied = await requireCan("publish"); if (denied) return denied } // teams (lib/team)
   const user = await currentUser()
-  if (!user) return NextResponse.json({ error: "Unauthorized" }, { status: 401 })
+  if (!user) return apiError("signed_out")
   if (!hasPro(user)) return NextResponse.json({ error: "Review requests come with the Pro plan." }, { status: 403 })
   let input: z.infer<typeof body>
   try {

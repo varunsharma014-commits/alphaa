@@ -1,4 +1,5 @@
 export const dynamic = "force-dynamic"
+import { apiError } from "@/lib/api-error"
 import { NextRequest, NextResponse } from "next/server"
 import type Stripe from "stripe"
 import { currentUser } from "@/lib/connector/user"
@@ -39,7 +40,7 @@ async function verifiedCreditPrice(credits: number): Promise<string | null> {
 export async function POST(req: NextRequest) {
   { const denied = await requireCan("billing"); if (denied) return denied } // teams (lib/team)
   const user = await currentUser()
-  if (!user) return NextResponse.json({ error: "Unauthorized" }, { status: 401 })
+  if (!user) return apiError("signed_out")
   const body = (await req.json().catch(() => ({}))) as { pack?: unknown }
   const credits = Number(body.pack)
   if (!packFor(credits)) return NextResponse.json({ error: "Pick a pack: 50, 120 or 300 credits." }, { status: 400 })

@@ -77,7 +77,7 @@ export function PlansView({ data }: { data: PlansData }) {
         fine: shopifyUrl ? "Plan changes happen in Shopify." : "Opens your secure billing page, where you confirm the change.",
       }
     }
-    if (p.key === "growth" && shopifyUrl) return { node: <Button disabled>Not on Shopify yet</Button>, fine: "Growth isn’t available for Shopify stores yet." }
+    if (p.key === "growth" && shopifyUrl) return { node: <Button disabled>Coming to Shopify</Button>, fine: "Growth isn’t available for Shopify stores yet. Email hi@alphaa.app and I’ll tell you the day it opens." }
     if (shopifyUrl) return { node: <Button variant="primary" href={shopifyUrl}>Switch in Shopify</Button>, fine: "Plan changes happen in Shopify." }
     if (p.key === "growth" && !data.growthOnSale) {
       // Early access: one tap adds this account to the list (no checkout, nobody is charged).

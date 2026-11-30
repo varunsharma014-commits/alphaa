@@ -91,7 +91,7 @@ export async function calendarItems(user: User, from: Date, to: Date): Promise<C
     const status: CalStatus = done ? "published" : p.status === "failed" ? "failed" : p.status === "publishing" ? "sending" : p.status === "scheduled" ? "scheduled" : at ? "planned" : "draft"
     if (at ? !inRange(at) : !(status === "draft" && recent(p.createdAt))) continue
     const waitingOk = status === "scheduled" || status === "planned" || status === "draft"
-    const why = !waitingOk ? (done ? "It already went out." : status === "sending" ? "It’s going out right now." : "It didn’t post. Open Social Studio to try again.") : !plats.length ? "Connect a social account first, then I can post it." : null
+    const why = !waitingOk ? (done ? "It already went out." : status === "sending" ? "It’s going out right now." : "It didn’t post. Open Social Studio and I’ll try again.") : !plats.length ? "Connect a social account first, then I can post it." : null
     const ok = (p.results ?? []).filter((r) => r.ok)
     const stats = ok.map((r) => { const l = statsLine(r.stats, r.platform); return l && ok.length > 1 ? `${PLATFORM_NAME[r.platform]}: ${l}` : l }).filter(Boolean)
     out.push({

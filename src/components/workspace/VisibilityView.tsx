@@ -35,13 +35,13 @@ export function VisibilityView({ data, action }: { data: VisibilityData; action:
           icon={<Glyph name="spark" size={26} />}
           title="I haven’t asked the AIs about you yet"
           text="I ask all four the questions your customers type and show you exactly what each one answers."
-          bullets={["Whether each AI names you", "Who it names instead", "The pages it cites"]}
+          bullets={["Whether each AI names you", "Who it names today", "The pages it cites"]}
           actions={action}
         />
       ) : (
         <>
           <StatRow>
-            <StatTile label="AIs that name you" value={`${naming} of 4`} delta={delta} hint={`${data.checked} of 4 checked`} />
+            <StatTile label="AIs that name you" value={naming ? `${naming} of 4` : "Working on all 4"} delta={delta} hint={naming ? `${data.checked} of 4 checked` : "I’m writing the pages that change it"} />
             <StatTile label="Answers that name you" value={data.share.last != null ? `${data.share.last}%` : null} delta={shareDelta} hint={data.share.answers ? `Latest week, ${data.share.answers} answers` : "Shown after two weekly checks"} empty="Not measured yet" />
             <StatTile label="Your site as a source" value={data.totalCitations ? `${data.ownCited} of ${data.totalCitations}` : null} hint={data.totalCitations ? "Pages the AIs cited in my latest check" : "Saved from my next weekly check"} href={data.totalCitations ? "/dashboard/citations" : undefined} />
           </StatRow>
@@ -61,7 +61,7 @@ export function VisibilityView({ data, action }: { data: VisibilityData; action:
       {data.sov ? (
         <section className="xp-card">
           <ShareOfVoiceChart data={data.sov} />
-          {data.share.last === 0 && <p className="xp-note">No answer named you yet, so your line sits at 0%. It moves as soon as one AI names you.</p>}
+          {data.share.last === 0 && <p className="xp-note">Your line starts at 0%. It moves the first time an AI names you. I’m writing the pages for that now.</p>}
         </section>
       ) : data.trend.length >= 2 ? (
         <section className="xp-card">

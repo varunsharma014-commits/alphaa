@@ -1,5 +1,6 @@
 export const dynamic = "force-dynamic"
 
+import { apiError } from "@/lib/api-error"
 import { NextResponse } from "next/server"
 import { currentUser } from "@/lib/connector/user"
 import { db } from "@/lib/db"
@@ -12,7 +13,7 @@ import { isQuotaError } from "@/lib/quotas"
 // GET ?id=: its progress, for the live steps in the chat.
 export async function POST() {
   const user = await currentUser()
-  if (!user) return NextResponse.json({ error: "Unauthorized" }, { status: 401 })
+  if (!user) return apiError("signed_out")
   if (!hasPaidPlan(user) && !isComped(user.email)) return NextResponse.json({ error: "Running your week comes with every paid plan.", upgrade: true }, { status: 403 })
   // One check-and-start at a time per brand: a double tap (button + voice, or two tabs) used to pass
   // the "recent run" check twice and start two runs, queueing every post twice.
@@ -33,9 +34,9 @@ export async function POST() {
 
 export async function GET(req: Request) {
   const user = await currentUser()
-  if (!user) return NextResponse.json({ error: "Unauthorized" }, { status: 401 })
+  if (!user) return apiError("signed_out")
   const id = new URL(req.url).searchParams.get("id") ?? ""
   const run = await getWeekRun(user.id, id)
-  if (!run) return NextResponse.json({ error: "Not found" }, { status: 404 })
+  if (!run) return apiError("not_found")
   return NextResponse.json({ run })
 }

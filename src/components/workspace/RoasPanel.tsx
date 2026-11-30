@@ -1,5 +1,7 @@
 "use client"
 
+import Link from "next/link"
+import { friendlyError } from "@/lib/errors"
 import { useState, type ReactNode } from "react"
 import { useRouter } from "next/navigation"
 import type { RoasView } from "@/lib/workspace/ads-roas"
@@ -78,7 +80,7 @@ export function RoasLeads({ roas }: { roas: RoasView }) {
     setBusy(ref)
     const r = await post({ op: "won", ref, amount: a })
     setBusy(null)
-    if (!r.ok) return toast(r.error ?? "That didn’t save. Nothing changed.")
+    if (!r.ok) return toast(friendlyError(r.error, "That didn’t save. Nothing changed."))
     setOpen(null)
     toast("Marked as won. I’ve counted the sale.")
     router.refresh()
@@ -87,7 +89,7 @@ export function RoasLeads({ roas }: { roas: RoasView }) {
     setBusy(ref)
     const r = await post({ op: "unwon", ref })
     setBusy(null)
-    if (!r.ok) return toast(r.error ?? "That didn’t undo. Nothing changed.")
+    if (!r.ok) return toast(friendlyError(r.error, "That didn’t undo. Nothing changed."))
     toast(r.note ?? "Undone")
     router.refresh()
   }
@@ -95,7 +97,7 @@ export function RoasLeads({ roas }: { roas: RoasView }) {
     setBusy(k)
     const r = await post({ op: "uploads", [k]: on })
     setBusy(null)
-    if (!r.ok) return toast(r.error ?? "That didn’t save. Nothing changed.")
+    if (!r.ok) return toast(friendlyError(r.error, "That didn’t save. Nothing changed."))
     if (r.note) toast(r.note)
     router.refresh()
   }
@@ -135,7 +137,7 @@ export function RoasLeads({ roas }: { roas: RoasView }) {
         <p className="ax-p">So their ads learn which clicks became customers. Only for leads that came from their ad, never for visitors who asked not to be tracked.</p>
         <div className="x3-switches">
           <SwitchRow label="Google Ads" on={u.google} busy={busy === "google"} disabled={!u.canGoogle && !u.google} hint={u.google && u.googleAction ? `Into “${u.googleAction}”` : !u.canGoogle ? "Connect Google Ads first" : undefined} onChange={(v) => void uploads("google", v)} />
-          <SwitchRow label="Facebook & Instagram" on={u.meta} busy={busy === "meta"} disabled={!u.canMeta && !u.meta} hint={!u.canMeta && !u.meta ? <>Turn on lead tracking for Meta first, in <a className="ax-lnk" href="/dashboard/tracking">Tracking & Setup</a></> : undefined} onChange={(v) => void uploads("meta", v)} />
+          <SwitchRow label="Facebook & Instagram" on={u.meta} busy={busy === "meta"} disabled={!u.canMeta && !u.meta} hint={!u.canMeta && !u.meta ? <>Turn on lead tracking for Meta first, in <Link className="ax-lnk" href="/dashboard/tracking">Tracking & Setup</Link></> : undefined} onChange={(v) => void uploads("meta", v)} />
         </div>
       </details>
     </section>

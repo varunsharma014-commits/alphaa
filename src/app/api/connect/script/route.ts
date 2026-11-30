@@ -1,6 +1,7 @@
 export const dynamic = "force-dynamic"
 export const maxDuration = 30
 
+import { apiError } from "@/lib/api-error"
 import { NextResponse } from "next/server"
 import { currentUser } from "@/lib/connector/user"
 import { getAgentSettings } from "@/lib/agent/settings"
@@ -14,14 +15,14 @@ import { latestPayoffs, startPayoff } from "@/lib/agent/payoff"
 // lib/agent/payoff.ts), and `payoff: true` tells the page to show that result.
 export async function GET() {
   const user = await currentUser()
-  if (!user) return NextResponse.json({ error: "Unauthorized" }, { status: 401 })
+  if (!user) return apiError("signed_out")
   return NextResponse.json(scriptState(user.id, await getAgentSettings(user.id)))
 }
 
 export async function POST() {
   { const denied = await requireCan("connect"); if (denied) return denied } // teams (lib/team)
   const user = await currentUser()
-  if (!user) return NextResponse.json({ error: "Unauthorized" }, { status: 401 })
+  if (!user) return apiError("signed_out")
   const r = await checkScript(user.id, user.websiteUrl)
   let payoff = false
   if (r.live && !(await latestPayoffs(user.id, ["site"]).catch(() => [])).length) {

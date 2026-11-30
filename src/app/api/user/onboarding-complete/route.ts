@@ -1,4 +1,5 @@
 export const dynamic = "force-dynamic"
+import { apiError } from "@/lib/api-error"
 import { NextRequest, NextResponse } from "next/server"
 import { auth } from "@/lib/auth"
 import { db } from "@/lib/db"
@@ -6,7 +7,7 @@ import { runAutoDiscovery } from "@/lib/discover-competitors"
 
 export async function PATCH(req: NextRequest) {
   const { userId } = await auth()
-  if (!userId) return NextResponse.json({ error: "Unauthorized" }, { status: 401 })
+  if (!userId) return apiError("signed_out")
 
   const data = await req.json()
 

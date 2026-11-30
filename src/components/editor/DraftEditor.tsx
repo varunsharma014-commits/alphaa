@@ -10,6 +10,7 @@
 //   - The content score (lib/content-grade.ts) updates as you type. It informs, never blocks.
 // Opened from Research "Draft it", the content thread ("Website posts & pages") and any chat
 // doc block that carries a draftId.
+import { friendlyError } from "@/lib/errors"
 import { useCallback, useDeferredValue, useEffect, useMemo, useRef, useState } from "react"
 import { createPortal } from "react-dom"
 import { mdToHtml } from "@/lib/markdown"
@@ -152,7 +153,7 @@ export function DraftEditor({ draftId, onClose }: { draftId: string; onClose: (s
       .then(async (r) => ({ ok: r.ok, d: await r.json().catch(() => null) }))
       .then(({ ok, d }) => {
         if (!live) return
-        if (!ok || !d?.draft) return setLoadErr(d?.error ?? "I couldn’t open that draft just now.")
+        if (!ok || !d?.draft) return setLoadErr(friendlyError(d?.error, "I couldn’t open that draft just now. Refresh the page and try again."))
         const dr = d.draft as Draft
         setDraft(dr); setRevs(d.revisions ?? [])
         setText(dr.markdown); setTitle(dr.title)
@@ -189,7 +190,7 @@ export function DraftEditor({ draftId, onClose }: { draftId: string; onClose: (s
           if ((d.current as Draft).status === "published") setDraft(d.current)
           return false
         }
-        if (!res.ok || !d?.draft) { setSave({ k: "error", msg: d?.error ?? "Not saved yet. I’ll keep trying." }); return false }
+        if (!res.ok || !d?.draft) { setSave({ k: "error", msg: friendlyError(d?.error, "Not saved yet. I’ll keep trying.") }); return false }
         const dr = d.draft as Draft
         rev.current = dr.rev
         savedText.current = { text: dr.markdown, title: dr.title }
@@ -270,7 +271,7 @@ export function DraftEditor({ draftId, onClose }: { draftId: string; onClose: (s
   async function openDiff(r: Rev) {
     const res = await fetch(`/api/workspace/drafts/${draftId}/revisions/${r.id}`).catch(() => null)
     const d = await res?.json().catch(() => null)
-    if (!res?.ok || !d?.revision) return setSave({ k: "error", msg: d?.error ?? "I couldn’t open that version." })
+    if (!res?.ok || !d?.revision) return setSave({ k: "error", msg: friendlyError(d?.error, "I couldn’t open that version just now. Try again in a minute.") })
     setDiffOf(d.revision)
   }
 
@@ -281,7 +282,7 @@ export function DraftEditor({ draftId, onClose }: { draftId: string; onClose: (s
     const res = await fetch(`/api/workspace/drafts/${draftId}/revisions/${r.id}`, { method: "POST" }).catch(() => null)
     const d = await res?.json().catch(() => null)
     setBusy(false)
-    if (!res?.ok || !d?.draft) return setSave({ k: "error", msg: d?.error ?? "I couldn’t restore that version." })
+    if (!res?.ok || !d?.draft) return setSave({ k: "error", msg: friendlyError(d?.error, "I couldn’t restore that version just now. Nothing changed. Try again in a minute.") })
     const dr = d.draft as Draft
     rev.current = dr.rev
     latest.current = { text: dr.markdown, title: dr.title }

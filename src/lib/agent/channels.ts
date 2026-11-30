@@ -34,7 +34,7 @@ export async function channelsMessages(user: User): Promise<Message[]> {
   const chips: Chip[] = []
 
   const gbp = !!(integ?.gmbAccountId && integ?.gmbLocationId)
-  rows.push({ name: "Google Business Profile", detail: gbp ? "Posts and review replies" : "So I can post updates and reply to reviews", status: gbp ? "Connected" : "Not connected", ok: gbp })
+  rows.push({ name: "Google listing", detail: gbp ? "Google posts and review replies" : "So I can write Google posts and reply to reviews", status: gbp ? "Connected" : "Not connected", ok: gbp })
   rows.push({ name: "Google Search Console", detail: integ?.gscSiteUrl ? "Which searches bring you visitors" : "Shows which searches bring you visitors", status: integ?.gscSiteUrl ? "Connected" : "Not connected", ok: !!integ?.gscSiteUrl })
   rows.push({ name: "Google Analytics", detail: integ?.gaPropertyId ? "Your website visits" : "Your website visits and where they come from", status: integ?.gaPropertyId ? "Connected" : "Not connected", ok: !!integ?.gaPropertyId })
   if (!integ || !gbp) chips.push({ label: "Connect Google", primary: true, action: { type: "link", href: "/api/integrations/google/connect?go=1" } })
@@ -103,17 +103,17 @@ export async function channelsMessages(user: User): Promise<Message[]> {
 
   const connected = rows.filter((r) => r.ok).length
   const out: Message[] = [agent([
-    { kind: "text", text: `${connected} of ${rows.length} channels working for you.`, big: true },
-    { kind: "text", text: recent ? `I did ${recent} things across them in the last 7 days. The more you connect, the more I can do without you lifting a finger.` : "The more you connect, the more I can do without you lifting a finger." },
+    { kind: "text", text: connected ? `I’m working on ${connected} ${connected === 1 ? "channel" : "channels"} for you.` : "Connect one channel and I get to work on it.", big: true },
+    { kind: "text", text: recent ? `I did ${recent} things across them in the last 7 days. Each one you connect is one more thing off your plate.` : "Each one you connect is one more thing off your plate." },
     { kind: "sources", items: rows },
     ...(chips.length ? [{ kind: "chips" as const, items: chips }] : []),
   ], "ch-all")]
   if (!pro) out.push(agent([
-    { kind: "text", text: "Want me to run your social media, Google profile, review replies and customer emails too? That’s the Pro plan." },
+    { kind: "text", text: "Social media, Google posts, review replies and customer emails come with the Pro plan." },
     { kind: "chips", items: [{ label: "See the Pro plan", action: { type: "link", href: "/dashboard/upgrade?plan=pro" } }] },
   ], "ch-growth"))
   else if (!growth) out.push(agent([
-    { kind: "text", text: "Want me to run your Google and Meta ads too? That’s the Growth plan, in early access." },
+    { kind: "text", text: "Google and Meta ads come with the Growth plan, in early access." },
     { kind: "chips", items: [{ label: "See the Growth plan", action: { type: "link", href: "/dashboard/upgrade?plan=growth" } }] },
   ], "ch-growth"))
   return out

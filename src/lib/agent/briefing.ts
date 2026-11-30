@@ -76,9 +76,9 @@ function headlineFor(lights: Briefing["lights"]): string {
   const unknown = lights.filter((l) => l.light === "unknown").map((l) => l.name)
   if (yes.length === 0 && no.length === 0) return "I’m checking the four AIs for you right now."
   const parts: string[] = []
-  if (yes.length === 4) parts.push("Great news! All four AIs are recommending you to customers.")
-  else if (yes.length) parts.push(`Great news! ${list(yes)} ${yes.length === 1 ? "is" : "are"} recommending you to customers.`)
-  if (no.length === 4) parts.push("I’m working on getting all four AIs to recommend you.")
+  if (yes.length === 4) parts.push("All four AIs name you when customers ask.")
+  else if (yes.length) parts.push(`${list(yes)} ${yes.length === 1 ? "names" : "name"} you when customers ask.`)
+  if (no.length === 4) parts.push("No AI names you yet. I’m working on all four.")
   else if (no.length) parts.push(`I’m working on ${list(no)} next.`)
   if (unknown.length) parts.push(`I’m checking ${list(unknown)} now.`)
   return parts.join(" ")
@@ -89,7 +89,7 @@ function headlineFor(lights: Briefing["lights"]): string {
 const SITE_OP: Record<string, string> = {
   schema: "Added the behind-the-scenes code AI uses to confirm who you are and where you are",
   llms: "Wrote the background file AI assistants read about you (llms.txt) and added it to your site",
-  robots: "Opened your site to ChatGPT, Claude and Perplexity’s search bots",
+  robots: "Opened your website to ChatGPT, Claude and Perplexity",
   sitemap: "Turned on your sitemap so search engines can find every page",
   headers: "Added basic security settings to your site",
   meta: "Rewrote your page title and description so Google and AI know what you do",
@@ -112,8 +112,8 @@ function ledgerBase(type: string, title: string, meta: Record<string, unknown>):
     case "post_draft": return meta.status === "published" && meta.auto ? title.replace(/^Drafted a post/, "Wrote and published a post") : title.replace(/^Drafted a post/, "Wrote a new post for you")
     case "draft_written": return title
     case "question_scan": return title
-    case "visibility_scan": return "Checked whether ChatGPT, Gemini, Claude and Perplexity recommend you"
-    case "citation_scan": return "Found the pages AI reads before it recommends a business like yours"
+    case "visibility_scan": return "Checked whether ChatGPT, Gemini, Claude and Perplexity name you"
+    case "citation_scan": return "Found the pages AI reads before it names a business like yours"
     case "site_check": return "Read your website the way AI does"
     case "competitors": return title
     case "content_gaps": return "Found topics your competitors cover that you don’t"
@@ -279,7 +279,7 @@ export async function buildBriefing(userId: string, opts: { ledgerDays?: number;
     { text: "Re-checking your website, listings and security", at: nextSlot(9, [2]) },
   ]
   if (gmb && user.gmbReviews.length) jobs.push({ text: "Writing replies to your new reviews", at: nextSlot(6, null) })
-  if (gmb && paid) jobs.push({ text: "Writing your next Google listing update", at: nextSlot(13, [1, 2, 4, 5]) })
+  if (gmb && paid) jobs.push({ text: "Writing your next Google post", at: nextSlot(13, [1, 2, 4, 5]) })
   if (paid) {
     // The writer drafts a post at most every 3 days (api/cron/content).
     const lastDraft = postDrafts[0]?.createdAt
@@ -295,7 +295,7 @@ export async function buildBriefing(userId: string, opts: { ledgerDays?: number;
     const e = (f.metadata as { engine?: string } | null)?.engine
     if (!e || seenEngines.has(e)) continue
     seenEngines.add(e)
-    milestones.push({ text: `${ENGINE_NAME[e as EngineKey] ?? e} recommended you for the first time`, at: f.createdAt.toISOString() })
+    milestones.push({ text: `${ENGINE_NAME[e as EngineKey] ?? e} named you for the first time`, at: f.createdAt.toISOString() })
   }
 
   return { autoApprove: !!settings.autoApprove, nextUp: { text: soonest.text, at: soonest.at.toISOString() }, milestones, firstName: user.fullName?.trim().split(/\s+/)[0] || null, lights, headline: headlineFor(lights), asOf, rivalLine, planLine, inbox, ledger, nextCheck: nextCheck() }

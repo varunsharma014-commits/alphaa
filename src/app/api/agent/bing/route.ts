@@ -1,5 +1,6 @@
 export const dynamic = "force-dynamic"
 
+import { apiError } from "@/lib/api-error"
 import { NextResponse } from "next/server"
 import { z } from "zod"
 import { currentUser, bareHost } from "@/lib/connector/user"
@@ -15,7 +16,7 @@ const body = z.object({ apiKey: z.string().trim().min(10).max(200) })
 export async function POST(req: Request) {
   { const denied = await requireCan("connect"); if (denied) return denied } // teams (lib/team)
   const user = await currentUser()
-  if (!user) return NextResponse.json({ error: "Unauthorized" }, { status: 401 })
+  if (!user) return apiError("signed_out")
   let input: z.infer<typeof body>
   try {
     input = body.parse(await req.json())
@@ -36,7 +37,7 @@ export async function POST(req: Request) {
 export async function DELETE() {
   { const denied = await requireCan("connect"); if (denied) return denied } // teams (lib/team)
   const user = await currentUser()
-  if (!user) return NextResponse.json({ error: "Unauthorized" }, { status: 401 })
+  if (!user) return apiError("signed_out")
   const s = await getAgentSettings(user.id)
   if (s.bingKeyEnc) await saveAgentSettings(user.id, { bingKeyEnc: undefined, bingSite: undefined })
   return NextResponse.json({ ok: true })

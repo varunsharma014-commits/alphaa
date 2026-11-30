@@ -1,5 +1,6 @@
 "use client"
 
+import { friendlyError } from "@/lib/errors"
 import { useCallback, useEffect, useMemo, useRef, useState } from "react"
 import Link from "next/link"
 import type { CalItem, CalKind } from "@/lib/calendar/items"
@@ -40,7 +41,7 @@ const liveApi: CalApi = {
   },
   async move(it, at, confirm) {
     const { ok, d } = await jpost("/api/workspace/calendar", { op: "move", kind: it.kind, id: it.id, at, confirm })
-    return ok ? (d as MoveRes) : { ok: false, error: String(d.error ?? "That didn’t save. Try again."), needsOk: !!d.needsOk, earliest: (d.earliest as string | null) ?? null }
+    return ok ? (d as MoveRes) : { ok: false, error: String(friendlyError(d.error, "That didn’t save. Try again.")), needsOk: !!d.needsOk, earliest: (d.earliest as string | null) ?? null }
   },
   async stop(it) {
     const { ok, d } = await jpost("/api/workspace/hold", { kind: it.kind, id: it.id, op: "stop" })
@@ -58,7 +59,7 @@ const TONE: Record<"social" | "google" | "site" | "email", { ink: string; tint: 
 }
 const toneOf = (k: CalKind) => TONE[k === "gbp" ? "google" : k]
 const MARK: Partial<Record<Channel, Mark>> = { facebook: "facebook", instagram: "instagram", linkedin: "linkedin", x: "x" }
-const STATUS: Record<CalItem["status"], string> = { scheduled: "Scheduled", planned: "Planned · waiting for your OK", draft: "Waiting for a time", published: "Published", failed: "Didn’t go out", sending: "Going out now", handed: "In your email platform" }
+const STATUS: Record<CalItem["status"], string> = { scheduled: "Scheduled", planned: "Planned · waiting for your OK", draft: "Waiting for a time", published: "Published", failed: "Didn’t go out · open it to try again", sending: "Going out now", handed: "In your email platform" }
 const FILTERS = [{ k: "all", label: "All" }, { k: "social", label: "Social" }, { k: "google", label: "Google" }, { k: "site", label: "Website" }, { k: "email", label: "Email" }] as const
 type Filter = (typeof FILTERS)[number]["k"]
 const FILTER_KEYS = FILTERS.map((f) => f.k)
@@ -177,7 +178,7 @@ export function CalendarView({ api = liveApi, initial }: { api?: CalApi; initial
     setBusy(true)
     const r = await api.stop(prev)
     setBusy(false)
-    if (!r.ok) return toast(r.error ?? "That didn’t undo. Try again.")
+    if (!r.ok) return toast(friendlyError(r.error, "That didn’t undo. Try again."))
     toast("Undone. It won’t go out until you pick a time.")
     setTick((t) => t + 1)
   }
@@ -185,7 +186,7 @@ export function CalendarView({ api = liveApi, initial }: { api?: CalApi; initial
     setBusy(true)
     const r = await api.stop(it)
     setBusy(false)
-    if (!r.ok) return toast(r.error ?? "That didn’t save. Try again.")
+    if (!r.ok) return toast(friendlyError(r.error, "That didn’t save. Try again."))
     setOpen(null)
     toast("Stopped. It won’t go out. It waits for a new time.")
     setTick((t) => t + 1)
@@ -378,7 +379,7 @@ export function CalendarView({ api = liveApi, initial }: { api?: CalApi; initial
             <h3>{day === today ? "Today" : day === addDays(today, 1) ? "Tomorrow" : dayTitle(day)}</h3>
             <div className="ls">{(byDay.get(day) ?? []).map((it) => chip(it))}{!(byDay.get(day) ?? []).length && <span className="ax-cal-drop">Drop here</span>}</div>
           </section>
-        )) : <p className="ax-cal-empty">Nothing scheduled in these 4 weeks{filter !== "all" ? " for this channel" : ""}. Ask me to run your week and it fills up.</p>}
+        )) : <p className="ax-cal-empty">These 4 weeks are open{filter !== "all" ? " for this channel" : ""}. They fill up when I plan this week’s marketing.</p>}
       </div>
     )
   }

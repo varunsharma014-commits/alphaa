@@ -1,6 +1,7 @@
 export const dynamic = "force-dynamic"
 export const maxDuration = 180
 
+import { apiError } from "@/lib/api-error"
 import { NextResponse } from "next/server"
 import { z } from "zod"
 import { currentUser } from "@/lib/connector/user"
@@ -41,14 +42,14 @@ const body = z.discriminatedUnion("op", [
 
 export async function GET() {
   const user = await currentUser()
-  if (!user) return NextResponse.json({ error: "Unauthorized" }, { status: 401 })
+  if (!user) return apiError("signed_out")
   return NextResponse.json({ messages: await adsMessages(user) })
 }
 
 // Every write to the owner's Google Ads account starts here, from the owner's own tap.
 export async function POST(req: Request) {
   const user = await currentUser()
-  if (!user) return NextResponse.json({ error: "Unauthorized" }, { status: 401 })
+  if (!user) return apiError("signed_out")
   let input: z.infer<typeof body>
   try { input = body.parse(await req.json()) } catch { return NextResponse.json({ error: "That doesn’t look right." }, { status: 400 }) }
   if (input.op === "where") {
@@ -118,7 +119,7 @@ export async function POST(req: Request) {
       }
       case "tune_apply": {
         const t = await applyTune(user.id, input.id, "owner")
-        return reply(t.status === "applied" ? "Done. Those changes are live in Google Ads." : `They didn’t all go through: ${t.error ?? "unknown error"}`)
+        return reply(t.status === "applied" ? "Done. Those changes are live in Google Ads." : (console.warn("[ads] tune not fully applied:", t.error), "They didn’t all go through. Nothing else changed. Open your ads and I’ll show which ones are live."))
       }
       case "tune_skip": {
         const t = await getTune(user.id, input.id)

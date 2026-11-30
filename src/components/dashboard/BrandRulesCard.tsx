@@ -1,5 +1,6 @@
 "use client"
 
+import { friendlyError } from "@/lib/errors"
 import { useEffect, useState } from "react"
 import { Button, Field, FieldGrid, SettingsSection, Skeleton, TextArea, TextInput } from "@/components/workspace/ui"
 import { useCan } from "@/components/workspace/role"
@@ -13,7 +14,7 @@ type Rules = { banned: string[]; hashtags: string[]; platformHashtags: Partial<R
 
 const PLATFORM_NAME: Record<Platform, string> = { facebook: "Facebook", instagram: "Instagram", linkedin: "LinkedIn", tiktok: "TikTok", x: "X" }
 const CHANNEL: { key: Channel; label: string; hint: string }[] = [
-  { key: "social", label: "Social posts and Google updates", hint: "Added at the end of every post, inside each platform’s length limit." },
+  { key: "social", label: "Social posts and Google posts", hint: "Added at the end of every post, inside each platform’s length limit." },
   { key: "blog", label: "Blog posts and website pages", hint: "Added as the last line of the page." },
   { key: "email", label: "Customer emails", hint: "Added as the last paragraph." },
   { key: "ads", label: "Ads", hint: "Added where it fits the ad’s length. If it doesn’t fit, I tell you instead of running it cut." },
@@ -57,7 +58,7 @@ export function BrandRulesCard() {
     const d = (await res?.json().catch(() => null)) as { said?: string; error?: string } | null
     setSaving(false)
     if (res?.ok) setDirty(false)
-    setNote(res?.ok ? { ok: true, text: d?.said ?? "Saved." } : { ok: false, text: d?.error ?? "That didn’t save. Try again in a moment." })
+    setNote(res?.ok ? { ok: true, text: d?.said ?? "Saved." } : { ok: false, text: friendlyError(d?.error, "That didn’t save. Try again in a moment.") })
   }
 
   const ro = !canEdit
@@ -87,7 +88,7 @@ export function BrandRulesCard() {
           <div><button type="button" className="ax-lnk" aria-expanded={more} onClick={() => setMore((m) => !m)}>{more ? "Hide hashtags for one platform" : "Add hashtags for one platform only"}</button></div>
           {more && (
             <FieldGrid min={160}>
-              {(Object.keys(PLATFORM_NAME) as Platform[]).filter((p) => p !== "tiktok" || !!f.tags_tiktok).map((p) => (
+              {(Object.keys(PLATFORM_NAME) as Platform[]).filter((p) => (p !== "tiktok" && p !== "x") || !!f[`tags_${p}` as keyof typeof f]).map((p) => (
                 <Field key={p} label={`${PLATFORM_NAME[p]} only`}><TextInput value={f[`tags_${p}`] ?? ""} onChange={set(`tags_${p}`)} placeholder="#tag" readOnly={ro} /></Field>
               ))}
             </FieldGrid>

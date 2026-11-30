@@ -6,7 +6,7 @@ import Link from "next/link"
 export const metadata = { title: "Page not found" }
 
 const links = [
-  { href: "/", label: "Home" },
+  { href: "/start", label: "Get my free AI check" },
   { href: "/pricing", label: "Pricing" },
   { href: "/case-studies", label: "Case studies" },
   { href: "/blog", label: "Blog" },
@@ -21,17 +21,17 @@ export default function NotFound() {
     >
       <p className="text-muted text-sm font-semibold tracking-[-0.01em] mb-4">404</p>
       <h1 className="text-[39.6px] sm:text-[57.2px] font-bold text-fg leading-[1.1] tracking-tight mb-4 text-balance">
-        We couldn&apos;t find that page.
+        I couldn&apos;t find that page.
       </h1>
       <p className="text-muted text-lg max-w-md mb-9">
         The link may be out of date, or the page may have moved.
       </p>
 
       <Link
-        href="/scan"
+        href="/"
         className="btn-orange inline-flex items-center px-7 py-3.5 rounded-full text-[15px] font-semibold"
       >
-        See where you rank on AI →
+        Go to the homepage
       </Link>
 
       <div className="mt-10 flex flex-wrap items-center justify-center gap-x-6 gap-y-2">

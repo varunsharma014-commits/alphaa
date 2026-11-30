@@ -1,4 +1,5 @@
 export const dynamic = "force-dynamic"
+import { apiError } from "@/lib/api-error"
 import { NextRequest, NextResponse } from "next/server"
 import { auth } from "@/lib/auth"
 import { stripe } from "@/lib/stripe"
@@ -14,13 +15,13 @@ import { requireCan } from "@/lib/team/actor"
 export async function POST(req: NextRequest) {
   { const denied = await requireCan("billing"); if (denied) return denied } // teams (lib/team)
   const { userId } = await auth()
-  if (!userId) return NextResponse.json({ error: "Unauthorized" }, { status: 401 })
+  if (!userId) return apiError("signed_out")
 
   const user = await db.user.findUnique({ where: { clerkId: userId } })
   // Billed through Shopify Managed Pricing: the plan is managed (and cancelled) in Shopify admin.
   const shop = user ? shopifyBilledShop(user) : null
   if (shop) return NextResponse.json({ url: shopifyPricingUrl(shop) })
-  if (!user?.stripeCustomerId) return NextResponse.json({ error: "No billing found" }, { status: 404 })
+  if (!user?.stripeCustomerId) return apiError("no_billing")
 
   const body = (await req.json().catch(() => ({}))) as { flow?: unknown }
   const flow = body.flow === "cancel" || body.flow === "update" || body.flow === "card" ? body.flow : null

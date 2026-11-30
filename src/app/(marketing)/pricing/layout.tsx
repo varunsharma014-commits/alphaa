@@ -7,7 +7,7 @@ import { planOffer } from "@/lib/seo-offers"
 export const metadata = pageMeta({
   title: "Pricing: AI Marketing Agent from $99/month, no contracts",
   description:
-    "Alphaa is an AI Agent that runs your marketing: AI search from $99/month, everything except ads on Pro at $499 (social, Google posts, reviews, email, lead tracking), and Google and Meta ads on Growth at $799 (early access). Month to month or 15% off yearly, instead of agency retainers that often run $1,000+ a month.",
+    "Alphaa is an AI agent that runs your marketing: AI search from $99/month, everything except ads on Pro at $499 (social, Google posts, reviews, email, lead tracking), and Google and Meta ads on Growth at $799 (early access). Month to month or 15% off yearly, instead of agency retainers that often run $1,000+ a month.",
   path: "/pricing",
 })
 
@@ -15,7 +15,7 @@ const productSchema = {
   "@context": "https://schema.org",
   "@type": "Product",
   name: "Alphaa",
-  description: "An AI agent that runs a small business’s marketing: AI search (ChatGPT, Gemini, Claude, Perplexity) on every plan; social media, Google Business Profile posts, review replies, email and lead tracking on the Pro plan; Google and Meta ads on the Growth plan (early access). Month to month, no contract, or 15% off billed yearly.",
+  description: "An AI agent that runs a small business’s marketing: AI search (ChatGPT, Gemini, Claude, Perplexity) on every plan; social media, Google posts on your Google Business Profile listing, review replies, email and lead tracking on the Pro plan; Google and Meta ads on the Growth plan (early access). Month to month, no contract, or 15% off billed yearly.",
   brand: { "@type": "Brand", name: "Alphaa" },
   url: "https://alphaa.app/pricing",
   offers: plans.map((p) => planOffer(p.key, { description: p.description })),

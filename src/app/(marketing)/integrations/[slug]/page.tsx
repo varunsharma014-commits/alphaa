@@ -84,7 +84,7 @@ export default async function IntegrationPage({ params }: { params: Promise<{ sl
 
         <Section center>
           <h2 className="v3-h2">{soon ? `What I’ll do for Wix sites.` : `What I do on ${i.name}.`}</h2>
-          <p className="v3-lede">You approve each change, or turn on auto-publish for blog posts on Pro. Every change has Undo.</p>
+          <p className="v3-lede">You approve each change, or turn on Autopilot for blog posts on Pro. Every change has Undo.</p>
           <div className="v3-grid">
             {i.does.map(([t, d]) => (
               <div key={t} className="v3-card">
@@ -159,7 +159,7 @@ export default async function IntegrationPage({ params }: { params: Promise<{ sl
           </div>
         </Section>
 
-        <FinalCta title="Let me check what AI says about you." sub="Free. About a minute. Just your website." label="Check my business — free">
+        <FinalCta title="Let me check what AI says about you." sub="Free. About a minute. Just your website." label="Check my business free">
           <p>No credit card required.</p>
         </FinalCta>
       </Frame>

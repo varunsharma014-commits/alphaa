@@ -1,5 +1,6 @@
 "use client"
 
+import { friendlyError } from "@/lib/errors"
 import { useEffect, useMemo, useState } from "react"
 import type { SocialData, SocialCard } from "@/lib/workspace/social"
 import { AI_NOTE, askAlphaa, ISLAND_EVENT, toast } from "@/lib/workspace/events"
@@ -82,7 +83,7 @@ export function SocialView({ data }: { data: SocialData | null }) {
     const res = await fetch("/api/workspace/schedule", { method: "POST", headers: { "Content-Type": "application/json" }, body: JSON.stringify({ kind: "social", id: p.id, window: false }) }).catch(() => null)
     const d = (await res?.json().catch(() => null)) as { error?: string; review?: string; message?: string } | null
     setBusy(null)
-    if (!res?.ok) return toast(d?.error ?? "That didn’t save. Try again.")
+    if (!res?.ok) return toast(friendlyError(d?.error, "That didn’t save. Try again."))
     if (d?.review) return toast(d.message ?? "Sent for review.")
     const wait = waitingNeed(d)
     if (wait) { setNeed(wait); setHeld((h) => ({ ...h, [p.id]: true })); return toast("Approved. It goes out once an account is connected.") }
@@ -110,7 +111,7 @@ export function SocialView({ data }: { data: SocialData | null }) {
     setBusy(null)
     if (!res?.ok) {
       setLocal((l) => { const n = { ...l }; if (before) n[p.id] = before; else delete n[p.id]; return n })
-      return toast(d?.error ?? "That didn’t save. Try again.")
+      return toast(friendlyError(d?.error, "That didn’t save. Try again."))
     }
     if (op === "stop") {
       // Undoing an approval made on this visit sends it back to Ready; a scheduled post is held in place.
@@ -126,7 +127,7 @@ export function SocialView({ data }: { data: SocialData | null }) {
     const res = await fetch("/api/workspace/restyle", { method: "POST", headers: { "Content-Type": "application/json" }, body: JSON.stringify({ id: p.id, style }) }).catch(() => null)
     const d = (await res?.json().catch(() => null)) as { error?: string; image?: string } | null
     setBusy(null)
-    if (!res?.ok || !d?.image) return toast(d?.error ?? "That didn’t redraw. Try again.")
+    if (!res?.ok || !d?.image) return toast(friendlyError(d?.error, "That didn’t redraw. Try again."))
     setImg((m) => ({ ...m, [p.id]: d.image! }))
     toast(`${STYLES.find((x) => x.key === style)?.name}. I’ll use it for your next posts too.`)
   }
@@ -136,7 +137,7 @@ export function SocialView({ data }: { data: SocialData | null }) {
     const res = await fetch("/api/workspace/creative", { method: "POST", headers: { "Content-Type": "application/json" }, body: JSON.stringify({ op, id: p.id, ...(op === "swap" ? { option } : {}) }) }).catch(() => null)
     const d = (await res?.json().catch(() => null)) as { error?: string; text?: string; texts?: SocialCard["texts"]; headline?: string; image?: string | null; view?: SocialCard["creative"] } | null
     setCbusy(null)
-    if (!res?.ok || !d) return toast(d?.error ?? "That didn’t work. Try again.")
+    if (!res?.ok || !d) return toast(friendlyError(d?.error, "That didn’t work. Try again."))
     setOver((o) => ({ ...o, [p.id]: { ...o[p.id], ...(d.text ? { text: d.text } : {}), ...(d.texts !== undefined ? { texts: d.texts } : {}), ...(d.headline ? { title: d.headline } : {}), ...(d.view !== undefined ? { creative: d.view } : {}) } }))
     if (d.image) setImg((m) => ({ ...m, [p.id]: d.image! }))
     toast(op === "improve" ? "A stronger version is ready. Pick it below." : op === "swap" ? "New headline. I redrew the picture." : "Done. This version is the post now.")
@@ -225,7 +226,7 @@ export function SocialView({ data }: { data: SocialData | null }) {
         <StatRow>
           <StatTile label="Ready for your OK" value={String(counts.ready)} hint={counts.ready ? "Approve below" : "Nothing waiting"} />
           <StatTile label="Going out soon" value={String(counts.going)} hint="Stop any of them first" />
-          <StatTile label="Posted" value={String(counts.posted)} hint={counts.posted ? "Out on your accounts" : "Nothing posted yet"} />
+          <StatTile label="Posted" value={String(counts.posted)} hint={counts.posted ? "Out on your accounts" : "Your first post is next"} />
           {followers.map((a) => (
             <StatTile
               key={`${a.platform}:${a.name}`}

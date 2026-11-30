@@ -228,7 +228,7 @@ export function postProblems(p: Pick<FcPost, "kind" | "text" | "title" | "why">,
     out.push(...hookProblems(hook, ctx, { maxChars: 220 }).map((x) => `first line: ${x}`))
     out.push(...bodyProblems(text.split(/\n/).slice(1).join("\n"), ctx))
   } else {
-    if (text.length > 1500) out.push("too long for a Google update")
+    if (text.length > 1500) out.push("too long for a Google post")
     out.push(...bodyProblems(text, ctx))
   }
   return [...new Set(out)]

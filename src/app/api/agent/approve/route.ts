@@ -1,6 +1,7 @@
 export const dynamic = "force-dynamic"
 export const maxDuration = 60
 
+import { apiError } from "@/lib/api-error"
 import { isQuotaError, quotaBody } from "@/lib/quotas"
 import { usageCtx } from "@/lib/usage"
 import { NextResponse } from "next/server"
@@ -38,7 +39,7 @@ export async function POST(req: Request) {
   try {
     input = body.parse(await req.json())
   } catch {
-    return NextResponse.json({ error: "Bad request" }, { status: 400 })
+    return apiError("bad_request")
   }
   let userId: string | null = null
   let actor: Actor | null = null
@@ -60,11 +61,11 @@ export async function POST(req: Request) {
     userId = (await currentUser())?.id ?? null
     actor = await getActor()
   }
-  if (!userId) return NextResponse.json({ error: "Unauthorized" }, { status: 401 })
+  if (!userId) return apiError("signed_out")
 
   try {
     if (input.action === "draft") {
-      if (input.kind !== "review") return NextResponse.json({ error: "Bad request" }, { status: 400 })
+      if (input.kind !== "review") return apiError("bad_request")
       const text = (await savedReviewDraft(userId, input.id)) ?? (await draftReviewReply(userId, input.id))
       return text ? NextResponse.json({ text }) : NextResponse.json({ error: "I couldn’t write it just now. Try again in a minute." }, { status: 502 })
     }
@@ -95,7 +96,7 @@ export async function POST(req: Request) {
     if (isQuotaError(err)) return NextResponse.json(...quotaBody(err))
     if (err instanceof GuardrailError) return NextResponse.json({ error: err.message, guardrail: true }, { status: 409 })
     console.error("[approve]", err)
-    return NextResponse.json({ error: "Something went wrong. Nothing was published." }, { status: 500 })
+    return NextResponse.json({ error: "Something went wrong on my side. Nothing was published. Try again, or open your Briefing and approve it there." }, { status: 500 })
   }
 }
 

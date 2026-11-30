@@ -120,7 +120,7 @@ Rules:
 - weaknesses: real openings YOU can win, phrased as your advantage
 - PLAIN ENGLISH ONLY. The reader is a busy owner, not a marketer. NEVER use the words: schema, alt text, crawlable, crawl, H1, meta description, SEO issues, indexed, structured data, organic visibility. Translate every technical fact into what it means for winning customers:
   - "no missing alt text" -> "their photos are labelled so Google and AI can understand them"
-  - "minimal crawlable pages" -> "AI engines can only read a small part of their site — that is an opening for you"
+  - "minimal crawlable pages" -> "AI assistants can only read a small part of their site — that is an opening for you"
   - "missing schema" -> "they have not told AI what their business actually does"
   - "six SEO issues on two pages" -> "their site has basic problems that hold it back in search"
 - aiSummary: written for a non-technical business owner, no jargon like "schema" or "SEO score" — say "Google-friendly setup" instead

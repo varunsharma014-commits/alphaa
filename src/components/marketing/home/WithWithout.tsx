@@ -7,7 +7,7 @@ import "./with-without.css"
 const WITHOUT = [
   "Sunday nights writing posts",
   "No idea if ChatGPT knows you exist",
-  "Google profile untouched for months",
+  "Google listing untouched for months",
   "Reviews waiting weeks for a reply",
   "Past customers never hear from you again",
   "Paying for marketing and hoping it works",
@@ -16,7 +16,7 @@ const WITHOUT = [
 const WITH = [
   "Posts ready every week, in your voice",
   "A weekly check of what 4 AIs say about you",
-  "Fresh Google updates, written for you",
+  "Fresh Google posts, written for you",
   "Every review answered in your voice",
   "Past customers get a note that brings them back",
   "A plain-English briefing of what’s working",

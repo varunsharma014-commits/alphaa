@@ -5,6 +5,7 @@
 // connecting it says what I do the moment it's connected, and back from the round trip
 // (?connected=&payoff=) the result shows right here (PayoffCard, GET /api/agent/setup?payoff=). Every status and detail comes from GET /api/workspace/first-run; nothing here invents
 // progress. Data + polling live in FirstRunGate.
+import { friendlyError } from "@/lib/errors"
 import { useState } from "react"
 import { toast } from "@/lib/workspace/events"
 import { isWorking, weekReady, weekStep, type FirstRun, type FirstRunCtx, type FirstRunMade, type FirstRunStep } from "@/lib/workspace/first-run-view"
@@ -19,7 +20,7 @@ import "./first-run.css"
 const KIND: Record<FirstRunMade["kind"], { label: string; channel: Channel | null; glyph: GlyphName; send: "site" | "social" | "gbp" | null }> = {
   page: { label: "Website page", channel: "web", glyph: "globe", send: "site" },
   social: { label: "Social post", channel: null, glyph: "chat", send: "social" },
-  google: { label: "Google update", channel: "google", glyph: "globe", send: "gbp" },
+  google: { label: "Google post", channel: "google", glyph: "globe", send: "gbp" },
   email: { label: "Customer email", channel: "email", glyph: "mail", send: null },
   idea: { label: "Idea", channel: null, glyph: "spark", send: null },
 }
@@ -213,7 +214,7 @@ function MadeCard({ m, can }: { m: FirstRunMade; can: FirstRunCtx["can"] }) {
     const res = await fetch("/api/workspace/schedule", { method: "POST", headers: { "Content-Type": "application/json" }, body: JSON.stringify({ kind: k.send, id: m.id, window: false }) }).catch(() => null)
     const d = (await res?.json().catch(() => null)) as { error?: string; at?: string | null; url?: string | null } | null
     setBusy(false)
-    if (!res?.ok) return toast(d?.error ?? "That didn’t go through. Nothing changed.")
+    if (!res?.ok) return toast(friendlyError(d?.error, "That didn’t go through. Nothing changed."))
     const wait = waitingNeed(d)
     if (wait) { setNeed(wait); return toast("Approved") }
     const held = (d as { review?: string; message?: string } | null)

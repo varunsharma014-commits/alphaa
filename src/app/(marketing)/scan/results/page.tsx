@@ -285,7 +285,7 @@ function CompetitorChart({
         width="100%"
         style={{ minWidth: 440 }}
         role="img"
-        aria-label="AI mentions per business across the engines we checked"
+        aria-label="AI mentions per business across the AIs I checked"
       >
         {rows.map((r, i) => {
           const y = i * rowH
@@ -516,8 +516,8 @@ function FindingsBlock({ findings }: { findings: Finding[] }) {
 
 const STEPS = [
   { when: "Week 1", title: "I fix what this check found", body: "I start with the problems above and draft each fix. Nothing goes live until you tap approve." },
-  { when: "Weeks 2–3", title: "I run your marketing", body: "Google posts, blogs and review replies in your voice, plus pages that answer the questions your customers ask." },
-  { when: "Every week", title: "I ask all four AIs again", body: "Then I send you a short briefing: what changed, what I did, and what needs your yes." },
+  { when: "Weeks 2 to 3", title: "I write the pages AI is missing", body: "Blog posts and pages that answer the questions your customers ask, in your voice. On Pro I also write your Google posts, review replies and social posts." },
+  { when: "Every week", title: "I ask all four AIs again", body: "Then I send your Monday report: what changed, what I did, and what needs your OK." },
 ]
 
 function Timeline() {
@@ -532,7 +532,7 @@ function Timeline() {
         </div>
       ))}
       <p className="rp-timeline__note">
-        If none of ChatGPT, Gemini, Claude or Perplexity names your business within your first 90 days, your next month is free. No one can promise exactly what an AI will say, so I show you every week.
+        If none of ChatGPT, Gemini, Claude or Perplexity names your business in the weekly checks within your first 90 days, your next month is free. No one can promise exactly what an AI will say, so I show you every week.
       </p>
     </div>
   )
@@ -921,12 +921,12 @@ function ScanResultsContent() {
       <div className="sc3-state">
         <div className="sc3-state__icon"><AlertTriangle /></div>
         <p className="sc3-state__title">
-          Your scan is taking longer than usual.
+          Your check is taking longer than usual.
         </p>
         <p style={{ fontSize: 15, marginBottom: 4 }}>
           {scanId
-            ? "AI engines can be slow at peak times — your results may still be on the way. Check again, or start a fresh scan."
-            : "We couldn't find that scan. Start a fresh one — it only takes 2 minutes."}
+            ? "The AI assistants can be slow at busy times, so your results may still be on the way. Check again, or start a fresh check."
+            : "I couldn't find that check. Start a fresh one. It takes about a minute."}
         </p>
         <div className="v3-btns">
           {scanId && (
@@ -1096,17 +1096,17 @@ function ScanResultsContent() {
   // The button names the outcome for this business, not the product.
   const ctaLabel =
     broadSkips.length > 0
-      ? "Get recommended for every buyer question →"
+      ? "Get named for every buyer question →"
       : aiMentions === totalEngines
-      ? "Keep all four AIs recommending me →"
+      ? "Keep all four AIs naming me →"
       : aiMentions === 0
-        ? "Get AI to recommend me →"
-        : `Get ${listNames(missedNames)} to recommend me →`
-  const ctaShort = aiMentions === totalEngines && broadSkips.length === 0 ? "Keep my spot →" : "Get recommended →"
+        ? "Hire your agent →"
+        : `Work on ${listNames(missedNames)} next →`
+  const ctaShort = aiMentions === totalEngines && broadSkips.length === 0 ? "Keep my spot →" : "Hire your agent →"
   const stickyLine =
     broadSkips.length > 0
-      ? `AI skips you in ${allAnswers.length - namedAll} of ${allAnswers.length} answers. I can fix that.`
-      : aiMentions === totalEngines ? "AI names you today. I’ll keep it that way." : `${missedNames.length} of ${totalEngines} AIs skip you. I can fix that.`
+      ? `AI skips you in ${allAnswers.length - namedAll} of ${allAnswers.length} answers. I know what to work on.`
+      : aiMentions === totalEngines ? "AI names you today. I’ll keep it that way." : `${missedNames.length} of ${totalEngines} AIs skip you. I know what to work on.`
 
   return (
     <div className="v3 v3-page rp">
@@ -1202,7 +1202,7 @@ function ScanResultsContent() {
         {/* 5. The ask */}
         <div className="rp-card rp-ask">
           <h2>I can start on this today.</h2>
-          <p>{localPrice()} a month instead of an agency retainer. I run your marketing: Google posts, blogs, review replies, SEO and AI search. I do the work, you tap approve.</p>
+          <p>{localPrice()} a month. Every week I check what the four AIs say about you, fix your website and write your blog posts. Google posts, review replies, social and email come with Pro. I do the work, you tap approve.</p>
           <HireButton placement="bottom" label={ctaLabel} scanId={result.scanId} />
           <p className="rp-fine">{localPrice()}/mo · month to month · cancel online in a minute · payments secured by Stripe</p>
           <p className="rp-fine"><b>{GUARANTEE_LINE}</b> {RENEWAL_LINE}</p>

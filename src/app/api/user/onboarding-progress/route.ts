@@ -1,4 +1,5 @@
 export const dynamic = "force-dynamic"
+import { apiError } from "@/lib/api-error"
 import { NextRequest, NextResponse } from "next/server"
 import { auth } from "@/lib/auth"
 import { db } from "@/lib/db"
@@ -21,10 +22,10 @@ type StringField = (typeof STRING_FIELDS)[number]
 
 export async function GET() {
   const { userId: clerkId } = await auth()
-  if (!clerkId) return NextResponse.json({ error: "Unauthorized" }, { status: 401 })
+  if (!clerkId) return apiError("signed_out")
 
   const user = await db.user.findUnique({ where: { clerkId } })
-  if (!user) return NextResponse.json({ error: "User not found" }, { status: 404 })
+  if (!user) return apiError("no_account")
 
   return NextResponse.json({
     profile: {
@@ -44,13 +45,13 @@ export async function GET() {
 
 export async function PATCH(req: NextRequest) {
   const { userId: clerkId } = await auth()
-  if (!clerkId) return NextResponse.json({ error: "Unauthorized" }, { status: 401 })
+  if (!clerkId) return apiError("signed_out")
 
   let body: Record<string, unknown>
   try {
     body = (await req.json()) as Record<string, unknown>
   } catch {
-    return NextResponse.json({ error: "Invalid JSON" }, { status: 400 })
+    return apiError("bad_request")
   }
 
   const data: Partial<Record<StringField, string | null>> & {

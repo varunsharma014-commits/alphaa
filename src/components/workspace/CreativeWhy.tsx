@@ -35,7 +35,7 @@ export function CreativeWhy({ view, label = "headline", busy, onSwap, onImprove,
             {view.chips.map((c) => <span key={c.label} className="xc-chip">{c.label}<b>{c.score}</b></span>)}
           </div>
           {view.reason && <p className="xc-reason"><b>Why I picked this {label}:</b> {view.reason}</p>}
-          {view.belowBar && <p className="xc-note">It’s the strongest I found, but under my bar. Try “Improve this post”.</p>}
+          {view.belowBar && <p className="xc-note">This one can be stronger. Tap “Improve this post” and I’ll sharpen it.</p>}
         </>
       )}
       {view?.visual && (

@@ -1,5 +1,6 @@
 export const dynamic = "force-dynamic"
 
+import { apiError } from "@/lib/api-error"
 import { NextResponse } from "next/server"
 import { z } from "zod"
 import { db } from "@/lib/db"
@@ -18,7 +19,7 @@ export async function POST(req: Request) {
   try {
     input = body.parse(await req.json())
   } catch {
-    return NextResponse.json({ ok: false, error: "Bad request" }, { status: 400 })
+    return apiError("bad_request", { extra: { ok: false } })
   }
   const byCode = !input.key && !!input.code
   if (byCode && !verifyConnectCode(input.code)) return NextResponse.json({ ok: false, error: "That connect link has expired. Go back to Alphaa and tap Connect my site again." }, { status: 401 })

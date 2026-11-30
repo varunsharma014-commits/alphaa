@@ -8,7 +8,7 @@ export const AUTHOR = {
   path: "/author/varun-sharma",
   jobTitle: "Founder, Alphaa",
   linkedin: "https://www.linkedin.com/in/varunsharma014/",
-  bio: "Varun Sharma is the founder of Alphaa. He has spent over a decade in performance marketing and founded Growth Turbine, a marketing agency in Ottawa that has run 200+ campaigns. He built Alphaa so local business owners get the AI-search work an agency would do, done by an AI Agent they approve with one tap.",
+  bio: "Varun Sharma is the founder of Alphaa. He has spent over a decade in performance marketing and founded Growth Turbine, a marketing agency in Ottawa that has run 200+ campaigns. He built Alphaa so local business owners get the AI-search work an agency would do, done by an AI agent they approve with one tap.",
 }
 
 export const AUTHOR_SCHEMA = {

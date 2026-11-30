@@ -7,6 +7,7 @@
 // (Copy it, Download, Send it to my web person). After an approval it reads "Approved, waiting for
 // a connection": the OK is kept and the piece goes out as planned once the connection is made.
 // A team member who can't connect accounts sees "Ask your account owner to connect …" instead.
+import { friendlyError } from "@/lib/errors"
 import { useEffect, useState, type ReactNode } from "react"
 import { withBack, type Need, type NeedOption } from "@/lib/needs-rules"
 import { HANDOFF_WHO, type ConnectStep } from "@/lib/connect-handoff"
@@ -38,7 +39,7 @@ export function SendSteps({ step, label, className = "" }: { step: ConnectStep; 
     const res = await fetch("/api/workspace/needs", { method: "POST", headers: { "Content-Type": "application/json" }, body: JSON.stringify({ op: "handoff", step, email: email.trim() }) }).catch(() => null)
     const d = (await res?.json().catch(() => null)) as { error?: string } | null
     setBusy(false)
-    if (!res?.ok) return toast(d?.error ?? "The email didn’t send. Try again in a minute.")
+    if (!res?.ok) return toast(friendlyError(d?.error, "The email didn’t send. Nothing went out. Try again in a minute."))
     setSent(email.trim())
     toast(`Sent to ${email.trim()}`)
   }
@@ -98,7 +99,7 @@ export function NeedConnection({ need, approved = false, count, copyText, downlo
         {need.askOwner && <p className="xn__ask">{need.askOwner}</p>}
         <div className="xn__a">
           {need.options.map((o, i) => <OptionButton key={o.label} o={o} here={here} primary={i === 0} small={compact} />)}
-          {copy && <Button size={compact ? "sm" : undefined} onClick={() => { navigator.clipboard?.writeText(copyText!).then(() => toast("Copied"), () => toast("Couldn’t copy")) }}>Copy it</Button>}
+          {copy && <Button size={compact ? "sm" : undefined} onClick={() => { navigator.clipboard?.writeText(copyText!).then(() => toast("Copied"), () => toast("That didn’t copy. Select the text and copy it yourself.")) }}>Copy it</Button>}
           {dl && <Button size={compact ? "sm" : undefined} onClick={() => saveFile(download!)}>Download it</Button>}
           {need.alts.includes("handoff") && onHandoff && <Button size={compact ? "sm" : undefined} onClick={onHandoff}>Send it to my web person</Button>}
           {onUndo && <Button size={compact ? "sm" : undefined} variant="undo" onClick={onUndo}>Undo</Button>}

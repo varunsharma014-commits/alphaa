@@ -97,7 +97,7 @@ async function alertFounders(code: number, message: string | null): Promise<void
     `Code ${code}${message ? `: ${message}` : ""}.`,
     balance ? "This usually means the balance ran out. Top up at https://app.dataforseo.com/ (Billing)." : "Check the account at https://app.dataforseo.com/.",
     "",
-    "Until it's fixed: the free scan skips its Google results, the weekly AI Overview check, competitor discovery, Google ads of competitors, YouTube ideas and the Trustpilot / Tripadvisor / Google ratings are skipped. Nothing breaks; I retry every 15 minutes.",
+    "Until it's fixed: the free AI check skips its Google results, the weekly AI Overview check, competitor discovery, Google ads of competitors, YouTube ideas and the Trustpilot / Tripadvisor / Google ratings are skipped. Nothing breaks; I retry every 15 minutes.",
     "You get at most one of these emails a day.",
   ].join("\n")
   const { error } = await resend.emails.send({ from: fromAs("Alphaa"), to: ADMIN_EMAILS, subject: `DataForSEO calls are failing (${day})`, text })

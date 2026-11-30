@@ -22,7 +22,7 @@ export function GET(req: Request) {
           {eyebrow && <div style={{ marginLeft: 18, fontSize: 22, fontWeight: 700, letterSpacing: 0, color: "#7a4fd6", background: "#e1d4ff", borderRadius: 999, padding: "6px 16px" }}>{eyebrow}</div>}
         </div>
         <div style={{ display: "flex", fontSize: size, fontWeight: 700, lineHeight: 1.06, letterSpacing: -2 }}>{title}</div>
-        <div style={{ display: "flex", fontSize: 26, color: "#3a3a40" }}>The AI Agent for ChatGPT, Gemini, Claude and Perplexity · alphaa.app</div>
+        <div style={{ display: "flex", fontSize: 26, color: "#3a3a40" }}>The AI agent for ChatGPT, Gemini, Claude and Perplexity · alphaa.app</div>
       </div>
     ),
     {

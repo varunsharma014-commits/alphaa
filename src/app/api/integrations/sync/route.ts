@@ -1,3 +1,4 @@
+import { apiError } from "@/lib/api-error"
 import { NextRequest, NextResponse } from 'next/server'
 import { auth } from '@/lib/auth'
 import { Prisma } from '@prisma/client'
@@ -93,7 +94,7 @@ export async function POST(request: NextRequest) {
   try {
     const userId = await resolveUserId(request)
     if (!userId) {
-      return NextResponse.json({ error: 'Unauthorized' }, { status: 401 })
+      return apiError("signed_out")
     }
 
     const integration = await db.integration.findUnique({
@@ -281,7 +282,7 @@ export async function POST(request: NextRequest) {
           await logActivity(
             userId,
             'reviews',
-            `${newReviews} new review${newReviews === 1 ? '' : 's'} on your Google profile`,
+            `${newReviews} new review${newReviews === 1 ? '' : 's'} on your Google listing`,
             'alphaa is keeping an eye on your reputation',
           )
         }

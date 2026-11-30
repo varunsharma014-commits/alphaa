@@ -209,7 +209,7 @@ export async function getTiles(user: User): Promise<Tile[]> {
     const p = pctChange(snap.sessions, before?.sessions)
     tiles.push({ key: "visits", label: "Website visits · 28 days", value: n(snap.sessions), delta: p == null ? null : `${p > 0 ? "+" : ""}${p}%`, empty: "" })
   } else {
-    tiles.push({ key: "visits", label: "Website visits", value: null, delta: null, empty: integ?.gaPropertyId ? "Syncing your visits." : "Connect Google Analytics to see visits.", href: integ?.gaPropertyId ? undefined : "/dashboard/settings/integrations" })
+    tiles.push({ key: "visits", label: "Website visits", value: null, delta: null, empty: integ?.gaPropertyId ? "Reading your visits from Google now." : "Connect Google Analytics to see visits.", href: integ?.gaPropertyId ? undefined : "/dashboard/settings/integrations" })
   }
 
   // Google rating: the reviews synced from the Business Profile.
@@ -220,7 +220,7 @@ export async function getTiles(user: User): Promise<Tile[]> {
     ])
     tiles.push(agg._count
       ? { key: "rating", label: "Google rating", value: `${(agg._avg.rating ?? 0).toFixed(1)} ★`, delta: fresh ? `${fresh} new review${fresh === 1 ? "" : "s"}` : null, empty: "" }
-      : { key: "rating", label: "Google rating", value: null, delta: null, empty: "No reviews synced yet." })
+      : { key: "rating", label: "Google rating", value: null, delta: null, empty: "I read your reviews every day. Your rating shows here after the first one." })
   } else {
     tiles.push({ key: "rating", label: "Google rating", value: null, delta: null, empty: "Connect your Google listing to see reviews.", href: GOOGLE_LISTING_HREF })
   }
@@ -372,7 +372,7 @@ export async function getQuestion(user: User, waiting: { total: number; topic: s
     return {
       id: "money:adBudget", eyebrow: "Ads · budget", title: "What’s the most I can spend on ads each month?",
       text: "Across Google and Meta together. Google and Meta bill you directly; I never mark it up.",
-      fallback: "No answer = I don’t run any ads.",
+      fallback: "If you skip this, I won’t run any ads.",
       acts: [{ label: "Set my monthly limit", primary: true, chip: { label: "Set my monthly budget", action: { type: "agent-op", endpoint: "autopilot", body: { op: "budget" }, form: { text: "What’s the most you want to spend on ads each month, across Google and Meta together?", fields: [{ name: "amount", label: "Monthly ad budget", type: "text", placeholder: "500", value: "", required: true }], cta: "Save my budget", fine: "A number in the currency you pay Google and Meta in. I never go over it." } } } }],
     }
   }
@@ -382,9 +382,9 @@ export async function getQuestion(user: User, waiting: { total: number; topic: s
     return {
       id: `autopilot:${waiting.total}`, eyebrow: "Autopilot",
       title: `${waiting.total} thing${waiting.total === 1 ? " is" : "s are"} ready. Let me send ${waiting.total === 1 ? "it" : "them"} on my own from now on?`,
-      text: "With autopilot on, finished posts and replies go out on schedule and show up under “Going out soon”, where you can stop any of them.",
-      fallback: "No answer = they wait for you.",
-      acts: [{ label: "Turn on autopilot", autopilot: true, primary: true }, { label: "Look at them first", topic: waiting.topic }],
+      text: "With Autopilot on, finished posts and replies go out on schedule and show up under “Going out soon”, where you can stop any of them.",
+      fallback: "If you skip this, they wait for your OK.",
+      acts: [{ label: "Turn on Autopilot", autopilot: true, primary: true }, { label: "Look at them first", topic: waiting.topic }],
     }
   }
   return null
@@ -459,7 +459,7 @@ export async function getBriefingData(user: User): Promise<BriefingData> {
   return { plan, pagesInProgress, recapReady, connected, firstName: user.fullName?.trim().split(/\s+/)[0] || null, businessName: user.businessName, ai, headline, tiles, question, going, waiting: waiting.total, waitingTopic: waiting.topic, autopilot, done, siteAlerts, team, trending, blocked, countNeeds }
 }
 
-const KIND_WORD = { blog: ["page that answers AI questions", "pages that answer AI questions"], google: ["Google update", "Google updates"], social: ["social post", "social posts"] } as const
+const KIND_WORD = { blog: ["page that answers AI questions", "pages that answer AI questions"], google: ["Google post", "Google posts"], social: ["social post", "social posts"] } as const
 const planKicked = new Set<string>()
 
 /**

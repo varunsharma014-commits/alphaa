@@ -1,6 +1,7 @@
 export const dynamic = "force-dynamic"
 export const maxDuration = 60
 
+import { apiError } from "@/lib/api-error"
 import { NextResponse } from "next/server"
 import { z } from "zod"
 import { currentUser } from "@/lib/connector/user"
@@ -33,13 +34,13 @@ const body = z.discriminatedUnion("op", [
 
 export async function GET() {
   const user = await currentUser()
-  if (!user) return NextResponse.json({ error: "Unauthorized" }, { status: 401 })
+  if (!user) return apiError("signed_out")
   return NextResponse.json({ messages: await trackingMessages(user) })
 }
 
 export async function POST(req: Request) {
   const user = await currentUser()
-  if (!user) return NextResponse.json({ error: "Unauthorized" }, { status: 401 })
+  if (!user) return apiError("signed_out")
   if (!hasPro(user)) return NextResponse.json({ messages: upgradeMessages(), upgrade: true }, { status: 403 })
   let input: z.infer<typeof body>
   try {
@@ -86,7 +87,10 @@ export async function POST(req: Request) {
     const token = input.capiToken.trim()
     const testCode = (input.testCode ?? "").trim().replace(/[^A-Za-z0-9_-]/g, "") || undefined
     const ok = await checkCapiToken(pixel, token)
-    if (!ok.ok) return NextResponse.json({ error: `Meta didn’t accept that token: ${ok.error}` }, { status: 400 })
+    if (!ok.ok) {
+      console.warn("[tracking] capi token refused:", ok.error)
+      return NextResponse.json({ error: "Meta didn’t accept that token. Nothing changed. Copy it again from Events Manager, under Settings, and paste it here." }, { status: 400 })
+    }
     await saveAgentSettings(user.id, { tracking: { ...t, capi: { token: encryptSecret(token), pixel, testCode, savedAt: new Date().toISOString() } } })
     await db.mockActivity.create({ data: { userId: user.id, type: "site_change", title: "Started sending your leads to Meta from my server too", metadata: { op: "tracking", fix: "capi", undone: false } } })
     return NextResponse.json({ messages: await trackingMessages(user) })

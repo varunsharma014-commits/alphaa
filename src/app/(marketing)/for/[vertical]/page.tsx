@@ -112,7 +112,7 @@ export default async function VerticalPage({
             <div id="scan-input" style={{ scrollMarginTop: 112 }}>
               <ScanInputV3 source={`vertical_${v.slug}`} ctaLabel="Get started →" />
             </div>
-            <p className="v3-fine">2 minutes · no credit card · results emailed to you</p>
+            <p className="v3-fine">About a minute · no credit card · results emailed to you</p>
             <p className="v3-fine" style={{ marginTop: 6 }}>
               <Link href="/scan">No website? Start the scan with just your business name →</Link>
             </p>
@@ -129,7 +129,7 @@ export default async function VerticalPage({
           </h2>
           <div className="v3-prose v3-narrow" style={{ margin: "28px auto 0", textAlign: "left" }}>
             <p>
-              Posts, blogs, review replies, your Google profile, SEO, and now AI search on ChatGPT,
+              Posts, blogs, review replies, your Google listing, SEO, and now AI search on ChatGPT,
               Claude and Gemini. Each one is small. Together they eat your week, or an agency
               retainer.
             </p>
@@ -169,7 +169,7 @@ export default async function VerticalPage({
             <div className="is-us">
               <p className="k">Alphaa</p>
               <span className="big">${ALPHAA_ANNUAL.toLocaleString()}<small>/yr</small></span>
-              <p className="sub">Starter $99/mo · SEO &amp; AI search, website fixes and blogs. {GUARANTEE_LINE}</p>
+              <p className="sub">Starter $99/mo · AI search: weekly AI checks, website fixes and blogs. {GUARANTEE_LINE}</p>
             </div>
           </div>
           <p className="vt3-keep">
@@ -203,11 +203,11 @@ export default async function VerticalPage({
         {/* 7. Final CTA */}
         <FinalCta
           title={<>Start with a free check{" "}<span>of your {v.noun}.</span></>}
-          sub={<>I’ll look at your website, Google profile and reviews, and ask ChatGPT, Gemini,
+          sub={<>I’ll look at your website and ask ChatGPT, Gemini,
               Claude and Perplexity &quot;{v.examplePrompt}&quot; to show you who they name. Then I
               get to work on your marketing.</>}
         >
-          <p>2 minutes · no credit card · results emailed to you</p>
+          <p>About a minute · no credit card · results emailed to you</p>
         </FinalCta>
       </Frame>
 

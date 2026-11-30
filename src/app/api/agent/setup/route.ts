@@ -1,5 +1,6 @@
 export const dynamic = "force-dynamic"
 
+import { apiError } from "@/lib/api-error"
 import { NextResponse } from "next/server"
 import { z } from "zod"
 import { currentUser } from "@/lib/connector/user"
@@ -24,7 +25,7 @@ const body = z.object({
 
 export async function GET(req: Request) {
   const user = await currentUser()
-  if (!user) return NextResponse.json({ error: "Unauthorized" }, { status: 401 })
+  if (!user) return apiError("signed_out")
   const want = (new URL(req.url).searchParams.get("payoff") ?? "").split(",").filter(isPayoffKey)
   if (want.length) {
     const payoffs = await latestPayoffs(user.id, want)
@@ -37,11 +38,11 @@ export async function GET(req: Request) {
 export async function POST(req: Request) {
   { const denied = await requireCan("settings"); if (denied) return denied } // teams (lib/team)
   const user = await currentUser()
-  if (!user) return NextResponse.json({ error: "Unauthorized" }, { status: 401 })
+  if (!user) return apiError("signed_out")
   const parsed = body.safeParse(await req.json().catch(() => null))
-  if (!parsed.success) return NextResponse.json({ error: "Bad request" }, { status: 400 })
+  if (!parsed.success) return apiError("bad_request")
   if (parsed.data.op === "payoff") {
-    if (!isPayoffKey(parsed.data.payoff)) return NextResponse.json({ error: "Bad request" }, { status: 400 })
+    if (!isPayoffKey(parsed.data.payoff)) return apiError("bad_request")
     await startPayoff(user.id, [parsed.data.payoff])
     return NextResponse.json({ messages: await setupMessages(user), payoffs: await latestPayoffs(user.id, [parsed.data.payoff]) })
   }

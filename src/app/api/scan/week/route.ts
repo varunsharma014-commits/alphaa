@@ -1,5 +1,6 @@
 export const dynamic = "force-dynamic"
 
+import { apiError } from "@/lib/api-error"
 import { NextRequest, NextResponse } from "next/server"
 import { z } from "zod"
 import { db } from "@/lib/db"
@@ -18,7 +19,7 @@ export async function POST(req: NextRequest) {
   try {
     ;({ scanId } = body.parse(await req.json()))
   } catch {
-    return NextResponse.json({ error: "Bad request" }, { status: 400 })
+    return apiError("bad_request")
   }
   const r = await startDemoWeek(scanId, ipOf(req))
   if (!r.ok) return NextResponse.json({ error: r.error }, { status: r.status })
@@ -27,9 +28,9 @@ export async function POST(req: NextRequest) {
 
 export async function GET(req: NextRequest) {
   const id = new URL(req.url).searchParams.get("id") ?? ""
-  if (id.length < 10 || id.length > 64) return NextResponse.json({ error: "Not found" }, { status: 404 })
+  if (id.length < 10 || id.length > 64) return apiError("not_found")
   const lead = await db.scanLead.findUnique({ where: { id }, select: { ogData: true } })
   const w = demoOf(lead?.ogData)
-  if (!w) return NextResponse.json({ error: "Not found" }, { status: 404 })
+  if (!w) return apiError("not_found")
   return NextResponse.json({ week: publicWeek(id, w) })
 }

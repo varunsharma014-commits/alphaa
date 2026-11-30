@@ -102,7 +102,7 @@ async function plan(userId: string, ctx: { insights: Insights | null; trends: Tr
     ...(ctx.social ? await nicheFacts(userId).catch(() => []) : []),
   ]
   const ideas = ctx.insights?.ideas ?? []
-  const want = [`1 blog post`, ctx.google ? `2 Google listing updates (on Monday, Tuesday, Thursday or Friday)` : null, ctx.social ? `3 social posts` : null].filter(Boolean).join(", ")
+  const want = [`1 blog post`, ctx.google ? `2 Google posts (on Monday, Tuesday, Thursday or Friday)` : null, ctx.social ? `3 social posts` : null].filter(Boolean).join(", ")
   const byKey = new Map(facts.map((f) => [f.key, f.text]))
   try {
     const msg = await anthropic.messages.parse({
@@ -116,7 +116,7 @@ async function plan(userId: string, ctx: { insights: Insights | null; trends: Tr
 Create exactly: ${want}. Spread them across the next 7 days.
 Each piece must build on the facts: what's working (do more of it), what isn't (fix it), what competitors or AI answers show customers want, or something timely this week (keys trend:web:… = this week's news and events, trend:rise:… = Google searches rising in the niche, trend:forum:… = forum threads customers are replying to). Prefer the ideas already suggested when they fit. Mix topics; don't repeat recent pieces: ${recent.map((r) => r.title).join("; ") || "none"}.
 Write "why" to the business owner ("your page", "you rank"), never "we" or "our", and never mention the fact keys. Keep titles under 70 characters. In "why", use only numbers that appear in the facts you cite. Titles must not promise facts the data doesn't give (prices, hours, offers). Never say "best", "#1" or "leading".
-${ctx.voice ? `\n${ctx.voice}\n` : ""}Facts keyed niche:… are other accounts' posts doing well in this niche: use them only to shape a social post's format or angle, never copy them or name those accounts. Facts keyed trend:rise:… and trend:forum:… are what customers search for and ask about right now: a good blog or Google update answers one; never quote a forum thread or name its posters.
+${ctx.voice ? `\n${ctx.voice}\n` : ""}Facts keyed niche:… are other accounts' posts doing well in this niche: use them only to shape a social post's format or angle, never copy them or name those accounts. Facts keyed trend:rise:… and trend:forum:… are what customers search for and ask about right now: a good blog or Google post answers one; never quote a forum thread or name its posters.
 
 FACTS (key: text)
 ${facts.map((f) => `${f.key}: ${f.text}`).join("\n") || "none"}
@@ -205,7 +205,7 @@ async function runWeek(userId: string, id: string, run: WeekRun, opts: { draftOn
   const blogItem = run.items.find((i) => i.kind === "blog")
   if (nextC && blogItem) Object.assign(blogItem, { title: nextC.title.slice(0, 90), why: `It’s the next page in your topic plan for “${nextC.pillar}”.`, cluster: nextC.ref, gapId: nextC.gapId, competitor: nextC.competitor })
   await done()
-  const label: Record<WeekKind, string> = { blog: "the blog post", google: "the Google update", social: "the social post" }
+  const label: Record<WeekKind, string> = { blog: "the blog post", google: "the Google post", social: "the social post" }
   for (const it of run.items) run.steps.push({ text: `Writing ${label[it.kind]}: “${it.title}”`, done: false })
   await save()
 
@@ -261,19 +261,19 @@ async function runWeek(userId: string, id: string, run: WeekRun, opts: { draftOn
   const reviews = google ? await db.gmbReview.count({ where: { userId, reply: null, publishedAt: { gte: new Date(Date.now() - 60 * DAY) } } }) : 0
   if (reviews) run.notes.push(s.autopilot?.reviews && s.autopilot.reviews !== "ask" ? `I’m replying to your ${reviews} new ${reviews === 1 ? "review" : "reviews"} overnight, the way you told me to.` : `${reviews} new ${reviews === 1 ? "review is" : "reviews are"} waiting for a reply. I’ve written them; they’re on your home screen.`)
   // Google posts are Pro and up (2026-11-26): only nudge Pro users to connect.
-  if (!google && growth) run.notes.push("Connect your Google listing and I’ll add 4 Google updates every week, so you show up when people nearby search for what you do.")
+  if (!google && growth) run.notes.push("Connect your Google listing and I’ll add 4 Google posts every week, so you show up when people nearby search for what you do.")
   if (!growth) run.notes.push("Want me to post on your social media and Google listing, reply to your reviews and email your past customers too? That’s the Pro plan.")
   else if (!hasGrowth(user)) run.notes.push("Want me to run your Google and Meta ads too? That’s the Growth plan, in early access.")
   else run.notes.push("Your ads join the week as soon as Google and Meta approve Alphaa. I’ll tell you here when they do.")
   const live = run.items.filter((i) => i.status === "published" || i.status === "scheduled").length
   const waiting = run.items.filter((i) => i.status === "ready").length
   const count = (k: WeekKind, one: string, many: string) => { const n = run.items.filter((i) => i.kind === k && i.status !== "failed").length; return n ? `${n} ${n === 1 ? one : many}` : null }
-  const parts = [count("blog", "blog post", "blog posts"), count("google", "Google update", "Google updates"), count("social", "social post", "social posts")].filter(Boolean)
+  const parts = [count("blog", "blog post", "blog posts"), count("google", "Google post", "Google posts"), count("social", "social post", "social posts")].filter(Boolean)
   const list = parts.length > 1 ? `${parts.slice(0, -1).join(", ")} and ${parts[parts.length - 1]}` : parts[0]
   run.summary = list
     ? `This week you’ll show up with ${list}, each aimed at customers your numbers say you’re missing or at what people care about right now.${live ? ` ${live} ${live === 1 ? "is" : "are"} already live or scheduled.` : ""}${waiting ? ` ${waiting} just ${waiting === 1 ? "needs" : "need"} your OK.` : ""}`
-    : "I couldn’t write this week’s pieces this time. Nothing was published."
-  run.spoken = list ? `Done. Your marketing for this week is ready.${live ? ` ${live} ${live === 1 ? "is" : "are"} live.` : ""}${waiting ? ` ${waiting} just ${waiting === 1 ? "needs" : "need"} your OK.` : ""}` : "Sorry, I couldn’t finish this week’s marketing. Nothing was published."
+    : "I couldn’t write this week’s pieces this time. Nothing was published. Ask me again in a few minutes."
+  run.spoken = list ? `Done. Your marketing for this week is ready.${live ? ` ${live} ${live === 1 ? "is" : "are"} live.` : ""}${waiting ? ` ${waiting} just ${waiting === 1 ? "needs" : "need"} your OK.` : ""}` : "I couldn’t finish this week’s marketing. Nothing was published. Ask me again in a few minutes."
   run.status = "done"
   run.finishedAt = new Date().toISOString()
   for (const st of run.steps) st.done = true

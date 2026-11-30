@@ -1,3 +1,4 @@
+import { apiError } from "@/lib/api-error"
 import { checkQuota, quotaBody, refundQuota } from "@/lib/quotas"
 import { hasPro } from "@/lib/billing"
 import { NextRequest, NextResponse } from "next/server"
@@ -19,7 +20,7 @@ export async function POST(
   try {
     const { userId: clerkId } = await auth()
     if (!clerkId) {
-      return NextResponse.json({ error: "Unauthorized" }, { status: 401 })
+      return apiError("signed_out")
     }
 
     const { id } = await params
@@ -30,7 +31,7 @@ export async function POST(
     })
 
     if (!user) {
-      return NextResponse.json({ error: "User not found" }, { status: 404 })
+      return apiError("no_account")
     }
     if (!hasPro(user)) {
       return NextResponse.json({ error: "Google listing posts come with the Pro plan." }, { status: 403 })
@@ -42,14 +43,14 @@ export async function POST(
     })
 
     if (!post || post.userId !== user.id) {
-      return NextResponse.json({ error: "Post not found" }, { status: 404 })
+      return apiError("not_found")
     }
 
     // Refuse to publish drafts that still contain bracket placeholders like
     // "[City]" — those are unfilled facts, not content.
     if (containsPlaceholders(post.content)) {
       return NextResponse.json(
-        { error: "This draft still has placeholders like [City] — edit it before publishing." },
+        { error: "This draft still has a blank like [City]. Fill it in and I’ll post it." },
         { status: 400 }
       )
     }
@@ -60,10 +61,7 @@ export async function POST(
 
     const integration = user.integration
     if (!integration || !integration.gmbAccountId || !integration.gmbLocationId) {
-      return NextResponse.json(
-        { error: "No GMB account connected" },
-        { status: 400 }
-      )
+      return apiError("no_listing")
     }
 
     // One Google post on the plan's publish quota (lib/quotas.ts publish:gbp).
@@ -88,10 +86,7 @@ export async function POST(
         where: { id },
         data: { status: "failed" },
       })
-      return NextResponse.json(
-        { error: result.error ?? "Failed to publish post" },
-        { status: 500 }
-      )
+      return apiError("google_post", { raw: result.error ?? "no error text", tag: "gbp publish" })
     }
 
     const updated = await db.gbpPost.update({
@@ -106,13 +101,13 @@ export async function POST(
     await logActivity(
       user.id,
       "gbp_post",
-      "alphaa published a Google post for you",
+      "Published a Google post for you",
       `${post.content.slice(0, 60)}${post.content.length > 60 ? "…" : ""}`
     )
 
     return NextResponse.json({ post: updated })
   } catch (err) {
     console.error("[GBP] publish post error:", err)
-    return NextResponse.json({ error: "Failed to publish post" }, { status: 500 })
+    return apiError("google_post", { status: 500 })
   }
 }

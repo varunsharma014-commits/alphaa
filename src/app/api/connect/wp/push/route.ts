@@ -1,6 +1,7 @@
 export const dynamic = "force-dynamic"
 export const maxDuration = 60
 
+import { apiError } from "@/lib/api-error"
 import { NextResponse } from "next/server"
 import { currentUser } from "@/lib/connector/user"
 import { pushBody, pushChange, type PushInput } from "@/lib/connector/push"
@@ -13,12 +14,12 @@ import { requireCan } from "@/lib/team/actor"
 export async function POST(req: Request) {
   { const denied = await requireCan("publish"); if (denied) return denied } // teams (lib/team)
   const user = await currentUser()
-  if (!user) return NextResponse.json({ error: "Unauthorized" }, { status: 401 })
+  if (!user) return apiError("signed_out")
   let input: PushInput
   try {
     input = pushBody.parse(await req.json())
   } catch {
-    return NextResponse.json({ error: "Bad request" }, { status: 400 })
+    return apiError("bad_request")
   }
   // A blog post from a saved draft publishes the saved text (lib/draft-versions.ts): text sent
   // with it (an inline edit, "Publish without them") is saved first, then kept as a version.

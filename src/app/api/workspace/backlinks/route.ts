@@ -3,6 +3,7 @@ export const maxDuration = 120
 
 // Research → "Who links to you vs competitors" (lib/backlinks). GET = the newest snapshot (DB only);
 // POST { op: "refresh" } = a fresh check now (paid data on the brand's data_usd quota, max once a day).
+import { apiError } from "@/lib/api-error"
 import { NextResponse } from "next/server"
 import { z } from "zod"
 import { currentUser } from "@/lib/connector/user"
@@ -11,7 +12,7 @@ import { backlinksView } from "@/lib/backlinks/view"
 
 export async function GET() {
   const user = await currentUser()
-  if (!user) return NextResponse.json({ error: "Unauthorized" }, { status: 401 })
+  if (!user) return apiError("signed_out")
   return NextResponse.json({ view: await backlinksView(user) })
 }
 
@@ -30,7 +31,7 @@ const WHY: Record<string, string> = {
 
 export async function POST(req: Request) {
   const user = await currentUser()
-  if (!user) return NextResponse.json({ error: "Unauthorized" }, { status: 401 })
+  if (!user) return apiError("signed_out")
   try { body.parse(await req.json()) } catch { return NextResponse.json({ error: "That doesn’t look right." }, { status: 400 }) }
   const r = await refreshBacklinks(user, "owner").catch((err) => {
     console.error("[workspace/backlinks]", err instanceof Error ? err.message : err)

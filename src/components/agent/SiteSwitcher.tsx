@@ -1,5 +1,6 @@
 "use client"
 
+import { friendlyError } from "@/lib/errors"
 import { useEffect, useRef, useState } from "react"
 import { ROLE_LABEL, type Role } from "@/lib/team/permissions"
 import { Popover, Skeleton } from "@/components/workspace/ui"
@@ -39,7 +40,7 @@ export function SiteSwitcher({ name, sample }: { name: string; /** Dev preview: 
     try {
       const r = await fetch(path, { ...init, headers: { "Content-Type": "application/json" } })
       const d = await r.json().catch(() => ({}))
-      if (!r.ok) throw new Error(d.error || "That didn’t work. Try again.")
+      if (!r.ok) throw new Error(friendlyError(d.error, "That didn’t work. Try again."))
       window.location.href = d.next ?? "/dashboard"
     } catch (e) {
       setError(e instanceof Error ? e.message : "That didn’t work. Try again.")
@@ -91,7 +92,7 @@ export function SiteSwitcher({ name, sample }: { name: string; /** Dev preview: 
           )}
           <button type="button" role="menuitem" className="ax-ss__add" disabled={!!busy} onClick={() => go("add", "/api/sites", { method: "POST" })}>
             <span className="ax-ss__plus" aria-hidden="true"><Icon name="plus" size={16} /></span>
-            <span className="ax-ss__t"><b>{busy === "add" ? "Adding…" : "Add a brand"}</b><small>50% off each extra brand</small></span>
+            <span className="ax-ss__t"><b>{busy === "add" ? "Adding…" : "Add a website"}</b><small>50% off each extra website</small></span>
           </button>
           {error && <p className="ax-ss__err" role="alert">{error}</p>}
         </div>

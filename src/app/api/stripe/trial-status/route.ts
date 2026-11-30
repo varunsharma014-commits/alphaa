@@ -1,14 +1,15 @@
 export const dynamic = "force-dynamic"
+import { apiError } from "@/lib/api-error"
 import { NextResponse } from "next/server"
 import { auth } from "@/lib/auth"
 import { db } from "@/lib/db"
 
 export async function GET() {
   const { userId } = await auth()
-  if (!userId) return NextResponse.json({ error: "Unauthorized" }, { status: 401 })
+  if (!userId) return apiError("signed_out")
 
   const user = await db.user.findUnique({ where: { clerkId: userId }, select: { subscriptionStatus: true, trialEndsAt: true, plan: true } })
-  if (!user) return NextResponse.json({ error: "Not found" }, { status: 404 })
+  if (!user) return apiError("not_found")
 
   const daysRemaining = user.trialEndsAt
     ? Math.max(0, Math.ceil((user.trialEndsAt.getTime() - Date.now()) / 86400000))

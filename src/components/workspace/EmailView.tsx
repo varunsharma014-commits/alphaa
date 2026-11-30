@@ -1,5 +1,6 @@
 "use client"
 
+import { friendlyError } from "@/lib/errors"
 import { useEffect, useState } from "react"
 import type { EmailData, CampaignCard } from "@/lib/workspace/email"
 import { PROVIDER_NAME } from "@/lib/email-integrations/types"
@@ -33,7 +34,7 @@ export function EmailView({ data }: { data: EmailData | null }) {
     const res = await fetch("/api/workspace/needs", { method: "POST", headers: { "Content-Type": "application/json" }, body: JSON.stringify(on ? { op: "hold", kind: "email", id: data.issue.id } : { op: "undo", kind: "email", id: data.issue.id }) }).catch(() => null)
     const d = (await res?.json().catch(() => null)) as { error?: string; message?: string; need?: Need | null } | null
     setHoldBusy(false)
-    if (!res?.ok) return toast(d?.error ?? "That didn’t go through. Nothing changed.")
+    if (!res?.ok) return toast(friendlyError(d?.error, "That didn’t go through. Nothing changed."))
     setHeld(on)
     toast(on ? d?.need?.held ?? "Approved. It goes into your email platform as a draft as soon as one is connected." : "Back to a draft")
   }
@@ -49,7 +50,7 @@ export function EmailView({ data }: { data: EmailData | null }) {
     return (
       <>
         <PageHeader title="Email & Flows" sub={sub} pill={pill} />
-        <PlanGate plan="Pro" title="Email comes with the Pro plan" text="Pro adds emails to your past customers (written by me, sent by your email platform), social posts, Google profile posts, review replies and lead tracking." />
+        <PlanGate plan="Pro" title="Email comes with the Pro plan" text="Pro adds emails to your past customers (written by me, sent by your email platform), social posts, Google posts, review replies and lead tracking." />
       </>
     )
   }

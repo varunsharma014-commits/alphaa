@@ -1,5 +1,6 @@
 "use client"
 
+import { friendlyError } from "@/lib/errors"
 import { useCallback, useState } from "react"
 import type { AdsData, FirstAd } from "@/lib/workspace/ads"
 import { askAlphaa, toast } from "@/lib/workspace/events"
@@ -48,7 +49,7 @@ export function AdsView({ data, initialTab, note, connect = null, connectPreview
     const res = await fetch("/api/workspace/creative", { method: "POST", headers: { "Content-Type": "application/json" }, body: JSON.stringify({ op: "ad_swap", which: a.swap, option }) }).catch(() => null)
     const d = (await res?.json().catch(() => null)) as { error?: string; headline?: string; image?: string | null; view?: FirstAd["creative"] } | null
     setAdBusy(null)
-    if (!res?.ok || !d) return toast(d?.error ?? "That didn’t work. Try again.")
+    if (!res?.ok || !d) return toast(friendlyError(d?.error, "That didn’t work. Try again."))
     setAdOver((o) => ({ ...o, [i]: { ...o[i], ...(a.swap === "google" && d.headline ? { headline: d.headline } : {}), ...(d.image ? { image: d.image } : {}), creative: d.view ?? null } }))
     toast(a.swap === "google" ? "New first headline." : "New headline. I redrew the picture.")
   }
@@ -81,7 +82,7 @@ export function AdsView({ data, initialTab, note, connect = null, connectPreview
       : await fetch("/api/agent/ads", { method: "POST", headers: { "Content-Type": "application/json" }, body: JSON.stringify(body) }).catch(() => null)
     const d = (await res?.json().catch(() => null)) as { error?: string } | null
     setUndoing(null)
-    if (!res?.ok) return toast(d?.error ?? "That didn’t undo. Nothing changed.")
+    if (!res?.ok) return toast(friendlyError(d?.error, "That didn’t undo. Nothing changed."))
     setUndone((u) => ({ ...u, [i]: true }))
     toast("Undone")
   }
@@ -160,9 +161,9 @@ export function AdsView({ data, initialTab, note, connect = null, connectPreview
             actions={<Button variant="primary" onClick={() => setTab("ads")}>See your first ads</Button>}
           />
           <StatRow>
-            <StatTile label="Spent" value={null} empty="Nothing yet" />
-            <StatTile label="Leads" value={null} empty="Nothing yet" />
-            <StatTile label="Cost per lead" value={null} empty="Nothing yet" />
+            <StatTile label="Spent" value={null} empty="Starts with your first ad" />
+            <StatTile label="Leads" value={null} empty="Starts with your first ad" />
+            <StatTile label="Cost per lead" value={null} empty="Starts with your first ad" />
           </StatRow>
         </>
       )

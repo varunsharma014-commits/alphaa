@@ -3,6 +3,7 @@
 // Research → "Who links to you vs competitors" (lib/backlinks ← /api/workspace/backlinks): sites
 // linking in, new and lost last month, the top competitors side by side, and the link gap as
 // suggested actions. "Help me ask" opens the chat with the facts; I never email anyone.
+import { friendlyError } from "@/lib/errors"
 import { useEffect, useState } from "react"
 import type { BacklinksView } from "@/lib/backlinks/view"
 import { askAlphaa, toast } from "@/lib/workspace/events"
@@ -32,7 +33,7 @@ export function BacklinksPanel() {
     const d = (await r?.json().catch(() => null)) as { view?: BacklinksView; error?: string } | null
     setBusy(false)
     if (d?.view) setV(d.view)
-    if (!r?.ok) return toast(d?.error ?? "That didn’t work. Try again later.")
+    if (!r?.ok) return toast(friendlyError(d?.error, "That didn’t work. Nothing changed. Try again in a minute."))
     toast("Checked. Here’s who links to you now.")
   }
 

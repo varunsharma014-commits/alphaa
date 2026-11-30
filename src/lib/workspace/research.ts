@@ -178,7 +178,7 @@ export function hookLabel(type: string | null | undefined): string {
   return words.charAt(0).toUpperCase() + words.slice(1)
 }
 
-const FORMAT_NAME = { blog: "Blog post", google: "Google update", social: "Social post" } as const
+const FORMAT_NAME = { blog: "Blog post", google: "Google post", social: "Social post" } as const
 
 export async function getResearchData(user: User): Promise<ResearchData> {
   const [niche, insights, strategy, qs, settings, trendRow] = await Promise.all([

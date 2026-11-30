@@ -1,5 +1,6 @@
 "use client"
 
+import { friendlyError } from "@/lib/errors"
 import { useEffect, useMemo, useState, type ReactNode } from "react"
 import { useRouter } from "next/navigation"
 import Link from "next/link"
@@ -95,7 +96,7 @@ export function BriefingView({ data, notice, lead }: { data: BriefingData; notic
       : await fetch("/api/agent/approve", { method: "POST", headers: { "Content-Type": "application/json" }, body: JSON.stringify({ kind: it.kind === "site" ? "post" : it.kind, id: it.id }) }).catch(() => null)
     const d = (await res?.json().catch(() => null)) as { error?: string; review?: string; message?: string; waiting?: boolean; need?: Need | null } | null
     setBusy(null)
-    if (!res?.ok) return toast(d?.error ?? "That didn’t go through. Nothing changed.")
+    if (!res?.ok) return toast(friendlyError(d?.error, "That didn’t go through. Nothing changed."))
     // Approved with its connection missing: the OK is kept and the ask (connect, or "Ask your
     // account owner…") shows at the top with the other waiting approvals.
     if (d?.waiting) {
@@ -114,7 +115,7 @@ export function BriefingView({ data, notice, lead }: { data: BriefingData; notic
     const res = await fetch("/api/workspace/approve-plan", { method: "POST", headers: { "Content-Type": "application/json" }, body: JSON.stringify({ runId: data.plan.runId }) }).catch(() => null)
     const d = (await res?.json().catch(() => null)) as { done?: number; problems?: string[]; error?: string; waiting?: number; needs?: Need[] } | null
     setPlanBusy(false)
-    if (!res?.ok) return toast(d?.error ?? "That didn’t go through. Nothing changed.")
+    if (!res?.ok) return toast(friendlyError(d?.error, "That didn’t go through. Nothing changed."))
     setPlanDone(true)
     if (d?.needs?.length) setPlanNeeds(d.needs)
     const held = d?.waiting ?? 0
@@ -140,7 +141,7 @@ export function BriefingView({ data, notice, lead }: { data: BriefingData; notic
     const res = await fetch("/api/workspace/hold", { method: "POST", headers: { "Content-Type": "application/json" }, body: JSON.stringify({ kind: g.kind, id: g.id, op: st ? "undo" : "stop" }) }).catch(() => null)
     const d = (await res?.json().catch(() => null)) as { error?: string } | null
     setBusy(null)
-    if (!res?.ok) return toast(d?.error ?? "That didn’t save. Try again.")
+    if (!res?.ok) return toast(friendlyError(d?.error, "That didn’t save. Try again."))
     setStopped((s) => ({ ...s, [g.id]: !st }))
     toast(st ? "Back on the schedule" : "Stopped. It won’t go out.")
   }
@@ -150,7 +151,7 @@ export function BriefingView({ data, notice, lead }: { data: BriefingData; notic
     if (h.total != null) out.push({ eb: "Last 30 days", big: `${h.total} calls and leads`, small: h.prev != null ? `${h.prev} in the 30 days before.` : h.parts.map((p) => `${p.label}: ${p.value}`).join(" · "), bg: "linear-gradient(135deg,#0071e3,#af52de)" })
     for (const t of data.tiles) if (t.value) out.push({ eb: t.label, big: t.value, small: t.delta ?? "", bg: out.length % 2 ? "linear-gradient(135deg,#0f766e,#0071e3)" : "linear-gradient(135deg,#db2777,#7c3aed)" })
     if (data.done.length) out.push({ eb: "This week", big: `${data.done.length} thing${data.done.length === 1 ? "" : "s"} done`, small: data.done.slice(0, 2).map((d) => d.text).join(". "), bg: "linear-gradient(135deg,#1e3a8a,#0071e3)" })
-    out.push({ eb: "Next", big: data.going.length ? `${data.going.length} going out soon` : "Nothing scheduled yet", small: data.going.length ? "Stop any of them before it goes out." : "Ask me to run your marketing for the week.", bg: "linear-gradient(135deg,#1d1d1f,#3a3a3c)" })
+    out.push({ eb: "Next", big: data.going.length ? `${data.going.length} going out soon` : "This week’s plan is next", small: data.going.length ? "Stop any of them before it goes out." : "I’m planning this week’s marketing. It shows up here for your OK.", bg: "linear-gradient(135deg,#1d1d1f,#3a3a3c)" })
     return out
   }, [h, data.tiles, data.done, data.going])
   const slide = recap != null ? slides[recap] : null
@@ -394,7 +395,7 @@ export function BriefingView({ data, notice, lead }: { data: BriefingData; notic
           ) : null}
         </section>
       ) : (
-        <EmptyState icon={<Glyph name="spark" size={22} />} title="Nothing logged this week yet" text="Every post, reply, fix and check I do shows up here with a link to it." />
+        <EmptyState icon={<Glyph name="spark" size={22} />} title="This week’s work shows up here" text="Every post, reply, fix and check I do lands here with a link to it. My weekly AI check runs on Wednesday." actions={<Button size="sm" onClick={() => askAlphaa({ topic: "work", label: "What are you working on?" })}>See what I’m working on</Button>} />
       )}
 
       {slide && (
@@ -470,7 +471,7 @@ function AiRow({ cards, open, pages }: { cards: AiCard[]; open: (i: Insp | null)
                 {c.question && <p className="ax-p" style={{ color: "var(--x-ink)" }}>“{c.question}”</p>}
                 {c.names.length > 0 && (
                   <div>
-                    <div className="ax-t11" style={{ marginBottom: 4 }}>{c.state === "yes" ? "Also named" : "Named instead of you"}{c.namesFrom === "weekly" ? <span style={{ color: "var(--x-ter)" }}> · my weekly questions</span> : null}</div>
+                    <div className="ax-t11" style={{ marginBottom: 4 }}>{c.state === "yes" ? "Also named" : "Who it names today"}{c.namesFrom === "weekly" ? <span style={{ color: "var(--x-ter)" }}> · my weekly questions</span> : null}</div>
                     <div style={{ display: "flex", gap: 4, flexWrap: "wrap" }}>{c.names.map((n) => <span key={n} className="ax-chip">{n}</span>)}</div>
                   </div>
                 )}

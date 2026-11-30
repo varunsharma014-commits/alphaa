@@ -4,6 +4,7 @@ export const dynamic = "force-dynamic"
 // and look for a better match in the background (at most once every 30 minutes per brand).
 // op "intel" = "Look again" on what competitors pay for (lib/competitor-intel.ts): Pro and up,
 // at most once a day per brand (the monthly refresh runs from the competitors cron).
+import { apiError } from "@/lib/api-error"
 import { NextResponse } from "next/server"
 import { z } from "zod"
 import { currentUser } from "@/lib/connector/user"
@@ -19,7 +20,7 @@ const lastKick = new Map<string, number>()
 
 export async function POST(req: Request) {
   const user = await currentUser()
-  if (!user) return NextResponse.json({ error: "Unauthorized" }, { status: 401 })
+  if (!user) return apiError("signed_out")
   let input: z.infer<typeof body>
   try { input = body.parse(await req.json()) } catch { return NextResponse.json({ error: "That doesn’t look right." }, { status: 400 }) }
   if (input.op === "intel") {

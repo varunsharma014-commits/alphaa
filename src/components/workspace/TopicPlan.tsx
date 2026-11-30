@@ -6,6 +6,7 @@
 // search, a competitor page, a service) and ONE action: planned = Draft it (the DraftSheet: brief →
 // writer, linked to its pillar and live siblings), drafted = Open (the editor), live = ⋯ menu
 // (Refresh this page = the page refresh sheet, Open the live page on the owner's own address).
+import { friendlyError } from "@/lib/errors"
 import { useMemo, useState } from "react"
 import dynamic from "next/dynamic"
 import type { ArticleView, ClusterCard, ClusterSource, ClusterView } from "@/lib/cluster-rules"
@@ -63,7 +64,7 @@ export function TopicPlan({ view, autopilot, siteConnected, webPersonEmail, site
     const r = await fetch("/api/workspace/clusters", { method: "POST", headers: { "Content-Type": "application/json" }, body: JSON.stringify({ op: "build" }) }).catch(() => null)
     const d = (await r?.json().catch(() => null)) as { view?: ClusterView | null; error?: string } | null
     setBusy(false)
-    if (!r?.ok || !d?.view) return toast(d?.error ?? "I couldn’t plan your topics just now. Try again in a minute.")
+    if (!r?.ok || !d?.view) return toast(friendlyError(d?.error, "I couldn’t plan your topics just now. Try again in a minute."))
     setV(d.view)
     toast("Topic plan updated")
   }

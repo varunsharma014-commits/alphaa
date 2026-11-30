@@ -70,7 +70,7 @@ export function GoogleView() {
   }
 
   async function disconnect() {
-    if (!(await confirm({ title: "Disconnect Google?", text: "I stop reading your Search Console, Analytics and Business Profile, and stop posting to your listing. Anything already posted stays.", confirmLabel: "Disconnect", danger: true }))) return
+    if (!(await confirm({ title: "Disconnect Google?", text: "I stop reading your Search Console, Analytics and Google listing, and stop posting to your listing. Anything already posted stays.", confirmLabel: "Disconnect", danger: true }))) return
     setDisconnecting(true)
     setError(null)
     try {
@@ -97,7 +97,7 @@ export function GoogleView() {
             <span>
               I’m connected to Google.{" "}
               {s.gscSiteUrl ? `I found ${siteOf(s.gscSiteUrl)} in Search Console` : "This Google account has no Search Console property for your website"}
-              {s.gmbLocationName ? ` and your Business Profile “${s.gmbLocationName}”.` : "."} I’m pulling your data now.
+              {s.gmbLocationName ? ` and your Google listing “${s.gmbLocationName}”.` : "."} I’m pulling your data now.
             </span>
           </div>
         )}
@@ -113,7 +113,7 @@ export function GoogleView() {
             synced={synced ? "Checked just now" : s.lastSyncedAt ? `Last checked ${sinceText(s.lastSyncedAt)}` : "Getting your first numbers now. Nothing for you to do."}
             action={<Button size="sm" loading={syncing} onClick={() => void sync()}>Check Google now</Button>}
             subs={[
-              { label: "Business Profile", value: s.gmbLocationName ?? missing },
+              { label: "Google listing", value: s.gmbLocationName ?? missing },
               { label: "Search Console", value: s.gscSiteUrl ? siteOf(s.gscSiteUrl) : missing },
               { label: "Analytics", value: s.gaPropertyName ?? (s.gaPropertyId ? "Connected" : missing) },
             ]}
@@ -129,7 +129,7 @@ export function GoogleView() {
           <EmptyState
             icon={<ChannelMark channel="google" size={30} />}
             title="Connect me to Google"
-            text="One sign-in covers your Business Profile, Search Console and Analytics. You never have to log in to them again."
+            text="One sign-in covers your Google listing (Google calls it your Business Profile), Search Console and Analytics. You never have to log in to them again."
             bullets={["Your Google listing posts and review replies, ready for your OK", "Which searches bring people to your site, every week", "Visits and leads from Google, in your briefing"]}
             actions={canConnect ? <Button variant="primary" loading={connecting} onClick={() => void connect()}>Connect Google</Button> : <span className="xs-fine">The owner or an admin connects Google.</span>}
           />

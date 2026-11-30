@@ -1,5 +1,6 @@
 export const dynamic = "force-dynamic"
 
+import { apiError } from "@/lib/api-error"
 import { NextResponse } from "next/server"
 import { z } from "zod"
 import { db } from "@/lib/db"
@@ -15,12 +16,12 @@ const body = z.object({ engine: z.enum(["chatgpt", "gemini", "claude", "perplexi
 export async function POST(req: Request) {
   { const denied = await requireCan("publish"); if (denied) return denied } // teams (lib/team)
   const user = await currentUser()
-  if (!user) return NextResponse.json({ error: "Unauthorized" }, { status: 401 })
+  if (!user) return apiError("signed_out")
   let engine: EngineKey
   try {
     engine = body.parse(await req.json()).engine
   } catch {
-    return NextResponse.json({ error: "Bad request" }, { status: 400 })
+    return apiError("bad_request")
   }
   const ev = (await getEngineEvidence({ id: user.id, email: user.email }))[engine]
   if (ev?.state !== "found" && ev?.state !== "partial") return NextResponse.json({ error: `${NAME[engine]} didn’t name you in my latest check.` }, { status: 400 })

@@ -1,5 +1,6 @@
 "use client"
 
+import { friendlyError } from "@/lib/errors"
 import { hasPlaceholders, withoutPlaceholders } from "@/lib/brackets"
 import { useCallback, useEffect, useRef, useState } from "react"
 import { useRouter } from "next/navigation"
@@ -58,7 +59,7 @@ type Pending =
   | { kind: "tracking" }
   | { kind: "agent-op"; endpoint: AgentOpEndpoint; body: Record<string, string | number | boolean> }
 
-const OP_NAME: Record<SiteOp, string> = { page: "the page", schema: "your structured facts", llms: "your llms.txt", robots: "the robots.txt fix", post: "the post", meta: "the new title and description", sitemap: "your sitemap", headers: "the security settings" }
+const OP_NAME: Record<SiteOp, string> = { page: "the page", schema: "your business details for AI", llms: "your llms.txt", robots: "the robots.txt fix", post: "the post", meta: "the new title and description", sitemap: "your sitemap", headers: "the security settings" }
 function when(iso: string, future = false): string {
   const d = new Date(iso)
   const days = Math.round((d.getTime() - Date.now()) / 86_400_000)
@@ -225,7 +226,7 @@ export function DashboardAgent({
       const { ok, data } = await post<{ data?: unknown }>(`/api/agent/checks?kind=${task}`)
       setMessages((prev) => prev.filter((m) => m.id !== id))
       if (!ok || !data.data) {
-        if (task !== "bing") push(agent([{ kind: "text", text: data.error ?? "That check didn’t finish this time. I’ll run it again on my next pass." }]))
+        if (task !== "bing") push(agent([{ kind: "text", text: friendlyError(data.error, "That check didn’t finish this time. I’ll run it again in my next check.") }]))
         return
       }
       const d = data.data as never
@@ -243,7 +244,7 @@ export function DashboardAgent({
       const { ok, data } = await post<{ messages?: Message[] }>("/api/agent/insights")
       window.clearInterval(t)
       setMessages((prev) => prev.filter((m) => base(m.id) !== "in-run"))
-      if (!ok) return fail(data.error ?? "I couldn’t pull your numbers just now. I’ll try again shortly.")
+      if (!ok) return fail(friendlyError(data.error, "I couldn’t pull your numbers just now. I’ll try again shortly."))
       swapIn(data.messages ?? [])
       return
     }
@@ -258,14 +259,14 @@ export function DashboardAgent({
       const { ok, data } = await post<{ messages?: Message[] }>("/api/agent/voice", { op: "learn" })
       window.clearInterval(t)
       setMessages((prev) => prev.filter((m) => base(m.id) !== "voice-run"))
-      if (!ok) return fail(data.error ?? "I couldn’t read your site just now. I’ll try again shortly.")
+      if (!ok) return fail(friendlyError(data.error, "I couldn’t read your site just now. I’ll try again shortly."))
       swapIn(data.messages ?? [])
       return
     }
     if (task === "tracking") {
       const { ok, data } = await post<{ messages?: Message[] }>("/api/agent/tracking", { op: "check" })
       setMessages((prev) => prev.filter((m) => m.id !== "tracking-run"))
-      if (!ok) return fail(data.error ?? "I couldn’t check your site just now. I’ll try again shortly.")
+      if (!ok) return fail(friendlyError(data.error, "I couldn’t check your site just now. I’ll try again shortly."))
       push(...(data.messages ?? []).map((m) => ({ ...m, id: mid(m.id) })))
       return
     }
@@ -275,38 +276,38 @@ export function DashboardAgent({
       const t = setInterval(() => setSteps(id, Math.min(++n, 3)), 3500)
       const { ok, data } = await post<{ check?: Parameters<typeof siteCheckBlocks>[0]; userId?: string }>("/api/agent/site-check")
       clearInterval(t)
-      if (!ok || !data.check) return replace(id, agent([{ kind: "text", text: data.error ?? "I couldn’t read your site just now. I’ll try again shortly." }, { kind: "chips", items: [{ label: "Try again", action: { type: "run", task: "site-check" }, primary: true }] }]))
+      if (!ok || !data.check) return replace(id, agent([{ kind: "text", text: friendlyError(data.error, "I couldn’t read your site just now. I’ll try again shortly.") }, { kind: "chips", items: [{ label: "Try again", action: { type: "run", task: "site-check" }, primary: true }] }]))
       replace(id, agent(siteCheckBlocks(data.check)))
       const failed = new Set(data.check.checks.filter((c) => c.ok === false).map((c) => c.key as string))
       if (failed.has("aibots") || failed.has("robots")) {
         push(agent([
-          { kind: "text", text: "First, the door: some AI search assistants are being turned away from your site.", big: true },
-          { kind: "text", text: "I wrote robots.txt rules that let ChatGPT, Claude and Perplexity’s search crawlers in. If a firewall like Cloudflare is the blocker, your web person needs to allow them there too — I include that in the instructions." },
+          { kind: "text", text: "First: your website is blocking some AI assistants.", big: true },
+          { kind: "text", text: "I wrote the rules that let ChatGPT, Claude and Perplexity read your website. If a firewall like Cloudflare is the blocker, your web person needs to allow them there too. I include that in the instructions." },
           { kind: "chips", items: siteChips("robots") },
         ]))
       }
       if (failed.has("meta") || failed.has("headings")) {
         push(agent([
-          { kind: "text", text: failed.has("meta") ? "Your homepage title and description don’t say clearly what you do and where — that’s the first thing AI and Google read." : "Your homepage’s main heading doesn’t say what you do. I’ll start with the title and description, which I can change safely." },
+          { kind: "text", text: failed.has("meta") ? "Your homepage title and description don’t say clearly what you do and where. That’s the first thing AI and Google read." : "Your homepage’s main heading doesn’t say what you do. I’ll start with the title and description, which I can change safely." },
           { kind: "chips", items: [{ label: "Write a better title and description", action: { type: "draft", topic: "Homepage title and description", mode: "meta" }, primary: true }] },
         ]))
       }
       if (failed.has("sitemap") && prefs.current.wpConnected) {
-        push(agent([{ kind: "text", text: "You don’t have a sitemap AI crawlers can find. WordPress can make one for you." }, { kind: "chips", items: siteChips("sitemap") }]))
+        push(agent([{ kind: "text", text: "AI assistants can’t find a list of your pages (a sitemap). WordPress can make one for you." }, { kind: "chips", items: siteChips("sitemap") }]))
       }
       await runTask("schema")
       if (data.userId) {
         const llms = `${window.location.origin}/llms/${data.userId}`
         push(agent([
-          { kind: "text", text: "I also keep the file AI assistants read first — your llms.txt — up to date for you." },
+          { kind: "text", text: "I also keep the file AI assistants read first (your llms.txt) up to date for you." },
           { kind: "doc", title: "llms.txt · kept current by Alphaa", meta: "hosted by Alphaa", text: llms },
           { kind: "chips", items: [...siteChips("llms"), { label: "Copy the link", action: { type: "copy", text: llms, done: "Copied." } }] },
         ]))
       }
       if (!prefs.current.siteConnected) {
         push(agent([
-          { kind: "text", text: "Want me to make these changes myself?" },
-          { kind: "text", text: "Connect your website once — WordPress, Shopify or Webflow (Wix is coming soon). After that, every approved fix is one tap, and every change has an Undo." },
+          { kind: "text", text: "Connect your website once and I make these changes myself." },
+          { kind: "text", text: "It works with WordPress, Shopify or Webflow (Wix is coming soon). After that, every approved fix is one tap, and every change has an Undo." },
           { kind: "chips", items: [{ label: "Connect my website", action: { type: "wp-connect" }, primary: true }] },
         ]))
       }
@@ -316,18 +317,18 @@ export function DashboardAgent({
       let res = await fetch("/api/schema/latest").then((r) => r.json()).catch(() => ({}))
       let schemas = res?.schemaMarkup?.schemas as { type: string; jsonLd: Record<string, unknown> }[] | undefined
       if (!schemas?.length) {
-        push(agent([{ kind: "text", text: "Writing the structured facts AI reads about you…" }], "schema-run"))
+        push(agent([{ kind: "text", text: "Writing your business details in the form AI reads…" }], "schema-run"))
         const gen = await post<{ schemas?: typeof schemas }>("/api/schema/generate")
         schemas = gen.data.schemas
         setMessages((prev) => prev.filter((m) => m.id !== "schema-run"))
-        if (!gen.ok || !schemas?.length) return fail(gen.data.error ?? "I couldn’t write your structured facts just now.")
+        if (!gen.ok || !schemas?.length) return fail(friendlyError(gen.data.error, "I couldn’t write your website’s details for AI just now. Try again in a minute."))
         res = null
       }
       const code = schemas.map((s) => `<script type="application/ld+json">\n${JSON.stringify(s.jsonLd, null, 2)}\n</script>`).join("\n\n")
       push(agent([
-        { kind: "text", text: "I wrote the structured facts AI reads about you.", big: true },
+        { kind: "text", text: "I wrote your business details in the form AI reads.", big: true },
         { kind: "receipt", title: "What it tells AI", sub: `${schemas.length} ${schemas.length === 1 ? "block" : "blocks"} · ready to install`, items: describeSchemas(schemas) },
-        { kind: "text", text: prefs.current.wpConnected ? "It goes in your site’s header once. Say the word and I’ll add it:" : "It goes in your site’s header once. You don’t touch it — pick who installs it:" },
+        { kind: "text", text: prefs.current.wpConnected ? "It goes in your site’s header once. Say the word and I’ll add it:" : "It goes in your site’s header once. You don’t touch it. Pick who installs it:" },
         { kind: "chips", items: [...siteChips("schema"), { label: "Copy the code", action: { type: "copy", text: code, done: "Copied." } }] },
       ]))
       return
@@ -356,18 +357,18 @@ export function DashboardAgent({
     push(agent([{ kind: "text", text: "Asking all four now. Takes about 20 seconds." }, { kind: "steps", items: ["Asking ChatGPT", "Asking Gemini", "Asking Claude", "Asking Perplexity"], done: 4 }]))
     const { ok, data } = await post<{ results?: LiveResult[]; remaining?: number }>("/api/sandbox/ask", { question })
     setBusy(false)
-    if (!ok || !data.results) return fail(own ? "The AIs didn’t answer just now. I’ll ask again on my next pass and post it here." : data.error ?? "The AIs didn’t answer this time. Try again in a minute.")
+    if (!ok || !data.results) return fail(own ? "The AIs didn’t answer just now. I’ll ask again in my next check and post it here." : friendlyError(data.error, "The AIs didn’t answer this time. Try again in a minute."))
     const results = data.results
     const answered = results.filter((r) => r.status === "appeared" || r.status === "not_appearing")
     const named = answered.filter((r) => r.appeared)
     const blocks: Block[] = [
       { kind: "verdicts", items: results.map((r) => ({ engine: r.engine, state: r.status === "appeared" ? "found" : r.status === "not_appearing" ? "missing" : "unknown" })) },
-      { kind: "text", text: named.length === 0 ? `None of the ${answered.length} named you.` : `${named.length} of ${answered.length} named you${named.length ? `: ${named.map((r) => r.engine === "chatgpt" ? "ChatGPT" : r.engine[0].toUpperCase() + r.engine.slice(1)).join(", ")}` : ""}.` },
+      { kind: "text", text: named.length === 0 ? `None of the ${answered.length} named you this time. That’s normal at the start. I’m writing the pages that change it.` : `${named.length} of ${answered.length} named you${named.length ? `: ${named.map((r) => r.engine === "chatgpt" ? "ChatGPT" : r.engine[0].toUpperCase() + r.engine.slice(1)).join(", ")}` : ""}.` },
     ]
     const lead = answered.find((r) => r.engine === "chatgpt" && r.answer.trim()) ?? answered.find((r) => r.answer.trim())
     if (lead) blocks.push({ kind: "answer", engine: lead.engine, query: question, answer: lead.answer, appeared: lead.appeared, mentioned: lead.mentioned, businessName })
     const rivals = Array.from(new Set(answered.flatMap((r) => r.mentioned))).filter((n) => n.toLowerCase() !== businessName.toLowerCase()).slice(0, 4)
-    if (rivals.length) blocks.push({ kind: "text", text: `Named instead: ${rivals.join(", ")}.` })
+    if (rivals.length) blocks.push({ kind: "text", text: `Who it names today: ${rivals.join(", ")}.` })
     if (typeof data.remaining === "number") blocks.push({ kind: "text", text: `${data.remaining} live checks left today. I also check on my own every week.` })
     push(agent(blocks))
   }
@@ -400,12 +401,12 @@ export function DashboardAgent({
         setBusy(true)
         const { ok, data } = await post<{ title?: string; text?: string }>("/api/agent/draft", { topic: a.topic, competitor: a.competitor, mode: a.mode, url: a.url, locationId: a.locationId })
         setBusy(false)
-        if (!ok || !data.text) return fail(data.error ?? "I couldn’t write that just now.")
+        if (!ok || !data.text) return fail(friendlyError(data.error, "I couldn’t write that just now. Try again in a minute."))
         const docId = `draft-${Date.now()}`
         if (a.mode === "post") {
           const d = data as { title?: string; text?: string; draftId?: string; image?: string | null }
           push(agent([
-            { kind: "text", text: "Here’s the post — written to be the answer AI quotes. The highlighted bits are facts only you know: tap Edit and fill them in, then pick who publishes it." },
+            { kind: "text", text: "Here’s the post, written to be the answer AI quotes. The highlighted bits are facts only you know: tap Edit and fill them in, then pick who publishes it." },
             { kind: "doc", title: d.title ?? "New post", meta: "draft · not published", text: d.text, docId, editable: true, markdown: true, image: d.image ?? undefined, ...(d.draftId ? { draftId: d.draftId } : {}) },
             { kind: "chips", items: siteChips("post", { title: d.title, text: d.text, docId, draftId: d.draftId }) },
           ]))
@@ -414,9 +415,9 @@ export function DashboardAgent({
         if (a.mode === "gbp") {
           const d = data as { text?: string; postId?: string }
           push(agent([
-            { kind: "text", text: "Here’s the update for your Google listing. Edit anything, then post it." },
-            { kind: "doc", title: "Google listing update", meta: "draft · not posted", text: d.text, docId, editable: true },
-            { kind: "chips", items: d.postId ? [{ label: "Post it to Google", action: { type: "post-publish", postId: d.postId }, primary: true }, { label: "Delete it", action: { type: "post-delete", postId: d.postId } }] : [] },
+            { kind: "text", text: "Here’s the Google post for your listing. Edit anything, then approve it." },
+            { kind: "doc", title: "Google post", meta: "draft · not posted", text: d.text, docId, editable: true },
+            { kind: "chips", items: d.postId ? [{ label: "Approve", action: { type: "post-publish", postId: d.postId }, primary: true }, { label: "Delete", action: { type: "post-delete", postId: d.postId } }] : [] },
           ]))
           return
         }
@@ -434,7 +435,7 @@ export function DashboardAgent({
         if (a.mode === "meta") {
           const d = data as { text?: string; current?: { title?: string | null; description?: string | null } }
           push(agent([
-            ...(d.current?.title ? [{ kind: "text", text: `Right now it says: “${d.current.title}”${d.current.description ? ` — “${d.current.description}”` : " with no description"}.` } as Block] : []),
+            ...(d.current?.title ? [{ kind: "text", text: `Right now it says: “${d.current.title}”${d.current.description ? `, with the description “${d.current.description}”` : " with no description"}.` } as Block] : []),
             { kind: "doc", title: "New title & description", meta: "tap to edit", text: d.text, docId, editable: true },
             { kind: "chips", items: siteChips("meta", { text: d.text, docId, url: a.url }) },
           ]))
@@ -442,14 +443,14 @@ export function DashboardAgent({
         }
         if (a.mode === "location") {
           push(agent([
-            { kind: "text", text: "Here’s the page for that location — it tells AI exactly where you are and what you do there." },
+            { kind: "text", text: "Here’s the page for that location. It tells AI exactly where you are and what you do there." },
             { kind: "doc", title: data.title ?? "Location page", meta: "draft · not published", text: data.text, docId, editable: true, markdown: true },
             { kind: "chips", items: siteChips("page", { title: data.title, text: data.text, docId, locationId: a.locationId }) },
           ]))
           return
         }
         push(agent([
-          { kind: "text", text: `Here’s the section I’d add to your site — written from your facts. Anything in [brackets] is a detail only you know: tap the draft to fill it in before it goes live.` },
+          { kind: "text", text: `Here’s the section I’d add to your website, written from your facts. Anything in [brackets] is a detail only you know: tap the draft to fill it in before it goes live.` },
           { kind: "doc", title: data.title ?? a.topic, meta: "draft · not published", text: data.text, docId, editable: true },
           { kind: "chips", items: [...siteChips("page", { title: data.title ?? a.topic, text: data.text, docId }), { label: "Copy it", action: { type: "copy", text: data.text, done: "Copied." } }] },
         ]))
@@ -457,7 +458,7 @@ export function DashboardAgent({
       }
       case "connect": {
         if (!prefs.current.available[a.platform]) {
-          push(userMsg(chip.label), agent([{ kind: "text", text: `Connecting ${PLATFORM_NAME[a.platform]} is coming soon. Until then, tap “Email it to my web person” on any fix and I’ll send them exactly what to change, or our team can do it for you.` }]))
+          push(userMsg(chip.label), agent([{ kind: "text", text: `Connecting ${PLATFORM_NAME[a.platform]} is coming soon. Until then, tap “Email it to my web person” on any fix and I’ll send them exactly what to change.` }]))
           return
         }
         if (a.platform === "wordpress") return onChip({ label: chip.label, action: { type: "wp-connect", direct: true } }, messageId)
@@ -465,8 +466,8 @@ export function DashboardAgent({
           const formId = mid("shopify")
           pending.current[formId] = { kind: "shopify" }
           push(userMsg(chip.label), agent([
-            { kind: "text", text: "What’s your Shopify store address? It ends in .myshopify.com — you’ll find it in Shopify under Settings → Domains." },
-            { kind: "form", formId, fields: [{ name: "shop", label: "Store address", type: "text", placeholder: "yourstore.myshopify.com", required: true }], cta: "Connect Shopify", fine: "Shopify will ask you to approve access. I only get permission to publish blog posts and pages — nothing about orders or customers." },
+            { kind: "text", text: "What’s your Shopify store address? It ends in .myshopify.com. You’ll find it in Shopify under Settings, then Domains." },
+            { kind: "form", formId, fields: [{ name: "shop", label: "Store address", type: "text", placeholder: "yourstore.myshopify.com", required: true }], cta: "Connect Shopify", fine: "Shopify will ask you to approve access. I only get permission to publish blog posts and pages. I can’t see orders or customers." },
           ]))
           return
         }
@@ -497,7 +498,7 @@ export function DashboardAgent({
             { kind: "chips", items: [
               { label: "Add my structured facts", action: { type: "wp-push", op: "schema" }, primary: true },
               { label: "Publish my llms.txt", action: { type: "wp-push", op: "llms" } },
-              { label: "Let AI search bots in", action: { type: "wp-push", op: "robots" } },
+              { label: "Let the AI assistants in", action: { type: "wp-push", op: "robots" } },
             ] },
           ]))
           return
@@ -505,7 +506,7 @@ export function DashboardAgent({
         if (st.connected && !st.reachable) {
           push(agent([
             { kind: "text", text: `I can’t reach the plugin on ${st.siteUrl ? new URL(st.siteUrl).hostname : "your site"} right now.` },
-            { kind: "text", text: `WordPress said: ${st.error ?? "no answer"}. A security plugin may be blocking the WordPress REST API, or the Alphaa plugin was deactivated. Check it’s active under Plugins, then try again.` },
+            { kind: "text", text: "Nothing changed on your website. A security plugin may be blocking me, or the Alphaa plugin was switched off. Check it’s active under Plugins in WordPress, then try again." },
             { kind: "chips", items: [{ label: "Check again", action: { type: "wp-connect", direct: true }, primary: true }, { label: "Email my web person instead", action: { type: "handoff", what: "schema" } }] },
           ]))
           return
@@ -544,19 +545,19 @@ export function DashboardAgent({
             ] },
           ]))
           return push(agent([
-            { kind: "text", text: data.error ?? "Your site didn’t accept it. Nothing changed." },
+            { kind: "text", text: friendlyError(data.error, "Your site didn’t accept it. Nothing changed.") },
             { kind: "chips", items: [{ label: "Try publishing again", action: a, primary: true }] },
           ]))
         }
         const blocks: Block[] = [
           // Webflow sites that were never published only take staged CMS items (see connector note).
           ...(/isn’t published yet/.test(data.note ?? "")
-            ? [{ kind: "text", text: "Done — it’s saved in your site’s CMS.", big: true } as Block, { kind: "doc", title: "Goes live at", meta: "on your next site publish", text: data.url } as Block]
-            : [{ kind: "text", text: "Done — it’s live on your site.", big: true } as Block, { kind: "doc", title: "Live at", meta: "published", text: data.url } as Block]),
+            ? [{ kind: "text", text: "Done. It’s saved on your website.", big: true } as Block, { kind: "doc", title: "Goes live at", meta: "on your next site publish", text: data.url } as Block]
+            : [{ kind: "text", text: "Done. It’s live on your website.", big: true } as Block, { kind: "doc", title: "Live at", meta: "published", text: data.url } as Block]),
         ]
         if (data.note) blocks.push({ kind: "text", text: data.note })
-        if (data.indexed) blocks.push({ kind: "text", text: "I also told Bing it changed (IndexNow), so ChatGPT’s search can pick it up sooner." })
-        if (data.shadowed) blocks.push({ kind: "text", text: `Heads-up: your server already has its own ${a.op === "llms" ? "llms.txt" : "robots.txt"} file, and that file wins over mine. Your web person needs to update or remove it — I can email them.` })
+        if (data.indexed) blocks.push({ kind: "text", text: "I also told Bing it changed, so ChatGPT’s search can pick it up sooner." })
+        if (data.shadowed) blocks.push({ kind: "text", text: `Heads-up: your server already has its own ${a.op === "llms" ? "llms.txt" : "robots.txt"} file, and that file wins over mine. Your web person needs to update or remove it. I can email them.` })
         blocks.push({ kind: "chips", items: [
           { label: "Open it", action: { type: "link", href: data.url } },
           ...(data.shadowed ? [{ label: "Email my web person", action: { type: "handoff", what: a.op } } as Chip] : []),
@@ -570,7 +571,7 @@ export function DashboardAgent({
         setBusy(true)
         const { ok, data } = await post("/api/connect/wp/undo", { changeId: a.changeId })
         setBusy(false)
-        if (!ok) return fail(data.error ?? "I couldn’t undo it just now.")
+        if (!ok) return fail(friendlyError(data.error, "I couldn’t undo it just now. Nothing else changed. Try again in a minute."))
         const onWp = !/^(webflow|shopify|wix):/.test(a.changeId)
         push(agent([{ kind: "text", text: onWp ? "Undone. Your site is back the way it was. (Pages go to WordPress’s Trash, so you can restore them there too.)" : "Undone. It’s unpublished on your site, and kept as a draft there in case you want it back." }]))
         return
@@ -581,7 +582,7 @@ export function DashboardAgent({
         pending.current[formId] = { kind: "handoff", what: a.what, title: a.title, text, url: a.url }
         push(userMsg(chip.label), agent([
           { kind: "text", text: `I’ll email ${OP_NAME[a.what]} to your web person with exactly where it goes and how to check it. Their replies come to you.` },
-          { kind: "form", formId, fields: [{ name: "email", label: "Your web person’s email", type: "email", placeholder: "dev@example.com", value: prefs.current.webPersonEmail ?? "", required: true }], cta: "Send it", fine: "I’ll remember this address for next time." },
+          { kind: "form", formId, fields: [{ name: "email", label: "Your web person’s email", type: "email", placeholder: "name@example.com", value: prefs.current.webPersonEmail ?? "", required: true }], cta: "Send it", fine: "I’ll remember this address for next time." },
         ]))
         return
       }
@@ -589,7 +590,7 @@ export function DashboardAgent({
         const formId = mid("review")
         pending.current[formId] = { kind: "review" }
         push(userMsg(chip.label), agent([
-          { kind: "text", text: "Who should I ask? Everyone gets the same friendly note — Google doesn’t allow asking only happy customers." },
+          { kind: "text", text: "Who should I ask? Everyone gets the same friendly note, because Google doesn’t allow asking only happy customers." },
           { kind: "form", formId, fields: [
             { name: "name", label: "Their first name", type: "text", placeholder: "Maria", required: true },
             { name: "contact", label: "Email or mobile number", type: "text", placeholder: "maria@example.com or (555) 123-4567", required: true },
@@ -605,11 +606,11 @@ export function DashboardAgent({
         pending.current[formId] = { kind: a.type === "profile-add" ? "profile" : a.type === "location-add" ? "location" : "bing" }
         const forms: Record<string, Block[]> = {
           "profile-add": [
-            { kind: "text", text: "Paste the link to a profile you have: Facebook, Instagram, LinkedIn, Yelp, YouTube, Nextdoor or Google. I’ll check it every week and list it in your site’s structured data." },
+            { kind: "text", text: "Paste the link to a profile you have: Facebook, Instagram, LinkedIn, Yelp, YouTube, Nextdoor or Google. I’ll check it every week and add it to the details AI reads on your website." },
             { kind: "form", formId, fields: [{ name: "url", label: "Profile link", type: "url", placeholder: "https://www.facebook.com/yourbusiness", required: true }], cta: "Add it" },
           ],
           "location-add": [
-            { kind: "text", text: "Tell me about the location. I’ll write its page, give it its own structured data, and track questions for its city." },
+            { kind: "text", text: "Tell me about the location. I’ll write its page, add its details for AI to read, and track questions for its city." },
             { kind: "form", formId, fields: [
               { name: "name", label: "Location name", type: "text", placeholder: "Downtown", required: true },
               { name: "street", label: "Street address", type: "text", placeholder: "123 Main St", required: true },
@@ -622,7 +623,7 @@ export function DashboardAgent({
           ],
           "bing-connect": [
             { kind: "receipt", title: "Connect Bing Webmaster Tools", sub: "about 3 minutes", items: [
-              "Go to bing.com/webmasters and sign in. If your site isn’t there, choose “Import from Google Search Console” — it’s verified instantly.",
+              "Go to bing.com/webmasters and sign in. If your site isn’t there, choose “Import from Google Search Console”. It’s verified instantly.",
               "Click the gear (Settings) → API access → API Key → Generate.",
               "Paste the key below. I only use it to read your Bing numbers and tell Bing about new pages.",
             ] },
@@ -637,7 +638,7 @@ export function DashboardAgent({
         const formId = mid("questions")
         pending.current[formId] = { kind: "questions" }
         push(userMsg(chip.label), agent([
-          { kind: "text", text: "These are the questions I ask the four AIs every week. Change any of them — one per line." },
+          { kind: "text", text: "These are the questions I ask the four AIs every week. Change any of them, one per line." },
           { kind: "form", formId, fields: [{ name: "questions", label: "Customer questions", type: "textarea", value: (r?.questions ?? []).join("\n"), required: true }], cta: "Save questions" },
         ]))
         return
@@ -682,7 +683,7 @@ export function DashboardAgent({
           push(userMsg(`Add ${files.length === 1 ? files[0].name : `${files.length} files`} from ${source === "drive" ? "Google Drive" : "Dropbox"}`), agent([{ kind: "text", text: "Reading them now." }, { kind: "steps", items: ["Making previews and tagging your photos"], done: 0 }], "lib-reading"))
           const { ok, data } = await post<{ messages?: Message[] }>("/api/agent/library", { op: "add", source, files: JSON.stringify(files) })
           setMessages((prev) => prev.filter((m) => base(m.id) !== "lib-reading"))
-          if (!ok) return fail(data.error ?? "That didn’t go through. Try again.")
+          if (!ok) return fail(friendlyError(data.error, "That didn’t go through. Try again."))
           swapIn(data.messages ?? [])
           return
         }
@@ -695,7 +696,7 @@ export function DashboardAgent({
           setMessages((prev) => prev.slice(0, -1)) // the owner's choice isn't saved until they accept
           return openAutoApprove({ key: data.key, value: data.value })
         }
-        if (!ok) return fail(data.error ?? "That didn’t save. Try again.")
+        if (!ok) return fail(friendlyError(data.error, "That didn’t save. Try again."))
         if (typeof data.on === "boolean") window.dispatchEvent(new CustomEvent<AutoApproveChangedDetail>(AUTO_APPROVE_CHANGED, { detail: { on: data.on } }))
         swapIn(data.messages ?? [])
         return
@@ -703,21 +704,21 @@ export function DashboardAgent({
       case "tracking-off": {
         push(userMsg(chip.label))
         const { ok, data } = await post<{ messages?: Message[] }>("/api/agent/tracking", { op: "off" })
-        if (!ok) return fail(data.error ?? "That didn’t go through. Try again.")
+        if (!ok) return fail(friendlyError(data.error, "That didn’t go through. Try again."))
         push(agent([{ kind: "text", text: "Done. The tracking I set up is off from the next page load." }]))
         return
       }
       case "questions-run": {
         push(userMsg(chip.label))
         const { ok, data } = await post("/api/agent/questions")
-        if (!ok) return fail(data.error ?? "I couldn’t start that just now.")
-        push(agent([{ kind: "text", text: "Asking all four AIs every question now. It takes a few minutes — the results will be here when you come back." }]))
+        if (!ok) return fail(friendlyError(data.error, "I couldn’t start that just now. Try again in a minute."))
+        push(agent([{ kind: "text", text: "Asking all four AIs every question now. It takes a few minutes. The results will be here when you come back." }]))
         return
       }
       case "setting": {
         const { ok, data } = await post<{ needsConsent?: boolean }>("/api/agent/settings", { [a.key]: a.value })
         if (!ok && data.needsConsent) return openAutoApprove({ key: "posts", value: "auto" })
-        if (!ok) return fail(data.error ?? "That didn’t save. Try again.")
+        if (!ok) return fail(friendlyError(data.error, "That didn’t save. Try again."))
         push(userMsg(chip.label), agent([{ kind: "text", text: a.done }]))
         return
       }
@@ -736,12 +737,12 @@ export function DashboardAgent({
         setBusy(true)
         const { ok, data } = await post<{ reply?: string }>(`/api/gbp/reviews/${a.reviewId}/reply`, { action: "generate" })
         setBusy(false)
-        if (!ok || !data.reply) return fail(data.error ?? "I couldn’t write a draft just now. Try again in a minute.")
+        if (!ok || !data.reply) return fail(friendlyError(data.error, "I couldn’t write a draft just now. Try again in a minute."))
         const docId = `reply-${a.reviewId}`
         push(agent([
           { kind: "text", text: "Here’s what I’d say:" },
           { kind: "doc", title: "Your reply · Google", meta: "draft", text: data.reply, docId, editable: true },
-          { kind: "chips", items: [{ label: "Post it", action: { type: "review-post", reviewId: a.reviewId, text: data.reply, docId }, primary: true }, { label: "Skip", action: { type: "dismiss" } }] },
+          { kind: "chips", items: [{ label: "Approve", action: { type: "review-post", reviewId: a.reviewId, text: data.reply, docId }, primary: true }, { label: "Skip", action: { type: "dismiss" } }] },
         ]))
         return
       }
@@ -751,7 +752,7 @@ export function DashboardAgent({
         setBusy(true)
         const { ok, data } = await post(`/api/gbp/reviews/${a.reviewId}/reply`, { action: "post", text })
         setBusy(false)
-        if (!ok) return fail(data.error ?? "Google didn’t accept the reply. Nothing was posted.")
+        if (!ok) return fail(friendlyError(data.error, "Google didn’t accept the reply. Nothing was posted."))
         push(agent([{ kind: "text", text: "Posted. It’s live on your Google listing." }]))
         setMessages((prev) => prev.filter((m) => m.id !== `review-${a.reviewId}`))
         return
@@ -761,7 +762,7 @@ export function DashboardAgent({
         setBusy(true)
         const { ok, data } = await post(`/api/gbp/posts/${a.postId}/publish`)
         setBusy(false)
-        if (!ok) return fail(data.error ?? "Google didn’t accept the post. Nothing was published.")
+        if (!ok) return fail(friendlyError(data.error, "Google didn’t accept the post. Nothing was published."))
         push(agent([{ kind: "text", text: "Published to your Google listing." }]))
         return
       }
@@ -776,13 +777,13 @@ export function DashboardAgent({
 
   async function onForm(formId: string, values: Record<string, string | boolean>): Promise<string | null> {
     const p = pending.current[formId]
-    if (!p) return "This form expired — tap the button again."
+    if (!p) return "This form expired. Tap the button again."
     if (p.kind === "handoff") {
       const email = String(values.email ?? "").trim()
       const { ok, data } = await post("/api/agent/handoff", { what: p.what, email, title: p.title, text: p.text, url: p.url })
-      if (!ok) return data.error ?? "It didn’t send. Try again."
+      if (!ok) return friendlyError(data.error, "It didn’t send. Try again.")
       prefs.current.webPersonEmail = email
-      push(agent([{ kind: "text", text: `Sent to ${email}. Their reply comes straight to you, and I’ll re-check your site on my next pass to confirm it’s live.` }]))
+      push(agent([{ kind: "text", text: `Sent to ${email}. Their reply comes straight to you, and I’ll check your website again next week to confirm it’s live.` }]))
       return null
     }
     if (p.kind === "shopify") {
@@ -794,15 +795,15 @@ export function DashboardAgent({
     }
     if (p.kind === "profile") {
       const { ok, data } = await post("/api/agent/settings", { profileUrl: String(values.url ?? "").trim() })
-      if (!ok) return data.error ?? "That link didn’t work."
-      push(agent([{ kind: "text", text: "Added. I’ll check it with the rest every week, and include it the next time I update your structured data." }]))
+      if (!ok) return friendlyError(data.error, "That link didn’t work. Paste the profile’s full address, starting with https://.")
+      push(agent([{ kind: "text", text: "Added. I’ll check it with the rest every week, and include it the next time I update the details AI reads on your website." }]))
       return null
     }
     if (p.kind === "location") {
       const { ok, data } = await post<{ location?: { id: string; city: string }; upgrade?: boolean }>("/api/agent/locations", values)
       if (!ok) {
-        if (data.upgrade) push(agent([{ kind: "text", text: data.error ?? "" }, { kind: "chips", items: [{ label: "See plans", action: { type: "link", href: "/dashboard/settings/billing" }, primary: true }] }]))
-        return data.upgrade ? null : data.error ?? "That didn’t save."
+        if (data.upgrade) push(agent([{ kind: "text", text: data.error ?? "" }, { kind: "chips", items: [{ label: "See plans", action: { type: "link", href: "/dashboard/upgrade" }, primary: true }] }]))
+        return data.upgrade ? null : friendlyError(data.error, "That didn’t save. Nothing changed. Try again.")
       }
       const loc = data.location!
       push(agent([
@@ -813,21 +814,21 @@ export function DashboardAgent({
     }
     if (p.kind === "bing") {
       const { ok, data } = await post<{ site?: string; summary?: unknown }>("/api/agent/bing", { apiKey: String(values.apiKey ?? "").trim() })
-      if (!ok) return data.error ?? "Bing didn’t accept that."
+      if (!ok) return friendlyError(data.error, "Bing didn’t accept that. Nothing changed. Copy the key again from Bing Webmaster Tools and try once more.")
       push(agent([{ kind: "text", text: `Connected to Bing for ${data.site}. ✓` }]))
       if (data.summary) push(...bingMessages(data.summary as never).map((m) => ({ ...m, id: mid(m.id) })))
       return null
     }
     if (p.kind === "agent-op") {
       const { ok, data } = await post<{ messages?: Message[] }>(`/api/agent/${p.endpoint}`, { ...p.body, ...values })
-      if (!ok) return data.error ?? "That didn’t save."
+      if (!ok) return friendlyError(data.error, "That didn’t save. Nothing changed. Try again.")
       delete pending.current[formId]
       swapIn(data.messages ?? [])
       return null
     }
     if (p.kind === "tracking") {
       const { ok, data } = await post<{ messages?: Message[] }>("/api/agent/tracking", { op: "save", ga4: String(values.ga4 ?? "").trim(), pixel: String(values.pixel ?? "").trim(), events: values.events === true })
-      if (!ok) return data.error ?? "That didn’t save."
+      if (!ok) return friendlyError(data.error, "That didn’t save. Nothing changed. Try again.")
       push(...(data.messages ?? []).map((m) => ({ ...m, id: mid(m.id) })))
       return null
     }
@@ -835,13 +836,13 @@ export function DashboardAgent({
       const list = String(values.questions ?? "").split("\n").map((q) => q.trim()).filter(Boolean)
       const r = await fetch("/api/agent/questions", { method: "PUT", headers: { "Content-Type": "application/json" }, body: JSON.stringify({ questions: list }) })
       const data = await r.json().catch(() => ({}))
-      if (!r.ok) return data.error ?? "Those didn’t save."
-      push(agent([{ kind: "text", text: `Saved ${list.length} questions. I’ll ask them on my next weekly pass.` }, { kind: "chips", items: [{ label: "Ask them now", action: { type: "questions-run" }, primary: true }] }]))
+      if (!r.ok) return friendlyError(data.error, "Those didn’t save. Nothing changed. Try again.")
+      push(agent([{ kind: "text", text: `Saved ${list.length} questions. I’ll ask them in my next weekly check.` }, { kind: "chips", items: [{ label: "Ask them now", action: { type: "questions-run" }, primary: true }] }]))
       return null
     }
     if (p.kind === "review-link") {
       const { ok, data } = await post("/api/agent/settings", { reviewLink: String(values.link ?? "").trim() })
-      if (!ok) return data.error ?? "That doesn’t look like a link."
+      if (!ok) return friendlyError(data.error, "That doesn’t look like a link. Paste the full address, starting with https://.")
       push(agent([{ kind: "text", text: "Got it. Now I can ask customers for reviews." }, { kind: "chips", items: [{ label: "Ask a customer for a review", action: { type: "review-ask" }, primary: true }] }]))
       return null
     }
@@ -850,12 +851,12 @@ export function DashboardAgent({
       const fid = mid("revlink")
       pending.current[fid] = { kind: "review-link" }
       push(agent([
-        { kind: "text", text: "I need your Google review link first. Connect Google and I’ll fetch it — or paste it here (Google Business Profile → “Ask for reviews” → copy the link)." },
+        { kind: "text", text: "I need your Google review link first. Connect Google and I’ll fetch it, or paste it here. You’ll find it on your Google listing under “Ask for reviews”." },
         { kind: "form", formId: fid, fields: [{ name: "link", label: "Your Google review link", type: "url", placeholder: "https://g.page/r/…", required: true }], cta: "Save it" },
       ]))
       return null
     }
-    if (!ok) return data.error ?? "That didn’t work. Try again."
+    if (!ok) return friendlyError(data.error, "That didn’t work. Try again.")
     const first = String(values.name).split(/\s+/)[0]
     if (data.via === "sms" && data.smsHref) {
       push(agent([
@@ -943,8 +944,8 @@ export function DashboardAgent({
     setFollowNew(true)
     const { ok, data } = await post<{ id?: string; again?: boolean; upgrade?: boolean }>("/api/agent/week")
     if (!ok || !data.id) {
-      if (data.upgrade) return push(agent([{ kind: "text", text: data.error ?? "" }, { kind: "chips", items: [{ label: "See plans", action: { type: "link", href: "/dashboard/settings/billing" }, primary: true }] }]))
-      return fail(data.error ?? "I couldn’t start that just now. Try again in a minute.")
+      if (data.upgrade) return push(agent([{ kind: "text", text: data.error ?? "" }, { kind: "chips", items: [{ label: "See plans", action: { type: "link", href: "/dashboard/upgrade" }, primary: true }] }]))
+      return fail(friendlyError(data.error, "I couldn’t start that just now. Try again in a minute."))
     }
     const id = data.id
     push(weekRunningMessage(null, id))
@@ -1013,7 +1014,7 @@ export function DashboardAgent({
     const history = messages.slice(-12).map((m) => ({ role: m.role, text: m.blocks.filter((b) => b.kind === "text").map((b) => (b as { text: string }).text).join(" ") })).filter((h) => h.text)
     const { ok, data } = await post<{ text?: string; liveQuestion?: string | null; topic?: string | null }>("/api/agent/chat", { message: q, history, topic: current })
     setBusy(false)
-    if (!ok || !data.text) return fail(data.error ?? "I lost the thread for a second. Ask me again?")
+    if (!ok || !data.text) return fail(friendlyError(data.error, "I didn’t get an answer that time. Ask me once more."))
     const blocks: Block[] = [{ kind: "text", text: data.text }]
     if (data.liveQuestion) blocks.push({ kind: "chips", items: [{ label: `Ask the AIs: “${data.liveQuestion}”`, action: { type: "live", question: data.liveQuestion }, primary: true }] })
     if (data.topic) blocks.push({ kind: "chips", items: [{ label: "Show me", action: { type: "thread", topic: data.topic }, primary: true }] })

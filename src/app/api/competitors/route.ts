@@ -1,3 +1,4 @@
+import { apiError } from "@/lib/api-error"
 import { NextRequest, NextResponse } from "next/server"
 import { auth } from "@/lib/auth"
 import { db } from "@/lib/db"
@@ -11,12 +12,12 @@ export const dynamic = "force-dynamic"
 export async function GET() {
   const { userId: clerkId } = await auth()
   if (!clerkId) {
-    return NextResponse.json({ error: "Unauthorized" }, { status: 401 })
+    return apiError("signed_out")
   }
 
   const user = await db.user.findUnique({ where: { clerkId } })
   if (!user) {
-    return NextResponse.json({ error: "User not found" }, { status: 404 })
+    return apiError("no_account")
   }
 
   // Only real competitors (shared gate: lib/competitor-relevance.ts). Nothing is deleted.
@@ -32,12 +33,12 @@ export async function GET() {
 export async function POST(req: NextRequest) {
   const { userId: clerkId } = await auth()
   if (!clerkId) {
-    return NextResponse.json({ error: "Unauthorized" }, { status: 401 })
+    return apiError("signed_out")
   }
 
   const user = await db.user.findUnique({ where: { clerkId } })
   if (!user) {
-    return NextResponse.json({ error: "User not found" }, { status: 404 })
+    return apiError("no_account")
   }
 
   const body = await req.json().catch(() => null)
@@ -50,11 +51,11 @@ export async function POST(req: NextRequest) {
   try {
     const parsed = new URL(body.url.trim())
     if (parsed.protocol !== "http:" && parsed.protocol !== "https:") {
-      return NextResponse.json({ error: "URL must use http or https" }, { status: 400 })
+      return NextResponse.json({ error: "That doesn’t look like a website address. It should start with https://." }, { status: 400 })
     }
     normalizedUrl = parsed.href
   } catch {
-    return NextResponse.json({ error: "Invalid URL" }, { status: 400 })
+    return NextResponse.json({ error: "That doesn’t look like a website address. Paste it again, like example.com." }, { status: 400 })
   }
 
   try {
@@ -109,6 +110,6 @@ export async function POST(req: NextRequest) {
     return NextResponse.json({ competitor, analysis })
   } catch (err) {
     console.error("[POST /api/competitors]", err)
-    return NextResponse.json({ error: "Failed to analyze competitor" }, { status: 500 })
+    return NextResponse.json({ error: "I couldn’t read that website just now. Nothing changed. Try again in a minute." }, { status: 500 })
   }
 }

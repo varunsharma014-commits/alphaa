@@ -136,7 +136,7 @@ function domainOf(site: string): string | null {
   }
 }
 
-const BLOCKED_ISSUE = "Couldn’t read it — the network blocks automated visits"
+const BLOCKED_ISSUE = "Couldn’t read it. The network blocks automated visits"
 
 async function readProfile(
   p: { network: ProfileNetwork; url: string; source: "website" | "owner" },
@@ -205,7 +205,7 @@ function fromSocialData(
   const bio = d.bio ? d.bio.replace(/\s+/g, " ").slice(0, 300) : null
   const issues: string[] = []
   if (nameMatches === false) issues.push(`The name on ${name} (“${d.name}”) doesn’t match your business name`)
-  if (phoneMatches === false) issues.push(`${name} shows ${d.phone} — not your phone number`)
+  if (phoneMatches === false) issues.push(`${name} shows ${d.phone}, not your phone number`)
   if (linksToWebsite === false) issues.push(d.website ? `${name} links to ${d.website}, not your website` : `Your ${name} profile doesn’t link to your website`)
   if (!bio) issues.push(`No description on your ${name} profile`)
   return { ...p, readable: true, nameMatches, phoneMatches, linksToWebsite, bio, issues }

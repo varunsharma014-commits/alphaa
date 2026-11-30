@@ -1,5 +1,6 @@
 export const dynamic = "force-dynamic"
 
+import { apiError } from "@/lib/api-error"
 import { NextResponse } from "next/server"
 import { z } from "zod"
 import { currentUser } from "@/lib/connector/user"
@@ -14,7 +15,7 @@ import { inviteMember, listTeam, removeMember, resendInvite, seatsFor, setBriefi
 export async function GET() {
   const user = await currentUser()
   const actor = await getActor()
-  if (!user || !actor) return NextResponse.json({ error: "Unauthorized" }, { status: 401 })
+  if (!user || !actor) return apiError("signed_out")
   const members = await listTeam(user.id)
   const manage = can(actor, "team")
   const me = actor.memberId ? members.find((m) => m.id === actor.memberId) ?? null : null
@@ -41,12 +42,12 @@ const body = z.discriminatedUnion("op", [
 export async function POST(req: Request) {
   const user = await currentUser()
   const actor = await getActor()
-  if (!user || !actor) return NextResponse.json({ error: "Unauthorized" }, { status: 401 })
+  if (!user || !actor) return apiError("signed_out")
   let input: z.infer<typeof body>
   try { input = body.parse(await req.json()) } catch { return NextResponse.json({ error: "That doesn’t look right." }, { status: 400 }) }
 
   if (input.op === "briefing" || input.op === "leave") {
-    if (!actor.memberId) return NextResponse.json({ error: input.op === "leave" ? "You own this brand, so you can’t leave it." : "As the owner you already get the weekly briefing." }, { status: 400 })
+    if (!actor.memberId) return NextResponse.json({ error: input.op === "leave" ? "You own this brand, so you can’t leave it." : "As the owner you already get the Monday report." }, { status: 400 })
     if (input.op === "briefing") {
       const ok = await setBriefing(user.id, actor.memberId, input.on)
       return ok ? NextResponse.json({ ok: true, briefing: input.on }) : NextResponse.json({ error: "That didn’t save." }, { status: 409 })

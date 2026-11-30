@@ -55,7 +55,7 @@ const orgSchema = {
   url: "https://alphaa.app",
   email: "hi@alphaa.app",
   description:
-    "Alphaa is an AI marketing agent for small businesses. It does SEO and AI search optimization (AEO), blog and Google Business Profile posts, review replies, social media posts and email marketing, with Google and Meta ads management in early access, and checks what ChatGPT, Gemini, Claude and Perplexity say about the business every week.",
+    "Alphaa is an AI marketing agent for small businesses. It does SEO and AI search optimization (AEO), blog posts, Google posts on the Google Business Profile listing, review replies, social media posts and email marketing, with Google and Meta ads management in early access, and checks what ChatGPT, Gemini, Claude and Perplexity say about the business every week.",
   logo: "https://alphaa.app/logo.png",
   address: { "@type": "PostalAddress", streetAddress: "1000 Innovation Drive, Suite 500", addressLocality: "Kanata", addressRegion: "ON", postalCode: "K2K 3E7", addressCountry: "CA" },
   areaServed: ["US", "CA", "GB", "DE", "FR", "IT", "AE"],

@@ -3,6 +3,7 @@ export const maxDuration = 60
 
 // Social Studio → Preview → style swatch: re-render this post's image in the chosen card style,
 // put it on the post, and save the style for the next posts ("How your images look" = card).
+import { apiError } from "@/lib/api-error"
 import { NextResponse } from "next/server"
 import { z } from "zod"
 import { currentUser } from "@/lib/connector/user"
@@ -16,7 +17,7 @@ const body = z.object({ id: z.string().min(5).max(40), style: z.enum(CARD_STYLES
 
 export async function POST(req: Request) {
   const user = await currentUser()
-  if (!user) return NextResponse.json({ error: "Unauthorized" }, { status: 401 })
+  if (!user) return apiError("signed_out")
   if (!hasPro(user)) return NextResponse.json({ error: "Social media comes with the Pro plan." }, { status: 403 })
   let input: z.infer<typeof body>
   try { input = body.parse(await req.json()) } catch { return NextResponse.json({ error: "That doesn’t look right." }, { status: 400 }) }

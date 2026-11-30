@@ -216,7 +216,7 @@ export async function runAutoDiscovery(
             user.id,
             "content_gaps",
             `alphaa found ${gapsGenerated} content opportunit${gapsGenerated === 1 ? "y" : "ies"}`,
-            "Topics your competitors cover that you don't — ready in your content plan"
+            "Topics your competitors cover that you don't, ready in your content plan"
           )
         }
       }

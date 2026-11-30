@@ -1,6 +1,7 @@
 export const dynamic = "force-dynamic"
 export const maxDuration = 120
 
+import { apiError } from "@/lib/api-error"
 import { publicHit } from "@/lib/quotas"
 import { NextRequest, NextResponse } from "next/server"
 import { z } from "zod"
@@ -157,7 +158,7 @@ export async function POST(req: NextRequest) {
   try {
     scanId = schema.parse(await req.json()).scanId
   } catch {
-    return NextResponse.json({ error: "Invalid request" }, { status: 400 })
+    return apiError("bad_request")
   }
 
   try {
@@ -215,7 +216,7 @@ export async function POST(req: NextRequest) {
     }
     if (!quickFix) {
       // Honest failure: the UI hides the section rather than showing a broken or made-up box.
-      return NextResponse.json({ error: "Could not generate a fix" }, { status: 502 })
+      return NextResponse.json({ error: "I couldn’t write that fix just now. Try again in a minute." }, { status: 502 })
     }
 
     // Cache inside the existing Json column — no schema change.
@@ -233,6 +234,6 @@ export async function POST(req: NextRequest) {
 
     return NextResponse.json({ ...quickFix, cached: false })
   } catch {
-    return NextResponse.json({ error: "Could not generate a fix" }, { status: 502 })
+    return NextResponse.json({ error: "I couldn’t write that fix just now. Try again in a minute." }, { status: 502 })
   }
 }

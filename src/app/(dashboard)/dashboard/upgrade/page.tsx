@@ -55,7 +55,7 @@ export default async function UpgradePage({ searchParams }: { searchParams: Prom
     { label: "Wrong facts caught and fixed", values: { growth: true, pro: true, starter: true } },
     { label: "Business locations", values: { growth: "3", pro: "3", starter: "1" } },
     { label: "Social posts", sub: "Facebook, Instagram, LinkedIn", values: { growth: "3 a week", pro: "3 a week", starter: false } },
-    { label: "Google Business Profile posts", values: { growth: "4 a week", pro: "4 a week", starter: false } },
+    { label: "Google posts on your listing", values: { growth: "4 a week", pro: "4 a week", starter: false } },
     { label: "Replies to your Google reviews", values: { growth: true, pro: true, starter: false } },
     { label: "Emails to past customers", values: { growth: true, pro: true, starter: false } },
     { label: "Calls, emails and forms tracked", values: { growth: true, pro: true, starter: false } },

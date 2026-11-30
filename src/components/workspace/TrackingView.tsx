@@ -1,5 +1,6 @@
 "use client"
 
+import { friendlyError } from "@/lib/errors"
 import { useEffect, useState, type ReactNode } from "react"
 import type { Conn, SiteHealth, TrackingData } from "@/lib/workspace/tracking"
 import type { Upkeep } from "@/lib/seo/upkeep"
@@ -74,7 +75,7 @@ export function TrackingView({ data, health, upkeep, vitals, initialTab }: { dat
     const res = await fetch("/api/crawl", { method: "POST" }).catch(() => null)
     const d = (await res?.json().catch(() => null)) as { error?: string } | null
     setChecking(false)
-    if (!res?.ok) return toast(d?.error ?? "The site check didn’t finish. Try again in a minute.")
+    if (!res?.ok) return toast(friendlyError(d?.error, "The site check didn’t finish. Try again in a minute."))
     toast("Site checked")
     window.location.reload()
   }
@@ -84,7 +85,7 @@ export function TrackingView({ data, health, upkeep, vitals, initialTab }: { dat
   const healthStats = health && health.at ? (
     <StatRow>
       <StatTile label="Pages checked" value={health.pages != null ? String(health.pages) : null} />
-      <StatTile label="Serious problems" value={String(health.serious)} hint={health.serious ? "Fix these first" : "None found"} />
+      <StatTile label="Fix first" value={String(health.serious)} hint={health.serious ? "Fix these first" : "None found"} />
       <StatTile label="Smaller problems" value={String(health.smaller)} />
       <StatTile label="Speed on phones" value={vitals?.cwv ? speedWord(vitals) : null} hint={vitals?.cwv ? "Real visitors, homepage" : undefined} empty={vitals?.keyMissing ? "Not checked" : "Not measured yet"} onClick={() => document.getElementById("vitals")?.scrollIntoView({ behavior: "smooth", block: "start" })} />
     </StatRow>

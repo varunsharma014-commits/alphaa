@@ -41,7 +41,7 @@ async function fetchPageText(url: string): Promise<string> {
 export async function POST(req: NextRequest) {
   try {
     const { websiteUrl } = await req.json() as { websiteUrl: string }
-    if (!websiteUrl) return NextResponse.json({ error: "No URL" }, { status: 400 })
+    if (!websiteUrl) return NextResponse.json({ error: "Type your website address and I’ll read it." }, { status: 400 })
 
     const pageText = await fetchPageText(websiteUrl)
     if (!pageText) {

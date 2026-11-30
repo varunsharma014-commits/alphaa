@@ -27,7 +27,7 @@ export async function GET(request: NextRequest) {
   const fail = (msg: string) => back({ connect_error: msg }, ret)
 
   if (oauthError) return fail(oauthError === "access_denied" ? "You cancelled the Wix connection." : `Wix said: ${sp.get("error_description") || oauthError}`)
-  if (!state) return fail("Wix didn’t send back our sign-in details. Try connecting again.")
+  if (!state) return fail("Wix didn’t send back the sign-in details. Nothing changed. Try connecting again.")
   if (!code && (!instanceId || !signedInstance)) return fail("The Wix install didn’t finish, so nothing was connected. Try connecting again.")
 
   let stateUserId: string | null = null
@@ -44,7 +44,7 @@ export async function GET(request: NextRequest) {
   if (instanceId) {
     const verified = signedInstance ? wixVerifyInstance(signedInstance) : null
     if (!verified || (verified.instanceId && verified.instanceId !== instanceId)) {
-      return fail("We couldn’t verify that Wix install. Try connecting again.")
+      return fail("I couldn’t verify that Wix install. Nothing changed. Try connecting again.")
     }
   }
 

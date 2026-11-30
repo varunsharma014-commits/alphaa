@@ -7,7 +7,7 @@ import { V3Page, Frame, Section, FinalCta } from "@/components/marketing/v3"
 const BASE = "https://alphaa.app"
 
 export const metadata = pageMeta({
-  title: "Integrations — Alphaa for WordPress, Shopify, Webflow and Wix",
+  title: "Integrations: Alphaa for WordPress, Shopify, Webflow and Wix",
   absolute: true,
   description:
     "Alphaa publishes the blog posts and website fixes you approve straight to your website: WordPress (free plugin), Shopify and Webflow (one-click apps). Wix is coming soon. Any other site: Alphaa emails your web person the exact change.",
@@ -38,7 +38,7 @@ export default function IntegrationsHub() {
         <Section center>
           <p className="v3-kicker">Integrations</p>
           <h1 className="v3-h1">
-            Connections.<br /><span className="v3-blue">Your AI Agent fixes your site for you.</span>
+            Connections.<br /><span className="v3-blue">Your AI agent fixes your site for you.</span>
           </h1>
           <p className="v3-lede">
             Connect your website once. Alphaa publishes the FAQ pages, blog posts and page titles you approve, and every change has Undo.
@@ -77,7 +77,7 @@ export default function IntegrationsHub() {
             </div>
           </div>
         </Section>
-        <FinalCta title="Let me check what AI says about you." sub="Free. About a minute. Just your website." label="Check my business — free">
+        <FinalCta title="Let me check what AI says about you." sub="Free. About a minute. Just your website." label="Check my business free">
           <p>No credit card required.</p>
         </FinalCta>
       </Frame>

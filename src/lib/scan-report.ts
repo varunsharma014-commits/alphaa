@@ -40,7 +40,7 @@ const WHY: Record<CheckKey, string> = {
   llms: "There’s no short summary of your business written for AI assistants to read first.",
   sitemap: "There’s no list of your pages, so Google and AI can miss some of them.",
   speed: "Your site is slow to load. Slow pages get read less often.",
-  schema: "Your business facts aren’t in the background code AI engines read, so AI has to guess what you do.",
+  schema: "Your business facts aren’t in the background code AI assistants read, so AI has to guess what you do.",
   schemaFacts: "The background code AI reads is missing your address, phone or hours.",
   facts: "AI couldn’t find your phone, address or hours on the page, which are the first things it checks.",
   local: "Your site doesn’t clearly say which city you serve, so AI doesn’t connect you to local questions.",
@@ -67,7 +67,7 @@ const PLAN: Record<CheckKey, string> = {
   llms: "I’ll write and publish a short summary of your business for AI assistants.",
   sitemap: "I’ll add a list of your pages so nothing gets missed.",
   speed: "I’ll show your web person the slowest parts of your pages and what to fix first.",
-  schema: "I’ll add your business facts to the background code AI engines read.",
+  schema: "I’ll add your business facts to the background code AI assistants read.",
   schemaFacts: "I’ll fill in your address, phone, hours and map location in that background code.",
   facts: "I’ll put your phone, address and hours on your homepage where AI looks first.",
   local: "I’ll put your city in your page title and main heading so AI knows where you work.",
@@ -145,7 +145,7 @@ export function buildFindings(
       severity: "critical",
       title: `${list(missed.map((e) => e.name))} didn’t name you`,
       why: rivals.length
-        ? `When a customer asked, ${missed.length > 1 ? "they" : "it"} recommended ${list(rivals)} instead.`
+        ? `When a customer asked, ${missed.length > 1 ? "they" : "it"} named ${list(rivals)} instead.`
         : `When a customer asked, ${missed.length > 1 ? "they" : "it"} gave an answer that left you out.`,
       plan: "I’ll fix what those AIs read on your website and publish clear answers to the exact question your customer asked.",
     })
@@ -155,7 +155,7 @@ export function buildFindings(
       out.push({
         severity: "warning",
         title: "You’re named, but not alone",
-        why: `The same answers also recommended ${list(rivals)}. AI answers change week to week, and any of them can move ahead of you.`,
+        why: `The same answers also named ${list(rivals)}. AI answers change week to week, and any of them can move ahead of you.`,
         plan: "I’ll ask all four AIs again every week, tell you the moment a competitor moves ahead, and keep your pages fresher than theirs.",
       })
     }
@@ -170,7 +170,7 @@ export function buildFindings(
     out.push({
       severity: skipped.length >= 2 ? "critical" : "warning",
       title: `${skipped.length} of ${asked.length} AIs skip you when buyers ask “${q.query}”`,
-      why: `${q.kind === "broad" ? "This is the wider question most buyers ask before they know your niche." : "This is how buyers describe their problem before they know what to search for."}${rivals.length ? ` ${list(skipped.map((e) => e.name))} recommended ${list(rivals)} instead.` : ""}`,
+      why: `${q.kind === "broad" ? "This is the wider question most buyers ask before they know your niche." : "This is how buyers describe their problem before they know what to search for."}${rivals.length ? ` ${list(skipped.map((e) => e.name))} named ${list(rivals)} instead.` : ""}`,
       plan: "I’ll publish a clear page that answers exactly this question, so AI has something of yours to quote.",
     })
   }

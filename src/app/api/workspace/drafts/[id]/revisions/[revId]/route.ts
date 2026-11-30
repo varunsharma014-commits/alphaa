@@ -1,6 +1,7 @@
 export const dynamic = "force-dynamic"
 
 // One saved version of a draft: GET = its text (for the diff view); POST = restore it.
+import { apiError } from "@/lib/api-error"
 import { NextResponse } from "next/server"
 import { currentUser } from "@/lib/connector/user"
 import { getRevision, listRevisions, restoreRevision } from "@/lib/draft-versions"
@@ -9,7 +10,7 @@ type Ctx = { params: Promise<{ id: string; revId: string }> }
 
 export async function GET(_req: Request, { params }: Ctx) {
   const user = await currentUser()
-  if (!user) return NextResponse.json({ error: "Unauthorized" }, { status: 401 })
+  if (!user) return apiError("signed_out")
   const { id, revId } = await params
   const revision = await getRevision(user.id, id, revId)
   if (!revision) return NextResponse.json({ error: "That version isn’t here any more." }, { status: 404 })
@@ -18,7 +19,7 @@ export async function GET(_req: Request, { params }: Ctx) {
 
 export async function POST(_req: Request, { params }: Ctx) {
   const user = await currentUser()
-  if (!user) return NextResponse.json({ error: "Unauthorized" }, { status: 401 })
+  if (!user) return apiError("signed_out")
   const { id, revId } = await params
   const r = await restoreRevision(user.id, id, revId)
   if (!r.ok) return NextResponse.json({ error: r.error, current: r.current ?? null }, { status: r.status })

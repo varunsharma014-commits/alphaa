@@ -3,8 +3,8 @@
 import { agent, type Block, type Chip, type Message } from "@/lib/agent/types"
 import type { WeekItem, WeekKind, WeekRun } from "@/lib/agent/week"
 
-const LABEL: Record<WeekKind, string> = { blog: "Blog post", google: "Google listing update", social: "Social post" }
-const STATUS: Record<WeekItem["status"], string> = { writing: "writing", ready: "needs your OK", published: "published", scheduled: "scheduled", failed: "didn’t work this time" }
+const LABEL: Record<WeekKind, string> = { blog: "Blog post", google: "Google post", social: "Social post" }
+const STATUS: Record<WeekItem["status"], string> = { writing: "writing", ready: "needs your OK", published: "published", scheduled: "scheduled", failed: "didn’t finish · I’ll write it again" }
 
 export function weekRunningMessage(run: WeekRun | null, id: string): Message {
   const steps = run?.steps ?? [{ text: "Getting started", done: false }]
@@ -15,7 +15,7 @@ export function weekRunningMessage(run: WeekRun | null, id: string): Message {
 }
 
 export function weekDoneMessages(run: WeekRun, id: string, siteChips: (op: "post", extra: { title?: string; text?: string; draftId?: string; docId?: string }) => Chip[], again = false): Message[] {
-  if (run.status === "failed") return [agent([{ kind: "text", text: "Something went wrong running your week. Nothing was published. Try again in a few minutes." }, { kind: "chips", items: [{ label: "Try again", action: { type: "ask", text: "Run my marketing for this week" }, primary: true }] }], `week-${id}`)]
+  if (run.status === "failed") return [agent([{ kind: "text", text: "I couldn’t finish this week’s marketing. Nothing was published. Tap Try again and I’ll pick it up from the start." }, { kind: "chips", items: [{ label: "Try again", action: { type: "ask", text: "Run my marketing for this week" }, primary: true }] }], `week-${id}`)]
   const out: Message[] = []
   out.push(agent([
     { kind: "text", text: again ? "Your marketing for this week is already done. Here it is." : "Your marketing for this week is done.", big: true },
@@ -39,7 +39,7 @@ export function weekDoneMessages(run: WeekRun, id: string, siteChips: (op: "post
     if (it.kind === "blog") chips = it.status === "published" && it.href ? [{ label: "See it live", action: { type: "link", href: it.href }, primary: true }] : siteChips("post", { title: it.title, text: it.text, draftId: it.draftId, docId })
     else if (it.kind === "google" && it.postId) chips = [{ label: it.status === "scheduled" ? "Post it now instead" : "Post it to Google", action: { type: "post-publish", postId: it.postId }, primary: it.status !== "scheduled" }, { label: "Delete it", action: { type: "post-delete", postId: it.postId } }]
     else if (it.kind === "social" && it.socialId) chips = it.socialStatus === "scheduled"
-      ? [{ label: "Post it now", action: { type: "agent-op", endpoint: "social", body: { op: "post_now", id: it.socialId } } }, { label: "Hold it", action: { type: "agent-op", endpoint: "social", body: { op: "unschedule", id: it.socialId } } }]
+      ? [{ label: "Post it now", action: { type: "agent-op", endpoint: "social", body: { op: "post_now", id: it.socialId } } }, { label: "Stop", action: { type: "agent-op", endpoint: "social", body: { op: "unschedule", id: it.socialId } } }]
       : [{ label: `Approve for ${it.day}`, primary: true, action: { type: "agent-op", endpoint: "social", body: { op: "approve", id: it.socialId } } }, { label: "Post it now", action: { type: "agent-op", endpoint: "social", body: { op: "post_now", id: it.socialId } } }]
     else if (it.kind === "social") chips = [{ label: "Copy the post", action: { type: "copy", text: it.text, done: "Copied. Paste it into Facebook, Instagram or LinkedIn with the image." }, primary: true }, ...(it.image ? [{ label: "Open the image", action: { type: "link" as const, href: it.image } }] : []), { label: "Connect my social accounts", action: { type: "thread", topic: "social" } }]
     if (chips.length) blocks.push({ kind: "chips", items: chips })

@@ -25,14 +25,14 @@ export type Integration = {
 }
 
 const APPROVAL =
-  "Nothing goes live until you approve it in Alphaa. On the Pro plan you can turn on auto-publish for blog posts, which only publishes drafts that have no [placeholders] left to fill in."
+  "Nothing goes live until you approve it in Alphaa. On the Pro plan you can turn on Autopilot for blog posts, which only publishes drafts that have no [placeholders] left to fill in."
 
 export const INTEGRATIONS: Integration[] = [
   {
     slug: "wordpress",
     name: "WordPress",
     status: "live",
-    metaTitle: "Alphaa for WordPress — AI-ready pages, schema and llms.txt",
+    metaTitle: "Alphaa for WordPress: AI-ready pages, schema and llms.txt",
     description:
       "Connect WordPress to Alphaa with a small free plugin. Alphaa publishes FAQ pages and blog posts, updates page titles and descriptions, and adds structured data, llms.txt and AI-crawler rules. You approve every change, and each one has Undo.",
     h1: "Alphaa for WordPress.",
@@ -74,7 +74,7 @@ export const INTEGRATIONS: Integration[] = [
     slug: "shopify",
     name: "Shopify",
     status: "live",
-    metaTitle: "Alphaa for Shopify — AI-ready blog posts and pages for your store",
+    metaTitle: "Alphaa for Shopify: AI-ready blog posts and pages for your store",
     description:
       "Connect your Shopify store to Alphaa in one click. Alphaa publishes blog posts and pages and updates their search titles and descriptions. It asks only for read_content and write_content. You approve every change, and each one has Undo.",
     h1: "Alphaa for Shopify.",
@@ -114,7 +114,7 @@ export const INTEGRATIONS: Integration[] = [
     slug: "webflow",
     name: "Webflow",
     status: "live",
-    metaTitle: "Alphaa for Webflow — publish AI-ready posts to your CMS",
+    metaTitle: "Alphaa for Webflow: publish AI-ready posts to your CMS",
     description:
       "Connect Webflow to Alphaa in one click. Alphaa publishes blog posts to your CMS collection and updates page titles and descriptions. It asks for CMS read/write, Pages read/write and Sites read. You approve every change, and each one has Undo.",
     h1: "Alphaa for Webflow.",
@@ -159,7 +159,7 @@ export const INTEGRATIONS: Integration[] = [
     slug: "wix",
     name: "Wix",
     status: "soon",
-    metaTitle: "Alphaa for Wix — coming soon",
+    metaTitle: "Alphaa for Wix: coming soon",
     description:
       "A one-click Alphaa app for Wix is coming soon. Until then, Alphaa writes every fix for your Wix site and emails your web person exactly what to change.",
     h1: "Alphaa for Wix.",

@@ -635,3 +635,40 @@ All content follows `~/growth-ops/rules/legal-safety.md` (no stock or web images
 - **Site mark:** `.v3-orb` (v3.css) in the header (turns slowly, still under prefers-reduced-motion) and footer; favicon/icon/apple-icon/`public/logo.png`/the /og mark come from `node brand/color/make-site-icons.mjs`. The nav label for /services is "Solutions" (URLs and slugs stay /services/... for SEO).
 - **Blog covers are generated:** `scripts/blog-covers.mjs` renders a colour-system title cover per post (since 2026-11-26: pastel service-tone block picked by topic → tag → slug hash via `toneFor()`, ink headline, orb + "alphaa"; was black & white) (`public/blog-covers/<slug>.jpg`, Inter OFL fonts, resvg) plus a text-free `_backdrop.jpg`. `src/content/blog/index.ts` sets every post's `meta.image` to its cover (hero, og:image, sitemap, RSS), so posts carry no `image` field; `npm run check:content` rejects one. `npm run build` makes any missing cover; `node scripts/blog-covers.mjs --slug <slug>` regenerates one, `--force` all.
 - Page social cards come from the self-rendered `/og` route (colour card, orb mark from `src/app/og/orb.ts`); keep it text-only.
+
+---
+
+## 13. Copy glossary (language audit, 2026-11-30)
+
+One name per thing, in every word a customer reads (app, chat, public pages, system messages). Voice: "I" (the agent), contracted ("I'm", "I'll", "I can't"), plain English, no dashes as punctuation, no invented claims. "We" only for the company on legal pages. `node scripts/check-ui.mjs <files>` flags the retired terms.
+
+| Thing | Say | Never say |
+|---|---|---|
+| The switch that publishes without asking | **Autopilot** (capital A, only for that consented switch) | auto-approve, auto-publish, "on autopilot" meaning "the agent is working" |
+| The Google Business Profile | **Google listing**. A public SEO page may say "Google Business Profile listing" on first mention; the connect step may name it once ("Google calls it your Business Profile") | Google profile, Business Profile, GBP, GMB |
+| A post on the listing | **Google post** | Google update, Google listing update, Google profile post |
+| What the AIs do (what I measure) | **name you** / "names you" | recommend you, cite, mention (as the measured result) |
+| ChatGPT, Gemini, Claude, Perplexity | **the four AIs**; "AI assistants" when speaking generally | AI engines, AI crawlers, search bots |
+| The service | **AI search** ("AEO" only on SEO landing pages built for that word) | AI visibility as a product name, "rank on AI" |
+| The free public check | **free AI check** | free scan, visibility scan, AI Visibility Scan |
+| The weekly email and its archive | **Monday report** ("recap" = month and playback) | weekly briefing, weekly report, Weekly Briefings |
+| Who the AIs name today | "Who it names today" | "Named instead of you" |
+| Competitors | **competitors** | rivals |
+| Approving | "your OK" in sentences, **Approve** on buttons, **Stop**, **Delete** | your yes, Hold it, Discard (for a draft) |
+| The site / the account | **website** / **business** | brand (for a website) |
+| Whoever edits their site | **your web person** | your host, your developer |
+| Limits | "what your plan includes", "monthly ad budget", **team members**, credits | team seats |
+| The agent | **AI agent** | AI Agent (except in title-case page titles) |
+| Next weekly run | "my next check", "my weekly check" | my next pass |
+
+**Plan accuracy**: nothing Pro (Google posts, review replies, social, email, Autopilot) is shown beside the Starter $99 price or promised to Starter. Starter = AI search only (weekly AI checks, website fixes, blog posts). The ad plan line everywhere: "I write your ad plan on Pro. Running the ads comes with Growth." One destination for "See plans": `/dashboard/upgrade` (`?plan=pro` for "See the Pro plan"). The guarantee line always carries "in my weekly checks" (`GUARANTEE_LINE` in `lib/offer-copy.ts`; third-person pages say "in the weekly checks").
+
+**Zero and empty states**: never a bare "0 of 4", "Nothing yet" or "None of the AIs name you". At zero say what I'm doing about it plus one action ("No AI names you yet. That's normal at the start. I'm writing the pages that change it." + "See what I'm writing"). Honest numbers stay; the fraction shows from 1 up.
+
+**Errors** (`lib/errors.ts`, pure + client-safe; `lib/api-error.ts` server): no "Unauthorized", "Bad request", "Failed to…" or provider text reaches a customer. Routes answer `apiError(code, { raw, tag })` → `{ error: <sentence>, code }` and the raw error goes to the server log; codes: signed_out, bad_request, not_found, no_account, role, no_listing, no_website, no_billing, google, google_post, meta, bing, wordpress, site, stripe, write, save, send, connect, offline, busy, unknown. The client shows `friendlyError(data.error ?? data, fallback)`: an owner sentence passes through, anything that reads like code or a provider payload becomes the fallback. Pattern for a new sentence: what happened in "I" voice, what is safe, one next step. Cron and webhook routes keep their machine answers.
+
+**Error pages**: `app/error.tsx` (any page outside the workspace), `app/global-error.tsx` (root layout failed), `app/(dashboard)/error.tsx` and `app/(dashboard)/not-found.tsx` (inside the shell: Try again / Back to my Briefing / "Tell Alphaa" = `askAlphaa()` opens the chat / hi@alphaa.app); `app/(dashboard)/dashboard/[...missing]/page.tsx` sends unknown /dashboard addresses to that not-found. `app/not-found.tsx` = the public 404.
+
+**Cancel screen**: Settings → Plan & billing → "Cancel my plan" shows real counts first (`lib/work-so-far.ts` `workSoFar(user)`: posts written, reviews answered, AI checks run, drafts waiting, AIs naming now; a zero line is left out), then the existing Stripe portal cancel flow. A failed payment shows a sentence + "Update my card" on the same page.
+
+**Left as is on purpose**: the homepage hero sentence (owner's wording); the Autopilot consent declaration in `lib/auto-approve-text.ts` (any change bumps `CONSENT_VERSION` and re-prompts everyone); Terms and Privacy; email templates. `components/layout/DashboardTopBar.tsx` (trial pill), `components/dashboard/SetupHealth.tsx` and `ProgressCard.tsx` were deleted (no importers).

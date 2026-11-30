@@ -10,6 +10,7 @@
 export const dynamic = "force-dynamic"
 export const maxDuration = 60
 
+import { apiError } from "@/lib/api-error"
 import { NextResponse } from "next/server"
 import { auth } from "@/lib/auth"
 import { db } from "@/lib/db"
@@ -36,7 +37,7 @@ export async function POST(req: Request) {
   // Gotcha #1 — never use clerkId as a child FK; resolve the internal user.id.
   const user = await db.user.findUnique({ where: { clerkId } })
   if (!user) {
-    return NextResponse.json({ error: "We couldn't find your account." }, { status: 404 })
+    return apiError("no_account")
   }
 
   let body: unknown
@@ -68,7 +69,7 @@ export async function POST(req: Request) {
   await logActivity(
     user.id,
     SANDBOX_ACTIVITY_TYPE,
-    "You asked the AI engines a live question",
+    "You asked the AI assistants a live question",
     raw.slice(0, 200),
     { question: raw }
   )
@@ -138,7 +139,7 @@ export async function POST(req: Request) {
   await logActivity(
     user.id,
     "sandbox_result",
-    named.length > 0 ? `The AI engines answered — ${named.join(", ")} named you` : "The AI engines answered your question",
+    named.length > 0 ? `The AI assistants answered: ${named.join(", ")} named you` : "The AI assistants answered your question",
     raw.slice(0, 200),
     {
       question: raw,

@@ -1,5 +1,6 @@
 export const dynamic = "force-dynamic"
 
+import { apiError } from "@/lib/api-error"
 import { NextRequest, NextResponse } from "next/server"
 import { connectCode, connectionKey } from "@/lib/connector/keys"
 import { getAgentSettings } from "@/lib/agent/settings"
@@ -15,7 +16,7 @@ import { can } from "@/lib/team/permissions"
 // ?light=1 skips the live ping: the "Waiting for your site to say hello" check polls this.
 export async function GET(req: NextRequest) {
   const user = await currentUser()
-  if (!user) return NextResponse.json({ error: "Unauthorized" }, { status: 401 })
+  if (!user) return apiError("signed_out")
   const s = await getAgentSettings(user.id)
   // The plugin key connects a website to this brand: owner and admins only (lib/team).
   const allowed = can(await getActor(), "connect")

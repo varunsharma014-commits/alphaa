@@ -47,7 +47,8 @@ export default async function ApprovePage({ searchParams }: { searchParams: Prom
         {!claim || !item || mode === "none" || mode === "submit" ? (
           <>
             <h1 className="text-2xl font-semibold mb-3">This link has expired.</h1>
-            <p className="text-neutral-600">Open Alphaa and it’s waiting for you at the top.</p>
+            <p className="text-neutral-600">Nothing was published. It’s still waiting for your OK at the top of your Briefing.</p>
+            <p className="mt-5"><Link href="/dashboard" className="inline-block rounded-full bg-[#0071e3] px-5 py-2.5 text-[15px] font-medium text-white">Open my Briefing</Link></p>
           </>
         ) : (
           <>
@@ -59,7 +60,7 @@ export default async function ApprovePage({ searchParams }: { searchParams: Prom
             ) : held ? (
               <HeldNote need={held} />
             ) : (
-              <ApproveButton token={t} kind={claim.k} id={claim.i} {...(mode === "approve" ? { label: "Approve for a publisher", busyLabel: "Approving…" } : {})} />
+              <ApproveButton token={t} kind={claim.k} id={claim.i} {...(mode === "approve" ? { label: "Approve (a teammate publishes it)", busyLabel: "Approving…" } : {})} />
             )}
           </>
         )}

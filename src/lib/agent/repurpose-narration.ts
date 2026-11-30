@@ -3,7 +3,7 @@
 import { agent, type Chip, type Message } from "@/lib/agent/types"
 import type { RepurposeResult } from "@/lib/repurpose"
 
-const NAME: Record<string, string> = { social: "Social post", linkedin: "LinkedIn post", gbp: "Google listing update", email: "Email", video: "Short video script" }
+const NAME: Record<string, string> = { social: "Social post", linkedin: "LinkedIn post", gbp: "Google post", email: "Email", video: "Short video script" }
 const HREF: Record<string, string> = { social: "/dashboard/social", linkedin: "/dashboard/social", gbp: "/dashboard/posts", email: "/dashboard/email" }
 
 export function repurposeMessages(r: RepurposeResult): Message[] {

@@ -18,7 +18,7 @@ export const QUOTA_KINDS = [
   "data_usd", // paid data calls (DataForSEO: search results, ads, ratings), counted at each task's real cost
   "image_gen", // OpenAI-made pictures (AI image style, blog images)
   "scan", // full visibility scans of a brand (dashboard + the weekly re-scan)
-  "engine_check", // one question put to one AI engine (ChatGPT / Gemini / Perplexity / Claude check)
+  "engine_check", // one question put to one AI assistant (ChatGPT / Gemini / Perplexity / Claude check)
   "sandbox_question", // live questions in the AI sandbox / chat
   "content_piece:blog",
   "content_piece:gbp",
@@ -120,7 +120,7 @@ export const BASE_QUOTAS: Table = { none: NONE, starter: STARTER, pro: PRO, grow
 
 /** Public (no login) endpoints: per visitor IP and across everyone, per UTC day. */
 export const BASE_PUBLIC = {
-  scan_ip_day: 5, // POST /api/scan (full free scan: Claude + 4 engines + SERP)
+  scan_ip_day: 5, // POST /api/scan (full free AI check: Claude + 4 engines + SERP)
   scan_global_day: 300,
   identify_ip_day: 30, // POST /api/scan/identify (one Haiku/Sonnet call)
   identify_global_day: 1500,
@@ -245,7 +245,7 @@ export type Decision = {
 export class QuotaError extends Error {
   readonly quota = true
   constructor(readonly decision: Decision) {
-    super(decision.message ?? "I've done all the work your plan covers for now.")
+    super(decision.message ?? "I've done all the work your plan covers for now. Everything already made is safe. Tap Buy more to keep going today.")
     this.name = "QuotaError"
   }
 }
@@ -291,7 +291,7 @@ const NOUN: Record<QuotaKind, [string, string]> = {
   ad_change: ["ad change", "ad changes"],
   week_run: ["weekly plan", "weekly plans"],
   topic_plan: ["topic plan update", "topic plan updates"],
-  team_seat: ["team seat", "team seats"],
+  team_seat: ["team member", "team members"],
 }
 
 function reopens(period: Period, now: Date): string {
@@ -322,7 +322,8 @@ export function quotaMessage(kind: QuotaKind, period: Period, limit: number, pla
   }
   const [one, many] = NOUN[kind]
   const n = limit === 1 ? `1 ${one}` : `${limit.toLocaleString("en-US")} ${many}`
-  if (limit === 0) return `Your plan doesn't include ${many} yet${hint || ". Email hi@alphaa.app if you need it"}.`
+  if (limit === 0 && kind === "team_seat") return "Adding team members comes with Pro. See the Pro plan."
+  if (limit === 0) return `Your plan doesn't include ${many} yet${hint || ". Email hi@alphaa.app and I'll help"}.`
   const verb = kind.startsWith("publish:") ? "sent out" : kind.startsWith("content_piece") || kind === "image_gen" ? "made" : kind === "ad_change" ? "made" : "run"
   return `I've ${verb} your ${n} for ${PERIOD_WORD[period]}. More opens ${when}${hint}.`
 }
@@ -389,7 +390,7 @@ export function createLimiter(store: UsageStore, credits?: CreditProvider, costO
             return { ...d, allowed: true, message: undefined, credits: need, remaining: 0 }
           }
           const why = st.balance + 1e-9 >= need && !st.autoUse
-            ? ` You have ${fmtCredits(st.balance)} credits: turn on "Use credits when I run out" in Your rules and I'll use them.`
+            ? ` You have ${fmtCredits(st.balance)} credits. Tap Buy more and switch on "Use credits when I run out", and I'll keep going.`
             : opts.useCredits === false ? "" : " Buy more credits to keep going now."
           d = { ...d, message: `${d.message ?? ""}${why}`, buy: { need, balance: st.balance, autoUse: st.autoUse } }
           return d

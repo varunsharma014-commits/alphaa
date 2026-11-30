@@ -1,5 +1,6 @@
 export const dynamic = "force-dynamic"
 
+import { apiError } from "@/lib/api-error"
 import { NextResponse } from "next/server"
 import { currentUser } from "@/lib/connector/user"
 import { isComped } from "@/lib/billing"
@@ -13,7 +14,7 @@ import { requireCan } from "@/lib/team/actor"
 // POST { autoUse: boolean }: the "Use credits when I run out" switch.
 export async function GET() {
   const user = await currentUser()
-  if (!user) return NextResponse.json({ error: "Unauthorized" }, { status: 401 })
+  if (!user) return apiError("signed_out")
   const [st, shop] = await Promise.all([creditState(user.id), shopifyMerchantShop(user)])
   const next = st.lots.filter((l) => l.left > 0 && new Date(l.expiresAt) > new Date()).sort((a, b) => a.expiresAt.localeCompare(b.expiresAt))[0]
   return NextResponse.json({
@@ -31,7 +32,7 @@ export async function GET() {
 export async function POST(req: Request) {
   { const denied = await requireCan("billing"); if (denied) return denied } // teams (lib/team)
   const user = await currentUser()
-  if (!user) return NextResponse.json({ error: "Unauthorized" }, { status: 401 })
+  if (!user) return apiError("signed_out")
   const body = (await req.json().catch(() => ({}))) as { autoUse?: unknown }
   if (typeof body.autoUse !== "boolean") return NextResponse.json({ error: "That doesn’t look right." }, { status: 400 })
   await setAutoUse(user.id, body.autoUse)

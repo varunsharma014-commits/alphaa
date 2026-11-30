@@ -103,7 +103,7 @@ export function winLabel(w: Win): string {
     const [, m, d] = s.split("-").map(Number)
     return `${MONTHS[m - 1]} ${d}`
   }
-  return `${f(w.start)} – ${f(w.end)}`
+  return `${f(w.start)} to ${f(w.end)}`
 }
 
 const n = (x: number) => Math.round(x).toLocaleString("en-US")

@@ -6,6 +6,7 @@
 //   Dropbox Chooser (dropbox.com/static/api/2/dropins.js), linkType "preview" = a shared link
 //                  we keep; we turn it into a download only when we read the file.
 // Both resolve to the picked files (empty when the owner closes the picker).
+import { friendlyError } from "@/lib/errors"
 import type { PickedFile } from "@/lib/library/types"
 import { DROPBOX_EXTENSIONS, MAX_PICK, PICK_MIMES } from "@/lib/library/types"
 
@@ -72,7 +73,7 @@ export async function pickFromDrive(): Promise<PickedFile[]> {
   ])
   if (!cfg.ok || !cfg.data.token) {
     if (cfg.data.connect) throw new NeedsConnect(cfg.data.connect)
-    throw new Error(cfg.data.error ?? "Google Drive didn’t answer. Try again.")
+    throw new Error(friendlyError(cfg.data.error, "Google Drive didn’t answer. Try again."))
   }
   await new Promise<void>((resolve) => w.gapi!.load("picker", () => resolve()))
   const P = w.google!.picker!

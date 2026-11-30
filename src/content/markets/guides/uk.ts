@@ -82,7 +82,7 @@ export const guides: MarketGuides = {
           paragraphs: [
             "Take a Leeds heating engineer’s page called “Boiler repairs in Leeds”. Here’s the FAQ answer you’ll find on countless sites: “We offer a fast, professional service across the area. Contact us for more information.” It doesn’t say when, where, how quickly or what it might cost. An AI has nothing to repeat.",
             "Here’s a version that works. Question: “Can you come out on a Saturday if my boiler stops working?” Answer: “Yes. On Saturdays from 8am to 1pm we cover Leeds, Horsforth, Pudsey and Morley, usually the same day. When you ring, we’ll ask for the fault code on the boiler display so we can bring the right part. We tell you the callout charge before we set off, and every engineer is Gas Safe registered; our number is on every invoice.”",
-            "The second answer gives day, hours, area, timing and how the price works: exactly what an AI can check against your Google profile and quote to someone asking for “a Gas Safe engineer in Leeds who works Saturdays”. The pattern works for any trade, from a lash lift in Bath to an uncontested divorce in Cardiff. One rule: only write what you actually do.",
+            "The second answer gives day, hours, area, timing and how the price works: exactly what an AI can check against your Google listing and quote to someone asking for “a Gas Safe engineer in Leeds who works Saturdays”. The pattern works for any trade, from a lash lift in Bath to an uncontested divorce in Cardiff. One rule: only write what you actually do.",
           ],
           bullets: [
             "“Do you come out on [Saturdays, evenings, bank holidays]?”",
@@ -117,7 +117,7 @@ export const guides: MarketGuides = {
           h2: "Step 7: Re-check every month",
           paragraphs: [
             "This isn’t a one-off job. AI answers shift, competitors publish, reviews age. Rerun your Step 1 questions every month and compare: have you appeared? In which AI? For what reason? Assistants that search live, like Perplexity, tend to pick up changes sooner; those answering from memory can take much longer.",
-            "If you want to see what ChatGPT says about your business today without doing it all by hand, the free check at alphaa.app/uk asks the four AIs your customers’ questions and shows you, in about 60 seconds, who they name and what you’re missing. Alphaa is an AI Agent that can then do the work in this guide for you, with your approval on every change. But every step above is something you can do yourself, an afternoon at a time.",
+            "If you want to see what ChatGPT says about your business today without doing it all by hand, the free check at alphaa.app/uk asks the four AIs your customers’ questions and shows you, in about 60 seconds, who they name and what you’re missing. Alphaa is an AI agent that can then do the work in this guide for you, with your approval on every change. But every step above is something you can do yourself, an afternoon at a time.",
           ],
         },
       ],
@@ -132,11 +132,11 @@ export const guides: MarketGuides = {
         },
         {
           q: "Do I need a website to be recommended by AI?",
-          a: "It helps a lot. A business with only a Google profile can be named, but a site with a clear page per service gives AI far more to quote and verify.",
+          a: "It helps a lot. A business with only a Google listing can be named, but a site with a clear page per service gives AI far more to quote and verify.",
         },
         {
           q: "Is normal SEO still worth doing?",
-          a: "Yes. Most of the groundwork overlaps: a well-kept Google profile, reviews, clear pages. AEO adds a focus on answering specific questions and keeping your details consistent on every site AI reads.",
+          a: "Yes. Most of the groundwork overlaps: a well-kept Google listing, reviews, clear pages. AEO adds a focus on answering specific questions and keeping your details consistent on every site AI reads.",
         },
         {
           q: "Do I need a separate page for every town I cover?",
@@ -144,7 +144,7 @@ export const guides: MarketGuides = {
         },
         {
           q: "Can I do all this myself without an agency?",
-          a: "Yes. Your Google profile, listings, reviews and page copy are all things an owner can handle. The only part where your web person may be needed is structured data and the robots.txt check, and both take minutes.",
+          a: "Yes. Your Google listing, listings, reviews and page copy are all things an owner can handle. The only part where your web person may be needed is structured data and the robots.txt check, and both take minutes.",
         },
       ],
       date: "2026-10-30",
@@ -191,12 +191,12 @@ export const guides: MarketGuides = {
           h2: "Trustpilot and Yell",
           paragraphs: [
             "Trustpilot matters most if you sell online or work nationally (removals, e-commerce, financial services, home improvement firms with several branches). If your customers use it, claim your free business profile, link your website, and invite reviews through Trustpilot’s own invitation tools rather than shortcuts. Trustpilot publicly flags businesses that break its guidelines, which is the opposite of what you want an AI to read.",
-            "Yell is the UK’s long-standing business directory, and many listings have sat there for years, sometimes created automatically and never checked. That’s exactly why it’s worth a look: an old phone number or a previous address on Yell can end up in an AI answer. Find your listing, claim it (a basic listing is free) and match your name, address, phone, website and category to your Google profile. While you’re at it, do the same on Bing Places, Apple Business Connect and your Facebook page.",
+            "Yell is the UK’s long-standing business directory, and many listings have sat there for years, sometimes created automatically and never checked. That’s exactly why it’s worth a look: an old phone number or a previous address on Yell can end up in an AI answer. Find your listing, claim it (a basic listing is free) and match your name, address, phone, website and category to your Google listing. While you’re at it, do the same on Bing Places, Apple Business Connect and your Facebook page.",
           ],
           bullets: [
             "Search Yell for your business name and your phone number: sometimes two listings turn up",
             "Claim the free listing and correct name, address, phone, website and category",
-            "Bing Places: you can import your details straight from your Google profile",
+            "Bing Places: you can import your details straight from your Google listing",
             "Apple Business Connect: verify your place card so Apple Maps shows the right hours and number",
             "Facebook: the same details in the About section, opening hours included",
           ],
@@ -210,7 +210,7 @@ export const guides: MarketGuides = {
             "Anyone working on gas appliances in Great Britain must be on the Gas Safe Register, and the public can check an engineer or business on the register’s website. Make sure your registered business details match the name you trade under, and put your Gas Safe registration number on your website and every listing. The same logic applies to electrical competent-person schemes such as NICEIC and NAPIT: an official, checkable record is precisely the kind of independent proof that makes AI comfortable naming you.",
           ],
           bullets: [
-            "The same business name, address and phone number as your Google profile",
+            "The same business name, address and phone number as your Google listing",
             "Your coverage area written out with real town and postcode district names",
             "Photos of finished jobs, not stock images",
             "Accreditations listed (Gas Safe, NICEIC, NAPIT, FENSA, TrustMark) with registration numbers",
@@ -226,7 +226,7 @@ export const guides: MarketGuides = {
           ],
           bullets: [
             "Treatments listed one by one, in the words patients use",
-            "Every location, with the address matching your Google profile",
+            "Every location, with the address matching your Google listing",
             "Your GDC, GMC or other registration number in your bio",
             "Languages spoken, if you see patients who prefer another language",
             "A short reply to each review, with no clinical details ever",
@@ -271,7 +271,7 @@ export const guides: MarketGuides = {
           h2: "How to do this without losing weeks",
           paragraphs: [
             "Make a simple spreadsheet with three columns: site, link to your listing, details to fix. Start with Google, then Yell, then the two or three platforms for your trade. Give it an hour a week and you’ll have most of it sorted within a month. Whenever your hours, phone number or address change, update every row the same day.",
-            "To see which of these sites the AIs are actually leaning on for your type of business in your town, the free check at alphaa.app/uk asks all four assistants who they recommend and shows you where you appear and where you don’t. From there you can fix things yourself, or let Alphaa’s AI Agent do it, with your approval on each change.",
+            "To see which of these sites the AIs are actually leaning on for your type of business in your town, the free check at alphaa.app/uk asks all four assistants who they recommend and shows you where you appear and where you don’t. From there you can fix things yourself, or let Alphaa’s AI agent do it, with your approval on each change.",
           ],
           bullets: [
             "Week 1: run the sources test with Perplexity and fix your Google Business Profile",

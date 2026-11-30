@@ -1,6 +1,7 @@
 export const dynamic = "force-dynamic"
 export const maxDuration = 90
 
+import { apiError } from "@/lib/api-error"
 import { NextResponse } from "next/server"
 import { auth } from "@/lib/auth"
 import { db } from "@/lib/db"
@@ -10,17 +11,17 @@ export async function POST(): Promise<NextResponse> {
   try {
     const { userId: clerkId } = await auth()
     if (!clerkId) {
-      return NextResponse.json({ error: "Unauthorized" }, { status: 401 })
+      return apiError("signed_out")
     }
 
     const user = await db.user.findUnique({ where: { clerkId } })
     if (!user) {
-      return NextResponse.json({ error: "User not found" }, { status: 404 })
+      return apiError("no_account")
     }
 
     if (!user.websiteUrl) {
       return NextResponse.json(
-        { error: "Tell me your website in Agent preferences first." },
+        { error: "Add your website in Settings first, then I’ll check it." },
         { status: 400 }
       )
     }

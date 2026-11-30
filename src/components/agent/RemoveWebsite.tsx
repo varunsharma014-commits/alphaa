@@ -1,5 +1,6 @@
 "use client"
 
+import { friendlyError } from "@/lib/errors"
 import { useEffect, useState } from "react"
 import { Button, ConfirmSheet, SettingsSection } from "@/components/workspace/ui"
 
@@ -34,7 +35,7 @@ export function RemoveWebsite() {
       return
     }
     const d = await r?.json().catch(() => ({}))
-    setError(d?.error ?? "That didn’t go through. Try again.")
+    setError(friendlyError(d?.error, "That didn’t go through. Try again."))
     setBusy(false)
     setAsking(false)
   }

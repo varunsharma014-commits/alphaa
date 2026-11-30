@@ -1,6 +1,7 @@
 export const dynamic = "force-dynamic"
 export const maxDuration = 90
 
+import { apiError } from "@/lib/api-error"
 import { NextResponse } from "next/server"
 import { z } from "zod"
 import { auth } from "@/lib/auth"
@@ -28,19 +29,19 @@ async function me() {
 
 export async function GET(req: Request) {
   const user = await me()
-  if (!user) return NextResponse.json({ error: "Unauthorized" }, { status: 401 })
+  if (!user) return apiError("signed_out")
   const brief = await getBrief(user.id, new URL(req.url).searchParams.get("id"))
   return brief ? NextResponse.json({ brief }) : NextResponse.json({ error: "That plan isn’t here any more." }, { status: 404 })
 }
 
 export async function POST(req: Request) {
   const user = await me()
-  if (!user) return NextResponse.json({ error: "Unauthorized" }, { status: 401 })
+  if (!user) return apiError("signed_out")
   let input: z.infer<typeof body>
   try {
     input = body.parse(await req.json())
   } catch {
-    return NextResponse.json({ error: "Bad request" }, { status: 400 })
+    return apiError("bad_request")
   }
   try {
     const brief = await once(`brief:${user.id}:${input.topic.trim().toLowerCase()}:${input.gapId ?? ""}:${input.cluster ?? ""}`, () => buildBrief(user, input))

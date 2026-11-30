@@ -2,6 +2,7 @@ export const dynamic = "force-dynamic"
 
 // ROAS owner actions (Ads page): mark a lead won with an amount (or undo it), and turn sending won
 // sales to Google / Meta on or off. Growth only. Sending is a dry run unless ROAS_UPLOADS=live.
+import { apiError } from "@/lib/api-error"
 import { NextResponse } from "next/server"
 import { z } from "zod"
 import { currentUser } from "@/lib/connector/user"
@@ -20,7 +21,7 @@ const body = z.discriminatedUnion("op", [
 
 export async function POST(req: Request) {
   const user = await currentUser()
-  if (!user) return NextResponse.json({ error: "Unauthorized" }, { status: 401 })
+  if (!user) return apiError("signed_out")
   if (!hasGrowth(user)) return NextResponse.json({ error: "Ads come with the Growth plan." }, { status: 403 })
   let input: z.infer<typeof body>
   try { input = body.parse(await req.json()) } catch { return NextResponse.json({ error: "That doesn’t look right." }, { status: 400 }) }

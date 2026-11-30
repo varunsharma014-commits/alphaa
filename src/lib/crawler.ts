@@ -285,7 +285,7 @@ function buildIssues(pages: PageData[]): CrawlIssue[] {
         type: "title_too_short",
         severity: "warning",
         url: page.url,
-        description: `The title tag on this page is only ${page.titleLength} characters — too short to rank well. Short titles miss opportunities to include keywords.`,
+        description: `The title tag on this page is only ${page.titleLength} characters, too short to rank well. Short titles miss opportunities to include keywords.`,
         fix: "Expand the title to 30–60 characters, including your main keyword and location if relevant.",
       })
     } else if (page.titleLength > 60) {
@@ -304,7 +304,7 @@ function buildIssues(pages: PageData[]): CrawlIssue[] {
         type: "missing_meta_description",
         severity: "critical",
         url: page.url,
-        description: "This page is missing a meta description. Without one, Google will auto-generate a snippet from page content — often poorly — reducing click-through rates.",
+        description: "This page is missing a meta description. Without one, Google will auto-generate a snippet from page content, often poorly, reducing click-through rates.",
         fix: "Write a compelling meta description of 100–160 characters that summarizes the page and includes a call to action.",
       })
     } else if (page.metaDescriptionLength < 100) {
@@ -320,7 +320,7 @@ function buildIssues(pages: PageData[]): CrawlIssue[] {
         type: "meta_description_too_long",
         severity: "warning",
         url: page.url,
-        description: `The meta description is ${page.metaDescriptionLength} characters — over the 160-character limit. Google will truncate it in search results.`,
+        description: `The meta description is ${page.metaDescriptionLength} characters, over the 160-character limit. Google will truncate it in search results.`,
         fix: "Trim the meta description to 160 characters or fewer, keeping the most compelling text first.",
       })
     }
@@ -396,7 +396,7 @@ function buildIssues(pages: PageData[]): CrawlIssue[] {
       type: "missing_local_business_schema",
       severity: "critical",
       url: "sitewide",
-      description: "Your website is missing LocalBusiness schema markup. This is the most important structured data type for local businesses — it tells search engines your name, address, phone, and hours.",
+      description: "Your website is missing LocalBusiness schema markup. This is the most important structured data type for local businesses. It tells search engines your name, address, phone, and hours.",
       fix: "Add LocalBusiness JSON-LD schema to your homepage with your business name, address, phone number, business hours, and service area.",
     })
   }
@@ -406,7 +406,7 @@ function buildIssues(pages: PageData[]): CrawlIssue[] {
       type: "missing_faqpage_schema",
       severity: "improvement",
       url: "sitewide",
-      description: "You're not using FAQPage schema markup. FAQ schema can earn your site an expanded result in Google with questions and answers visible directly in search — increasing click-through rates significantly.",
+      description: "You're not using FAQPage schema markup. FAQ schema can earn your site an expanded result in Google with questions and answers visible directly in search, increasing click-through rates significantly.",
       fix: "Add FAQPage JSON-LD schema to pages that answer common customer questions.",
     })
   }
@@ -716,7 +716,7 @@ export async function crawlWebsite(url: string, maxPages = 40, opts: CrawlOption
       severity: "critical",
       url: "robots.txt",
       engine,
-      description: `Your website is blocking ${engine} from reading your content. This means ${engine} literally cannot see your website — which is why you don't appear in its results.`,
+      description: `Your website is blocking ${engine} from reading your content. This means ${engine} literally cannot see your website, which is why you don't appear in its results.`,
       fix: `In your robots.txt file, change the "Disallow: /" rule under ${agentList} to "Allow: /" (or remove it). If a developer manages your website, forward them this note.`,
     })
   }

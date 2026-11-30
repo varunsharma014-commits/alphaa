@@ -14,7 +14,7 @@ const SHORT: Record<string, string> = { "ig-feed": "Feed", "ig-story": "Story", 
 // Pictures I can't redraw in another size are shown whole with bars, so nothing on them is cut off.
 const FIXED_NOTE = {
   canva: "This is a Canva design, so I can’t redraw it in this size. It’s shown whole. Resize it in Canva for a full fit.",
-  photo: "This photo post was made before I could draw other sizes, so it’s shown whole.",
+  photo: "This photo post keeps its original shape, so it’s shown whole.",
   other: "I can’t redraw this picture in this size, so it’s shown whole.",
 } as const
 const RATIO = { square: "1 / 1", portrait: "4 / 5", story: "9 / 16", wide: "16 / 9", link: "16 / 9" } as const

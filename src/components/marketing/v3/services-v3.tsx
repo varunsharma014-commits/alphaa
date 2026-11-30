@@ -54,7 +54,7 @@ export const SVC: Record<ServiceSlug, SvcV3> = {
     proof: { n: "2 posts", t: "a month on Starter, 4 on Pro, written to be quoted by AI" },
     cards: ["Draft · “Is it safe to…”", "Published to WordPress", "Topic from real searches"],
     demo: { tab: "Website content", ask: "Write this month’s blog posts", steps: ["Found what your customers search for", "Wrote 2 posts in your voice", "Ready to publish to your site"], res: ["Post 1 ready", "Post 2 ready", "WordPress"] },
-    home: { a: "I will write", b: "your website content.", body: "I draft the pages, posts and FAQs that Google and AI engines look for." },
+    home: { a: "I will write", b: "your website content.", body: "I draft the pages, posts and FAQs that Google and AI assistants look for." },
   },
   "ai-search-optimization": {
     key: "se",

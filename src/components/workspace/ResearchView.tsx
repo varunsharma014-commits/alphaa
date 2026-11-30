@@ -1,5 +1,6 @@
 "use client"
 
+import { friendlyError } from "@/lib/errors"
 import { useEffect, useMemo, useState } from "react"
 import { useRouter } from "next/navigation"
 import type { IdeaRow, ResearchData } from "@/lib/workspace/research"
@@ -82,7 +83,7 @@ export function ResearchView({ data }: { data: ResearchData }) {
     setAddErr(null)
     const res = await fetch("/api/competitors", { method: "POST", headers: { "Content-Type": "application/json" }, body: JSON.stringify({ url: /^https?:\/\//i.test(u) ? u : `https://${u}` }) }).catch(() => null)
     const d = (await res?.json().catch(() => null)) as { error?: string } | null
-    if (!res?.ok) { setAdding("open"); return setAddErr(d?.error ?? "I couldn’t read that site. Check the address.") }
+    if (!res?.ok) { setAdding("open"); return setAddErr(friendlyError(d?.error, "I couldn’t read that site. Check the address.")) }
     setAdding(false)
     setUrl("")
     toast("Added. I read their site and I’m watching them now.")
@@ -95,7 +96,7 @@ export function ResearchView({ data }: { data: ResearchData }) {
     const res = await fetch("/api/competitors/discover", { method: "POST" }).catch(() => null)
     const d = (await res?.json().catch(() => null)) as { error?: string } | null
     setFinding(false)
-    if (!res?.ok) return toast(d?.error ?? "That didn’t work. Try again in a minute.")
+    if (!res?.ok) return toast(friendlyError(d?.error, "That didn’t work. Try again in a minute."))
     toast("Done. Here’s who I found.")
     router.refresh()
   }
@@ -117,7 +118,7 @@ export function ResearchView({ data }: { data: ResearchData }) {
           : "Who links to you, and the sites worth asking for a link."
 
   const footnotes = [
-    data.working.length > 0 && data.working.length < 3 ? `Only ${data.working.length} post${data.working.length === 1 ? "" : "s"} beat the typical engagement in your niche in my last look. I don’t pad this list.` : null,
+    data.working.length > 0 && data.working.length < 3 ? `Only ${data.working.length} post${data.working.length === 1 ? "" : "s"} beat the typical engagement in your niche in my last look. I only show the ones that did.` : null,
     data.droppedPosts ? `I left out ${data.droppedPosts} that were off topic or below typical engagement.` : null,
   ].filter(Boolean)
 
@@ -248,7 +249,7 @@ export function ResearchView({ data }: { data: ResearchData }) {
           <TopicPlan view={data.clusters} autopilot={data.autopilot} siteConnected={data.siteConnected} webPersonEmail={data.webPersonEmail} siteHost={data.siteHost} />
           {data.published.length > 0 && (
             <>
-              <SectionHeader title="Pages I published" sub="Turn any of them into a social post, a Google update, an email and a video script. Each waits for your OK." />
+              <SectionHeader title="Pages I published" sub="Turn any of them into a social post, a Google post, an email and a video script. Each waits for your OK." />
               <List card label="Pages I published">
                 {data.published.map((p) => (
                   <ListRow key={p.id} lead={<ChannelBadge channel="web" label={false} size={28} />} title={p.title} meta={<>Published <When at={p.at} mode="ago" fallback="recently" />{p.url ? <> · <a className="ax-src mut" href={p.url} target="_blank" rel="noopener noreferrer">Open ↗</a></> : null}</>} end={<RepurposeButton draftId={p.id} done={p.repurposed} />} wrapEnd />
@@ -291,7 +292,7 @@ export function ResearchView({ data }: { data: ResearchData }) {
                       {c.weak && <div><span>Weak spot</span>{c.weak}</div>}
                       {c.counter && <div><span>My counter move</span>{c.counter}</div>}
                       {c.instagram && !c.winning?.startsWith("Instagram") && <div><span>Instagram</span>{c.instagram.line}</div>}
-                      {!c.winning && !c.weak && !c.counter && !c.instagram && <div className="ax-t11">I couldn’t read enough of their site yet. I’ll try again on my next pass.</div>}
+                      {!c.winning && !c.weak && !c.counter && !c.instagram && <div className="ax-t11">I couldn’t read enough of their site yet. I’ll try again in my next check.</div>}
                     </div>
                     <div className="xr-rival__f" onClick={(e) => e.stopPropagation()}>
                       {c.primary ? <Button size="sm" variant="primary" onClick={() => { const p = c.primary!; if (p.move) setSheet(p.move); else askAlphaa({ topic: p.topic, chip: p.chip, label: p.topic ? p.label : undefined }) }}>{c.primary.label}</Button> : <Button size="sm" onClick={openIt}>See details</Button>}

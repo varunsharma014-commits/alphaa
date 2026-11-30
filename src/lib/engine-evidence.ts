@@ -134,6 +134,6 @@ export async function getEngineEvidence(user: {
 
 export const SOURCE_LABEL: Record<EvidenceSource, string> = {
   weekly: "alphaa's weekly check",
-  scan: "your free scan",
+  scan: "your free AI check",
   sandbox: "a live question you asked",
 }

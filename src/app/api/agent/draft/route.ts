@@ -1,6 +1,7 @@
 export const dynamic = "force-dynamic"
 export const maxDuration = 180
 
+import { apiError } from "@/lib/api-error"
 import { checkQuota, isQuotaError, quotaBody, refundQuota } from "@/lib/quotas"
 import { GuardrailError } from "@/lib/guardrails"
 import { voiceFor } from "@/lib/voice"
@@ -40,14 +41,14 @@ const body = z.object({
 
 export async function POST(req: Request) {
   const { userId: clerkId } = await auth()
-  if (!clerkId) return NextResponse.json({ error: "Unauthorized" }, { status: 401 })
+  if (!clerkId) return apiError("signed_out")
   const user = await db.user.findUnique({ where: { clerkId } })
-  if (!user) return NextResponse.json({ error: "User not found" }, { status: 404 })
+  if (!user) return apiError("no_account")
   let input: z.infer<typeof body>
   try {
     input = body.parse(await req.json())
   } catch {
-    return NextResponse.json({ error: "Bad request" }, { status: 400 })
+    return apiError("bad_request")
   }
 
   const facts = [
@@ -146,12 +147,12 @@ async function writeDraft(user: DraftUser, mode: "post" | "gbp" | "social", topi
       const prev = await db.mockActivity.findFirst({ where: { userId: user.id, type: "gbp_post_draft", createdAt: { gte: since }, metadata: { path: ["topic"], equals: topic } }, orderBy: { createdAt: "desc" } })
       const prevId = (prev?.metadata as { postId?: string } | null)?.postId
       const prevPost = prevId ? await db.gbpPost.findFirst({ where: { id: prevId, userId: user.id, status: "draft" } }) : null
-      if (prevPost) return { ok: true, body: { title: "Google listing update", text: prevPost.content, postId: prevPost.id } }
+      if (prevPost) return { ok: true, body: { title: "Google post", text: prevPost.content, postId: prevPost.id } }
       const integ = await db.integration.findUnique({ where: { userId: user.id }, select: { gmbLocationName: true } })
       const g = await generateGbpPost(integ?.gmbLocationName ?? user.businessName ?? "Our Business", user.businessType ?? "local business", user.city ?? "", "UPDATE", topic, await voiceFor(user.id).catch(() => null))
       const post = await db.gbpPost.create({ data: { userId: user.id, content: g.content, postType: "UPDATE", status: "draft" } })
       await db.mockActivity.create({ data: { userId: user.id, type: "gbp_post_draft", title: "Wrote an update for your Google listing", metadata: { topic, postId: post.id } } })
-      return { ok: true, body: { title: "Google listing update", text: g.content, postId: post.id } }
+      return { ok: true, body: { title: "Google post", text: g.content, postId: post.id } }
     }
     const prev = await db.mockActivity.findFirst({ where: { userId: user.id, type: "draft_written", createdAt: { gte: since }, metadata: { path: ["topic"], equals: topic } }, orderBy: { createdAt: "desc" } })
     const pm = prev?.metadata as { text?: string; kind?: string; imageId?: string | null } | null

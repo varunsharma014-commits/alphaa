@@ -1,3 +1,4 @@
+import { apiError } from "@/lib/api-error"
 import { NextRequest, NextResponse } from "next/server"
 import { auth } from "@/lib/auth"
 import { db } from "@/lib/db"
@@ -11,7 +12,7 @@ export async function DELETE(
   try {
     const { userId: clerkId } = await auth()
     if (!clerkId) {
-      return NextResponse.json({ error: "Unauthorized" }, { status: 401 })
+      return apiError("signed_out")
     }
 
     const { id } = await params
@@ -22,7 +23,7 @@ export async function DELETE(
     })
 
     if (!user) {
-      return NextResponse.json({ error: "User not found" }, { status: 404 })
+      return apiError("no_account")
     }
 
     const post = await db.gbpPost.findUnique({
@@ -31,12 +32,12 @@ export async function DELETE(
     })
 
     if (!post || post.userId !== user.id) {
-      return NextResponse.json({ error: "Post not found" }, { status: 404 })
+      return apiError("not_found")
     }
 
     if (post.status !== "draft") {
       return NextResponse.json(
-        { error: "Only draft posts can be deleted" },
+        { error: "That post is already on Google, so I can’t delete it from here. Delete it on your Google listing." },
         { status: 400 }
       )
     }
@@ -46,6 +47,6 @@ export async function DELETE(
     return NextResponse.json({ success: true })
   } catch (err) {
     console.error("[GBP] delete post error:", err)
-    return NextResponse.json({ error: "Failed to delete post" }, { status: 500 })
+    return NextResponse.json({ error: "I couldn’t delete that just now. Nothing changed. Try again in a minute." }, { status: 500 })
   }
 }

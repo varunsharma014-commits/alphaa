@@ -47,7 +47,7 @@ export interface CompetitorDetail {
   name: string
   domain: string | null
   url: string | null
-  aiMentions: number // how many AI engines (0-4) recommended this competitor
+  aiMentions: number // how many AI assistants (0-4) recommended this competitor
   googleRank: number | null // organic position for the scan keyword, if matched
 }
 

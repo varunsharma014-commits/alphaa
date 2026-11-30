@@ -3,6 +3,7 @@ export const maxDuration = 60
 
 // Social Studio → Preview → size switcher: this post's picture in one size (4:5, 9:16, 1200×675),
 // drawn once from its recipe and kept (lib/image-variants.ts), the same file posting uses.
+import { apiError } from "@/lib/api-error"
 import { NextResponse } from "next/server"
 import { z } from "zod"
 import { currentUser } from "@/lib/connector/user"
@@ -16,7 +17,7 @@ const body = z.object({ id: z.string().min(5).max(40), format: z.enum(IMAGE_FORM
 
 export async function POST(req: Request) {
   const user = await currentUser()
-  if (!user) return NextResponse.json({ error: "Unauthorized" }, { status: 401 })
+  if (!user) return apiError("signed_out")
   if (!hasPro(user)) return NextResponse.json({ error: "Social media comes with the Pro plan." }, { status: 403 })
   let input: z.infer<typeof body>
   try { input = body.parse(await req.json()) } catch { return NextResponse.json({ error: "That doesn’t look right." }, { status: 400 }) }

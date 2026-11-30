@@ -1,3 +1,4 @@
+import { apiError } from "@/lib/api-error"
 import { isQuotaError } from "@/lib/quotas"
 import { hasPro } from "@/lib/billing"
 import { NextResponse } from "next/server"
@@ -34,7 +35,7 @@ export async function POST() {
   try {
     const { userId: clerkId } = await auth()
     if (!clerkId) {
-      return NextResponse.json({ error: "Unauthorized" }, { status: 401 })
+      return apiError("signed_out")
     }
 
     const user = await db.user.findUnique({
@@ -43,7 +44,7 @@ export async function POST() {
     })
 
     if (!user) {
-      return NextResponse.json({ error: "User not found" }, { status: 404 })
+      return apiError("no_account")
     }
     if (!hasPro(user)) {
       return NextResponse.json({ error: "Google listing posts come with the Pro plan." }, { status: 403 })
@@ -94,7 +95,7 @@ export async function POST() {
   } catch (err) {
     console.error("[GBP] generate-month error:", err)
     return NextResponse.json(
-      { error: "Failed to generate monthly posts" },
+      { error: "I couldn’t write this month’s posts just now. Try again in a minute." },
       { status: 500 }
     )
   }

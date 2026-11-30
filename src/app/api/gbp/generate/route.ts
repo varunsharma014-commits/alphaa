@@ -1,3 +1,4 @@
+import { apiError } from "@/lib/api-error"
 import { isQuotaError, quotaBody } from "@/lib/quotas"
 import { hasPro } from "@/lib/billing"
 import { voiceFor } from "@/lib/voice"
@@ -12,7 +13,7 @@ export async function POST(request: NextRequest) {
   try {
     const { userId: clerkId } = await auth()
     if (!clerkId) {
-      return NextResponse.json({ error: "Unauthorized" }, { status: 401 })
+      return apiError("signed_out")
     }
 
     const user = await db.user.findUnique({
@@ -21,7 +22,7 @@ export async function POST(request: NextRequest) {
     })
 
     if (!user) {
-      return NextResponse.json({ error: "User not found" }, { status: 404 })
+      return apiError("no_account")
     }
     if (!hasPro(user)) {
       return NextResponse.json({ error: "Google listing posts come with the Pro plan." }, { status: 403 })
@@ -55,7 +56,7 @@ export async function POST(request: NextRequest) {
     if (isQuotaError(err)) return NextResponse.json(...quotaBody(err))
     console.error("[GBP] generate error:", err)
     return NextResponse.json(
-      { error: "Failed to generate post" },
+      { error: "I couldn’t write that post just now. Try again in a minute." },
       { status: 500 }
     )
   }

@@ -30,7 +30,7 @@ export default function CompareHub() {
           <div>
             <p className="v3-kicker">Compare</p>
             <h1 className="v3-h1 v3-h1--md">
-              Compare.<br /><span className="v3-blue">Tools that tell you, or an AI Agent that runs your marketing.</span>
+              Compare.<br /><span className="v3-blue">Tools that tell you, or an AI agent that runs your marketing.</span>
             </h1>
             <p className="v3-lede">
               How Alphaa stacks up against agencies, freelancers and SEO tools, and what SEO, AEO and GEO actually mean.

@@ -58,7 +58,7 @@ const plural = (n: number, one: string, many = `${one}s`) => `${n} ${n === 1 ? o
 async function checkHttps(host: string, home: Promise<Fetched | null>): Promise<Result> {
   const [h, plain] = await Promise.all([home, get(`http://${host}/`, 8000)])
   if (!h && !plain) return { ok: null, detail: COULDNT }
-  if (!h || !h.finalUrl.startsWith("https://")) return { ok: false, detail: "Your site doesn’t load securely — visitors see a “Not secure” warning." }
+  if (!h || !h.finalUrl.startsWith("https://")) return { ok: false, detail: "Your site doesn’t load securely. Visitors see a “Not secure” warning." }
   if (!plain) return { ok: true, detail: "Your site loads securely." }
   if (!plain.finalUrl.startsWith("https://")) return { ok: false, detail: "Your site loads securely, but the plain http:// address doesn’t forward visitors to the secure version." }
   return { ok: true, detail: "Your site loads securely, and the old http:// address forwards to it." }
@@ -90,11 +90,11 @@ async function checkCert(host: string): Promise<Result> {
   const c = await peerCert(host)
   if (!c) return { ok: null, detail: COULDNT }
   const days = Math.floor((c.validTo.getTime() - Date.now()) / 86_400_000)
-  if (days < 0) return { ok: false, detail: "Expired — browsers are showing visitors a security warning." }
+  if (days < 0) return { ok: false, detail: "Expired. Browsers are showing visitors a security warning." }
   if (!c.authorized && c.err !== "CERT_HAS_EXPIRED") {
     return { ok: false, detail: `Browsers don’t trust your certificate (it may not match your address or be self-issued). Renews in ${plural(days, "day")}.` }
   }
-  if (days < 14) return { ok: false, detail: `Expires in ${plural(days, "day")} — renew it now or visitors will see a security warning.` }
+  if (days < 14) return { ok: false, detail: `Expires in ${plural(days, "day")}. Renew it now or visitors will see a security warning.` }
   return { ok: true, detail: `Renews in ${plural(days, "day")}.` }
 }
 
@@ -170,7 +170,7 @@ async function checkSafeBrowsing(host: string, home: Promise<Fetched | null>): P
     if (matches.length === 0) return { ok: true, detail: "Google doesn’t flag your site as dangerous." }
     const types = Array.from(new Set(matches.map((m) => m.threatType || "")))
     const words = types.map((t) => (t === "SOCIAL_ENGINEERING" ? "phishing" : t === "MALWARE" ? "malware" : "unwanted software")).filter((w, i, a) => a.indexOf(w) === i)
-    return { ok: false, detail: `Google flags your site for ${words.join(" and ")} — browsers may warn visitors away.` }
+    return { ok: false, detail: `Google flags your site for ${words.join(" and ")}. Browsers may warn visitors away.` }
   } catch {
     return { ok: null, detail: COULDNT }
   }
@@ -211,7 +211,7 @@ async function checkCms(home: Promise<Fetched | null>): Promise<Result> {
   if (ma < la || (ma === la && mi < li)) {
     return { ok: false, detail: `Your site runs WordPress ${wp.version}; the latest is ${latest}. Old versions are a common way sites get hacked.` }
   }
-  return { ok: true, detail: `Your site runs WordPress ${wp.version} — current.` }
+  return { ok: true, detail: `Your site runs WordPress ${wp.version}, current.` }
 }
 
 // ---- 8. Exposed private files ------------------------------------------------
@@ -233,8 +233,8 @@ async function checkExposed(host: string): Promise<Result> {
   const leaked: string[] = []
   if (env) leaked.push(".env")
   if (git) leaked.push(".git")
-  if (leaked.length === 1) return { ok: false, detail: `A private file (${leaked[0]}) is publicly readable — it can contain passwords or code. Have your web person remove it now.` }
-  if (leaked.length > 1) return { ok: false, detail: `Private files (${leaked.join(", ")}) are publicly readable — they can contain passwords or code. Have your web person remove them now.` }
+  if (leaked.length === 1) return { ok: false, detail: `A private file (${leaked[0]}) is publicly readable. It can contain passwords or code. Have your web person remove it now.` }
+  if (leaked.length > 1) return { ok: false, detail: `Private files (${leaked.join(", ")}) are publicly readable. They can contain passwords or code. Have your web person remove them now.` }
   if (git === null && env === null) return { ok: null, detail: COULDNT }
   return { ok: true, detail: "None of the common private files are publicly readable." }
 }
@@ -295,7 +295,7 @@ function fixPhrase(i: SecurityItem): string {
     case "mixed": return "fix the page elements that load insecurely"
     case "safeBrowsing": return "Google flags your site as dangerous"
     case "cms": return "update WordPress to the latest version"
-    case "exposed": return i.detail.split(" — ")[0].replace(/^./, (c) => c.toLowerCase())
+    case "exposed": return i.detail.split(/\. (?:It|They) can /)[0].replace(/^./, (c) => c.toLowerCase())
   }
 }
 

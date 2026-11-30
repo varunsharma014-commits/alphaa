@@ -174,3 +174,6 @@
   .ax .xs-wp__wait .xs-wp__b { flex: 1 1 calc(100% - 40px); }
   .ax .xs-wp__wait .ax-btn { width: 100%; }
 }
+/* Cancel screen: what I have done so far, one line each (BillingView). */
+.ax .xs-loss { display: block; margin: 0 0 10px; }
+.ax .xs-loss:last-child { margin-bottom: 0; }

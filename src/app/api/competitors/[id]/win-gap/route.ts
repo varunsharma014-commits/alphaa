@@ -1,6 +1,7 @@
 export const dynamic = "force-dynamic"
 export const maxDuration = 60
 
+import { apiError } from "@/lib/api-error"
 import { NextRequest, NextResponse } from "next/server"
 import { auth } from "@/lib/auth"
 import { db } from "@/lib/db"
@@ -17,25 +18,25 @@ export async function POST(
   try {
     const { userId: clerkId } = await auth()
     if (!clerkId) {
-      return NextResponse.json({ error: "Unauthorized" }, { status: 401 })
+      return apiError("signed_out")
     }
 
     const body = (await req.json().catch(() => ({}))) as { gap?: unknown }
     const gap = typeof body.gap === "string" ? body.gap.trim() : ""
     if (!gap) {
-      return NextResponse.json({ error: "gap is required" }, { status: 400 })
+      return apiError("bad_request")
     }
 
     // Always resolve clerkId → internal user.id before touching child records.
     const user = await db.user.findUnique({ where: { clerkId } })
     if (!user) {
-      return NextResponse.json({ error: "User not found" }, { status: 404 })
+      return apiError("no_account")
     }
 
     const { id } = await params
     const competitor = await db.competitor.findUnique({ where: { id } })
     if (!competitor) {
-      return NextResponse.json({ error: "Competitor not found" }, { status: 404 })
+      return apiError("not_found")
     }
     if (competitor.userId !== user.id) {
       return NextResponse.json({ error: "Forbidden" }, { status: 403 })

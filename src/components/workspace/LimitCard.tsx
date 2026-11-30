@@ -1,5 +1,6 @@
 "use client"
 
+import { friendlyError } from "@/lib/errors"
 import { useMemo, useState } from "react"
 import { useRouter } from "next/navigation"
 import { testingPlan, LINKEDIN_MIN_MONTHLY } from "@/lib/ad-strategy/rules"
@@ -44,7 +45,7 @@ export function LimitCard({ budget, inputs, sticky = true }: { budget: number | 
     const res = await fetch("/api/agent/autopilot", { method: "POST", headers: { "Content-Type": "application/json" }, body: JSON.stringify({ op: "budget", amount: String(picked) }) }).catch(() => null)
     const d = (await res?.json().catch(() => null)) as { error?: string } | null
     setSaving(false)
-    if (!res?.ok) return toast(d?.error ?? "That didn’t save. Nothing changed.")
+    if (!res?.ok) return toast(friendlyError(d?.error, "That didn’t save. Nothing changed."))
     setSaved(picked)
     toast(`Limit saved: ${money(picked)} a month. Nothing spends until you say go.`)
     router.refresh()

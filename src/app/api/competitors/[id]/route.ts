@@ -1,3 +1,4 @@
+import { apiError } from "@/lib/api-error"
 import { NextRequest, NextResponse } from "next/server"
 import { auth } from "@/lib/auth"
 import { db } from "@/lib/db"
@@ -13,12 +14,12 @@ export async function DELETE(
   { const denied = await requireCan("settings"); if (denied) return denied } // teams (lib/team)
   const { userId: clerkId } = await auth()
   if (!clerkId) {
-    return NextResponse.json({ error: "Unauthorized" }, { status: 401 })
+    return apiError("signed_out")
   }
 
   const user = await db.user.findUnique({ where: { clerkId } })
   if (!user) {
-    return NextResponse.json({ error: "User not found" }, { status: 404 })
+    return apiError("no_account")
   }
 
   const { id } = await params
@@ -29,7 +30,7 @@ export async function DELETE(
   })
 
   if (!competitor) {
-    return NextResponse.json({ error: "Competitor not found" }, { status: 404 })
+    return apiError("not_found")
   }
 
   await db.competitor.delete({ where: { id } })

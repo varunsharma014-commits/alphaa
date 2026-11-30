@@ -164,7 +164,7 @@ export default async function ComparePage({ params }: { params: Promise<{ slug: 
                 <li key={s.url}><a href={s.url} target="_blank" rel="noopener noreferrer">{s.label}</a></li>
               ))}
             </ul>
-            <p>Checked {CHECKED_LABEL}. Prices and features change — check each vendor’s site for the latest.</p>
+            <p>Checked {CHECKED_LABEL}. Prices and features change. Check each vendor’s site for the latest.</p>
             <p>Peec AI and other names are trademarks of their owners; no affiliation.</p>
           </div>
         </Section>

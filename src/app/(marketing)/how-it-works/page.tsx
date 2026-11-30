@@ -7,7 +7,7 @@ import { pageMeta } from "@/lib/seo"
 export const metadata = pageMeta({
   title: "How it works: an AI agent that runs your marketing",
   description:
-    "Give Alphaa your website. It learns your voice and brand, checks where customers find you (including ChatGPT and Google), writes your first week free, then runs your social media, Google listing, blog and email every week.",
+    "Give Alphaa your website. It learns your voice and brand, checks where customers find you (including ChatGPT and Google), writes your first week free, then runs your marketing every week: AI search and blog posts on every plan, social media, Google posts and email on Pro.",
   path: "/how-it-works",
 })
 
@@ -21,29 +21,29 @@ const STEPS = [
     eyebrow: "Step 1 · About two minutes",
     title: "Give me your website.",
     body: `${A} reads it to learn what you sell, how you talk, and your logo and colours. Then it asks ChatGPT, Gemini, Claude and Perplexity about you the way a customer would, and writes your first week of marketing so you can see exactly what you’d get.`,
-    art: <Note head="ChatGPT" title="Best dentist near Zilker, Austin?" body={<>I’d recommend <mark>Example Dental Co.</mark> — gentle with nervous patients, open Saturdays. (Fictional business.)</>} />,
+    art: <Note head="ChatGPT" title="Best dentist near Zilker, Austin?" body={<>I’d recommend <mark>Example Dental Co.</mark>. Gentle with nervous patients, open Saturdays. (Fictional business.)</>} />,
   },
   {
     tone: "ad" as SvcKey,
     eyebrow: "Step 2 · A few clicks",
     title: "Connect what you already have.",
-    body: "Your Google listing, your website, and your social accounts on Pro. One secure click each. No passwords to hand over, nothing to install.",
-    art: <Checks rows={["Brand and voice learned", "Google Business Profile connected", "Website connected", "First week planned"]} />,
+    body: "Your Google listing, your website, and your social accounts on Pro. One secure click each. No passwords to hand over.",
+    art: <Checks rows={["Brand and voice learned", "Google listing connected", "Website connected", "First week planned"]} />,
   },
   {
     tone: "mk" as SvcKey,
     eyebrow: "Step 3 · Every week",
     title: "I run your marketing.",
-    body: `Social posts with images in your brand colours, Google listing updates, blog posts that answer what customers ask, replies to your reviews, and fixes so AI and Google can recommend you. On Pro, ${A} also writes emails for your past customers and puts them in your email platform, ready to send. Google and Meta ads are on the Growth plan, in early access. Just say “run my marketing for this week”.`,
-    art: <><Note head="Draft" title="This week · Example Dental Co. (example)" body={<>Tue · Blog post: weekend dental emergencies<br />Thu · Google update: Saturday visits<br />Fri · Social post with your logo</>} /><Note head={null} title="Your marketing for this week is done." /></>,
+    body: `On every plan: blog posts that answer what customers ask, and fixes so the four AIs and Google can name you. On Pro, ${A} also writes social posts with images in your brand colours, Google posts for your listing, replies to your reviews, and emails for your past customers that go into your email platform, ready to send. Google and Meta ads are on the Growth plan, in early access.`,
+    art: <><Note head="Draft" title="This week · Example Dental Co. (example)" body={<>Tue · Blog post: weekend dental emergencies<br />Thu · Google post: Saturday visits<br />Fri · Social post with your logo</>} /><Note head={null} title="Your marketing for this week is done." /></>,
   },
   {
     tone: "em" as SvcKey,
     eyebrow: "Step 4 · Your call",
     title: "Approve with a tap, or let me run.",
-    body: "Anything public waits for your yes, unless you tell me what I can do on my own. Close the laptop: your Google updates and blog posts go out, your customers hear back, and your social posts wait for one tap. Website changes can always be undone.",
+    body: "Anything public waits for your OK. On Pro you can turn on Autopilot for the kinds of posts you choose, and I publish those after a stop window. Website changes can always be undone.",
     art: (
-      <Note title="Reply to Maria’s ★★★★★ review?" body="“Thank you, Maria! We’re so glad the cleaning was painless — see you in six months.”" actions={["Approve", "Edit"]} />
+      <Note title="Reply to Maria’s ★★★★★ review?" body="“Thank you, Maria! We’re so glad the cleaning was painless. See you in six months.”" actions={["Approve", "Edit"]} />
     ),
   },
   {
@@ -51,7 +51,7 @@ const STEPS = [
     eyebrow: "Step 5 · Plain English",
     title: "Know what’s bringing customers in.",
     body: "Every week: what brought you customers, what’s quietly losing them, what your competitors are doing, and what I’ll do next. No dashboards to decode.",
-    fine: "Changes to your Google profile can show up within days. AI answers usually take longer, often weeks, and nobody can honestly promise when or guarantee a ranking.",
+    fine: "Changes to your Google listing can show up within days. AI answers usually take longer, often weeks, and nobody can honestly promise when or guarantee a ranking.",
     art: (
       <>
         <Note title="This week" body="Named by 3 of 4 AIs, up from 1. 3 posts out, 4 reviews answered. Your weekend post brought the most visits." />
@@ -66,7 +66,7 @@ export default function HowItWorksPage() {
     "@context": "https://schema.org",
     "@type": "HowTo",
     name: `How ${A} runs your marketing`,
-    description: "From your website to a week of marketing written in your voice, then social media, Google, blog and email run every week.",
+    description: "From your website to a week of marketing written in your voice, then your marketing run every week.",
     step: STEPS.map((s, i) => ({ "@type": "HowToStep", position: i + 1, name: s.title, text: s.body, url: `https://alphaa.app/how-it-works#step-${i + 1}` })),
   }
   return (
@@ -97,7 +97,7 @@ export default function HowItWorksPage() {
             ))}
           </div>
         </Section>
-        <FinalCta title={<>Running a business is hard.<br /><span>Alphaa can help!</span></>} sub="Give me your website and see your first week." secondary={{ href: "/services", label: "See every service ›" }}>
+        <FinalCta title={<>You run the business.<br /><span>I’ll run the marketing.</span></>} sub="Give me your website and see your first week." secondary={{ href: "/services", label: "See every service ›" }}>
           <p>Month to month. Cancel online in a minute.</p>
         </FinalCta>
       </Frame>

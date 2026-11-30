@@ -6,7 +6,7 @@ import { cn } from "@/lib/utils"
 import { V3Page, Frame, Section, ServicePills, FinalCta, type SvcKey } from "@/components/marketing/v3"
 import { ExBox, Note, Engines } from "@/components/marketing/v3/pages/Examples"
 import { plans, billingFaqs, planHref, ANNUAL_LABEL } from "./pricing-data"
-import { GUARANTEE_LINE, RENEWAL_LINE } from "@/lib/offer-copy"
+import { GUARANTEE_LINE, REFUND_LINE, RENEWAL_LINE } from "@/lib/offer-copy"
 import { GrowthWaitlist } from "@/components/common/GrowthWaitlist"
 
 
@@ -53,7 +53,7 @@ export default function PricingPage() {
             Search marketing agencies often charge $1,000+ a month. Your marketing agent starts at <b style={{ color: "var(--v-fg)" }}>$99</b>.
           </p>
           <h1 className="v3-h1">
-            All your marketing.<br /><span className="v3-blue">Run by an AI Agent. From $99/month.</span>
+            All your marketing.<br /><span className="v3-blue">AI search from $99/month.</span>
           </h1>
           <p className="v3-lede">Starter gets you named by ChatGPT, Gemini, Claude and Perplexity. Pro is everything except ads: social media, Google listing posts, review replies, email and lead tracking. Growth adds Google and Meta ads (early access). Month to month, or 15% off billed yearly. No contracts, no technical skills needed.</p>
           <p style={{ fontSize: 15, margin: "14px auto 0", maxWidth: "60ch" }}><b>90-day AI Visibility Guarantee:</b> {GUARANTEE_LINE}</p>
@@ -84,7 +84,7 @@ export default function PricingPage() {
                     {plan.waitlist
                       ? <GrowthWaitlist source="pricing" annual={annual} label={plan.cta} buttonClass={cn("v3-btn", !plan.highlight && "v3-btn--ghost")} />
                       : <Link href={href} className={cn("v3-btn", !plan.highlight && "v3-btn--ghost")}>{plan.cta}</Link>}
-                    <p className="pg-plan__fine">{GUARANTEE_LINE} {RENEWAL_LINE}</p>
+                    <p className="pg-plan__fine">{GUARANTEE_LINE} {RENEWAL_LINE} {REFUND_LINE}</p>
                     <ul>
                       {plan.features.map((f) => <li key={f}>{f}</li>)}
                     </ul>
@@ -102,7 +102,7 @@ export default function PricingPage() {
           </div>
         </Section>
 
-        <FinalCta title={<>Running a business is hard.<br /><span>Alphaa can help!</span></>} sub="Month to month. Cancel online in a minute." />
+        <FinalCta title={<>You run the business.<br /><span>I’ll run the marketing.</span></>} sub="Month to month. Cancel online in a minute." />
       </Frame>
     </V3Page>
   )

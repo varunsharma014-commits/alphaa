@@ -1,6 +1,7 @@
 export const dynamic = "force-dynamic"
 export const maxDuration = 180
 
+import { apiError } from "@/lib/api-error"
 import { NextResponse } from "next/server"
 import { currentUser } from "@/lib/connector/user"
 import { db } from "@/lib/db"
@@ -13,7 +14,7 @@ import { nicheView } from "@/lib/niche-posts"
 // Rebuild "What's working" from today's data (at most once an hour per account).
 export async function POST() {
   const user = await currentUser()
-  if (!user) return NextResponse.json({ error: "Unauthorized" }, { status: 401 })
+  if (!user) return apiError("signed_out")
   if (!hasPaidPlan(user) && !isComped(user.email)) return NextResponse.json({ error: "This comes with every paid plan." }, { status: 403 })
   const recent = await db.mockActivity.findFirst({ where: { userId: user.id, type: "insights", createdAt: { gte: new Date(Date.now() - 3_600_000) } }, orderBy: { createdAt: "desc" }, select: { metadata: true } })
   const i = recent ? (recent.metadata as never) : await buildInsights(user.id).catch((err) => { console.error("[insights]", err); return null })

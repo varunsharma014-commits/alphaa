@@ -1,6 +1,7 @@
 export const dynamic = "force-dynamic"
 export const maxDuration = 180
 
+import { apiError } from "@/lib/api-error"
 import { NextResponse } from "next/server"
 import { z } from "zod"
 import { db } from "@/lib/db"
@@ -55,14 +56,14 @@ async function keepDesign(userId: string, designId: string, title: string) {
 
 export async function GET() {
   const user = await currentUser()
-  if (!user) return NextResponse.json({ error: "Unauthorized" }, { status: 401 })
+  if (!user) return apiError("signed_out")
   if (!canvaConfigured()) return NextResponse.json({ messages: [] })
   return NextResponse.json({ messages: canvaMessages(await getCanvaAccount(user.id), { growth: hasPro(user), templates: false, template: null }) })
 }
 
 export async function POST(req: Request) {
   const user = await currentUser()
-  if (!user) return NextResponse.json({ error: "Unauthorized" }, { status: 401 })
+  if (!user) return apiError("signed_out")
   if (!canvaConfigured()) return NextResponse.json({ error: "Canva is coming soon." }, { status: 404 })
   if (!hasPro(user)) return NextResponse.json({ error: "Canva comes with the Pro plan." }, { status: 403 })
   let input: z.infer<typeof body>

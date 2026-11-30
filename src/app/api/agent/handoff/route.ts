@@ -1,5 +1,6 @@
 export const dynamic = "force-dynamic"
 
+import { apiError } from "@/lib/api-error"
 import { NextResponse } from "next/server"
 import { z } from "zod"
 import { db } from "@/lib/db"
@@ -24,7 +25,7 @@ const body = z.object({
 export async function POST(req: Request) {
   { const denied = await requireCan("publish"); if (denied) return denied } // teams (lib/team)
   const user = await currentUser()
-  if (!user) return NextResponse.json({ error: "Unauthorized" }, { status: 401 })
+  if (!user) return apiError("signed_out")
   let input: z.infer<typeof body>
   try {
     input = body.parse(await req.json())
@@ -32,7 +33,7 @@ export async function POST(req: Request) {
     return NextResponse.json({ error: "That email address doesn’t look right." }, { status: 400 })
   }
   const today = await db.mockActivity.count({ where: { userId: user.id, type: "handoff_sent", createdAt: { gte: new Date(Date.now() - 86_400_000) } } })
-  if (today >= 20) return NextResponse.json({ error: "That’s a lot of emails today — try again tomorrow." }, { status: 429 })
+  if (today >= 20) return NextResponse.json({ error: "That’s 20 emails to your web person today, which is my daily limit. Try again tomorrow." }, { status: 429 })
 
   const biz = user.businessName?.trim() || "Our business"
   const mail = await buildHandoffEmail(user, input)

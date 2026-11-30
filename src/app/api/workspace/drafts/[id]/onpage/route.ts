@@ -6,6 +6,7 @@ export const maxDuration = 60
 //       pillar/siblings when the brief has them), topic terms from the pages ranking for it
 //       (lib/onpage-terms.ts, computed once per brief), the site's host, the summary, cover alt.
 // PUT { excerpt } = save the summary that goes out as the excerpt / description.
+import { apiError } from "@/lib/api-error"
 import { NextResponse } from "next/server"
 import { z } from "zod"
 import { db } from "@/lib/db"
@@ -25,7 +26,7 @@ const asLink = (v: unknown): Link | null => {
 
 export async function GET(_req: Request, { params }: { params: Promise<{ id: string }> }) {
   const user = await currentUser()
-  if (!user) return NextResponse.json({ error: "Unauthorized" }, { status: 401 })
+  if (!user) return apiError("signed_out")
   const { id } = await params
   const row = await db.mockActivity.findFirst({ where: { id, userId: user.id, type: "post_draft" }, select: { metadata: true } })
   if (!row) return NextResponse.json({ error: "That draft isn’t here any more." }, { status: 404 })
@@ -62,7 +63,7 @@ const body = z.object({ excerpt: z.string().max(400) })
 
 export async function PUT(req: Request, { params }: { params: Promise<{ id: string }> }) {
   const user = await currentUser()
-  if (!user) return NextResponse.json({ error: "Unauthorized" }, { status: 401 })
+  if (!user) return apiError("signed_out")
   const { id } = await params
   let input: z.infer<typeof body>
   try { input = body.parse(await req.json()) } catch { return NextResponse.json({ error: "That doesn’t look right." }, { status: 400 }) }

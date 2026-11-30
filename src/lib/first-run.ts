@@ -148,8 +148,8 @@ const STEPS: Record<StepKey, StepFn> = {
     const r = await importFreeCheck(userId, (await budgetOpen()) ? {} : { review: null })
     if (!r.found) return { status: "skipped", detail: "You came straight in without a free check, so I’m starting fresh." }
     const by = (k: string) => r.items.filter((i) => i.status === "imported" && i.kind === k).length
-    const parts = [by("page") ? "the page I drafted" : "", by("social") ? plural(by("social"), "social post", "social posts") : "", by("google") ? "a Google update" : "", by("idea") ? plural(by("idea"), "page idea", "page ideas") : ""].filter(Boolean)
-    if (!parts.length) return { status: "done", detail: r.held ? `I kept ${plural(r.held, "post", "posts")} from your free check. Social posts and Google updates open on Pro.` : "I brought over what the AIs said about you." }
+    const parts = [by("page") ? "the page I drafted" : "", by("social") ? plural(by("social"), "social post", "social posts") : "", by("google") ? "a Google post" : "", by("idea") ? plural(by("idea"), "page idea", "page ideas") : ""].filter(Boolean)
+    if (!parts.length) return { status: "done", detail: r.held ? `I kept ${plural(r.held, "post", "posts")} from your free check. Social posts and Google posts open on Pro.` : "I brought over what the AIs said about you." }
     return { status: "done", detail: `I brought over ${list(parts)} from your free check.${r.held ? ` ${plural(r.held, "more post waits", "more posts wait")} for the Pro plan.` : ""}` }
   },
 
@@ -285,7 +285,7 @@ const STEPS: Record<StepKey, StepFn> = {
     if (!run || run.status === "running") return { status: "retry", note: "week run still going", ref: id! }
     if (run.status === "failed") return { status: "retry", note: "week run failed", ref: id! }
     const count = (k: string, one: string, many: string) => { const n = run!.items.filter((i) => i.kind === k && i.status !== "failed").length; return n ? plural(n, one, many) : "" }
-    const parts = [count("blog", "page", "pages"), count("social", "social post", "social posts"), count("google", "Google update", "Google updates")].filter(Boolean)
+    const parts = [count("blog", "page", "pages"), count("social", "social post", "social posts"), count("google", "Google post", "Google posts")].filter(Boolean)
     if (!parts.length) return { status: "retry", note: "week run wrote nothing", afterMs: msToTomorrow(), ref: id! }
     return { status: "done", detail: `Your first week is written: ${list(parts)}, waiting for your OK.`, ref: id! }
   },

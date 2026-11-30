@@ -1,3 +1,4 @@
+import { apiError } from "@/lib/api-error"
 import { NextRequest, NextResponse } from "next/server"
 import { realAuth } from "@/lib/auth"
 import { db } from "@/lib/db"
@@ -15,7 +16,7 @@ const cookieOpts = { httpOnly: true, sameSite: "lax" as const, secure: process.e
 // role, lib/team), and which one is open.
 export async function GET(req: NextRequest) {
   const { userId } = await realAuth()
-  if (!userId) return NextResponse.json({ error: "Unauthorized" }, { status: 401 })
+  if (!userId) return apiError("signed_out")
   // Comped logins (founder, app review) count as paid; the tagged email never leaves the server.
   // `billed` = a real live subscription (blocks removal); `paid` also counts comped logins.
   const own = (await listSites(userId)).map(({ email, ...s }) => ({ ...s, billed: s.paid, paid: s.paid || isComped(email), role: "owner" as const }))
@@ -29,7 +30,7 @@ export async function GET(req: NextRequest) {
 // POST /api/sites: add a website. It opens straight away and goes through setup + its own plan.
 export async function POST() {
   const { userId } = await realAuth()
-  if (!userId) return NextResponse.json({ error: "Unauthorized" }, { status: 401 })
+  if (!userId) return apiError("signed_out")
   const owner = await db.user.findUnique({ where: { clerkId: userId }, select: { clerkId: true, email: true, fullName: true } })
   if (!owner) return NextResponse.json({ error: "Finish setting up your first website first." }, { status: 409 })
   const count = await db.user.count({ where: { clerkId: { startsWith: sitePrefix(userId) } } })
@@ -55,12 +56,12 @@ export async function POST() {
 // DELETE /api/sites?id=: remove an extra website that has no live plan (e.g. setup abandoned).
 export async function DELETE(req: NextRequest) {
   const { userId } = await realAuth()
-  if (!userId) return NextResponse.json({ error: "Unauthorized" }, { status: 401 })
+  if (!userId) return apiError("signed_out")
   const id = req.nextUrl.searchParams.get("id") ?? ""
   const row = await db.user.findFirst({ where: { id, clerkId: { startsWith: sitePrefix(userId) } }, select: { id: true, clerkId: true, stripeSubscriptionId: true, subscriptionStatus: true } })
-  if (!row || !isSiteClerkId(row.clerkId)) return NextResponse.json({ error: "Not found" }, { status: 404 })
+  if (!row || !isSiteClerkId(row.clerkId)) return apiError("not_found")
   if (row.stripeSubscriptionId && ["active", "trialing", "past_due"].includes(row.subscriptionStatus)) {
-    return NextResponse.json({ error: "Cancel this website's plan first (Agent preferences → Billing)." }, { status: 409 })
+    return NextResponse.json({ error: "Cancel this website’s plan first, in Settings, under Billing." }, { status: 409 })
   }
   await db.user.delete({ where: { id: row.id } })
   const res = NextResponse.json({ ok: true })

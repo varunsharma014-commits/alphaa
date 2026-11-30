@@ -1,5 +1,6 @@
 "use client"
 
+import { friendlyError } from "@/lib/errors"
 import { useEffect, useState } from "react"
 import { useRouter } from "next/navigation"
 import { toast } from "sonner"
@@ -19,7 +20,7 @@ type Json = Record<string, unknown> & { error?: string; note?: string }
 async function post(url: string, body: unknown): Promise<Json> {
   const r = await fetch(url, { method: "POST", headers: { "content-type": "application/json" }, body: JSON.stringify(body) })
   const j = (await r.json().catch(() => ({}))) as Json
-  if (!r.ok) throw new Error(j.error || "That didn’t work. Try again.")
+  if (!r.ok) throw new Error(friendlyError(j.error, "That didn’t work. Try again."))
   return j
 }
 /** Opens the "Put it in <platform>" sheet on this month's email (HandOffButton listens). */
@@ -186,7 +187,7 @@ function PlatformSheet({ p, tool, from: backTo, issueReady, onClose, onChange }:
     <Sheet open onClose={onClose} title={meta.name} sub={`Connected as ${c.account}`}
       footer={<Button variant="ghost" loading={busy === "disconnect"} onClick={() => void disconnect()}>Disconnect</Button>}>
       {broken && (
-        <div className="xe-mb warn"><Glyph name="mail" size={16} /><span>{c.error ?? "The connection stopped working"}. Connect it again.</span></div>
+        <div className="xe-mb warn"><Glyph name="mail" size={16} /><span>{friendlyError(c.error, "The connection stopped working")}. Connect it again.</span></div>
       )}
       {broken ? (meta.auth === "oauth" ? <Button variant="primary" href={`/api/email/connect/${p}`}>Sign in again</Button> : <Button variant="primary" onClick={() => setView("key")}>Add my key again</Button>) : (
         <div className="xe-psteps">
@@ -338,7 +339,7 @@ export function CopyEmail({ issue }: { issue: NonNullable<EmailData["issue"]> })
       }
       toast(`Copied. Subject: ${issue.subject}`)
     } catch {
-      toast("Couldn’t copy. Try Download HTML instead.")
+      toast("That didn’t copy. Tap Download HTML instead.")
     }
   }
   const download = () => {

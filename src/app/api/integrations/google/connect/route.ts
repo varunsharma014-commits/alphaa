@@ -1,3 +1,4 @@
+import { apiError } from "@/lib/api-error"
 import { NextRequest, NextResponse } from 'next/server'
 import { auth } from '@/lib/auth'
 import { currentUser } from '@clerk/nextjs/server'
@@ -21,7 +22,7 @@ export async function GET(request: NextRequest) {
   try {
     const { userId: clerkId } = await auth()
     if (!clerkId) {
-      return NextResponse.json({ error: 'Unauthorized' }, { status: 401 })
+      return apiError("signed_out")
     }
     const sp = request.nextUrl.searchParams
     const go = sp.get('go') === '1'
@@ -56,7 +57,7 @@ export async function GET(request: NextRequest) {
   } catch (err) {
     console.error('[Google Connect] Error generating auth URL:', err)
     return NextResponse.json(
-      { error: 'Failed to generate Google auth URL' },
+      { error: "I couldn’t open Google’s sign-in just now. Nothing changed. Try again in a minute." },
       { status: 500 },
     )
   }

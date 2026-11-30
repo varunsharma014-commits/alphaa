@@ -3,6 +3,7 @@
 // The originality block (lib/originality.ts): "Original: 98%", the passages that match other pages
 // with their links, and "Rewrite these lines" when it's held. Its own component so it sits beside
 // the content score without touching it: the editor's score panel and the Draft it sheet.
+import { friendlyError } from "@/lib/errors"
 import { useCallback, useEffect, useMemo, useRef, useState } from "react"
 import { summaryLine, textHash, type OriginalityResult } from "@/lib/originality-rules"
 import type { SavedDraft } from "@/lib/draft-versions"
@@ -43,7 +44,7 @@ export function OriginalityCard({ draftId, text, autoCheck = false, compact = fa
     setBusy(op)
     const { ok, d } = await call(op)
     setBusy(null)
-    if (!ok || !d) return setErr(d?.error ?? "That didn’t work just now. Try again in a minute.")
+    if (!ok || !d) return setErr(friendlyError(d?.error, "That didn’t work just now. Try again in a minute."))
     setS({ result: d.result ?? null, fresh: true, checkable: d.checkable !== false })
     if (op === "rewrite" && d.draft) onRewritten?.(d.draft)
   }, [beforeAction, call, onRewritten])

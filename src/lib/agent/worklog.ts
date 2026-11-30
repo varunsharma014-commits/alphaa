@@ -40,8 +40,8 @@ export async function workMessages(userId: string): Promise<Message[]> {
   const next = new Date(nextCheck()).toLocaleDateString("en-US", { weekday: "long" })
   if (!items.length) {
     return [agent([
-      { kind: "text", text: "Nothing logged in the last two weeks yet.", big: true },
-      { kind: "text", text: `Every step I take shows up here as I do it. Next on my list: asking ChatGPT, Gemini, Claude and Perplexity about you again on ${next}.` },
+      { kind: "text", text: `My next check is on ${next}.`, big: true },
+      { kind: "text", text: "I’ll ask ChatGPT, Gemini, Claude and Perplexity about you again, and every step I take shows up here as I do it." },
     ], "wk-empty")]
   }
   const byDay = new Map<string, WorkItem[]>()

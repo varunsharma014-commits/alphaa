@@ -1,6 +1,7 @@
 export const dynamic = "force-dynamic"
 export const maxDuration = 60
 
+import { apiError } from "@/lib/api-error"
 import { NextResponse } from "next/server"
 import { currentUser } from "@/lib/connector/user"
 import { addPhoto, listPhotos, MAX_PHOTOS, MAX_UPLOAD_BYTES } from "@/lib/brand-photos"
@@ -10,7 +11,7 @@ import { imageInfo } from "@/lib/photo-render"
 // image/* only, up to 8 MB, re-encoded as JPEG (EXIF/GPS dropped) into their photo library.
 export async function POST(req: Request) {
   const user = await currentUser()
-  if (!user) return NextResponse.json({ error: "Unauthorized" }, { status: 401 })
+  if (!user) return apiError("signed_out")
   let file: File | null = null
   try {
     const fd = await req.formData()

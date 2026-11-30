@@ -1,5 +1,6 @@
 "use client"
 
+import { friendlyError } from "@/lib/errors"
 import { useEffect, useState } from "react"
 import type { DecayRow, LinkPage, LinkRow, Upkeep, UpkeepDraft } from "@/lib/seo/upkeep"
 import { AI_NOTE, toast } from "@/lib/workspace/events"
@@ -90,7 +91,7 @@ export function SiteUpkeep({ data }: { data: Upkeep }) {
         {!l.crawledAt ? (
           <p className="ax-note x3-flat">I haven’t checked your links yet. It takes about a minute.</p>
         ) : l.checked == null ? (
-          <p className="ax-note x3-flat">My last site check ran before I started checking links. Run it again to see them.</p>
+          <p className="ax-note x3-flat">I’m adding link checks to your next site check. Tap Check my site now to see them today.</p>
         ) : l.pages.length ? (
           <List card label="Pages with links to fix">{l.pages.map(linkPage)}</List>
         ) : (
@@ -106,7 +107,7 @@ export function SiteUpkeep({ data }: { data: Upkeep }) {
         {!g.connected ? (
           <EmptyState icon={<Glyph name="globe" size={22} />} title="Connect Google Search Console" text="Then I compare every page’s Google clicks with the 4 weeks before and tell you which ones need a refresh." actions={<Button variant="primary" href="/dashboard/settings/integrations">Connect Google</Button>} />
         ) : !g.at ? (
-          <p className="ax-note x3-flat">Your first page by page comparison arrives with the next daily Search Console sync.</p>
+          <p className="ax-note x3-flat">Your first page by page comparison arrives with my next daily look at Search Console.</p>
         ) : g.pages.length ? (
           <List card label="Pages losing Google traffic">{g.pages.map(decayRow)}</List>
         ) : (
@@ -149,7 +150,7 @@ export function RefreshSheet({ req, autopilot, webPersonEmail, onClose }: { req:
     const res = await fetch("/api/workspace/refresh", { method: "POST", headers: { "Content-Type": "application/json" }, body: JSON.stringify({ op: req.op, url: req.url, draftId: req.draftId }) }).catch(() => null)
     if (t) window.clearInterval(t)
     const d = (await res?.json().catch(() => null)) as (View & { error?: string }) | null
-    if (!res?.ok || !d?.draftId) return setError(d?.error ?? "That didn’t work just now. Try again in a minute.")
+    if (!res?.ok || !d?.draftId) return setError(friendlyError(d?.error, "That didn’t work just now. Try again in a minute."))
     setV(d)
     if (req.op !== "get") setChanged(true)
     if (d.status === "published") setDone({ text: `Live on your site: ${d.url}`, changeId: d.changeId })
@@ -166,7 +167,7 @@ export function RefreshSheet({ req, autopilot, webPersonEmail, onClose }: { req:
     const d = (await res?.json().catch(() => null)) as { error?: string; url?: string | null; at?: string; changeId?: string | null } | null
     setBusy(false)
     if (!res?.ok) {
-      toast(d?.error ?? "That didn’t go through. Nothing changed.")
+      toast(friendlyError(d?.error, "That didn’t go through. Nothing changed."))
       if (d?.error && /web person|only lets apps|isn’t in your|couldn’t find|needs updating/i.test(d.error)) setHandoff(true)
       return
     }
@@ -186,7 +187,7 @@ export function RefreshSheet({ req, autopilot, webPersonEmail, onClose }: { req:
     const res = await fetch("/api/connect/wp/undo", { method: "POST", headers: { "Content-Type": "application/json" }, body: JSON.stringify({ changeId: done.changeId }) }).catch(() => null)
     const d = (await res?.json().catch(() => null)) as { error?: string } | null
     setBusy(false)
-    if (!res?.ok) return toast(d?.error ?? "Couldn’t undo it.")
+    if (!res?.ok) return toast(friendlyError(d?.error, "I couldn’t undo it just now. Nothing else changed. Try again in a minute."))
     setDone({ text: "Undone: the earlier version is back on your site.", changeId: null })
     toast("Undone")
   }
@@ -197,7 +198,7 @@ export function RefreshSheet({ req, autopilot, webPersonEmail, onClose }: { req:
     const res = await fetch("/api/agent/handoff", { method: "POST", headers: { "Content-Type": "application/json" }, body: JSON.stringify({ what: "refresh", email, title: v.title, text: v.html, url: v.refresh.url }) }).catch(() => null)
     const d = (await res?.json().catch(() => null)) as { error?: string } | null
     setBusy(false)
-    if (!res?.ok) return toast(d?.error ?? "The email didn’t send.")
+    if (!res?.ok) return toast(friendlyError(d?.error, "The email didn’t send. Nothing went out. Try again in a minute."))
     setDone({ text: `Sent to ${email}. Replies go to you.`, changeId: null })
     toast("Sent")
   }

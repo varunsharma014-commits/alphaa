@@ -5,6 +5,7 @@
 // checked against Google's rules and your real details). Data: lib/seo/site-vitals.ts via
 // /api/workspace/vitals. Plain names only: no schema type names or code on screen until the
 // owner opens "Show the code".
+import { friendlyError } from "@/lib/errors"
 import { useEffect, useMemo, useState } from "react"
 import { CORE, FIX, METRIC_NAME, METRIC_ORDER, RATING_WORD, THRESHOLDS, fmt, sentence, type HistoryPoint, type MetricKey, type Rating, type Strategy, type StrategyResult } from "@/lib/seo/cwv"
 import { validateBlocks } from "@/lib/schema/rules"
@@ -119,7 +120,7 @@ export function SiteVitals({ data: initial }: { data: Data }) {
     const r = await fetch("/api/workspace/vitals", { method: "POST", headers: { "Content-Type": "application/json" }, body: JSON.stringify({ op: "run" }) }).catch(() => null)
     const d = await r?.json().catch(() => null)
     setBusy(null)
-    if (!r?.ok) return toast(d?.error ?? "That didn’t start. Try again in a minute.")
+    if (!r?.ok) return toast(friendlyError(d?.error, "That didn’t start. Try again in a minute."))
     toast("Checking now. It takes a few minutes.")
     setData((x) => ({ ...x, running: true }))
     setPolling(true)
@@ -130,7 +131,7 @@ export function SiteVitals({ data: initial }: { data: Data }) {
     const r = await fetch("/api/schema/generate", { method: "POST" }).catch(() => null)
     const d = await r?.json().catch(() => null)
     setBusy(null)
-    if (!r?.ok) return toast(d?.error ?? "I couldn’t write it just now.")
+    if (!r?.ok) return toast(friendlyError(d?.error, "I couldn’t write it just now. Try again in a minute."))
     setData((x) => ({ ...x, generated: { at: d.generatedAt, items: d.schemas } }))
     toast("Written and checked")
   }
@@ -140,7 +141,7 @@ export function SiteVitals({ data: initial }: { data: Data }) {
     const r = await fetch("/api/connect/wp/push", { method: "POST", headers: { "Content-Type": "application/json" }, body: JSON.stringify({ op: "schema" }) }).catch(() => null)
     const d = await r?.json().catch(() => null)
     setBusy(null)
-    toast(r?.ok ? "Added to your site" : d?.error ?? "That didn’t go through. Nothing changed.")
+    toast(r?.ok ? "Added to your site" : friendlyError(d?.error, "That didn’t go through. Nothing changed."))
   }
 
   async function sendToWebPerson() {
@@ -148,7 +149,7 @@ export function SiteVitals({ data: initial }: { data: Data }) {
     const r = await fetch("/api/agent/handoff", { method: "POST", headers: { "Content-Type": "application/json" }, body: JSON.stringify({ what: "schema", email }) }).catch(() => null)
     const d = await r?.json().catch(() => null)
     setBusy(null)
-    toast(r?.ok ? `Sent to ${email}` : d?.error ?? "The email didn’t send.")
+    toast(r?.ok ? `Sent to ${email}` : friendlyError(d?.error, "The email didn’t send. Nothing went out. Try again in a minute."))
   }
 
   const code = useMemo(() => (data.generated?.items ?? []).map((i) => `<script type="application/ld+json">\n${JSON.stringify(i.jsonLd, null, 2)}\n</script>`).join("\n\n"), [data.generated])
@@ -170,9 +171,9 @@ export function SiteVitals({ data: initial }: { data: Data }) {
           </span>}
         />
         {data.keyMissing ? (
-          <EmptyState icon={<Glyph name="clock" size={22} />} title="Speed checks are switched off on my side" text="I read these numbers from Google’s PageSpeed Insights, and that connection isn’t set up yet. I won’t guess them. The checks below still run." />
+          <EmptyState icon={<Glyph name="clock" size={22} />} title="Speed checks start soon" text="I read these numbers from Google, and I won’t guess them. Everything below is already running." />
         ) : !cwv ? (
-          <p className="ax-note x3-flat">{data.cwvFail ? "My last try didn’t get through. I’ll try again." : "No speed check yet. It runs every Thursday, or tap Check now."}</p>
+          <p className="ax-note x3-flat">{data.cwvFail ? "My last try didn’t get through. I’ll try again on Thursday, or tap Check now." : "No speed check yet. It runs every Thursday, or tap Check now."}</p>
         ) : (
           <List card label="Speed by page">
             {cwv.pages.map((p) => (
