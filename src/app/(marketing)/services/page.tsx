@@ -42,7 +42,7 @@ export default function ServicesIndex() {
             ))}
           </div>
         </Section>
-        <FinalCta title={<>You run the business.<br /><span>I’ll run the marketing.</span></>} sub="Month to month. Cancel online in a minute." />
+        <FinalCta title={<>Running a business is hard.<br /><span>Alphaa can help!</span></>} sub="Month to month. Cancel online in a minute." />
       </Frame>
     </V3Page>
   )

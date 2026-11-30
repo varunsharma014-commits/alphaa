@@ -51,9 +51,9 @@ export function HomeV2() {
             <Link className="v3-btn" href={planHref(plans.find((p) => p.key === "pro")!, false)}>Hire your agent →</Link>
             <Link className="v3-btn v3-btn--ghost" href="/start">Get your free AI check</Link>
           </div>
-          <div className="v3-guarantee" role="note" aria-label="My guarantee">
+          <div className="v3-guarantee" role="note" aria-label="Our guarantee">
             <span className="v3-guarantee-mark" aria-hidden="true">✓</span>
-            <p><b>My guarantee:</b> {GUARANTEE_LINE}</p>
+            <p><b>Our Guarantee:</b> {GUARANTEE_LINE} Guaranteed!</p>
           </div>
           <p className="v3-fine">Month to month. Cancel online in a minute.</p>
         </div>
@@ -152,7 +152,7 @@ export function HomeV2Final() {
   return (
     <Frame>
       <FinalCta
-        title={<>You run the business.<br /><span>I’ll run the marketing.</span></>}
+        title={<>Running a business is hard.<br /><span>Alphaa can help!</span></>}
         sub="Set up in minutes. Your first week of marketing can be ready today. Month to month, cancel online in a minute."
       >
         <p>Built by <Link href={AUTHOR.path}>{AUTHOR.name}</Link>, who spent over a decade in performance marketing and founded Growth Turbine, a marketing agency in Ottawa. Questions? Email <a href="mailto:hi@alphaa.app">hi@alphaa.app</a> and a person answers.</p>

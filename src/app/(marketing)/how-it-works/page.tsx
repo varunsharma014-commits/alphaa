@@ -97,7 +97,7 @@ export default function HowItWorksPage() {
             ))}
           </div>
         </Section>
-        <FinalCta title={<>You run the business.<br /><span>I’ll run the marketing.</span></>} sub="Give me your website and see your first week." secondary={{ href: "/services", label: "See every service ›" }}>
+        <FinalCta title={<>Running a business is hard.<br /><span>Alphaa can help!</span></>} sub="Give me your website and see your first week." secondary={{ href: "/services", label: "See every service ›" }}>
           <p>Month to month. Cancel online in a minute.</p>
         </FinalCta>
       </Frame>
