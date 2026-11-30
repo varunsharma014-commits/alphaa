@@ -8,6 +8,8 @@ import { Button, EmptyState, Glyph, PageHeader, Pill, PlanGate, SectionHeader, S
 import { GoogleListingConnect } from "./GoogleListingConnect"
 import { NeedConnection } from "./NeedConnection"
 import type { Need } from "@/lib/needs-rules"
+import { DraftFeedback } from "./learning/DraftFeedback"
+import { ReviewAsk, ReviewContent } from "./learning/ReviewGrowth"
 import "./detail.css"
 
 // Google reviews: rating up top, then every review that still needs a reply with my draft right
@@ -129,6 +131,7 @@ function ReplyBox({ r, onPosted, need = null, held = false, onHeld }: { r: Revie
         {editing ? <Button onClick={() => setEditing(false)} disabled={!!busy || !text.trim()}>Done editing</Button> : <Button onClick={() => setEditing(true)} disabled={!!busy}>Edit</Button>}
         <Button variant="undo" loading={busy === "write"} disabled={busy === "post"} onClick={write}>Write another</Button>
       </div>
+      {!editing && <DraftFeedback kind="review" itemId={r.id} topic={`Reply to ${r.author}’s ${r.rating} star review`} compact />}
       {error && <p className="xp-err">{error}</p>}
     </div>
   )
@@ -211,6 +214,10 @@ export function ReviewsView({ data, action }: { data: ReviewsData; action?: Reac
           )}
         </>
       )}
+
+      {/* Reviews as content + the review request kit (lib/learning). Pro and up; each hides itself otherwise. */}
+      {data.canReply && <ReviewContent />}
+      {data.canReply && <ReviewAsk />}
     </>
   )
 }

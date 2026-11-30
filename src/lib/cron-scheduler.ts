@@ -97,6 +97,10 @@ export function startCron(): void {
     // Thu 06:00 UTC (+ hourly catch-up through Friday) — Core Web Vitals + structured data per brand
     // (PageSpeed Insights + own-site reads, no AI). Skips brands checked in the last 6 days.
     if ((dow === 4 && hour >= 6) || dow === 5) hit("/api/cron/site-vitals")
+    // Sat 07:00 UTC (+ hourly catch-up until Sunday ends) — "the app learns" (lib/learning): style rules
+    // from the owner's edits and feedback, what customers praise in reviews, a fresh read of the
+    // site's facts. Each step dedupes itself per brand (6 / 6 / 25 days); nothing is published or emailed.
+    if ((dow === 6 && hour >= 7) || dow === 0) hit("/api/cron/learn")
     // Daily 10:00 UTC — blog post drafts on each plan's schedule (Anthropic)
     if (hour === 10) hit("/api/cron/content")
     // Daily 12:00 UTC (+ hourly catch-up to 20:00) — proof of value: the signup baseline (created or

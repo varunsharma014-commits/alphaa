@@ -18,6 +18,7 @@ import { RepurposeButton } from "./RepurposeButton"
 import { goLiveLabel, reviewMessage, useRole } from "./role"
 import type { Need } from "@/lib/needs-rules"
 import { NeedConnection, waitingNeed } from "./NeedConnection"
+import { DraftFeedback } from "./learning/DraftFeedback"
 
 // "Draft it": a side sheet that plans the page first (POST /api/agent/brief → lib/content-brief.ts:
 // their real page, my own pages to link, the facts, the FAQ), then writes it from that brief
@@ -179,6 +180,7 @@ export function DraftSheet({ move, autopilot, siteConnected, onClose, cluster = 
               </div>
               {hasPlaceholders(draft.text) && <p className="ax-note" style={{ marginTop: 0 }}>The highlighted [brackets] are facts only you know{draft.checks?.numbers === "flagged" ? ", and [check: …] marks a number I couldn’t find in your facts" : ""}. Fill them in before it goes out.</p>}
               {draft.checks?.numbers === "removed" && <p className="ax-note" style={{ marginTop: 0 }}>I left out {draft.checks.unverified.length === 1 ? "a number" : "some numbers"} I couldn’t find on your site ({draft.checks.unverified.join(", ")}).</p>}
+              <DraftFeedback kind="blog" itemId={draft.draftId} topic={draft.title} />
               {grade && !done && <GradeCard g={grade} compact onOpen={() => setEditing(true)} />}
               {!done && <OriginalityCard key={draft.draftId} draftId={draft.draftId} text={draft.text} compact autoCheck onState={setOrig} onRewritten={(d) => setDraft((cur) => (cur ? { ...cur, title: d.title, text: d.markdown } : cur))} />}
             </>

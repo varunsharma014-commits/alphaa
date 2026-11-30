@@ -11,6 +11,7 @@ import {
 import { ViewSwitch } from "./CalendarView"
 import { SizePreview } from "./SizePreview"
 import { CreativeWhy } from "./CreativeWhy"
+import { DraftFeedback } from "./learning/DraftFeedback"
 import type { Need } from "@/lib/needs-rules"
 import { NeedConnection, waitingNeed } from "./NeedConnection"
 import "./social.css"
@@ -331,6 +332,7 @@ export function SocialView({ data }: { data: SocialData | null }) {
                   onUseImproved={editable ? () => void creative(p, "use_improved") : undefined}
                 />
               )}
+              {editable && <DraftFeedback kind="social" itemId={p.id} topic={p.title} />}
               {p.texts && Object.keys(p.texts).length ? (
                 (Object.entries(p.texts) as [string, string][]).map(([k, t]) => (
                   <div key={k} className="box"><div className="ax-eb" style={{ marginBottom: 6 }}>{CAPTION_FOR[k] ?? "Caption"}</div><div className="v">{t}</div></div>

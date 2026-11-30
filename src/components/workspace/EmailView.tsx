@@ -9,6 +9,7 @@ import type { Need } from "@/lib/needs-rules"
 import { useCan } from "./role"
 import { Button, EmptyState, Glyph, List, ListRow, PageHeader, Pill, PlanGate, SectionHeader, Skeleton, Tabs, useInspector, useTabParam } from "./ui"
 import { CopyEmail, HandOffButton, YourPlatform } from "./EmailSetup"
+import { DraftFeedback } from "./learning/DraftFeedback"
 import { NeedConnection } from "./NeedConnection"
 import "./p3.css"
 
@@ -119,6 +120,7 @@ export function EmailView({ data }: { data: EmailData | null }) {
                   {!data.address && <Button variant="primary" onClick={() => askAlphaa({ chip: data.chips.address })}>Add my address</Button>}
                 </div>
               </div>
+              <DraftFeedback kind="email" itemId={data.issue.id} topic={data.issue.subject} />
               {/* No platform yet: the same ask as everywhere else, right beside the email it unlocks. */}
               {!tool && data.need && data.address && (
                 <NeedConnection

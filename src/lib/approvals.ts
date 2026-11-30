@@ -105,6 +105,8 @@ export async function approveReviewReply(userId: string, reviewId: string, rawTe
   const result = await postReviewReply(integration, review.reviewId, text)
   if (!result.success) return { ok: false, error: "Google didn’t accept the reply. Nothing was posted." }
   await db.gmbReview.update({ where: { id: review.id }, data: { reply: text } })
+  // What I drafted vs what the owner posted: how they edit is what I learn from (lib/learning).
+  if (rawText) void learnEdit(userId, "review", review.id, await savedReviewDraft(userId, reviewId).catch(() => null), text)
   await logActivity(userId, "review_reply", "Reply posted to a Google review", text.length > 60 ? `${text.slice(0, 60)}…` : text)
   wentLive(userId, "review") // product events (lib/track.ts)
   return { ok: true }
@@ -122,7 +124,10 @@ export async function approveGbpPost(userId: string, postId: string, text?: stri
   if (hit) return { ok: false, error: hit.message, banned: hit.word }
   const integration = await db.integration.findUnique({ where: { userId } })
   if (!integration?.gmbAccountId || !integration.gmbLocationId) return { ok: false, error: "Your Google listing isn’t connected.", need: "google" }
-  if (content !== post.content) await db.gbpPost.update({ where: { id: post.id }, data: { content } })
+  if (content !== post.content) {
+    await db.gbpPost.update({ where: { id: post.id }, data: { content } })
+    void learnEdit(userId, "gbp", post.id, post.content, content)
+  }
   // One Google post on the plan's publish quota (lib/quotas.ts publish:gbp).
   const q = await checkQuota(userId, "publish:gbp")
   if (!q.allowed) return { ok: false, error: q.message ?? "I've posted all the Google posts your plan covers for now.", quota: true }
@@ -213,4 +218,12 @@ export async function approvalPreview(userId: string, kind: ApprovalKind, id: st
   const m = (d?.metadata ?? {}) as { title?: string; markdown?: string; status?: string; refresh?: { kind?: string } }
   const title = m.refresh?.kind === "links" ? `The broken links fixed on “${m.title ?? "your page"}”` : m.refresh ? `An update to your page “${m.title ?? "your page"}”` : `A new post for your website: “${m.title ?? "New post"}”`
   return d ? { title, text: m.markdown ?? "", done: m.status === "published" } : null
+}
+
+/** The owner changed my draft before approving it: keep what changed (lib/learning/store.ts). Never throws. */
+async function learnEdit(userId: string, kind: "review" | "gbp", itemId: string, before: string | null, after: string): Promise<void> {
+  try {
+    const { recordEdit } = await import("@/lib/learning/store")
+    await recordEdit(userId, kind, itemId, before, after)
+  } catch { /* learning never blocks an approval */ }
 }

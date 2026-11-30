@@ -34,7 +34,7 @@ Payment Information: We do not store your full payment card details. Payment tra
 
 AI Content Data: Business information and prompts submitted to generate AI content on your behalf, including queries sent to the Anthropic Claude API.
 
-Your Customers' Contact Details: If you ask Alphaa to request a review from one of your customers, we process the first name and email address or phone number you provide to send that one request (email is sent through Resend; for a phone number we only prepare a message for you to send). We don't keep the email address or phone number itself — only a one-way fingerprint of it, so the same person isn't asked twice within 90 days — and we use it for no other purpose.
+Your Customers' Contact Details: Alphaa does not send review requests or any other email or text to your customers. When you ask for a review request, we write the message and you send it yourself: as a draft in your own email platform, from your own phone, or as a printed QR code. We do not ask for, receive or store your customers' names, email addresses or phone numbers for this. (Until November 30, 2026, a review request could be emailed through Alphaa on your instruction; for those we kept only a one-way fingerprint of the address so the same person was not asked twice, and an opt-out record where someone unsubscribed.)
 
 Your Customer Emails: Alphaa writes emails for your customers. It does not send them and does not keep a list of your customers' email addresses: your own email platform holds your list and sends your emails, or you copy an email into the tool you use. Lists you added before November 28, 2026 are no longer used, and we never add them to our own marketing or share them.
 

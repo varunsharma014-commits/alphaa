@@ -10,6 +10,7 @@ import type { IdeaRow, TrendRow, WorkingCard } from "@/lib/workspace/research"
 import type { Made } from "@/lib/workspace/make"
 import type { Need } from "@/lib/needs-rules"
 import { NeedConnection, waitingNeed } from "./NeedConnection"
+import { DraftFeedback } from "./learning/DraftFeedback"
 
 // X-Ray / Make my version / Write it: the hook, why it worked (from the data), my ready version
 // for the owner's brand, and ONE action. Autopilot on = "Add to Going out soon" (stoppable for up
@@ -140,6 +141,7 @@ export function ReadySheet({ source, make, flags, onClose }: { source: ReadySour
                 {made.kind === "site"
                   ? <div className="ax-md ax-reveal" dangerouslySetInnerHTML={{ __html: mdToHtml(made.text, { highlightPlaceholders: true }) }} />
                   : <div className="v ax-reveal" style={{ whiteSpace: "pre-line" }}>{made.text}</div>}
+                {made.id && made.kind !== "copy" && <DraftFeedback kind={made.kind === "site" ? "blog" : made.kind} itemId={made.id} topic={title} />}
               </>
             )}
           </div>

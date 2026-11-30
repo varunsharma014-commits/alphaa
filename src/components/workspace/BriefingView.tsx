@@ -22,6 +22,7 @@ import { ProofTop, SinceStrip } from "./ProofCards"
 import type { Need } from "@/lib/needs-rules"
 import "./briefing.css"
 import { PlanNoticesLive } from "./settings/PlanNotices"
+import { NoticedCard } from "./learning/LearnedRules"
 
 // Scheduled website posts open in the saved editor; the saved text is what the cron publishes.
 const DraftEditor = dynamic(() => import("@/components/editor/DraftEditor").then((m) => m.DraftEditor), { ssr: false })
@@ -194,6 +195,8 @@ export function BriefingView({ data, notice, lead }: { data: BriefingData; notic
       {lead}
 
       <ProofTop proof={data.proof} />
+      {/* Once per batch: style rules I learned from the owner's own edits (lib/learning). */}
+      <NoticedCard />
 
       {blockedGroups.length > 0 && (
         <div className="xb-needs" id="waiting">

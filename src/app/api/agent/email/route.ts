@@ -90,6 +90,8 @@ export async function POST(req: Request) {
         paragraphs: paragraphs.slice(0, 12),
         ...(row.c.cta && input.button?.trim() ? { cta: { ...row.c.cta, label: input.button.trim().slice(0, 40) } } : {}),
       })
+      // What I wrote vs what the owner made of it (lib/learning): facts they filled in, how they edit.
+      void import("@/lib/learning/store").then((m) => m.recordEdit(user.id, "email", row.id, [row.c.subject, ...row.c.paragraphs].join("\n\n"), [subject.slice(0, 80), ...paragraphs.slice(0, 12)].join("\n\n"))).catch(() => null)
       return reply("Saved your changes.")
     }
 

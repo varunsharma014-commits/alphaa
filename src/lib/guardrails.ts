@@ -249,7 +249,12 @@ registerOwnerBanned(bannedHere)
  * line checked by copyProblem()/checkAds() drops on a banned word (their own retry loops apply).
  */
 export async function withRules<T>(userId: string | null | undefined, channel: Channel, fn: () => Promise<T>): Promise<T> {
+  await primeKnownFacts(userId)
   return runWithRules(await getGuardrails(userId).catch(() => null), channel, fn)
+}
+async function primeKnownFacts(userId: string | null | undefined): Promise<void> {
+  if (!userId) return
+  try { await (await import("@/lib/learning/facts")).primeFacts(userId) } catch { /* facts are a bonus, never a blocker */ }
 }
 /** The same with the rules given (tests, or a caller that already has them). */
 export function runWithRules<T>(g: Guardrails | null, channel: Channel, fn: () => Promise<T>): Promise<T> {
@@ -278,6 +283,8 @@ export async function saveGuardrails(userId: string, raw: unknown): Promise<Guar
  * writer runs exactly as before.
  */
 export async function enforce<T>(userId: string | null | undefined, channel: Channel, write: () => Promise<T>, o: { texts: (t: T) => string[]; finish?: (t: T, g: Guardrails) => T; /** Tests: use these rules instead of the brand's. */ rules?: Guardrails | null }): Promise<T> {
+  // What I know about the business is loaded for the writer about to run (lib/learning/facts.ts; factsOf reads it).
+  if (o.rules === undefined) await primeKnownFacts(userId)
   const g = o.rules !== undefined ? o.rules : await getGuardrails(userId).catch(() => null)
   if (!g) return write()
   const ctx: Ctx = { g, channel, note: null }

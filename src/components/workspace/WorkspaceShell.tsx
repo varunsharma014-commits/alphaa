@@ -21,6 +21,8 @@ import type { ShellData } from "@/lib/workspace/shell"
 import { Check, Icon, SendArrow, type IconName } from "./icons"
 import { CreditsSheet } from "./CreditsSheet"
 import { BannedWordConfirm } from "./BannedWordConfirm"
+import { WhySheet } from "./learning/DraftFeedback"
+import { LearnedToast } from "./learning/LearnedToast"
 import { RoleContext, useMemberFetchNotice } from "./role"
 import { can, ROLE_LABEL } from "@/lib/team/permissions"
 import { isStageRoute } from "@/lib/workspace/stage-routes"
@@ -422,6 +424,8 @@ export function WorkspaceShell({ data, theme: initialTheme, admin, children, sho
         <AutoApproveModal pro={data.planPro} growth={data.pro} />
         <CreditsSheet />
         <BannedWordConfirm />
+        <WhySheet />
+        <LearnedToast />
       </div>
     </div>
     </RoleContext.Provider>

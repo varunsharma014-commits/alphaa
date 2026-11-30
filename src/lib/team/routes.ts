@@ -46,7 +46,6 @@ export const ROUTE_POLICY: Entry[] = [
   entry("POST", "/api/agent/questions", "create"), // ask the tracked questions now
   entry("PUT", "/api/agent/questions", "settings"), // change which questions I track
   entry("POST", "/api/agent/repurpose", "create"), // drafts only; everything waits in the queues
-  entry("POST", "/api/agent/review-request", "publish"), // sends a customer an email or text
   entry("POST", "/api/agent/settings", "settings"),
   entry("POST", "/api/agent/setup", "settings"),
   entry("POST", "/api/agent/share", "publish"), // a public win page
@@ -113,9 +112,12 @@ export const ROUTE_POLICY: Entry[] = [
   entry("PUT", "/api/workspace/drafts/:id", "self"), // create; a non-publisher's edit takes it off the schedule
   entry("POST", "/api/workspace/drafts/:id/revisions/:id", "create"), // restore a version (a draft edit)
   entry("PUT", "/api/workspace/drafts/:id/onpage", "create"), // the draft's summary (excerpt)
+  entry("POST", "/api/workspace/facts", "settings"), // what I know about the business: add / edit / delete facts and key dates
+  entry("POST", "/api/workspace/feedback", "create"), // thumbs and reasons on a draft (changes no work)
   entry("POST", "/api/workspace/first-run", "view"), // dismiss the first-run screen (hides a card, changes no work)
   entry("POST", "/api/workspace/hold", "self"), // stop = review; undo = publish
   entry("POST", "/api/workspace/keywords", "create"), // refresh keyword numbers (paid data) / pin a search for the topic plan
+  entry("POST", "/api/workspace/learning", "settings"), // Keep / Don't do that on a learned style rule
   entry("POST", "/api/workspace/make", "create"),
   entry("POST", "/api/workspace/meta-partner", "self"), // send = publish (emails the steps); find/connect/disconnect = connect
   entry("POST", "/api/workspace/needs", "self"), // undo/handoff = publish; skip/unskip = connect; ads = ads (lib/needs.ts)
@@ -124,6 +126,8 @@ export const ROUTE_POLICY: Entry[] = [
   entry("POST", "/api/workspace/promote", "ads"), // promote a post on Meta / LinkedIn (spends)
   entry("POST", "/api/workspace/refresh", "self"), // draft/links/get = create; publish/schedule = publish
   entry("POST", "/api/workspace/restyle", "create"),
+  entry("POST", "/api/workspace/review-ask", "self"), // link = settings; push (a draft in their email platform) = publish
+  entry("POST", "/api/workspace/review-posts", "create"), // a review becomes a social post draft
   entry("POST", "/api/workspace/roas", "self"), // won/unwon (sales data) = create; uploads = ads
   entry("POST", "/api/workspace/schedule", "self"), // publish, approve or submit by role
   entry("POST", "/api/workspace/site-post", "self"), // same

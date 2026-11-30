@@ -7,6 +7,7 @@ import { toast } from "@/lib/workspace/events"
 import { Button, EmptyState, Field, Glyph, PageHeader, Pill, PlanGate, SectionHeader, Segmented, Sheet, StatRow, StatTile, TextInput, When, useConfirm } from "./ui"
 import { GoogleListingConnect } from "./GoogleListingConnect"
 import "./detail.css"
+import { DraftFeedback, askWhy } from "./learning/DraftFeedback"
 
 // Google listing posts (/dashboard/posts; /dashboard/content-plan redirects here). Drafts waiting for
 // the owner's OK first, then what's scheduled, then what went out. Real GbpPost rows only.
@@ -50,6 +51,8 @@ function PostCard({ p, onChanged }: { p: ListingPost; onChanged: () => void }) {
       const res = await fetch(`/api/gbp/posts/${p.id}`, { method: "DELETE" })
       if (!res.ok) throw new Error("delete")
       toast("Draft discarded")
+      // One tap on why helps me write the next one (lib/learning).
+      askWhy({ kind: "gbp", itemId: p.id, topic: p.content.split(/[.!?\n]/)[0].slice(0, 120) })
       onChanged()
     } catch { toast("I couldn’t discard it just now. Try again in a minute.") } finally { setBusy(null) }
   }
@@ -73,6 +76,7 @@ function PostCard({ p, onChanged }: { p: ListingPost; onChanged: () => void }) {
           <Button variant="ghost" loading={busy === "discard"} disabled={busy === "post"} onClick={discard}>Delete</Button>
         </div>
       )}
+      {p.status === "draft" && <DraftFeedback kind="gbp" itemId={p.id} topic={p.content.split(/[.!?\n]/)[0].slice(0, 120)} compact />}
       {error && <p className="xp-err">{error}</p>}
       {node}
     </article>

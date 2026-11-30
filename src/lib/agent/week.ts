@@ -30,6 +30,8 @@ import { listAccounts, createPost } from "@/lib/social/store"
 import { PLATFORM_NAME } from "@/lib/social/types"
 import { bestFor, nextOnWeekday, type BestTimes, type Channel } from "@/lib/calendar/best-time"
 import { getBestTimes } from "@/lib/calendar/best-time-data"
+import { plannerExtras } from "@/lib/learning/planner"
+import { primeFacts } from "@/lib/learning/facts"
 
 const anthropic = claudeFor("week-run")
 
@@ -93,6 +95,7 @@ const PlanSchema = z.object({
 async function plan(userId: string, ctx: { insights: Insights | null; trends: Trend[]; voice: string | null; google: boolean; social: boolean }): Promise<WeekItem[]> {
   const user = await db.user.findUnique({ where: { id: userId }, select: { businessName: true, businessType: true, city: true } })
   const recent = await db.mockActivity.findMany({ where: { userId, type: { in: ["post_draft", "draft_written"] } }, orderBy: { createdAt: "desc" }, take: 20, select: { title: true } })
+  const learn = await plannerExtras(userId)
   const facts = [
     ...(ctx.insights ? [...ctx.insights.working, ...ctx.insights.notWorking, ...ctx.insights.niche] : []),
     ...ctx.trends.map((t, i) => ({ key: `trend:web:${i + 1}`, text: `${t.title}${t.when ? ` (${t.when})` : ""}: ${t.why}` })),
@@ -100,6 +103,8 @@ async function plan(userId: string, ctx: { insights: Insights | null; trends: Tr
     ...(await trendFacts(userId).catch(() => [])),
     // Optional: posts and ads doing well in the owner's niche this week (lib/niche-posts.ts).
     ...(ctx.social ? await nicheFacts(userId).catch(() => []) : []),
+    // What I learned (lib/learning/planner.ts): dates and busy seasons coming up, what customers praise in reviews.
+    ...learn.facts,
   ]
   const ideas = ctx.insights?.ideas ?? []
   const want = [`1 blog post`, ctx.google ? `2 Google posts (on Monday, Tuesday, Thursday or Friday)` : null, ctx.social ? `3 social posts` : null].filter(Boolean).join(", ")
@@ -117,7 +122,7 @@ Create exactly: ${want}. Spread them across the next 7 days.
 Each piece must build on the facts: what's working (do more of it), what isn't (fix it), what competitors or AI answers show customers want, or something timely this week (keys trend:web:… = this week's news and events, trend:rise:… = Google searches rising in the niche, trend:forum:… = forum threads customers are replying to). Prefer the ideas already suggested when they fit. Mix topics; don't repeat recent pieces: ${recent.map((r) => r.title).join("; ") || "none"}.
 Write "why" to the business owner ("your page", "you rank"), never "we" or "our", and never mention the fact keys. Keep titles under 70 characters. In "why", use only numbers that appear in the facts you cite. Titles must not promise facts the data doesn't give (prices, hours, offers). Never say "best", "#1" or "leading".
 ${ctx.voice ? `\n${ctx.voice}\n` : ""}Facts keyed niche:… are other accounts' posts doing well in this niche: use them only to shape a social post's format or angle, never copy them or name those accounts. Facts keyed trend:rise:… and trend:forum:… are what customers search for and ask about right now: a good blog or Google post answers one; never quote a forum thread or name its posters.
-
+${learn.prompt ? `${learn.prompt}\n` : ""}
 FACTS (key: text)
 ${facts.map((f) => `${f.key}: ${f.text}`).join("\n") || "none"}
 
@@ -132,6 +137,8 @@ ${ideas.map((i) => `- [${i.format}] ${i.title}: ${i.why}`).join("\n") || "none"}
       const allowed = new Set(keys.flatMap((k) => numbers(byKey.get(k)!)))
       if (numbers(i.why).some((x) => !allowed.has(x))) return []
       if (/\b(best|#1|leading)\b/i.test(`${i.title} ${i.why}`)) return []
+      // A topic the owner called "not relevant" twice is never proposed again.
+      if (learn.skip(i.title)) return []
       return [{ kind: i.kind, day: i.day, title: i.title.trim().slice(0, 90), why: i.why.trim().slice(0, 300), status: "writing" as const }]
     })
     if (items.length) return items.slice(0, 6)
@@ -139,7 +146,7 @@ ${ideas.map((i) => `- [${i.format}] ${i.title}: ${i.why}`).join("\n") || "none"}
     console.error("[week] plan failed", err instanceof Error ? err.message : err)
   }
   // Fallback: the ideas from the numbers.
-  return ideas.filter((i) => (i.format !== "google" || ctx.google) && (i.format !== "social" || ctx.social)).slice(0, 4)
+  return ideas.filter((i) => (i.format !== "google" || ctx.google) && (i.format !== "social" || ctx.social) && !learn.skip(i.title)).slice(0, 4)
     .map((i, k) => ({ kind: i.format, day: ["Monday", "Tuesday", "Thursday", "Friday"][k], title: i.title, why: i.why, status: "writing" as const }))
 }
 
@@ -175,7 +182,8 @@ async function runWeek(userId: string, id: string, run: WeekRun, opts: { draftOn
 
   // 1. Brand + voice
   const [brand, voice] = await Promise.all([ensureBrandKit(userId).catch(() => null), ensureVoice(userId).catch(() => null)])
-  const voiceStr = voice ? voiceText(voice) : null
+  // The voice + what I know about the business (owner-confirmed facts), for the Google updates written below.
+  const voiceStr = [voice ? voiceText(voice) : null, await primeFacts(userId)].filter(Boolean).join("\n\n") || null
   await done()
 
   // 2 + 3. The numbers, and what's happening this week (in parallel; the web search is the slow one).

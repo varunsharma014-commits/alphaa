@@ -1,0 +1,60 @@
+/* "The app learns" (components/workspace/learning): facts, learned rules, draft feedback, review
+   requests and review quote cards. Every rule under .ax; classes xl-*. */
+.ax .xl-list { display: flex; flex-direction: column; gap: 8px; }
+.ax .xl-group { font-size: var(--x-fs-xs); font-weight: 650; letter-spacing: 0.04em; text-transform: uppercase; color: var(--x-mut); margin: 10px 0 2px; }
+.ax .xl-group:first-child { margin-top: 0; }
+.ax .xl-fact { display: flex; gap: 12px; align-items: flex-start; padding: 12px 14px; border-radius: var(--x-r-sm); background: var(--x-soft, rgba(0, 0, 0, 0.035)); }
+.ax .xl-fact__b { flex: 1; min-width: 0; }
+.ax .xl-fact__l { font-size: var(--x-fs-xs); color: var(--x-mut); }
+.ax .xl-fact__v { font-size: var(--x-fs-md); line-height: 1.45; overflow-wrap: anywhere; }
+.ax .xl-fact__m { font-size: var(--x-fs-xs); color: var(--x-mut); margin-top: 2px; }
+.ax .xl-fact__a { display: flex; gap: 6px; flex-shrink: 0; }
+.ax .xl-form { display: flex; flex-direction: column; gap: 12px; padding: 14px; border-radius: var(--x-r-sm); border: 1px solid var(--x-line, rgba(0, 0, 0, 0.08)); }
+.ax .xl-row { display: flex; flex-wrap: wrap; gap: 8px; align-items: center; }
+.ax .xl-mut { color: var(--x-mut); font-size: var(--x-fs-sm); line-height: 1.5; }
+.ax .xl-date { display: grid; grid-template-columns: minmax(0, 1fr) 150px 90px; gap: 10px; align-items: end; }
+
+.ax .xl-rule { display: flex; flex-direction: column; gap: 8px; padding: 12px 14px; border-radius: var(--x-r-sm); background: var(--x-soft, rgba(0, 0, 0, 0.035)); }
+.ax .xl-rule__n { font-size: var(--x-fs-md); font-weight: 600; line-height: 1.4; }
+.ax .xl-rule__r { font-size: var(--x-fs-sm); color: var(--x-mut); line-height: 1.45; }
+.ax .xl-rule.off .xl-rule__n { text-decoration: line-through; color: var(--x-mut); font-weight: 500; }
+.ax .xl-noticed { padding: 18px; display: flex; flex-direction: column; gap: 12px; }
+.ax .xl-noticed h3 { font-size: var(--x-fs-lg); font-weight: 650; margin: 0; }
+
+/* Thumbs + one-tap reasons under a draft. */
+.ax .xl-fb { display: flex; flex-direction: column; gap: 10px; }
+.ax .xl-fb__q { display: flex; align-items: center; gap: 8px; font-size: var(--x-fs-sm); color: var(--x-mut); }
+.ax .xl-thumb { width: 36px; height: 36px; border-radius: 999px; display: inline-flex; align-items: center; justify-content: center; border: 1px solid var(--x-line, rgba(0, 0, 0, 0.1)); background: transparent; color: inherit; cursor: pointer; transition: background 0.15s var(--x-ease, ease), border-color 0.15s var(--x-ease, ease); }
+.ax .xl-thumb:hover { background: rgba(0, 0, 0, 0.05); }
+.ax .xl-thumb:focus-visible { outline: 2px solid var(--x-focus, #0a66ff); outline-offset: 2px; }
+.ax .xl-thumb[aria-pressed="true"] { background: var(--x-gbg, #e8f7ee); border-color: transparent; color: var(--x-ok-ink, #146c36); }
+.ax .xl-thumb.down[aria-pressed="true"] { background: var(--x-abg, #fff4dd); color: var(--x-warn-ink, #8a5a00); }
+.ax .xl-reasons { display: flex; flex-wrap: wrap; gap: 8px; }
+.ax .xl-reason { min-height: 36px; padding: 6px 14px; border-radius: 999px; border: 1px solid var(--x-line, rgba(0, 0, 0, 0.12)); background: transparent; font: inherit; font-size: var(--x-fs-sm); color: inherit; cursor: pointer; }
+.ax .xl-reason:hover { background: rgba(0, 0, 0, 0.05); }
+.ax .xl-reason:focus-visible { outline: 2px solid var(--x-focus, #0a66ff); outline-offset: 2px; }
+.ax .xl-reason[aria-pressed="true"] { background: var(--x-ink, #111); border-color: transparent; color: #fff; }
+
+/* Review requests + reviews as content. */
+.ax .xl-ask { display: grid; grid-template-columns: minmax(0, 1fr) 220px; gap: 18px; align-items: start; }
+.ax .xl-ask__msg { white-space: pre-line; font-size: var(--x-fs-md); line-height: 1.55; padding: 14px 16px; border-radius: var(--x-r-sm); background: var(--x-soft, rgba(0, 0, 0, 0.035)); overflow-wrap: anywhere; }
+.ax .xl-qr { display: flex; flex-direction: column; gap: 10px; align-items: center; text-align: center; }
+.ax .xl-qr svg { width: 100%; max-width: 200px; height: auto; border-radius: 12px; border: 1px solid var(--x-line, rgba(0, 0, 0, 0.08)); }
+.ax .xl-link { font-size: var(--x-fs-sm); overflow-wrap: anywhere; color: var(--x-mut); }
+.ax .xl-themes { display: flex; flex-wrap: wrap; gap: 8px; }
+.ax .xl-quotes { display: grid; grid-template-columns: repeat(auto-fill, minmax(260px, 1fr)); gap: 12px; }
+.ax .xl-quote { display: flex; flex-direction: column; gap: 10px; padding: 16px; }
+.ax .xl-quote q { font-size: var(--x-fs-md); line-height: 1.5; quotes: "“" "”"; }
+.ax .xl-quote__who { font-size: var(--x-fs-sm); color: var(--x-mut); }
+.ax .xl-stack { display: flex; flex-direction: column; gap: 14px; }
+.ax .xl-pad { padding: 18px; }
+
+@media (max-width: 720px) {
+  .ax .xl-ask { grid-template-columns: minmax(0, 1fr); }
+  .ax .xl-date { grid-template-columns: minmax(0, 1fr) minmax(0, 1fr); }
+  .ax .xl-date > :first-child { grid-column: 1 / -1; }
+  .ax .xl-fact { flex-wrap: wrap; }
+  .ax .xl-fact__a { width: 100%; }
+  .ax .xl-thumb { width: 44px; height: 44px; }
+  .ax .xl-reason { min-height: 44px; }
+}

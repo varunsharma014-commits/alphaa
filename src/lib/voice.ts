@@ -12,6 +12,8 @@ import { safeFetch } from "@/lib/safe-fetch"
 import { claudeFor } from "@/lib/claude"
 import { getAgentSettings, saveAgentSettings } from "@/lib/agent/settings"
 import { guardrailPromptHere } from "@/lib/guardrails"
+import { learnedText } from "@/lib/learning/rules"
+import { primeFacts } from "@/lib/learning/facts"
 
 const anthropic = claudeFor("voice")
 
@@ -40,6 +42,8 @@ export type Voice = {
   pickedAt?: string
   /** Writing rules the owner applied from their brand book (lib/library), followed in every prompt. */
   rules?: string[]
+  /** Style rules learned from the owner's own edits and feedback, each with the edits behind it (lib/learning). "off" ones are never used. */
+  learned?: import("@/lib/learning/rules").LearnedRule[]
 }
 
 const UA = "Mozilla/5.0 (Macintosh; Intel Mac OS X 10_15_7) AppleWebKit/537.36 (KHTML, like Gecko) Chrome/126 Safari/537.36"
@@ -195,6 +199,8 @@ export function voiceText(v: Voice): string {
     v.phrases.length ? `Words they use: ${v.phrases.map((p) => `"${p}"`).join(", ")}.` : "",
     v.avoid.length ? `Avoid: ${v.avoid.join("; ")}.` : "",
     v.rules?.length ? `From the owner's brand book (follow these):\n${v.rules.map((r) => `- ${r}`).join("\n")}` : "",
+    // What I learned from their edits and feedback (lib/learning): rules in use, never ones they turned off.
+    learnedText(v.learned),
     // The owner's brand guardrails, while a writer runs inside lib/guardrails.ts enforce().
     guardrailPromptHere(),
   ].filter(Boolean).join("\n")
@@ -202,9 +208,12 @@ export function voiceText(v: Voice): string {
 
 /** The saved voice as prompt text, or null if I haven't learned it yet. */
 export async function voiceFor(userId: string): Promise<string | null> {
-  const s = await getAgentSettings(userId)
-  const base = s.voice ? voiceText(s.voice) : guardrailPromptHere() || null
-  return [base, factsPrompt(s.facts)].filter(Boolean).join("\n\n") || null
+  const v = (await getAgentSettings(userId)).voice
+  // What I know about the business (lib/learning/facts.ts) rides along, so every writer that asks
+  // for the voice also gets the owner's confirmed facts and never has to leave a [placeholder] for them.
+  const known = await primeFacts(userId)
+  const voice = v ? voiceText(v) : guardrailPromptHere() || null
+  return [voice, known].filter(Boolean).join("\n\n") || null
 }
 
 /**
@@ -226,7 +235,7 @@ export async function ensureVoice(userId: string, opts: { force?: boolean } = {}
   // Re-reading the site keeps what the owner already chose.
   const keep = opts.force && s.voice?.pickedAt ? { style: s.voice.style, custom: s.voice.custom, chosen: s.voice.chosen === "custom" ? "custom" : v.chosen, pickedAt: s.voice.pickedAt } : {}
   // Brand book rules the owner applied stay too.
-  const next = { ...v, ...keep, ...(s.voice?.rules?.length ? { rules: s.voice.rules } : {}) }
+  const next = { ...v, ...keep, ...(s.voice?.rules?.length ? { rules: s.voice.rules } : {}), ...(s.voice?.learned?.length ? { learned: s.voice.learned } : {}) }
   await saveAgentSettings(userId, { voice: next })
   await db.mockActivity.create({ data: { userId, type: "voice_learned", title: "Learned how your business sounds from your website", metadata: { read: v.read, options: v.options.map((o) => o.name) } } })
   return next

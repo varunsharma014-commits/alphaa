@@ -602,16 +602,10 @@ export function DashboardAgent({
         return
       }
       case "review-ask": {
-        const formId = mid("review")
-        pending.current[formId] = { kind: "review" }
-        push(userMsg(chip.label), agent([
-          { kind: "text", text: "Who should I ask? Everyone gets the same friendly note, because Google doesn’t allow asking only happy customers." },
-          { kind: "form", formId, fields: [
-            { name: "name", label: "Their first name", type: "text", placeholder: "Maria", required: true },
-            { name: "contact", label: "Email or mobile number", type: "text", placeholder: "maria@example.com or (555) 123-4567", required: true },
-            { name: "consent", label: "They’re a real customer and happy to hear from me.", type: "checkbox", required: true },
-          ], cta: "Ask for a review", fine: "Email goes from your business name, and replies come to you. For a mobile number, I write the text and you send it from your phone. I never ask the same person twice." },
-        ]))
+        // Review requests (2026-11-30): I write the request, the business sends it (their email
+        // platform, their own phone, or a QR card). Nothing is sent from here any more.
+        push(userMsg(chip.label), agent([{ kind: "text", text: "I’ve written the request for you: an email for your own email platform, a short text for your phone, and a QR card for your counter. Everyone gets the same friendly ask, because Google doesn’t allow asking only happy customers." }]))
+        router.push("/dashboard/reviews#ask")
         return
       }
       case "profile-add":
@@ -872,31 +866,6 @@ export function DashboardAgent({
       if (!ok) return friendlyError(data.error, "That doesn’t look like a link. Paste the full address, starting with https://.")
       push(agent([{ kind: "text", text: "Got it. Now I can ask customers for reviews." }, { kind: "chips", items: [{ label: "Ask a customer for a review", action: { type: "review-ask" }, primary: true }] }]))
       return null
-    }
-    const { ok, data } = await post<{ via?: "email" | "sms"; smsHref?: string; message?: string; needLink?: boolean }>("/api/agent/review-request", { name: values.name, contact: values.contact, consent: values.consent === true })
-    if (data.needLink) {
-      const fid = mid("revlink")
-      pending.current[fid] = { kind: "review-link" }
-      push(agent([
-        { kind: "text", text: "I need your Google review link first. Connect Google and I’ll fetch it, or paste it here. You’ll find it on your Google listing under “Ask for reviews”." },
-        { kind: "form", formId: fid, fields: [{ name: "link", label: "Your Google review link", type: "url", placeholder: "https://g.page/r/…", required: true }], cta: "Save it" },
-      ]))
-      return null
-    }
-    if (!ok) return friendlyError(data.error, "That didn’t work. Try again.")
-    const first = String(values.name).split(/\s+/)[0]
-    if (data.via === "sms" && data.smsHref) {
-      push(agent([
-        { kind: "text", text: `Here’s the text for ${first}. It comes from your own number, so they know it’s you.` },
-        { kind: "doc", title: `Text to ${first}`, meta: "ready to send", text: data.message ?? "" },
-        { kind: "chips", items: [
-          { label: "Open in Messages", action: { type: "link", href: data.smsHref }, primary: true },
-          { label: "Copy it", action: { type: "copy", text: data.message ?? "", done: "Copied." } },
-          { label: "Ask someone else", action: { type: "review-ask" } },
-        ] },
-      ]))
-    } else {
-      push(agent([{ kind: "text", text: `Sent. ${first} will get a short note from your business with your review link. Replies come to you.` }, { kind: "chips", items: [{ label: "Ask someone else", action: { type: "review-ask" }, primary: true }] }]))
     }
     return null
   }

@@ -26,6 +26,7 @@ export const PRO_FEATURES = [
   "3 branded social posts a week for Facebook, Instagram and LinkedIn, ready to publish in one tap",
   "4 Google posts a week on your listing",
   "Replies to your Google reviews, in your voice",
+  "Review requests written for you to send, with your review link and a QR card for your counter",
   "Customer emails written for you, ready to send in your email platform (Klaviyo, Mailchimp, Brevo…)",
   "See which calls, emails and forms your marketing brought in",
   "4 blog posts a month and 20 customer questions checked every week",

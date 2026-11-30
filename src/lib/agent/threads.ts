@@ -78,8 +78,8 @@ const ENGINE_NAME: Record<string, string> = { chatgpt: "ChatGPT", gemini: "Gemin
 const askForReviews = (hasReviews: boolean): Message =>
   agent([
     { kind: "text", text: hasReviews ? "Want more of them? Reviews are one of the strongest things AI weighs before naming a business." : "Reviews are one of the strongest things AI weighs before naming a business, so let’s get you some." },
-    { kind: "text", text: "Give me a customer’s name and their email or mobile. I’ll send a short, friendly ask with your Google review link, or write the text for you to send from your own phone." },
-    { kind: "chips", items: [{ label: "Ask a customer for a review", action: { type: "review-ask" }, primary: true }] },
+    { kind: "text", text: "I write the request and you send it: as a draft in your own email platform, as a text from your phone, or on a QR card at your counter. Everyone gets the same friendly ask." },
+    { kind: "chips", items: [{ label: "Ask customers for reviews", action: { type: "review-ask" }, primary: true }] },
   ], "rv-ask")
 
 export async function buildThread(topic: Topic, userId: string): Promise<Thread> {

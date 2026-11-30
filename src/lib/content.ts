@@ -18,6 +18,8 @@ import { BODY_PLATFORMS, type BodyPlatform } from "@/lib/creative/hooks"
 import { recentTriggers } from "@/lib/creative/recent"
 import type { TriggerCounts } from "@/lib/creative/rotation"
 import { listAccounts } from "@/lib/social/store"
+import { factsCached, primeFacts } from "@/lib/learning/facts"
+import { FACTS_HEADER } from "@/lib/learning/facts-rules"
 export type { WrittenSocial }
 
 const anthropic = claudeFor("blog")
@@ -38,6 +40,10 @@ export function factsOf(user: U, voice?: string | null): string {
     user.voiceDescription ? `About them (their words): ${user.voiceDescription}` : "",
     voice ?? "",
     user.topicsToAvoid ? `Avoid: ${user.topicsToAvoid}` : "",
+    // What the owner confirmed, their profile and their own site say (lib/learning/facts.ts): the
+    // same gap never comes back as a [placeholder], and number checks treat these as sources.
+    // voiceFor() already carries the block; add it here only when the voice text doesn't.
+    voice?.includes(FACTS_HEADER) ? "" : factsCached(user.id),
   ].filter(Boolean).join("\n")
 }
 
@@ -91,6 +97,7 @@ async function writePostUnmetered(user: U, topic?: string, opts: { noPlaceholder
   // Write in the owner's chosen voice (learned from their own words the first time).
   const learned = await ensureVoice(user.id).catch(() => null)
   const voice = learned ? voiceText(learned) : null
+  await primeFacts(user.id)
   let t = topic
   let cluster = opts.cluster ?? null
   let gapId = opts.gapId ?? null

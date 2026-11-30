@@ -9,6 +9,8 @@ import { WeeklyEmailCard } from "@/components/dashboard/WeeklyEmailCard"
 import { useCan, useRole } from "@/components/workspace/role"
 import { toast } from "@/lib/workspace/events"
 import { SettingsTabs } from "./SettingsTabs"
+import { FactsCard } from "@/components/workspace/learning/FactsCard"
+import { LearnedRulesCard } from "@/components/workspace/learning/LearnedRules"
 import "./settings.css"
 
 // Your business: what I know about the business (GET/PATCH /api/user/onboarding-progress, partial
@@ -94,6 +96,9 @@ export function BusinessView() {
             </>
           )}
         </SettingsSection>
+
+        <FactsCard />
+        <LearnedRulesCard />
 
         {owner && <WeeklyEmailCard />}
         <TeamCard />

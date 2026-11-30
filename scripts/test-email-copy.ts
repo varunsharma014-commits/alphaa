@@ -42,7 +42,6 @@ async function main() {
   const { buildConvertFallback, CONVERT_DAYS, leadBrief, convertBrief, guaranteeSentence } = await import("../src/lib/personal/briefs")
   const { copyToText, bodyWords, validateDraft } = await import("../src/lib/personal/writer")
   const { abandonedCheckoutCopy } = await import("../src/lib/abandoned-checkout")
-  const { reviewRequestEmail } = await import("../src/lib/review-request-email")
   const { subjects } = await import("../src/lib/email")
   const { COMPANY_POSTAL } = await import("../src/emails/copy")
   const { readFileSync } = await import("node:fs")
@@ -155,12 +154,6 @@ async function main() {
     assert.equal(subjects.connectNudge({ isSecondNudge: true, postsWaiting: 4 }), "4 Google posts are written and waiting.")
     assert.equal(subjects.win({ engine: "ChatGPT", businessName: "CoolAir Pro" }), "ChatGPT now names CoolAir Pro.")
     assert.equal(subjects.reconnect(), "Google signed me out. 30 seconds to fix.")
-  })
-
-  await test("review request: written as the business, footer with address + unsubscribe", () => {
-    const m = reviewRequestEmail({ first: "Dan", business: "CoolAir Pro", owner: "James Carter", city: "Austin", link: "https://g.page/r/x", address: COMPANY_POSTAL, unsubscribeUrl: "https://alphaa.app/unsubscribe?s=r_x&t=y" })
-    assert.ok(m.html.includes("1000 Innovation Drive") && m.html.includes("Unsubscribe") && m.text.includes("Unsubscribe:"))
-    houseRules("review request", m.text.replace(/https?:\/\/\S+/g, ""), { we: true })
   })
 
   await test("lifecycle: paying Pro and up only for the listing reminder; unsubscribed people get nothing; members get their own link", () => {

@@ -25,7 +25,7 @@ These Terms constitute a binding legal agreement between you (or the business en
 • Weekly Automated Reports — scheduled email reports summarizing your visibility scores, AI citation tracking, and optimization activity.
 • Visibility Tracking — monitoring of your business's appearance and mention frequency across ChatGPT, Claude, Gemini and Perplexity.
 • Website Changes — with your approval, publishing content, structured data, llms.txt and robots.txt rules to your website through the Alphaa Connector plugin (for WordPress) or the Alphaa app for Shopify or Webflow that you install and authorize, by emailing instructions to a person you designate, or by Alphaa staff on the Full Service plan. Nothing is published to your website without your approval (or, on plans that offer it, the auto-publish setting you turn on), and changes made through a connection can be undone from your dashboard.
-• Review Requests — sending review request messages, on your instruction, to customers you identify. You are responsible for having each customer's permission to contact them and for complying with the review platform's policies.
+• Review Requests — writing review request messages for you to send yourself, from your own email platform or phone, or as a printed QR code. Alphaa does not send them. You are responsible for having each customer's permission to contact them and for complying with the review platform's policies (for example, asking every customer the same way and offering nothing in return).
 
 Some features require you to connect a Google Business Profile or your website; the Service may also use your website URL and other business information you provide. The features included vary by subscription plan.`,
   },

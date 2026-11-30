@@ -53,6 +53,7 @@ async function writeCampaignUnmetered(userId: string, opts: { topic?: string; av
   }
   const voice = await voiceFor(userId).catch(() => null)
   const topic = opts.topic?.trim().slice(0, 600) || undefined
+  const known = await (await import("@/lib/learning/facts")).primeFacts(userId)
   const facts = [
     `BUSINESS: ${biz}`,
     user.businessType ? `TYPE: ${user.businessType}` : null,
@@ -60,6 +61,8 @@ async function writeCampaignUnmetered(userId: string, opts: { topic?: string; av
     user.voiceDescription?.trim() ? `ABOUT (the owner's description): ${user.voiceDescription.trim().slice(0, 800)}` : null,
     topic ? `THE OWNER'S NOTE FOR THIS EMAIL: ${topic}` : null,
     opts.context?.trim() ? `WHAT THE LINKED PAGE SAYS (its own words, already checked): ${opts.context.trim().slice(0, 1500)}` : null,
+    // What the owner confirmed about the business (lib/learning/facts.ts): usable facts, and their numbers are allowed.
+    known || null,
     links.length ? `LINKS:\n${links.map((l, i) => `${i}: ${l.label} ${l.url}`).join("\n")}` : null,
   ].filter(Boolean).join("\n")
   const year = new Date().getFullYear()

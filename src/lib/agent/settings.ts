@@ -100,6 +100,8 @@ export type AgentSettings = {
   facts?: import("@/lib/chat/memory").BusinessFact[]
   /** "What I know from our chats": standing preferences and corrections the owner confirmed (lib/chat/memory.ts). */
   chatMemory?: { notes: import("@/lib/chat/memory").ChatNote[]; at?: string }
+  /** What I know about the business beyond the profile: hours, prices, team, policies, key dates. Owner facts win (lib/learning/facts.ts; it also shows the chat facts above in the same list). */
+  known?: import("@/lib/learning/facts-rules").FactStore
   /** Last on-demand refresh of keyword data / backlinks (max once a day each). */
   seoData?: { keywordsAt?: string; backlinksAt?: string }
   /** Proof of value (lib/proof): the owner's own hourly rate for the "about N hours of work" line (default $40, a stated assumption), and when the daily proof pass last ran. */

@@ -89,6 +89,17 @@ async function ensureOriginal(userId: string, r: NonNullable<Awaited<ReturnType<
   await addRevision(userId, r.id, { markdown: m.markdown!, title: m.title, by: m.editedBy ?? "agent", reason: "original" }, m.editedAt ? undefined : r.createdAt)
 }
 
+/** Compare my newest version of this draft (the original, or my last rewrite) with the owner's text. Never throws. */
+async function learnFromOwnerVersion(userId: string, draftId: string, markdown: string): Promise<void> {
+  try {
+    const mine = await db.mockActivity.findFirst({ where: { userId, type: REVISION_TYPE, AND: [{ metadata: { path: ["draftId"], equals: draftId } }, { metadata: { path: ["by"], equals: "agent" } }] }, orderBy: { createdAt: "desc" }, select: { metadata: true } })
+    const before = (mine?.metadata as RevMeta | null)?.markdown
+    if (!before) return
+    const { recordEdit } = await import("@/lib/learning/store")
+    await recordEdit(userId, "blog", draftId, before, markdown)
+  } catch { /* learning never blocks a save */ }
+}
+
 export type SaveResult =
   | { ok: true; draft: SavedDraft; revisionId: string | null; /** A checkpoint was asked for but the text matched the newest version, so nothing new was kept. */ nothingNew?: boolean }
   | { ok: false; status: number; error: string; current?: SavedDraft }
@@ -129,6 +140,8 @@ export async function saveDraftText(
     // Same text + same reason as the newest version = nothing new to keep.
     if (last && lm && same(lm.markdown, markdown) && (lm.title ?? "") === title && (lm.reason === input.checkpoint || (input.checkpoint === "save" && lm.reason !== "publish"))) { revisionId = last.id; nothingNew = true }
     else revisionId = (await addRevision(userId, r.id, { markdown, title, by: input.by, reason: input.checkpoint, ...(input.restoredFrom ? { restoredFrom: input.restoredFrom } : {}) })).id
+    // The owner saved or published their version: learn from it (facts they filled in, how they edit). lib/learning.
+    if (input.by === "owner" && (input.checkpoint === "save" || input.checkpoint === "publish")) await learnFromOwnerVersion(userId, r.id, markdown)
   }
   return { ok: true, draft: shape(updated), revisionId, ...(nothingNew ? { nothingNew } : {}) }
 }
