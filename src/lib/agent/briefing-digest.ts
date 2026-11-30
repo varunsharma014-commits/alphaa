@@ -31,6 +31,7 @@ export function digestSection(b: Built): DigestSection {
     standing: b.standing ?? null,
     milestones: b.milestones ?? [],
     hoursLine: b.hoursLine ?? null,
+    weekPlan: b.weekPlan ?? null,
     openUrl: b.dashboardUrl,
   }
 }

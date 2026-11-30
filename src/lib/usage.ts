@@ -402,6 +402,18 @@ async function writeBatch(batch: [string, Day][]): Promise<void> {
   }
 }
 
+/**
+ * Streamed calls (client.messages.stream, used by the chat): the meter below only records an
+ * answer that comes back whole, so the caller hands over the final message's usage itself.
+ */
+export function meterStreamed(model: string, usage: unknown, feature: string): void {
+  recordTokens(model, (usage ?? undefined) as U | undefined, feature)
+}
+/** Before a streamed call: this brand's AI ceiling as a QuotaError (the meter would reject the call), else null. */
+export function aiBlocked(): QuotaError | null {
+  return aiGate(ctxKey())
+}
+
 /** Wraps client.messages.create (parse goes through it) to record token usage. */
 export function installUsageMeter(client: { messages: { create: unknown } }): void {
   const m = client.messages as unknown as { create: (...a: unknown[]) => unknown }

@@ -23,6 +23,8 @@ export type DigestSection = {
   milestones?: { title: string; shareUrl: string }[]
   /** "About 3 hours of work this week" (lib/proof). */
   hoursLine?: string | null
+  /** ONE link that approves this brand's whole week plan. */
+  weekPlan?: { url: string; count: number; summary: string } | null
   openUrl: string
 }
 
@@ -66,7 +68,7 @@ export default function BriefingDigestEmail({ firstName, preview, intro, section
                   {s.top.text && <Text style={draft}>{clip(s.top.text, 320)}</Text>}
                   {s.top.approveUrl ? (
                     <>
-                      <Button style={button} href={s.top.approveUrl}>Approve &amp; publish</Button>
+                      <Button style={button} href={s.top.approveUrl}>{s.top.approveLabel ?? "Approve & publish"}</Button>
                       <Text style={{ ...muted, margin: "10px 0 0" }}>
                         <Link href={s.top.openUrl} style={link}>Edit it first</Link>
                         {s.moreWaiting ? ` · ${s.moreWaiting} more waiting in Alphaa` : ""}
@@ -76,6 +78,11 @@ export default function BriefingDigestEmail({ firstName, preview, intro, section
                     <Button style={button} href={s.top.openUrl}>{s.top.openLabel}</Button>
                   )}
                 </Section>
+              )}
+              {!quiet && s.weekPlan && (
+                <Text style={{ ...para, margin: "0 0 12px" }}>
+                  This week’s plan is ready ({s.weekPlan.summary}). <Link href={s.weekPlan.url} style={link}>Approve this week’s plan</Link>
+                </Text>
               )}
               {!quiet && s.done.map((d, j) => (
                 <Text key={j} style={row}>

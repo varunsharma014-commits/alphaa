@@ -30,6 +30,7 @@ export const ROUTE_POLICY: Entry[] = [
   entry("POST", "/api/agent/brief", "create"),
   entry("POST", "/api/agent/canva", "self"), // disconnect = connect; the rest = create
   entry("POST", "/api/agent/chat", "create"),
+  entry("POST", "/api/agent/chat/confirm", "self"), // the chat's confirm chip: approve = by role (lib/team/review.ts), move = publish, remember = settings
   entry("POST", "/api/agent/checks", "create"),
   entry("POST", "/api/agent/city", "settings"),
   entry("POST", "/api/agent/draft", "create"),

@@ -18,13 +18,15 @@ import { goLive, type ReviewKind } from "@/lib/team/review"
 import { can, goLiveMode, isMemberRole } from "@/lib/team/permissions"
 import { heldBody, holdForConnection } from "@/lib/needs"
 import type { WaitKind } from "@/lib/needs-rules"
+import { approveItem, approvePlan } from "@/lib/workspace/approve-item"
+import { roleMessage } from "@/lib/team/permissions"
 
 // One-tap approvals from the briefing. Signed in: any of the brand's items, by the person's role
 // on the brand (lib/team/review.ts: publishers publish, reviewers approve for a publisher,
 // creators send for review). From the email: a signed token that names exactly one item (no
 // login); an owner's link publishes, a member's link uses that member's CURRENT role.
 const body = z.object({
-  kind: z.enum(["review", "gbp", "post"]),
+  kind: z.enum(["review", "gbp", "post", "social", "email", "plan"]),
   id: z.string().min(1).max(40),
   action: z.enum(["publish", "draft"]).default("publish"),
   text: z.string().max(30_000).optional(),
@@ -64,6 +66,40 @@ export async function POST(req: Request) {
   if (!userId) return apiError("signed_out")
 
   try {
+    // Social posts, customer emails and "Approve this week's plan" (2026-11-30): the same paths as
+    // the page buttons (lib/workspace/approve-item.ts). A reviewer's link approves for a publisher;
+    // a missing connection keeps the OK waiting; a customer email only ever becomes a DRAFT in
+    // their own email platform.
+    if (input.kind === "social" || input.kind === "email" || input.kind === "plan") {
+      if (input.action !== "publish") return apiError("bad_request")
+      const brand = await db.user.findUnique({ where: { id: userId } })
+      if (!brand) return apiError("no_account")
+      // From an email link there is no session: the link's own person decides the connect button.
+      const canConnect = input.t ? (actor ? can(actor, "connect") : true) : undefined
+      if (input.kind === "plan") {
+        if (actor && !can(actor, "publish")) return NextResponse.json({ error: roleMessage(actor.role, "publish"), role: true }, { status: 403 })
+        const r = await approvePlan(brand, input.id, { canConnect })
+        if (!r.ok) return NextResponse.json({ error: r.error }, { status: r.status })
+        if (!r.done && r.waiting) return NextResponse.json({ ...heldBody(r.needs[0] ?? null), message: `Approved. ${r.waiting === 1 ? "It goes" : `All ${r.waiting} go`} out as soon as ${r.needs[0]?.thing ?? "the connection"} is connected.` })
+        const said = [
+          r.done ? `Done. ${r.done} ${r.done === 1 ? "piece is" : "pieces are"} approved and on the schedule.` : "Nothing was waiting. This week’s plan is already approved.",
+          r.waiting ? `${r.waiting} more ${r.waiting === 1 ? "waits" : "wait"} for a connection. Open Alphaa to connect it.` : "",
+          r.problems.length ? `${r.problems.length} need a look first: ${r.problems.slice(0, 2).join(" ")}` : "",
+        ].filter(Boolean).join(" ")
+        return NextResponse.json({ ok: true, said, done: r.done, waiting: false, problems: r.problems })
+      }
+      if (actor && actor.role !== "owner") {
+        const held = await goLive(userId, input.kind, input.id, actor)
+        if (held) return held
+      }
+      const r = await approveItem(brand, input.kind, input.id, { canConnect })
+      if (!r.ok) {
+        if (r.banned) return NextResponse.json({ error: r.error, banned: r.banned, confirmBanned: true }, { status: 409 })
+        return NextResponse.json({ error: r.error, ...(r.quota ? { quota: true, buy: true } : {}) }, { status: r.status })
+      }
+      if (r.waiting) return NextResponse.json(heldBody(r.need))
+      return NextResponse.json({ ok: true, said: r.said, url: r.url ?? null })
+    }
     if (input.action === "draft") {
       if (input.kind !== "review") return apiError("bad_request")
       const text = (await savedReviewDraft(userId, input.id)) ?? (await draftReviewReply(userId, input.id))

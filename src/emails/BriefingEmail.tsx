@@ -6,7 +6,7 @@ import { hi } from "@/emails/copy"
 // doing about it. Leads with the work, never with a score (owner decision 2026-11-30). A person
 // with several brands gets ONE BriefingDigestEmail instead; `quiet` = the short "quiet week" note.
 
-export type BriefingEmailItem = { title: string; quote?: string | null; text?: string | null; approveUrl?: string | null; openUrl: string; openLabel: string; /** Finished work waiting for a yes (not a setup step). */ needsOk?: boolean }
+export type BriefingEmailItem = { title: string; quote?: string | null; text?: string | null; approveUrl?: string | null; /** Button words when the tap does not publish ("Approve it", "Put it in my email platform"). */ approveLabel?: string | null; openUrl: string; openLabel: string; /** Finished work waiting for a yes (not a setup step). */ needsOk?: boolean }
 
 export interface BriefingEmailProps {
   firstName?: string | null
@@ -25,6 +25,8 @@ export interface BriefingEmailProps {
   plan?: string | null
   result?: string | null
   asOf?: string | null
+  /** ONE link that approves every piece of this week's plan still waiting (lib/approve-links.ts). */
+  weekPlan?: { url: string; count: number; summary: string } | null
   inbox: BriefingEmailItem[]
   ledger: { day: string; text: string }[]
   dashboardUrl: string
@@ -37,7 +39,7 @@ export interface BriefingEmailProps {
 
 const clip = (s: string, n: number) => (s.length > n ? `${s.slice(0, n).trimEnd()}…` : s)
 
-export default function BriefingEmail({ firstName, brand, lead: leadLine, standing, preview, quiet, headline, lights, plan, result, asOf, inbox, ledger, dashboardUrl, milestones = [], hoursLine, footer: foot }: BriefingEmailProps) {
+export default function BriefingEmail({ firstName, brand, lead: leadLine, standing, preview, quiet, headline, lights, plan, result, asOf, weekPlan, inbox, ledger, dashboardUrl, milestones = [], hoursLine, footer: foot }: BriefingEmailProps) {
   // Finished work first; setup steps after it.
   const items = [...inbox].sort((a, b) => Number(!!b.needsOk) - Number(!!a.needsOk))
   const waiting = items.filter((it) => it.needsOk).length
@@ -59,6 +61,13 @@ export default function BriefingEmail({ firstName, brand, lead: leadLine, standi
           {(!quiet || shown.length > 0) && (
             <Section style={sec}>
               <Text style={lead}>{inboxLead}</Text>
+              {!quiet && weekPlan && (
+                <Section style={card}>
+                  <Text style={{ ...para, fontWeight: 600, margin: "0 0 8px" }}>This week’s plan is ready: {weekPlan.summary}.</Text>
+                  <Text style={{ ...muted, margin: "0 0 14px" }}>One tap approves all {weekPlan.count}. You see the list first. Social and Google posts go out on their days, website posts go live right away.</Text>
+                  <Button style={button} href={weekPlan.url}>Approve this week’s plan</Button>
+                </Section>
+              )}
               {shown.map((it, i) => (
                 <Section key={i} style={card}>
                   <Text style={{ ...para, fontWeight: 600, margin: "0 0 8px" }}>{it.title}</Text>
@@ -66,7 +75,7 @@ export default function BriefingEmail({ firstName, brand, lead: leadLine, standi
                   {it.text && <Text style={draft}>{clip(it.text, 600)}</Text>}
                   {it.approveUrl ? (
                     <>
-                      <Button style={button} href={it.approveUrl}>Approve &amp; publish</Button>
+                      <Button style={button} href={it.approveUrl}>{it.approveLabel ?? "Approve & publish"}</Button>
                       <Text style={{ ...muted, margin: "10px 0 0" }}>
                         <Link href={it.openUrl} style={link}>Edit it first</Link>
                       </Text>

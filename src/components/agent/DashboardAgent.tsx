@@ -148,6 +148,21 @@ export function DashboardAgent({
 
   const push = useCallback((...m: Message[]) => setMessages((prev) => [...prev, ...m]), [])
 
+  // Our earlier chats (this person, this brand, last 30 days) come back when the chat opens
+  // (GET /api/agent/chat, lib/chat/memory.ts). They sit above today's greeting.
+  useEffect(() => {
+    if (!composerOpen) return
+    let stop = false
+    void fetch("/api/agent/chat").then((r) => (r.ok ? r.json() : null)).then((d: { messages?: Message[] } | null) => {
+      const old = (d?.messages ?? []).slice(-24)
+      if (stop || !old.length) return
+      const n = Date.now().toString(36)
+      setMessages((prev) => [...old.map((m, i) => ({ ...m, id: `h${i}-${n}` })), { id: `h-now-${n}`, role: "agent" as const, blocks: [{ kind: "divider" as const, text: "Now" }] }, ...prev])
+    }).catch(() => null)
+    return () => { stop = true }
+    // eslint-disable-next-line react-hooks/exhaustive-deps
+  }, [])
+
   // Back from connecting something (?payoff=google,gsc | site | social): the first result of that
   // connection lands here as soon as it's ready (lib/agent/payoff.ts), and the setup card moves on.
   useEffect(() => {
@@ -722,6 +737,18 @@ export function DashboardAgent({
         push(userMsg(chip.label), agent([{ kind: "text", text: a.done }]))
         return
       }
+      case "chat-confirm": {
+        // The chat's "Post it now?" / "Remember this?": the signed action runs on this tap only,
+        // through the same checks as the page buttons (POST /api/agent/chat/confirm).
+        push(userMsg(chip.label.replace(/\?$/, "")))
+        setBusy(true)
+        const { ok, data } = await post<{ messages?: Message[] }>("/api/agent/chat/confirm", { t: a.token })
+        setBusy(false)
+        if (!ok) return fail(friendlyError(data.error, "That didn’t go through. Nothing was sent."))
+        push(...(data.messages ?? []).map((m) => ({ ...m, id: mid("a") })))
+        router.refresh()
+        return
+      }
       case "say":
         push(userMsg(chip.label), agent([{ kind: "text", text: a.text }]))
         return
@@ -1011,15 +1038,68 @@ export function DashboardAgent({
     setInput("")
     push(userMsg(q))
     setBusy(true)
-    const history = messages.slice(-12).map((m) => ({ role: m.role, text: m.blocks.filter((b) => b.kind === "text").map((b) => (b as { text: string }).text).join(" ") })).filter((h) => h.text)
-    const { ok, data } = await post<{ text?: string; liveQuestion?: string | null; topic?: string | null }>("/api/agent/chat", { message: q, history, topic: current })
+    // The reply streams in (newline-delimited events, lib/chat/agent.ts ChatEvent): my words as I
+    // write them, a status line while a tool works, then the cards and buttons each tool returns.
+    const res = await fetch("/api/agent/chat", { method: "POST", headers: { "Content-Type": "application/json" }, body: JSON.stringify({ message: q, page: current }) }).catch(() => null)
+    if (!res?.ok || !res.body || !(res.headers.get("content-type") ?? "").includes("ndjson")) {
+      const data = (await res?.json().catch(() => ({}))) as { error?: string } | undefined
+      setBusy(false)
+      return fail(friendlyError(data?.error, "I didn’t get an answer that time. Ask me once more."))
+    }
+    const id = mid("a")
+    const live: Block[] = []
+    let status: string | null = null
+    let open = false
+    let said = ""
+    let shown = false
+    const draw = () => {
+      // One text block per paragraph, like the rest of the feed; the status line sits last while a tool works.
+      const blocks: Block[] = live.flatMap((b): Block[] => (b.kind === "text" ? b.text.split(/\n{2,}/).filter((t) => t.trim()).map((text) => ({ kind: "text" as const, text })) : [b]))
+      if (status) blocks.push({ kind: "steps", items: [status], done: 0 })
+      if (!blocks.length) return
+      if (!shown) { shown = true; setBusy(false); setMessages((prev) => [...prev, { id, role: "agent", blocks }]) }
+      else setMessages((prev) => prev.map((m) => (m.id === id ? { ...m, blocks } : m)))
+    }
+    type Ev = { t: "text"; d: string; n?: boolean } | { t: "status"; s: string } | { t: "blocks"; b: Block[] } | { t: "done" } | { t: "error"; error: string }
+    let failed: string | null = null
+    const onEvent = (e: Ev) => {
+      if (e.t === "text") {
+        const last = live[live.length - 1]
+        if (open && !e.n && last?.kind === "text") last.text += e.d
+        else { live.push({ kind: "text", text: e.d }); open = true }
+        said += `${e.n && said ? " " : ""}${e.d}`
+        status = null
+      } else if (e.t === "status") status = e.s
+      else if (e.t === "blocks") { live.push(...e.b); open = false; status = null }
+      else if (e.t === "error") failed = e.error
+      else status = null
+      draw()
+    }
+    try {
+      const reader = res.body.getReader()
+      const dec = new TextDecoder()
+      let buf = ""
+      for (;;) {
+        const { done, value } = await reader.read()
+        if (done) break
+        buf += dec.decode(value, { stream: true })
+        let nl: number
+        while ((nl = buf.indexOf("\n")) >= 0) {
+          const line = buf.slice(0, nl).trim()
+          buf = buf.slice(nl + 1)
+          if (!line) continue
+          try { onEvent(JSON.parse(line) as Ev) } catch { /* a broken line: skip it */ }
+        }
+      }
+    } catch {
+      failed = failed ?? "I lost the connection for a moment. Nothing changed. Ask me once more."
+    }
+    status = null
+    draw()
     setBusy(false)
-    if (!ok || !data.text) return fail(friendlyError(data.error, "I didn’t get an answer that time. Ask me once more."))
-    const blocks: Block[] = [{ kind: "text", text: data.text }]
-    if (data.liveQuestion) blocks.push({ kind: "chips", items: [{ label: `Ask the AIs: “${data.liveQuestion}”`, action: { type: "live", question: data.liveQuestion }, primary: true }] })
-    if (data.topic) blocks.push({ kind: "chips", items: [{ label: "Show me", action: { type: "thread", topic: data.topic }, primary: true }] })
-    push(agent(blocks))
-    if (spoken) speak(data.text)
+    if (failed) return fail(friendlyError(failed, "I didn’t get an answer that time. Ask me once more."))
+    if (!shown) return fail("I didn’t get an answer that time. Ask me once more.")
+    if (spoken && said) speak(said)
   }
 
   return (

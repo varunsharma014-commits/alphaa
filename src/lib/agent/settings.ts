@@ -96,6 +96,10 @@ export type AgentSettings = {
   adReportMail?: { monthly: boolean; to?: string | null; lastSent?: string | null; at: string }
   /** Research → Keywords "Add to topic plan": phrases the next Topic plan build must consider (lib/clusters.ts). */
   keywordPins?: { keyword: string; at: string }[]
+  /** Facts memory: things the owner told me about the business and confirmed (lib/chat/memory.ts; the "Remember this?" chip). */
+  facts?: import("@/lib/chat/memory").BusinessFact[]
+  /** "What I know from our chats": standing preferences and corrections the owner confirmed (lib/chat/memory.ts). */
+  chatMemory?: { notes: import("@/lib/chat/memory").ChatNote[]; at?: string }
   /** Last on-demand refresh of keyword data / backlinks (max once a day each). */
   seoData?: { keywordsAt?: string; backlinksAt?: string }
   /** Proof of value (lib/proof): the owner's own hourly rate for the "about N hours of work" line (default $40, a stated assumption), and when the daily proof pass last ran. */

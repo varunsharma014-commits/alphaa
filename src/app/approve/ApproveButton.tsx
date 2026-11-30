@@ -39,7 +39,7 @@ export function ApproveButton({ token, kind, id, label = "Approve & publish", bu
     setState("busy")
     setError(null)
     const res = await fetch("/api/agent/approve", { method: "POST", headers: { "Content-Type": "application/json" }, body: JSON.stringify({ t: token, kind, id }) }).catch(() => null)
-    const data = (await res?.json().catch(() => ({}))) as { error?: string; url?: string | null; review?: string; message?: string; waiting?: boolean; need?: Need | null } | undefined
+    const data = (await res?.json().catch(() => ({}))) as { error?: string; url?: string | null; review?: string; message?: string; said?: string; waiting?: boolean; need?: Need | null } | undefined
     if (!res?.ok) {
       setState("idle")
       setError(friendlyError(data?.error, "That didn’t go through. Nothing was published."))
@@ -47,7 +47,7 @@ export function ApproveButton({ token, kind, id, label = "Approve & publish", bu
     }
     if (data?.waiting) setHeld({ need: data.need ?? null, message: data.message ?? null })
     setUrl(data?.url ?? null)
-    setNote(data?.review ? data.message ?? "Done." : null)
+    setNote(data?.review ? data.message ?? "Done." : data?.said && !data.url ? data.said : null)
     setState("done")
   }
 

@@ -41,6 +41,7 @@ export type ChipAction =
   | { type: "questions-run" } // ask all tracked questions now
   | { type: "tracking-setup"; ga4?: string; pixel?: string } // form: GA4 Measurement ID + Meta Pixel ID (Growth)
   | { type: "tracking-off" } // remove the tracking the agent set up
+  | { type: "chat-confirm"; token: string } // the chat's "Post it now?" / "Remember this?": the signed action runs only on this tap (lib/chat/confirm.ts)
   | { type: "growth-waitlist" } // /start: the Growth early access form, in the conversation
   // Generic owner choice: POST body to /api/agent/<endpoint>, which answers with the thread's
   // updated messages (they replace the old ones with the same id). `form` asks for values first.

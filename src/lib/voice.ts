@@ -202,8 +202,19 @@ export function voiceText(v: Voice): string {
 
 /** The saved voice as prompt text, or null if I haven't learned it yet. */
 export async function voiceFor(userId: string): Promise<string | null> {
-  const v = (await getAgentSettings(userId)).voice
-  return v ? voiceText(v) : guardrailPromptHere() || null
+  const s = await getAgentSettings(userId)
+  const base = s.voice ? voiceText(s.voice) : guardrailPromptHere() || null
+  return [base, factsPrompt(s.facts)].filter(Boolean).join("\n\n") || null
+}
+
+/**
+ * Facts memory (settings `facts`): things the owner told me about the business and confirmed
+ * (the chat's "Remember this?" chip, lib/chat/memory.ts). Every writer that takes the voice gets
+ * them, so a fact given once is not asked for again as a [placeholder].
+ */
+export function factsPrompt(facts: { text?: string }[] | null | undefined): string {
+  const lines = (Array.isArray(facts) ? facts : []).map((f) => (typeof f?.text === "string" ? f.text.replace(/\s+/g, " ").trim().slice(0, 300) : "")).filter(Boolean).slice(-40)
+  return lines.length ? `Facts the owner confirmed about this business (true: use them where they fit, never contradict them, and do not write a [placeholder] for something they answer):\n${lines.map((l) => `- ${l}`).join("\n")}` : ""
 }
 
 /** The saved voice, learning it first (closest match, not yet confirmed by the owner) if needed. */

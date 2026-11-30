@@ -4,6 +4,7 @@ import { getHero } from "@/lib/agent/hero"
 import type { BriefingEmailProps } from "@/emails/BriefingEmail"
 import { db } from "@/lib/db"
 import { brandLabel, didLine, previewLine, standingLine, type BrandWeek } from "@/lib/email-rules"
+import { emailExtras, emailPlan } from "@/lib/approve-links"
 
 // Turns the dashboard briefing into the weekly email: each item waiting for the
 // owner gets a signed no-login "Approve & publish" link (lib/approve-token.ts).
@@ -24,11 +25,17 @@ export type BriefingBuilt = Omit<BriefingEmailProps, "footer"> & { week: BrandWe
 export async function briefingEmailProps(userId: string, firstName: string | null, member?: { id: string; canApprove: boolean }, extra?: { delta?: Record<string, number> | null }): Promise<BriefingBuilt | null> {
   const b = await buildBriefing(userId)
   if (!b) return null
-  const row = await db.user.findUnique({ where: { id: userId }, select: { businessName: true, websiteUrl: true } })
+  const row = await db.user.findUnique({ where: { id: userId }, select: { id: true, plan: true, email: true, businessName: true, websiteUrl: true } })
   const brand = brandLabel(row?.businessName, row?.websiteUrl)
   // Finished work waiting for a yes (a reply, a Google post, a website post). Setup steps and
   // fixes are listed too, but they are not "needs your OK".
-  const needsOk = b.inbox.filter((it) => (it.kind === "review" || it.kind === "gbp" || it.kind === "post") && !!it.text).length
+  // Social posts and the customer email can be approved from the email too (2026-11-30), and a
+  // week's plan with 2+ pieces waiting gets ONE "Approve this week's plan" link (owner copies and
+  // people who may publish only: the plan publishes several things at once).
+  const mayApprove = !member || member.canApprove
+  const [extras, planRow] = row ? await Promise.all([emailExtras(row).catch(() => []), emailPlan(userId).catch(() => null)]) : [[], null]
+  const plan = planRow && !member ? { url: approveUrl(userId, "plan", planRow.runId), count: planRow.count, summary: planRow.summary } : null
+  const needsOk = b.inbox.filter((it) => (it.kind === "review" || it.kind === "gbp" || it.kind === "post") && !!it.text).length + extras.length
   const week: BrandWeek = { brandId: userId, brand, done: b.ledger.length, needsOk, everChecked: b.lights.some((l) => l.light !== "unknown") }
   const standing = standingLine(b.lights.map((l) => ({ name: l.name, light: l.light })), extra?.delta ?? null)
   const dashboardUrl = `${base()}/briefing`
@@ -61,7 +68,8 @@ export async function briefingEmailProps(userId: string, firstName: string | nul
     plan: [b.rivalLine, b.planLine].filter(Boolean).join(" ") || null,
     result,
     asOf: `${b.asOf ? `As of ${weekday(b.asOf)}’s check. ` : ""}I check all four again ${weekday(b.nextCheck)}.`,
-    inbox: b.inbox.map((it) => {
+    weekPlan: plan?.url ? { url: plan.url, count: plan.count, summary: plan.summary } : null,
+    inbox: [...b.inbox.map((it) => {
       if (it.kind === "review" || it.kind === "gbp" || it.kind === "post") {
         return {
           needsOk: !!it.text,
@@ -75,7 +83,15 @@ export async function briefingEmailProps(userId: string, firstName: string | nul
       }
       if (it.kind === "connect") return { title: it.title, text: it.text, openUrl: `${base()}${it.href}`, openLabel: it.cta }
       return { title: it.title, text: it.text, openUrl: `${dashboardUrl}?ask=${it.topic}`, openLabel: it.cta ?? "Show me the fix" }
-    }),
+    }), ...extras.map((x) => ({
+      needsOk: true,
+      title: x.title,
+      text: x.text,
+      approveUrl: mayApprove ? approveUrl(userId, x.kind, x.id, member?.id) : null,
+      approveLabel: x.kind === "email" ? "Put it in my email platform" : "Approve it",
+      openUrl: `${base()}/dashboard/${x.kind === "email" ? "email" : "social"}`,
+      openLabel: "Open Alphaa",
+    }))],
     ledger: b.ledger.map((l) => ({ day: weekday(l.at), text: l.text })),
     dashboardUrl,
     milestones,
