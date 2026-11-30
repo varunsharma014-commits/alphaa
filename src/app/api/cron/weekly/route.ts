@@ -4,20 +4,13 @@ const ENGINE_NAMES: Record<string, string> = { chatgpt: "ChatGPT", gemini: "Gemi
 export const dynamic = "force-dynamic"
 export const maxDuration = 300
 
-import { briefingMembers } from "@/lib/team/store"
-import { can } from "@/lib/team/permissions"
 import { asUser } from "@/lib/usage"
 import { NextRequest, NextResponse } from "next/server"
 import { db } from "@/lib/db"
 import { claudeFor } from "@/lib/claude"
-import { sendEmail } from "@/lib/resend"
-import { mailingAddress, sendMarketingEmail } from "@/lib/marketing-email"
-import { isEmailSuppressed, unsubscribeLinks } from "@/lib/unsubscribe"
 import { logActivity } from "@/lib/activity"
-import BriefingEmail from "@/emails/BriefingEmail"
-import { briefingEmailProps } from "@/lib/agent/briefing-email"
 import { compedEmailWhere } from "@/lib/billing"
-import React from "react"
+import { sendWeeklyBriefings } from "@/lib/agent/briefing-send"
 
 const anthropic = claudeFor("weekly-briefing")
 
@@ -195,7 +188,7 @@ Rules: state only what the data shows. If nothing changed, say so plainly and sa
   }
 
   // 6. Save WeeklyReport
-  const report = await db.weeklyReport.create({
+  await db.weeklyReport.create({
     data: {
       userId: user.id,
       postsPublished,
@@ -214,54 +207,10 @@ Rules: state only what the data shows. If nothing changed, say so plainly and sa
     summary ? `${summary.slice(0, 120)}${summary.length > 120 ? "…" : ""}` : undefined
   )
 
-  // 7. Send email — as "Alphaa AI Agent", with the marketing footer and a
-  // one-click List-Unsubscribe. Anyone who unsubscribed gets no report email
-  // (the report itself is still saved and shows in the dashboard).
-  try {
-    if (!user.email.trim()) return
-    if (await isEmailSuppressed(user.email)) {
-      console.log(`[weekly-cron] ${user.id} unsubscribed: report saved, no email`)
-      return
-    }
-    // The email is the owner's briefing (headline, one-tap approvals, the
-    // week's work), the same three answers as the dashboard.
-    const props = await briefingEmailProps(user.id, user.fullName?.trim().split(/\s+/)[0] || null)
-    if (!props) return
-    const unsub = unsubscribeLinks(`u_${user.id}`, user.email)
-    const react = React.createElement(BriefingEmail, { ...props, footer: { address: mailingAddress(), unsubscribeUrl: unsub?.pageUrl ?? null } })
-    const waiting = props.inbox.length
-    const subject = `${props.lights.filter((l) => l.light === "yes").length} of 4 AIs recommend you${waiting ? ` · ${waiting} ${waiting === 1 ? "thing needs" : "things need"} your OK` : ""}`
-    if (unsub) {
-      await sendMarketingEmail({ to: user.email, subject, react, unsub })
-    } else {
-      await sendEmail({ to: user.email, subject, react })
-    }
-
-    await db.weeklyReport.update({
-      where: { id: report.id },
-      data: { emailSent: true },
-    })
-  } catch (err) {
-    console.error(`[weekly-cron] Email error for user ${user.id}:`, err)
-  }
-
-  // Teams: members who opted in get their own copy (lib/team). Approve links name the member,
-  // so /approve uses their current role. Emails about the brand otherwise still go to the owner.
-  try {
-    for (const m of await briefingMembers(user.id)) {
-      if (await isEmailSuppressed(m.email)) continue
-      const props = await briefingEmailProps(user.id, m.name?.trim().split(/\s+/)[0] || null, { id: m.id, canApprove: can(m.role, "review") })
-      if (!props) break
-      const unsub = unsubscribeLinks(`u_${user.id}`, m.email)
-      const react = React.createElement(BriefingEmail, { ...props, footer: { address: mailingAddress(), unsubscribeUrl: unsub?.pageUrl ?? null } })
-      const name = user.businessName?.trim() || "your brand"
-      const subject = `${name}: ${props.lights.filter((l) => l.light === "yes").length} of 4 AIs recommend it${props.inbox.length ? ` · ${props.inbox.length} waiting` : ""}`
-      if (unsub) await sendMarketingEmail({ to: m.email, subject, react, unsub })
-      else await sendEmail({ to: m.email, subject, react })
-    }
-  } catch (err) {
-    console.error(`[weekly-cron] Member briefing error for ${user.id}:`, err)
-  }
+  // 7. The email is NOT sent here. One brand = one report row, but one PERSON = one email a week:
+  // lib/agent/briefing-send.ts groups the week's unsent reports by inbox after every brand is done
+  // (2026-11-30: this step used to email every brand row, so one owner with 3 brands got 3 emails,
+  // and reviewer + test brands got one each).
 }
 
 // One run at a time in this process (the scheduler re-hits this route hourly as a catch-up).
@@ -272,6 +221,12 @@ export async function GET(req: NextRequest): Promise<NextResponse> {
   const cronSecret = process.env.CRON_SECRET
   if (!cronSecret || authHeader !== `Bearer ${cronSecret}`) {
     return NextResponse.json({ error: "Unauthorized" }, { status: 401 })
+  }
+
+  // ?dryRun=1: who would get which briefing email now (no report written, nothing sent).
+  // &all=1: the whole week, including brands already emailed ("who would have got what").
+  if (req.nextUrl.searchParams.get("dryRun") === "1") {
+    return NextResponse.json({ dryRun: true, ...(await sendWeeklyBriefings({ dryRun: true, all: req.nextUrl.searchParams.get("all") === "1" })) })
   }
 
   if (running) return NextResponse.json({ skipped: "already running" })
@@ -317,7 +272,16 @@ export async function GET(req: NextRequest): Promise<NextResponse> {
       }
     }
 
-    return NextResponse.json({ processed, skipped, errors })
+    // Reports first, then the email: at most ONE per person, whatever number of brands they have.
+    // Runs on every hit (also when every report already exists), so a run cut off between the two
+    // steps still sends; reports already emailed and the gate's history make a re-hit a no-op.
+    const briefings = await sendWeeklyBriefings().catch((err) => {
+      console.error("[weekly-cron] briefing emails failed:", err)
+      return null
+    })
+    const emails = briefings ? { sent: briefings.people.filter((p) => p.sent).length, held: briefings.people.filter((p) => !p.sent).length, brandsWithoutEmail: briefings.brandsSkipped.length } : null
+
+    return NextResponse.json({ processed, skipped, errors, emails })
   } finally {
     running = false
   }

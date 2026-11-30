@@ -76,7 +76,7 @@ export async function applyGuarantee(userId: string): Promise<GuaranteeVerdict> 
     // app credit). Recorded first so the daily cron never applies it twice.
     await db.mockActivity.create({ data: { userId, type: "guarantee_credit", title: `Next month is free — the AI Visibility Guarantee: a $${dollars} credit is being applied through Shopify`, metadata: { amountCents: v.amountCents, start: v.start.toISOString(), checks: v.checks, via: "shopify", shop: v.shop, pending: true } } })
     const todo = `${user.email} (${v.shop}) qualified for the 90-day AI Visibility Guarantee. Issue a one-month app credit of $${dollars} in the Shopify Partner Dashboard within 5 business days.`
-    await sendAs({ fromName: "Alphaa guarantee", to: SUPPORT_EMAIL, subject: `Action: issue a $${dollars} Shopify app credit to ${v.shop}`, html: shell(`<p style="margin:0">${esc(todo)}</p>`, "Alphaa"), text: todo }).catch((err) => console.error("[guarantee] owner alert", err instanceof Error ? err.message : err))
+    await sendAs({ kind: "internal", fromName: "Alphaa guarantee", to: SUPPORT_EMAIL, subject: `Action: issue a $${dollars} Shopify app credit to ${v.shop}`, html: shell(`<p style="margin:0">${esc(todo)}</p>`, "Alphaa"), text: todo }).catch((err) => console.error("[guarantee] owner alert", err instanceof Error ? err.message : err))
   } else {
     await getStripe().customers.createBalanceTransaction(
       user.stripeCustomerId!,
@@ -96,6 +96,6 @@ export async function applyGuarantee(userId: string): Promise<GuaranteeVerdict> 
 <p style="margin:0">I am still working on this every week, and I will alert you the moment your name comes up.</p>
 <p style="margin:16px 0 0;color:#6e6e73">— Your AI Agent</p>`
   const text = `${hiLine}\n\nIn your first 90 days, none of the 4 major AIs named ${biz} during my weekly checks.\n\nThat is exactly what our guarantee covers. ${howText} Your next month is free, and there is nothing you need to do.\n\nI am still working on this every week, and I will alert you the moment your name comes up.\n\n— Your AI Agent`
-  await sendAs({ fromName: AGENT_SENDER_NAME, replyTo: REPLY_TO, to: user.email, subject: "Your next month is free.", html: shell(inner, "Alphaa 90-day AI Visibility Guarantee."), text }).catch((err) => console.error("[guarantee] email", err instanceof Error ? err.message : err))
+  await sendAs({ kind: "billing_notice", fromName: AGENT_SENDER_NAME, replyTo: REPLY_TO, to: user.email, subject: "Your next month is free.", html: shell(inner, "Alphaa 90-day AI Visibility Guarantee."), text }).catch((err) => console.error("[guarantee] email", err instanceof Error ? err.message : err))
   return v
 }

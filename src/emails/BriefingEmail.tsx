@@ -1,14 +1,25 @@
 import { Body, Button, Column, Container, Head, Html, Link, Preview, Row, Section, Text } from "@react-email/components"
 import { hi } from "@/emails/copy"
 
-// The weekly briefing, delivered: am I winning, what's waiting for my OK
-// (with one-tap Approve links that work without logging in), what you did.
-// Same three answers as the dashboard (lib/agent/briefing.ts).
+// The weekly briefing for ONE brand: what I did, what's waiting for an OK (one-tap Approve links
+// that work without logging in), then where the business stands with the four AIs and what I'm
+// doing about it. Leads with the work, never with a score (owner decision 2026-11-30). A person
+// with several brands gets ONE BriefingDigestEmail instead; `quiet` = the short "quiet week" note.
 
-export type BriefingEmailItem = { title: string; quote?: string | null; text?: string | null; approveUrl?: string | null; openUrl: string; openLabel: string }
+export type BriefingEmailItem = { title: string; quote?: string | null; text?: string | null; approveUrl?: string | null; openUrl: string; openLabel: string; /** Finished work waiting for a yes (not a setup step). */ needsOk?: boolean }
 
 export interface BriefingEmailProps {
   firstName?: string | null
+  /** The business this briefing is about. */
+  brand?: string | null
+  /** "I got 6 things done for Alphaa this week…": the first thing they read. */
+  lead?: string | null
+  /** Where they stand with the four AIs, in a sentence, with the change since last week. */
+  standing?: string | null
+  /** Inbox preview text. */
+  preview?: string | null
+  /** Nothing new and nothing to approve: the short note. */
+  quiet?: boolean
   headline: string
   lights: { name: string; light: "yes" | "no" | "unknown" }[]
   plan?: string | null
@@ -22,17 +33,63 @@ export interface BriefingEmailProps {
 
 const clip = (s: string, n: number) => (s.length > n ? `${s.slice(0, n).trimEnd()}…` : s)
 
-export default function BriefingEmail({ firstName, headline, lights, plan, result, asOf, inbox, ledger, dashboardUrl, footer: foot }: BriefingEmailProps) {
+export default function BriefingEmail({ firstName, brand, lead: leadLine, standing, preview, quiet, headline, lights, plan, result, asOf, inbox, ledger, dashboardUrl, footer: foot }: BriefingEmailProps) {
+  // Finished work first; setup steps after it.
+  const items = [...inbox].sort((a, b) => Number(!!b.needsOk) - Number(!!a.needsOk))
+  const waiting = items.filter((it) => it.needsOk).length
+  const shown = quiet ? items.slice(0, 1) : items.slice(0, 3)
+  const inboxLead = waiting === 0 ? (items.length ? "One thing that would help me:" : "Nothing is waiting for you. I’ve got it from here.") : waiting === 1 ? "One thing is ready for your OK:" : `${waiting} things are ready for your OK:`
   return (
     <Html>
       <Head />
-      <Preview>{headline}</Preview>
+      <Preview>{preview || leadLine || headline}</Preview>
       <Body style={body}>
         <Container style={container}>
           <Section style={content}>
+            {brand && <Text style={eyebrow}>{quiet ? "A quiet week" : "Your week"} · {brand}</Text>}
             <Text style={muted}>{hi(firstName)}</Text>
-            <Text style={headlineStyle}>{headline}</Text>
-            <Row style={{ margin: "14px 0 12px" }}>
+            <Text style={headlineStyle}>{leadLine || headline}</Text>
+            {quiet && <Text style={{ ...para, margin: "12px 0 0" }}>Nothing new went out this week and nothing is waiting for your OK. I’m still checking the four AIs and your site, and I’ll write when there is something to show you.</Text>}
+          </Section>
+
+          {(!quiet || shown.length > 0) && (
+            <Section style={sec}>
+              <Text style={lead}>{inboxLead}</Text>
+              {shown.map((it, i) => (
+                <Section key={i} style={card}>
+                  <Text style={{ ...para, fontWeight: 600, margin: "0 0 8px" }}>{it.title}</Text>
+                  {it.quote && <Text style={quote}>“{clip(it.quote, 220)}”</Text>}
+                  {it.text && <Text style={draft}>{clip(it.text, 600)}</Text>}
+                  {it.approveUrl ? (
+                    <>
+                      <Button style={button} href={it.approveUrl}>Approve &amp; publish</Button>
+                      <Text style={{ ...muted, margin: "10px 0 0" }}>
+                        <Link href={it.openUrl} style={link}>Edit it first</Link>
+                      </Text>
+                    </>
+                  ) : (
+                    <Button style={button} href={it.openUrl}>{it.openLabel}</Button>
+                  )}
+                </Section>
+              ))}
+              {!quiet && items.length > 3 && <Text style={muted}><Link href={dashboardUrl} style={link}>{items.length - 3} more in Alphaa</Link></Text>}
+            </Section>
+          )}
+
+          {!quiet && (
+            <Section style={sec}>
+              <Text style={lead}>{ledger.length ? "Here’s what I did for you this week:" : "My first full pass is running. Next week this lists everything I did."}</Text>
+              {ledger.slice(0, 12).map((l, i) => (
+                <Text key={i} style={row}>
+                  <span style={{ color: "#1f9d55", fontWeight: 700 }}>✓</span>&nbsp; <span style={{ color: "#86868b" }}>{l.day}:</span> {l.text}
+                </Text>
+              ))}
+            </Section>
+          )}
+
+          <Section style={sec}>
+            <Text style={lead}>Where you stand with the four AIs</Text>
+            <Row style={{ margin: "4px 0 12px" }}>
               {lights.map((l) => (
                 <Column key={l.name} style={{ ...light, ...(l.light === "yes" ? lightYes : {}) }}>
                   <Text style={{ ...lightMark, color: l.light === "yes" ? "#1f9d55" : "#86868b" }}>{l.light === "yes" ? "✓" : l.light === "no" ? "✕" : "?"}</Text>
@@ -40,47 +97,17 @@ export default function BriefingEmail({ firstName, headline, lights, plan, resul
                 </Column>
               ))}
             </Row>
-            {plan && <Text style={para}>{plan}</Text>}
+            <Text style={para}>{standing || headline}</Text>
+            {plan && <Text style={para}><b>What I’m doing about it:</b> {plan}</Text>}
             {result && <Text style={{ ...para, fontWeight: 600 }}>{result}</Text>}
             {asOf && <Text style={muted}>{asOf}</Text>}
-          </Section>
-
-          <Section style={sec}>
-            <Text style={lead}>{inbox.length === 0 ? "Nothing is waiting for you. I’ve got it from here." : inbox.length === 1 ? "I have one thing waiting for your OK:" : `I have ${inbox.length} things waiting for your OK:`}</Text>
-            {inbox.slice(0, 3).map((it, i) => (
-              <Section key={i} style={card}>
-                <Text style={{ ...para, fontWeight: 600, margin: "0 0 8px" }}>{it.title}</Text>
-                {it.quote && <Text style={quote}>“{clip(it.quote, 220)}”</Text>}
-                {it.text && <Text style={draft}>{clip(it.text, 600)}</Text>}
-                {it.approveUrl ? (
-                  <>
-                    <Button style={button} href={it.approveUrl}>Approve &amp; publish</Button>
-                    <Text style={{ ...muted, margin: "10px 0 0" }}>
-                      <Link href={it.openUrl} style={link}>Edit it first</Link>
-                    </Text>
-                  </>
-                ) : (
-                  <Button style={button} href={it.openUrl}>{it.openLabel}</Button>
-                )}
-              </Section>
-            ))}
-            {inbox.length > 3 && <Text style={muted}><Link href={dashboardUrl} style={link}>{inbox.length - 3} more in Alphaa</Link></Text>}
-          </Section>
-
-          <Section style={sec}>
-            <Text style={lead}>{ledger.length ? "Here’s what I did for you this week:" : "My first full pass is running. Next week this lists everything I did."}</Text>
-            {ledger.slice(0, 12).map((l, i) => (
-              <Text key={i} style={row}>
-                <span style={{ color: "#1f9d55", fontWeight: 700 }}>✓</span>&nbsp; <span style={{ color: "#86868b" }}>{l.day}:</span> {l.text}
-              </Text>
-            ))}
             <Text style={{ ...muted, margin: "16px 0 0" }}>
               <Link href={dashboardUrl} style={link}>Open Alphaa</Link>
             </Text>
           </Section>
 
           <Section style={footer}>
-            <Text style={footerText}>You’re receiving this because you have an Alphaa plan. Alphaa, your AI agent</Text>
+            <Text style={footerText}>You’re receiving this once a week because {brand ? `${brand} has` : "you have"} an Alphaa plan. Alphaa, your AI agent</Text>
             <Text style={footerText}>Alphaa{foot?.address ? ` · ${foot.address}` : ""}</Text>
             {foot?.unsubscribeUrl && (
               <Text style={footerText}>
@@ -96,6 +123,10 @@ export default function BriefingEmail({ firstName, headline, lights, plan, resul
 
 BriefingEmail.PreviewProps = {
   firstName: "Maria",
+  brand: "Bright Smile Dental",
+  lead: "I got 2 things done for Bright Smile Dental this week, and one more is ready for your OK.",
+  standing: "ChatGPT and Claude name you today; Gemini and Perplexity don’t yet. Claude started this week.",
+  preview: "Posted an update to your Google listing, and 1 more. One thing is ready for your OK.",
   headline: "ChatGPT and Claude are recommending you. Gemini and Perplexity aren’t yet.",
   lights: [
     { name: "ChatGPT", light: "yes" },
@@ -103,20 +134,21 @@ BriefingEmail.PreviewProps = {
     { name: "Claude", light: "yes" },
     { name: "Perplexity", light: "no" },
   ],
-  plan: "When they don’t name you, they name Smith Heating instead. I’m writing pages that answer the questions your customers ask them.",
-  result: "6 people came to your site from ChatGPT this week.",
-  asOf: "As of Wednesday’s check.",
-  inbox: [{ title: "Dan left you a 5-star review. Here’s my reply:", quote: "Fast and friendly, fixed our furnace same day.", text: "Thank you, Dan! We’re glad we could get your heat back the same day.", approveUrl: "https://alphaa.app/approve?t=x", openUrl: "https://alphaa.app/briefing", openLabel: "Open Alphaa" }],
+  plan: "When they don’t name you, they name Smith Dental instead. I’m writing pages that answer the questions your customers ask them.",
+  result: "6 people found you through AI in the last 30 days.",
+  asOf: "As of Wednesday’s check. I check all four again Wednesday.",
+  inbox: [{ needsOk: true, title: "Dan left you a 5-star review. Here’s my reply:", quote: "Fast and friendly, fixed my tooth the same day.", text: "Thank you, Dan! We’re glad we could see you the same day.", approveUrl: "https://alphaa.app/approve?t=x", openUrl: "https://alphaa.app/briefing", openLabel: "Open Alphaa" }],
   ledger: [{ day: "Tuesday", text: "Posted an update to your Google listing" }, { day: "Monday", text: "Wrote the background file AI assistants read about you (llms.txt) and added it to your site" }],
   dashboardUrl: "https://alphaa.app/briefing",
 } satisfies BriefingEmailProps
 
 const body = { backgroundColor: "#f5f5f7", fontFamily: "-apple-system, BlinkMacSystemFont, 'SF Pro Text', 'Helvetica Neue', Helvetica, Arial, sans-serif" }
 const container = { maxWidth: "560px", margin: "24px auto", backgroundColor: "#ffffff", borderRadius: "18px", overflow: "hidden" as const }
-const content = { padding: "32px 32px 12px" }
+const content = { padding: "32px 32px 20px" }
 const sec = { padding: "18px 32px", borderTop: "1px solid #e5e5ea" }
 const para = { color: "#1d1d1f", fontSize: "16px", lineHeight: "1.5", margin: "0 0 10px" }
 const muted = { color: "#86868b", fontSize: "14px", lineHeight: "1.5", margin: "0 0 6px" }
+const eyebrow = { color: "#86868b", fontSize: "12px", fontWeight: "600", letterSpacing: "0.04em", textTransform: "uppercase" as const, margin: "0 0 14px" }
 const headlineStyle = { color: "#1d1d1f", fontSize: "24px", lineHeight: "1.25", fontWeight: "700", margin: "4px 0 0" }
 const lead = { color: "#1d1d1f", fontSize: "17px", fontWeight: "600", margin: "0 0 12px" }
 const light = { width: "25%", border: "1px solid #e5e5ea", borderRadius: "12px", textAlign: "center" as const, padding: "8px 2px" }

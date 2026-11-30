@@ -4,6 +4,7 @@ import { createElement } from "react"
 import type { User } from "@prisma/client"
 import { getAgentSettings, saveAgentSettings } from "@/lib/agent/settings"
 import { sendEmail } from "@/lib/resend"
+import { canEmail } from "@/lib/email-gate"
 import AdReportEmail from "@/emails/AdReportEmail"
 import { adReportFor } from "./data"
 import { fmtDay, makeReportToken, MAX_LINKS, newLinkId, rangeFor, reportUrl, type ReportLink, type ReportRange } from "./token"
@@ -69,13 +70,17 @@ export async function sendMonthly(user: User, now = new Date()): Promise<"sent" 
     await saveAgentSettings(user.id, { adReportMail: { ...mail, lastSent: month } })
     return "skipped"
   }
+  // The shared gate (lib/email-gate.ts): held today (another email went out) = not marked, so the
+  // next cron hit (1st to 3rd of the month) sends it.
+  const gate = await canEmail(user.email, "ad_report", { userId: user.id })
+  if (!gate.ok) return "skipped"
   const link = await createLink(user.id, range, 90, "monthly")
   if (!link?.url) return "skipped"
   // Mark first so a crash mid-send never sends twice.
   await saveAgentSettings(user.id, { adReportMail: { ...mail, lastSent: month } })
   const to = [user.email, cleanEmail(mail.to)].filter((x): x is string => !!x)
   for (const addr of Array.from(new Set(to))) {
-    await sendEmail({ to: addr, subject: `Your ad report for ${range.label}`, react: createElement(AdReportEmail, { businessName: report.business, period: range.label, summary: report.summary, url: link.url, expires: fmtDay(link.expiresAt.slice(0, 10)) }) })
+    await sendEmail({ kind: "ad_report", userId: addr === user.email ? user.id : null, to: addr, subject: `Your ad report for ${range.label}`, react: createElement(AdReportEmail, { businessName: report.business, period: range.label, summary: report.summary, url: link.url, expires: fmtDay(link.expiresAt.slice(0, 10)) }) })
   }
   return "sent"
 }

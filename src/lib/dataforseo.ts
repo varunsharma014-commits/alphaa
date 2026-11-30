@@ -102,6 +102,7 @@ async function alertFounders(code: number, message: string | null): Promise<void
   ].join("\n")
   const { error } = await resend.emails.send({ from: fromAs("Alphaa"), to: ADMIN_EMAILS, subject: `DataForSEO calls are failing (${day})`, text })
   if (error) { console.error("[dataforseo] alert send", error.message); return }
+  await import("@/lib/email-gate").then((m) => m.noteInternal(ADMIN_EMAILS, `DataForSEO calls are failing (${day})`)).catch(() => undefined) // to founders, once per UTC day
   await db.mockActivity.create({ data: { userId: founder.id, type: "data_alert", title: "DataForSEO alert sent", metadata: { date: day, code, message } } })
 }
 

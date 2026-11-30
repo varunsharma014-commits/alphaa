@@ -4,6 +4,7 @@ import { useEffect, useRef, useState } from "react"
 import { ROLE_LABEL, type Role } from "@/lib/team/permissions"
 import { Popover, Skeleton } from "@/components/workspace/ui"
 import { Icon } from "@/components/workspace/icons"
+import { isTestBrand } from "@/lib/email-rules"
 
 // The website I'm working on, and the owner's other websites (lib/sites.ts).
 // Each website has its own plan, results and connections; switching reloads
@@ -14,8 +15,8 @@ import { Icon } from "@/components/workspace/icons"
 export type Site = { id: string; name: string; url: string | null; paid: boolean; ready: boolean; role?: Role }
 
 const host = (url: string | null) => (url ?? "").replace(/^https?:\/\//, "").replace(/^www\./, "").replace(/\/.*$/, "")
-/** A brand made for testing (e.g. "alphaa-test", a "-dev" store), by its name or address. */
-export const isTestSite = (s: Pick<Site, "name" | "url">) => /(^|[\s._-])(test|testing|staging|sandbox|demo|dev)([\s._-]|$)/i.test(`${s.name} ${host(s.url).replace(/\.myshopify\.com$/, "")}`)
+/** A brand made for testing (e.g. "alphaa-test", a "-dev" store), by its name or address. One rule, shared with email (lib/email-rules.ts): test brands get no briefing or marketing email. */
+export const isTestSite = (s: Pick<Site, "name" | "url">) => isTestBrand(s)
 
 export function SiteSwitcher({ name, sample }: { name: string; /** Dev preview: these sites instead of /api/sites. */ sample?: { sites: Site[]; activeId: string } }) {
   const [open, setOpen] = useState(false)

@@ -2,6 +2,7 @@ import { db } from "@/lib/db"
 import { ADMIN_EMAILS, FOUNDER_EMAILS } from "@/lib/billing"
 import { resend } from "@/lib/resend"
 import { fromAs } from "@/lib/email-sender"
+import { noteInternal } from "@/lib/email-gate"
 import { cleanBusiness, cleanWaitlistEmail } from "@/lib/growth-waitlist-rules"
 
 export { cleanBusiness, cleanWaitlistEmail, waitlistRoom } from "@/lib/growth-waitlist-rules"
@@ -46,6 +47,7 @@ export async function joinGrowthWaitlist(o: { email: string; userId?: string | n
         subject: `Growth early access: ${business || email}`,
         text: `${email} asked to join Growth early access${business ? ` (${business})` : ""}.\nFrom: ${o.source}${o.annual ? ", yearly billing" : ""}${o.userId ? `\nAccount: ${o.userId}` : "\nNo account yet."}\n\nNobody is charged until ads open. Reply to this email to answer them.`,
       })
+      await noteInternal(ADMIN_EMAILS, `Growth early access: ${business || email}`) // a notice to us, once per new address
     } catch (e) {
       console.error("[growth-waitlist] team notice failed", e instanceof Error ? e.message : e)
     }

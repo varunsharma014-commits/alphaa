@@ -16,6 +16,7 @@ import { PLAN_LABEL, onboardingPath, resolveChoice, sellable } from "@/lib/plan-
 import { finishedScanFor, getIntent } from "@/lib/plan-intent-store"
 import { completeOnboardingFromScan } from "@/lib/onboarding"
 import { GROWTH_ON_SALE } from "@/lib/growth"
+import { canEmail, EmailSkipped } from "@/lib/email-gate"
 
 // "Signed up, hasn't paid" conversion emails, fired daily by src/lib/cron-scheduler.ts.
 // (There are no Stripe trials: these are onboarded accounts with no paid plan.)
@@ -123,6 +124,10 @@ export async function GET(req: NextRequest) {
       const day = convertDueStep((now - user.createdAt.getTime()) / DAY, lastStep)
       if (!day) { skipped++; continue }
       if (await isEmailSuppressed(user.email)) { skipped++; continue }
+      // The shared gate (lib/email-gate.ts), checked before any copy is written: reviewer/test
+      // accounts, test brands, one email per inbox per 20h across every kind.
+      const gate = await canEmail(user.email, "convert", { userId: user.id })
+      if (!gate.ok) { console.log(`[convert] held for ${user.id}: ${gate.reason}`); skipped++; continue }
       const unsub = unsubscribeLinks(`u_${user.id}`, user.email)
       if (!unsub) { console.log("[convert] no signing key: sending nothing"); break }
       const used = meta.flatMap((m) => (Array.isArray(m.factKeys) ? m.factKeys.filter((k): k is string => typeof k === "string") : []))
@@ -174,6 +179,8 @@ export async function GET(req: NextRequest) {
       if (recent) { skipped++; return }
 
       await send(() => sendMarketingEmail({
+        kind: "convert",
+        userId: user.id,
         to: user.email.trim(),
         subject: copy.subject,
         unsub,
@@ -192,6 +199,7 @@ export async function GET(req: NextRequest) {
       sent++
       console.log(`[convert] sent day ${day} to user ${user.id} (${written.personal ? "personal" : "template"})`)
     } catch (err) {
+      if (err instanceof EmailSkipped) { skipped++; return }
       failed++
       console.error(`[convert] failed for user ${user.id}:`, err)
     }

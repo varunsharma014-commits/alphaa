@@ -14,6 +14,28 @@ import { getIntent } from "@/lib/plan-intent-store"
 
 const EMAIL_KEY = "checkout-abandoned"
 
+/** The email's words (also rendered by scripts/render-all-emails.tsx). */
+export function abandonedCheckoutCopy(o: { plan: string; business: string | null; back: string }) {
+  return {
+    subject: "You were one step away.",
+    preview: "You were not charged. Here is what protects you when you start.",
+    blocks: [
+      { kind: "p" as const, text: `You started checkout for the ${o.plan} plan for ${o.business || "your business"} but did not finish. You were not charged.` },
+      { kind: "p" as const, text: "If it helps you decide, here is what protects you when you start:" },
+      {
+        kind: "bullets" as const,
+        items: [
+          "A full refund if you ask within 7 days of your first charge.",
+          "The 90-day AI Visibility Guarantee (if none of the 4 major AIs names you in my weekly checks in your first 90 days, your next month is free).",
+          "No contracts. Cancel online in a minute.",
+        ],
+      },
+      { kind: "p" as const, text: "If something broke during checkout, just reply and tell me." },
+    ],
+    cta: { label: "Pick up where you left off", href: o.back },
+  }
+}
+
 export async function sendAbandonedCheckoutEmail(session: {
   id: string
   mode?: string | null
@@ -58,26 +80,17 @@ export async function sendAbandonedCheckoutEmail(session: {
     checkoutSessionId: session.id,
   })
   try {
+    const copy = abandonedCheckoutCopy({ plan: PLAN_LABEL[choice.plan], business: name || null, back })
     await sendMarketingEmail({
+      kind: "abandoned_checkout",
+      userId: user.id,
       to: user.email,
-      subject: "You were one step away.",
+      subject: copy.subject,
       unsub,
       react: React.createElement(NurtureEmail, {
-        preview: "You were not charged. Here is what protects you when you start.",
-        blocks: [
-          { kind: "p", text: `You started checkout for the ${PLAN_LABEL[choice.plan]} plan for ${name || "your business"} but did not finish. You were not charged.` },
-          { kind: "p", text: "If it helps you decide, here is what protects you when you start:" },
-          {
-            kind: "bullets",
-            items: [
-              "A full refund if you ask within 7 days of your first charge.",
-              "The 90-day AI Visibility Guarantee (if none of the 4 major AIs names you in my weekly checks in your first 90 days, your next month is free).",
-              "No contracts. Cancel online in a minute.",
-            ],
-          },
-          { kind: "p", text: "If something broke during checkout, just reply and tell me." },
-        ],
-        cta: { label: "Pick up where you left off", href: back },
+        preview: copy.preview,
+        blocks: copy.blocks,
+        cta: copy.cta,
         footer: { reason: "You’re getting this because you started checkout at alphaa.app.", address, unsubscribeUrl: unsub.pageUrl },
       }),
     })

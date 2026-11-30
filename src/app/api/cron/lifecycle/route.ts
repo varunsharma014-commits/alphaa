@@ -4,6 +4,7 @@ import { logActivity } from "@/lib/activity"
 import { sendConnectGoogleNudgeEmail, sendWeekOneRecapEmail } from "@/lib/email"
 import { isComped, hasPro } from "@/lib/billing"
 import { lifecycleEligible } from "@/lib/plan-activation-rules"
+import { canEmail, EmailSkipped } from "@/lib/email-gate"
 
 // Lifecycle / activation emails, fired daily by src/lib/cron-scheduler.ts.
 //
@@ -92,6 +93,15 @@ export async function GET(request: NextRequest) {
         continue
       }
 
+      // The shared gate (lib/email-gate.ts): reviewer/test accounts, test brands, and the one-email-
+      // per-inbox-per-20h cap across every kind of email. Held today = tried again tomorrow.
+      const gate = await canEmail(user.email, "lifecycle", { userId: user.id })
+      if (!gate.ok) {
+        console.log(`[lifecycle] held ${emailKey} for ${user.id}: ${gate.reason}`)
+        skipped++
+        continue
+      }
+
       if (!process.env.RESEND_API_KEY) {
         console.log(`[lifecycle] RESEND_API_KEY unset — skipping ${emailKey} for ${user.id}`)
         skipped++
@@ -166,6 +176,7 @@ export async function GET(request: NextRequest) {
       sent++
       console.log(`[lifecycle] sent ${emailKey} to ${user.id}`)
     } catch (err) {
+      if (err instanceof EmailSkipped) { skipped++; continue }
       failed++
       console.error(`[lifecycle] failed for user ${user.id}:`, err)
     }

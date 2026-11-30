@@ -13,6 +13,7 @@ import { bodyWords, copyToText, writePersonalEmail, type WriteResult } from "@/l
 import { leadBrief } from "@/lib/personal/briefs"
 import { mapPool, spacedQueue } from "@/lib/personal/pool"
 import { nurtureAllowed } from "@/lib/nurture-consent"
+import { canEmail, EmailSkipped } from "@/lib/email-gate"
 
 // Scan-lead nurture, fired daily by src/lib/cron-scheduler.ts.
 //
@@ -155,6 +156,10 @@ export async function GET(req: NextRequest) {
         isEmailSuppressed(email),
       ])
       if (user || convertedLead || suppressed) { skipped++; continue }
+      // The shared gate (lib/email-gate.ts), before any copy is written: test addresses and the
+      // one-email-per-inbox-per-20h cap across every kind of email.
+      const gate = await canEmail(email, "nurture")
+      if (!gate.ok) { console.log(`[nurture] held for lead ${anchor.id}: ${gate.reason}`); skipped++; continue }
 
       const unsub = unsubscribeLinks(`l_${anchor.id}`, anchor.email)
       if (!unsub) { console.log("[nurture] no signing key: sending nothing"); break }
@@ -199,6 +204,7 @@ export async function GET(req: NextRequest) {
       }
 
       await send(() => sendMarketingEmail({
+        kind: "nurture",
         to: anchor.email.trim(),
         subject: copy.subject,
         unsub,
@@ -228,6 +234,7 @@ export async function GET(req: NextRequest) {
       sent++
       console.log(`[nurture] sent day ${day} to lead ${anchor.id} (${written.personal ? "personal" : "template"})`)
     } catch (err) {
+      if (err instanceof EmailSkipped) { skipped++; return }
       failed++
       console.error(`[nurture] failed for lead ${anchor.id}:`, err)
     }

@@ -302,3 +302,24 @@ model Report {
 
   @@index([userId])
 }
+
+/// Every email we send to a person (2026-11-30, lib/email-gate.ts): the shared frequency cap reads
+/// it (one non-transactional email per inbox per 20h, never two of one kind in a day) and skipped
+/// sends are logged here too (status "skipped" + reason). `inbox` = lib/email-rules.ts inboxKey().
+model EmailLog {
+  id        String   @id @default(cuid())
+  inbox     String
+  kind      String
+  /// sent | skipped
+  status    String   @default("sent")
+  reason    String?
+  subject   String?
+  /// The brand (User.id) the email was about, when there is one. No relation: leads have no row.
+  userId    String?
+  /// Extra facts, e.g. { quiet: true, brands: [...] } on a briefing.
+  meta      Json?
+  createdAt DateTime @default(now())
+
+  @@index([inbox, createdAt])
+  @@index([kind, createdAt])
+}

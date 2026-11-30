@@ -74,6 +74,7 @@ export async function POST(req: Request) {
         fromName: bizKnown || owner || "Alphaa",
         to: input.contact,
         replyTo: user.email,
+        kind: "review_request",
         subject: "How did we do?",
         html: shell(inner, `You’re getting this one-time note because you were a customer of ${bizKnown ? esc(bizKnown) : "this business"}${user.city?.trim() ? ` in ${esc(user.city.trim())}` : ""}. Reply to reach them directly. Sent with Alphaa, ${esc(address)}. <a href="${esc(unsub.pageUrl)}" style="color:#6e6e73">Unsubscribe</a>`),
         text: `Hi ${first},\n\nThanks for choosing ${biz}.\n\n${ask}\n\nLeave a review: ${link}\n\n${signOff ? `Thank you,\n${signOff}` : "Thank you."}\n\n--\nSent with Alphaa, ${address}.\nUnsubscribe: ${unsub.pageUrl}`,

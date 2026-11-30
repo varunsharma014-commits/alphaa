@@ -8,6 +8,10 @@ import { getAgentSettings, saveAgentSettings } from "@/lib/agent/settings"
 import { networkOf } from "@/lib/checks/profiles"
 import { platformAvailability } from "@/lib/connector/availability"
 import { requireCan } from "@/lib/team/actor"
+import { hasPaidPlan, isComped } from "@/lib/billing"
+import { isSiteClerkId } from "@/lib/sites"
+import { isReviewer } from "@/lib/email-gate"
+import { isTestBrand, weeklyEmailDefault } from "@/lib/email-rules"
 
 // Small owner-set flags the agent remembers (Bing/Apple listings done, a
 // review link). The WordPress connection is only ever set by the plugin.
@@ -18,6 +22,7 @@ const body = z.object({
   profileUrl: z.string().url().max(500).optional(), // add one profile
   autoPublishPosts: z.boolean().optional(), // Pro: publish posts with no placeholders without asking
   customerValue: z.number().int().min(1).max(10_000_000).optional(), // owner's own figure replaces my estimate
+  weeklyEmail: z.boolean().optional(), // this brand in (or out of) the owner's one weekly briefing email
 })
 
 export async function GET() {
@@ -33,6 +38,9 @@ export async function GET() {
     autoPublishPosts: !!s.autoPublishPosts,
     canAutoPublish: /pro|full|growth/i.test(user.plan),
     reviewLink: s.reviewLink ?? null,
+    // The weekly briefing email for this brand: the saved choice, else the default for its kind.
+    weeklyEmail: s.weeklyEmail ?? weeklyEmailDefault({ paid: hasPaidPlan(user), comped: isComped(user.email), extra: isSiteClerkId(user.clerkId) }),
+    weeklyEmailBlocked: isReviewer(user.email) ? "This is a review or test login, so I send it no briefing email." : isTestBrand({ name: user.businessName, url: user.websiteUrl }) ? "This is a test brand, so I send it no briefing email." : null,
   })
 }
 
@@ -53,6 +61,7 @@ export async function POST(req: Request) {
     if (input.autoPublishPosts && !consentCurrent(await getAgentSettings(user.id))) return NextResponse.json({ needsConsent: true, key: "posts", value: "auto", error: "Accept the auto-approve terms first." }, { status: 409 })
     await saveAgentSettings(user.id, { autoPublishPosts: input.autoPublishPosts })
   }
+  if (input.weeklyEmail !== undefined) await saveAgentSettings(user.id, { weeklyEmail: input.weeklyEmail })
   if (input.customerValue !== undefined) {
     await saveAgentSettings(user.id, { customerValue: { amount: input.customerValue, source: "owner", at: now } })
   }

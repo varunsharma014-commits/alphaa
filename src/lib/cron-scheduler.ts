@@ -109,7 +109,7 @@ export function startCron(): void {
     // After lifecycle (14:00) so its 20h-per-account guard sees the day's nudge.
     if (hour === 17) hit("/api/cron/convert")
     // 1st of the month 18:00 UTC — "Your month with Alphaa" recap email (Resend + GA)
-    if (now.getUTCDate() === 1 && hour === 18) hit("/api/cron/monthly-recap")
+    if (now.getUTCDate() <= 3 && hour === 18) hit("/api/cron/monthly-recap") // 2nd + 3rd: anyone the email cap held (deduped per month)
     // Mon 12:00 UTC — Google Ads weekly tune-up for Growth brands with a campaign (Google Ads API only)
     if (dow === 1 && hour === 12) hit("/api/cron/ads-tune")
     // Hourly — founder alert when a brand or the platform passes 80% of its AI ceiling (once a day max)
@@ -123,7 +123,7 @@ export function startCron(): void {
     if (hour >= 9 && hour <= 12) hit("/api/cron/ad-rules")
     // 1st of the month 15:00 UTC (+ catch-up to 20:00) — last month's ad report link to owners who
     // asked for it (lib/ad-report; once per brand per month via settings adReportMail.lastSent).
-    if (now.getUTCDate() === 1 && hour >= 15 && hour <= 20) hit("/api/cron/ad-report")
+    if (now.getUTCDate() <= 3 && hour >= 15 && hour <= 20) hit("/api/cron/ad-report") // 2nd + 3rd: anyone the email cap held
     // 1st of the month 10:00 UTC (+ hourly catch-up until the 3rd ends): who links to each brand vs
     // its competitors + keyword numbers (DataForSEO + Keyword Planner). One snapshot per brand per month.
     if ((now.getUTCDate() === 1 && hour >= 10) || now.getUTCDate() === 2 || now.getUTCDate() === 3) hit("/api/cron/backlinks")

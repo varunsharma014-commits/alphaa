@@ -10,8 +10,9 @@ import { logActivity } from "@/lib/activity"
 import { buildRecap, lastMonth } from "@/lib/agent/recap"
 import { PLAN_PRICES } from "@/lib/constants"
 import MonthlyRecapEmail from "@/emails/MonthlyRecapEmail"
+import { canEmail } from "@/lib/email-gate"
 
-// 1st of the month, 18:00 UTC: "Your October with Alphaa" to every paying
+// 1st of the month, 18:00 UTC (re-hit on the 2nd and 3rd for anyone the email cap held): "Your October with Alphaa" to every paying
 // account (same audience as the weekly briefing). Once per account per month
 // (MockActivity email_sent, emailKey "recap-YYYY-MM"). ?dryRun=1 sends nothing.
 export async function GET(req: NextRequest) {
@@ -30,6 +31,10 @@ export async function GET(req: NextRequest) {
       const done = await db.mockActivity.findFirst({ where: { userId: u.id, type: "email_sent", metadata: { path: ["emailKey"], equals: key } } })
       if (done) { out.push({ userId: u.id, sent: false, reason: "already sent" }); continue }
       if (await isEmailSuppressed(u.email)) { out.push({ userId: u.id, sent: false, reason: "unsubscribed" }); continue }
+      // The shared gate (lib/email-gate.ts): no reviewer/test accounts or test brands, one email per
+      // inbox per 20h. Held on the 1st = sent on the 2nd or 3rd (the scheduler re-hits; emailKey dedupes).
+      const gate = await canEmail(u.email, "monthly_recap", { userId: u.id })
+      if (!gate.ok) { out.push({ userId: u.id, sent: false, reason: gate.reason }); continue }
       const recap = await buildRecap(u.id, range)
       if (!recap || recap.jobs === 0) { out.push({ userId: u.id, sent: false, reason: "nothing to report" }); continue }
       const unsub = unsubscribeLinks(`u_${u.id}`, u.email)
@@ -43,7 +48,7 @@ export async function GET(req: NextRequest) {
         dashboardUrl: `${process.env.NEXT_PUBLIC_APP_URL || "https://alphaa.app"}/briefing`,
         footer: { address: mailingAddress(), unsubscribeUrl: unsub.pageUrl },
       })
-      await sendMarketingEmail({ to: u.email, subject: `Your ${recap.month} with Alphaa: ${recap.jobs} jobs done for you`, react, unsub })
+      await sendMarketingEmail({ kind: "monthly_recap", userId: u.id, to: u.email, subject: `Your ${recap.month} with Alphaa: ${recap.jobs} jobs done for you`, react, unsub })
       await logActivity(u.id, "email_sent", `We emailed your ${recap.month} recap`, undefined, { emailKey: key })
       out.push({ userId: u.id, sent: true })
     } catch (err) {

@@ -10,6 +10,7 @@ import { usageCost, type Tok } from "@/lib/ai-prices"
 import { limitsFor } from "@/lib/quota-rules"
 import { resend } from "@/lib/resend"
 import { fromAs } from "@/lib/email-sender"
+import { noteInternal } from "@/lib/email-gate"
 
 // Hourly: email the founders (ADMIN_EMAILS, never the comp/reviewer list) when a brand passes 80%
 // of its daily AI ceiling or the platform passes 80% of AI_DAILY_BUDGET_USD. At most one email per
@@ -63,6 +64,7 @@ export async function GET(req: Request) {
   try {
     const { error } = await resend.emails.send({ from: fromAs("Alphaa"), to: ADMIN_EMAILS, subject: `Alphaa AI usage at 80%+ (${day})`, text })
     if (error) throw new Error(error.message)
+    await noteInternal(ADMIN_EMAILS, `Alphaa AI usage at 80%+ (${day})`) // to founders only, once per UTC day (below)
   } catch (e) {
     console.error("[usage-alert] send", e instanceof Error ? e.message : e)
     return NextResponse.json({ ok: false, error: "send failed" }, { status: 502 })

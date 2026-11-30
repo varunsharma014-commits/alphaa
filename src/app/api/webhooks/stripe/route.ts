@@ -7,6 +7,7 @@ import { db } from "@/lib/db"
 import { sendPaymentFailureEmail } from "@/lib/email"
 import { resend } from "@/lib/resend"
 import { fromAs } from "@/lib/email-sender"
+import { noteInternal } from "@/lib/email-gate"
 import { logActivity } from "@/lib/activity"
 import { SUPPORT_EMAIL } from "@/lib/constants"
 import { sendAbandonedCheckoutEmail } from "@/lib/abandoned-checkout"
@@ -65,6 +66,7 @@ export async function POST(req: NextRequest) {
               subject: `💰 Setup PAID — ${user.businessName || user.email}`,
               text: `${user.businessName || "Unknown business"} (${user.email}) paid the setup fee.\n\nSLA: Install and verify within 2 business days.\nWebsite: ${user.websiteUrl || "not set"}\nIntake details: the "concierge_request" activity for user ${user.id} (or the earlier intake email).`,
             })
+            await noteInternal(SUPPORT_EMAIL, "Setup PAID") // a notice to us
           } catch (e) {
             console.error("Concierge notification email failed:", e)
           }
@@ -193,6 +195,7 @@ async function flagFirstMarketCustomer(customerId: string, market: string | unde
         `Reminder you asked for (2026-10-30): now translate the scan report, the weekly briefing and the customer emails for ${MARKET_NAMES[market]}. ` +
         `Until then this customer gets them in English.\n\nAsk Claude: "translate Alphaa's report, briefing and emails for ${MARKET_NAMES[market]}".`,
     })
+    await noteInternal(SUPPORT_EMAIL, `First paying customer in ${MARKET_NAMES[market]}`) // a notice to us, once per market
   } catch (e) {
     console.error("[stripe] first market customer check failed", market, e)
   }

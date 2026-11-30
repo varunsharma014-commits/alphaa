@@ -2,20 +2,35 @@ import { buildBriefing } from "@/lib/agent/briefing"
 import { approveUrl } from "@/lib/approve-token"
 import { getHero } from "@/lib/agent/hero"
 import type { BriefingEmailProps } from "@/emails/BriefingEmail"
+import { db } from "@/lib/db"
+import { brandLabel, didLine, previewLine, standingLine, type BrandWeek } from "@/lib/email-rules"
 
 // Turns the dashboard briefing into the weekly email: each item waiting for the
 // owner gets a signed no-login "Approve & publish" link (lib/approve-token.ts).
+// One email per PERSON per week: lib/agent/briefing-send.ts groups brands by inbox and uses
+// `week` (what was done, what needs an OK) to pick single / digest / quiet week / nothing.
 
 const base = () => process.env.NEXT_PUBLIC_APP_URL || "https://alphaa.app"
 const weekday = (iso: string) => new Date(iso).toLocaleDateString("en-US", { weekday: "long", timeZone: "UTC" })
 
+export type BriefingBuilt = Omit<BriefingEmailProps, "footer"> & { week: BrandWeek }
+
 /**
  * `member`: a team member's copy (lib/team). Their approve links name them, so /approve uses
  * their current role; a creator's copy has no approve links (they can't approve).
+ * `extra.delta`: this week's change per AI name (from WeeklyReport.visibilityDelta), for the
+ * "started / stopped this week" part of the standing line.
  */
-export async function briefingEmailProps(userId: string, firstName: string | null, member?: { id: string; canApprove: boolean }): Promise<Omit<BriefingEmailProps, "footer"> | null> {
+export async function briefingEmailProps(userId: string, firstName: string | null, member?: { id: string; canApprove: boolean }, extra?: { delta?: Record<string, number> | null }): Promise<BriefingBuilt | null> {
   const b = await buildBriefing(userId)
   if (!b) return null
+  const row = await db.user.findUnique({ where: { id: userId }, select: { businessName: true, websiteUrl: true } })
+  const brand = brandLabel(row?.businessName, row?.websiteUrl)
+  // Finished work waiting for a yes (a reply, a Google post, a website post). Setup steps and
+  // fixes are listed too, but they are not "needs your OK".
+  const needsOk = b.inbox.filter((it) => (it.kind === "review" || it.kind === "gbp" || it.kind === "post") && !!it.text).length
+  const week: BrandWeek = { brandId: userId, brand, done: b.ledger.length, needsOk, everChecked: b.lights.some((l) => l.light !== "unknown") }
+  const standing = standingLine(b.lights.map((l) => ({ name: l.name, light: l.light })), extra?.delta ?? null)
   const dashboardUrl = `${base()}/briefing`
   // Same top number as the dashboard: people AI sent them in the last 30 days, and what one customer is worth.
   const hero = await Promise.race([getHero(userId).catch(() => null), new Promise<null>((r) => setTimeout(() => r(null), 20_000))])
@@ -28,6 +43,12 @@ export async function briefingEmailProps(userId: string, firstName: string | nul
     roas,
   ].filter(Boolean).join(" ") || null
   return {
+    week,
+    brand,
+    lead: didLine(week),
+    standing,
+    preview: previewLine({ firstDone: b.ledger[0]?.text ?? null, done: week.done, needsOk, standing }),
+    quiet: week.done === 0 && needsOk === 0,
     firstName: firstName ?? b.firstName,
     headline: b.headline,
     lights: b.lights.map((l) => ({ name: l.name, light: l.light })),
@@ -37,6 +58,7 @@ export async function briefingEmailProps(userId: string, firstName: string | nul
     inbox: b.inbox.map((it) => {
       if (it.kind === "review" || it.kind === "gbp" || it.kind === "post") {
         return {
+          needsOk: !!it.text,
           title: it.title,
           quote: it.kind === "review" ? it.quote : null,
           text: it.text,

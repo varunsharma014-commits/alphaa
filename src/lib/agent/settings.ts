@@ -3,6 +3,8 @@ import { db } from "@/lib/db"
 // Per-user agent settings, kept as JSON on a single MockActivity row
 // (type "agent_settings") — the schema has no migrations directory.
 export type AgentSettings = {
+  /** "Email me the weekly briefing" for THIS brand (Settings → Your business). Unset = the default in lib/email-rules.ts weeklyEmailDefault: on for a paying brand and a founder's first brand, off for a founder's extra brands. */
+  weeklyEmail?: boolean
   webPersonEmail?: string
   /** WordPress connector, set when the plugin checks in with its key. */
   wp?: { siteUrl: string; restUrl: string; version: string; connectedAt: string; lastSeenAt?: string }

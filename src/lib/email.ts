@@ -12,13 +12,19 @@ import TeamInviteEmail from "@/emails/TeamInviteEmail"
 import { agentFrom, REPLY_TO } from "@/lib/email-sender"
 import { orYou } from "@/emails/copy"
 import { realEmail } from "@/lib/sites"
+import { gated } from "@/lib/email-gate"
+import type { EmailKind } from "@/lib/email-rules"
 
 const resend = new Resend(process.env.RESEND_API_KEY)
 
-async function send(to: string, subject: string, react: React.ReactElement) {
+// Every send names its kind and goes through the shared gate (lib/email-gate.ts): transactional
+// kinds always go out, the rest are capped per inbox and throw EmailSkipped when held.
+async function send(kind: EmailKind, to: string, subject: string, react: React.ReactElement) {
   const [html, text] = await Promise.all([render(react), render(react, { plainText: true })])
-  const { error } = await resend.emails.send({ from: agentFrom(), replyTo: REPLY_TO, to: realEmail(to), subject, html, text })
-  if (error) throw new Error(`Resend error: ${error.message}`)
+  await gated(to, kind, { subject }, async () => {
+    const { error } = await resend.emails.send({ from: agentFrom(), replyTo: REPLY_TO, to: realEmail(to), subject, html, text })
+    if (error) throw new Error(`Resend error: ${error.message}`)
+  })
 }
 
 // Subjects live next to the send so the template file and the subject line
@@ -44,37 +50,37 @@ export const subjects = {
 }
 
 export async function sendWelcomeEmail(to: string, props: Parameters<typeof WelcomeEmail>[0]) {
-  await send(to, subjects.welcome(props), WelcomeEmail(props))
+  await send("welcome", to, subjects.welcome(props), WelcomeEmail(props))
 }
 
 export async function sendWeeklyReportEmail(to: string, props: Parameters<typeof WeeklyReportEmail>[0]) {
-  await send(to, subjects.weeklyReport(props), WeeklyReportEmail(props))
+  await send("briefing", to, subjects.weeklyReport(props), WeeklyReportEmail(props))
 }
 
 export async function sendAuditResultsEmail(to: string, props: Parameters<typeof AuditResultsEmail>[0]) {
-  await send(to, subjects.auditResults(props), AuditResultsEmail(props))
+  await send("report_requested", to, subjects.auditResults(props), AuditResultsEmail(props))
 }
 
 export async function sendPaymentFailureEmail(to: string, props: Parameters<typeof PaymentFailureEmail>[0]) {
-  await send(to, subjects.paymentFailure(), PaymentFailureEmail(props))
+  await send("payment", to, subjects.paymentFailure(), PaymentFailureEmail(props))
 }
 
 export async function sendReconnectEmail(to: string, props: Parameters<typeof ReconnectEmail>[0]) {
-  await send(to, subjects.reconnect(), ReconnectEmail(props))
+  await send("alert", to, subjects.reconnect(), ReconnectEmail(props))
 }
 
 export async function sendConnectGoogleNudgeEmail(to: string, props: Parameters<typeof ConnectGoogleNudgeEmail>[0]) {
-  await send(to, subjects.connectNudge(props), ConnectGoogleNudgeEmail(props))
+  await send("lifecycle", to, subjects.connectNudge(props), ConnectGoogleNudgeEmail(props))
 }
 
 export async function sendWeekOneRecapEmail(to: string, props: Parameters<typeof WeekOneRecapEmail>[0]) {
-  await send(to, subjects.weekOneRecap(), WeekOneRecapEmail(props))
+  await send("lifecycle", to, subjects.weekOneRecap(), WeekOneRecapEmail(props))
 }
 
 export async function sendTeamInviteEmail(to: string, props: Parameters<typeof TeamInviteEmail>[0]) {
-  await send(to, `${props.inviter} invited you to work on ${props.brand}`, TeamInviteEmail(props))
+  await send("invite", to, `${props.inviter} invited you to work on ${props.brand}`, TeamInviteEmail(props))
 }
 
 export async function sendWinEmail(to: string, props: Parameters<typeof WinEmail>[0]) {
-  await send(to, subjects.win(props), WinEmail(props))
+  await send("win", to, subjects.win(props), WinEmail(props))
 }

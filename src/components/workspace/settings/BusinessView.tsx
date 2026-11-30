@@ -5,6 +5,7 @@ import { Field, FieldGrid, PageHeader, SaveBar, SettingsSection, Skeleton, TextA
 import { RemoveWebsite } from "@/components/agent/RemoveWebsite"
 import { BrandRulesCard } from "@/components/dashboard/BrandRulesCard"
 import { TeamCard } from "@/components/dashboard/TeamCard"
+import { WeeklyEmailCard } from "@/components/dashboard/WeeklyEmailCard"
 import { useCan, useRole } from "@/components/workspace/role"
 import { toast } from "@/lib/workspace/events"
 import { SettingsTabs } from "./SettingsTabs"
@@ -94,6 +95,7 @@ export function BusinessView() {
           )}
         </SettingsSection>
 
+        {owner && <WeeklyEmailCard />}
         <TeamCard />
         <BrandRulesCard />
         {owner && <RemoveWebsite />}
