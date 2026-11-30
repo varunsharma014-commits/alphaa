@@ -1,5 +1,6 @@
 // Dev-only SAMPLE data for the UI package 5 pages (AI search, per-AI, Ask the AIs, reports, reviews,
 // Google listing posts, vault). Rendered by ws-preview.tsx; never for a real account.
+import { PROOF_REPORT } from "./proof-sample"
 import type { ReactNode } from "react"
 import type { AiCard } from "@/lib/workspace/ai-cards"
 import type { VisibilityData, EngineDetail } from "@/lib/workspace/visibility"
@@ -69,7 +70,7 @@ export const P5_PAGES: Record<string, (empty: boolean, asked?: string | null) =>
       <SandboxClient businessName="Sample Dental" placeholder="Best family dentist in Sampleton?" initialRemaining={18} limit={20} questions={["Which family dentist near me is open on Saturdays?", "How much is a cleaning without insurance?", "Best dentist for nervous patients nearby?"]} />
     </>
   ),
-  reports: (empty) => <ReportsView data={{ email: "owner@example.com", weeks: empty ? [] : [
+  reports: (empty) => <ReportsView proof={empty ? null : PROOF_REPORT} data={{ email: "owner@example.com", weeks: empty ? [] : [
     { id: "r1", at: ago(40), summary: "Sample summary (preview only). I asked ChatGPT and Claude about you this week. I published two Google posts and three social posts. One draft needs your OK.", emailed: true, counts: { google: 2, reviews: 1, social: 3, replies: 1, emails: 0, ads: 0 }, ai: [{ name: "Claude", change: 1 }], movers: [{ query: "sample dentist query", change: 4.5 }, { query: "another sample query", change: -2 }] },
     { id: "r2", at: ago(47), summary: "Sample summary.", emailed: true, counts: { google: 1, reviews: 0, social: 2, replies: 0, emails: 1, ads: 0 }, ai: [], movers: [] },
     { id: "r3", at: ago(54), summary: null, emailed: false, counts: { google: 0, reviews: 0, social: 0, replies: 0, emails: 0, ads: 0 }, ai: [], movers: [] },

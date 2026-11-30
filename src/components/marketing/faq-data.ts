@@ -28,7 +28,7 @@ export const faqs: { q: string; a: string; group: FaqGroup }[] = [
   },
   {
     q: "Is there a guarantee?",
-    a: "Yes. If none of ChatGPT, Gemini, Claude or Perplexity names your business in the weekly checks within your first 90 days on a paid plan, your next month is free. I check all four for you every week, automatically, and the credit is applied for you if your plan is still active at day 90. There's also a 7-day refund on your first charge. Nobody controls what an AI says, so no one can honestly promise a ranking.",
+    a: "Yes. If AI names you in fewer than 1 in 10 answers after your first 90 days on a paid plan, your next month is free. I ask ChatGPT, Gemini, Claude and Perplexity your customers' questions every week, automatically, and count every answer. The credit is applied for you if your plan is still active at day 90, and you get a 90-day report either way. There's also a 7-day refund on your first charge. Nobody controls what an AI says, so no one can honestly promise a ranking.",
     group: "Results",
   },
   {

@@ -64,8 +64,8 @@ export default function AboutPage() {
           <h2>Does Alphaa guarantee rankings?</h2>
           <p>
             No. AI assistants decide their own answers, so no one can honestly guarantee a ranking or a timeline. Alphaa improves the public signals
-            those assistants read and shows, week by week, whether they name the business. If none of the four AIs names the business in any weekly
-            check during its first 90 days on a paid plan, the next month is free.
+            those assistants read and shows, week by week, whether they name the business. If AI names the business in fewer than 1 in 10 of the answers
+            Alphaa checks over its first 90 days on a paid plan, the next month is free.
           </p>
           <h2>What guides has Alphaa published?</h2>
           <p>

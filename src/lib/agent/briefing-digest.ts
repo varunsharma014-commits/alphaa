@@ -29,6 +29,8 @@ export function digestSection(b: Built): DigestSection {
     done: b.ledger.slice(0, 3).map((l) => l.text),
     moreDone: Math.max(0, b.ledger.length - 3),
     standing: b.standing ?? null,
+    milestones: b.milestones ?? [],
+    hoursLine: b.hoursLine ?? null,
     openUrl: b.dashboardUrl,
   }
 }

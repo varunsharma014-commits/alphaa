@@ -241,7 +241,7 @@ export function buildNurtureCopy(day: NurtureDay, f: LeadFacts, links: CopyLinks
           { kind: "p", text: "Short answer: no." },
           { kind: "p", text: "Nobody controls what ChatGPT says. Anyone who promises you a top spot is guessing." },
           { kind: "p", text: "What can be done is fixing the facts AI reads about you, then checking every week to see if it worked." },
-          { kind: "p", text: `Here is what I put in writing. If none of the 4 major AIs names ${you} in our weekly checks during your first 90 days, your next month is free. Once per customer.` },
+          { kind: "p", text: `Here is what I put in writing. If AI names ${you} in fewer than 1 in 10 of the answers I check over your first 90 days, your next month is free. Once per customer.` },
         ],
         cta: start,
       }

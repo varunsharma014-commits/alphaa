@@ -18,6 +18,10 @@ import {
 export const dynamic = "force-dynamic"
 
 const OG_DESCRIPTION = "Verified AI-visibility win, tracked by alphaa"
+const OG_MILESTONE = "Verified milestone, tracked by alphaa"
+// Milestones (lib/wins.ts processMilestones) that are not about AI answers get the plain label.
+const NOT_AI = ["first_lead", "rating_up", "replies", "posts", "reach", "page_one", "months"]
+const isPlainMilestone = (metadata: unknown) => NOT_AI.includes(String((metadata as { kind?: unknown } | null)?.kind ?? ""))
 
 // Same engine → icon mapping the dashboard uses.
 const ENGINE_ICONS: Record<string, LucideIcon> = {
@@ -48,10 +52,11 @@ export async function generateMetadata({
   const { id } = await params
   const win = await getWin(id)
   if (!win) return { title: "Not found" }
+  const description = isPlainMilestone(win.metadata) ? OG_MILESTONE : OG_DESCRIPTION
   return {
     title: win.title,
-    description: OG_DESCRIPTION,
-    openGraph: { title: win.title, description: OG_DESCRIPTION, type: "website" },
+    description,
+    openGraph: { title: win.title, description, type: "website" },
   }
 }
 
@@ -95,7 +100,7 @@ export default async function PublicWinPage({
             </div>
 
             <p className="wn3-eyebrow">
-              Verified AI-visibility win
+              {isPlainMilestone(win.metadata) ? "Verified milestone" : "Verified AI-visibility win"}
             </p>
 
             <p className="wn3-biz">{businessName}</p>

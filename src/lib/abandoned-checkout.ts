@@ -26,7 +26,7 @@ export function abandonedCheckoutCopy(o: { plan: string; business: string | null
         kind: "bullets" as const,
         items: [
           "A full refund if you ask within 7 days of your first charge.",
-          "The 90-day AI Visibility Guarantee (if none of the 4 major AIs names you in my weekly checks in your first 90 days, your next month is free).",
+          "The 90-day AI Visibility Guarantee (if AI names you in fewer than 1 in 10 answers after 90 days, your next month is free).",
           "No contracts. Cancel online in a minute.",
         ],
       },

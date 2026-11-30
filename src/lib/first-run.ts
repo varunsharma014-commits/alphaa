@@ -47,6 +47,9 @@ export function startFirstRun(userId: string, source: FirstRunState["source"]): 
   return once(`first-run-start:${userId}`, async () => {
     const have = await load(userId)
     if (!have) await db.mockActivity.create({ data: { userId, type: FIRST_RUN, title: "Started work on your account", metadata: newState(source) as object } })
+    // Where they stand on day 1, before my work changes anything (lib/proof/baseline.ts: one row per
+    // brand; parts with nothing to measure yet are filled in by the daily proof pass).
+    if (!have) void import("@/lib/proof/baseline").then((m) => m.ensureBaseline(userId, "activation")).catch((e) => console.error("[first-run] baseline", userId, e instanceof Error ? e.message : e))
     kick(userId)
     return { started: !have }
   })

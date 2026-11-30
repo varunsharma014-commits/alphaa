@@ -532,7 +532,7 @@ function Timeline() {
         </div>
       ))}
       <p className="rp-timeline__note">
-        If none of ChatGPT, Gemini, Claude or Perplexity names your business in the weekly checks within your first 90 days, your next month is free. No one can promise exactly what an AI will say, so I show you every week.
+        If AI names you in fewer than 1 in 10 answers after 90 days, your next month is free. No one can promise exactly what an AI will say, so I show you every week.
       </p>
     </div>
   )

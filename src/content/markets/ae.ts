@@ -14,7 +14,7 @@ export const market: Market = {
     h1b: "using an AI agent.",
     sub: "No agency retainer, no late nights posting. I write your content, answer your reviews, fix your website for Google and ChatGPT, and send you one short list to approve. From Dubai Marina to Abu Dhabi, you get your time back to run the business.",
     cta: "Get started",
-    guarantee: ["If no AI names you in your first 90 days,", "next month is on us."],
+    guarantee: ["If AI names you in fewer than 1 in 10 answers after 90 days,", "next month is on us."],
     fine: "Your first check is free. No card needed. Month to month.",
     arrows: ["it's live, try it", "your real answers, in 60s"],
     greet: {
@@ -61,7 +61,7 @@ export const market: Market = {
       "Growth, {growth} a month (early access): everything in Pro, plus Google and Meta ads for 1 ad account once ads open, and {adaccount} a month for each extra ad account. Join early access; nobody is charged yet.",
       "A short Monday report, and every change approved with one tap",
       "Month to month. Cancel online in a minute. 7-day refund on your first charge.",
-      "If none of ChatGPT, Gemini, Claude or Perplexity names your business in the weekly checks within your first 90 days, your next month is free.",
+      "If AI names you in fewer than 1 in 10 answers after 90 days, your next month is free.",
     ],
     priceCta: "Get started: {starter}/month",
     priceNote: "Monthly, cancel any time. Extra brands 50% off. For business customers only. We are not VAT-registered, so no VAT is added; if VAT applies, you account for it under the reverse charge.",
@@ -220,7 +220,7 @@ export const market: Market = {
         faq: [
           { q: "Do you need access to my website?", a: "No passwords needed. I connect with one secure approval, or I email your web person the exact change." },
           { q: "Can you handle a detailing studio, not a full garage?", a: "Yes. I work on whatever you do, from servicing to tinting, PPF and detailing, and the area you serve." },
-          { q: "What if it doesn't work?", a: "If no AI names you within 90 days, your next month is free, and there's a 7-day refund on your first charge." },
+          { q: "What if it doesn't work?", a: "If AI names you in fewer than 1 in 10 answers after 90 days, your next month is free, and there's a 7-day refund on your first charge." },
         ],
       },
     ],

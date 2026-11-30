@@ -14,7 +14,7 @@ export const market: Market = {
     h1b: "erledigt von einem KI-Agenten.",
     sub: "Keine Agenturrechnung, keine Abende mit Beiträgen. Ich schreibe Ihre Inhalte, beantworte Bewertungen, mache Ihre Website fit für Google und ChatGPT und schicke Ihnen eine kurze Liste zur Freigabe. Sie gewinnen Zeit für die Arbeit, die Geld bringt.",
     cta: "Jetzt starten",
-    guarantee: ["Nennt Sie in den ersten 90 Tagen keine KI,", "geht der nächste Monat auf uns."],
+    guarantee: ["Nennt KI Sie nach 90 Tagen in weniger als 1 von 10 Antworten,", "geht der nächste Monat auf uns."],
     fine: "Der erste Check ist kostenlos. Keine Kreditkarte nötig. Monatlich kündbar.",
     arrows: ["läuft live, probieren Sie es", "Ihre echten Antworten in 60 Sekunden"],
     greet: {

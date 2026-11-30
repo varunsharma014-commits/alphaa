@@ -98,6 +98,8 @@ export type AgentSettings = {
   keywordPins?: { keyword: string; at: string }[]
   /** Last on-demand refresh of keyword data / backlinks (max once a day each). */
   seoData?: { keywordsAt?: string; backlinksAt?: string }
+  /** Proof of value (lib/proof): the owner's own hourly rate for the "about N hours of work" line (default $40, a stated assumption), and when the daily proof pass last ran. */
+  proof?: { hourlyRate?: number; ranAt?: string }
 }
 
 export type Autopilot = {

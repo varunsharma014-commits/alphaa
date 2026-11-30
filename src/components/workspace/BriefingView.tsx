@@ -18,6 +18,7 @@ import { PlanRow } from "./PlanRow"
 import { StepDots } from "./ChecklistStep"
 import { useCan } from "./role"
 import { NeedConnection } from "./NeedConnection"
+import { ProofTop, SinceStrip } from "./ProofCards"
 import type { Need } from "@/lib/needs-rules"
 import "./briefing.css"
 
@@ -188,6 +189,8 @@ export function BriefingView({ data, notice, lead }: { data: BriefingData; notic
 
       {lead}
 
+      <ProofTop proof={data.proof} />
+
       {blockedGroups.length > 0 && (
         <div className="xb-needs" id="waiting">
           {blockedGroups.map((g) => (
@@ -254,6 +257,8 @@ export function BriefingView({ data, notice, lead }: { data: BriefingData; notic
       )}
 
       <AiRow cards={data.ai} open={open} pages={data.pagesInProgress} />
+
+      <SinceStrip since={data.proof?.since} />
 
       {data.trending && (
         <List card label="Trending in your niche">

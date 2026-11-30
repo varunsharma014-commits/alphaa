@@ -14,7 +14,7 @@ export const market: Market = {
     h1b: "gestito da un agente IA.",
     sub: "Niente parcelle d’agenzia, niente serate a pubblicare post. Scrivo i tuoi contenuti, rispondo alle recensioni, sistemo il sito per Google e ChatGPT e ti mando una breve lista da approvare. Tu ti riprendi il tempo per il tuo lavoro.",
     cta: "Inizia ora",
-    guarantee: ["Se nessuna IA ti nomina nei primi 90 giorni,", "il mese successivo lo offriamo noi."],
+    guarantee: ["Se dopo 90 giorni l’IA ti nomina in meno di 1 risposta su 10,", "il mese successivo lo offriamo noi."],
     fine: "Il primo controllo è gratuito. Nessuna carta richiesta. Mese per mese.",
     arrows: ["è dal vivo, provalo", "le tue risposte vere in 60 secondi"],
     greet: {

@@ -223,3 +223,121 @@ async function maybeSendWinEmail(user: WinUser, wins: DetectedWin[], auditId: st
     console.error(`[wins] win email failed for user ${user.id}:`, err)
   }
 }
+
+// ── Milestones (2026-11-30, retention audit #12) ──────────────────────────────
+// Beyond "an AI newly names you": first lead tracked, named by all 4, rating up, 10/50/100 review
+// replies, 10/25/50 posts live, a post at 3x its usual reach, a competitor dropped from an answer,
+// the first page 1 ranking, and 1/3/6/12 months together. The RULES are pure
+// (lib/proof/rules.ts milestonesDue, tested in scripts/test-proof.ts); this reads the real state
+// and records each one once as a `win` row, so the Briefing card, the next briefing email line and
+// the public share card (/w/[id] + its OG image) all work from the same row. The share card shows
+// the title only: the business's own data, never a competitor's name (that stays in `description`).
+
+/** Milestones an account already had before this existed are noted here, never celebrated late. */
+const MILESTONE_SEEN = "milestone_seen"
+const DAY_MS = 86_400_000
+
+export type MilestoneCard = { id: string; kind: string; title: string; text: string; at: string; shareUrl: string }
+
+async function milestoneState(userId: string): Promise<import("@/lib/proof/rules").MilestoneState | null> {
+  const [{ ensureBaseline }, m, { rivalDropped, median, ENGINES }, { listPosts }] = await Promise.all([import("@/lib/proof/baseline"), import("@/lib/proof/measure"), import("@/lib/proof/rules"), import("@/lib/social/store")])
+  const user = await db.user.findUnique({ where: { id: userId }, select: { businessName: true } })
+  const base = await ensureBaseline(userId)
+  if (!user || !base) return null
+  const now = new Date()
+  const [leads, replies, posts, ratingNow, scans, best, social] = await Promise.all([
+    m.leadsEver(userId),
+    m.repliesBetween(userId, null, now),
+    m.postsBetween(userId, null, now),
+    m.ratingPart(userId, now),
+    db.mockActivity.findMany({ where: { userId, type: "question_scan", createdAt: { gte: new Date(now.getTime() - 21 * DAY_MS) } }, orderBy: { createdAt: "desc" }, take: 2, select: { metadata: true, createdAt: true } }),
+    m.bestPageOne(userId),
+    listPosts(userId, 60).catch(() => []),
+  ])
+
+  // Named by: the newest weekly question scan, per AI (an AI that did not answer is not "named").
+  const tally = scans[0] ? m.tallyScan(scans[0].metadata) : null
+  const namedBy = tally ? ENGINES.filter((e) => (tally.engines[e]?.named ?? 0) > 0) : []
+
+  const baseRating = base.parts.rating?.v
+  const rating = baseRating?.avg != null && ratingNow?.v.avg != null && ratingNow.v.count >= baseRating.count
+    ? { base: Number(baseRating.avg.toFixed(1)), now: Number(ratingNow.v.avg.toFixed(1)), count: ratingNow.v.count }
+    : null
+
+  // Reach: the best single-platform reach per published post (never summed across platforms).
+  const reached = social
+    .filter((p) => p.publishedAt)
+    .map((p) => ({ id: p.id, at: Date.parse(p.publishedAt!), reach: Math.max(0, ...(p.results ?? []).map((r) => (r.ok ? r.stats?.reach ?? 0 : 0))) }))
+    .filter((p) => p.reach > 0)
+  const recent = reached.filter((p) => now.getTime() - p.at < 21 * DAY_MS).sort((a, b) => b.reach - a.reach)[0]
+  const others = recent ? reached.filter((p) => p.id !== recent.id).map((p) => p.reach) : []
+  const reach = recent ? { postId: recent.id, reach: recent.reach, usual: Math.round(median(others)), others: others.length } : null
+
+  let rival: import("@/lib/proof/rules").MilestoneState["rival"] = null
+  if (scans.length === 2) {
+    type S = Parameters<typeof rivalDropped>[0]
+    const gone = rivalDropped(scans[1].metadata as unknown as S, scans[0].metadata as unknown as S)
+    if (gone) rival = { ...gone, scanAt: scans[0].createdAt.toISOString() }
+  }
+
+  return {
+    business: user.businessName?.trim() || "your business",
+    startedAt: base.startedAt,
+    now: now.getTime(),
+    leads,
+    namedBy,
+    replies,
+    posts: posts.total,
+    rating,
+    reach,
+    rival,
+    pageOne: best ? { ...best, hadAtStart: base.parts.gsc ? base.parts.gsc.v.page1 > 0 : null } : null,
+  }
+}
+
+/**
+ * Detect and record new milestones for one brand. Never throws. The first pass for an account
+ * that is already more than two weeks old only NOTES what it has reached (no late celebration).
+ */
+export async function processMilestones(userId: string): Promise<MilestoneCard[]> {
+  try {
+    const { milestonesDue } = await import("@/lib/proof/rules")
+    const state = await milestoneState(userId)
+    if (!state) return []
+    const rows = await db.mockActivity.findMany({ where: { userId, type: { in: ["win", MILESTONE_SEEN] } }, select: { type: true, metadata: true, createdAt: true }, take: 500 })
+    const had = rows.map((r) => ({ key: (r.metadata as { key?: string } | null)?.key ?? "", at: r.createdAt.getTime() })).filter((h) => h.key)
+    const firstPass = !rows.some((r) => r.type === MILESTONE_SEEN || (r.metadata as { milestone?: boolean } | null)?.milestone)
+    const old = state.now - Date.parse(state.startedAt) > 14 * DAY_MS
+    const due = milestonesDue(state, had)
+    let fresh = due
+    if (firstPass) {
+      // An account already older than two weeks: what it reached before today is noted, not
+      // celebrated late. Anniversaries are date-gated by the rule itself, so they still count.
+      const late = old ? due.filter((d) => d.kind !== "months") : []
+      if (old) fresh = due.filter((d) => d.kind === "months")
+      // Always leave the marker (young accounts too), so only THIS pass is ever "first".
+      await db.mockActivity.createMany({ data: [{ key: "seeded", kind: "seed", title: "Milestones tracked from here" }, ...late].map((d) => ({ userId, type: MILESTONE_SEEN, title: d.title, metadata: { key: d.key, kind: d.kind } })) })
+    }
+    const out: MilestoneCard[] = []
+    for (const d of fresh) {
+      const row = await db.mockActivity.create({ data: { userId, type: "win", title: d.title, description: d.description, metadata: { kind: d.kind, key: d.key, milestone: true } as Prisma.InputJsonValue } })
+      await db.mockActivity.update({ where: { id: row.id }, data: { metadata: { kind: d.kind, key: d.key, milestone: true, winId: row.id } as Prisma.InputJsonValue } }).catch(() => undefined)
+      out.push(milestoneCard(row))
+    }
+    return out
+  } catch (err) {
+    console.error(`[wins] milestones failed for user ${userId}:`, err)
+    return []
+  }
+}
+
+const shareBase = () => process.env.NEXT_PUBLIC_APP_URL ?? "https://alphaa.app"
+function milestoneCard(row: { id: string; title: string; description: string | null; metadata: unknown; createdAt: Date }): MilestoneCard {
+  return { id: row.id, kind: (row.metadata as { kind?: string } | null)?.kind ?? "win", title: row.title.replace(/^🎉\s*/u, ""), text: (row.description ?? "").replace(/\s+[—–]\s+/g, ", "), at: row.createdAt.toISOString(), shareUrl: `${shareBase()}/w/${row.id}` }
+}
+
+/** Milestones (and first AI mentions) from the last `days` days: the Briefing card and the email line. */
+export async function recentMilestones(userId: string, days = 14, take = 3): Promise<MilestoneCard[]> {
+  const rows = await db.mockActivity.findMany({ where: { userId, type: "win", createdAt: { gte: new Date(Date.now() - days * DAY_MS) } }, orderBy: { createdAt: "desc" }, take: 20, select: { id: true, title: true, description: true, metadata: true, createdAt: true } })
+  return rows.filter((r) => { const m = r.metadata as { kind?: string; milestone?: boolean } | null; return !!m?.milestone || m?.kind === "engine_appeared" }).slice(0, take).map(milestoneCard)
+}

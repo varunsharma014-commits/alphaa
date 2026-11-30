@@ -3,6 +3,8 @@
 import { useEffect, useState } from "react"
 import type { ReportWeek, ReportsData } from "@/lib/workspace/reports"
 import { EmptyState, Glyph, List, ListRow, PageHeader, Pill, SectionHeader, Sheet, StatRow, StatTile, isStale } from "./ui"
+import { ProofReportView } from "./ProofCards"
+import type { ProofReport } from "@/lib/workspace/proof"
 import "./detail.css"
 
 // Weekly reports: the newest week up top, older weeks as a list that opens each one.
@@ -67,7 +69,7 @@ function Freshness({ at }: { at: string }) {
     : <span>Newest report {fmtWeek(at)}</span>
 }
 
-export function ReportsView({ data }: { data: ReportsData }) {
+export function ReportsView({ data, proof }: { data: ReportsData; /** Since you joined, the hours line, the monthly recap, the day-90 report, milestones (lib/workspace/proof.ts). */ proof?: ProofReport | null }) {
   const [open, setOpen] = useState<ReportWeek | null>(null)
   const [latest, ...past] = data.weeks
 
@@ -78,6 +80,8 @@ export function ReportsView({ data }: { data: ReportsData }) {
         sub="Every Monday I email you what I did and what changed. Past weeks are here."
         meta={latest ? <Freshness at={latest.at} /> : undefined}
       />
+
+      {proof && <ProofReportView data={proof} />}
 
       {!latest ? (
         <EmptyState

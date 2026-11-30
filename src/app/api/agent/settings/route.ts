@@ -23,6 +23,7 @@ const body = z.object({
   profileUrl: z.string().url().max(500).optional(), // add one profile
   autoPublishPosts: z.boolean().optional(), // Pro: publish posts with no placeholders without asking
   customerValue: z.number().int().min(1).max(10_000_000).optional(), // owner's own figure replaces my estimate
+  hourlyRate: z.number().int().min(10).max(500).optional(), // the owner's own rate for the "about N hours of work" line (lib/proof; default $40)
   weeklyEmail: z.boolean().optional(), // this brand in (or out of) the owner's one weekly briefing email
 })
 
@@ -63,6 +64,10 @@ export async function POST(req: Request) {
     await saveAgentSettings(user.id, { autoPublishPosts: input.autoPublishPosts })
   }
   if (input.weeklyEmail !== undefined) await saveAgentSettings(user.id, { weeklyEmail: input.weeklyEmail })
+  if (input.hourlyRate !== undefined) {
+    const cur = await getAgentSettings(user.id)
+    await saveAgentSettings(user.id, { proof: { ...(cur.proof ?? {}), hourlyRate: input.hourlyRate } })
+  }
   if (input.customerValue !== undefined) {
     await saveAgentSettings(user.id, { customerValue: { amount: input.customerValue, source: "owner", at: now } })
   }

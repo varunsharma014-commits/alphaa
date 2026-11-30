@@ -95,6 +95,8 @@ export type BriefingData = {
   blocked?: import("@/lib/needs").WaitingGroup[]
   /** Asked only when the owner opens "Calls and leads" with nothing counted: what would start the count (lib/needs.ts). */
   countNeeds?: import("@/lib/needs-rules").Need[]
+  /** Proof of value (lib/workspace/proof.ts): since-you-joined strip, milestones, last month's recap, the day-90 card. Set by the page. */
+  proof?: import("@/lib/workspace/proof").ProofBrief | null
 }
 export type TrendTeaser = { title: string; meta: string; pill: string; href: string }
 

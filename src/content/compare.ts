@@ -535,7 +535,7 @@ export const COMPARES: Compare[] = [
       ["Google reviews & Business Profile", "Not listed", "On Pro: drafts review replies and posts; asks customers for reviews"],
       ["Listings & directories", "Not listed", "Bing Places, Apple, social profiles, and your details across directories"],
       ["Social posts, ads & email", "Outside its focus (content and backlinks)", "Social posts and emails to past customers on Pro; ads on Growth (early access)"],
-      ["Guarantee", "90-day money-back if organic visibility doesn’t improve", "90-day AI Visibility Guarantee: if no AI names you in our weekly checks, your next month is free"],
+      ["Guarantee", "90-day money-back if organic visibility doesn’t improve", "90-day AI Visibility Guarantee: if AI names you in fewer than 1 in 10 answers, your next month is free"],
     ],
     leftGood: {
       title: "What BabyLoveGrowth is great at",

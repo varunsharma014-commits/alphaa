@@ -10,7 +10,7 @@ export default async function Image({ params }: { params: Promise<{ id: string }
   const { id } = await params
   const win = await db.mockActivity.findUnique({ where: { id }, include: { user: { select: { businessName: true } } } }).catch(() => null)
   const ok = win?.type === "win"
-  const headline = ok ? win!.title.replace(/^🎉\s*/u, "") : "Verified AI-visibility win"
+  const headline = ok ? win!.title.replace(/^🎉\s*/u, "") : "Verified by alphaa"
   const business = ok ? win!.user?.businessName ?? "" : ""
   const date = ok ? win!.createdAt.toLocaleDateString("en-US", { month: "long", day: "numeric", year: "numeric" }) : ""
   return new ImageResponse(

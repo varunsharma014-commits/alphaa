@@ -14,7 +14,7 @@ export const market: Market = {
     h1b: "using an AI agent.",
     sub: "No agency retainer, no evenings lost to posting. I write your content, answer your reviews, fix your website for Google and ChatGPT, and send you one short list to approve. You get your time back for the work that pays.",
     cta: "Get started",
-    guarantee: ["If no AI names you in your first 90 days,", "next month is on us."],
+    guarantee: ["If AI names you in fewer than 1 in 10 answers after 90 days,", "next month is on us."],
     fine: "Your first check is free. No card needed. Month to month.",
     arrows: ["it's live, have a go", "your real answers, in 60s"],
     greet: {
@@ -61,7 +61,7 @@ export const market: Market = {
       "Growth, {growth} a month (early access): everything in Pro, plus Google and Meta ads for 1 ad account once ads open, and {adaccount} a month for each extra ad account. Join early access; nobody is charged yet.",
       "A short Monday report, and every change approved with one tap",
       "Month to month. Cancel online in a minute. 7-day refund on your first charge.",
-      "If none of ChatGPT, Gemini, Claude or Perplexity names your business in the weekly checks within your first 90 days, your next month is free.",
+      "If AI names you in fewer than 1 in 10 answers after 90 days, your next month is free.",
     ],
     priceCta: "Get started: {starter}/month",
     priceNote: "Starter {starter} (AI search), Pro {pro} (Google posts, review replies, social media, email and lead tracking, up to 3 locations), Growth {growth} (adds Google and Meta ads, early access; {adaccount} per extra ad account). Extra brands 50% off. Monthly, cancel any time. For business customers only. We are not VAT-registered, so no VAT is added; if VAT applies, you account for it under the reverse charge.",

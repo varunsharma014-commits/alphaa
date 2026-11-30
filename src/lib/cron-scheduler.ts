@@ -6,6 +6,8 @@
 // Times are UTC. Assumes a single replica (alphaa runs 1) — multiple replicas
 // would each fire, which we'd revisit if we scale out.
 
+import { recapDue } from "@/lib/proof/rules"
+
 let started = false
 
 export function startCron(): void {
@@ -97,8 +99,14 @@ export function startCron(): void {
     if ((dow === 4 && hour >= 6) || dow === 5) hit("/api/cron/site-vitals")
     // Daily 10:00 UTC — blog post drafts on each plan's schedule (Anthropic)
     if (hour === 10) hit("/api/cron/content")
-    // Daily 15:00 UTC — 90-day AI Visibility Guarantee credits (Stripe)
-    if (hour === 15) hit("/api/cron/guarantee")
+    // Daily 12:00 UTC (+ hourly catch-up to 20:00) — proof of value: the signup baseline (created or
+    // filled in) and new milestones per brand (lib/proof, lib/wins.ts; DB + Google reads only, no AI,
+    // no email). The route runs a brand at most once per 20h, so re-hits only finish what a deploy cut off.
+    if (hour >= 12 && hour <= 20) hit("/api/cron/proof")
+    // Daily 15:00 UTC (+ hourly catch-up to 20:00) — the day-90 report for every customer, with the
+    // 90-day AI Visibility Guarantee credit when it applies (Stripe; one report and one credit per
+    // brand ever, so re-hits only retry an email the shared cap held).
+    if (hour >= 15 && hour <= 20) hit("/api/cron/guarantee")
     // Email outreach: resume interrupted sends, write the monthly customer email (lib/email-campaigns).
     if (hour === 15) hit("/api/cron/email-campaigns")
     // Daily 16:00 UTC (noon ET) — scan-lead nurture emails (Resend only; sends
@@ -108,8 +116,11 @@ export function startCron(): void {
     // paid plan (Anthropic + Resend; sends nothing without COMPANY_MAILING_ADDRESS).
     // After lifecycle (14:00) so its 20h-per-account guard sees the day's nudge.
     if (hour === 17) hit("/api/cron/convert")
-    // 1st of the month 18:00 UTC — "Your month with Alphaa" recap email (Resend + GA)
-    if (now.getUTCDate() <= 3 && hour === 18) hit("/api/cron/monthly-recap") // 2nd + 3rd: anyone the email cap held (deduped per month)
+    // 1st of the month 18:00 UTC, then EVERY hour through the 3rd — the outcome-first monthly recap
+    // (lib/agent/recap.ts). A deploy in the 18:00 hour used to mean no recap that month; the route
+    // sends once per brand per month (emailKey) and refuses to overlap, so re-hits only finish brands
+    // a deploy cut off or the email cap held.
+    if (recapDue(now)) hit("/api/cron/monthly-recap")
     // Mon 12:00 UTC — Google Ads weekly tune-up for Growth brands with a campaign (Google Ads API only)
     if (dow === 1 && hour === 12) hit("/api/cron/ads-tune")
     // Hourly — founder alert when a brand or the platform passes 80% of its AI ceiling (once a day max)

@@ -9,7 +9,7 @@ import type { Brief } from "./writer"
 /** The guarantee, exactly as the Day 3 template states it. */
 export function guaranteeSentence(d: Dossier): string {
   const you = d.business.nameIsGeneric ? "you" : d.business.name
-  return `If none of the 4 major AIs names ${you} in our weekly checks during your first 90 days, your next month is free.`
+  return `If AI names ${you} in fewer than 1 in 10 of the answers I check over your first 90 days, your next month is free.`
 }
 
 const firstRival = (d: Dossier) => d.rivals[0]?.name ?? "the businesses AI named"

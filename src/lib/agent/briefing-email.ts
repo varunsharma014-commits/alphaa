@@ -37,6 +37,12 @@ export async function briefingEmailProps(userId: string, firstName: string | nul
   const v = hero?.visitors
   // Growth with ads: what the ads brought in last week, tracked sales only (lib/roas).
   const roas = await import("@/lib/roas/sources").then((m) => m.roasEmailLine(userId)).catch(() => null)
+  // Proof of value (lib/proof): milestones reached in the last 7 days (each with its share card) and
+  // the honest hours line for the week (minutes per job x what the ledger shows; never revenue).
+  const [milestones, hoursLine] = await Promise.all([
+    import("@/lib/wins").then((m) => m.recentMilestones(userId, 7, 2)).then((list) => list.map((x) => ({ title: x.title, shareUrl: x.shareUrl }))).catch(() => []),
+    Promise.all([import("@/lib/proof/measure"), import("@/lib/proof/rules")]).then(async ([m, r]) => r.hoursOf(await m.jobCounts(userId, new Date(Date.now() - 7 * 86_400_000), new Date()), { period: "this week" }).line).catch(() => null),
+  ])
   const result = [
     v && v.total > 0 ? `${v.total} ${v.total === 1 ? "person" : "people"} found you through AI in the last 30 days${v.prev !== null && v.total > v.prev ? `, up ${v.total - v.prev} from the month before` : ""}.` : null,
     hero?.value && hero.paysFor && hero.paysFor >= 1 ? `One new customer is worth about $${hero.value.amount.toLocaleString("en-US")} to you, so just one pays for ${hero.paysFor > 24 ? "Alphaa for years" : hero.paysFor === 1 ? "a month of Alphaa" : `${hero.paysFor} months of Alphaa`}.` : null,
@@ -72,5 +78,7 @@ export async function briefingEmailProps(userId: string, firstName: string | nul
     }),
     ledger: b.ledger.map((l) => ({ day: weekday(l.at), text: l.text })),
     dashboardUrl,
+    milestones,
+    hoursLine,
   }
 }

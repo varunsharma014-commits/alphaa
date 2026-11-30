@@ -28,12 +28,16 @@ export interface BriefingEmailProps {
   inbox: BriefingEmailItem[]
   ledger: { day: string; text: string }[]
   dashboardUrl: string
+  /** Proof of value (lib/proof): a milestone reached this week, each with its share card link. */
+  milestones?: { title: string; shareUrl: string }[]
+  /** "About 3 hours of work this week": minutes per job x what the ledger shows I did (lib/proof/rules.ts JOB_MINUTES). */
+  hoursLine?: string | null
   footer?: { address?: string | null; unsubscribeUrl?: string | null }
 }
 
 const clip = (s: string, n: number) => (s.length > n ? `${s.slice(0, n).trimEnd()}…` : s)
 
-export default function BriefingEmail({ firstName, brand, lead: leadLine, standing, preview, quiet, headline, lights, plan, result, asOf, inbox, ledger, dashboardUrl, footer: foot }: BriefingEmailProps) {
+export default function BriefingEmail({ firstName, brand, lead: leadLine, standing, preview, quiet, headline, lights, plan, result, asOf, inbox, ledger, dashboardUrl, milestones = [], hoursLine, footer: foot }: BriefingEmailProps) {
   // Finished work first; setup steps after it.
   const items = [...inbox].sort((a, b) => Number(!!b.needsOk) - Number(!!a.needsOk))
   const waiting = items.filter((it) => it.needsOk).length
@@ -101,12 +105,18 @@ export default function BriefingEmail({ firstName, brand, lead: leadLine, standi
             {plan && <Text style={para}><b>What I’m doing about it:</b> {plan}</Text>}
             {result && <Text style={{ ...para, fontWeight: 600 }}>{result}</Text>}
             {asOf && <Text style={muted}>{asOf}</Text>}
+            {milestones.map((m) => (
+              <Text key={m.shareUrl} style={{ ...para, fontWeight: 600 }}>
+                ★ Milestone: {m.title}. <Link href={m.shareUrl} style={link}>See your share card</Link>
+              </Text>
+            ))}
             <Text style={{ ...muted, margin: "16px 0 0" }}>
               <Link href={dashboardUrl} style={link}>Open Alphaa</Link>
             </Text>
           </Section>
 
           <Section style={footer}>
+            {hoursLine && <Text style={{ ...footerText, color: "#424245", margin: "0 0 8px" }}>{hoursLine}. My estimate of the time these jobs take a person.</Text>}
             <Text style={footerText}>You’re receiving this once a week because {brand ? `${brand} has` : "you have"} an Alphaa plan. Alphaa, your AI agent</Text>
             <Text style={footerText}>Alphaa{foot?.address ? ` · ${foot.address}` : ""}</Text>
             {foot?.unsubscribeUrl && (

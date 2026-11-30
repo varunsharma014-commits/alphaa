@@ -1,62 +1,57 @@
-// "Your month with Alphaa": the monthly recap (dashboard card in the first
-// week of a month, and an email on the 1st). Measured numbers only.
-
+// "Your month with Alphaa": the monthly recap (email on the 1st, a card on the Briefing in the first
+// week of the month, and on Reports). OUTCOMES first: calls, leads, review replies, posts live,
+// rating, AI answers that name the business, Google rankings; each against the month before AND
+// against day 1 (the signup baseline, lib/proof). Then what I did (counts), about how many hours
+// that is, and what is next. Measured numbers only: a number I could not measure is left out or
+// says "Not measured at the start"; flat and down months say so.
 import { db } from "@/lib/db"
-import { getAiReferrals } from "@/lib/ga"
-import { getEngineEvidence } from "@/lib/engine-evidence"
-import { getCustomerValue } from "@/lib/customer-value"
-import { ENGINE_NAME, ENGINE_ORDER, LEDGER_TYPES, ledgerText } from "@/lib/agent/briefing"
+import { getAgentSettings } from "@/lib/agent/settings"
+import { ensureBaseline } from "@/lib/proof/baseline"
+import { jobCounts, partsOfMonth, postsBetween, repliesBetween, upcomingCounts } from "@/lib/proof/measure"
+import { lastMonth, monthKey } from "@/lib/proof/rules"
+import { composeRecap, nextLines, recapMetrics, type Recap } from "@/lib/proof/recap-rules"
 
-const DAY = 86_400_000
+export { lastMonth }
+export type { Recap }
+export const MONTH_RECAP = "month_recap"
 
-export type Recap = {
-  month: string // "October"
-  visitors: number | null // people AI sent to the site that month (null = can't measure)
-  jobs: number // distinct pieces of work done
-  highlights: string[] // a few of the jobs, plain English
-  firsts: string[] // "Claude recommended you for the first time"
-  recommending: string[] // AIs naming them now
-  value: number | null // what one new customer is worth (estimate or owner's)
-}
-
-/** The calendar month before `now` (UTC). */
-export function lastMonth(now = new Date()): { start: Date; end: Date } {
-  const end = new Date(Date.UTC(now.getUTCFullYear(), now.getUTCMonth(), 1))
-  const start = new Date(Date.UTC(end.getUTCFullYear(), end.getUTCMonth() - 1, 1))
-  return { start, end }
+/** Next Wednesday (the weekly AI question check, lib/cron-scheduler.ts). */
+function nextCheckDay(): string {
+  return "Wednesday"
 }
 
 export async function buildRecap(userId: string, range = lastMonth()): Promise<Recap | null> {
-  const user = await db.user.findUnique({ where: { id: userId }, include: { integration: true } })
+  const user = await db.user.findUnique({ where: { id: userId }, select: { id: true } })
   if (!user) return null
   const { start, end } = range
-  const within = { gte: start, lt: end }
-  const [work, wins, siteVisits, anySite, evidence, value] = await Promise.all([
-    db.mockActivity.findMany({ where: { userId, type: { in: LEDGER_TYPES }, createdAt: within }, orderBy: { createdAt: "desc" }, take: 300 }),
-    db.mockActivity.findMany({ where: { userId, type: "win", createdAt: within, metadata: { path: ["kind"], equals: "engine_appeared" } }, select: { metadata: true } }),
-    db.mockActivity.count({ where: { userId, type: "ai_visit", createdAt: within } }),
-    db.mockActivity.count({ where: { userId, type: "ai_visit" } }),
-    getEngineEvidence({ id: user.id, email: user.email }),
-    getCustomerValue(userId),
+  const prevRange = lastMonth(start)
+  const [base, settings] = await Promise.all([ensureBaseline(userId), getAgentSettings(userId)])
+  // The month before only counts when I was already working for them then.
+  const hadPrev = !!base && Date.parse(base.startedAt) < start.getTime()
+  const [cur, prev, replies, repliesPrev, posts, postsPrev, counts, wins, up] = await Promise.all([
+    partsOfMonth(userId, start, end),
+    hadPrev ? partsOfMonth(userId, prevRange.start, prevRange.end) : null,
+    repliesBetween(userId, start, end),
+    hadPrev ? repliesBetween(userId, prevRange.start, prevRange.end) : null,
+    postsBetween(userId, start, end),
+    hadPrev ? postsBetween(userId, prevRange.start, prevRange.end) : null,
+    jobCounts(userId, start, end),
+    db.mockActivity.findMany({ where: { userId, type: "win", createdAt: { gte: start, lt: end } }, orderBy: { createdAt: "asc" }, select: { title: true, metadata: true }, take: 20 }),
+    upcomingCounts(userId),
   ])
+  const metrics = recapMetrics({ cur, prev, base, replies: { now: replies, prev: repliesPrev }, posts: { now: posts.total, prev: postsPrev?.total ?? null } })
+  const milestones = [...new Set(wins.filter((w) => (w.metadata as { kind?: string } | null)?.kind !== "engine_named").map((w) => w.title.replace(/^🎉\s*/u, "")))].slice(0, 4)
+  return composeRecap({ start, metrics, counts, rate: settings.proof?.hourlyRate, next: nextLines({ ...up, nextCheckDay: nextCheckDay() }), milestones })
+}
 
-  let visitors: number | null = anySite > 0 ? siteVisits : null
-  if (user.integration?.gaPropertyId) {
-    const days = Math.round((end.getTime() - start.getTime()) / DAY)
-    const endDaysAgo = Math.max(1, Math.round((Date.now() - end.getTime()) / DAY) + 1)
-    const ga = await getAiReferrals(user.integration, days, endDaysAgo)
-    if (ga) visitors = ga.total
-  }
-
-  const texts = new Set<string>()
-  for (const w of work) {
-    const t = ledgerText(w.type, w.title, (w.metadata ?? {}) as Record<string, unknown>)
-    if (t) texts.add(`${w.createdAt.toISOString().slice(0, 10)}|${t}`)
-  }
-  const highlights = [...new Set([...texts].map((t) => t.split("|")[1]))].slice(0, 5)
-  const firsts = [...new Set(wins.map((w) => (w.metadata as { engine?: string } | null)?.engine).filter((e): e is string => !!e))]
-    .map((e) => `${ENGINE_NAME[e as keyof typeof ENGINE_NAME] ?? e} named you for the first time`)
-  const recommending = ENGINE_ORDER.filter((e) => evidence[e]?.state === "found" || evidence[e]?.state === "partial").map((e) => ENGINE_NAME[e])
-
-  return { month: start.toLocaleDateString("en-US", { month: "long", timeZone: "UTC" }), visitors, jobs: texts.size, highlights, firsts, recommending, value: value?.amount ?? null }
+/** The stored recap for a month (built once, so the email, the card and Reports show the same numbers). */
+export async function monthRecap(userId: string, range = lastMonth(), opts: { build?: boolean } = {}): Promise<Recap | null> {
+  const key = monthKey(range.start)
+  const row = await db.mockActivity.findFirst({ where: { userId, type: MONTH_RECAP, metadata: { path: ["key"], equals: key } }, select: { metadata: true } })
+  if (row) return row.metadata as unknown as Recap
+  if (opts.build === false) return null
+  const recap = await buildRecap(userId, range)
+  if (!recap) return null
+  await db.mockActivity.create({ data: { userId, type: MONTH_RECAP, title: `Your ${recap.month} recap`, metadata: recap as unknown as object } })
+  return recap
 }

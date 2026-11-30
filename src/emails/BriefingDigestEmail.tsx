@@ -19,6 +19,10 @@ export type DigestSection = {
   done: string[]
   moreDone?: number
   standing?: string | null
+  /** A milestone reached this week (lib/proof), with its share card link. */
+  milestones?: { title: string; shareUrl: string }[]
+  /** "About 3 hours of work this week" (lib/proof). */
+  hoursLine?: string | null
   openUrl: string
 }
 
@@ -80,6 +84,12 @@ export default function BriefingDigestEmail({ firstName, preview, intro, section
               ))}
               {!quiet && !!s.moreDone && <Text style={muted}>and {s.moreDone} more</Text>}
               {s.standing && <Text style={{ ...muted, margin: "10px 0 0" }}>{s.standing}</Text>}
+              {(s.milestones ?? []).map((m) => (
+                <Text key={m.shareUrl} style={{ ...muted, margin: "6px 0 0", color: "#1d1d1f", fontWeight: 600 }}>
+                  ★ Milestone: {m.title}. <Link href={m.shareUrl} style={link}>See your share card</Link>
+                </Text>
+              ))}
+              {s.hoursLine && <Text style={{ ...muted, margin: "6px 0 0" }}>{s.hoursLine}.</Text>}
             </Section>
           ))}
 
