@@ -32,7 +32,7 @@ export function TrendingPanel({ data, nicheOn, renderCard, onMake }: {
       const r = await fetch("/api/workspace/trending").then((x) => x.json()).catch(() => null) as { running?: boolean; failed?: boolean } | null
       if (r && !r.running) {
         setBusy(false)
-        if (r.failed) toast("I couldn’t finish that look. I’ll try again in my next check.")
+        if (r.failed) toast("I couldn’t finish that look. I’ll go again in my next check.")
         router.refresh()
         return
       }
@@ -59,17 +59,17 @@ export function TrendingPanel({ data, nicheOn, renderCard, onMake }: {
     ...(data.web.length ? [{ value: "web" as const, label: "This week", count: data.web.length }] : []),
   ]
   const show = (f: Exclude<Filter, "all">) => filter === "all" || filter === f
-  const from = data.sources.length ? `From ${joinWords(data.sources)}.` : ""
+  const from = data.sources.length ? `, from ${joinWords(data.sources)}` : ""
   const sub = data.term
-    ? `What’s catching on for “${data.term}”${data.where ? ` in ${data.where}` : ""}. ${from} Each one links to its source.`
-    : `What’s catching on in your niche right now. ${from} Each one links to its source.`
+    ? `What’s catching on for “${data.term}”${data.where ? ` in ${data.where}` : ""}${from}. Tap Make my version and I’ll write yours.`
+    : `What’s catching on in your niche right now${from}. Tap Make my version and I’ll write yours.`
 
   const row = (t: TrendRow, icon: "trend" | "chat" | "clock") => (
     <ListRow
       key={t.id}
       lead={<span className="xr-ic"><Glyph name={icon} size={16} /></span>}
       title={t.kind === "search" ? `“${t.title}”` : t.title}
-      meta={<>{t.pill && <span className="ax-proof">{t.pill}</span>}<span>{t.meta}</span>{t.angle && <span className="xr-why"><b className="xr-ink">My version: </b>{t.angle}</span>}</>}
+      meta={<>{t.pill && <span className="ax-proof">{t.pill}</span>}<span>{t.meta}</span>{t.angle && <span className="xr-why"><b className="xr-ink">How I’d make it yours: </b>{t.angle}</span>}</>}
       end={<span className="xr-trend__end"><a className="ax-src" href={t.url} target="_blank" rel="noopener noreferrer" aria-label={`${t.title} on ${t.srcLabel} (opens the source)`}>{t.srcLabel} ↗</a><Button size="sm" onClick={() => onMake(t)}>Make my version</Button></span>}
       wrapEnd
     />
@@ -87,10 +87,10 @@ export function TrendingPanel({ data, nicheOn, renderCard, onMake }: {
       {count === 0 ? (
         <EmptyState
           icon={<Glyph name="trend" size={22} />}
-          title={busy ? "I’m looking at what’s trending now" : nicheOn ? "I haven’t looked at what’s trending yet" : "Trend research starts soon"}
-          text={busy ? "This takes a few minutes. This page updates when I’m done." : nicheOn ? "Every week I check YouTube, Google searches, forums and the news for your niche, and show what’s catching on with a link to each one." : "Everything else on this page is already running. I’ll show what’s catching on in your niche here as soon as it opens."}
-          bullets={nicheOn && !busy ? ["Videos getting more views a day than usual", "Google searches rising in your area", "Forum threads your customers are replying to"] : undefined}
-          actions={nicheOn && !busy ? <Button variant="primary" onClick={() => void lookAgain()}>Look now</Button> : null}
+          title={busy ? "I’m reading what’s trending right now" : nicheOn ? "Ready to find what’s trending" : "Your trends open here soon"}
+          text={busy ? "Give me a few minutes. This page updates itself when I’m done." : nicheOn ? "Tap below and I’ll check YouTube, Google searches, forums and the news for your niche. After that I look every week." : "Everything else on this page is already running. What’s catching on in your niche shows up here the day it opens."}
+          bullets={nicheOn && !busy ? ["Videos beating their usual views", "Google searches rising near you", "Forum threads your customers answer"] : undefined}
+          actions={nicheOn && !busy ? <Button variant="primary" onClick={() => void lookAgain()}>Find what’s trending</Button> : null}
         />
       ) : (
         <>

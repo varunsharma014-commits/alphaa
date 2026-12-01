@@ -12,7 +12,7 @@ export function repurposeMessages(r: RepurposeResult): Message[] {
   const chips: Chip[] = []
   for (const k of ["social", "gbp", "email"] as const) if (made.some((i) => i.kind === k || (k === "social" && i.kind === "linkedin"))) chips.push({ label: k === "social" ? "Open Social Studio" : k === "gbp" ? "Open Google posts" : "Open the email", action: { type: "link", href: HREF[k] }, primary: k === "social" })
   const out: Message[] = [agent([
-    { kind: "text", text: made.length ? `I turned “${r.postTitle}” into ${made.length} ${made.length === 1 ? "draft" : "drafts"}. Nothing goes out until you approve it.` : `I couldn’t make drafts from “${r.postTitle}” just now.`, big: true },
+    { kind: "text", text: made.length ? `I turned “${r.postTitle}” into ${made.length} ${made.length === 1 ? "draft" : "drafts"}. Each one waits for your OK, and approved ones show up on your Calendar.` : `I couldn’t make drafts from “${r.postTitle}” just now. Try again in a minute.`, big: true },
     { kind: "receipt", title: "Made from your post", sub: r.url ?? undefined, items: lines },
     ...(chips.length ? [{ kind: "chips" as const, items: chips }] : []),
   ], `rp-${r.draftId}`)]

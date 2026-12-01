@@ -31,7 +31,7 @@ type Draft = { title: string; text: string; excerpt: string | null; draftId: str
 // The saved editor (components/editor): edits autosave to the draft, and the saved text is what
 // Publish / Add to Going out soon send.
 const DraftEditor = dynamic(() => import("@/components/editor/DraftEditor").then((m) => m.DraftEditor), { ssr: false })
-const STEPS = ["Reading what their page covers", "Planning the outline from your site’s facts", "Writing it in your voice", "Checking every number against your facts", "Making the cover image"]
+const STEPS = ["Reading what their page covers", "Planning the outline from your website’s facts", "Writing it in your voice", "Checking every number against your facts", "Making the cover image"]
 
 // `cluster`: a Topic plan article (lib/clusters.ts): the brief links it to its pillar + live siblings.
 export function DraftSheet({ move, autopilot, siteConnected, onClose, cluster = null }: { move: MoveCard; autopilot: boolean; siteConnected: boolean; onClose: () => void; cluster?: { ref: string; pillar: string } | null }) {
@@ -81,7 +81,7 @@ export function DraftSheet({ move, autopilot, siteConnected, onClose, cluster = 
     const res = await post("/api/agent/draft", { topic: move.title, mode: "post", ...src, ...(b?.id ? { briefId: b.id } : {}) })
     window.clearInterval(t2)
     const d = (await res?.json().catch(() => null)) as (Partial<Draft> & { error?: string; brief?: ContentBrief | null }) | null
-    if (!res?.ok || !d?.text || !d.draftId) return setError(friendlyError(d?.error, "I couldn’t write that just now. Try again in a minute."))
+    if (!res?.ok || !d?.text || !d.draftId) return setError(friendlyError(d?.error, "I couldn’t write that just now. Nothing was saved. Try again in a minute."))
     if (!b && d.brief) setBrief(d.brief)
     setDraft({ title: d.title ?? move.title, text: d.text, excerpt: d.excerpt ?? null, draftId: d.draftId, image: d.image ?? null, imageAlt: d.imageAlt ?? null, checks: d.checks ?? null })
   }
@@ -117,10 +117,10 @@ export function DraftSheet({ move, autopilot, siteConnected, onClose, cluster = 
     const held = reviewMessage(d)
     if (held) { setDone(held); return toast(goLiveLabel(role, "Done") === "Send for review" ? "Sent for review" : "Approved") }
     if (op === "schedule") {
-      setDone(`In “Going out soon”. It goes live ${d?.at ? new Date(d.at).toLocaleDateString("en-US", { weekday: "long", month: "short", day: "numeric" }) : "in 3 days"} unless you stop it.`)
+      setDone(`It’s in Going out soon and on your Calendar. It goes live ${d?.at ? new Date(d.at).toLocaleDateString("en-US", { weekday: "long", month: "short", day: "numeric" }) : "in 3 days"} unless you stop it.`)
       toast("Added to Going out soon")
     } else {
-      setDone(d?.url ? `Live on your site: ${d.url}` : "Published to your site.")
+      setDone(d?.url ? `Live on your website: ${d.url}` : "It’s live on your website.")
       setLive(true)
       toast("Published")
     }
@@ -138,7 +138,7 @@ export function DraftSheet({ move, autopilot, siteConnected, onClose, cluster = 
     if (held) { setDone(held); return toast(goLiveLabel(role, "Done") === "Send for review" ? "Sent for review" : "Approved") }
     const wait = waitingNeed(d)
     if (wait) { setNeed(wait); return toast("Approved") }
-    setDone(d?.url ? `Live on your site: ${d.url}` : "Published to your site.")
+    setDone(d?.url ? `Live on your website: ${d.url}` : "It’s live on your website.")
     setLive(true)
   }
   const handoff = () => { if (!draft) return; onClose(); askAlphaa({ chip: { label: "Email it to my web person", action: { type: "handoff", what: "post", title: draft.title, text: draft.text, draftId: draft.draftId } } }) }
@@ -151,7 +151,7 @@ export function DraftSheet({ move, autopilot, siteConnected, onClose, cluster = 
       <div className="ax-bk" onClick={() => { if (!busy) onClose() }} aria-hidden="true" />
       <aside className="ax-insp ax-sheet" role="dialog" aria-modal="true" aria-label={`Draft: ${move.title}`}>
         <header>
-          <div style={{ minWidth: 0 }}><div className="ax-eb">{cluster ? `New page for your site · part of your topic plan: ${cluster.pillar}` : move.rival ? `New page for your site · from what ${move.rival}’s page really covers` : "New page for your site"}</div><h3>{draft?.title ?? move.title}</h3></div>
+          <div style={{ minWidth: 0 }}><div className="ax-eb">{cluster ? `New page for your website · next in your topic plan: ${cluster.pillar}` : move.rival ? `New page for your website · built to beat ${move.rival}’s` : "New page for your website"}</div><h3>{draft?.title ?? move.title}</h3></div>
           <button className="ax-x" type="button" aria-label="Close" onClick={onClose} disabled={busy}>✕</button>
         </header>
         <div className="bd">
@@ -160,7 +160,7 @@ export function DraftSheet({ move, autopilot, siteConnected, onClose, cluster = 
               {STEPS.map((s, i) => (
                 <div key={s} className={i < step ? "done" : i === step ? "now" : ""}><span className="mk" aria-hidden="true">{i < step ? "✓" : ""}</span>{s}</div>
               ))}
-              <p className="ax-t11" style={{ fontSize: 12.5 }}>This takes about a minute: I read their page and yours first.</p>
+              <p className="ax-t11" style={{ fontSize: 12.5 }}>About a minute. I read their page and yours first, so every fact is yours.</p>
             </div>
           )}
           {error && (
@@ -173,12 +173,12 @@ export function DraftSheet({ move, autopilot, siteConnected, onClose, cluster = 
               <div className="box">
                 <div className="ax-eb" style={{ marginBottom: 6 }}>What Google shows</div>
                 <div style={{ color: "#1a0dab", fontSize: 16 }}>{metaTitle}</div>
-                {metaDesc ? <div style={{ fontSize: 13, color: "var(--x-mut)", marginTop: 2 }}>{metaDesc}</div> : <div className="ax-t11">The description is written from the first paragraph.</div>}
+                {metaDesc ? <div style={{ fontSize: 13, color: "var(--x-mut)", marginTop: 2 }}>{metaDesc}</div> : <div className="ax-t11">Google’s description comes from your first paragraph.</div>}
               </div>
               <div className="ax-md">
                 {sections.slice(0, shown).map((sec, i) => <div key={i} className="ax-reveal" dangerouslySetInnerHTML={{ __html: mdToHtml(sec, { highlightPlaceholders: true }) }} />)}
               </div>
-              {hasPlaceholders(draft.text) && <p className="ax-note" style={{ marginTop: 0 }}>The highlighted [brackets] are facts only you know{draft.checks?.numbers === "flagged" ? ", and [check: …] marks a number I couldn’t find in your facts" : ""}. Fill them in before it goes out.</p>}
+              {hasPlaceholders(draft.text) && <p className="ax-note" style={{ marginTop: 0 }}>The highlighted [brackets] are facts only you know{draft.checks?.numbers === "flagged" ? ", and [check: …] marks a number I couldn’t find in your facts" : ""}. Tap Fill in the facts and it’s ready to go out.</p>}
               {draft.checks?.numbers === "removed" && <p className="ax-note" style={{ marginTop: 0 }}>I left out {draft.checks.unverified.length === 1 ? "a number" : "some numbers"} I couldn’t find on your site ({draft.checks.unverified.join(", ")}).</p>}
               <DraftFeedback kind="blog" itemId={draft.draftId} topic={draft.title} />
               {grade && !done && <GradeCard g={grade} compact onOpen={() => setEditing(true)} />}

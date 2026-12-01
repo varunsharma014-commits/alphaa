@@ -40,7 +40,7 @@ export function ReadySheet({ source, make, flags, onClose }: { source: ReadySour
     const res = await fetch("/api/workspace/make", { method: "POST", headers: { "Content-Type": "application/json" }, body: JSON.stringify(body) }).catch(() => null)
     const d = (await res?.json().catch(() => null)) as (Made & { error?: string }) | null
     setWriting(false)
-    if (!res?.ok || !d?.text) return setError(friendlyError(d?.error, "I couldn’t write that just now. Try again in a minute."))
+    if (!res?.ok || !d?.text) return setError(friendlyError(d?.error, "I couldn’t write that just now. Nothing was saved. Try again in a minute."))
     setMade(d)
   }
   useEffect(() => {
@@ -67,7 +67,7 @@ export function ReadySheet({ source, make, flags, onClose }: { source: ReadySour
     const wait = waitingNeed(d)
     if (wait) { setNeed(wait); return toast("Approved") }
     const when = d?.at ? new Date(d.at).toLocaleString("en-US", { weekday: "long", hour: "numeric", minute: "2-digit" }) : null
-    setDone(d?.url ? `Live: ${d.url}` : when ? `In “Going out soon”. It goes out ${when}${window ? " unless you stop it" : ""}.` : "Done.")
+    setDone(d?.url ? `Live: ${d.url}` : when ? `It’s in Going out soon and on your Calendar. It goes out ${when}${window ? " unless you stop it" : ""}.` : "All set.")
     toast(window ? "Added to Going out soon" : "Scheduled")
   }
 
@@ -103,12 +103,12 @@ export function ReadySheet({ source, make, flags, onClose }: { source: ReadySour
           {source.kind === "trend" ? (
             <>
               <div className="box">
-                <div className="ax-eb" style={{ marginBottom: 6 }}>{source.trend.kind === "search" ? "What people search for" : source.trend.kind === "forum" ? "What people are asking" : "What’s happening"}</div>
+                <div className="ax-eb" style={{ marginBottom: 6 }}>{source.trend.kind === "search" ? "What people are searching" : source.trend.kind === "forum" ? "What people are asking" : "What’s happening"}</div>
                 <div className="v">{source.trend.kind === "search" ? `“${source.trend.title}”` : source.trend.title}</div>
                 <div className="ax-t11" style={{ marginTop: 6 }}>{source.trend.meta}</div>
               </div>
               <div><div className="ax-eb" style={{ marginBottom: 6 }}>Why it’s trending</div><div className="v">{source.trend.why}</div></div>
-              {source.trend.angle && <div><div className="ax-eb" style={{ marginBottom: 6 }}>My idea</div><div className="v">{source.trend.angle}</div></div>}
+              {source.trend.angle && <div><div className="ax-eb" style={{ marginBottom: 6 }}>How I’d make it yours</div><div className="v">{source.trend.angle}</div></div>}
               <a className="ax-src" href={source.trend.url} target="_blank" rel="noopener noreferrer">See it on {source.trend.srcLabel} ↗</a>
             </>
           ) : source.kind === "niche" ? (
@@ -127,13 +127,13 @@ export function ReadySheet({ source, make, flags, onClose }: { source: ReadySour
                 <div className="ax-eb" style={{ marginBottom: 6 }}>The hook</div>
                 <div className="v" style={{ fontWeight: 650 }}>{source.idea.hook ? `“${source.idea.hook}”` : source.idea.text}</div>
               </div>
-              <div><div className="ax-eb" style={{ marginBottom: 6 }}>Why this, now</div><div className="v">{source.idea.why}</div>{source.idea.proof && <span className="ax-proof" style={{ marginTop: 8 }}>{source.idea.proof}</span>}</div>
+              <div><div className="ax-eb" style={{ marginBottom: 6 }}>Why now</div><div className="v">{source.idea.why}</div>{source.idea.proof && <span className="ax-proof" style={{ marginTop: 8 }}>{source.idea.proof}</span>}</div>
             </>
           )}
           <div>
-            <div className="ax-eb" style={{ marginBottom: 6 }}>My version for you</div>
+            <div className="ax-eb" style={{ marginBottom: 6 }}>Your version, ready for your OK</div>
             {!made && !writing && !error && <button className="ax-btn s sm" type="button" onClick={() => void write()}>Write my version</button>}
-            {writing && <div className="ax-steps"><div className="now"><span className="mk" aria-hidden="true" />Writing it in your voice, with your brand</div></div>}
+            {writing && <div className="ax-steps"><div className="now"><span className="mk" aria-hidden="true" />Writing it in your voice, with your brand on it</div></div>}
             {error && <div className="box"><div className="v">{error}</div><button className="ax-btn s sm" type="button" style={{ marginTop: 10 }} onClick={() => void write()}>Try again</button></div>}
             {made && (
               <>

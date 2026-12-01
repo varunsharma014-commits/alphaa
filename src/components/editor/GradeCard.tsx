@@ -21,7 +21,7 @@ function Row({ label, value, level }: { label: string; value: string; level: Gra
 export function GradeCard({ g, compact = false, onOpen }: { g: ContentGrade; compact?: boolean; onOpen?: () => void }) {
   const r = g.readability
   if (r.words < 30 && !g.answers.total) {
-    return <div className="dx-gr dx-gr--empty">Write a few paragraphs and I’ll score it for direct answers and readability.</div>
+    return <div className="dx-gr dx-gr--empty">Write a few paragraphs and I’ll score how clearly it answers and how easily it reads.</div>
   }
   if (compact) {
     const n = g.fixes.length
@@ -29,11 +29,11 @@ export function GradeCard({ g, compact = false, onOpen }: { g: ContentGrade; com
       <div className="dx-gr dx-gr--compact" role="group" aria-label="Content score">
         <span className={`dx-score dx-score--${g.level}`} aria-label={`Score ${g.score} out of 100`}>{g.score}</span>
         <span className="dx-gr__sum">
-          <b>{g.level === "good" ? "Reads well and answers first" : g.level === "ok" ? "Good, with a few fixes" : "Worth a quick pass"}</b>
+          <b>{g.level === "good" ? "Reads well and answers first" : g.level === "ok" ? "Good, a few quick fixes away" : "One quick pass makes it stronger"}</b>
           <span>
             {g.answers.total ? `${g.answers.passed}/${g.answers.total} direct answers · ` : ""}
             {r.grade != null ? `grade ${r.grade} · ` : ""}
-            {n ? `${n} suggestion${n === 1 ? "" : "s"}` : "no fixes needed"}
+            {n ? `${n} suggestion${n === 1 ? "" : "s"}` : "ready as it is"}
           </span>
         </span>
         {onOpen && <button type="button" className="dx-link" onClick={onOpen}>{n ? "See fixes" : "Open"}</button>}
@@ -46,7 +46,7 @@ export function GradeCard({ g, compact = false, onOpen }: { g: ContentGrade; com
         <span className={`dx-score dx-score--${g.level}`} aria-label={`Score ${g.score} out of 100`}>{g.score}</span>
         <div>
           <b>Content score</b>
-          <p>Advice only. It never stops you publishing.</p>
+          <p>My advice, your call. It never stops you publishing.</p>
         </div>
       </div>
       <ul className="dx-gr__rows">
@@ -78,7 +78,7 @@ export function GradeCard({ g, compact = false, onOpen }: { g: ContentGrade; com
           </ol>
         </>
       ) : (
-        <p className="dx-gr__ok">Nothing to fix: clear answers, short sentences, easy to read.</p>
+        <p className="dx-gr__ok">Clear answers, short sentences, easy to read. This one’s ready.</p>
       )}
     </div>
   )

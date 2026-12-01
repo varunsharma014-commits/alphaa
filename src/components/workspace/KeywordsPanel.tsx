@@ -72,17 +72,17 @@ export function KeywordsPanel({ autopilot, siteConnected }: { autopilot: boolean
   }
   async function pin(r: KeywordRow) {
     const d = await post({ op: r.pinned ? "unpin" : "pin", keyword: r.text }, r.keyword)
-    if (d) toast(r.pinned ? "Taken off your topic plan list." : "Added. My next topic plan gives it a page.")
+    if (d) toast(r.pinned ? "Taken off your topic plan." : "Added. It gets its own page in my next topic plan.")
   }
   async function refresh() {
     polls.current = 0
     const d = await post({ op: "refresh" }, "refresh")
-    if (d) toast(d.started ? "I’m getting fresh numbers from Google. They show up here in about a minute." : "Your numbers are already fresh today.")
+    if (d) toast(d.started ? "I’m getting fresh numbers from Google. They land here in about a minute." : "Your numbers are fresh from today. I check again tomorrow.")
   }
 
-  if (failed && !v) return <div className="ax-kw-top"><EmptyState icon={<Glyph name="globe" size={22} />} title="I couldn’t load your keywords" text="That’s on my side. Try again in a minute." actions={<Button onClick={() => void load()}>Try again</Button>} /></div>
+  if (failed && !v) return <div className="ax-kw-top"><EmptyState icon={<Glyph name="globe" size={22} />} title="Your keywords are one tap away" text="They didn’t load, and that’s on my side. Tap Try again." actions={<Button onClick={() => void load()}>Try again</Button>} /></div>
   if (!v) return <div className="ax-kw-top ax-card ax-kw-sk" aria-busy="true" aria-label="Loading your searches"><Skeleton kind="row" rows={6} /></div>
-  if (!v.rows.length) return <div className="ax-kw-top"><EmptyState icon={<Glyph name="globe" size={22} />} title="No searches to measure yet" text={v.notes[0]} bullets={["How many people search each one a month", "How hard page one is, and where you are now", "Which ones I’d write a page for"]} actions={searchNeed ? undefined : <Button variant="primary" href="/dashboard/tracking">Open Tracking & Setup</Button>} />{searchNeed && <NeedConnection className="ax-kw-need" need={searchNeed} />}</div>
+  if (!v.rows.length) return <div className="ax-kw-top"><EmptyState icon={<Glyph name="globe" size={22} />} title="Ready to measure your searches" text={v.notes[0]} bullets={["Monthly searches for each one", "Your rank, and how hard page one is", "The ones worth a page"]} actions={searchNeed ? undefined : <Button variant="primary" href="/dashboard/tracking">Open Tracking & Setup</Button>} />{searchNeed && <NeedConnection className="ax-kw-need" need={searchNeed} />}</div>
 
   const waiting = v.refreshing
   const volumeCell = (r: KeywordRow) => r.volume === "Not measured yet"
@@ -101,8 +101,8 @@ export function KeywordsPanel({ autopilot, siteConnected }: { autopilot: boolean
     },
     { key: "vol", label: "Searches a month", num: true, sortable: true, value: (r) => r.volumeN || null, render: volumeCell },
     { key: "diff", label: "Difficulty", sortable: true, value: (r) => r.difficulty, render: (r) => r.difficulty !== null ? <Pill tone={DIFF_TONE[r.tone]} title="How hard page one is, 0 to 100">{r.difficulty} · {r.difficultyLabel}</Pill> : waiting && r.volume === "Not measured yet" ? <Skeleton kind="line" width={60} /> : <span className="ax-kw-none">Not measured</span> },
-    { key: "rank", label: "Your rank", num: true, sortable: true, value: (r) => r.position, render: (r) => r.position !== null ? <Pill tone={rankTone(r.position)} title={rankHint(r.position)}>#{Math.max(1, Math.round(r.position))}</Pill> : <span className="ax-kw-none">Not ranking</span> },
-    { key: "seen", label: "Shown in 90 days", num: true, sortable: true, hideOnCards: true, value: (r) => r.impressions, render: (r) => r.impressions ? r.impressions.toLocaleString("en-US") : <span className="ax-kw-none">None</span> },
+    { key: "rank", label: "Your rank", num: true, sortable: true, value: (r) => r.position, render: (r) => r.position !== null ? <Pill tone={rankTone(r.position)} title={rankHint(r.position)}>#{Math.max(1, Math.round(r.position))}</Pill> : <span className="ax-kw-none">Not ranking yet</span> },
+    { key: "seen", label: "Shown in 90 days", num: true, sortable: true, hideOnCards: true, value: (r) => r.impressions, render: (r) => r.impressions ? r.impressions.toLocaleString("en-US") : <span className="ax-kw-none">Not shown yet</span> },
     { key: "act", label: <span className="sr-only">Draft</span>, render: (r) => <Button size="sm" onClick={() => setSheet({ id: "", title: title(r.text), topic: r.text, rival: "", rivalHost: "", signals: [], outline: [], score: 0, why: "" })}>Draft it</Button> },
   ]
   const menu = (r: KeywordRow): MenuItem[] => [
@@ -110,7 +110,7 @@ export function KeywordsPanel({ autopilot, siteConnected }: { autopilot: boolean
       ? { label: "Take off my topic plan", onClick: () => void pin(r), disabled: busy === r.keyword }
       : r.sources.includes("plan")
         ? { label: "Already on your topic plan", disabled: true }
-        : { label: "Add to my topic plan", hint: "My next plan gives it a page", onClick: () => void pin(r), disabled: busy === r.keyword },
+        : { label: "Add to my topic plan", hint: "It gets a page in my next plan", onClick: () => void pin(r), disabled: busy === r.keyword },
     ...(r.bids ? [{ label: `Ads cost ${r.bids} a click`, disabled: true } as MenuItem] : []),
   ]
 
@@ -136,11 +136,11 @@ export function KeywordsPanel({ autopilot, siteConnected }: { autopilot: boolean
         rowMenu={menu}
         maxHeight={720}
         stickyFirst
-        empty={<EmptyState title="Nothing in this group" text="Pick another filter above." />}
+        empty={<EmptyState title="Pick another filter" text="This one has no searches right now. The rest are a tap away, above." />}
       />
       {branded.length > 0 && (
         <details className="ax-card ax-kw-brand">
-          <summary>Searches for your own name ({branded.length})<span>People who already know you. I keep them apart so they don’t crowd your plan.</span></summary>
+          <summary>Searches for your own name ({branded.length})<span>People who already know you. I keep them apart so your plan stays about new customers.</span></summary>
           <ul>{branded.map((r) => <li key={r.keyword}><span>{r.text}</span>{r.position !== null && <Pill tone={rankTone(r.position)}>#{Math.max(1, Math.round(r.position))}</Pill>}{r.impressions ? <span className="ax-kw-none">{r.impressions.toLocaleString("en-US")} shown</span> : null}</li>)}</ul>
         </details>
       )}

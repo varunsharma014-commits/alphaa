@@ -353,16 +353,16 @@ export async function getResearchData(user: User): Promise<ResearchData> {
   const instagram: InstagramState = !hasIg ? "connect" : niche?.instagram === "on" ? "on" : "pending"
   const igFromGoogle = trending.videos.some((w) => w.fromGoogle)
   trending.instagramLine = instagram === "on" ? null
-    : igFromGoogle ? "The Instagram posts here come from Google’s results, with the likes Google shows. Full Instagram numbers turn on once Meta approves Alphaa (in review)."
-    : "Instagram trends turn on once Meta approves Alphaa (in review)."
+    : igFromGoogle ? "These Instagram posts come from Google’s results, with the likes Google shows. Full Instagram numbers turn on once Meta approves my access, which is in review."
+    : "Instagram trends turn on once Meta approves my access. It’s in review now."
   const ads = strategy?.competitors?.ads ?? []
 
   const sources = niche?.sources?.length ? niche.sources.join(", ") : null
   const summary = items.length
-    ? `I looked at ${n(items.length)} posts${sources ? ` on ${sources}` : ""}${niche?.terms?.length ? ` for ${niche.terms.slice(0, 4).join(", ")}` : ""}${ads.length ? ` and ${n(ads.length)} competitor ads` : ""}. Here’s what I found, with a link to every source.`
+    ? `I read ${n(items.length)} posts${sources ? ` on ${sources}` : ""}${niche?.terms?.length ? ` for ${niche.terms.slice(0, 4).join(", ")}` : ""}${ads.length ? ` and ${n(ads.length)} competitor ads` : ""}. Pick anything below and I’ll write it, and once you approve it, it shows up on your Calendar.`
     : ads.length
-      ? `I looked at ${n(ads.length)} competitor ads. Here’s what I found, with a link to every source.`
-      : "Here’s what I’ve found about your market so far. Every finding links to where it came from."
+      ? `I read ${n(ads.length)} competitor ads. Pick anything below and I’ll write it, and once you approve it, it shows up on your Calendar.`
+      : "Here’s what’s worth making next, from your market and your own numbers. Pick one and I’ll write it for your OK."
 
   // My #1 move: a real page title, never one built from the category label ("SaaS / Software
   // Services in Kanata"). Order: a gap Google searches back up, the topic plan's next article (its
@@ -382,11 +382,11 @@ export async function getResearchData(user: User): Promise<ResearchData> {
   const top: ResearchData["top"] = bestMove
     ? { kind: "move", move: bestMove, cluster: !backed && planned ? planned.cluster : null }
     : bestPost
-      ? { kind: "post", card: bestPost, why: `It’s doing well right now (${bestPost.stats.map((x) => `${x.v} ${x.k.toLowerCase()}`).join(", ")}), and nobody near you has made one like it yet.` }
+      ? { kind: "post", card: bestPost, why: `It’s doing well right now (${bestPost.stats.map((x) => `${x.v} ${x.k.toLowerCase()}`).join(", ")}), and nobody near you has made one like it yet. Yours can be first.` }
       : null
   const worth = rivals.moves.filter((m) => m.signals.length).length
   const island = rivals.moves.length
-    ? `Found ${worth || rivals.moves.length} gap${(worth || rivals.moves.length) === 1 ? "" : "s"} worth taking · the best one is ready to draft`
+    ? `Found ${worth || rivals.moves.length} gap${(worth || rivals.moves.length) === 1 ? "" : "s"} worth taking. The best one is ready to draft.`
     : rivals.comps.length
       ? `Watching ${rivals.comps.length} competitor${rivals.comps.length === 1 ? "" : "s"} for you`
       : working.length ? `Found ${working.length} posts working in your niche` : ""

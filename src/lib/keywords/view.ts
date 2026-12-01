@@ -224,11 +224,11 @@ export async function keywordsView(user: User, opts: { refresh?: boolean } = {})
   // A refresh started in the last 10 minutes is still running: say so (the page keeps looking).
   if (!refreshing && missing > 0 && last && Date.now() - last < 10 * 60_000) refreshing = true
   const notes: string[] = []
-  if (!refreshing && missing > 0 && last && missing === rows.length) notes.push("I asked Google for these numbers and they haven’t come back yet. I’ll ask again tomorrow.")
-  if (!rows.length) notes.push("I don’t have any searches for you yet. Connect Search Console, or let my weekly AI check run, and they show up here.")
+  if (!refreshing && missing > 0 && last && missing === rows.length) notes.push("Google hasn’t sent these numbers back yet. I’ll ask again tomorrow.")
+  if (!rows.length) notes.push("Connect Search Console and your real Google searches land here. My weekly AI check adds the questions people ask.")
   if (rows.some((r) => r.ranged)) notes.push("Some numbers are ranges: that’s how Google shares them for accounts without ad spend, so I show them as Google gives them.")
-  if (rows.length && rows.every((r) => r.difficulty === null) && measured) notes.push("I haven’t measured difficulty for these yet. It needs Google search volume first.")
-  if (st.from === "default") notes.push("I don’t have your link data yet, so I treat your site as a small one when I judge what you can win.")
+  if (rows.length && rows.every((r) => r.difficulty === null) && measured) notes.push("Difficulty comes next. It needs Google’s search numbers first.")
+  if (st.from === "default") notes.push("Until my first link check, I treat your website as a small one when I judge what you can win.")
   return { rows: rows.slice(0, 150), strength: st.strength, strengthFrom: st.from, measuredAt: measured, askedAt: last ? new Date(last).toISOString() : null, refreshing, notes, canRefresh: canRefresh && !refreshing }
 }
 

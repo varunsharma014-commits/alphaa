@@ -16,15 +16,15 @@ export function RepurposeButton({ draftId, done = false, small = true, label }: 
     const res = await fetch("/api/agent/repurpose", { method: "POST", headers: { "Content-Type": "application/json" }, body: JSON.stringify({ draftId }) }).catch(() => null)
     const d = (await res?.json().catch(() => null)) as { error?: string; messages?: Message[]; result?: { items: { status: string }[] } } | null
     setBusy(false)
-    if (!res?.ok || !d?.messages) return toast(friendlyError(d?.error, "That didn’t go through. Try again in a minute."))
+    if (!res?.ok || !d?.messages) return toast(friendlyError(d?.error, "That didn’t go through. Nothing changed. Try again in a minute."))
     const n = d.result?.items.filter((i) => i.status === "made").length ?? 0
     setMade(true)
-    toast(n ? `Made ${n} drafts from this post. They wait for your OK.` : "I couldn’t make drafts from it just now.")
+    toast(n ? `${n} draft${n === 1 ? "" : "s"} ready from this post. ${n === 1 ? "It waits" : "Each one waits"} for your OK.` : "I couldn’t make drafts from it just now. Try again in a minute.")
     askAlphaa({ push: d.messages })
   }
   return (
     <button className={`ax-btn s${small ? " sm" : ""}`} type="button" disabled={busy} onClick={() => void go()} title="Turn it into a social post, a LinkedIn post, a Google post, an email and a video script">
-      {busy ? "Repurposing…" : label ?? (made ? "See repurposed drafts" : "Repurpose")}
+      {busy ? "Writing the drafts…" : label ?? (made ? "See the drafts" : "Repurpose")}
     </button>
   )
 }

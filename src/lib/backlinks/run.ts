@@ -111,7 +111,7 @@ async function build(user: User, host: string, scope: "own" | "full", source: "c
     scope === "full" ? call("blReferringDomains", { target: host, limit: ROWS, order_by: ["rank,desc"], exclude_internal_backlinks: true, backlinks_status_type: "live", ...base }) : Promise.resolve(null),
   ])
   const summary = sum.ok ? parseSummary(sum.result) : null
-  if (!sum.ok) notes.push(apiDenied("backlinks") ? "The link data service turned me away, so I couldn’t check your links this time." : "I couldn’t read your link data this time. I’ll try again.")
+  if (!sum.ok) notes.push(apiDenied("backlinks") ? "The link data service turned me away, so I couldn’t check your links this time." : "I couldn’t read your link data this time. I’ll try again on my next check.")
   const history = hist.ok ? parseHistory(hist.result) : []
   const topList = top?.ok ? parseReferringDomains(top.result).items : []
 
@@ -119,7 +119,7 @@ async function build(user: User, host: string, scope: "own" | "full", source: "c
   let gap: GapSite[] = []
   if (scope === "full" && summary) {
     const comps = await topCompetitors(user)
-    if (!comps.length) notes.push("I’m not watching any real competitors yet, so there’s nothing to compare links with.")
+    if (!comps.length) notes.push("Add a competitor on the Competitors tab and I’ll compare your links with theirs.")
     const sums = await Promise.all(comps.map((c) => call("blSummary", { target: c.host, include_subdomains: true, backlinks_status_type: "live", ...base })))
     competitors = comps.map((c, i) => ({ ...c, summary: sums[i].ok ? parseSummary(sums[i].result) : null }))
     if (comps.length >= 2) {
@@ -128,7 +128,7 @@ async function build(user: User, host: string, scope: "own" | "full", source: "c
         return r.ok ? parseIntersection(r.result, { "1": a, "2": b }) : []
       }))
       gap = linkGap(sets, { brandHost: host, competitorHosts: comps.map((c) => c.host), brandReferring: new Set(topList.map((t) => t.domain)) })
-    } else if (comps.length === 1) notes.push("I need at least 2 competitors to find sites that link to them and not to you.")
+    } else if (comps.length === 1) notes.push("With 2 competitors I can find the sites that link to them and not to you. Add one more on the Competitors tab.")
   }
   return { at: new Date().toISOString(), month: monthKey(), scope, host, summary, history, mom: monthOverMonth(history), top: topList.slice(0, 20), competitors, gap, costUsd: Math.round(cost * 1e5) / 1e5, calls, notes, source }
 }

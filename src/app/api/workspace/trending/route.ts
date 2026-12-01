@@ -31,10 +31,10 @@ export async function POST(req: Request) {
   if (!user) return apiError("signed_out")
   if (!hasPaidPlan(user) && !isComped(user.email)) return NextResponse.json({ error: "This comes with every paid plan." }, { status: 403 })
   try { body.parse(await req.json()) } catch { return NextResponse.json({ error: "That doesn’t look right." }, { status: 400 }) }
-  if (!nicheEnabled()) return NextResponse.json({ error: "Trend research starts soon on your account. Everything else is already running." }, { status: 409 })
+  if (!nicheEnabled()) return NextResponse.json({ error: "Trend research opens soon on your account. Everything else is already running." }, { status: 409 })
   const before = await state(user.id)
   if (before.running) return NextResponse.json({ ...before, message: "I’m already looking. This takes a few minutes." })
-  if (before.readyAt && Date.now() - Date.parse(before.readyAt) < DAY) return NextResponse.json({ ...before, message: "These are from today already. I can look again tomorrow." })
+  if (before.readyAt && Date.now() - Date.parse(before.readyAt) < DAY) return NextResponse.json({ ...before, message: "These are fresh from today. I’ll look again tomorrow." })
   startNicheRefresh(user.id, { minAgeMs: DAY })
-  return NextResponse.json({ ...before, running: true, message: "On it. I’m reading today’s trends; this takes a few minutes." })
+  return NextResponse.json({ ...before, running: true, message: "On it. I’m reading today’s trends. Give me a few minutes." })
 }

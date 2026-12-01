@@ -31,6 +31,8 @@ const RULES = [
   // Voice guide (docs/voice-guide.md rule 1, 2026-12-01): momentum, never emptiness. Briefing, first run, shell.
   { re: /["'`>](Not counted yet|Nothing scheduled right now|Not connected yet|Nothing finished to show yet|Not checked yet\.|Setup not finished|Nothing is lost\.)/, why: "emptiness headline (voice guide rule 1): say what is ready to happen and what the next tap does" },
   { re: /["'`>][^"'`<\n]*\b0 of \$\{[^}]+\} (done|connected)\b/, why: "a bare '0 of N' can show (voice guide rule 1): give the zero case its own momentum line" },
+  // Voice guide (docs/voice-guide.md §1), Research & Ideas pass: empty headlines say what's ready to happen.
+  { re: /(title|text)=["{`'][^\n]{0,4}(No (ideas|topic plan|ad plan|page gaps|searches|versions)[^"'`\n]{0,40} yet|Nothing in this group|I haven’t (checked|looked)[^"'`\n]{0,40} yet|I’m not watching any competitors yet)/, why: "emptiness headline: say what is ready to happen and what the next tap does (docs/voice-guide.md)" },
   { re: /error:\s*["'`](Unauthorized|Bad request|Invalid (JSON|input|request)|User not found|Not found|No GMB account connected|Failed to [^"'`]*)["'`]/, why: "raw error: answer with apiError(code) from lib/api-error.ts (sentences live in lib/errors.ts)" },
   { re: /\.error (\?\?|\|\|) ["'`][^"'`]/, why: "show errors through friendlyError(x.error, fallback) from lib/errors.ts" },
 ]

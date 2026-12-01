@@ -64,9 +64,9 @@ export function TopicPlan({ view, autopilot, siteConnected, webPersonEmail, site
     const r = await fetch("/api/workspace/clusters", { method: "POST", headers: { "Content-Type": "application/json" }, body: JSON.stringify({ op: "build" }) }).catch(() => null)
     const d = (await r?.json().catch(() => null)) as { view?: ClusterView | null; error?: string } | null
     setBusy(false)
-    if (!r?.ok || !d?.view) return toast(friendlyError(d?.error, "I couldn’t plan your topics just now. Try again in a minute."))
+    if (!r?.ok || !d?.view) return toast(friendlyError(d?.error, "I couldn’t plan your topics just now. Nothing changed. Try again in a minute."))
     setV(d.view)
-    toast("Topic plan updated")
+    toast("Your topic plan is up to date.")
   }
 
   function draft(a: ArticleView, c: ClusterCard) {
@@ -80,9 +80,9 @@ export function TopicPlan({ view, autopilot, siteConnected, webPersonEmail, site
       <div className="ax-tp-list">
         <EmptyState
           icon={<Glyph name="spark" size={22} />}
-          title="No topic plan yet"
-          text="I group the questions people ask AI, the Google searches you show up for, your competitors’ pages and your services into a few main topics."
-          bullets={["A main guide for each topic", "The pages around it, linked to each other", "What’s written, what’s live and what I write next"]}
+          title="Ready to plan your topics"
+          text="Tap below and I’ll sort what people ask AI, your Google searches, your competitors’ pages and your services into a few main topics. Then I write them one page at a time."
+          bullets={["A main guide for each topic", "Supporting pages, linked together", "What’s live and what’s next"]}
           actions={<Button variant="primary" loading={busy} onClick={() => void build()}>Make my topic plan</Button>}
         />
       </div>
@@ -114,7 +114,7 @@ export function TopicPlan({ view, autopilot, siteConnected, webPersonEmail, site
           {a.status === "planned" && <Button size="sm" variant={v.next?.ref === a.ref ? "primary" : "secondary"} onClick={() => draft(a, c)}>Draft it</Button>}
           {a.status === "drafted" && a.openDraftId && <Button size="sm" onClick={() => setEditing(a.openDraftId)}>Open</Button>}
           {a.status === "published" && live && (
-            <Menu label={`More for ${a.title}`} items={[{ label: "Refresh this page", hint: "I rewrite it with what’s new, you approve it", onClick: () => setRefresh({ op: "draft", url: a.liveUrl!, label: a.title }) }, { label: "Open the live page", onClick: () => window.open(live.href, "_blank", "noopener") }]} />
+            <Menu label={`More for ${a.title}`} items={[{ label: "Refresh this page", hint: "I rewrite it with what’s new, for your OK", onClick: () => setRefresh({ op: "draft", url: a.liveUrl!, label: a.title }) }, { label: "Open the live page", onClick: () => window.open(live.href, "_blank", "noopener") }]} />
           )}
         </div>
       </div>
@@ -125,7 +125,7 @@ export function TopicPlan({ view, autopilot, siteConnected, webPersonEmail, site
     <div className="ax-tp-wrap">
       <div className="ax-tp-head">
         <p className="ax-tp-sum">
-          <b>{written} of {total}</b> pages written across {v.clusters.length} topic{v.clusters.length === 1 ? "" : "s"} · updated <When at={v.at} mode="ago" fallback="recently" />
+          {written ? <><b>{written} of {total}</b> pages written</> : <><b>{total} page{total === 1 ? "" : "s"}</b> planned</>} across {v.clusters.length} topic{v.clusters.length === 1 ? "" : "s"} · updated <When at={v.at} mode="ago" fallback="recently" />
         </p>
         <Button size="sm" loading={busy} onClick={() => void build()}>Refresh the plan</Button>
       </div>
@@ -134,7 +134,7 @@ export function TopicPlan({ view, autopilot, siteConnected, webPersonEmail, site
           <div style={{ flex: 1, minWidth: 0 }}>
             <div className="ax-eb ax-tp-blue">Next up</div>
             <p className="t">{v.next.title}</p>
-            <p className="s">Part of “{v.next.pillar}”. I write this one next.</p>
+            <p className="s">Next in “{v.next.pillar}”. Tap Draft it and it’s ready for your OK in about a minute.</p>
           </div>
           {(() => {
             const c = v.clusters.find((x) => x.pillar.ref === v.next!.ref || x.articles.some((a) => a.ref === v.next!.ref))
@@ -158,8 +158,8 @@ export function TopicPlan({ view, autopilot, siteConnected, webPersonEmail, site
                   <h3>{c.title}</h3>
                   <p>{c.why}</p>
                 </div>
-                <div className="ax-tp-cov" aria-label={`${c.written} of ${c.total} written`}>
-                  <span className="ax-tp-cov__t"><b>{c.written} of {c.total}</b> written</span>
+                <div className="ax-tp-cov" aria-label={c.written ? `${c.written} of ${c.total} written` : `${c.total} planned`}>
+                  <span className="ax-tp-cov__t">{c.written ? <><b>{c.written} of {c.total}</b> written</> : <><b>{c.total} page{c.total === 1 ? "" : "s"}</b> planned</>}</span>
                   <div className="ax-bar"><i style={{ width: `${pct}%` }} /></div>
                   <span className="ax-tp-badge">{c.live ? <Pill tone="ok">{c.live} live</Pill> : null}{toWrite ? <Pill tone="idle">{toWrite} to write</Pill> : <Pill tone="ok">All written</Pill>}</span>
                 </div>
@@ -176,7 +176,7 @@ export function TopicPlan({ view, autopilot, siteConnected, webPersonEmail, site
           )
         })}
       </div>
-      <p className="ax-note">Every page here comes from your own data: questions people ask AI, Google searches you show up for, your competitors’ pages and what you sell. Pages in a topic link to their main guide, and back. I update the plan once a week.</p>
+      <p className="ax-note">Every page here comes from your own data: what people ask AI, your Google searches, your competitors’ pages and what you sell. Pages link to their main guide and back, and I update the plan every week.</p>
       {sheet && <DraftSheet move={sheet.move} cluster={sheet.cluster} autopilot={autopilot} siteConnected={siteConnected} onClose={() => { setSheet(null); void reload() }} />}
       {editing && <DraftEditor draftId={editing} onClose={() => { setEditing(null); void reload() }} />}
       {refresh && <RefreshSheet req={refresh} autopilot={autopilot} webPersonEmail={webPersonEmail} onClose={() => { setRefresh(null); void reload() }} />}

@@ -25,12 +25,12 @@ export function CompetitorPaidPanel({ intel }: { intel: IntelView }) {
     setBusy(false)
     if (!r?.ok) return toast(friendlyError(d?.error, "That didn’t work. Nothing changed. Try again in a minute."))
     setCanLook(false)
-    if (d?.running) { setRunning(true); toast("I’m checking now. Come back in a few minutes.") } else toast("I already checked today. I’ll look again tomorrow.")
+    if (d?.running) { setRunning(true); toast("I’m checking now. It’ll be here in a few minutes.") } else toast("Today’s check is already done. I’ll look again tomorrow.")
   }
 
   const kws = intel.keywords
   const social = intel.social
-  const sub = running ? "I’m checking now. This takes a few minutes." : intel.at ? `Checked ${when(intel.at)}. I look again every month.` : "I haven’t checked yet. I look every month."
+  const sub = running ? "I’m checking now. Give me a few minutes." : intel.at ? `Checked ${when(intel.at)}. I look again every month, so you always know what they’re buying.` : "My first check is coming up. After that I look every month."
   const lookBtn = canLook && !running ? <Button size="sm" loading={busy} onClick={() => void look()}>Look again</Button> : undefined
 
   return (
@@ -40,7 +40,7 @@ export function CompetitorPaidPanel({ intel }: { intel: IntelView }) {
         <div className="ax-g2 x3-flat">
           {kws.map((k) => (
             <article key={k.host} className="ax-card x3-pad">
-              <div className="x3-row"><b>{k.competitor}</b><Pill tone={k.total ? "warn" : "idle"}>{k.total ? `Bids on ${n(k.total)} Google search${k.total === 1 ? "" : "es"}` : "No Google ads seen"}</Pill></div>
+              <div className="x3-row"><b>{k.competitor}</b><Pill tone={k.total ? "warn" : "idle"}>{k.total ? `Bids on ${n(k.total)} Google search${k.total === 1 ? "" : "es"}` : "No Google ads right now"}</Pill></div>
               {k.estSpend != null && <p className="ax-t11">About ${n(k.estSpend)} a month on these clicks (DataForSEO’s estimate).</p>}
               {k.keywords.length > 0 && (
                 <div className="xr-paid__scroll">
@@ -54,12 +54,12 @@ export function CompetitorPaidPanel({ intel }: { intel: IntelView }) {
           ))}
         </div>
       ) : (
-        <p className="ax-note">{running ? "Their Google searches show up here when I’m done." : "I fill this in on my next monthly check. Tap Look again to get it today."}</p>
+        <p className="ax-note">{running ? "Their paid searches land here when I’m done." : "This fills in with my next monthly check. Want it today? Tap Look again."}</p>
       )}
 
       {social && (
         <>
-          <SectionHeader title="Their Facebook, Instagram and LinkedIn ads" sub="From the public ad libraries. Ads running 30 days or more are probably working." />
+          <SectionHeader title="Their Facebook, Instagram and LinkedIn ads" sub="Straight from the public ad libraries. An ad running 30 days or more is probably working for them." />
           {social.length ? (
             <div className="ax-g2 x3-flat">
               {social.slice(0, 8).map((a) => (
@@ -71,7 +71,7 @@ export function CompetitorPaidPanel({ intel }: { intel: IntelView }) {
                 </article>
               ))}
             </div>
-          ) : <p className="ax-note">{intel.at ? "I didn’t find any running now. That leaves the space open." : "I check these on my next monthly pass."}</p>}
+          ) : <p className="ax-note">{intel.at ? "None running right now, so the space is open for you." : "These come with my next monthly check."}</p>}
         </>
       )}
     </section>

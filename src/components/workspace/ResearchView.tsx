@@ -74,30 +74,30 @@ export function ResearchView({ data }: { data: ResearchData }) {
     const res = await fetch("/api/workspace/competitor", { method: "POST", headers: { "Content-Type": "application/json" }, body: JSON.stringify({ op: "dismiss", host: c.host }) }).catch(() => null)
     const d = (await res?.json().catch(() => null)) as { looking?: boolean } | null
     if (!res?.ok) { setGone((g) => { const n = new Set(g); n.delete(c.host); return n }); return toast("That didn’t save. Try again.") }
-    toast(d?.looking ? `Removed ${c.name}. I’m looking for a better match.` : `Removed ${c.name}.`)
+    toast(d?.looking ? `Removed ${c.name}. I’m finding you a better match.` : `Removed ${c.name}. I’ve stopped watching them.`)
   }
   async function add() {
     const u = url.trim()
-    if (!u) return setAddErr("Type their website, like theirsite.com")
+    if (!u) return setAddErr("Type their website, like theirsite.com, and I’ll read it.")
     setAdding("busy")
     setAddErr(null)
     const res = await fetch("/api/competitors", { method: "POST", headers: { "Content-Type": "application/json" }, body: JSON.stringify({ url: /^https?:\/\//i.test(u) ? u : `https://${u}` }) }).catch(() => null)
     const d = (await res?.json().catch(() => null)) as { error?: string } | null
-    if (!res?.ok) { setAdding("open"); return setAddErr(friendlyError(d?.error, "I couldn’t read that site. Check the address.")) }
+    if (!res?.ok) { setAdding("open"); return setAddErr(friendlyError(d?.error, "I couldn’t read that site. Check the address and try again.")) }
     setAdding(false)
     setUrl("")
-    toast("Added. I read their site and I’m watching them now.")
+    toast("Added. I’ve read their site and I’m watching them for you.")
     router.refresh()
   }
   async function findAgain() {
-    const ok = await confirm({ title: "Look for competitors again?", text: "I search Google for businesses like yours and read their sites. The ones I found before are replaced. The ones you added stay.", confirmLabel: "Look again" })
+    const ok = await confirm({ title: "Look for competitors again?", text: "I’ll search Google for businesses like yours and read their sites. My earlier finds are replaced, and the ones you added stay.", confirmLabel: "Look again" })
     if (!ok) return
     setFinding(true)
     const res = await fetch("/api/competitors/discover", { method: "POST" }).catch(() => null)
     const d = (await res?.json().catch(() => null)) as { error?: string } | null
     setFinding(false)
     if (!res?.ok) return toast(friendlyError(d?.error, "That didn’t work. Try again in a minute."))
-    toast("Done. Here’s who I found.")
+    toast("Done. Here’s who you’re up against.")
     router.refresh()
   }
 
@@ -112,14 +112,14 @@ export function ResearchView({ data }: { data: ResearchData }) {
   }, [data.hooks])
 
   const sub = tab === "ideas" ? data.summary
-    : tab === "plan" ? "Your main topics, the pages around each one, and what’s written so far."
-      : tab === "keywords" ? "The searches that matter to you, with Google’s own numbers."
-        : tab === "competitors" ? `I’m watching ${comps.length} competitor${comps.length === 1 ? "" : "s"} for you.`
-          : "Who links to you, and the sites worth asking for a link."
+    : tab === "plan" ? "Your main topics and the pages around each one. I write the next page, you approve it, and it goes live on your website."
+      : tab === "keywords" ? "The searches your customers type, with Google’s own numbers. Tap Draft it on any of them and I’ll write the page."
+        : tab === "competitors" ? (comps.length ? `I’m watching ${comps.length} competitor${comps.length === 1 ? "" : "s"} for you. Here’s where each one wins, and the page or ad I’d answer with.` : "Point me at a competitor and I’ll show where they win and what I’d answer with.")
+          : "The sites that link to you, and the ones worth asking next. Every good link builds trust with Google and the four AIs."
 
   const footnotes = [
-    data.working.length > 0 && data.working.length < 3 ? `Only ${data.working.length} post${data.working.length === 1 ? "" : "s"} beat the typical engagement in your niche in my last look. I only show the ones that did.` : null,
-    data.droppedPosts ? `I left out ${data.droppedPosts} that were off topic or below typical engagement.` : null,
+    data.working.length > 0 && data.working.length < 3 ? `${data.working.length === 1 ? "One post" : `${data.working.length} posts`} beat the usual numbers in your niche in my last look, so that’s what I’m showing.` : null,
+    data.droppedPosts ? `I left out ${data.droppedPosts} that were off topic or below the usual numbers.` : null,
   ].filter(Boolean)
 
   const card = (w: WorkingCard) => (
@@ -138,7 +138,7 @@ export function ResearchView({ data }: { data: ResearchData }) {
           {w.badge && <span className="ax-proof">{w.badge}</span>}
           {w.pace ? <span className="ax-t11">{w.pace}</span> : w.stats.length > 0 && <span className="ax-t11">{w.stats.map((x) => `${x.v} ${x.k.toLowerCase()}`).join(" · ")}</span>}
         </div>
-        {w.use && <p className="ax-p"><b className="xr-ink">My version: </b>{w.use}</p>}
+        {w.use && <p className="ax-p"><b className="xr-ink">How I’d make it yours: </b>{w.use}</p>}
         <div className="ax-ft">
           <a className="ax-src" href={w.url} target="_blank" rel="noopener noreferrer">Source ↗</a>
           <span style={{ display: "flex", gap: 8 }}>
@@ -176,7 +176,7 @@ export function ResearchView({ data }: { data: ResearchData }) {
                 {data.top.kind === "move" ? (
                   <>
                     <p className="t">Publish “{data.top.move.title}”</p>
-                    <p className="s">{data.top.move.why ? `Because ${data.top.move.why}.` : `${data.top.move.rival} has this page and you don’t, so they get the searches.`}</p>
+                    <p className="s">{data.top.move.why ? `Because ${data.top.move.why}.` : `${data.top.move.rival} has this page and gets the searches. Yours can take them.`}</p>
                   </>
                 ) : (
                   <>
@@ -193,14 +193,14 @@ export function ResearchView({ data }: { data: ResearchData }) {
 
           {nearby.length > 0 && (
             <>
-              <SectionHeader title="What’s working nearby" sub="Posts and ads doing better than usual in your niche, each with a link to the original." />
+              <SectionHeader title="What’s working nearby" sub="Posts and ads beating the usual numbers in your niche. Tap Make my version and I’ll write yours." />
               <div className="ax-g2 xr-working">{working.map(card)}</div>
               {nearby.length > 4 && <div className="xr-more"><Button onClick={() => setAll(!all)}>{all ? "Show fewer" : `Show all ${nearby.length}`}</Button></div>}
               {footnotes.length > 0 && <p className="ax-note">{footnotes.join(" ")}</p>}
             </>
           )}
 
-          <SectionHeader title="Ideas from your numbers" sub="From your Google searches, visits and AI answers. Each says why." />
+          <SectionHeader title="Ideas from your numbers" sub="What your Google searches, visits and AI answers say to make next. Tap Write it and I’ll draft it for your OK." />
           {ideas.length ? (
             <List card label="Ideas from your numbers">
               {ideas.map((h, i) => {
@@ -218,10 +218,10 @@ export function ResearchView({ data }: { data: ResearchData }) {
               })}
             </List>
           ) : (
-            <EmptyState icon={<Glyph name="spark" size={22} />} title="No ideas from your numbers yet" text="Once a week I compare your Google searches, visits and AI answers with your competitors and suggest what to make next." actions={<Button variant="primary" onClick={() => askAlphaa({ topic: "insights", label: "What’s working?" })}>Look at my numbers</Button>} />
+            <EmptyState icon={<Glyph name="spark" size={22} />} title="Ready to find your first ideas" text="Tap below and I’ll read your Google searches, visits and AI answers against your competitors. You get a short list of what to make next." actions={<Button variant="primary" onClick={() => askAlphaa({ topic: "insights", label: "What’s working?" })}>Find my ideas</Button>} />
           )}
 
-          <SectionHeader title="Hooks for your ads" sub="Opening lines from your ad plan, checked for claims I can back up." end={data.strategyAt ? <Button size="sm" href="/dashboard/ad-strategy">Open the full plan</Button> : null} />
+          <SectionHeader title="Hooks for your ads" sub="Opening lines from your ad plan, each one a claim I can back up. Copy any of them." end={data.strategyAt ? <Button size="sm" href="/dashboard/ad-strategy">Open the full plan</Button> : null} />
           {hookGroups.length ? (
             <div className="xr-hooks">
               {hookGroups.map(([kind, list]) => (
@@ -239,7 +239,7 @@ export function ResearchView({ data }: { data: ResearchData }) {
               ))}
             </div>
           ) : (
-            <EmptyState icon={<Glyph name="copy" size={22} />} title="No ad plan yet" text="Your ad plan has the opening lines, scripts and budget split, built from what your competitors run." actions={<Button variant="primary" onClick={() => askAlphaa({ topic: "adplan", label: "My ad plan" })}>Make my ad plan</Button>} />
+            <EmptyState icon={<Glyph name="copy" size={22} />} title="Ready to write your ad plan" text="Tap below and I’ll write your opening lines, scripts and budget split from what your competitors run. Your best lines show up here." actions={<Button variant="primary" onClick={() => askAlphaa({ topic: "adplan", label: "My ad plan" })}>Make my ad plan</Button>} />
           )}
         </>
       )}
@@ -249,7 +249,7 @@ export function ResearchView({ data }: { data: ResearchData }) {
           <TopicPlan view={data.clusters} autopilot={data.autopilot} siteConnected={data.siteConnected} webPersonEmail={data.webPersonEmail} siteHost={data.siteHost} />
           {data.published.length > 0 && (
             <>
-              <SectionHeader title="Pages I published" sub="Turn any of them into a social post, a Google post, an email and a video script. Each waits for your OK." />
+              <SectionHeader title="Pages I published" sub="Each page can become a social post, a Google post, an email and a video script. Tap Repurpose and the drafts wait for your OK." />
               <List card label="Pages I published">
                 {data.published.map((p) => (
                   <ListRow key={p.id} lead={<ChannelBadge channel="web" label={false} size={28} />} title={p.title} meta={<>Published <When at={p.at} mode="ago" fallback="recently" />{p.url ? <> · <a className="ax-src mut" href={p.url} target="_blank" rel="noopener noreferrer">Open ↗</a></> : null}</>} end={<RepurposeButton draftId={p.id} done={p.repurposed} />} wrapEnd />
@@ -266,7 +266,7 @@ export function ResearchView({ data }: { data: ResearchData }) {
         <>
           {data.compGaps.length > 0 && (
             <section className="ax-card xr-gaps" aria-label="Gaps from what they advertise">
-              <div className="ax-eb xr-blue">The gaps I’m taking, from what they advertise</div>
+              <div className="ax-eb xr-blue">What their ads leave out, and yours will say</div>
               <ul>{data.compGaps.map((g, i) => <li key={i}>{g}</li>)}</ul>
             </section>
           )}
@@ -283,19 +283,19 @@ export function ResearchView({ data }: { data: ResearchData }) {
                         <span>{c.host}{c.manual ? " · added by you" : ""}</span>
                       </div>
                       <span onClick={(e) => e.stopPropagation()} onKeyDown={(e) => e.stopPropagation()}>
-                        <Menu label={`More for ${c.name}`} items={[{ label: "Open their site", onClick: () => window.open(c.site, "_blank", "noopener") }, ...(c.adUrl ? [{ label: "See their ads", onClick: () => window.open(c.adUrl!, "_blank", "noopener") }] : []), "sep", { label: "Not a competitor", hint: "I stop watching them", danger: true, onClick: () => void dismiss(c) }]} />
+                        <Menu label={`More for ${c.name}`} items={[{ label: "Open their site", onClick: () => window.open(c.site, "_blank", "noopener") }, ...(c.adUrl ? [{ label: "See their ads", onClick: () => window.open(c.adUrl!, "_blank", "noopener") }] : []), "sep", { label: "Not a competitor", hint: "I’ll stop watching them", danger: true, onClick: () => void dismiss(c) }]} />
                       </span>
                     </div>
                     {c.tag && <div><Pill tone={c.tag === "Ad spender" ? "warn" : c.tag === "Content machine" ? "info" : "idle"}>{c.tag}</Pill></div>}
-                    <div className="ax-lines">
-                      {c.winning && <div><span>Winning at</span>{c.winning}</div>}
-                      {c.weak && <div><span>Weak spot</span>{c.weak}</div>}
-                      {c.counter && <div><span>My counter move</span>{c.counter}</div>}
-                      {c.instagram && !c.winning?.startsWith("Instagram") && <div><span>Instagram</span>{c.instagram.line}</div>}
-                      {!c.winning && !c.weak && !c.counter && !c.instagram && <div className="ax-t11">I couldn’t read enough of their site yet. I’ll try again in my next check.</div>}
+                    <div className="ax-lines xr-flow">
+                      {c.winning && <p><b>Where they win. </b>{c.winning}</p>}
+                      {c.weak && <p><b>Where they slip. </b>{c.weak}</p>}
+                      {c.counter && <p><b>My move. </b>{c.counter}</p>}
+                      {c.instagram && !c.winning?.startsWith("Instagram") && <p><b>On Instagram. </b>{c.instagram.line}</p>}
+                      {!c.winning && !c.weak && !c.counter && !c.instagram && <p className="ax-t11">I’m still reading their site. You’ll see where they win after my next check.</p>}
                     </div>
                     <div className="xr-rival__f" onClick={(e) => e.stopPropagation()}>
-                      {c.primary ? <Button size="sm" variant="primary" onClick={() => { const p = c.primary!; if (p.move) setSheet(p.move); else askAlphaa({ topic: p.topic, chip: p.chip, label: p.topic ? p.label : undefined }) }}>{c.primary.label}</Button> : <Button size="sm" onClick={openIt}>See details</Button>}
+                      {c.primary ? <Button size="sm" variant="primary" onClick={() => { const p = c.primary!; if (p.move) setSheet(p.move); else askAlphaa({ topic: p.topic, chip: p.chip, label: p.topic ? p.label : undefined }) }}>{c.primary.label}</Button> : <Button size="sm" onClick={openIt}>See what I found</Button>}
                       {c.instagram && <a className="ax-src" href={c.instagram.url} target="_blank" rel="noopener noreferrer">Instagram ↗</a>}
                       {c.instagram?.make && <Button size="sm" onClick={() => askAlphaa({ chip: c.instagram!.make! })}>Make my version</Button>}
                     </div>
@@ -306,16 +306,18 @@ export function ResearchView({ data }: { data: ResearchData }) {
           ) : (
             <EmptyState
               icon={<Glyph name="globe" size={22} />}
-              title="I’m not watching any competitors yet"
-              text={data.hiddenComps ? "The sites I found weren’t real competitors (wikis, directories or other industries), so I left them out. Add one you know." : "I find them from Google and from the businesses the AIs name instead of you, or you can add them."}
-              bullets={["What each one is winning at, and their weak spot", "Pages they have that you don’t", "The ads they run"]}
-              actions={<><Button variant="primary" onClick={() => { setAdding("open"); setAddErr(null) }}>Add a competitor</Button><Button loading={finding} onClick={() => void findAgain()}>Find them for me</Button></>}
+              title="Ready to watch your competitors"
+              text={data.hiddenComps ? "The sites I found were wikis, directories or other industries, so I left them out. Add one you know and I’ll start with them." : "Tap below and I’ll find them on Google and in the answers the four AIs give your customers. Know one already? Add it."}
+              bullets={["Where each one wins and slips", "Pages they have that you don’t", "The ads they’re running"]}
+              actions={data.hiddenComps
+                ? <><Button variant="primary" onClick={() => { setAdding("open"); setAddErr(null) }}>Add a competitor</Button><Button loading={finding} onClick={() => void findAgain()}>Look again</Button></>
+                : <><Button variant="primary" loading={finding} onClick={() => void findAgain()}>Find them for me</Button><Button onClick={() => { setAdding("open"); setAddErr(null) }}>Add a competitor</Button></>}
             />
           )}
           {data.intel && comps.length > 0 && <CompetitorPaidPanel intel={data.intel} />}
-          {data.hiddenComps > 0 && comps.length > 0 && <p className="ax-note">I left out {data.hiddenComps} site{data.hiddenComps === 1 ? "" : "s"} that aren’t competitors (wikis, directories, platforms or other industries).</p>}
+          {data.hiddenComps > 0 && comps.length > 0 && <p className="ax-note">I left out {data.hiddenComps} site{data.hiddenComps === 1 ? "" : "s"} that {data.hiddenComps === 1 ? "isn’t a competitor" : "aren’t competitors"} (wikis, directories, platforms or other industries), so you only see real ones.</p>}
 
-          <SectionHeader title="Pages they have that you don’t" sub={data.compared ? `I compared your site with ${data.compared} competitor site${data.compared === 1 ? "" : "s"}.` : "I compare your site with your competitors’ and list the pages they have that you don’t."} />
+          <SectionHeader title="Pages they have that you don’t" sub={data.compared ? `I compared your website with ${data.compared} competitor site${data.compared === 1 ? "" : "s"}. Tap Draft it and I’ll write a better page than theirs.` : "I compare your website with your competitors’ and line up the pages worth writing. Tap Draft it on any of them."} />
           {moves.length ? (
             <List card label="Pages they have that you don’t">
               {moves.map((m) => (
@@ -324,7 +326,7 @@ export function ResearchView({ data }: { data: ResearchData }) {
                     {m.signals.length > 0 && <div className="xr-gap__s">{m.signals.map((g) => <span key={g.label} className={`ax-pill ${g.tone}`}>{g.label}</span>)}</div>}
                     <div className="xr-gap__t">{m.title}</div>
                     <div className="xr-gap__m">
-                      {m.source?.read && m.source.words ? `${m.rival} has a ${m.source.words.toLocaleString("en-US")}-word page on this. I’d write a better one.` : `${m.rival} has this page. I’d write a better one.`}{" "}
+                      {m.source?.read && m.source.words ? `${m.rival} has a ${m.source.words.toLocaleString("en-US")}-word page on this. Yours will be better.` : `${m.rival} has this page. Yours will be better.`}{" "}
                       <a className="ax-src mut" href={m.source?.url ?? `https://${m.rivalHost}`} target="_blank" rel="noopener noreferrer">{m.source?.url ? "Their page" : m.rivalHost} ↗</a>
                     </div>
                     {m.outline.length > 0 && (
@@ -339,7 +341,7 @@ export function ResearchView({ data }: { data: ResearchData }) {
               ))}
             </List>
           ) : (
-            <EmptyState icon={<Glyph name="inbox" size={22} />} title="No page gaps found yet" text={data.hiddenGaps ? "The gaps I had came from sites that aren’t your competitors, so I left them out. Add a real competitor and I’ll compare again." : "Once I’m watching a competitor, I read their pages and list the ones you don’t have yet."} />
+            <EmptyState icon={<Glyph name="inbox" size={22} />} title="Your next pages show up here" text={data.hiddenGaps ? "The gaps I had came from sites that aren’t your competitors, so I dropped them. Add a real competitor and I’ll compare again." : comps.length ? "I’m reading your competitors’ pages now. The ones worth writing for you land here, ready to draft." : "Once I’m watching a competitor, I read their pages and line up the ones worth writing for you."} />
           )}
         </>
       )}
@@ -348,12 +350,12 @@ export function ResearchView({ data }: { data: ResearchData }) {
         open={!!adding}
         onClose={() => { if (adding !== "busy") setAdding(false) }}
         title="Add a competitor"
-        sub="I read their site and start watching them: what they win at, their weak spots and the pages they have that you don’t."
+        sub="Type their website and I’ll read it. You’ll see where they win, where they slip and the pages worth answering."
         dismissible={adding !== "busy"}
-        footer={<><Button onClick={() => setAdding(false)} disabled={adding === "busy"}>Cancel</Button><Button variant="primary" loading={adding === "busy"} onClick={() => void add()}>Add them</Button></>}
+        footer={<><Button onClick={() => setAdding(false)} disabled={adding === "busy"}>Cancel</Button><Button variant="primary" loading={adding === "busy"} onClick={() => void add()}>Start watching</Button></>}
       >
         <form onSubmit={(e) => { e.preventDefault(); void add() }}>
-          <Field label="Their website" error={addErr} hint={adding === "busy" ? "Reading their site. This takes about 20 seconds." : undefined}>
+          <Field label="Their website" error={addErr} hint={adding === "busy" ? "Reading their site now. About 20 seconds." : undefined}>
             <TextInput autoFocus placeholder="theirsite.com" value={url} onChange={(e) => setUrl(e.target.value)} disabled={adding === "busy"} inputMode="url" autoComplete="off" />
           </Field>
         </form>

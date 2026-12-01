@@ -52,7 +52,7 @@ export function OnPageCard({ draftId, markdown, title, locked, onInsert }: { dra
         <span className={`dx-score dx-score--${words < 30 ? "ok" : g.level}`} aria-label={words < 30 ? "On-page score not ready" : `On-page score ${g.score} out of 100`}>{words < 30 ? "—" : g.score}</span>
         <div>
           <b>On-page SEO</b>
-          <p>{!data && !err ? "Reading the pages that rank for this…" : "Title, headings, links and topic coverage. Advice only."}</p>
+          <p>{!data && !err ? "Reading the pages that rank for this…" : "Title, headings, links and topic coverage. My advice, your call."}</p>
         </div>
       </div>
       {words >= 30 && (
@@ -76,12 +76,12 @@ export function OnPageCard({ draftId, markdown, title, locked, onInsert }: { dra
             {g.coveredTerms.map((t) => <span key={t} className="dx-op__t dx-op__t--ok">✓ {t}</span>)}
           </div>
           {data.termSources.length > 0 && (
-            <p className="dx-op__src">From {data.termSources.map((s, i) => <span key={s.url}>{i ? ", " : ""}<a href={s.url} target="_blank" rel="noopener noreferrer">{s.title.slice(0, 60) || s.url}</a></span>)}. Only add what’s true for you.</p>
+            <p className="dx-op__src">Taken from {data.termSources.map((s, i) => <span key={s.url}>{i ? ", " : ""}<a href={s.url} target="_blank" rel="noopener noreferrer">{s.title.slice(0, 60) || s.url}</a></span>)}. Add only what’s true for you.</p>
           )}
         </details>
       )}
       {data && !data.context.terms?.length && (
-        <p className="dx-op__note">{data.hasBrief ? "I couldn’t read enough ranking pages for this topic to suggest terms." : "Topic terms show for posts I planned from a brief."}</p>
+        <p className="dx-op__note">{data.hasBrief ? "I couldn’t read enough ranking pages to suggest terms for this one. The rest of the score still counts." : "Topic terms show on pages I planned myself. Tap Draft it on any idea to get them."}</p>
       )}
 
       {words >= 30 && g.fixes.length > 0 && (
@@ -111,10 +111,10 @@ export function OnPageCard({ draftId, markdown, title, locked, onInsert }: { dra
             maxLength={400}
             placeholder="One or two sentences on what the reader gets."
           />
-          <span className="dx-op__note" role="status" aria-live="polite">{saving === "saving" ? "Saving…" : saving === "error" ? "Not saved. Try again." : "It goes out as the post’s excerpt."}</span>
+          <span className="dx-op__note" role="status" aria-live="polite">{saving === "saving" ? "Saving…" : saving === "error" ? "That didn’t save. Change it again and I’ll retry." : "Google shows this under your title."}</span>
         </div>
       )}
-      {err && <p className="dx-op__note">I couldn’t load the brief for this post, so I’m scoring the text only.</p>}
+      {err && <p className="dx-op__note">I couldn’t load my plan for this page, so I’m scoring the text alone.</p>}
     </section>
   )
 }

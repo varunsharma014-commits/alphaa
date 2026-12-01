@@ -19,11 +19,11 @@ export function BriefView({ brief, open = false }: { brief: ContentBrief; open?:
   return (
     <details className="box" open={open} style={{ padding: "10px 14px" }}>
       <summary style={{ cursor: "pointer", fontSize: 13.5, fontWeight: 600, listStyle: "revert" }}>
-        The brief I wrote it from{c?.read && c.words ? ` · beats a ${c.words.toLocaleString("en-US")}-word page` : ""}
+        My plan for this page{c?.read && c.words ? ` · written to beat their ${c.words.toLocaleString("en-US")}-word page` : ""}
       </summary>
       <div style={{ marginTop: 8 }}>
-        {row("Answers", <b>{brief.question}</b>)}
-        {row("Search phrase", brief.keywordData ? (
+        {row("It answers", <b>{brief.question}</b>)}
+        {row("For the search", brief.keywordData ? (
           <>
             <b>{brief.keyword}</b>
             <div style={{ display: "flex", gap: 6, flexWrap: "wrap", marginTop: 4 }}>
@@ -32,12 +32,12 @@ export function BriefView({ brief, open = false }: { brief: ContentBrief; open?:
               {brief.keywordData.intent && <span className="ax-pill n">{brief.keywordData.intent}</span>}
             </div>
             <div style={{ color: "var(--x-mut)", fontSize: 12.5, marginTop: 4 }}>
-              I picked it for the searches it gets and how likely your site can reach page one.
-              {brief.keywordData.options.length > 0 && <> Also weighed: {brief.keywordData.options.map((o) => `${o.keyword} (${o.volume.toLowerCase()}${o.difficulty !== null ? `, difficulty ${o.difficulty}` : ""})`).join("; ")}.</>}
+              I picked it for the searches it gets and your odds of reaching page one.
+              {brief.keywordData.options.length > 0 && <> I also weighed: {brief.keywordData.options.map((o) => `${o.keyword} (${o.volume.toLowerCase()}${o.difficulty !== null ? `, difficulty ${o.difficulty}` : ""})`).join("; ")}.</>}
             </div>
           </>
         ) : brief.keyword)}
-        {row("Reader", <>{brief.audience} <span className="ax-pill n" style={{ marginLeft: 4 }}>{INTENT[brief.intent]}</span></>)}
+        {row("Written for", <>{brief.audience} <span className="ax-pill n" style={{ marginLeft: 4 }}>{INTENT[brief.intent]}</span></>)}
         {row("Outline", (
           <ol style={{ margin: 0, paddingLeft: 18 }}>
             {brief.outline.map((s, i) => <li key={i}>{s.h2}{s.h3.length > 0 && <ul style={{ margin: "2px 0", paddingLeft: 16, color: "var(--x-mut)" }}>{s.h3.map((h, j) => <li key={j}>{h}</li>)}</ul>}</li>)}
@@ -48,7 +48,7 @@ export function BriefView({ brief, open = false }: { brief: ContentBrief; open?:
             {brief.internalLinks.map((l, i) => <li key={i}><a className="ax-src" href={l.url} target="_blank" rel="noopener noreferrer">{l.anchor}</a> <span style={{ color: "var(--x-mut)" }}>in “{l.section}”</span></li>)}
           </ul>
         ))}
-        {brief.facts.length > 0 && row("Facts it uses", (
+        {brief.facts.length > 0 && row("Your facts in it", (
           <ul style={{ margin: 0, paddingLeft: 16 }}>
             {brief.facts.map((f, i) => <li key={i}>{f.text} <span style={{ color: "var(--x-mut)", fontSize: 12 }}>({f.source})</span></li>)}
           </ul>
@@ -56,11 +56,11 @@ export function BriefView({ brief, open = false }: { brief: ContentBrief; open?:
         {c && row("Their page", (
           <>
             <a className="ax-src" href={c.url} target="_blank" rel="noopener noreferrer">{c.title || c.host} ↗</a>
-            <div style={{ color: "var(--x-mut)", fontSize: 12.5 }}>{c.read ? `${c.words ? `${c.words.toLocaleString("en-US")} words · ` : ""}${c.headings.length} headings I read` : "Listed on their site; I couldn’t read it"}</div>
+            <div style={{ color: "var(--x-mut)", fontSize: 12.5 }}>{c.read ? `${c.words ? `${c.words.toLocaleString("en-US")} words · ` : ""}${c.headings.length} headings I read` : "It’s on their site, but I couldn’t open it"}</div>
             {c.headings.length > 0 && <div style={{ color: "var(--x-mut)", fontSize: 12.5, marginTop: 2 }}>{c.headings.slice(0, 8).join(" · ")}{c.headings.length > 8 ? " …" : ""}</div>}
           </>
         ))}
-        {brief.faq.length > 0 && row("FAQ", (
+        {brief.faq.length > 0 && row("Questions it answers", (
           <ul style={{ margin: 0, paddingLeft: 16 }}>
             {brief.faq.map((f, i) => <li key={i}>{f.q} <span style={{ color: "var(--x-mut)", fontSize: 12 }}>({FAQ_SRC[f.source]})</span></li>)}
           </ul>

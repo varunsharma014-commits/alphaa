@@ -44,7 +44,7 @@ export function OriginalityCard({ draftId, text, autoCheck = false, compact = fa
     setBusy(op)
     const { ok, d } = await call(op)
     setBusy(null)
-    if (!ok || !d) return setErr(friendlyError(d?.error, "That didn’t work just now. Try again in a minute."))
+    if (!ok || !d) return setErr(friendlyError(d?.error, "That didn’t work just now. Nothing changed. Try again in a minute."))
     setS({ result: d.result ?? null, fresh: true, checkable: d.checkable !== false })
     if (op === "rewrite" && d.draft) onRewritten?.(d.draft)
   }, [beforeAction, call, onRewritten])
@@ -70,12 +70,12 @@ export function OriginalityCard({ draftId, text, autoCheck = false, compact = fa
   if (!s.checkable) return null
   const level = !r ? "ok" : r.blocked ? "fix" : r.passages.length ? "ok" : "good"
 
-  if (busy === "check" && !r) return <div className="dx-gr dx-or dx-or--load" aria-live="polite">Checking it against the pages I read and Google… (about a minute)</div>
+  if (busy === "check" && !r) return <div className="dx-gr dx-or dx-or--load" aria-live="polite">Checking it against the pages I read and Google. About a minute.</div>
   if (!r) {
     return (
       <div className="dx-gr dx-or">
         <div className="dx-or__head"><b>Originality</b><button type="button" className="dx-link" onClick={() => void run("check")} disabled={!!busy}>Check it now</button></div>
-        <p className="dx-or__sum">I compare it with the pages I read for it and search Google for its most distinctive sentences.</p>
+        <p className="dx-or__sum">Tap Check it now and I’ll compare it with the pages I read and search Google for its most distinctive sentences.</p>
         {err && <p className="dx-or__err">{err}</p>}
       </div>
     )
@@ -91,7 +91,7 @@ export function OriginalityCard({ draftId, text, autoCheck = false, compact = fa
         {compact && r.passages.length > 0 && <button type="button" className="dx-link" onClick={() => setOpen(!open)}>{open ? "Hide" : "See them"}</button>}
       </div>
       {stale && <p className="dx-or__note">The text changed since this check. <button type="button" className="dx-link" disabled={!!busy} onClick={() => void run("check")}>{busy === "check" ? "Checking…" : "Check again"}</button></p>}
-      {r.blocked && <p className="dx-or__held">I won’t publish it like this. Quotes are fine when they name their source.</p>}
+      {r.blocked && <p className="dx-or__held">I’m holding this until the matching lines change. Quotes are fine when they name their source.</p>}
       {open && r.passages.length > 0 && (
         <ol className="dx-or__list">
           {r.passages.slice(0, compact ? 4 : 10).map((p, i) => (
@@ -113,7 +113,7 @@ export function OriginalityCard({ draftId, text, autoCheck = false, compact = fa
       {r.passages.length > 0 && (
         <div className="dx-or__act">
           <button type="button" className={`dx-btn ${r.blocked ? "dx-btn--p" : "dx-btn--s"}`} disabled={!!busy} onClick={() => void run("rewrite")}>{busy === "rewrite" ? "Rewriting…" : "Rewrite these lines"}</button>
-          <span>Only the matching lines change. You can undo it in History.</span>
+          <span>Only the matching lines change, and History can undo it.</span>
         </div>
       )}
       {err && <p className="dx-or__err">{err}</p>}

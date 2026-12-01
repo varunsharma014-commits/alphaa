@@ -73,3 +73,7 @@
 .ax .xr-paid__t td { padding: 5px 6px; border-bottom: 1px solid rgba(0,0,0,.05); }
 .ax .xr-paid__t td:first-child { overflow-wrap: anywhere; }
 .ax .xr-paid__t th:not(:first-child), .ax .xr-paid__t td:not(:first-child) { text-align: right; white-space: nowrap; }
+
+/* Competitor cards: one flowing line per finding (voice guide §6), not label + value. */
+.ax .xr-flow p { margin: 0; }
+.ax .xr-flow b { font-weight: 650; color: var(--x-ink); }

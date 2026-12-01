@@ -153,7 +153,7 @@ export function DraftEditor({ draftId, onClose }: { draftId: string; onClose: (s
       .then(async (r) => ({ ok: r.ok, d: await r.json().catch(() => null) }))
       .then(({ ok, d }) => {
         if (!live) return
-        if (!ok || !d?.draft) return setLoadErr(friendlyError(d?.error, "I couldn’t open that draft just now. Refresh the page and try again."))
+        if (!ok || !d?.draft) return setLoadErr(friendlyError(d?.error, "I couldn’t open that draft just now. It’s safe. Refresh the page and try again."))
         const dr = d.draft as Draft
         setDraft(dr); setRevs(d.revisions ?? [])
         setText(dr.markdown); setTitle(dr.title)
@@ -165,7 +165,7 @@ export function DraftEditor({ draftId, onClose }: { draftId: string; onClose: (s
         else if (local) writeLocal(draftId, null)
         window.setTimeout(() => taRef.current?.focus(), 30)
       })
-      .catch(() => live && setLoadErr("I couldn’t open that draft just now."))
+      .catch(() => live && setLoadErr("I couldn’t open that draft just now. It’s safe. Refresh the page and try again."))
     return () => { live = false }
   }, [draftId])
 
@@ -190,7 +190,7 @@ export function DraftEditor({ draftId, onClose }: { draftId: string; onClose: (s
           if ((d.current as Draft).status === "published") setDraft(d.current)
           return false
         }
-        if (!res.ok || !d?.draft) { setSave({ k: "error", msg: friendlyError(d?.error, "Not saved yet. I’ll keep trying.") }); return false }
+        if (!res.ok || !d?.draft) { setSave({ k: "error", msg: friendlyError(d?.error, "Not saved yet. I’m still trying, and your text is safe on this device.") }); return false }
         const dr = d.draft as Draft
         rev.current = dr.rev
         savedText.current = { text: dr.markdown, title: dr.title }
@@ -198,7 +198,7 @@ export function DraftEditor({ draftId, onClose }: { draftId: string; onClose: (s
         if (d.revisions) setRevs(d.revisions)
         // Still typing since this save started? Keep the local copy for the newer text.
         if (latest.current.text === snap.text && latest.current.title === snap.title) writeLocal(draftId, null)
-        setSave(checkpoint && d.nothingNew ? { k: "note", msg: "No changes since the last version" } : { k: "saved", at: Date.now() })
+        setSave(checkpoint && d.nothingNew ? { k: "note", msg: "Already saved. Nothing changed since the last version." } : { k: "saved", at: Date.now() })
         broadcast(dr)
         return true
       } catch {
@@ -418,27 +418,27 @@ export function DraftEditor({ draftId, onClose }: { draftId: string; onClose: (s
           <>
             {askClose && (
               <div className="dx-banner dx-banner--warn" role="alertdialog" aria-label="Close without saving?">
-                Your last changes aren’t saved to your account yet. They’re kept on this device.
+                Your last changes are safe on this device, and not in your account yet. Keep editing and I’ll save them.
                 <span className="dx-banner__acts">
                   <button type="button" className="dx-btn dx-btn--s" autoFocus onClick={() => setAskClose(false)}>Keep editing</button>
                   <button type="button" className="dx-btn dx-btn--g" onClick={() => void close(true)}>Close anyway</button>
                 </span>
               </div>
             )}
-            {locked && <div className="dx-banner">This post is live{draft.url ? <> at <a href={draft.url} target="_blank" rel="noopener noreferrer">{draft.url}</a></> : ""}. Editing here wouldn’t change your site, so it’s read only. History still shows every version.</div>}
-            {draft.status === "scheduled" && draft.scheduledFor && <div className="dx-banner dx-banner--info">Scheduled for {when(draft.scheduledFor)}. Edits save automatically, and the saved text is what goes out.</div>}
+            {locked && <div className="dx-banner">This post is live{draft.url ? <> at <a href={draft.url} target="_blank" rel="noopener noreferrer">{draft.url}</a></> : ""}. Editing here wouldn’t change your website, so it’s read only. History still shows every version.</div>}
+            {draft.status === "scheduled" && draft.scheduledFor && <div className="dx-banner dx-banner--info">Scheduled for {when(draft.scheduledFor)}. Your edits save as you type, and the saved text is what goes out.</div>}
             {localCopy && (
               <div className="dx-banner dx-banner--warn" role="alert">
-                You have changes on this device that didn’t reach your account.
+                I kept changes on this device that didn’t reach your account. Want them back?
                 <span className="dx-banner__acts">
                   <button type="button" className="dx-btn dx-btn--s" onClick={() => { const l = localCopy; setLocalCopy(null); edit(l.markdown, l.title) }}>Bring them back</button>
-                  <button type="button" className="dx-btn dx-btn--g" onClick={() => { setLocalCopy(null); writeLocal(draftId, null) }}>Discard</button>
+                  <button type="button" className="dx-btn dx-btn--g" onClick={() => { setLocalCopy(null); writeLocal(draftId, null) }}>Delete them</button>
                 </span>
               </div>
             )}
             {save.k === "conflict" && (
               <div className="dx-banner dx-banner--warn" role="alert">
-                {save.current.status === "published" ? "This post was published meanwhile, so the copy is locked now." : "This draft was changed somewhere else (another tab or device)."}
+                {save.current.status === "published" ? "This post went live while you were editing, so the text is locked now." : "This draft changed in another tab or device. Pick the version to keep."}
                 {save.current.status !== "published" && (
                   <span className="dx-banner__acts">
                     <button type="button" className="dx-btn dx-btn--s" onClick={() => takeTheirs(save.current)}>Load the newest</button>
@@ -522,7 +522,7 @@ export function DraftEditor({ draftId, onClose }: { draftId: string; onClose: (s
                 ) : (
                   <div role="tabpanel" className="dx-hist">
                     {!revs.length ? (
-                      <p className="dx-msg">No versions yet. Your first edit keeps my original, and “Save a copy” keeps one you can come back to.</p>
+                      <p className="dx-msg">Your versions show up here. Your first edit keeps my original, and Save a copy keeps one you can come back to.</p>
                     ) : (
                       <ol>
                         {revs.map((r, i) => (
