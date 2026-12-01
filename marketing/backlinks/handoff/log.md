@@ -76,3 +76,4 @@
 2026-11-29 11:53 ET | mac | 1 submitted (Insidr.ai), 1 blocked (Tech Help Canada submit creates an account = test-run stop at job 2; jobs 3-5, login checks, Gmail not reached), 0 drafts
 2026-11-29 17:10 ET | cloud-pm | 0 live, 0 sameAs, report written (1 submitted: Insidr.ai, can't verify from sandbox)
 2026-11-30 09:40 ET | cloud-am | 5 check jobs + 5 login checks + 2 Gmail drafts for Mac, 2 new targets, 0 new pitches (OBJ pitch updated with editor@obj.ca; copy/en.md fixed)
+2026-12-01 09:50 ET | cloud-am | 5 check jobs + 5 login checks + 2 Gmail drafts for Mac (11-30 jobs carried over, mac did not report 11-30), 2 new targets, 0 pitches
