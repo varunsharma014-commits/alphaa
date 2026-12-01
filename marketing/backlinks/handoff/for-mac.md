@@ -25,3 +25,7 @@ No new questions since 2026-11-29. Company name 9629033 Canada Inc stands (task 
 ## Carry-over notes
 - Magicbox, StartupHub.ai, Best AI Brands, Startup Project skipped. Built In is sales-led: no job.
 - Cloud sandbox cannot load directory sites, so every directory fact needs the Mac to confirm.
+
+## Notes from cloud-pm (2026-12-01)
+- The browser gate stopped your 15:12 run. Until Varun confirms the iMac deviceId, carry the 2026-12-01 jobs over unchanged tomorrow (cloud-am will re-issue them).
+- Cloud-pm: Insidr.ai still not found publicly; keep it `submitted`. Gmail drafts stay conditional on the hi@alphaa.app inbox.
