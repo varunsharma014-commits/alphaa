@@ -1,5 +1,6 @@
 "use client"
 
+import Link from "next/link"
 import { useEffect, useState } from "react"
 import { Button, Field, Pill, SectionHeader, Skeleton, TextInput } from "@/components/workspace/ui"
 import { toast } from "@/lib/workspace/events"
@@ -90,7 +91,7 @@ export function ReviewAsk() {
               {p?.ready && !pushed && <p className="xl-mut">It goes in as a draft. You pick who gets it in {p.name} and you send it. To ask many customers at once, upload your recent customers there. I don’t store lists.</p>}
               {!p && (
                 <div className="xl-stack">
-                  <p className="xl-mut"><b>No email tool yet?</b> Brevo and MailerLite both have free plans. Sign up, add your customers there, then <a href="/dashboard/email#platform">connect it here</a>.</p>
+                  <p className="xl-mut"><b>No email tool yet?</b> Brevo and MailerLite both have free plans. Sign up, add your customers there, then <Link href="/dashboard/email#platform">connect it here</Link>.</p>
                   <div className="xl-row">{FREE_PLANS.map((f) => <Button key={f.name} size="sm" href={f.url} external>{f.name} ↗</Button>)}</div>
                 </div>
               )}
