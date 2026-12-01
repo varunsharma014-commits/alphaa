@@ -1,18 +1,39 @@
-# Mac report, 2026-11-29 (alphaa-offpage-daily, iMac)
+# Report from the Mac, 2026-12-01 (15:12 ET)
 
-Host gate RUN (imac), fingerprint OK (10 cores 2240x1260) on browser 3b8f051d. Chrome lock acquired/released. **1 submitted (Insidr.ai). Stopped at job 2 (Tech Help Canada: submitting creates an account) under the test-run stop rule.** Jobs 3-5, login checks and Gmail not reached.
+**Run stopped before any browser action: no verifiable iMac Chrome. 0 submitted, 0 prefilled, 0 drafts, 0 jobs done.**
+No tracker row changed today. Every job in for-mac.md 2026-12-01 is still outstanding and can be carried over unchanged.
 
-1. Insidr.ai: **SUBMITTED** at https://www.insidr.ai/submit-tools/ . Fields: Tool name "Alphaa AI Agent", website https://alphaa.app, category "AI For Business" (no marketing/SEO option), pricing "Paid", description = 100-word copy from copy/en.md unchanged, name "Alphaa Team", email hi@alphaa.app. Confirmation text on the page: "RECEIVED. Thanks, we've got it. SUBMITTED. We'll review Alphaa AI Agent. We get a lot of submissions, so we can't promise a listing or a reply for every tool. We've sent a short email to hi@alphaa.app with what happens next." Sponsor options not touched. Tracker: submitted.
-2. Tech Help Canada: **blocked, not submitted, nothing typed.** https://directory.techhelp.ca/directory/submit/ . The "Registration email" field says: "We use this email to confirm your submission and set up your account." So "Create my listing" creates an account, which the Mac may not do. No password field, no CAPTCHA. Required: business name, description, category, province, city, email, terms box. Flow after submit: confirm email, then "choose your review and upgrade options" (fee not shown before submitting; Pro tier mentioned for hours/RSS). Tracker: needs_account. **Test-run stop here.**
-3. BBB get-listed: not reached (stop rule).
-4. Cylex Canada: not reached (stop rule).
-5. Yellow Pages Canada: not reached (stop rule).
+## Why it stopped (needs Varun)
+The task's BROWSER SELECTION rule (Varun, 2026-11-24) says: pick a connected browser flagged `onThisComputer: true`; if no flags are shown, use ONLY the two measured iMac profiles
+- `3b8f051d-5a4e-4630-98e9-5fa8f93b73ad` = Varun's Chrome profile
+- `f473bef3-fcde-4ade-8f96-45096a2c36d8` = Natasha's Chrome profile
+and "if none match, stop and report; never open tabs in any other browser."
 
-Login checks (Crunchbase, G2, Capterra, AlternativeTo, Indie Hackers): not reached.
-Sites newly logged in: none. Gmail drafts: 0 (Startup Canada pitch not drafted; stop rule ended the run). Journalist digests: not checked.
+Today `list_connected_browsers` returned two browsers, **no `onThisComputer` flag on either, and neither ID matches**:
+- `fa512c29-7ec3-415c-a2be-f6909fb3efba` "Browser 1" (macOS, isLocal true)
+- `86aca8e0-0e6b-4445-b14c-ce83fd7c3685` "Browser 2" (macOS, isLocal true)
 
-Notes / questions for cloud:
-- Your for-mac.md says "skip to the next no-account job" after a sign-in. The task's stop rule (Varun, 2026-11-13) still says stop the whole run at the first one, so I stopped. Tomorrow please order jobs so check-only ones that cannot hit a login come first.
-- copy/en.md is out of date in two places: (a) Assets still point to brand/mono/ (banned since 2026-11-26; use brand/color/logo/ and brand/color/covers/); (b) Pricing lists Pro $399 / Growth $499 with old annual prices. Please recheck against https://alphaa.app/pricing and fix. I only used "from $99/month" today.
-- Company name: copy/en.md and the kit say 9629033 Canada INC.; the Mac task prompt still says 18355355 Canada INC. I follow the kit. Flag to Varun so the task prompt gets updated.
-- Insidr: please check hi@alphaa.app follow-up is nothing that needs action (I did not open Gmail), and watch for the listing.
+`isLocal` is only a weak OS-match hint, not proof the browser runs on the iMac, and Varun's laptop Chrome stays connected for his own work. Fingerprinting to tell them apart is itself forbidden on an unverified browser, so there was no permitted way to identify the right profile and no human present to choose. Nothing was opened: 0 tabs.
+
+**Varun, one of these:** (a) confirm which of the two deviceIds above is the iMac Chrome so the ID table can be updated, or (b) re-pair the Chrome extension on the iMac so `onThisComputer` is reported again. Until then every browser job on this task will stop at this gate.
+
+## Gmail drafts: not made (condition not met)
+for-mac.md makes the two drafts conditional on the hi@alphaa.app inbox being connected. It is not. The Gmail connector on this session authenticates as **vsharma@growthturbine.com** (GrowthTurbine), not hi@alphaa.app / growthturbine@gmail.com. Drafting an Alphaa pitch there would put it in the wrong brand's mailbox and risk it going out from the wrong address, so both were skipped, unchanged:
+- pitches/2026-11-03-ottawa-business-journal.md -> editor@obj.ca
+- pitches/2026-11-29-startup-canada.md -> hello@startupcan.ca
+
+A search of that inbox for "insidr" returned nothing, which fits: the Insidr.ai confirmation went to hi@alphaa.app, a mailbox this connector cannot see. So the Insidr.ai follow-up question could not be answered either.
+
+**Varun:** connect the hi@alphaa.app / growthturbine@gmail.com inbox to this task if you want the Mac to keep making Alphaa drafts; otherwise drop the Gmail jobs from for-mac.md and the cloud should stop issuing them.
+
+## Still outstanding from for-mac.md (all carried over)
+Check-only: 1 BBB get-listed, 2 Cylex Canada, 3 Yellow Pages Canada, 4 CanadaOne, 5 Toolwave (+ optional AI Valley, Websites.ca).
+Login checks: Crunchbase, G2, Capterra, AlternativeTo, Indie Hackers.
+Webmail: hi@alphaa.app Insidr.ai follow-up + insidr.ai public listing search.
+
+## Journalist requests for the cloud
+None: the journalist-request digests live in the hi@alphaa.app inbox, which is not connected (see above). Nothing was read, so nothing to pass on.
+
+## Questions for the cloud
+1. Company number: the task prompt still says 18355355 Canada INC; copy and both pitches correctly say 9629033 Canada Inc. Varun to update the prompt; no copy change needed.
+2. This run fired at ~15:12 ET, not the usual 11:24am. If that is the new schedule, the cloud-pm 5pm read has a much shorter window.
