@@ -175,7 +175,7 @@ export type LearnedRule = {
   noticed: string
   /** Edit and feedback ids that back it (the provenance). Always 2 or more. */
   evidence: string[]
-  /** new = in use, waiting for Keep / Don't do that; kept = confirmed; off = the owner said no (never used, never proposed again). */
+  /** new = a suggestion only, NOT used in writing until the owner taps Keep; kept = the owner said yes, writers follow it; off = the owner said no (never used, never proposed again). */
   status: "new" | "kept" | "off"
   by: "code" | "model"
   at: string
@@ -218,7 +218,7 @@ export function signalRules(edits: EditRecord[], feedback: FeedbackRecord[]): Pr
 /**
  * THE GATE. A proposed rule survives only when 2+ distinct, real edits or feedback items back it,
  * it isn't one the owner already said no to (or already has), and it reads as one short
- * instruction. Returns the brand's rules after merging: decided rules untouched, at most 5 in use.
+ * instruction. Returns the brand's rules after merging: decided rules untouched, at most 5 kept or waiting.
  */
 export function gateRules(existing: LearnedRule[], proposals: Proposal[], known: { edits: EditRecord[]; feedback: FeedbackRecord[] }, now = new Date()): { rules: LearnedRule[]; added: LearnedRule[] } {
   const ids = new Set([...known.edits.map((e) => e.id), ...known.feedback.map((f) => `fb:${f.id}`)])
@@ -247,9 +247,13 @@ export function decideRule(rules: LearnedRule[], id: string, keep: boolean, now 
   return rules.map((r) => (r.id === id ? { ...r, status: keep ? "kept" as const : "off" as const, decidedAt: now.toISOString() } : r))
 }
 
-/** Prompt lines for voiceText(): rules in use (new or kept), never ones the owner turned off. */
+/**
+ * Prompt lines for voiceText(): ONLY rules the owner kept. A new rule is a suggestion on the
+ * "I noticed how you edit" card and changes nothing until they tap Keep (owner decision 2026-12-01);
+ * "Don't do that" turns it off for good.
+ */
 export function learnedText(rules: LearnedRule[] | null | undefined): string {
-  const on = (rules ?? []).filter((r) => r.status !== "off")
+  const on = (rules ?? []).filter((r) => r.status === "kept")
   return on.length ? `Learned from the owner's own edits and feedback (follow these):\n${on.map((r) => `- ${r.rule}`).join("\n")}` : ""
 }
 

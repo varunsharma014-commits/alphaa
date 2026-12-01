@@ -66,14 +66,16 @@ async function numbers(user: User, topic: NumberTopic): Promise<{ data: unknown;
     }
   }
   if (topic === "reviews") {
-    const [count, avg, waiting, newest] = await Promise.all([
+    const [held, listing, waiting, newest] = await Promise.all([
       db.gmbReview.count({ where: { userId: user.id } }),
-      db.gmbReview.aggregate({ where: { userId: user.id }, _avg: { rating: true } }),
+      // Google's own average and total for the listing, not my average of the reviews I hold.
+      import("@/lib/proof/measure").then((m) => m.ratingPart(user.id, new Date())).catch(() => null),
       db.gmbReview.count({ where: { userId: user.id, reply: null } }),
       db.gmbReview.findMany({ where: { userId: user.id }, orderBy: { publishedAt: "desc" }, take: 3, select: { id: true, authorName: true, rating: true, comment: true, reply: true, publishedAt: true } }),
     ])
+    const count = listing?.v.count || held
     if (!count) return { data: { reviews: 0, note: "No Google reviews are synced. The Google listing may not be connected." }, blocks: [] }
-    const mean = avg._avg.rating ? Math.round(avg._avg.rating * 10) / 10 : null
+    const mean = listing?.v.avg != null ? Math.round(listing.v.avg * 10) / 10 : null
     return {
       data: { reviews: count, average_rating: mean, waiting_for_a_reply: waiting, newest: newest.map((r) => ({ id: r.id, rating: r.rating, replied: !!r.reply, date: r.publishedAt.toISOString().slice(0, 10), customer_review: r.comment ? clip(r.comment, 240) : null })) },
       blocks: [stat(mean ? `${mean} ★` : String(count), mean ? `average over ${count} Google ${count === 1 ? "review" : "reviews"}` : "Google reviews"), ...(waiting ? [stat(String(waiting), waiting === 1 ? "review waiting for a reply" : "reviews waiting for a reply")] : [])],

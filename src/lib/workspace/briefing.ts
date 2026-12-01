@@ -1,5 +1,6 @@
 // Data for the Briefing (/dashboard). Every figure is read from the DB or a connected account.
 // Missing sources become an honest empty state ("Connect Google to see calls"), never a sample.
+import { ratingPart } from "@/lib/proof/measure"
 import { teamQueue, type QueueItem } from "@/lib/team/queue"
 import type { User } from "@prisma/client"
 import { db } from "@/lib/db"
@@ -214,14 +215,15 @@ export async function getTiles(user: User): Promise<Tile[]> {
     tiles.push({ key: "visits", label: "Website visits", value: null, delta: null, empty: integ?.gaPropertyId ? "Reading your visits from Google now." : "Connect Google Analytics to see visits.", href: integ?.gaPropertyId ? undefined : "/dashboard/settings/integrations" })
   }
 
-  // Google rating: the reviews synced from the Business Profile.
+  // Google rating: Google's own average for the listing (lib/proof/measure.ts ratingPart), never
+  // my own average of the newest reviews.
   if (integ?.gmbLocationId) {
-    const [agg, fresh] = await Promise.all([
-      db.gmbReview.aggregate({ where: { userId: user.id }, _avg: { rating: true }, _count: true }),
+    const [rating, fresh] = await Promise.all([
+      ratingPart(user.id, new Date()).catch(() => null),
       db.gmbReview.count({ where: { userId: user.id, publishedAt: { gte: new Date(Date.now() - 30 * DAY) } } }),
     ])
-    tiles.push(agg._count
-      ? { key: "rating", label: "Google rating", value: `${(agg._avg.rating ?? 0).toFixed(1)} ★`, delta: fresh ? `${fresh} new review${fresh === 1 ? "" : "s"}` : null, empty: "" }
+    tiles.push(rating?.v.avg != null
+      ? { key: "rating", label: "Google rating", value: `${rating.v.avg.toFixed(1)} ★`, delta: fresh ? `${fresh} new review${fresh === 1 ? "" : "s"}` : null, empty: "" }
       : { key: "rating", label: "Google rating", value: null, delta: null, empty: "I read your reviews every day. Your rating shows here after the first one." })
   } else {
     tiles.push({ key: "rating", label: "Google rating", value: null, delta: null, empty: "Connect your Google listing to see reviews.", href: GOOGLE_LISTING_HREF })

@@ -10,7 +10,7 @@ interface ConnectGoogleNudgeEmailProps {
   firstName?: string | null
   businessName?: string | null
   isSecondNudge?: boolean
-  /** Pro and up: Google posts and review replies are part of the plan. Starter is AI search only. */
+  /** Pro and up: Google posts and review replies are part of the plan. false = Starter's one gentle Search Console email (AI search only, no listing promises). */
   listing?: boolean
   /** Second reminder: Google posts I already wrote that are waiting for the listing (real count). */
   postsWaiting?: number
@@ -22,15 +22,16 @@ export function connectNudgeCopy(o: { businessName?: string | null; isSecondNudg
   const biz = orYourBusiness(o.businessName)
   const n = Math.max(0, Math.floor(o.postsWaiting ?? 0))
   if (o.listing === false) {
+    // Starter's one gentle reminder (lifecycle cron, 3 to 5 days after paying, Search Console not connected).
     return {
-      subject: "See which Google searches bring you customers.",
-      preview: "One sign-in, about 30 seconds. I only read.",
+      subject: "See the searches you almost rank for.",
+      preview: "Connect Search Console when you’re ready. It takes about 30 seconds.",
       lines: [
         `I’m already checking what the four AIs say about ${biz}.`,
-        "Connect Google and I can also see which searches bring people to your website, so I write about what your customers look for.",
-        "It takes about 30 seconds. I only read, and you can disconnect any time.",
+        "Connect Search Console and I’ll show which searches you almost rank for. Then I know which pages to work on first.",
+        "It takes about 30 seconds, and I only read. Connect it when you’re ready. I won’t ask again.",
       ],
-      button: "Connect Google",
+      button: "Connect Search Console",
     }
   }
   if (o.isSecondNudge) {

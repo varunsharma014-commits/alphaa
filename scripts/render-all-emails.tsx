@@ -133,6 +133,10 @@ async function main() {
     const props = { firstName: "James", businessName: "CoolAir Pro", isSecondNudge: second, listing: true, postsWaiting: second ? 4 : 0, footer }
     out.push({ group: "Lifecycle (setup)", name: `Connect your Google listing: reminder ${second ? "2" : "1"}`, when: second ? "Days 4-6 after signup, the Google listing still not connected AND Google posts I wrote are waiting for it (no posts waiting = no email)" : "Days 1-3 after signup, the Google listing not connected", to: "Pro and Growth owners with a live plan, and comped accounts. Never Starter (AI search works without Google), unpaid signups, reviewer logins or test brands", cadence: "Once each", kind: "lifecycle", unsub: acctUnsub, subject: subjects.connectNudge(props), source: "api/cron/lifecycle → emails/ConnectGoogleNudgeEmail.tsx", html: await r(ConnectGoogleNudgeEmail, props) })
   }
+  {
+    const props = { firstName: "James", businessName: "CoolAir Pro", listing: false, footer }
+    out.push({ group: "Lifecycle (setup)", name: "Connect Search Console (Starter, one gentle note)", when: "Days 3-5 after paying, only while Search Console is not connected. The only connect reminder Starter ever gets", to: "Starter owners with a live plan. Never Pro or Growth (they get the Google listing reminders), unpaid signups, reviewer logins or test brands", cadence: "Once, ever", kind: "lifecycle", unsub: acctUnsub, subject: subjects.connectNudge(props), source: "api/cron/lifecycle → emails/ConnectGoogleNudgeEmail.tsx", html: await r(ConnectGoogleNudgeEmail, props) })
+  }
   for (const empty of [false, true]) {
     const P = (WeekOneRecapEmail as unknown as { PreviewProps: Record<string, unknown> }).PreviewProps
     const props = (empty ? { firstName: "James", businessName: "CoolAir Pro", postsPublished: 0, competitorRuns: 0, contentGapRuns: 0, newReviewAlerts: 0, gbpConnected: false, footer } : { ...P, footer }) as unknown as Parameters<typeof subjects.weekOneRecap>[0]

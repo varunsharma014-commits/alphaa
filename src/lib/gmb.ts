@@ -1,4 +1,5 @@
 import { getAuthenticatedClient, StoredIntegration } from './google'
+import { listingRatingOf, type ListingRating } from './proof/rules'
 
 export interface GmbLocation {
   accountId: string
@@ -150,14 +151,29 @@ export async function getReviews(
     gmbLocationId?: string | null
   },
 ): Promise<GmbReviewData[]> {
+  return (await getReviewsWithTotals(integration))?.reviews ?? []
+}
+
+/**
+ * The newest page of reviews (Google's 50) plus the listing's own average and total. null = the
+ * read failed or no listing is picked, so the caller keeps what it had.
+ */
+export async function getReviewsWithTotals(
+  integration: StoredIntegration & {
+    gmbAccountId?: string | null
+    gmbLocationId?: string | null
+  },
+): Promise<{ reviews: GmbReviewData[]; listing: ListingRating } | null> {
   if (!integration.gmbAccountId || !integration.gmbLocationId) {
-    return []
+    return null
   }
 
   try {
     const accessToken = await resolveAccessToken(integration)
 
     const reviewsRes = await gmbFetch<{
+      averageRating?: number
+      totalReviewCount?: number
       reviews?: Array<{
         reviewId: string
         reviewer?: { displayName?: string }
@@ -179,7 +195,7 @@ export async function getReviews(
       FIVE: 5,
     }
 
-    return (reviewsRes.reviews ?? []).map((r) => ({
+    const reviews = (reviewsRes.reviews ?? []).map((r) => ({
       reviewId: r.reviewId,
       authorName: r.reviewer?.displayName ?? 'Anonymous',
       rating: starRatingMap[r.starRating ?? ''] ?? 0,
@@ -187,10 +203,11 @@ export async function getReviews(
       reply: r.reviewReply?.comment ?? null,
       publishedAt: r.createTime ? new Date(r.createTime) : new Date(),
     }))
+    return { reviews, listing: listingRatingOf(reviewsRes) }
   } catch (err) {
     const message = err instanceof Error ? err.message : String(err)
     console.error('[GMB] getReviews error:', message)
-    return []
+    return null
   }
 }
 

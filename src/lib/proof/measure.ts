@@ -4,7 +4,7 @@
 import { db } from "@/lib/db"
 import { getProfileActions } from "@/lib/gmb"
 import { within } from "@/lib/workspace/common"
-import { ENGINES, emptyParts, type AiPart, type Engine, type GscPart, type JobCounts, type Part, type Parts, type RatingPart, type SitePart, type Tally } from "./rules"
+import { ENGINES, emptyParts, ratingAsOf, type AiPart, type Engine, type GscPart, type JobCounts, type Part, type Parts, type RatingPart, type SitePart, type Tally } from "./rules"
 
 const DAY = 86_400_000
 /** Google returns at most this many reviews per read (lib/gmb.ts reads one page). */
@@ -78,17 +78,24 @@ export async function answersBetween(userId: string, start: Date, end: Date): Pr
   return { named, asked, scans: scans.length, checks: audits.length }
 }
 
-/** Google rating as of `at`, from the synced reviews (each review carries its own publish date). */
+/**
+ * Google rating and review count as of `at`: Google's OWN average and total for the listing (stored
+ * on every sync, Integration.gmbRating / gmbReviewCount), never the newest 50 averaged. The rule is
+ * `ratingAsOf` (lib/proof/rules.ts). null = Google returned nothing: "Not measured".
+ */
 export async function ratingPart(userId: string, at: Date): Promise<Part<RatingPart>> {
-  const first = await db.gmbReview.findFirst({ where: { userId }, orderBy: { createdAt: "asc" }, select: { createdAt: true } })
-  if (!first) return null
-  // The review sync reads ONE page from Google (the newest 50). A first sync that came back full
-  // means there are probably older reviews I never saw, so my average and count would not be the
-  // listing's real ones: that is "not measured", not a number to show.
-  const firstBatch = await db.gmbReview.count({ where: { userId, createdAt: { lte: new Date(first.createdAt.getTime() + 3_600_000) } } })
-  if (firstBatch >= REVIEW_PAGE) return null
-  const agg = await db.gmbReview.aggregate({ where: { userId, publishedAt: { lte: at } }, _avg: { rating: true }, _count: true })
-  return { v: { avg: agg._count ? agg._avg.rating ?? null : null, count: agg._count }, at: at.toISOString() }
+  const [integ, all, after, oldest, first] = await Promise.all([
+    db.integration.findUnique({ where: { userId }, select: { gmbLocationId: true, gmbRating: true, gmbReviewCount: true, gmbRatingAt: true } }),
+    db.gmbReview.aggregate({ where: { userId }, _sum: { rating: true }, _count: true }),
+    db.gmbReview.aggregate({ where: { userId, publishedAt: { gt: at } }, _sum: { rating: true }, _count: true }),
+    db.gmbReview.findFirst({ where: { userId }, orderBy: { publishedAt: "asc" }, select: { publishedAt: true } }),
+    db.gmbReview.findFirst({ where: { userId }, orderBy: { createdAt: "asc" }, select: { createdAt: true } }),
+  ])
+  const google = integ?.gmbLocationId && integ.gmbRatingAt && integ.gmbReviewCount != null ? { avg: integ.gmbRating, count: integ.gmbReviewCount, at: integ.gmbRatingAt.toISOString() } : null
+  // Only needed until the first sync that stores Google's numbers: was my very first read a full page?
+  const firstReadFull = !google && first ? (await db.gmbReview.count({ where: { userId, createdAt: { lte: new Date(first.createdAt.getTime() + 3_600_000) } } })) >= REVIEW_PAGE : false
+  const v = ratingAsOf({ google, synced: { count: all._count, sum: all._sum.rating ?? 0, oldest: oldest?.publishedAt?.toISOString() ?? null }, after: { count: after._count, sum: after._sum.rating ?? 0 }, firstReadFull }, at)
+  return v ? { v, at: at.toISOString() } : null
 }
 
 /** Calls from the Google listing between two dates (Google's own report; it lags about 3 days). */

@@ -2,6 +2,7 @@ export const dynamic = "force-dynamic"
 export const maxDuration = 120
 
 // "I noticed…" (lib/learning): the style rules distilled from the owner's own edits and feedback.
+// A new rule is a suggestion only; writers follow it after Keep (learnedText).
 // GET = the rules + whether the Briefing card should show (new rules the owner hasn't decided on
 // or seen). POST keep | off (Keep / Don't do that), seen (the Briefing card was shown), run
 // (distil now; a forced run at most once a day).
@@ -46,7 +47,7 @@ export async function POST(req: Request) {
     if (log.rulesAt && Date.now() - Date.parse(log.rulesAt) < 20 * 3_600_000) return NextResponse.json({ rules: view(await learnedRules(user.id)), said: "I looked at your edits today already. I’ll look again tomorrow." })
     try {
       const r = await distillRules(user.id, { force: true })
-      const said = r.skipped === "no_voice" ? "I need to learn how you sound first. Open “How I sound” once and I’ll start." : r.added.length ? `I noticed ${r.added.length} ${r.added.length === 1 ? "thing" : "things"} in your edits.` : "Nothing repeats yet. I need the same kind of change in at least 2 drafts before I call it a rule."
+      const said = r.skipped === "no_voice" ? "I need to learn how you sound first. Open “How I sound” once and I’ll start." : r.added.length ? `I noticed ${r.added.length} ${r.added.length === 1 ? "thing" : "things"} in your edits.` : "Nothing repeats yet. I need the same kind of change in at least 2 drafts before I suggest a rule."
       return NextResponse.json({ rules: view(r.rules), said })
     } catch (err) {
       if (isQuotaError(err)) return NextResponse.json(...quotaBody(err))
@@ -54,5 +55,5 @@ export async function POST(req: Request) {
     }
   }
   const rules = await decideLearnedRule(user.id, input.id, input.op === "keep")
-  return NextResponse.json({ rules: view(rules), said: input.op === "keep" ? "Kept. I’ll keep writing that way." : "Got it. I won’t do that." })
+  return NextResponse.json({ rules: view(rules), said: input.op === "keep" ? "Kept. I’ll write this way from now on." : "Got it. I won’t do that." })
 }

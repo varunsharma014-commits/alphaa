@@ -143,11 +143,13 @@ async function buildThreadInner(topic: Topic, userId: string): Promise<Thread> {
         return { autorun: [], messages: [agent([{ kind: "text", text: "No Google reviews on your listing yet.", big: true }, { kind: "text", text: "I check every day. The moment one arrives I’ll draft a reply for you here." }], "rv-none")] }
       }
       const waiting = reviews.filter((r) => !r.reply)
-      const avg = reviews.reduce((s, r) => s + r.rating, 0) / reviews.length
+      // Google's own average and total for the listing; no rating line when Google gave none.
+      const listing = await import("@/lib/proof/measure").then((m) => m.ratingPart(userId, new Date())).catch(() => null)
+      const sum = listing?.v.avg != null ? `You have ${listing.v.count.toLocaleString("en-US")} ${listing.v.count === 1 ? "review" : "reviews"} averaging ${listing.v.avg.toFixed(1)}★. ` : ""
       const msgs: Message[] = [
         agent([
           { kind: "text", text: waiting.length ? `${waiting.length} ${waiting.length === 1 ? "review is" : "reviews are"} waiting for a reply.` : "Every review has a reply.", big: true },
-          { kind: "text", text: `You have ${reviews.length}${reviews.length === 30 ? "+" : ""} reviews averaging ${avg.toFixed(1)}★. ${waiting.length ? "I’ll draft each one. You approve, I post." : "I check daily and will draft the next one as soon as it lands."}` },
+          { kind: "text", text: `${sum}${waiting.length ? "I’ll draft each one. You approve, I post." : "I check daily and will draft the next one as soon as it lands."}` },
         ], "rv-sum"),
       ]
       for (const r of waiting.slice(0, 6)) {

@@ -8,7 +8,7 @@ import React from "react"
 import { render } from "@react-email/render"
 import {
   addMonths, baseNote, cleanRate, diffEngines, diffSince, emptyParts, guaranteeRule, guaranteeWindow, hoursOf, JOB_MINUTES, lastMonth, median, mergeParts, metricLine,
-  milestonesDue, NOT_MEASURED, pickStrip, recapDue, recapText, rivalDropped, sumTallies,
+  milestonesDue, NOT_MEASURED, pickStrip, listingRatingOf, ratingAsOf, recapDue, recapText, rivalDropped, sumTallies,
   type Baseline, type Had, type MilestoneState, type Parts,
 } from "../src/lib/proof/rules"
 import { composeRecap, nextLines, recapMetrics } from "../src/lib/proof/recap-rules"
@@ -359,6 +359,37 @@ async function main() {
     const c = await html(React.createElement(Day90Email, { firstName: "Maria", brand: "CoolAir Pro", report: credited, reportUrl: "https://alphaa.app/dashboard/reports#day90", footer }))
     assert.ok(c.includes("Your next month is free") && c.includes("$99 credit"))
     assert.equal(day90Subject(credited), "Your first 90 days, and your next month is free")
+  })
+
+  await test("Google's own rating: the listing's average and total, never the newest 50 averaged", () => {
+    // What Google's reviews.list answer says about the whole listing.
+    assert.deepEqual(listingRatingOf({ averageRating: 4.6666665, totalReviewCount: 312, reviews: new Array(50) }), { averageRating: 4.6666665, totalReviewCount: 312 })
+    assert.deepEqual(listingRatingOf({}), { averageRating: null, totalReviewCount: 0 }, "an empty answer is a listing with no reviews: a real 0")
+    assert.deepEqual(listingRatingOf({ reviews: new Array(3) }), { averageRating: null, totalReviewCount: null }, "reviews but no totals: Google sent nothing to store")
+    assert.deepEqual(listingRatingOf(null), { averageRating: null, totalReviewCount: null })
+    assert.equal(listingRatingOf({ averageRating: 0, totalReviewCount: 0 }).averageRating, null, "no reviews = no rating, never 0.0")
+
+    const now = new Date(at(60)), start = new Date(at(0))
+    const busy = { google: { avg: 4.7, count: 312, at: at(60) }, synced: { count: 50, sum: 215, oldest: at(-40) }, firstReadFull: true }
+    // Today: exactly what Google says, even though I only hold 50 reviews averaging 4.3.
+    assert.deepEqual(ratingAsOf({ ...busy, after: { count: 0, sum: 0 } }, now), { avg: 4.7, count: 312 })
+    // The start: Google's totals minus the 12 reviews (all five stars) that came since.
+    const then = ratingAsOf({ ...busy, after: { count: 12, sum: 60 } }, start)!
+    assert.equal(then.count, 300)
+    assert.ok(Math.abs(then.avg! - (4.7 * 312 - 60) / 300) < 1e-9)
+    assert.equal(then.avg!.toFixed(1), "4.7")
+    // A date older than every review I hold on a busy listing: I can't know, so "not measured".
+    assert.equal(ratingAsOf({ ...busy, synced: { count: 50, sum: 215, oldest: at(10) }, after: { count: 50, sum: 215 } }, start), null)
+    // ...unless I hold every review Google counts.
+    assert.deepEqual(ratingAsOf({ google: { avg: 4.5, count: 4, at: at(60) }, synced: { count: 4, sum: 18, oldest: at(10) }, after: { count: 4, sum: 18 }, firstReadFull: false }, start), { avg: null, count: 0 })
+    // A listing with no reviews: a count of 0 and no rating.
+    assert.deepEqual(ratingAsOf({ google: { avg: null, count: 0, at: at(60) }, synced: { count: 0, sum: 0, oldest: null }, after: { count: 0, sum: 0 }, firstReadFull: false }, now), { avg: null, count: 0 })
+    // Before the first sync that stores Google's numbers: my own reviews, unless the first read was full.
+    assert.deepEqual(ratingAsOf({ google: null, synced: { count: 8, sum: 36, oldest: at(-90) }, after: { count: 2, sum: 10 }, firstReadFull: false }, start), { avg: 26 / 6, count: 6 })
+    assert.equal(ratingAsOf({ google: null, synced: { count: 50, sum: 215, oldest: at(-40) }, after: { count: 0, sum: 0 }, firstReadFull: true }, now), null)
+    assert.equal(ratingAsOf({ google: null, synced: { count: 0, sum: 0, oldest: null }, after: { count: 0, sum: 0 }, firstReadFull: false }, now), null, "Google returned nothing: not measured")
+    // The derived start never leaves the 1 to 5 scale.
+    assert.equal(ratingAsOf({ google: { avg: 4.9, count: 10, at: at(60) }, synced: { count: 10, sum: 49, oldest: at(-5) }, after: { count: 9, sum: 9 } , firstReadFull: false }, start)!.avg, 5)
   })
 
   console.log(`\n${n} tests passed`)

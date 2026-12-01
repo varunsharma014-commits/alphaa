@@ -3,18 +3,21 @@ import { db } from "@/lib/db"
 import { logActivity } from "@/lib/activity"
 import { sendConnectGoogleNudgeEmail, sendWeekOneRecapEmail } from "@/lib/email"
 import { isComped, hasPro } from "@/lib/billing"
-import { lifecycleEligible } from "@/lib/plan-activation-rules"
+import { lifecycleEligible, searchReminderDue } from "@/lib/plan-activation-rules"
+import { BASELINE } from "@/lib/proof/baseline"
 import { canEmail, EmailSkipped } from "@/lib/email-gate"
 
 // Lifecycle / activation emails, fired daily by src/lib/cron-scheduler.ts.
 //
-// Three sends, all deduped via the MockActivity ledger (type "email_sent",
+// Four sends, all deduped via the MockActivity ledger (type "email_sent",
 // metadata.emailKey identifies which email):
 // Only for accounts with a live plan or comped access (lifecycleEligible): never an unpaid signup.
 //   connect-nudge-1  Pro and up, Google listing not connected, signed up 1-3 days ago
 //   connect-nudge-2  still not connected at 4-6 days, AND Google posts I wrote are waiting for it
 //   week-one-recap   every eligible account, signed up 7-10 days ago (real activity recap)
-// Starter is AI search only and works without Google, so it gets no connect reminder.
+//   connect-search-console  Starter only, ONCE, 3-5 days after paying, Search Console not connected
+// Starter is AI search only and works without Google, so that one gentle, payoff-led email is the
+// only connect reminder it ever gets (owner decision 2026-12-01); it never gets the listing ones.
 // Every one carries the postal address and a signed unsubscribe link (lib/email.ts legalFor);
 // someone who unsubscribed gets none of them.
 //
@@ -26,7 +29,7 @@ export const maxDuration = 300
 
 const DAY = 24 * 60 * 60 * 1000
 
-type EmailKey = "connect-nudge-1" | "connect-nudge-2" | "week-one-recap"
+type EmailKey = "connect-nudge-1" | "connect-nudge-2" | "connect-search-console" | "week-one-recap"
 
 export async function GET(request: NextRequest) {
   const auth = request.headers.get("authorization")
@@ -65,6 +68,17 @@ export async function GET(request: NextRequest) {
     }),
   )
 
+  // When each account started paying (the baseline's start = the subscription's start); an
+  // account without one yet falls back to the day it was created.
+  const baselines = userIds.length
+    ? await db.mockActivity.findMany({ where: { userId: { in: userIds }, type: BASELINE }, orderBy: { createdAt: "desc" }, select: { userId: true, metadata: true } })
+    : []
+  const paidAt = new Map<string, Date>()
+  for (const b of baselines) {
+    const t = Date.parse((b.metadata as { startedAt?: string } | null)?.startedAt ?? "")
+    if (Number.isFinite(t)) paidAt.set(b.userId, new Date(t))
+  }
+
   let sent = 0
   let skipped = 0
   let failed = 0
@@ -86,6 +100,7 @@ export async function GET(request: NextRequest) {
       let emailKey: EmailKey | null = null
       if (needsListing && ageDays >= 1 && ageDays < 3) emailKey = "connect-nudge-1"
       else if (needsListing && ageDays >= 4 && ageDays < 6) emailKey = "connect-nudge-2"
+      else if (searchReminderDue({ pro: hasPro(user), searchConnected: Boolean(user.integration?.gscSiteUrl), paidAt: paidAt.get(user.id) ?? user.createdAt, now })) emailKey = "connect-search-console"
       else if (ageDays >= 7 && ageDays < 10) emailKey = "week-one-recap"
 
       if (!emailKey || alreadySent.has(`${user.id}:${emailKey}`) || recentlyEmailed.has(user.id)) {
@@ -142,6 +157,15 @@ export async function GET(request: NextRequest) {
           "email_sent",
           "I emailed your week-one recap",
           "A summary of what I did in your first week",
+          { emailKey },
+        )
+      } else if (emailKey === "connect-search-console") {
+        await sendConnectGoogleNudgeEmail(user.email, { firstName, businessName, listing: false }, { userId: user.id })
+        await logActivity(
+          user.id,
+          "email_sent",
+          "I sent you one note about Search Console",
+          "Connect it and I’ll show which searches you almost rank for",
           { emailKey },
         )
       } else {

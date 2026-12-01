@@ -30,6 +30,8 @@ export type ReviewsData = {
   connected: boolean
   canReply: boolean
   location: string | null
+  /** Google's own average and review count for the whole listing. null = Google gave none yet. */
+  listing?: { rating: number | null; count: number } | null
   reviews: ReviewItem[]
   /** The listing isn't connected but its reviews are still here: what to connect (lib/needs.ts). */
   need?: Need | null
@@ -162,7 +164,8 @@ export function ReviewsView({ data, action }: { data: ReviewsData; action?: Reac
   const needs = reviews.filter((r) => !r.reply)
   const done = reviews.filter((r) => r.reply)
   const total = reviews.length
-  const avg = total ? reviews.reduce((a, r) => a + r.rating, 0) / total : null
+  const avg = data.listing?.rating ?? null
+  const onGoogle = data.listing?.count ?? null
   const week = Date.now() - 7 * 86_400_000
   const fresh = reviews.filter((r) => new Date(r.at).getTime() >= week).length
   const shownDone = showAll ? done : done.slice(0, 5)
@@ -176,7 +179,7 @@ export function ReviewsView({ data, action }: { data: ReviewsData; action?: Reac
       ) : (
         <>
           <StatRow>
-            <StatTile label="Google rating" value={avg != null ? `${avg.toFixed(1)} ★` : null} hint={`From ${total} review${total === 1 ? "" : "s"}`} />
+            <StatTile label="Google rating" value={avg != null ? `${avg.toFixed(1)} ★` : null} hint={onGoogle != null && avg != null ? `From ${onGoogle.toLocaleString("en-US")} review${onGoogle === 1 ? "" : "s"} on Google` : undefined} empty="Google hasn’t sent your rating yet. I check again every day." />
             <StatTile label="Replied" value={`${done.length} of ${total}`} />
             <StatTile label="New this week" value={fresh} />
           </StatRow>

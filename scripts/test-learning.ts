@@ -157,7 +157,12 @@ async function main() {
     assert.equal(g.added.length, 1)
     assert.deepEqual(g.added[0].evidence.sort(), ["gbp:p1", "social:p2"])
     assert.equal(g.added[0].status, "new")
-    assert.match(learnedText(g.rules), /Don't use exclamation marks\./)
+    // A new rule is a suggestion: nothing is written differently until the owner taps Keep.
+    assert.equal(learnedText(g.rules), "", "a rule waiting for Keep never reaches a prompt")
+    const kept = decideRule(g.rules, g.added[0].id, true)
+    assert.equal(kept[0].status, "kept")
+    assert.match(learnedText(kept), /Don't use exclamation marks\./)
+    assert.equal(learnedText(decideRule(kept, g.added[0].id, false)), "", "Don't do that takes it back out")
   })
 
   await test("rule gating: a model proposal needs 2 real, distinct ids; invented ids, numbers and repeats are dropped; max 5", () => {

@@ -6,7 +6,8 @@ import { db } from '@/lib/db'
 import { getTopKeywords } from '@/lib/gsc'
 import { syncPageStats } from '@/lib/seo/page-stats'
 import { getAnalyticsSnapshot } from '@/lib/ga'
-import { getReviews } from '@/lib/gmb'
+import { getReviewsWithTotals } from '@/lib/gmb'
+import { fillBaselineRating } from '@/lib/proof/baseline'
 import { logActivity } from '@/lib/activity'
 import { sendReconnectEmail } from '@/lib/email'
 
@@ -245,13 +246,14 @@ export async function POST(request: NextRequest) {
         // genuinely NEW reviews (upserts that were creates, not updates).
         const reviewsBefore = await db.gmbReview.count({ where: { userId } })
 
-        const reviews = await getReviews({
+        const read = await getReviewsWithTotals({
           accessToken: integration.accessToken,
           refreshToken: integration.refreshToken,
           expiresAt: integration.expiresAt,
           gmbAccountId: integration.gmbAccountId,
           gmbLocationId: integration.gmbLocationId,
         })
+        const reviews = read?.reviews ?? []
 
         for (const review of reviews) {
           await db.gmbReview.upsert({
@@ -275,6 +277,18 @@ export async function POST(request: NextRequest) {
           })
         }
         reviewCount = reviews.length
+
+        // Google's own average and total for the whole listing (not the newest 50 averaged): kept
+        // on every sync, and used wherever the rating or review count shows. A failed read or an
+        // answer without a count keeps what was stored.
+        if (read && read.listing.totalReviewCount != null) {
+          await db.integration.update({
+            where: { userId },
+            data: { gmbRating: read.listing.averageRating, gmbReviewCount: read.listing.totalReviewCount, gmbRatingAt: new Date() },
+          })
+          // A baseline that had no rating (a busy listing was "not measured") gets it now.
+          await fillBaselineRating(userId).catch((e) => console.warn('[Sync] baseline rating', e instanceof Error ? e.message : e))
+        }
 
         const reviewsAfter = await db.gmbReview.count({ where: { userId } })
         const newReviews = reviewsAfter - reviewsBefore

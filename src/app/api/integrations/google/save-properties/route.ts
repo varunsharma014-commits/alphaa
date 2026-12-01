@@ -50,6 +50,8 @@ export async function POST(request: NextRequest) {
         gmbAccountId: body.gmbAccountId ?? integration.gmbAccountId,
         gmbLocationId: body.gmbLocationId ?? integration.gmbLocationId,
         gmbLocationName: body.gmbLocationName ?? integration.gmbLocationName,
+        // A different listing: Google's rating for the old one no longer applies (the sync below reads the new one).
+        ...(body.gmbLocationId && body.gmbLocationId !== integration.gmbLocationId ? { gmbRating: null, gmbReviewCount: null, gmbRatingAt: null } : {}),
       },
     })
 

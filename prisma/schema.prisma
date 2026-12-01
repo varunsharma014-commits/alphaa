@@ -118,6 +118,12 @@ model Integration {
   gmbAccountId    String?
   gmbLocationId   String?
   gmbLocationName String?
+  /// Google's own average for the listing (reviews.list averageRating), as of gmbRatingAt.
+  gmbRating       Float?
+  /// Google's own review count for the listing (reviews.list totalReviewCount).
+  gmbReviewCount  Int?
+  /// When Google last answered with those two. null = never read.
+  gmbRatingAt     DateTime?
   connectedAt     DateTime  @default(now())
   lastSyncedAt    DateTime?
 }

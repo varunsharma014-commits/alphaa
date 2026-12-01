@@ -44,6 +44,7 @@ async function main() {
   const { abandonedCheckoutCopy } = await import("../src/lib/abandoned-checkout")
   const { subjects } = await import("../src/lib/email")
   const { COMPANY_POSTAL } = await import("../src/emails/copy")
+  const { searchReminderDue } = await import("../src/lib/plan-activation-rules")
   const { readFileSync } = await import("node:fs")
 
   const links = { report: "https://alphaa.app/r", signup: "https://alphaa.app/signup?plan=pro_monthly&scan=x", start: "https://alphaa.app/start" }
@@ -111,6 +112,7 @@ async function main() {
       ["WelcomeEmail", { firstName: "James", businessName: "CoolAir Pro", plan: "starter", footer }, false],
       ["ConnectGoogleNudgeEmail", { firstName: "James", businessName: "CoolAir Pro", footer }, true],
       ["ConnectGoogleNudgeEmail", { firstName: "James", businessName: "CoolAir Pro", isSecondNudge: true, postsWaiting: 4, footer }, true],
+      ["ConnectGoogleNudgeEmail", { firstName: "James", businessName: "CoolAir Pro", listing: false, footer }, true],
       ["WeekOneRecapEmail", { firstName: "James", businessName: "CoolAir Pro", postsPublished: 0, competitorRuns: 0, contentGapRuns: 0, newReviewAlerts: 0, footer }, true],
       ["WeekOneRecapEmail", { firstName: "James", businessName: "CoolAir Pro", aiChecks: 2, siteChecks: 1, postsPublished: 2, competitorRuns: 1, contentGapRuns: 1, newReviewAlerts: 3, gbpConnected: true, footer }, true],
       ["WinEmail", { firstName: "James", businessName: "CoolAir Pro", engine: "ChatGPT", city: "Austin", scoreRise: { from: 40, to: 52 }, measuredOn: "November 25, 2026", footer }, true],
@@ -133,18 +135,24 @@ async function main() {
     // Starter and the Day 0 report promise nothing from Pro; at zero the report says what comes next.
     const starter = await textOf(await load("WelcomeEmail"), { businessName: "CoolAir Pro", plan: "starter" })
     assert.ok(!PRO_ONLY.test(starter) && !/\$\s?\d/.test(starter), "Starter welcome: AI search only, no price")
-    const day0 = await textOf(await load("AuditResultsEmail"), cases[11][1])
+    const day0 = await textOf(await load("AuditResultsEmail"), cases[12][1])
     assert.ok(!PRO_ONLY.test(day0) && !/\$\s?\d/.test(day0), "Day 0 report: no Pro features, no price")
     assert.ok(/None named you yet, and I can see why\./.test(day0) && !/\b0 of\b|0\/4/.test(day0), "Day 0 at zero: no bare 0 of 4")
     const nudge = await textOf(await load("ConnectGoogleNudgeEmail"), cases[1][1])
     assert.ok(/I’m already checking what the four AIs say/.test(nudge), "the reminder says the work is running")
+    // Starter's one Search Console note: the payoff first, the owner in control, nothing from Pro.
+    const search = await textOf(await load("ConnectGoogleNudgeEmail"), cases[3][1])
+    assert.ok(/Connect Search Console and I’ll show which searches you almost rank for\./.test(search), "payoff-led")
+    assert.ok(/when you’re ready/.test(search) && /I won’t ask again/.test(search), "the owner is in control, and it is the only ask")
+    assert.ok(!PRO_ONLY.test(search) && !/listing|reviews|Business Profile|\$\s?\d/i.test(search), "Starter: AI search only, no listing promises, no price")
+    assert.ok(/Connect Search Console/.test(search) && /I’m already checking what the four AIs say/.test(search))
   })
 
   await test("subjects: the audit's new lines, no emoji, no score-first, the plan named in the welcome", () => {
     const all = [
       subjects.welcome({ plan: "pro", businessName: "CoolAir Pro" }), subjects.welcome({ plan: "comped", businessName: null }),
       subjects.auditResults({ businessName: "CoolAir Pro", engines: [] }), subjects.paymentFailure(), subjects.reconnect(),
-      subjects.connectNudge({}), subjects.connectNudge({ isSecondNudge: true, postsWaiting: 4 }), subjects.connectNudge({ isSecondNudge: true, postsWaiting: 1 }),
+      subjects.connectNudge({}), subjects.connectNudge({ listing: false }), subjects.connectNudge({ isSecondNudge: true, postsWaiting: 4 }), subjects.connectNudge({ isSecondNudge: true, postsWaiting: 1 }),
       subjects.weekOneRecap({ businessName: "CoolAir Pro", postsPublished: 0, competitorRuns: 0, contentGapRuns: 0, newReviewAlerts: 0 }),
       subjects.win({ engine: "ChatGPT", businessName: "CoolAir Pro" }), subjects.win({ engine: null, scoreRise: { from: 40, to: 52 } }), subjects.teamInvite({ inviter: "James", brand: "CoolAir Pro" }),
     ]
@@ -152,6 +160,7 @@ async function main() {
     assert.equal(subjects.welcome({ plan: "pro", businessName: "CoolAir Pro" }), "Your Pro plan is on. I’ve started on CoolAir Pro.")
     assert.equal(subjects.connectNudge({}), "One sign-in and I can post to Google for you.")
     assert.equal(subjects.connectNudge({ isSecondNudge: true, postsWaiting: 4 }), "4 Google posts are written and waiting.")
+    assert.equal(subjects.connectNudge({ listing: false }), "See the searches you almost rank for.")
     assert.equal(subjects.win({ engine: "ChatGPT", businessName: "CoolAir Pro" }), "ChatGPT now names CoolAir Pro.")
     assert.equal(subjects.reconnect(), "Google signed me out. 30 seconds to fix.")
   })
@@ -160,6 +169,17 @@ async function main() {
     const life = readFileSync("src/app/api/cron/lifecycle/route.ts", "utf8")
     assert.match(life, /const needsListing = hasPro\(user\) && !listingOn/)
     assert.match(life, /if \(second && postsWaiting === 0\)/)
+    // Starter: ONE gentle Search Console note, 3 to 5 days after paying, only while it isn't connected.
+    const D = 86_400_000, paid = new Date("2026-11-20T12:00:00Z"), on = (d: number) => paid.getTime() + d * D
+    const due = (d: number, o: { pro?: boolean; searchConnected?: boolean } = {}) => searchReminderDue({ pro: false, searchConnected: false, ...o, paidAt: paid, now: on(d) })
+    assert.deepEqual([0, 1, 2.9, 3, 4, 5.9, 6, 9].map((d) => due(d)), [false, false, false, true, true, true, false, false])
+    assert.equal(due(4, { searchConnected: true }), false, "connected: nothing to ask")
+    assert.equal(due(4, { pro: true }), false, "Pro and up get the listing reminders, not this one")
+    assert.match(life, /emailKey = "connect-search-console"/)
+    assert.match(life, /alreadySent\.has\(`\$\{user\.id\}:\$\{emailKey\}`\)/, "once: deduped on the ledger")
+    assert.match(life, /canEmail\(user\.email, "lifecycle"/, "through the shared gate")
+    assert.match(life, /sendConnectGoogleNudgeEmail\(user\.email, \{ firstName, businessName, listing: false \}/)
+    assert.equal((life.match(/listing: false/g) ?? []).length, 1, "no other Starter connect reminder")
     const mail = readFileSync("src/lib/email.ts", "utf8")
     for (const fn of ["sendReconnectEmail", "sendConnectGoogleNudgeEmail", "sendWeekOneRecapEmail", "sendWinEmail"]) assert.match(mail, new RegExp(`export async function ${fn}\\([^)]*who: Recipient\\) \\{\\s*const \\{ footer, unsub \\} = await legalFor\\(`), `${fn} must carry the legal footer`)
     assert.match(mail, /if \(await isEmailSuppressed\(to\)\) throw new EmailSkipped\("unsubscribed"/)

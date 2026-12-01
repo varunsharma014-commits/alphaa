@@ -101,6 +101,65 @@ export type SinceRow = {
   change: "better" | "worse" | "same" | null
 }
 
+// ── Google's own rating ────────────────────────────────────────────────────────────────────────
+
+/** The listing's own numbers, as Google reports them. null = Google sent no value. */
+export type ListingRating = {
+  /** Google's average over ALL the listing's reviews (not only the page I read). */
+  averageRating: number | null
+  /** Google's count of ALL the listing's reviews. A listing with none is a real 0. */
+  totalReviewCount: number | null
+}
+
+/** What Google's reviews.list answer says about the whole listing. */
+export function listingRatingOf(res: { averageRating?: unknown; totalReviewCount?: unknown; reviews?: unknown[] } | null | undefined): ListingRating {
+  const num = (v: unknown) => (typeof v === "number" && Number.isFinite(v) ? v : typeof v === "string" && v.trim() !== "" && Number.isFinite(Number(v)) ? Number(v) : null)
+  const avg = num(res?.averageRating)
+  const total = num(res?.totalReviewCount)
+  const seen = res?.reviews?.length ?? 0
+  // An answer with no reviews and no totals is a listing with no reviews yet: a real 0.
+  const count = total != null && total >= 0 ? Math.round(total) : res && seen === 0 ? 0 : null
+  return { averageRating: avg != null && avg >= 1 && avg <= 5 && count !== 0 ? avg : null, totalReviewCount: count }
+}
+
+export type RatingInput = {
+  /** Google's own numbers from the last sync (Integration.gmbRating / gmbReviewCount). null = never read. */
+  google: { avg: number | null; count: number; at: string } | null
+  /** The reviews I hold (each sync reads Google's newest 50 and keeps them). */
+  synced: { count: number; sum: number; oldest: string | null }
+  /** Of those, the ones published after the moment asked about. */
+  after: { count: number; sum: number }
+  /** True when my very first read came back full: older reviews exist that I never saw. */
+  firstReadFull: boolean
+}
+
+/**
+ * The listing's rating and review count as of `at`.
+ *  - Google's own average and total whenever I have them. For a past date (the start, a month end)
+ *    I take Google's totals and remove the reviews published since; that is exact as long as I hold
+ *    every review since that date (my oldest one is older than it, or I hold them all).
+ *  - Before the first sync that stored Google's numbers: my own reviews, unless the first read was
+ *    a full page (then the real numbers are unknown).
+ * null = Google returned nothing I can stand behind: "Not measured", never a guess.
+ */
+export function ratingAsOf(i: RatingInput, at: Date): RatingPart | null {
+  const g = i.google
+  if (g) {
+    if (i.after.count === 0) return { avg: g.count > 0 ? g.avg : null, count: g.count }
+    const holdAll = i.synced.count >= g.count
+    const covered = holdAll || (i.synced.oldest != null && Date.parse(i.synced.oldest) <= at.getTime())
+    if (!covered) return null
+    const count = g.count - i.after.count
+    if (count < 0) return null
+    if (count === 0 || g.avg == null) return { avg: null, count }
+    const avg = (g.avg * g.count - i.after.sum) / count
+    return { avg: Math.min(5, Math.max(1, avg)), count }
+  }
+  if (!i.synced.count || i.firstReadFull) return null
+  const count = i.synced.count - i.after.count
+  return { avg: count > 0 ? (i.synced.sum - i.after.sum) / count : null, count }
+}
+
 const share = (t: Tally) => (t.asked > 0 ? t.named / t.asked : 0)
 const cmp = (now: number, before: number, lowerIsBetter = false): SinceRow["change"] => (now === before ? "same" : now > before !== lowerIsBetter ? "better" : "worse")
 const ofText = (t: Tally) => `${int(t.named)} of ${int(t.asked)}`

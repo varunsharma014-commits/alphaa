@@ -199,7 +199,7 @@ export function voiceText(v: Voice): string {
     v.phrases.length ? `Words they use: ${v.phrases.map((p) => `"${p}"`).join(", ")}.` : "",
     v.avoid.length ? `Avoid: ${v.avoid.join("; ")}.` : "",
     v.rules?.length ? `From the owner's brand book (follow these):\n${v.rules.map((r) => `- ${r}`).join("\n")}` : "",
-    // What I learned from their edits and feedback (lib/learning): rules in use, never ones they turned off.
+    // What I learned from their edits and feedback (lib/learning): only rules the owner tapped Keep on; a new one is a suggestion until then.
     learnedText(v.learned),
     // The owner's brand guardrails, while a writer runs inside lib/guardrails.ts enforce().
     guardrailPromptHere(),

@@ -78,6 +78,20 @@ export function ensureBaseline(userId: string, source: Baseline["source"] = "bac
   return run
 }
 
+/**
+ * After a review sync stored Google's own rating: a baseline whose rating was "not measured" (a busy
+ * listing used to be) gets its real start value, at any age. A measured rating is never overwritten.
+ */
+export async function fillBaselineRating(userId: string): Promise<boolean> {
+  const have = await getBaseline(userId)
+  if (!have || have.baseline.parts.rating != null) return false
+  const found = await partsAtStart(userId, new Date(have.baseline.startedAt), ["rating"])
+  if (!found.rating) return false
+  const next: Baseline = { ...have.baseline, parts: mergeParts(have.baseline.parts, found).parts, filledAt: new Date().toISOString() }
+  await db.mockActivity.update({ where: { id: have.id }, data: { metadata: next as object } })
+  return true
+}
+
 export type SinceJoined = {
   startedAt: string
   days: number

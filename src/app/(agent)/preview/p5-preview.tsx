@@ -75,7 +75,7 @@ export const P5_PAGES: Record<string, (empty: boolean, asked?: string | null) =>
     { id: "r2", at: ago(47), summary: "Sample summary.", emailed: true, counts: { google: 1, reviews: 0, social: 2, replies: 0, emails: 1, ads: 0 }, ai: [], movers: [] },
     { id: "r3", at: ago(54), summary: null, emailed: false, counts: { google: 0, reviews: 0, social: 0, replies: 0, emails: 0, ads: 0 }, ai: [], movers: [] },
   ] }} />,
-  reviews: (empty, asked) => <ReviewsView action={empty || asked === "held" ? undefined : fakeBtn("Check for new reviews")} data={{ connected: !empty && asked !== "held", canReply: true, ...(asked === "held" ? { need: needFor("review", HELD_STATE), waitingIds: ["v1"] } : {}), location: "Sample Dental · Sampleton", reviews: [
+  reviews: (empty, asked) => <ReviewsView action={empty || asked === "held" ? undefined : fakeBtn("Check for new reviews")} data={{ connected: !empty && asked !== "held", canReply: true, listing: empty ? null : { rating: 4.7, count: 312 }, ...(asked === "held" ? { need: needFor("review", HELD_STATE), waitingIds: ["v1"] } : {}), location: "Sample Dental · Sampleton", reviews: [
     { id: "v1", author: "Sample Person", rating: 5, comment: "Sample review text (preview only). Friendly team and a quick visit.", at: ago(1), reply: null, draft: "Thank you so much for the kind words! (sample reply)" },
     { id: "v2", author: "Another Sample", rating: 3, comment: "Sample review text about waiting a bit long.", at: ago(4), reply: null, draft: null },
     { id: "v3", author: "Third Sample", rating: 5, comment: "Sample review.", at: ago(12), reply: "Thanks for visiting! (sample reply)", draft: null },

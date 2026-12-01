@@ -77,6 +77,18 @@ export function lifecycleEligible(u: Acct, comped: boolean): boolean {
   return paid(u) || comped
 }
 
+/**
+ * Starter's ONE connect reminder (owner decision 2026-12-01): a gentle "connect Search Console"
+ * email, once, 3 to 5 days after paying, only while Search Console isn't connected. Pro and up get
+ * the Google listing reminders instead; Starter gets no other connect reminder.
+ */
+export const SEARCH_REMINDER_DAYS = { from: 3, until: 6 } as const
+export function searchReminderDue(o: { pro: boolean; searchConnected: boolean; paidAt: Date; now?: number }): boolean {
+  if (o.pro || o.searchConnected) return false
+  const days = ((o.now ?? Date.now()) - o.paidAt.getTime()) / 86_400_000
+  return days >= SEARCH_REMINDER_DAYS.from && days < SEARCH_REMINDER_DAYS.until
+}
+
 /** The "signed up, hasn't paid" emails: the opposite set (and never an existing customer's extra website). */
 export function convertEligible(u: Acct & { email: string; clerkId?: string }, comped: boolean): boolean {
   return u.email.includes("@") && !paid(u) && !comped && !(u.clerkId ?? "").startsWith("site:")

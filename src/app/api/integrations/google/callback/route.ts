@@ -109,7 +109,7 @@ export async function GET(request: NextRequest) {
         connectedAt: new Date(),
         ...(keeps(GA_SCOPE) ? {} : { gaPropertyId: null, gaPropertyName: null }),
         ...(keeps(SEARCH_SCOPE) ? {} : { gscSiteUrl: null }),
-        ...(keeps(LISTING_SCOPE) ? {} : { gmbAccountId: null, gmbLocationId: null, gmbLocationName: null }),
+        ...(keeps(LISTING_SCOPE) ? {} : { gmbAccountId: null, gmbLocationId: null, gmbLocationName: null, gmbRating: null, gmbReviewCount: null, gmbRatingAt: null }),
         lastSyncedAt: null,
       },
     })

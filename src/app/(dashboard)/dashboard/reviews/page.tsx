@@ -1,5 +1,6 @@
 export const dynamic = "force-dynamic"
 
+import { ratingPart } from "@/lib/proof/measure"
 import { auth } from "@/lib/auth"
 import { redirect } from "next/navigation"
 import { db } from "@/lib/db"
@@ -34,6 +35,9 @@ export default async function ReviewsPage() {
     await Promise.all(user.gmbReviews.filter((r) => !r.reply).slice(0, 30).map(async (r) => drafts.set(r.id, await savedReviewDraft(user.id, r.id).catch(() => null))))
   }
 
+  // Google's own average and total for the listing (stored on every sync), not the reviews I hold averaged.
+  const listing = await ratingPart(user.id, new Date()).catch(() => null)
+
   return (
     <ReviewsView
       action={connected ? <SyncReviewsButton /> : undefined}
@@ -43,6 +47,7 @@ export default async function ReviewsPage() {
         need,
         waitingIds: (settings?.waiting ?? []).filter((w) => w.kind === "review").map((w) => w.id),
         location: user.integration?.gmbLocationName ?? null,
+        listing: listing ? { rating: listing.v.avg, count: listing.v.count } : null,
         reviews: user.gmbReviews.map((r) => ({
           id: r.id,
           author: r.authorName,
