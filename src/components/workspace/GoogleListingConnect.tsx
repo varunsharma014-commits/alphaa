@@ -30,7 +30,7 @@ export function GoogleListingConnect({ title, sub, what, preview, kind = "gbp", 
         logo={<ChannelMark channel="google" size={36} />}
         name="Google listing"
         state="off"
-        status="Not connected yet. It takes about two minutes."
+        status="Ready to connect. It takes about two minutes."
         action={need ? undefined : <Button variant="primary" href="/dashboard/settings/integrations">{CONNECT_GOOGLE}</Button>}
         preview={preview}
       >

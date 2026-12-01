@@ -47,7 +47,7 @@ export async function POST(req: Request) {
       if (hit) return NextResponse.json(...bannedBody(hit))
     }
     if (input.op === "post_now") {
-      if (!p.accountIds.length) return NextResponse.json({ error: "Connect an account first, then I can post it." }, { status: 409 })
+      if (!p.accountIds.length) return NextResponse.json({ error: "Connect a social account and I’ll post it." }, { status: 409 })
       let r: Awaited<ReturnType<typeof publishPost>>
       try {
         r = await publishPost(user.id, p.id)

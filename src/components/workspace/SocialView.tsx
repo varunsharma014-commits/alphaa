@@ -72,8 +72,8 @@ export function SocialView({ data }: { data: SocialData | null }) {
   if (!data) {
     return (
       <>
-        <PageHeader title="Social Studio" sub="I write, design and post to Facebook, Instagram and LinkedIn in your voice, with your brand on every image." />
-        <div style={{ marginTop: 26 }}><PlanGate plan="Pro" title="Social media comes with the Pro plan" text="Pro adds branded posts for your social accounts, posted as each platform allows." /></div>
+        <PageHeader title="Social Studio" sub="Your week of posts for Facebook, Instagram and LinkedIn, written and designed in your voice." />
+        <div style={{ marginTop: 26 }}><PlanGate plan="Pro" title="Social media comes with the Pro plan" text="On Pro I plan, write and design your week of posts, then post each one on your OK." /></div>
       </>
     )
   }
@@ -85,11 +85,11 @@ export function SocialView({ data }: { data: SocialData | null }) {
     const d = (await res?.json().catch(() => null)) as { error?: string; review?: string; message?: string } | null
     setBusy(null)
     if (!res?.ok) return toast(friendlyError(d?.error, "That didn’t save. Try again."))
-    if (d?.review) return toast(d.message ?? "Sent for review.")
+    if (d?.review) return toast(d.message ?? "Sent to your reviewer.")
     const wait = waitingNeed(d)
-    if (wait) { setNeed(wait); setHeld((h) => ({ ...h, [p.id]: true })); return toast("Approved. It goes out once an account is connected.") }
+    if (wait) { setNeed(wait); setHeld((h) => ({ ...h, [p.id]: true })); return toast("Approved. It goes out as soon as you connect an account.") }
     setLocal((l) => ({ ...l, [p.id]: "approved" }))
-    toast("Approved. It goes out on schedule.")
+    toast("Approved. It’s in your Calendar, set for its day.")
   }
   async function undoWaiting(p: SocialCard) {
     setBusy(p.id)
@@ -120,8 +120,8 @@ export function SocialView({ data }: { data: SocialData | null }) {
       toast(p.status === "draft" ? "Undone. It waits for your OK again." : "Stopped. It won’t go out.")
     } else if (op === "undo") {
       setLocal((l) => ({ ...l, [p.id]: "back" }))
-      toast("Back on the schedule")
-    } else toast("Approved. It goes out on schedule.")
+      toast("Back on the schedule.")
+    } else toast("Approved. It’s in your Calendar, set for its day.")
   }
   async function restyle(p: SocialCard, style: string) {
     setBusy(`${p.id}:${style}`)
@@ -160,7 +160,7 @@ export function SocialView({ data }: { data: SocialData | null }) {
     if (p.status === "publishing") return <Pill tone="info" dot>Posting now</Pill>
     if (p.status === "published") return <Pill tone="ok">Posted</Pill>
     if (stoppedHere(p)) return <Pill tone="idle">Stopped</Pill>
-    if (held[p.id] && lane(p) === "ready") return <Pill tone="warn" dot>Approved, waiting for a connection</Pill>
+    if (held[p.id] && lane(p) === "ready") return <Pill tone="warn" dot>Approved, goes out once connected</Pill>
     if (lane(p) === "going") return <Pill tone="info" dot>Scheduled</Pill>
     return <Pill tone="info">Ready for your OK</Pill>
   }
@@ -176,13 +176,13 @@ export function SocialView({ data }: { data: SocialData | null }) {
           {!image && <b>{p.title}</b>}
         </button>
         <div className="ax-cb">
-          <div className="xs-where">{marks.length ? <PlatformIcons channels={marks} size={18} /> : null}<span className="xs-where__n">{noAccount(p) ? "No account yet" : p.nets.join(", ")}</span><span className="xs-where__st">{statusPill(p)}</span></div>
+          <div className="xs-where">{marks.length ? <PlatformIcons channels={marks} size={18} /> : null}<span className="xs-where__n">{noAccount(p) ? "Ready when your account is" : p.nets.join(", ")}</span><span className="xs-where__st">{statusPill(p)}</span></div>
           <p className={`ax-ttl${stopped ? " st" : ""}`}>{p.title}</p>
           {!compact && <p className="ax-p ax-clamp">{p.text}</p>}
           {p.error && p.status !== "published" && <p className="ax-p xs-err">{p.error}</p>}
           <div className="ax-ft">
             <span className="xs-when">
-              {stopped ? "Stopped, won’t go out" : approvedHere(p) ? "Approved just now" : p.verb ? <When at={p.at} mode={p.verb === "Posted " ? "ago" : "ahead"} prefix={p.verb} fallback={p.when} /> : p.when}
+              {stopped ? "Stopped. It won’t go out" : approvedHere(p) ? "Approved just now" : p.verb ? <When at={p.at} mode={p.verb === "Posted " ? "ago" : "ahead"} prefix={p.verb} fallback={p.when} /> : p.when}
               {p.result && <> · <b>{p.result}</b></>}
             </span>
             <span className="xs-acts">
@@ -209,7 +209,7 @@ export function SocialView({ data }: { data: SocialData | null }) {
     <>
       <PageHeader
         title="Social Studio"
-        sub={`I write and design every post in your voice${data.auto ? " and post it on schedule. Stop anything before it goes out." : ". Approve a post and it goes out on schedule."}`}
+        sub={data.auto ? "I plan, write and design your week, then post it on schedule. Every post sits in your Calendar, and you can stop any of them first." : "I plan, write and design your week in your voice. Approve a post and it lands in your Calendar, set to go out on its day."}
         actions={<ViewSwitch on="lists" />}
       />
 
@@ -218,16 +218,16 @@ export function SocialView({ data }: { data: SocialData | null }) {
           const ch = chOf(a.platform)
           return a.ok
             ? <span key={a.id} className="xs-acct">{ch && <ChannelMark channel={ch} size={18} />}<span className="xs-acct__n">{a.name}</span><StatusDot tone="ok" label="Connected" /></span>
-            : <button key={a.id} type="button" className="xs-acct warn" onClick={() => setFix(a)}>{ch && <ChannelMark channel={ch} size={18} />}<span className="xs-acct__n">{a.name}</span><StatusDot tone="warn" label="Needs reconnecting" /><span className="xs-acct__fix">Fix</span></button>
-        }) : <span className="ax-t11">No social accounts connected yet.</span>}
+            : <button key={a.id} type="button" className="xs-acct warn" onClick={() => setFix(a)}>{ch && <ChannelMark channel={ch} size={18} />}<span className="xs-acct__n">{a.name}</span><StatusDot tone="warn" label="Signed out" /><span className="xs-acct__fix">Reconnect</span></button>
+        }) : posts.length || !data.canConnect ? <span className="ax-t11">{data.canConnect ? "We’ll connect your accounts once you’re happy with the first draft." : "Your posts come first. Account connections open soon."}</span> : null}
         <Button size="sm" onClick={() => askAlphaa({ topic: "social", label: "My social accounts" })}>{data.accounts.length ? "Manage accounts" : data.canConnect ? "Connect an account" : "See what’s opening soon"}</Button>
       </div>
 
       <div className="xs-stats">
         <StatRow>
-          <StatTile label="Ready for your OK" value={String(counts.ready)} hint={counts.ready ? "Approve below" : "Nothing waiting"} />
-          <StatTile label="Going out soon" value={String(counts.going)} hint="Stop any of them first" />
-          <StatTile label="Posted" value={String(counts.posted)} hint={counts.posted ? "Out on your accounts" : "Your first post is next"} />
+          <StatTile label="Ready for your OK" value={String(counts.ready)} hint={counts.ready ? "Approve them below" : posts.length ? "You’re all caught up" : "Your first drafts land here"} />
+          <StatTile label="Going out soon" value={String(counts.going)} hint={counts.going ? "Stop any of them first" : counts.ready ? "Approve a post to start" : "Approved posts move here"} />
+          <StatTile label="Posted" value={String(counts.posted)} hint={counts.posted ? "Live on your accounts" : "Your first post is next"} />
           {followers.map((a) => (
             <StatTile
               key={`${a.platform}:${a.name}`}
@@ -256,24 +256,24 @@ export function SocialView({ data }: { data: SocialData | null }) {
 
       {visible.length ? (
         <>
-          {ready.length > 0 && <><SectionHeader title="Ready for your OK" sub={data.auto ? "Written outside the schedule. Approve to send them out." : "Approve one and it goes out on its planned day."} end={<Pill tone="info">{ready.length}</Pill>} />{need && heldReady.length > 0 && <NeedConnection className="xs-need" need={need} approved count={heldReady.length} />}<div className="xs-grid">{ready.map((p) => card(p))}</div></>}
+          {ready.length > 0 && <><SectionHeader title="Ready for your OK" sub={data.auto ? "Extra posts I wrote outside your schedule. Approve the ones you like and I’ll send them out." : "Approve a post and it moves to Going out soon, set for its planned day."} end={<Pill tone="info">{ready.length}</Pill>} />{need && heldReady.length > 0 && <NeedConnection className="xs-need" need={need} approved count={heldReady.length} />}<div className="xs-grid">{ready.map((p) => card(p))}</div></>}
           {going.length > 0 && (
             <>
-              <SectionHeader title="Going out soon" sub="These go out on their own. Stop anything before it goes out." end={<Pill tone="ok" dot>{going.filter((p) => !stoppedHere(p)).length} scheduled</Pill>} />
+              <SectionHeader title="Going out soon" sub="Scheduled and in your Calendar. Stop any post before it goes out." end={<Pill tone="ok" dot>{going.filter((p) => !stoppedHere(p)).length} scheduled</Pill>} />
               <div className="xs-grid">{going.map((p) => card(p))}</div>
               <p className="ax-note" role="note">{AI_NOTE}</p>
             </>
           )}
-          {posted.length > 0 && <><SectionHeader title="Posted" sub="With the numbers each platform shares." /><div className="xs-grid three">{posted.map((p) => card(p, true))}</div></>}
-          {!ready.length && !going.length && !posted.length && <EmptyState title={`No ${tab} posts yet`} text="Pick another account above." />}
+          {posted.length > 0 && <><SectionHeader title="Posted" sub="Live on your accounts, with performance tracked for every post." /><div className="xs-grid three">{posted.map((p) => card(p, true))}</div></>}
+          {!ready.length && !going.length && !posted.length && <EmptyState title={`Your ${tab} posts are next`} text="They land here as soon as I write them. Pick another account above to see the rest." />}
         </>
       ) : (
         <EmptyState
           icon={<Glyph name="spark" size={22} />}
-          title={data.drafting ? "I’m drafting your next posts" : "No posts yet"}
-          text={data.drafting ? "They show up here in a few minutes, in your voice and with your brand." : data.accounts.length ? "Ask me to run your week and I’ll plan, write and design your posts." : "Ask me to run your week and I’ll plan, write and design your posts. I’ll ask you to connect an account when the first one is ready to go out."}
-          bullets={data.drafting ? undefined : ["Posts in your voice, with your brand on every picture", "Approve each one, or let Autopilot post them", "The numbers each platform shares, per post"]}
-          actions={data.drafting ? null : <Button variant="primary" onClick={() => askAlphaa({ say: "Run my marketing for this week" })}>Run my marketing for this week</Button>}
+          title={data.drafting ? "I’m writing your next posts" : "Ready for your first week of posts"}
+          text={data.drafting ? "They land here in a few minutes, ready for your OK." : data.accounts.length ? "Tap below and I’ll plan, write, and design your week. Your accounts are connected, so approved posts go out on schedule." : "Tap below and I’ll plan, write, and design your week. We’ll connect your accounts once you’re happy with the first draft."}
+          bullets={data.drafting ? undefined : ["Your voice and brand on every post", "One-tap approval, or full Autopilot", "Performance tracked for every post"]}
+          actions={data.drafting ? null : <Button variant="primary" onClick={() => askAlphaa({ say: "Run my marketing for this week" })}>Plan my week of posts</Button>}
         />
       )}
 
@@ -313,7 +313,7 @@ export function SocialView({ data }: { data: SocialData | null }) {
               {image ? <SizePreview postId={p.id} text={p.text} texts={p.texts} image={image}nets={p.nets} brandName={data.brandName} who={data.who} version={image} /> : null}
               {editable && image && (
                 <div>
-                  <div className="ax-eb" style={{ marginBottom: 8 }}>Picture style</div>
+                  <div className="ax-eb" style={{ marginBottom: 8 }}>Pick a picture style</div>
                   <div className="ax-swatches">
                     {STYLES.map((s) => (
                       <button key={s.key} type="button" onClick={() => void restyle(p, s.key)} disabled={!!busy} aria-label={s.name} aria-busy={busy === `${p.id}:${s.key}` || undefined}>
@@ -338,13 +338,13 @@ export function SocialView({ data }: { data: SocialData | null }) {
                   <div key={k} className="box"><div className="ax-eb" style={{ marginBottom: 6 }}>{CAPTION_FOR[k] ?? "Caption"}</div><div className="v">{t}</div></div>
                 ))
               ) : <div className="box"><div className="ax-eb" style={{ marginBottom: 6 }}>Caption</div><div className="v">{p.text}</div></div>}
-              <div><div className="ax-eb" style={{ marginBottom: 6 }}>When</div><div className="v">{p.verb ? <When at={p.at} mode={p.verb === "Posted " ? "ago" : "ahead"} prefix={p.verb} fallback={p.when} /> : p.when}</div></div>
+              <div><div className="ax-eb" style={{ marginBottom: 6 }}>Timing</div><div className="v">{p.verb ? <When at={p.at} mode={p.verb === "Posted " ? "ago" : "ahead"} prefix={p.verb} fallback={p.when} /> : p.when}</div></div>
               {p.resultBy.length ? (
                 <div>
-                  <div className="ax-eb" style={{ marginBottom: 6 }}>Numbers from the platform</div>
-                  {p.resultBy.map((r) => <div key={r.platform} className="v"><b>{r.platform}</b> · {r.line}{r.basic ? <span className="xs-mut"> (reach not shared yet)</span> : null}</div>)}
+                  <div className="ax-eb" style={{ marginBottom: 6 }}>How it performed</div>
+                  {p.resultBy.map((r) => <div key={r.platform} className="v"><b>{r.platform}</b> · {r.line}{r.basic ? <span className="xs-mut"> (reach comes later)</span> : null}</div>)}
                 </div>
-              ) : p.result ? <div><div className="ax-eb" style={{ marginBottom: 6 }}>Numbers from the platform</div><div className="v">{p.result}</div></div> : null}
+              ) : p.result ? <div><div className="ax-eb" style={{ marginBottom: 6 }}>How it performed</div><div className="v">{p.result}</div></div> : null}
               <p className="ax-note" style={{ marginTop: 0 }}>{AI_NOTE}</p>
             </div>
           </Sheet>

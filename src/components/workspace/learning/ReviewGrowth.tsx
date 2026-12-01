@@ -40,13 +40,13 @@ export function ReviewAsk() {
     setBusy("link")
     const d = await post({ op: "link", url: link.trim() })
     setBusy(null)
-    if (d) { toast("Saved your review link"); void load() }
+    if (d) { toast("Saved. Your review request is ready."); void load() }
   }
   async function push() {
     setBusy("push")
     const d = await post({ op: "push" })
     setBusy(null)
-    if (d?.platform) { setPushed({ platform: d.platform, url: d.url ?? null, listName: d.listName ?? "" }); toast(`It’s in ${d.platform} as a draft`) }
+    if (d?.platform) { setPushed({ platform: d.platform, url: d.url ?? null, listName: d.listName ?? "" }); toast(`Done. It’s in ${d.platform} as a draft.`) }
   }
   function download() {
     if (!data?.ask) return
@@ -61,20 +61,20 @@ export function ReviewAsk() {
   const p = data?.platform ?? null
   return (
     <section id="ask">
-      <SectionHeader title="Ask customers for a review" sub="I write the request. You send it from your own email platform or your own phone, so it comes from you. I never send it and I keep no customer list." />
+      <SectionHeader title="Ask your customers for a review" sub="I’ve written the request for you. Send it from your own email platform or phone, so it comes from you and your customer list stays with you." />
       {!data ? (
         <div className="ax-card xl-pad"><Skeleton kind="line" lines={4} /></div>
       ) : !data.ask || !data.link ? (
         <div className="ax-card xl-pad xl-stack">
-          <p className="xl-mut">I need your Google review link first. On your Google listing, tap “Ask for reviews” and copy the link it shows.</p>
+          <p className="xl-mut">Paste your Google review link and I’ll write the request. On your Google listing, tap “Ask for reviews” and copy the link it shows.</p>
           <Field label="Your Google review link"><TextInput value={link} onChange={(e) => setLink(e.target.value)} placeholder="https://g.page/r/…/review" inputMode="url" onKeyDown={(e) => { if (e.key === "Enter") void saveLink() }} /></Field>
-          <div className="xl-row"><Button variant="primary" loading={busy === "link"} onClick={() => void saveLink()}>Save the link</Button></div>
+          <div className="xl-row"><Button variant="primary" loading={busy === "link"} onClick={() => void saveLink()}>Write my review request</Button></div>
         </div>
       ) : (
         <div className="xl-stack">
           <div className="ax-card xl-pad xl-ask">
             <div className="xl-stack">
-              <div className="xl-group">The email · subject “{data.ask.subject}”</div>
+              <div className="xl-group">Your email, with the subject “{data.ask.subject}”</div>
               <div className="xl-ask__msg">{data.ask.emailText}</div>
               <div className="xl-row">
                 {pushed ? (
@@ -87,15 +87,15 @@ export function ReviewAsk() {
                 <Button onClick={() => void copy(data.ask!.emailText, "Email copied")}>Copy the email</Button>
                 <Button variant="ghost" onClick={download}>Download</Button>
               </div>
-              {pushed && <p className="xl-mut">It’s a draft. In {pushed.platform}, pick who gets it (your recent customers) and send it when you’re ready. Your customer list stays there.</p>}
-              {p?.ready && !pushed && <p className="xl-mut">It goes in as a draft. You pick who gets it in {p.name} and you send it. To ask many customers at once, upload your recent customers there. I don’t store lists.</p>}
+              {pushed && <p className="xl-mut">It’s waiting in {pushed.platform} as a draft. Pick your recent customers there and send it when you’re ready.</p>}
+              {p?.ready && !pushed && <p className="xl-mut">It lands in {p.name} as a draft. You pick who gets it and press send, and your customer list stays there.</p>}
               {!p && (
                 <div className="xl-stack">
-                  <p className="xl-mut"><b>No email tool yet?</b> Brevo and MailerLite both have free plans. Sign up, add your customers there, then <Link href="/dashboard/email#platform">connect it here</Link>.</p>
+                  <p className="xl-mut"><b>Want to ask everyone at once?</b> Brevo and MailerLite both have free plans. Add your customers there, then <Link href="/dashboard/email#platform">connect it here</Link>.</p>
                   <div className="xl-row">{FREE_PLANS.map((f) => <Button key={f.name} size="sm" href={f.url} external>{f.name} ↗</Button>)}</div>
                 </div>
               )}
-              <div className="xl-group">The text message · {data.ask.sms.length} characters</div>
+              <div className="xl-group">Your text message, {data.ask.sms.length} characters</div>
               <div className="xl-ask__msg">{data.ask.sms}</div>
               <div className="xl-row">
                 <Button onClick={() => void copy(data.ask!.sms, "Text copied")}>Copy the text</Button>
@@ -135,13 +135,13 @@ export function ReviewContent() {
     setBusy(null)
     if (!res?.ok) return toast(friendlyError(d?.error, "I couldn’t make that post just now. Try again in a minute."))
     setMade((m) => ({ ...m, [c.reviewId]: true }))
-    toast("It’s a draft in Social Studio, waiting for your OK")
+    toast("Done. It’s in Social Studio, ready for your OK.")
   }
 
   if (!data || (!data.themes.length && !data.cards.length)) return null
   return (
     <section id="praise">
-      <SectionHeader title="What your customers say" sub="Real words from your Google reviews. I plan posts around what they praise, and a review can become a post: their words exactly, first name only." />
+      <SectionHeader title="What your customers say" sub="I plan your posts around what customers praise. Turn any review into a post, in their exact words with first name only." />
       <div className="xl-stack">
         {data.themes.length > 0 && (
           <div className="ax-card xl-pad xl-stack">
@@ -156,7 +156,7 @@ export function ReviewContent() {
                 <q>{c.quote}</q>
                 <div className="xl-quote__who">{c.name ?? "A customer"} · {c.rating} stars on Google</div>
                 <div className="xl-row">
-                  {made[c.reviewId] ? <><Pill tone="ok" dot>Draft made</Pill><Button size="sm" href="/dashboard/social">See it in Social Studio</Button></> : <Button size="sm" loading={busy === c.reviewId} disabled={!!busy} onClick={() => void make(c)}>Make it a post</Button>}
+                  {made[c.reviewId] ? <><Pill tone="ok" dot>Draft ready</Pill><Button size="sm" href="/dashboard/social">See it in Social Studio</Button></> : <Button size="sm" loading={busy === c.reviewId} disabled={!!busy} onClick={() => void make(c)}>Turn it into a post</Button>}
                 </div>
               </article>
             ))}

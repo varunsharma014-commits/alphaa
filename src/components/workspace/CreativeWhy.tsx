@@ -35,7 +35,7 @@ export function CreativeWhy({ view, label = "headline", busy, onSwap, onImprove,
             {view.chips.map((c) => <span key={c.label} className="xc-chip">{c.label}<b>{c.score}</b></span>)}
           </div>
           {view.reason && <p className="xc-reason"><b>Why I picked this {label}:</b> {view.reason}</p>}
-          {view.belowBar && <p className="xc-note">This one can be stronger. Tap “Improve this post” and I’ll sharpen it.</p>}
+          {view.belowBar && <p className="xc-note">This one can be stronger. Tap “Improve this post” below and I’ll sharpen it.</p>}
         </>
       )}
       {view?.visual && (
@@ -46,7 +46,7 @@ export function CreativeWhy({ view, label = "headline", busy, onSwap, onImprove,
           <span className="ax-eb">Try another {label}</span>
           {view.options.map((o, i) => (
             <button key={`${o.headline}:${i}`} type="button" className="xc-opt" onClick={() => onSwap(i)} disabled={!!busy} aria-busy={busy === `swap:${i}` || undefined}>
-              <span className="xc-opt__t">{busy === `swap:${i}` ? "Drawing it" : o.headline}</span>
+              <span className="xc-opt__t">{busy === `swap:${i}` ? "Redrawing" : o.headline}</span>
               {o.total > 0 && <span className="xc-opt__s">{o.total.toFixed(1)}</span>}
             </button>
           ))}

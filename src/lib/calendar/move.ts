@@ -41,7 +41,7 @@ export async function moveItem(user: User, kind: CalKind, id: string, atIso: str
     const [p] = await socialRows(userId, 1, id)
     if (!p) return { ok: false, error: "That post isn’t here any more.", status: 404 }
     if (p.status !== "draft" && p.status !== "scheduled") return { ok: false, error: p.status === "published" || p.status === "partial" ? "It already went out." : "It can’t be moved right now.", status: 409 }
-    if (!p.accountIds.length) return { ok: false, error: "Connect a social account first, then I can post it.", status: 409 }
+    if (!p.accountIds.length) return { ok: false, error: "Connect a social account and I’ll post it.", status: 409 }
     const cur = p.scheduledFor ? Date.parse(p.scheduledFor) : null
     const d = decide(p.status, !!p.ownerOk, p.status === "scheduled" ? windowEndFor(p.stopUntil, p.createdAt) : null, p.status === "scheduled" ? cur : null)
     if (!d.ok) return refuse(d)
@@ -54,11 +54,11 @@ export async function moveItem(user: User, kind: CalKind, id: string, atIso: str
   if (kind === "gbp") {
     if (!hasPro(user)) return { ok: false, error: "Google listing posts come with the Pro plan.", status: 403 }
     const g = await db.gbpPost.findFirst({ where: { id, userId } })
-    if (!g) return { ok: false, error: "That update isn’t here any more.", status: 404 }
+    if (!g) return { ok: false, error: "That Google post isn’t here any more.", status: 404 }
     if (g.status !== "draft" && g.status !== "scheduled") return { ok: false, error: g.status === "posted" ? "It already went out." : "It can’t be moved right now.", status: 409 }
     const integ = await db.integration.findUnique({ where: { userId }, select: { gmbAccountId: true, gmbLocationId: true } })
-    if (!integ?.gmbAccountId || !integ.gmbLocationId) return { ok: false, error: "Connect your Google listing first.", status: 409 }
-    if (BRACKETS.test(g.content)) return { ok: false, error: "It still has [bracketed] facts only you know. Fill them in first.", status: 409 }
+    if (!integ?.gmbAccountId || !integ.gmbLocationId) return { ok: false, error: "Connect your Google listing and I’ll post it.", status: 409 }
+    if (BRACKETS.test(g.content)) return { ok: false, error: "It has [bracketed] facts only you know. Fill them in and it’s ready.", status: 409 }
     const st = g.status as "draft" | "scheduled"
     const ok = gbpOk(s, g.id)
     const d = decide(st, ok, st === "scheduled" ? windowEndFor(null, g.createdAt) : null, st === "scheduled" ? g.scheduledFor?.getTime() ?? null : null)
@@ -78,8 +78,8 @@ export async function moveItem(user: User, kind: CalKind, id: string, atIso: str
     if (!row) return { ok: false, error: "That post isn’t here any more.", status: 404 }
     const m = (row.metadata ?? {}) as { status?: string; markdown?: string; scheduledFor?: string; ownerOk?: boolean; stopUntil?: string | null }
     if (m.status === "published") return { ok: false, error: "It’s already live.", status: 409 }
-    if (!s.wp && !s.site) return { ok: false, error: "Connect your website first, so I can publish it there.", status: 409 }
-    if (hasPlaceholders(m.markdown ?? "")) return { ok: false, error: "This draft still has [bracketed] facts only you know. Fill them in first.", status: 409 }
+    if (!s.wp && !s.site) return { ok: false, error: "Connect your website and I’ll publish it there.", status: 409 }
+    if (hasPlaceholders(m.markdown ?? "")) return { ok: false, error: "This draft has [bracketed] facts only you know. Fill them in and it’s ready.", status: 409 }
     const st = m.status === "scheduled" ? "scheduled" : "draft"
     const d = decide(st, !!m.ownerOk, st === "scheduled" ? windowEndFor(m.stopUntil, row.createdAt) : null, st === "scheduled" && m.scheduledFor ? Date.parse(m.scheduledFor) : null)
     if (!d.ok) return refuse(d)

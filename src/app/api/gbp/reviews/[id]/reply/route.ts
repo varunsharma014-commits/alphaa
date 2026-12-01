@@ -27,7 +27,7 @@ export async function POST(request: NextRequest, { params }: { params: Promise<{
   try {
     if (body?.action === "generate") {
       const reply = (await savedReviewDraft(user.id, id)) ?? (await draftReviewReply(user.id, id))
-      if (!reply) return NextResponse.json({ error: "Could not write a draft this time. Please try again." }, { status: 500 })
+      if (!reply) return NextResponse.json({ error: "I couldn’t write a reply this time. Try again in a minute." }, { status: 500 })
       return NextResponse.json({ reply })
     }
     if (body?.action === "post") {

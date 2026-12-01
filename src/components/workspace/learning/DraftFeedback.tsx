@@ -41,7 +41,7 @@ function Reasons({ target, verdict, onDone }: { target: FeedbackTarget; verdict:
     // "Wrong fact" and "Other" ask one more thing; the rest are done in one tap.
     if (r === "wrong_fact" || r === "other") { void send({ ...base, reason: r }); return }
     await send({ ...base, reason: r })
-    toast(r === "not_relevant" ? "Got it. If it happens again on this topic, I’ll stop proposing it." : "Got it. I’ll use that next time.")
+    toast(r === "not_relevant" ? "Got it. If this topic misses again, I’ll stop suggesting it." : "Got it. If I see it again, I’ll suggest a rule for you to keep.")
     onDone()
   }
   async function saveFact() {
@@ -49,27 +49,27 @@ function Reasons({ target, verdict, onDone }: { target: FeedbackTarget; verdict:
     setBusy(true)
     const d = await send({ ...base, reason: "wrong_fact", fact: { label: label.trim() || "Correction", value: value.trim() } })
     setBusy(false)
-    toast(d?.learned?.length ? "Saved for next time" : "Got it. I’ll use that next time.")
+    toast(d?.learned?.length ? "Saved. I’ll use it in every draft from now on." : "Got it. Thanks for telling me.")
     onDone()
   }
   async function saveNote() {
     setBusy(true)
     if (note.trim()) await send({ ...base, reason: "other", note: note.trim() })
     setBusy(false)
-    toast("Got it. Thank you.")
+    toast("Got it. Thanks for telling me.")
     onDone()
   }
 
   return (
     <div className="xl-fb">
-      <div className="xl-reasons" role="group" aria-label="What was wrong with it?">
+      <div className="xl-reasons" role="group" aria-label="What should I change?">
         {REASONS.map((r) => <button key={r.key} type="button" className="xl-reason" aria-pressed={reason === r.key} onClick={() => void pick(r.key)}>{r.label}</button>)}
       </div>
       {reason === "wrong_fact" && (
         <>
           <Field label="What did I get wrong?" optional hint="A few words, like “Opening hours” or “Price of a cleaning”."><TextInput value={label} onChange={(e) => setLabel(e.target.value)} maxLength={90} placeholder="Opening hours" /></Field>
-          <Field label="What’s the right one?" hint="I save it and use it in every draft from now on."><TextInput value={value} onChange={(e) => setValue(e.target.value)} maxLength={300} placeholder="Mon to Fri 8am to 6pm" onKeyDown={(e) => { if (e.key === "Enter") void saveFact() }} /></Field>
-          <div className="xl-row"><Button variant="primary" size="sm" loading={busy} onClick={() => void saveFact()}>Save the right fact</Button></div>
+          <Field label="What’s the right one?" hint="I’ll save it and use it in every draft from now on."><TextInput value={value} onChange={(e) => setValue(e.target.value)} maxLength={300} placeholder="Mon to Fri 8am to 6pm" onKeyDown={(e) => { if (e.key === "Enter") void saveFact() }} /></Field>
+          <div className="xl-row"><Button variant="primary" size="sm" loading={busy} onClick={() => void saveFact()}>Save it</Button></div>
         </>
       )}
       {reason === "other" && (
@@ -91,7 +91,7 @@ export function DraftFeedback({ kind, itemId, topic = null, compact = false }: F
   async function up() {
     setVerdict("up"); setDone(true)
     await send({ kind, itemId, verdict: "up", ...(topic ? { topic: topic.slice(0, 200) } : {}) })
-    toast("Thanks. More like this.")
+    toast("Thanks. I’ll write more like this.")
   }
   function down() {
     setVerdict("down"); setDone(false)
@@ -100,9 +100,9 @@ export function DraftFeedback({ kind, itemId, topic = null, compact = false }: F
   return (
     <div className="xl-fb">
       <div className="xl-fb__q">
-        {!compact && <span>{verdict === "down" && !done ? "What was wrong with it?" : "How is this draft?"}</span>}
-        <button type="button" className="xl-thumb" aria-label="Good draft" aria-pressed={verdict === "up"} onClick={() => void up()}><ThumbIcon /></button>
-        <button type="button" className="xl-thumb down" aria-label="Not good" aria-pressed={verdict === "down"} onClick={down}><ThumbIcon down /></button>
+        {!compact && <span>{verdict === "down" && !done ? "What should I change?" : "How’s this draft?"}</span>}
+        <button type="button" className="xl-thumb" aria-label="More like this" aria-pressed={verdict === "up"} onClick={() => void up()}><ThumbIcon /></button>
+        <button type="button" className="xl-thumb down" aria-label="Not quite right" aria-pressed={verdict === "down"} onClick={down}><ThumbIcon down /></button>
       </div>
       {verdict === "down" && !done && <Reasons target={{ kind, itemId, topic }} verdict="down" onDone={() => setDone(true)} />}
     </div>
@@ -130,7 +130,7 @@ export function WhySheet() {
     return () => window.removeEventListener(WHY_EVENT, h)
   }, [])
   return (
-    <Sheet open={!!target} onClose={() => setTarget(null)} side="center" title="Why wasn’t it right?" sub="One tap helps me get the next one right. You can skip this." footer={<Button variant="ghost" onClick={() => setTarget(null)}>Skip</Button>}>
+    <Sheet open={!!target} onClose={() => setTarget(null)} side="center" title="What should I do differently?" sub="One tap and my next draft gets closer. Skip it if you’d rather." footer={<Button variant="ghost" onClick={() => setTarget(null)}>Skip</Button>}>
       {target && <Reasons key={target.itemId} target={target} verdict="deleted" onDone={() => setTarget(null)} />}
     </Sheet>
   )

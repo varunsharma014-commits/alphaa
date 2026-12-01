@@ -57,14 +57,14 @@ export async function POST(req: Request) {
   { const denied = await requireCan(input.op === "link" ? "settings" : "publish"); if (denied) return denied }
   if (input.op === "link") {
     const url = validReviewLink(input.url)
-    if (!url) return NextResponse.json({ error: "That isn’t a Google review link. In your Google Business Profile, tap “Ask for reviews” and copy the link it shows." }, { status: 400 })
+    if (!url) return NextResponse.json({ error: "That isn’t a Google review link. On your Google listing, tap “Ask for reviews” and copy the link it shows." }, { status: 400 })
     await saveAgentSettings(user.id, { reviewLink: url })
     return NextResponse.json({ ok: true, link: url })
   }
   const link = await reviewLinkFor(user.id).catch(() => null)
-  if (!link) return NextResponse.json({ error: "I need your Google review link first.", needLink: true }, { status: 400 })
+  if (!link) return NextResponse.json({ error: "Paste your Google review link and I’ll write the request.", needLink: true }, { status: 400 })
   const p = await readyPlatform(user.id).catch(() => null)
-  if (!p) return NextResponse.json({ error: "Connect your email platform and pick a list first.", need: "email" }, { status: 400 })
+  if (!p) return NextResponse.json({ error: "Connect your email platform and pick a list, then I’ll put it there.", need: "email" }, { status: 400 })
   const ask = buildAsk({ businessName: user.businessName, ownerName: user.fullName, link })
   const row = await createCampaign(user.id, { v: 1, status: "draft", subject: ask.subject, preview: ask.preview, paragraphs: ask.paragraphs, cta: { label: ask.button, url: link }, topic: "Review request" })
   const r = await pushCampaign(user.id, p, row.id)

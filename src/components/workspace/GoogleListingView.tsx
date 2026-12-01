@@ -39,29 +39,29 @@ function PostCard({ p, onChanged }: { p: ListingPost; onChanged: () => void }) {
       const res = await fetch(`/api/gbp/posts/${p.id}/publish`, { method: "POST" })
       const data = await res.json().catch(() => null)
       if (!res.ok) throw new Error(friendlyError(data, "google_post"))
-      toast("Posted to your Google listing")
+      toast("Posted. It’s live on your Google listing.")
       onChanged()
     } catch (e) { setError(e instanceof Error ? e.message : String(e)) } finally { setBusy(null) }
   }
 
   async function discard() {
-    if (!(await confirm({ title: "Delete this draft?", text: "It’s removed for good. I’ll write new ones on my usual schedule.", confirmLabel: "Delete", danger: true }))) return
+    if (!(await confirm({ title: "Delete this draft?", text: "It’s gone for good. I’ll keep fresh drafts coming.", confirmLabel: "Delete", danger: true }))) return
     setBusy("discard")
     try {
       const res = await fetch(`/api/gbp/posts/${p.id}`, { method: "DELETE" })
       if (!res.ok) throw new Error("delete")
-      toast("Draft discarded")
+      toast("Draft deleted")
       // One tap on why helps me write the next one (lib/learning).
       askWhy({ kind: "gbp", itemId: p.id, topic: p.content.split(/[.!?\n]/)[0].slice(0, 120) })
       onChanged()
-    } catch { toast("I couldn’t discard it just now. Try again in a minute.") } finally { setBusy(null) }
+    } catch { toast("I couldn’t delete it just now. Try again in a minute.") } finally { setBusy(null) }
   }
 
   return (
     <article className="xp-post">
       <div className="xp-post__top">
         <Pill tone={p.type === "OFFER" ? "ok" : p.type === "EVENT" ? "info" : "idle"}>{TYPE_LABEL[p.type] ?? "Update"}</Pill>
-        {p.status === "failed" && <Pill tone="bad">Didn’t go out · try again</Pill>}
+        {p.status === "failed" && <Pill tone="bad">Didn’t go out</Pill>}
         <span className="sp">
           {p.status === "posted" && p.postedAt ? <When at={p.postedAt} mode="ago" prefix="Posted " fallback="" />
             : p.status === "scheduled" && p.scheduledFor ? <When at={p.scheduledFor} mode="ahead" prefix="Goes out " fallback="" />
@@ -107,7 +107,7 @@ function WriteSheet({ open, onClose, onDone }: { open: boolean; onClose: () => v
       onClose={onClose}
       side="center"
       title="Write a Google post"
-      sub="I write it in your voice. Nothing goes out until you post it."
+      sub="Pick the kind of post and I’ll write it in your voice. It waits for your OK."
       footer={<><Button onClick={onClose} disabled={busy}>Cancel</Button><Button variant="primary" loading={busy} onClick={write}>{busy ? "Writing" : "Write it"}</Button></>}
     >
       <div className="xp-stack">
@@ -142,10 +142,10 @@ export function GoogleListingView({ data }: { data: ListingData }) {
     return (
       <GoogleListingConnect
         title="Google listing posts"
-        sub="Fresh posts on your Google listing, so people who find you there see you’re open and active."
-        what={["I write up to 4 posts a week in your voice", "You OK each one, or let Autopilot post them", "Offers and events go out on the right day"]}
+        sub="Connect your Google listing and I’ll keep it fresh, so people who find you there see you’re open and active."
+        what={["Up to 4 fresh posts a week", "One-tap approval, or full Autopilot", "Offers and events on the right day"]}
         copyText={real?.content ?? null}
-        preview={real ? <><span className="xp-sample__k">A draft I already wrote for you</span>{real.content.length > 280 ? `${real.content.slice(0, 277)}…` : real.content}</> : undefined}
+        preview={real ? <><span className="xp-sample__k">Your first draft is ready</span>{real.content.length > 280 ? `${real.content.slice(0, 277)}…` : real.content}</> : undefined}
       />
     )
   }
@@ -155,7 +155,7 @@ export function GoogleListingView({ data }: { data: ListingData }) {
   const shownPosted = showAll ? posted : posted.slice(0, 6)
 
   async function writeMonth() {
-    if (!(await confirm({ title: "Write a month of posts?", text: "I’ll draft 8 posts: a mix of updates, offers and events. Each one waits for your OK.", confirmLabel: "Write 8 drafts" }))) return
+    if (!(await confirm({ title: "Write a month of posts?", text: "I’ll write 8 posts, a mix of updates, offers and events. Each one waits for your OK.", confirmLabel: "Write 8 drafts" }))) return
     setMonth(true)
     try {
       const res = await fetch("/api/gbp/generate-month", { method: "POST" })
@@ -170,17 +170,17 @@ export function GoogleListingView({ data }: { data: ListingData }) {
     <>
       <PageHeader
         title="Google listing posts"
-        sub="Fresh posts on your Google listing, so people who find you there see you’re open and active."
+        sub="I keep your Google listing fresh, so people who find you there see you’re open and active. Post a draft now, or give it a day in your Calendar."
         actions={data.canPost ? <><Button loading={month} onClick={writeMonth}>{month ? "Writing" : "Write a month"}</Button><Button variant="primary" onClick={() => setWriting(true)}>Write a post</Button></> : undefined}
       />
 
       {!data.canPost ? (
-        <PlanGate plan="Pro" title="Google listing posts come with the Pro plan" text="I write up to 4 posts a week and post them once you say OK." />
+        <PlanGate plan="Pro" title="Google listing posts come with the Pro plan" text="On Pro I write up to 4 posts a week in your voice and post each one on your OK." />
       ) : (
         <>
           <StatRow>
             <StatTile label="Posted this month" value={thisMonth} />
-            <StatTile label="Waiting for your OK" value={drafts.length} />
+            <StatTile label="Ready for your OK" value={drafts.length} />
             <StatTile label="Scheduled" value={scheduled.length} />
           </StatRow>
 
@@ -188,8 +188,8 @@ export function GoogleListingView({ data }: { data: ListingData }) {
             <div className="xp-gap">
               <EmptyState
                 icon={<Glyph name="globe" size={22} />}
-                title="No posts yet"
-                text="I write new ones on my usual schedule, or write one now."
+                title="Ready for your first Google post"
+                text="Tap below and I’ll write one in your voice. I’ll keep fresh drafts coming every week too."
                 actions={<Button variant="primary" onClick={() => setWriting(true)}>Write a post</Button>}
               />
             </div>
@@ -197,21 +197,21 @@ export function GoogleListingView({ data }: { data: ListingData }) {
 
           {(drafts.length > 0 || failed.length > 0) && (
             <>
-              <SectionHeader title="Waiting for your OK" sub="Read it, then post it or discard it." />
+              <SectionHeader title="Ready for your OK" sub="Read each one, then post it to Google with one tap." />
               <div className="xp-stack">{[...failed, ...drafts].map((p) => <PostCard key={p.id} p={p} onChanged={refresh} />)}</div>
             </>
           )}
 
           {scheduled.length > 0 && (
             <>
-              <SectionHeader title="Scheduled" end={<Button size="sm" href="/dashboard/social/calendar">See the calendar</Button>} />
+              <SectionHeader title="Scheduled" sub="Each one goes out on its day. Move any of them in your Calendar." end={<Button size="sm" href="/dashboard/social/calendar">Open the Calendar</Button>} />
               <div className="xp-stack">{scheduled.map((p) => <PostCard key={p.id} p={p} onChanged={refresh} />)}</div>
             </>
           )}
 
           {posted.length > 0 && (
             <>
-              <SectionHeader title="Posted" end={posted.length > 6 ? <Button size="sm" onClick={() => setShowAll(!showAll)}>{showAll ? "Show fewer" : `Show all ${posted.length}`}</Button> : undefined} />
+              <SectionHeader title="Posted" sub="Live on your Google listing." end={posted.length > 6 ? <Button size="sm" onClick={() => setShowAll(!showAll)}>{showAll ? "Show fewer" : `Show all ${posted.length}`}</Button> : undefined} />
               <div className="xp-stack">{shownPosted.map((p) => <PostCard key={p.id} p={p} onChanged={refresh} />)}</div>
             </>
           )}

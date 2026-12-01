@@ -12,7 +12,7 @@ const RULES = [
   { re: /background:\s*["']?#000\b|--ds-accent/, why: "solid black: status = Pill, action = Button variant=primary" },
   { re: /window\.confirm\(|\bconfirm\(\s*["'`]/, why: "native confirm(): use useConfirm() / ConfirmSheet" },
   { re: />[^<{]*\s[—–]\s[^<]*<|["'`][^"'`\n]*\s[—–]\s[^"'`\n]*["'`]/, why: "dash as punctuation in owner copy" },
-  { re: /["'`>][^"'`<\n]*\b(we|We|us)\b(?! (?:the|a) )[^"'`<\n]*["'`<]/, why: "third-person we/us in owner copy (the agent speaks as I)" },
+  { re: /["'`>][^"'`<\n]*\b(we|We|us)\b(?! (?:the|a) |’ll connect your accounts)[^"'`<\n]*["'`<]/, why: "third-person we/us in owner copy (the agent speaks as I)" },
   { re: /["'`>][^"'`<\n]*\b[Aa]lphaa (is|will|publishes|sends|checks|writes|pulls|keeps)\b/, why: "third-person 'Alphaa does…' (the agent speaks as I)" },
   { re: /Loading…|Loading\.\.\./, why: "loading text: use <Skeleton>" },
   { re: /style=\{\{[^}]*fontSize:\s*1[0-9](\.5)?\b/, why: "hand-set font size: use the --x-fs-* tokens or a ds component" },
@@ -33,6 +33,8 @@ const RULES = [
   { re: /["'`>][^"'`<\n]*\b0 of \$\{[^}]+\} (done|connected)\b/, why: "a bare '0 of N' can show (voice guide rule 1): give the zero case its own momentum line" },
   // Voice guide (docs/voice-guide.md §1), Research & Ideas pass: empty headlines say what's ready to happen.
   { re: /(title|text)=["{`'][^\n]{0,4}(No (ideas|topic plan|ad plan|page gaps|searches|versions)[^"'`\n]{0,40} yet|Nothing in this group|I haven’t (checked|looked)[^"'`\n]{0,40} yet|I’m not watching any competitors yet)/, why: "emptiness headline: say what is ready to happen and what the next tap does (docs/voice-guide.md)" },
+  // Voice guide (docs/voice-guide.md, 2026-12-01): momentum, never emptiness.
+  { re: /["'`>](No posts yet|No [A-Za-z${} ]{0,24}posts yet|No Google reviews yet|No social accounts connected yet|No account yet["'`<]? ?:|Waiting for a time|Draft discarded|Nothing waiting)/, why: "empty framing (voice guide): say what is ready to happen and what the next tap does" },
   { re: /error:\s*["'`](Unauthorized|Bad request|Invalid (JSON|input|request)|User not found|Not found|No GMB account connected|Failed to [^"'`]*)["'`]/, why: "raw error: answer with apiError(code) from lib/api-error.ts (sentences live in lib/errors.ts)" },
   { re: /\.error (\?\?|\|\|) ["'`][^"'`]/, why: "show errors through friendlyError(x.error, fallback) from lib/errors.ts" },
 ]

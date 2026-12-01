@@ -85,8 +85,8 @@ function ReplyBox({ r, onPosted, need = null, held = false, onHeld }: { r: Revie
       const d = await call({ action: "post", text: t })
       if (d?.review) { toast(d.message ?? "Sent for review."); return }
       // Approved with the listing not connected: the OK and these exact words are kept.
-      if (d?.waiting) { setEditing(false); onHeld?.(true, d.need ?? null); toast(d.need?.held ?? d.message ?? "Approved. Your reply is posted as soon as your Google listing is connected."); return }
-      toast("Reply posted to your Google listing")
+      if (d?.waiting) { setEditing(false); onHeld?.(true, d.need ?? null); toast(d.need?.held ?? d.message ?? "Approved. Your reply posts as soon as your Google listing is connected."); return }
+      toast("Posted. Your reply is live on Google.")
       onPosted(t)
     } catch (e) { setError(e instanceof Error ? e.message : String(e)) } finally { setBusy(null) }
   }
@@ -95,16 +95,16 @@ function ReplyBox({ r, onPosted, need = null, held = false, onHeld }: { r: Revie
     const res = await fetch("/api/workspace/needs", { method: "POST", headers: { "Content-Type": "application/json" }, body: JSON.stringify({ op: "undo", kind: "review", id: r.id }) }).catch(() => null)
     if (!res?.ok) return toast("That didn’t go through. Nothing changed.")
     onHeld?.(false)
-    toast("Back to a draft")
+    toast("Undone. It’s a draft again.")
   }
 
   if (held) {
     return (
       <div className="xp-stack">
-        <div className="xp-reply"><div className="xp-reply__k">My reply · approved, posted once your Google listing is connected</div><p>{text}</p></div>
+        <div className="xp-reply"><div className="xp-reply__k">My reply. Approved, and it posts as soon as your Google listing is connected.</div><p>{text}</p></div>
         <div className="xp-row-actions">
-          <Pill tone="warn" dot>{need?.waiting ?? "Approved, waiting for a connection"}</Pill>
-          <Button onClick={() => { navigator.clipboard?.writeText(text).then(() => toast("Copied"), () => toast("Couldn’t copy")) }}>Copy it</Button>
+          <Pill tone="warn" dot>{need?.waiting ?? "Approved, posts once connected"}</Pill>
+          <Button onClick={() => { navigator.clipboard?.writeText(text).then(() => toast("Copied"), () => toast("I couldn’t copy that. Select the text and copy it yourself.")) }}>Copy it</Button>
           <Button variant="undo" onClick={() => void undo()}>Undo</Button>
         </div>
       </div>
@@ -126,7 +126,7 @@ function ReplyBox({ r, onPosted, need = null, held = false, onHeld }: { r: Revie
       {editing ? (
         <TextArea value={text} onChange={(e) => setText(e.target.value)} aria-label={`Reply to ${r.author}`} disabled={busy === "post"} autoFocus />
       ) : (
-        <div className="xp-reply"><div className="xp-reply__k">{need ? "My reply · nothing is posted until you approve it and your listing is connected" : "My reply · nothing is posted until you tap Post"}</div><p>{text}</p></div>
+        <div className="xp-reply"><div className="xp-reply__k">{need ? "My reply. Approve it now and it posts once your listing is connected." : "My reply. It posts when you tap Post reply."}</div><p>{text}</p></div>
       )}
       <div className="xp-row-actions">
         <Button variant="primary" loading={busy === "post"} disabled={!text.trim() || busy === "write"} onClick={post}>{need ? (busy === "post" ? "Approving" : "Approve reply") : busy === "post" ? "Posting" : "Post reply"}</Button>
@@ -154,8 +154,8 @@ export function ReviewsView({ data, action }: { data: ReviewsData; action?: Reac
       <GoogleListingConnect
         kind="review"
         title="Reviews"
-        sub="Your Google reviews in one place, with a reply ready for each one."
-        what={["I bring in every new Google review each day", "I write a warm reply for you to read, edit and post", "Your rating and reply rate, week by week"]}
+        sub="Connect your Google listing and every review lands here, with a reply ready for each one."
+        what={["Every new review, brought in daily", "A warm reply ready for each one", "Your rating and replies, tracked"]}
       />
     )
   }
@@ -172,10 +172,10 @@ export function ReviewsView({ data, action }: { data: ReviewsData; action?: Reac
 
   return (
     <>
-      <PageHeader title="Reviews" sub="Every Google review, with a reply ready for the ones you haven’t answered." meta={data.location ? <span>{data.location}</span> : undefined} actions={action} />
+      <PageHeader title="Reviews" sub={data.canReply ? "Every Google review lands here with my reply ready. Post it in one tap, then turn your best reviews into posts and ask for more below." : "Every Google review in one place, with your rating and replies tracked."} meta={data.location ? <span>{data.location}</span> : undefined} actions={action} />
 
       {total === 0 ? (
-        <EmptyState hero icon={<Glyph name="inbox" size={26} />} title="No Google reviews yet" text="I check for new ones every day and write a reply as soon as one comes in." actions={action} />
+        <EmptyState hero icon={<Glyph name="inbox" size={26} />} title="Ready for your first Google review" text={data.canReply ? "I check Google every day and write a reply the moment one comes in. Want one sooner? Ask your customers below." : "I check Google every day and bring each new review in here."} actions={action} />
       ) : (
         <>
           <StatRow>
@@ -187,14 +187,14 @@ export function ReviewsView({ data, action }: { data: ReviewsData; action?: Reac
           {/* The listing isn't connected: the same ask as everywhere else, beside the replies it unlocks. */}
           {need && <NeedConnection need={need} approved={heldCount > 0} count={heldCount || undefined} />}
 
-          <SectionHeader title="Needs a reply" sub={needs.length ? undefined : "You’re all caught up."} end={needs.length ? <Pill tone="warn">{needs.length} waiting</Pill> : <Pill tone="ok" dot>All answered</Pill>} />
-          {needs.length > 0 && !data.canReply && <PlanGate plan="Pro" title="Replies come with the Pro plan" text="I write a reply for every review and post it once you say OK." />}
+          <SectionHeader title={needs.length ? "Reply to these next" : "Every review is answered"} sub={needs.length ? (data.canReply ? "My reply is under each one. Edit it if you like, then post it." : undefined) : "New ones show up here as they come in."} end={needs.length ? <Pill tone="warn">{needs.length} waiting</Pill> : <Pill tone="ok" dot>All answered</Pill>} />
+          {needs.length > 0 && !data.canReply && <PlanGate plan="Pro" title="Replies come with the Pro plan" text="On Pro I write a reply for every review and post it on your OK." />}
           {needs.length > 0 && (
             <div className="xp-stack">
               {needs.map((r) => (
                 <article key={r.id} className="xp-rev">
                   <ReviewHead r={r} />
-                  {r.comment ? <p className="xp-rev__c">{r.comment}</p> : <p className="ax-p">No written comment, only a rating.</p>}
+                  {r.comment ? <p className="xp-rev__c">{r.comment}</p> : <p className="ax-p">A star rating, without a comment.</p>}
                   {data.canReply && <ReplyBox r={r} need={need} held={!!held[r.id]} onHeld={(on, n) => { setHeld((h) => ({ ...h, [r.id]: on })); if (n) setHeldNeed(n) }} onPosted={(t) => { setPosted((p) => ({ ...p, [r.id]: t })); router.refresh() }} />}
                 </article>
               ))}

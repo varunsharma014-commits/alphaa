@@ -91,7 +91,7 @@ export async function calendarItems(user: User, from: Date, to: Date): Promise<C
     const status: CalStatus = done ? "published" : p.status === "failed" ? "failed" : p.status === "publishing" ? "sending" : p.status === "scheduled" ? "scheduled" : at ? "planned" : "draft"
     if (at ? !inRange(at) : !(status === "draft" && recent(p.createdAt))) continue
     const waitingOk = status === "scheduled" || status === "planned" || status === "draft"
-    const why = !waitingOk ? (done ? "It already went out." : status === "sending" ? "It’s going out right now." : "It didn’t post. Open Social Studio and I’ll try again.") : !plats.length ? "Connect a social account first, then I can post it." : null
+    const why = !waitingOk ? (done ? "It already went out." : status === "sending" ? "It’s going out right now." : "It didn’t post. Open Social Studio and I’ll try again.") : !plats.length ? "Connect a social account and I’ll post it." : null
     const ok = (p.results ?? []).filter((r) => r.ok)
     const stats = ok.map((r) => { const l = statsLine(r.stats, r.platform); return l && ok.length > 1 ? `${PLATFORM_NAME[r.platform]}: ${l}` : l }).filter(Boolean)
     out.push({
@@ -111,11 +111,11 @@ export async function calendarItems(user: User, from: Date, to: Date): Promise<C
     const at = done ? (g.postedAt ?? g.scheduledFor)?.toISOString() ?? null : g.scheduledFor?.toISOString() ?? null
     const status: CalStatus = done ? "published" : g.status === "failed" ? "failed" : g.status === "scheduled" ? "scheduled" : at ? "planned" : "draft"
     if (at ? !inRange(at) : !(status === "draft" && recent(g.createdAt))) continue
-    const why = done ? "It already went out." : status === "failed" ? "Google didn’t accept it. Open it in chat to fix it." : !pro ? "Google listing posts come with the Pro plan." : !listing ? "Connect your Google listing first." : BRACKETS.test(g.content) ? "It still has [bracketed] facts only you know. Fill them in first." : null
+    const why = done ? "It already went out." : status === "failed" ? "Google didn’t accept it. Open it in chat to fix it." : !pro ? "Google listing posts come with the Pro plan." : !listing ? "Connect your Google listing and I’ll post it." : BRACKETS.test(g.content) ? "It has [bracketed] facts only you know. Fill them in and it’s ready." : null
     const ok = gbpOk(s, g.id)
     out.push({
       key: `gbp:${g.id}`, kind: "gbp", id: g.id, channels: ["google"], title: headlineOf(g.content), text: short(g.content, 220), image: null,
-      status, at, movable: !why, why, needKind: why === "Connect your Google listing first." ? "gbp" : null, ownerOk: ok,
+      status, at, movable: !why, why, needKind: why?.startsWith("Connect your Google listing") ? "gbp" : null, ownerOk: ok,
       windowEnd: status === "scheduled" && auto && !ok ? new Date(windowEndFor(null, g.createdAt)).toISOString() : null,
       links: [], result: null,
     })
@@ -131,12 +131,12 @@ export async function calendarItems(user: User, from: Date, to: Date): Promise<C
     const at = done ? m.publishedAt ?? m.scheduledFor ?? r.createdAt.toISOString() : m.status === "scheduled" ? m.scheduledFor ?? null : null
     const status: CalStatus = done ? "published" : m.status === "scheduled" ? "scheduled" : "draft"
     if (at ? !inRange(at) : !(status === "draft" && m.status === "ready" && recent(r.createdAt) && waitingSite++ < 12)) continue
-    const why = done ? "It’s already live." : !site ? "Connect your website first, so I can publish it there." : hasPlaceholders(m.markdown ?? "") ? "This draft still has [bracketed] facts only you know. Fill them in first." : null
+    const why = done ? "It’s already live." : !site ? "Connect your website and I’ll publish it there." : hasPlaceholders(m.markdown ?? "") ? "This draft has [bracketed] facts only you know. Fill them in and it’s ready." : null
     out.push({
       key: `site:${r.id}`, kind: "site", id: r.id, channels: ["site"], title: m.title?.trim() || "New post", text: short((m.markdown ?? "").replace(/[#*_>`]/g, ""), 220), image: m.imageId ? imageUrl(m.imageId) : null,
-      status, at, movable: !why, why, needKind: why?.startsWith("Connect your website first") ? "site" : null, ownerOk: !!m.ownerOk,
+      status, at, movable: !why, why, needKind: why?.startsWith("Connect your website") ? "site" : null, ownerOk: !!m.ownerOk,
       windowEnd: status === "scheduled" && auto && !m.ownerOk ? new Date(windowEndFor(m.stopUntil, r.createdAt)).toISOString() : null,
-      links: done && m.url ? [{ label: "Live post", url: m.url }] : [], result: m.scheduleError && status === "draft" ? `Didn’t publish: ${m.scheduleError}` : null,
+      links: done && m.url ? [{ label: "Live post", url: m.url }] : [], result: m.scheduleError && status === "draft" ? `Didn’t publish. ${m.scheduleError}` : null,
     })
   }
 
@@ -151,7 +151,7 @@ export async function calendarItems(user: User, from: Date, to: Date): Promise<C
     if (at ? !inRange(at) : !(status === "draft" && recent(r.createdAt))) continue
     const why = c.via
       ? (c.via.scheduledFor ? `${tool} sends it at this time. Change it in ${tool}.` : `It waits in ${tool} as a draft. Send or schedule it there.`)
-      : !s.emailOutreach?.address ? "Add your business mailing address first (the law requires it on every email)." : "Put it in your email platform from Email & Flows. You pick the time there."
+      : !s.emailOutreach?.address ? "Add your business mailing address and it’s ready. The law requires one on every email." : "Put it in your email platform from Email & Flows. You pick the time there."
     out.push({
       key: `email:${r.id}`, kind: "email", id: r.id, channels: ["email"], title: c.subject, text: short(c.preview || c.paragraphs?.[0] || "", 220), image: null,
       status, at, movable: false, why, ownerOk: status === "scheduled", windowEnd: null,

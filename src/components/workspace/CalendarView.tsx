@@ -59,7 +59,7 @@ const TONE: Record<"social" | "google" | "site" | "email", { ink: string; tint: 
 }
 const toneOf = (k: CalKind) => TONE[k === "gbp" ? "google" : k]
 const MARK: Partial<Record<Channel, Mark>> = { facebook: "facebook", instagram: "instagram", linkedin: "linkedin", x: "x" }
-const STATUS: Record<CalItem["status"], string> = { scheduled: "Scheduled", planned: "Planned · waiting for your OK", draft: "Waiting for a time", published: "Published", failed: "Didn’t go out · open it to try again", sending: "Going out now", handed: "In your email platform" }
+const STATUS: Record<CalItem["status"], string> = { scheduled: "Scheduled", planned: "Planned, ready for your OK", draft: "Ready for a time", published: "Published", failed: "Didn’t go out, open it to try again", sending: "Going out now", handed: "In your email platform" }
 const FILTERS = [{ k: "all", label: "All" }, { k: "social", label: "Social" }, { k: "google", label: "Google" }, { k: "site", label: "Website" }, { k: "email", label: "Email" }] as const
 type Filter = (typeof FILTERS)[number]["k"]
 const FILTER_KEYS = FILTERS.map((f) => f.k)
@@ -167,7 +167,7 @@ export function CalendarView({ api = liveApi, initial }: { api?: CalApi; initial
     setAsk(null)
     setOpen(null)
     setData((d) => d && { ...d, items: d.items.map((x) => x.key === it.key ? { ...x, at: r.at, status: "scheduled", ownerOk: x.ownerOk || r.approved || confirm, windowEnd: r.approved || confirm ? null : x.windowEnd } : x) })
-    const text = `${it.status === "scheduled" ? "Moved to" : "Scheduled for"} ${whenLabel(r.at, tz)}${r.approved ? ". Moving it was your OK." : ""}`
+    const text = `${it.status === "scheduled" ? "Moved to" : "Scheduled for"} ${whenLabel(r.at, tz)}${r.approved ? ". That was your OK." : "."}`
     // A drag gets an Undo: a scheduled item goes back to its old time, anything else back to waiting.
     if (undoable) sonner(text, { id: `cal-${it.key}`, duration: 8000, action: { label: "Undo", onClick: () => void undoMove(it) } })
     else toast(text)
@@ -179,7 +179,7 @@ export function CalendarView({ api = liveApi, initial }: { api?: CalApi; initial
     const r = await api.stop(prev)
     setBusy(false)
     if (!r.ok) return toast(friendlyError(r.error, "That didn’t undo. Try again."))
-    toast("Undone. It won’t go out until you pick a time.")
+    toast("Undone. It’s back in Ready for a time.")
     setTick((t) => t + 1)
   }
   async function doStop(it: CalItem) {
@@ -188,7 +188,7 @@ export function CalendarView({ api = liveApi, initial }: { api?: CalApi; initial
     setBusy(false)
     if (!r.ok) return toast(friendlyError(r.error, "That didn’t save. Try again."))
     setOpen(null)
-    toast("Stopped. It won’t go out. It waits for a new time.")
+    toast("Stopped. It’s back in Ready for a time, until you pick a new one.")
     setTick((t) => t + 1)
   }
 
@@ -247,9 +247,9 @@ export function CalendarView({ api = liveApi, initial }: { api?: CalApi; initial
       setDrag(null)
       if (cancel) return
       // Items that can't be scheduled yet (published, or something to connect first) say why.
-      if (!g.it.movable) return toast(g.it.why ?? "This one can’t be moved.")
+      if (!g.it.movable) return toast(g.it.why ?? "This one stays where it is.")
       const t = targetAt(e.clientX, e.clientY)
-      if (!t) return toast("Drop it on a day to schedule it.")
+      if (!t) return toast("Drop it on a day and I’ll schedule it.")
       const at = dropAt(g.it, t.day, t.hour)
       if (at && at !== g.it.at) void doMove(g.it, at, false, true)
     }
@@ -313,7 +313,7 @@ export function CalendarView({ api = liveApi, initial }: { api?: CalApi; initial
         type="button"
         className={cls}
         style={{ "--c": t.ink, "--t": t.tint, "--s": t.soft } as React.CSSProperties}
-        title={it.movable ? it.title : `${it.title}. ${it.why ?? "This one can’t be moved."}`}
+        title={it.movable ? it.title : `${it.title}. ${it.why ?? "This one stays where it is."}`}
         onPointerDown={onDown(it)}
         onClick={() => { if (!suppressClick.current) setOpen(it) }}
         onContextMenu={(e) => { if (gesture.current?.type === "touch") e.preventDefault() }}
@@ -379,7 +379,7 @@ export function CalendarView({ api = liveApi, initial }: { api?: CalApi; initial
             <h3>{day === today ? "Today" : day === addDays(today, 1) ? "Tomorrow" : dayTitle(day)}</h3>
             <div className="ls">{(byDay.get(day) ?? []).map((it) => chip(it))}{!(byDay.get(day) ?? []).length && <span className="ax-cal-drop">Drop here</span>}</div>
           </section>
-        )) : <p className="ax-cal-empty">These 4 weeks are open{filter !== "all" ? " for this channel" : ""}. They fill up when I plan this week’s marketing.</p>}
+        )) : <p className="ax-cal-empty">The next 4 weeks are open{filter !== "all" ? " for this channel" : ""}. They fill up as soon as I plan your week.</p>}
       </div>
     )
   }
@@ -408,25 +408,25 @@ export function CalendarView({ api = liveApi, initial }: { api?: CalApi; initial
       </div>
 
       {waiting.length > 0 && (
-        <div className="ax-cal-tray" aria-label="Waiting for a time">
-          <b>Waiting for a time ({waiting.length})</b>
-          <span className="sub">{waiting.some((it) => it.movable) ? "Drag one onto a day, or open it and pick a time. That’s your OK to post it." : "These need one thing from you before I can schedule them. Open one to see what."}</span>
+        <div className="ax-cal-tray" aria-label="Ready for a time">
+          <b>Ready for a time ({waiting.length})</b>
+          <span className="sub">{waiting.some((it) => it.movable) ? "Drag one onto a day, or open it and pick a time. That’s your OK, and it goes out then." : "One quick thing from you and I can schedule these. Open one to see it."}</span>
           <div className="ls">{waiting.map((it) => chip(it))}</div>
         </div>
       )}
 
-      {failed && !data ? <p className="ax-cal-empty">I couldn’t load your calendar. <button type="button" className="ax-lnk" onClick={() => setTick((t) => t + 1)}>Try again</button></p>
+      {failed && !data ? <p className="ax-cal-empty">Your calendar didn’t load this time. <button type="button" className="ax-lnk" onClick={() => setTick((t) => t + 1)}>Try again</button></p>
         : !data ? <div className="ax-cal-skel" aria-busy="true" aria-label="Loading your calendar"><Skeleton kind="card" lines={6} /></div>
           : view === "month" ? monthGrid() : view === "week" ? weekGrid() : agenda()}
 
-      <p className="ax-cal-tz">Times in {tzLabel(tz)}{data?.tzFrom === "business" ? ", from your business address" : data?.tzFrom === "owner" ? ", the zone you picked" : ""} · <TzPicker tz={tz} onPick={async (z) => { if (await api.saveTz(z)) { setTz(z); setTick((t) => t + 1); toast(`Times now show in ${tzLabel(z)}`) } else toast("That didn’t save. Try again.") }} /></p>
+      <p className="ax-cal-tz">Times in {tzLabel(tz)}{data?.tzFrom === "business" ? ", from your business address" : data?.tzFrom === "owner" ? ", the zone you picked" : ""} · <TzPicker tz={tz} onPick={async (z) => { if (await api.saveTz(z)) { setTz(z); setTick((t) => t + 1); toast(`Done. Times now show in ${tzLabel(z)}.`) } else toast("That didn’t save. Try again.") }} /></p>
 
       {drag && (
         <div className={`ax-cal-ghost${drag.it.movable ? "" : " no"}`} style={{ left: drag.x, top: drag.y, "--c": toneOf(drag.it.kind).ink, "--t": toneOf(drag.it.kind).tint } as React.CSSProperties} aria-hidden="true">
           <span className="gt">{drag.it.title}</span>
-          {!drag.it.movable ? <small>{drag.it.why ?? "This one can’t be moved."}</small>
+          {!drag.it.movable ? <small>{drag.it.why ?? "This one stays where it is."}</small>
             : drag.over ? (() => { const [day, hr] = drag.over.split(":"); const at = dropAt(drag.it, day, hr ? Number(hr) : null); const late = !!at && Date.parse(at) < Date.now() + 5 * 60_000; return at ? <small className={late ? "past" : ""}>{late ? "That time has passed. Pick a later day." : `Drop for ${whenLabel(at, tz)}`}</small> : null })()
-              : <small>Drop it on a day</small>}
+              : <small>Drop it on a day to schedule it</small>}
         </div>
       )}
 
@@ -438,7 +438,7 @@ export function CalendarView({ api = liveApi, initial }: { api?: CalApi; initial
         title="Post it before your stop window ends?"
         footer={ask ? (
           <>
-            <Button onClick={() => setAsk(null)}>Keep it as it is</Button>
+            <Button onClick={() => setAsk(null)}>Keep its time</Button>
             {ask.earliest && <Button loading={busy} onClick={() => void doMove(ask.it, ask.earliest!)}>Use {whenLabel(ask.earliest, tz)}</Button>}
             <Button variant="primary" loading={busy} onClick={() => void doMove(ask.it, ask.at, true)}>Yes, post it {whenLabel(ask.at, tz)}</Button>
           </>
@@ -497,8 +497,8 @@ function Picker({ it, tz, auto, best, busy, onClose, onSave, onStop }: { it: Cal
       <div className="ax-cal-sheet">
           {it.image && <img src={it.image} alt="" />}
           {it.text && <div className="box"><div className="v">{it.text}</div></div>}
-          {it.at && <div><div className="ax-eb" style={{ marginBottom: 6 }}>{it.status === "published" ? "Went out" : "Now"}</div><div className="v">{whenLabel(it.at, tz)}</div></div>}
-          {it.result && <div><div className="ax-eb" style={{ marginBottom: 6 }}>What happened</div><div className="v">{it.result}</div></div>}
+          {it.at && <div><div className="ax-eb" style={{ marginBottom: 6 }}>{it.status === "published" ? "Went out" : "Set for"}</div><div className="v">{whenLabel(it.at, tz)}</div></div>}
+          {it.result && <div><div className="ax-eb" style={{ marginBottom: 6 }}>How it went</div><div className="v">{it.result}</div></div>}
           {it.links.length > 0 && <div style={{ display: "flex", gap: 10, flexWrap: "wrap" }}>{it.links.map((l) => <a key={l.url} className="ax-src" href={l.url} target="_blank" rel="noopener noreferrer">{l.label} ↗</a>)}</div>}
           {it.movable ? (
             <div className="ax-cal-pick">
@@ -511,7 +511,7 @@ function Picker({ it, tz, auto, best, busy, onClose, onSave, onStop }: { it: Cal
               <p className="src">{best.label}</p>
               <div className="slots">{slots.map((s) => <button key={s.at} type="button" className={`ax-cal-slotb${chosen && Math.abs(chosen.getTime() - Date.parse(s.at)) < 60_000 ? " on" : ""}`} aria-pressed={!!chosen && Math.abs(chosen.getTime() - Date.parse(s.at)) < 60_000} onClick={() => setTo(s.at)}>{s.label} · {dayTitle(dateKey(Date.parse(s.at), tz), { month: "short", day: "numeric" })}</button>)}</div>
               {it.windowEnd && Date.parse(it.windowEnd) > Date.now() && <p className="note">Autopilot gives you until {whenLabel(it.windowEnd, tz)} to stop this. An earlier time needs your OK.</p>}
-              {waitingForOk && <p className="note">Picking a time is your OK: it goes out then.</p>}
+              {waitingForOk && <p className="note">Picking a time is your OK. It goes out then.</p>}
               {past && <p className="note warn">Pick a time at least 5 minutes from now.</p>}
             </div>
           ) : it.needKind ? <CalNeed kind={it.needKind} text={it.text} /> : it.why ? <p className="ax-note" style={{ marginTop: 0 }}>{it.why}</p> : null}
@@ -534,6 +534,6 @@ export function ViewSwitch({ on }: { on: "calendar" | "lists" }) {
 /** Something to connect first: the same ask as everywhere else, beside the piece it unlocks (lib/needs.ts). */
 function CalNeed({ kind, text }: { kind: "social" | "gbp" | "site"; text: string }) {
   const need = useNeed(kind)
-  if (!need) return <p className="ax-note" style={{ marginTop: 0 }}>Something needs connecting before this can go out.</p>
+  if (!need) return <p className="ax-note" style={{ marginTop: 0 }}>One connection and this is ready to go out.</p>
   return <NeedConnection need={need} compact copyText={text} />
 }

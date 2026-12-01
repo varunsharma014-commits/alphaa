@@ -81,7 +81,7 @@ export async function getSocialData(user: User): Promise<SocialData> {
     const resultBy = ok.flatMap((r) => { const line = statsLine(r.stats, r.platform); return line ? [{ platform: PLATFORM_NAME[r.platform], line, basic: r.stats?.level === "basic" }] : [] })
     const result = resultBy.length === 1 ? resultBy[0].line : resultBy.length ? resultBy.map((x) => `${x.platform}: ${x.line}`).join(" · ") : null
     const at = p.status === "published" || p.status === "partial" ? p.publishedAt : p.scheduledFor
-    const when = !at ? "No time set" : p.status === "published" || p.status === "partial" ? `Posted ${ago(at)}` : p.status === "scheduled" ? `Goes out ${whenAhead(at)}` : `Planned for ${whenAhead(at)}`
+    const when = !at ? "Ready for a time" : p.status === "published" || p.status === "partial" ? `Posted ${ago(at)}` : p.status === "scheduled" ? `Goes out ${whenAhead(at)}` : `Planned for ${whenAhead(at)}`
     return {
       id: p.id,
       nets: nets.length ? nets : ["No account yet"],
@@ -124,7 +124,7 @@ export async function getSocialData(user: User): Promise<SocialData> {
   const island = drafts && !auto ? `${drafts} post${drafts === 1 ? "" : "s"} ready for your OK`
     : scheduledSoon ? `${scheduledSoon} post${scheduledSoon === 1 ? "" : "s"} going out this week`
       : drafting ? "Drafting next week’s posts"
-        : accounts.length ? "Watching what works · I plan your next posts every few days" : "Connect an account and I’ll start posting"
+        : accounts.length ? "Watching what works. I plan your next posts every few days." : "Ready to plan your first week of posts"
   // Numbers older than 6h (and today's follower counts) refresh in the background; they show on the next visit.
   if (accounts.some((a) => a.status === "active" && (a.platform === "facebook" || a.platform === "instagram" || a.extra?.kind === "organization"))) void runAsUser(user.id, () => refreshPostStats(user.id)).catch(() => {})
   const hasMeta = accounts.some((a) => a.status === "active" && (a.platform === "facebook" || a.platform === "instagram"))
@@ -133,8 +133,8 @@ export async function getSocialData(user: User): Promise<SocialData> {
   const fbOnly = grants && grants.facebook && !grants.fbInsights
   const statsAsk: SocialData["statsAsk"] = !grants || (!igOnly && !fbOnly) ? null
     : grants.canAsk
-      ? { title: `Reconnect to allow ${igOnly ? "Instagram" : "Facebook"} stats`, text: `Right now I only see likes and comments. Reconnect Facebook & Instagram once and allow ${[igOnly ? "Instagram insights" : null, fbOnly ? "Page insights" : null].filter(Boolean).join(" and ")}, and I’ll show how many people each post reached${igOnly ? ", saves and shares" : ""}.`, href: "/api/social/connect/meta" }
-      : { title: "Reach and saves are coming", text: "I show likes and comments from Facebook and Instagram now. Reach, saves and shares come once Meta approves them for Alphaa.", href: null }
+      ? { title: `See how many people each ${igOnly ? "Instagram" : "Facebook"} post reaches`, text: `Reconnect Facebook & Instagram once and allow ${[igOnly ? "Instagram insights" : null, fbOnly ? "Page insights" : null].filter(Boolean).join(" and ")}. Then I’ll show reach${igOnly ? ", saves and shares" : ""} beside the likes and comments I track today.`, href: "/api/social/connect/meta" }
+      : { title: "Reach and saves are coming", text: "I track likes and comments on Facebook and Instagram today. Reach, saves and shares switch on as soon as Meta approves them.", href: null }
   const provider = (a: (typeof accounts)[number]) => a.platform === "facebook" || a.platform === "instagram" ? "meta" : a.platform === "linkedin" ? (a.extra?.org || /organization/i.test(a.extra?.author ?? "") ? "linkedin_pages" : "linkedin") : a.platform
   return {
     brandName: user.businessName?.trim() || "",
@@ -148,7 +148,7 @@ export async function getSocialData(user: User): Promise<SocialData> {
       const expired = a.status === "expired" || (!!a.expiresAt && Date.parse(a.expiresAt) < now && !a.refreshEnc)
       return {
         id: a.id, name: displayName(a.name), platform: PLATFORM_NAME[a.platform], ok: !expired,
-        fix: expired ? `${PLATFORM_NAME[a.platform]} stopped letting me post as ${displayName(a.name)} (the login expired). Reconnect it once and I carry on.` : null,
+        fix: expired ? `${PLATFORM_NAME[a.platform]} signed me out, so posts as ${displayName(a.name)} are on hold. Reconnect once and I’ll pick up where I left off.` : null,
         reconnect: expired ? `/api/social/connect/${provider(a)}` : null,
       }
     }),

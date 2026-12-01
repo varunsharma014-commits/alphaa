@@ -22,7 +22,7 @@ export default async function SocialCalendarPage() {
     <>
       <PageHeader
         title="Calendar"
-        sub={pro ? "Everything going out and everything that went out, in one place." : "Your website posts, scheduled and published. Pro adds social, Google and email."}
+        sub={pro ? "Every post, page and email I’ve planned, on the day it goes out. Drag one to a better day, or open it to pick a time." : "Your website posts, on the day each one goes live. Pro adds your social posts, Google posts and emails."}
         actions={<ViewSwitch on="calendar" />}
       />
       <CalendarView />

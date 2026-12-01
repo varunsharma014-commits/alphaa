@@ -16,10 +16,10 @@ export function SyncReviewsButton() {
       if (!res.ok) throw new Error("sync")
       const data = (await res.json()) as { synced?: { reviews?: number } }
       const n = data.synced?.reviews ?? 0
-      toast(n ? `Found ${n} new review${n === 1 ? "" : "s"}` : "No new reviews since my last check")
+      toast(n ? `Found ${n} new review${n === 1 ? "" : "s"}` : "You’re up to date. I check again every day.")
       router.refresh()
     } catch {
-      toast("I couldn’t reach Google just now. I check again on my own every day.")
+      toast("I couldn’t reach Google just now. I’ll check again on my own tomorrow.")
     } finally {
       setLoading(false)
     }

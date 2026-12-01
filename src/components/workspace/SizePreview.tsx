@@ -13,9 +13,9 @@ const NET_OF: Record<PreviewSpot["platform"], string> = { instagram: "Instagram"
 const SHORT: Record<string, string> = { "ig-feed": "Feed", "ig-story": "Story", "fb-feed": "Feed", "li-feed": "Post" }
 // Pictures I can't redraw in another size are shown whole with bars, so nothing on them is cut off.
 const FIXED_NOTE = {
-  canva: "This is a Canva design, so I can’t redraw it in this size. It’s shown whole. Resize it in Canva for a full fit.",
-  photo: "This photo post keeps its original shape, so it’s shown whole.",
-  other: "I can’t redraw this picture in this size, so it’s shown whole.",
+  canva: "This is your Canva design, so I’m showing it whole. Resize it in Canva for a full fit.",
+  photo: "Your photo keeps its original shape, so I’m showing it whole.",
+  other: "This picture keeps its own shape here, so I’m showing it whole.",
 } as const
 const RATIO = { square: "1 / 1", portrait: "4 / 5", story: "9 / 16", wide: "16 / 9", link: "16 / 9" } as const
 
@@ -45,7 +45,7 @@ export function SizePreview({ postId, text, texts, image, nets, brandName, who =
     if (!image || pics[k]) return
     let off = false
     // Can't draw it: the post's own picture shown whole in the frame (bars, never cropped), and I say so.
-    const cropped = (note?: string | null) => setPics((m) => ({ ...m, [k]: { url: image, fit: true, note: note ? `${note} This is your picture as it is.` : "I couldn’t draw this size, so this is your picture as it is." } }))
+    const cropped = (note?: string | null) => setPics((m) => ({ ...m, [k]: { url: image, fit: true, note: note ? `${note} Here’s your picture as it is.` : "This size didn’t draw this time, so here’s your picture as it is." } }))
     fetch("/api/workspace/sizes", { method: "POST", headers: { "Content-Type": "application/json" }, body: JSON.stringify({ id: postId, format: spot.format }) })
       .then(async (r) => ({ ok: r.ok, d: (await r.json().catch(() => null)) as { image?: string; error?: string; exact?: boolean; fixed?: "canva" | "photo" | "other" | null } | null }))
       .then(({ ok, d }) => {
@@ -65,7 +65,7 @@ export function SizePreview({ postId, text, texts, image, nets, brandName, who =
   const cap = captionCut(texts?.[spot.platform] || text, spot.cut)
   const picture = (
     <div className="ax-pv-pic" style={{ aspectRatio: RATIO[spot.format] }}>
-      {pic ? <img src={pic} alt="" className={got?.fit ? "fit" : undefined} /> : image ? <span className="ax-pv-wait" aria-busy="true"><Skeleton kind="line" width="60%" /></span> : <span className="ax-pv-wait">No picture</span>}
+      {pic ? <img src={pic} alt="" className={got?.fit ? "fit" : undefined} /> : image ? <span className="ax-pv-wait" aria-busy="true"><Skeleton kind="line" width="60%" /></span> : <span className="ax-pv-wait">Text only</span>}
     </div>
   )
   const head = (
@@ -80,7 +80,7 @@ export function SizePreview({ postId, text, texts, image, nets, brandName, who =
   const where = NET_OF[spot.platform]
   return (
     <div>
-      <div className="ax-eb" style={{ marginBottom: 8 }}>How it looks where it goes</div>
+      <div className="ax-eb" style={{ marginBottom: 8 }}>How it will look</div>
       {spots.length > 1 && (
         <Segmented
           label="Where it goes"
@@ -109,8 +109,8 @@ export function SizePreview({ postId, text, texts, image, nets, brandName, who =
       )}
       <p className="ax-note" style={{ marginTop: 8 }}>
         {spot.placement === "story"
-          ? <>I don’t post stories myself yet. Text stays clear of the top and bottom, where the app puts its own buttons. <button type="button" className="ax-lnk" onClick={() => setSafe((s) => !s)}>{safe ? "Hide" : "Show"} those areas</button></>
-          : spot.cut ? `${where} shows the first ${spot.cut} characters, then “${spot.more.replace(/^…\s*/, "")}”.` : `${where} shows the whole caption.`}
+          ? <>Stories are yours to share for now. I post to the feed, and I keep text clear of the app’s own buttons here. <button type="button" className="ax-lnk" onClick={() => setSafe((s) => !s)}>{safe ? "Hide" : "Show"} the button areas</button></>
+          : spot.cut ? `${where} shows the first ${spot.cut} characters, then “${spot.more.replace(/^…\s*/, "")}”. The first line does the work.` : `${where} shows the whole caption.`}
         {got?.note ? <><br />{got.note}</> : null}
       </p>
     </div>
