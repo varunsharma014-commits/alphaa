@@ -104,7 +104,7 @@ export async function buildFeed(userId: string): Promise<FeedData | null> {
       blocks.push({ kind: "text", text: previous ? `That’s new. ${ago(previous.createdAt)} it didn’t.` : "First time I’ve seen that." })
     } else if (lost.length > 0) {
       blocks.push({ kind: "text", text: `${lost.map((e) => LABEL[e]).join(" and ")} didn’t name you this week.`, big: true })
-      blocks.push({ kind: "text", text: "Answers move. I’m refreshing the page it used to quote, and I’ll tell you when it names you again." })
+      blocks.push({ kind: "text", text: "AI answers move. I’m refreshing the page it used to quote, and I’ll tell you the moment it names you again." })
     } else {
       blocks.push({ kind: "text", text: named === 0 ? "No AI names you yet. That’s normal at the start. I’m writing the pages that change it." : `${named === checked ? "All" : `${named} of ${checked}`} of the AIs ${named === 1 ? "names" : "name"} you.` })
       if (named === 0) blocks.push({ kind: "chips", items: [{ label: "See what I’m writing", action: { type: "thread", topic: "content" } }] })
@@ -152,7 +152,7 @@ export async function buildFeed(userId: string): Promise<FeedData | null> {
       agent([
         { kind: "text", text: `${r.authorName} left a ${stars} review ${ago(r.publishedAt)}${r.comment ? ":" : "."}` },
         ...(r.comment ? [{ kind: "doc", title: `${r.authorName} · Google`, meta: `${"★".repeat(r.rating)}`, text: r.comment.slice(0, 600) } as Block] : []),
-        { kind: "text", text: r.rating >= 4 ? "I’ll thank them for you. Nothing goes up without your OK." : "I’ll reply calmly and specifically. Nothing goes up without your OK." },
+        { kind: "text", text: r.rating >= 4 ? "I’ve got a thank you ready. Nothing goes up without your OK." : "I’ve got a calm, specific reply ready. Nothing goes up without your OK." },
         { kind: "chips", items: [{ label: "Show my reply", action: { type: "review-draft", reviewId: r.id }, primary: true }, { label: "Skip", action: { type: "dismiss" } }] },
       ], `review-${r.id}`)
     )
@@ -190,8 +190,8 @@ export async function buildFeed(userId: string): Promise<FeedData | null> {
     const rival = user.competitors.find((c) => c.url === gap.competitorUrl)?.name ?? gap.competitorUrl.replace(/^https?:\/\//, "").replace(/^www\./, "").split("/")[0]
     messages.push(
       agent([
-        { kind: "text", text: `${rival} has a page on “${top.topic}”. You don’t yet. When AI gets asked about it, they’re the answer.` },
-        { kind: "text", text: `It’s on my writing list${top.suggestedTitle ? ` as “${top.suggestedTitle}”` : ""}, from your own facts. The draft lands here for your OK.` },
+        { kind: "text", text: `${rival} has a page on “${top.topic}”, so when AI gets asked about it, they’re the answer.` },
+        { kind: "text", text: `It’s on my writing list${top.suggestedTitle ? ` as “${top.suggestedTitle}”` : ""}, from your own facts. The draft lands here for your OK, then in your Calendar.` },
       ], "gap")
     )
   }
@@ -200,7 +200,7 @@ export async function buildFeed(userId: string): Promise<FeedData | null> {
   if (!user.integration) {
     messages.push(
       agent([
-        { kind: "text", text: "Connect Google and I take over your review replies and your Google posts." },
+        { kind: "text", text: "Connect Google and I’ll take over your review replies and Google posts." },
         { kind: "chips", items: [{ label: "Connect Google", action: { type: "link", href: "/api/integrations/google/connect?go=1" }, primary: true }] },
       ], "setup")
     )

@@ -33,9 +33,9 @@ export type VaultData = {
 
 const STATUS: Record<VaultData["status"], { tone: "ok" | "warn" | "idle"; pill: string; title: string; text: string }> = {
   good: { tone: "ok", pill: "Working", title: "AI can read your business details", text: "When I last checked your site, AI assistants could read:" },
-  partial: { tone: "warn", pill: "Partly there", title: "AI can read your pages, not your business details", text: "Your site has some code for AI, but none of it says who you are. The code below fixes that." },
-  empty: { tone: "warn", pill: "Missing", title: "AI can’t read your business details yet", text: "Your site has no code that tells AI who you are, so AI assistants have to guess. Add the code below." },
-  none: { tone: "idle", pill: "Not checked yet", title: "I haven’t checked your site yet", text: "I read your site every week and show here what AI assistants can read." },
+  partial: { tone: "warn", pill: "Partly there", title: "One piece left: telling AI who you are", text: "Your site has some code for AI, but none of it says who you are. The steps below add it." },
+  empty: { tone: "warn", pill: "Ready to add", title: "Let’s tell AI who you are", text: "Right now AI assistants have to guess your details. The steps below give them the facts." },
+  none: { tone: "idle", pill: "Check coming up", title: "Your first site check is on its way", text: "I read your site every week and show here what AI can read. You can start on the steps below now." },
 }
 
 /** llms.txt shown the way it reads, not as raw Markdown. */
@@ -68,7 +68,7 @@ export function VaultView({ data, mailtoHref, picker }: { data: VaultData; mailt
     const res = await fetch("/api/schema/generate", { method: "POST" })
     const d = await res.json().catch(() => null)
     if (!res.ok) { toast(friendlyError(d?.error, "I couldn’t write it this time. Try again in a minute.")); return false }
-    toast("Written from your real details and checked")
+    toast("Done. Written from your real details and checked.")
     router.refresh()
     return true
   }
@@ -85,7 +85,7 @@ export function VaultView({ data, mailtoHref, picker }: { data: VaultData; mailt
       const res = await fetch("/api/user/onboarding-progress", { method: "PATCH", headers: { "Content-Type": "application/json" }, body: JSON.stringify(body) })
       if (!res.ok) throw new Error("save")
       if (data.hasSite) await write()
-      else { toast("Saved"); router.refresh() }
+      else { toast("Saved. Add your website and I’ll write the code."); router.refresh() }
     } catch {
       toast("I couldn’t save that just now. Try again in a minute.")
     } finally { setBusy(null) }
@@ -115,7 +115,7 @@ export function VaultView({ data, mailtoHref, picker }: { data: VaultData; mailt
     <>
       <PageHeader
         title="What AI reads about you"
-        sub="AI assistants read the code behind your site, not the page. Add your business facts as code and they describe you correctly."
+        sub="AI assistants read the code behind your site, not the page. The steps below add your business facts there, so they describe you correctly."
         meta={data.checkedAt ? <span><When at={data.checkedAt} mode="ago" prefix="Site checked " fallback="" />{data.checkedUrl ? ` · ${data.checkedUrl.replace(/^https?:\/\//, "").replace(/\/$/, "")}` : ""}</span> : undefined}
       />
 
@@ -128,8 +128,8 @@ export function VaultView({ data, mailtoHref, picker }: { data: VaultData; mailt
       <ol className="xp-steps xp-gap">
         {needFacts && (
           <li className="xp-step">
-            <h3>{data.missing.length === 1 ? "I need one answer from you" : `I need ${data.missing.length} answers from you`}</h3>
-            <p>I only write facts you’ve given me. I won’t guess them.</p>
+            <h3>{data.missing.length === 1 ? "One answer and I can start" : `${data.missing.length} answers and I can start`}</h3>
+            <p>I only write facts you give me. I never guess them.</p>
             <div className="xp-step__b">
               <FieldGrid min={200}>
                 {data.missing.map((m) => (
@@ -164,7 +164,7 @@ export function VaultView({ data, mailtoHref, picker }: { data: VaultData; mailt
                 : "I write it from your business details. It takes a few seconds."}</p>
               <div className="xp-step__b"><div className="xp-row-actions">
                 <Button variant="primary" loading={busy === "write"} disabled={!data.hasSite} onClick={writeNow}>{busy === "write" ? "Writing" : "Write my code"}</Button>
-                {!data.hasSite && <span className="ax-p">Add your website in <Link className="ax-lnk" href="/dashboard/settings">Your business</Link> first.</span>}
+                {!data.hasSite && <span className="ax-p">Add your website in <Link className="ax-lnk" href="/dashboard/settings">Your business</Link> and I’ll write it.</span>}
               </div></div>
             </>
           )}
@@ -188,12 +188,12 @@ export function VaultView({ data, mailtoHref, picker }: { data: VaultData; mailt
               )}
             </div>
           )}
-          {!ready && <p className="ax-p xp-gap">Write the code first, then I’ll show you where it goes.</p>}
+          {!ready && <p className="ax-p xp-gap">Once the code is written, I’ll show you exactly where it goes.</p>}
         </li>
 
         <li className="xp-step">
           <h3>A short summary for AI</h3>
-          <p>llms.txt is a plain page about you, written for AI assistants. I keep it up to date and host it for you.</p>
+          <p>A plain page about you, written for AI assistants (llms.txt). I keep it current and host it for you.</p>
           <div className="xp-step__b">
             <LlmsPreview text={data.llms} />
             <div className="xp-row-actions">
@@ -206,11 +206,11 @@ export function VaultView({ data, mailtoHref, picker }: { data: VaultData; mailt
 
         <li className="xp-step">
           <h3>Optional: keep Google’s copy fresh</h3>
-          <p>One line in your site’s header. Google then always reads your newest details. ChatGPT, Claude and Perplexity don’t run it, so add the code above too.</p>
+          <p>One line in your site’s header and Google always reads your newest details. ChatGPT, Claude and Perplexity don’t run it, so keep the code above too.</p>
           <div className="xp-step__b"><CodeBlock title="The one line" where="Before </head>, the same place as above" code={data.tag} copyLabel="Copy line" /></div>
         </li>
       </ol>
-      <p className="xp-note">Not sure about any of this? <a className="ax-lnk" href={mailtoHref}>Email it to whoever manages your website.</a></p>
+      <p className="xp-note">Rather not touch code? <a className="ax-lnk" href={mailtoHref}>Email it to your web person.</a></p>
     </>
   )
 }

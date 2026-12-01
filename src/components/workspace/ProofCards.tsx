@@ -59,7 +59,7 @@ export function SinceStrip({ since }: { since?: SinceView | null }) {
   if (!since || since.rows.length < 2) return null
   return (
     <>
-      <SectionHeader title="Since you joined" sub={`I started on ${day(since.startedAt)}. These are measured, not estimated.`} end={<Button size="sm" href="/dashboard/reports#since">See everything</Button>} />
+      <SectionHeader title="Since you joined" sub={`I started on ${day(since.startedAt)}. These are measured, not estimated.`} end={<Button size="sm" href="/dashboard/reports#since">See every number</Button>} />
       <StatRow>
         {since.rows.map((r) => <StatTile key={r.key} label={r.label} value={r.now} delta={deltaOf(r)} hint={hintOf(r)} />)}
       </StatRow>
@@ -156,9 +156,9 @@ function RateEditor({ rate }: { rate: number }) {
     setBusy(true)
     const res = await fetch("/api/agent/settings", { method: "POST", headers: { "Content-Type": "application/json" }, body: JSON.stringify({ hourlyRate: n }) }).catch(() => null)
     setBusy(false)
-    if (!res?.ok) return toast("That didn’t save. Try again.")
+    if (!res?.ok) return toast("That didn’t save. Nothing changed. Try again.")
     setOpen(false)
-    toast("Saved")
+    toast("Saved. I’ll use that rate from now on.")
     router.refresh()
   }
   if (!open) return <button type="button" className="xpf-linkbtn" onClick={() => setOpen(true)}>Change the rate</button>
@@ -227,7 +227,7 @@ export function ProofReportView({ data }: { data: ProofReport }) {
 
       {milestones.length > 0 && (
         <>
-          <SectionHeader id="milestones" title="Milestones" sub="Each one has a card you can share. It shows only your own numbers." />
+          <SectionHeader id="milestones" title="Milestones" sub="Each one comes with a card you can share. It shows only your own numbers." />
           <List card label="Milestones">
             {milestones.map((m) => (
               <ListRow key={m.id} lead={<RowIcon><Glyph name="trend" size={18} /></RowIcon>} title={m.title} meta={`${day(m.at)}${m.text ? ` · ${m.text}` : ""}`} wrapEnd end={<Button size="sm" onClick={() => void copyLink(m.shareUrl)}>Copy share link</Button>} />

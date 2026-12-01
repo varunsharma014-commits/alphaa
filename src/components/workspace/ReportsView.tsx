@@ -23,7 +23,7 @@ const cap = (s: string) => s.charAt(0).toUpperCase() + s.slice(1)
 
 function weekLine(w: ReportWeek): string {
   const parts = COUNTS.filter((c) => w.counts[c.key] > 0).map((c) => `${w.counts[c.key]} ${w.counts[c.key] === 1 ? c.one : c.many}`)
-  return parts.length ? parts.join(" · ") : "Checks and fixes this week"
+  return parts.length ? parts.join(" · ") : "Checks and fixes"
 }
 
 function WeekBody({ w }: { w: ReportWeek }) {
@@ -36,7 +36,7 @@ function WeekBody({ w }: { w: ReportWeek }) {
           {shown.map((c) => <StatTile key={c.key} soft label={cap(w.counts[c.key] === 1 ? c.one : c.many)} value={w.counts[c.key]} />)}
         </StatRow>
       ) : (
-        <p className="ax-p">That week I ran your checks and worked on fixes. Nothing new needed publishing.</p>
+        <p className="ax-p">I ran your checks and worked on fixes that week. Nothing new needed to go out.</p>
       )}
       {w.ai.length > 0 && (
         <div>
@@ -76,8 +76,8 @@ export function ReportsView({ data, proof }: { data: ReportsData; /** Since you 
   return (
     <>
       <PageHeader
-        title="Weekly reports"
-        sub="Every Monday I email you what I did and what changed. Past weeks are here."
+        title="Monday reports"
+        sub="Every Monday I email you what I did and what moved. Each week is saved here, newest first."
         meta={latest ? <Freshness at={latest.at} /> : undefined}
       />
 
@@ -89,7 +89,7 @@ export function ReportsView({ data, proof }: { data: ReportsData; /** Since you 
           icon={<Glyph name="mail" size={26} />}
           title="Your first report arrives Monday"
           text={`I email it to ${data.email}. No login needed to read it.`}
-          bullets={["What I published, on every channel", "Which AIs name you, and what changed", "Google searches that moved"]}
+          bullets={["Everything I published, by channel", "Which AIs name you now", "Google searches that moved"]}
         />
       ) : (
         <>
@@ -99,7 +99,7 @@ export function ReportsView({ data, proof }: { data: ReportsData; /** Since you 
                 <div className="xp-eng__lbl">Latest week</div>
                 <h2 className="xp-week__t">Week of {fmtWeek(latest.at)}</h2>
               </div>
-              {latest.emailed ? <Pill tone="ok" dot>Emailed to you</Pill> : <Pill tone="idle">Not emailed</Pill>}
+              {latest.emailed ? <Pill tone="ok" dot>Emailed to you</Pill> : <Pill tone="idle">Saved here</Pill>}
             </div>
             <WeekBody w={latest} />
           </section>
@@ -107,7 +107,7 @@ export function ReportsView({ data, proof }: { data: ReportsData; /** Since you 
           {past.length > 0 && (
             <>
               <SectionHeader title="Earlier weeks" />
-              <List card label="Earlier weekly reports">
+              <List card label="Earlier Monday reports">
                 {past.map((w) => <ListRow key={w.id} title={`Week of ${fmtWeek(w.at)}`} meta={weekLine(w)} onClick={() => setOpen(w)} />)}
               </List>
             </>
@@ -115,7 +115,7 @@ export function ReportsView({ data, proof }: { data: ReportsData; /** Since you 
         </>
       )}
 
-      <Sheet open={!!open} onClose={() => setOpen(null)} eyebrow="Weekly report" title={open ? `Week of ${fmtWeek(open.at)}` : ""}>
+      <Sheet open={!!open} onClose={() => setOpen(null)} eyebrow="Monday report" title={open ? `Week of ${fmtWeek(open.at)}` : ""}>
         {open && <WeekBody w={open} />}
       </Sheet>
     </>

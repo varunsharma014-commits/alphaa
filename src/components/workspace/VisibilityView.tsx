@@ -24,7 +24,7 @@ export function VisibilityView({ data, action }: { data: VisibilityData; action:
     <>
       <PageHeader
         title="AI search"
-        sub="What ChatGPT, Claude, Perplexity and Gemini tell customers who ask for a business like yours."
+        sub="What the four AIs say when customers ask for a business like yours. I check every week and write the pages that get you named."
         meta={data.lastAt ? <span><When at={data.lastAt} mode="ago" prefix="Last checked " fallback="" /> · I check again every week</span> : undefined}
         actions={never ? undefined : action}
       />
@@ -33,20 +33,20 @@ export function VisibilityView({ data, action }: { data: VisibilityData; action:
         <EmptyState
           hero
           icon={<Glyph name="spark" size={26} />}
-          title="I haven’t asked the AIs about you yet"
-          text="I ask all four the questions your customers type and show you exactly what each one answers."
-          bullets={["Whether each AI names you", "Who it names today", "The pages it cites"]}
+          title="Ready for your first AI check"
+          text="Tap below and I’ll ask all four AIs what your customers ask. You’ll read every answer, word for word."
+          bullets={["See which AIs name you", "See who they name today", "See the pages they use"]}
           actions={action}
         />
       ) : (
         <>
           <StatRow>
             <StatTile label="AIs that name you" value={naming ? `${naming} of 4` : "Working on all 4"} delta={delta} hint={naming ? `${data.checked} of 4 checked` : "I’m writing the pages that change it"} />
-            <StatTile label="Answers that name you" value={data.share.last != null ? `${data.share.last}%` : null} delta={shareDelta} hint={data.share.answers ? `Latest week, ${data.share.answers} answers` : "Shown after two weekly checks"} empty="Not measured yet" />
-            <StatTile label="Your site as a source" value={data.totalCitations ? `${data.ownCited} of ${data.totalCitations}` : null} hint={data.totalCitations ? "Pages the AIs cited in my latest check" : "Saved from my next weekly check"} href={data.totalCitations ? "/dashboard/citations" : undefined} />
+            <StatTile label="Answers that name you" value={data.share.last != null ? `${data.share.last}%` : null} delta={shareDelta} hint={data.share.answers ? `Latest week, ${data.share.answers} answers` : "Starts after two weekly checks"} empty="Not measured yet" />
+            <StatTile label="Your site as a source" value={data.totalCitations ? `${data.ownCited} of ${data.totalCitations}` : null} hint={data.totalCitations ? "Pages the AIs used in my latest check" : "Starts with my next weekly check"} href={data.totalCitations ? "/dashboard/citations" : undefined} />
           </StatRow>
 
-          <SectionHeader title="Each AI" sub="Tap one to see every question I asked it." />
+          <SectionHeader title="What each AI says" sub="Tap one for every question I asked it and the pages it used." />
           <div className="xp-eng-grid">
             {data.cards.map((c) => <EngineCard key={c.engine} card={c} href={`/dashboard/visibility/${c.engine}`} />)}
           </div>
@@ -54,22 +54,22 @@ export function VisibilityView({ data, action }: { data: VisibilityData; action:
       )}
 
       <SectionHeader
-        title="Share of voice"
-        sub={data.sov ? "How often the AIs name you, next to the competitors they name most." : "How many of the four AIs named you at each weekly check."}
-        end={<Button size="sm" href="/dashboard/citations">Where AI gets its answers</Button>}
+        title="You, next to your competitors"
+        sub={data.sov ? "How often the AIs name you, next to the competitors they name most." : "How many of the four AIs named you, week by week."}
+        end={<Button size="sm" href="/dashboard/citations">See the pages behind the answers</Button>}
       />
       {data.sov ? (
         <section className="xp-card">
           <ShareOfVoiceChart data={data.sov} />
-          {data.share.last === 0 && <p className="xp-note">Your line starts at 0%. It moves the first time an AI names you. I’m writing the pages for that now.</p>}
+          {data.share.last === 0 && <p className="xp-note">Your line moves the first time an AI names you. I’m writing the pages for that now.</p>}
         </section>
       ) : data.trend.length >= 2 ? (
         <section className="xp-card">
           <VisibilityTrend points={data.trend} />
-          <p className="xp-note">Your comparison with competitors starts after two weekly question checks ({data.sovWeeks} so far).</p>
+          <p className="xp-note">Your side by side with competitors starts after two weekly checks. I have {data.sovWeeks} so far.</p>
         </section>
       ) : (
-        <EmptyState title="Your trend starts after two weekly checks" text={`I have ${Math.max(data.sovWeeks, data.trend.length)} so far. I ask again every week.`} />
+        <EmptyState title="Your trend starts after two weekly checks" text={`I have ${Math.max(data.sovWeeks, data.trend.length)} so far, and I ask again every week.`} />
       )}
     </>
   )

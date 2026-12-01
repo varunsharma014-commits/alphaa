@@ -26,13 +26,13 @@ function QuestionRow({ q, name }: { q: EngineQuestion; name: string }) {
       {q.state === "named" && q.quote && <p className="xp-eng__quote">{q.quote}</p>}
       {q.others.length > 0 && (
         <div>
-          <div className="xp-eng__lbl">{q.state === "named" ? "Also named" : `${name} named instead`}</div>
+          <div className="xp-eng__lbl">{q.state === "named" ? "Also named" : "Who it names today"}</div>
           <div className="xp-chips">{q.others.map((n) => <span key={n} className="ax-chip">{n}</span>)}</div>
         </div>
       )}
       {q.cited.length > 0 && (
         <div>
-          <div className="xp-eng__lbl">Pages it cited</div>
+          <div className="xp-eng__lbl">Pages it used</div>
           <div className="xp-site__pages">
             {q.cited.map((p) => {
               const l = pageLabel(p)
@@ -51,6 +51,7 @@ export function EngineDetailView({ data, action }: { data: EngineDetail; action:
   const asked = data.questions.filter((q) => q.state !== "error")
   const named = asked.filter((q) => q.state === "named").length
   const quote = answerExcerpt(c)
+  const fresh = c.state === "unknown" && !asked.length
 
   return (
     <>
@@ -59,22 +60,23 @@ export function EngineDetailView({ data, action }: { data: EngineDetail; action:
         pill={verdictPill(c.state)}
         sub={`Every customer question I asked ${data.name}, what it answered and the pages it used.`}
         meta={<><Link className="ax-lnk" href="/dashboard/visibility">← All four AIs</Link>{c.at && <span><When at={c.at} mode="ago" prefix="Asked " fallback="" />{data.source ? ` · from ${data.source}` : ""}</span>}</>}
-        actions={<>{action}<Button variant="primary" href="/dashboard/sandbox">Ask it yourself</Button></>}
+        actions={<>{action}<Button variant={fresh ? "secondary" : "primary"} href="/dashboard/sandbox">Ask the AIs a question</Button></>}
       />
 
-      {c.state === "unknown" && !asked.length ? (
+      {fresh ? (
         <EmptyState
           hero
           icon={<Glyph name="spark" size={26} />}
-          title={`I haven’t asked ${data.name} yet`}
-          text="My weekly check runs on Wednesday. You can also ask it a question right now."
-          bullets={["Whether it names you", "Who it names instead", "The pages it cites"]}
+          title={`${data.name} is up next`}
+          text="My weekly check runs on Wednesday. Want its answer today? Tap below and ask it anything a customer would."
+          bullets={["See if it names you", "See who it names today", "See the pages it uses"]}
+          actions={<Button variant="primary" href="/dashboard/sandbox">Ask it now</Button>}
         />
       ) : (
         <>
           <StatRow>
-            <StatTile label={`Questions where ${data.name} names you`} value={asked.length ? `${named} of ${asked.length}` : null} hint={data.questionsAt ? <When at={data.questionsAt} mode="ago" prefix="Weekly questions, asked " fallback="Weekly questions" /> : "From my next weekly check"} />
-            <StatTile label="Pages it cited" value={c.citedPages ?? null} hint={c.citedPages != null ? "Across my newest weekly questions" : "Saved from my next weekly check"} />
+            <StatTile label={`Questions where ${data.name} names you`} value={asked.length ? `${named} of ${asked.length}` : null} hint={data.questionsAt ? <When at={data.questionsAt} mode="ago" prefix="Weekly questions, asked " fallback="Weekly questions" /> : "Starts with my next weekly check"} />
+            <StatTile label="Pages it used" value={c.citedPages ?? null} hint={c.citedPages != null ? "Across my newest weekly questions" : "Starts with my next weekly check"} />
           </StatRow>
 
           {c.state !== "unknown" && (c.question || quote) && (
@@ -93,12 +95,12 @@ export function EngineDetailView({ data, action }: { data: EngineDetail; action:
           {data.questions.length ? (
             <section className="xp-card flush">{data.questions.map((q) => <QuestionRow key={q.q} q={q} name={data.name} />)}</section>
           ) : (
-            <EmptyState title="Your questions show up after my next weekly check" text="On Wednesday I ask every customer question and save each answer and the pages it used. You can also ask one now." actions={<Button variant="primary" href="/dashboard/sandbox">Ask it now</Button>} />
+            <EmptyState title="Every question lands here on Wednesday" text="That’s when I ask each customer question and save the answer and the pages behind it. Want one today? Ask it now." actions={<Button variant="primary" href="/dashboard/sandbox">Ask it now</Button>} />
           )}
 
           {data.sites.length > 0 && (
             <>
-              <SectionHeader title="Sites it leans on" sub="The sites it cited most in my latest check." end={<Button size="sm" href={`/dashboard/citations#${data.engine}`}>Every source</Button>} />
+              <SectionHeader title="Sites it leans on" sub="The sites it used most in my latest check. A page of yours here is how you get named." end={<Button size="sm" href={`/dashboard/citations#${data.engine}`}>Every source</Button>} />
               <List card label={`Sites ${data.name} cited`}>
                 {data.sites.map((s) => <ListRow key={s.site} title={s.site} meta={s.kindLabel} chevron={false} end={<span className="xp-num">{s.count} {s.count === 1 ? "page" : "pages"}</span>} />)}
               </List>

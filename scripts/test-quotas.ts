@@ -122,7 +122,7 @@ async function main() {
     const growth = quotaMessage("content_piece:gbp", "week", 6, "growth", now)
     assert.equal(growth, "I've made your 6 Google posts for this week. More opens on Monday.")
     const ai = quotaMessage("ai_cost_usd", "day", 4, "pro", now)
-    assert.match(ai, /^I've done all the work your plan covers today, so I'm pausing new writing and research until tomorrow, or move to Growth for more\./)
+    assert.match(ai, /^I've done everything your plan includes today\. New writing and research start again tomorrow, or move to Growth for more\./)
     assert.doesNotMatch(ai, /\$/) // never money in the owner's words
     assert.match(quotaMessage("content_piece:email", "month", 0, "starter", now), /doesn't include customer emails yet, or move to Pro/)
   })

@@ -17,7 +17,7 @@ import {
 
 export const dynamic = "force-dynamic"
 
-const OG_DESCRIPTION = "Verified AI-visibility win, tracked by alphaa"
+const OG_DESCRIPTION = "Verified AI search win, tracked by alphaa"
 const OG_MILESTONE = "Verified milestone, tracked by alphaa"
 // Milestones (lib/wins.ts processMilestones) that are not about AI answers get the plain label.
 const NOT_AI = ["first_lead", "rating_up", "replies", "posts", "reach", "page_one", "months"]
@@ -100,7 +100,7 @@ export default async function PublicWinPage({
             </div>
 
             <p className="wn3-eyebrow">
-              {isPlainMilestone(win.metadata) ? "Verified milestone" : "Verified AI-visibility win"}
+              {isPlainMilestone(win.metadata) ? "Verified milestone" : "Verified AI search win"}
             </p>
 
             <p className="wn3-biz">{businessName}</p>
@@ -120,7 +120,7 @@ export default async function PublicWinPage({
           <div className="wn3-hook">
             <p>
               Want an AI agent running your marketing too? Start with a free check of whether
-              ChatGPT, Claude, Gemini and Perplexity recommend your business.
+              ChatGPT, Claude, Gemini and Perplexity name your business.
             </p>
             <div className="v3-btns">
               <Link className="v3-btn" href="/start">

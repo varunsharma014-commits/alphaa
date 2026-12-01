@@ -16,7 +16,7 @@ const PLATFORMS: Platform[] = [
       "If your theme has a header scripts box (plugins like Insert Headers and Footers add one), paste the code there.",
       "Otherwise open Appearance, Theme File Editor, header.php, and paste the code just before the </head> line. Save.",
     ],
-    caveat: "A theme update can overwrite header.php. If that sounds risky, send it to whoever manages your site.",
+    caveat: "A theme update can overwrite header.php. Prefer not to risk it? Send it to your web person.",
   },
   {
     id: "shopify",
@@ -62,7 +62,7 @@ const PLATFORMS: Platform[] = [
     steps: [
       "Find where your site’s page header is set: a template file, or a custom code or header scripts area in your site tool.",
       "Paste the code so it sits just before the closing </head> tag.",
-      "Save and publish. Not sure where that is? Send it to whoever manages your website.",
+      "Save and publish. Not sure where that is? Send it to your web person.",
     ],
   },
 ]

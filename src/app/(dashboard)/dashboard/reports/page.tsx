@@ -8,7 +8,7 @@ import { getReportsData } from "@/lib/workspace/reports"
 import { ReportsView } from "@/components/workspace/ReportsView"
 import { getProofReport } from "@/lib/workspace/proof"
 
-export const metadata = { title: pageTitle("Weekly reports") }
+export const metadata = { title: pageTitle("Monday reports") }
 
 export default async function ReportsPage() {
   const { userId: clerkId } = await auth()

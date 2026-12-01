@@ -8,14 +8,14 @@ import type { BrandKit } from "@/lib/brand-kit"
 export function brandMessages(b: BrandKit | null | undefined, sample: string | null): Message[] {
   if (!b) {
     return [agent([
-      { kind: "text", text: "I couldn’t read your logo and colours from your website yet." },
+      { kind: "text", text: "Let’s set your logo and colours. Your website didn’t give me enough to read them." },
       { kind: "chips", items: [{ label: "Read my site again", action: { type: "agent-op", endpoint: "voice", body: { op: "brand-read" } } }, colorChip(), logoChip()] },
     ], "vc-brand")]
   }
   const colors = Array.from(new Set([...(b.primary ? [b.primary] : []), ...b.colors])).slice(0, 4)
   return [agent([
     { kind: "text", text: "Every post will look like it came from you.", big: true },
-    { kind: "text", text: `${b.logo ? "I found your logo" : "I didn’t find a logo"}${b.primary ? ` and your main colour, ${b.primary}` : ""}${b.font ? `. Your site uses the ${b.font} font` : ""}. Every social image I make uses them, with a short headline people get in two seconds while they scroll.` },
+    { kind: "text", text: `${b.logo ? "I found your logo" : "I didn’t find a logo"}${b.primary ? ` and your main colour, ${b.primary}` : ""}${b.font ? `. Your site uses the ${b.font} font` : ""}. Every social image I make carries them, with a headline people get in two seconds.` },
     ...(sample ? [{ kind: "doc", title: "How your social images will look", meta: b.source === "owner" ? "your choices" : "from your website", image: sample, square: true, text: "" } as const] : []),
     { kind: "text", text: "Main colour" },
     { kind: "chips", items: [
@@ -35,7 +35,7 @@ export function brandMessages(b: BrandKit | null | undefined, sample: string | n
 
 function logoVersionsChip(b: BrandKit): Chip {
   return { label: b.logos?.onDark || b.logos?.onLight || b.logos?.icon ? "Change logo versions" : "Add logo versions", action: { type: "agent-op", endpoint: "voice", body: { op: "brand-logos" }, form: {
-    text: "Got other versions of your logo? Paste a link to each one you have (PNG, JPG or SVG). I use the right one on light and dark images. Leave a box empty to remove that version.",
+    text: "Got other versions of your logo? Paste a link to each one (PNG, JPG or SVG) and I’ll use the right one on light and dark images. An empty box removes that version.",
     fields: [
       { name: "onDark", label: "Logo for dark backgrounds (often white)", type: "url", value: b.logos?.onDark ?? "", placeholder: "https://…/logo-white.png" },
       { name: "onLight", label: "Logo for light backgrounds", type: "url", value: b.logos?.onLight ?? "", placeholder: "https://…/logo-dark.png" },
@@ -65,7 +65,7 @@ export function guardrailsMessages(g: { banned: string[]; hashtags: string[]; pl
     { kind: "text", text: "Your brand rules" },
     items.length
       ? { kind: "receipt", title: "I follow these in everything I write", items }
-      : { kind: "text", text: "Words I should never use, things I should always say, your hashtags and any disclaimer you need. I check every draft against them, and rewrite any that break one." },
+      : { kind: "text", text: "Tell me the words to avoid, the things to always say and your hashtags. I check every draft against them and rewrite any that slip." },
     { kind: "chips", items: [{ label: items.length ? "Edit my brand rules" : "Set my brand rules", action: { type: "link", href: "/dashboard/settings/business#brand-rules" } }] },
   ], "vc-rules")]
 }
@@ -105,8 +105,8 @@ export function voiceRunMessage(): Message {
 export function voiceMessages(v: Voice | null | undefined): Message[] {
   if (!v) {
     return [agent([
-      { kind: "text", text: "I couldn’t read enough of your writing to learn your voice.", big: true },
-      { kind: "text", text: "Tell me in your own words how you like to sound, or add your website in your business details and I’ll read it." },
+      { kind: "text", text: "Tell me how you like to sound.", big: true },
+      { kind: "text", text: "Your website didn’t give me enough of your writing to learn from. Describe your voice in your own words and I’ll write that way everywhere." },
       { kind: "chips", items: [customChip("Describe my voice"), { label: "Try reading my site again", action: { type: "agent-op", endpoint: "voice", body: { op: "learn" } } }] },
     ], "vc-none")]
   }
@@ -121,7 +121,7 @@ export function voiceMessages(v: Voice | null | undefined): Message[] {
   ], "vc-now"))
 
   const blocks: Block[] = [
-    { kind: "text", text: v.pickedAt ? "Your posts, emails, ads and review replies use the one marked “using this”. Switch any time." : "Pick the one that sounds most like you. It’s how your posts, emails, ads and review replies will read. Until you choose, I use the first one." },
+    { kind: "text", text: v.pickedAt ? "Your posts, emails, ads and review replies use the one marked “using this”. Switch any time." : "Pick the one that sounds most like you, and your posts, emails, ads and review replies will all read that way. I’ll use the first until you choose." },
   ]
   for (const [i, o] of v.options.entries()) {
     const on = v.chosen === o.id
@@ -137,7 +137,7 @@ export function voiceMessages(v: Voice | null | undefined): Message[] {
 
   const langs = Array.from(new Set([v.detected.language, ...(lang !== v.detected.language ? [lang] : []), ...(v.detected.language === "English" ? [] : ["English"])]))
   out.push(agent([
-    { kind: "text", text: "Fine-tune it. Each one is a single tap." },
+    { kind: "text", text: "Fine tune it. Each choice is a single tap." },
     { kind: "text", text: "Language" },
     { kind: "chips", items: [
       ...langs.map((l) => op({ op: "style", key: "language", value: l }, l, lang === l)),
@@ -158,7 +158,7 @@ export function voiceMessages(v: Voice | null | undefined): Message[] {
   ], "vc-style"))
 
   out.push(agent([
-    { kind: "text", text: `Last read ${new Date(v.analyzedAt).toLocaleDateString("en-US", { month: "long", day: "numeric" })}. If your website changes, I can read it again and keep your choices.` },
+    { kind: "text", text: `Last read ${new Date(v.analyzedAt).toLocaleDateString("en-US", { month: "long", day: "numeric" })}. When your website changes, I can read it again and keep your choices.` },
     { kind: "chips", items: [{ label: "Read my site again", action: { type: "agent-op", endpoint: "voice", body: { op: "learn" } } }] },
   ], "vc-again"))
   return out

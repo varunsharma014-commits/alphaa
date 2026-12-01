@@ -144,8 +144,8 @@ export function StepsBlock({ items, done, ticker }: { items: string[]; done?: nu
 const VERDICT_TEXT = {
   found: "Named you",
   partial: "Sometimes",
-  missing: "Didn’t name you",
-  unknown: "Not checked yet",
+  missing: "Not yet",
+  unknown: "Check coming up",
 } as const
 
 export function VerdictsBlock({ items }: { items: Extract<Block, { kind: "verdicts" }>["items"] }) {

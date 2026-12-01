@@ -12,7 +12,7 @@ export function socialMessages(o: { growth: boolean; accounts: SocialAccount[]; 
   if (!o.growth) {
     return [agent([
       { kind: "text", text: "Your social media, handled every week.", big: true },
-      { kind: "text", text: "On the Pro plan I connect to your Facebook, Instagram and LinkedIn, write posts in your voice with images in your brand colours, and post them on schedule." },
+      { kind: "text", text: "On Pro I write your posts in your voice, with your brand on every image, and post them on schedule. You approve each one, or let Autopilot handle it." },
       { kind: "chips", items: [{ label: "See the Pro plan", action: { type: "link", href: "/dashboard/upgrade?plan=pro" }, primary: true }] },
     ], "so-upgrade")]
   }
@@ -27,10 +27,10 @@ export function socialMessages(o: { growth: boolean; accounts: SocialAccount[]; 
   if (o.accounts.length) {
     blocks.push({ kind: "sources", items: o.accounts.map((a) => ({ name: a.name, detail: `${PLATFORM_NAME[a.platform]}${a.handle && !a.name.includes(a.handle) ? ` · @${a.handle}` : ""}`, status: a.status === "active" ? "Connected" : "Reconnect", ok: a.status === "active" })) })
   } else {
-    blocks.push({ kind: "text", text: "One secure click each. You log in on the platform itself; I never see your password, and you can disconnect any time." })
+    blocks.push({ kind: "text", text: "One secure click each. You log in on the platform itself, so I never see your password, and you can disconnect any time." })
   }
   if (ready.length) blocks.push({ kind: "chips", items: ready.map((p, i) => ({ label: o.accounts.some((a) => (p === "meta" ? a.platform === "facebook" || a.platform === "instagram" : p === "linkedin_pages" ? a.platform === "linkedin" && a.extra?.kind === "organization" : p === "linkedin" ? a.platform === "linkedin" && a.extra?.kind !== "organization" : a.platform === p)) ? `Reconnect ${PROVIDER_NAME[p]}` : `Connect ${PROVIDER_NAME[p]}`, primary: i === 0 && !o.accounts.length, action: { type: "link", href: `/api/social/connect/${p}` } })) })
-  if (soon.length) blocks.push({ kind: "text", text: `${soon.map((p) => PROVIDER_NAME[p]).join(", ")}: coming soon. Until then, I write the posts and you copy them with one tap.` })
+  if (soon.length) blocks.push({ kind: "text", text: `${soon.map((p) => PROVIDER_NAME[p]).join(", ")}: coming soon. For now I write the posts and one tap copies them.` })
   out.push(agent(blocks, "so-accounts"))
 
   const byId = new Map(o.accounts.map((a) => [a.id, a]))
@@ -39,9 +39,9 @@ export function socialMessages(o: { growth: boolean; accounts: SocialAccount[]; 
   const sent = o.posts.filter((p) => p.status === "published").slice(0, 5)
 
   if (open.length) {
-    out.push(agent([{ kind: "text", text: open.some((p) => p.status === "draft") ? "Posts waiting for you, and what’s coming up:" : "Coming up:" }], "so-queue-h"))
+    out.push(agent([{ kind: "text", text: open.some((p) => p.status === "draft") ? "Ready for your OK, and what’s going out next:" : "Going out next:" }], "so-queue-h"))
     for (const p of open) {
-      const meta = p.status === "draft" ? "needs your OK" : p.status === "scheduled" ? `scheduled ${when(p.scheduledFor)}` : p.status === "partial" ? "posted to some accounts" : "didn’t post · open it to try again"
+      const meta = p.status === "draft" ? "needs your OK" : p.status === "scheduled" ? `scheduled ${when(p.scheduledFor)}` : p.status === "partial" ? "posted to some accounts" : "didn’t post · tap Try again"
       const blocks: Block[] = [{ kind: "doc", title: p.title ?? "Social post", meta: `${meta} · ${where(p)}`, text: p.text, image: p.imageId ? imageUrl(p.imageId) : undefined, square: true }]
       const errs = (p.results ?? []).filter((r) => !r.ok)
       if (errs.length) blocks.push({ kind: "text", text: errs.map((r) => `${PLATFORM_NAME[r.platform]}: ${r.error}`).join(" · ") })
@@ -54,14 +54,14 @@ export function socialMessages(o: { growth: boolean; accounts: SocialAccount[]; 
       out.push(agent(blocks, `so-p-${p.id}`))
     }
   } else if (o.accounts.length) {
-    out.push(agent([{ kind: "text", text: "Your queue is clear. I write your next posts with this week’s marketing. Want them today? Say “run my marketing for this week”." }], "so-queue-h"))
+    out.push(agent([{ kind: "text", text: "You’re all caught up. Your next posts come with this week’s marketing. Want them today? Say “run my marketing for this week”." }], "so-queue-h"))
   }
 
   if (sent.length) {
     const numbers = (p: SocialPost) => (p.results ?? []).map((r) => (r.ok && r.stats ? `${PLATFORM_NAME[r.platform]}: ${statsLine(r.stats, r.platform)}` : null)).filter(Boolean).join(" · ")
     const profileOnly = sent.some((p) => (p.results ?? []).some((r) => r.ok && r.platform === "linkedin" && byId.get(r.accountId)?.extra?.kind !== "organization"))
     out.push(agent([{ kind: "receipt", title: "Recently posted", items: sent.map((p) => { const n = numbers(p); return `${when(p.publishedAt)} · ${where(p)} · ${(p.title ?? p.text).slice(0, 70)}${n ? ` · ${n}` : ""}` }) },
-      ...(profileOnly ? [{ kind: "text" as const, text: "LinkedIn doesn’t share numbers for posts on a personal profile. Connect your company page and I’ll show views, likes and comments for each post." }] : []), { kind: "chips", items: sent.flatMap((p) => (p.results ?? []).filter((r) => r.ok && r.url).slice(0, 1).map((r) => ({ label: `See it on ${PLATFORM_NAME[r.platform]}`, action: { type: "link" as const, href: r.url! } }))).slice(0, 4) }], "so-sent"))
+      ...(profileOnly ? [{ kind: "text" as const, text: "Connect your LinkedIn company page and I’ll show views, likes and comments for each post. LinkedIn keeps personal profile numbers to itself." }] : []), { kind: "chips", items: sent.flatMap((p) => (p.results ?? []).filter((r) => r.ok && r.url).slice(0, 1).map((r) => ({ label: `See it on ${PLATFORM_NAME[r.platform]}`, action: { type: "link" as const, href: r.url! } }))).slice(0, 4) }], "so-sent"))
   }
 
   if (o.accounts.length) out.push(agent([{ kind: "chips", items: o.accounts.map((a) => op({ op: "disconnect", id: a.id }, `Disconnect ${a.name}`)) }], "so-manage"))

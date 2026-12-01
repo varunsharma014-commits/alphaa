@@ -9,12 +9,12 @@ export const SUPPORT = "hi@alphaa.app"
 export const ERRORS = {
   signed_out: "You’ve been signed out. Sign in and you’re right back here.",
   bad_request: "I didn’t get that. Nothing changed. Try once more.",
-  not_found: "I can’t find that any more. Refresh the page to see what’s there now.",
+  not_found: "That one has moved or been removed. Refresh the page to see what’s there now.",
   no_account: `I can’t find your account on this login. Sign out and back in, or email ${SUPPORT}.`,
-  role: "Your role on this brand can’t do that. Ask the owner or an admin.",
-  no_listing: "Your Google listing isn’t connected yet. Connect Google and I’ll post this.",
-  no_website: "I don’t have your website address yet. Add it in Settings and I’ll get started.",
-  no_billing: "There’s no paid plan on this account yet. Pick a plan and billing opens here.",
+  role: "Your role on this business doesn’t include that. Ask the owner or an admin.",
+  no_listing: "Connect your Google listing and I’ll post this for you.",
+  no_website: "Add your website address in Settings and I’ll get started.",
+  no_billing: "Pick a plan and billing opens right here.",
   google: "I couldn’t reach Google just now. Nothing changed. Try again in a minute.",
   google_post: "Google didn’t take the post this time. It’s still saved as a draft. Try again in a minute.",
   meta: "I couldn’t reach Meta just now. Nothing changed. Try again in a minute.",
@@ -27,7 +27,7 @@ export const ERRORS = {
   send: "The email didn’t send. Nothing went out. Try again in a minute.",
   connect: "That didn’t connect. Nothing changed. Try again, or I can email your web person the steps.",
   offline: "I can’t reach the internet from here. Check your connection and try again.",
-  busy: "I’m doing a lot for you right now. Give me a minute and try again.",
+  busy: "I’m in the middle of a lot for you right now. Give me a minute and try again.",
   unknown: `Something went wrong on my side. Nothing changed. Try again, or tell me at ${SUPPORT}.`,
 } as const
 

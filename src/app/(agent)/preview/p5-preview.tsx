@@ -66,7 +66,7 @@ export const P5_PAGES: Record<string, (empty: boolean, asked?: string | null) =>
   engine: (empty) => <EngineDetailView data={engine(empty)} action={fakeBtn("Check again now")} />,
   sandbox: () => (
     <>
-      <PageHeader title="Ask the AIs" sub="Ask any question a customer might ask and see what ChatGPT, Claude, Perplexity and Gemini answer right now." />
+      <PageHeader title="Ask the AIs" sub="Type what a customer would ask and see what the four AIs answer right now. I ask your tracked questions the same way every week." />
       <SandboxClient businessName="Sample Dental" placeholder="Best family dentist in Sampleton?" initialRemaining={18} limit={20} questions={["Which family dentist near me is open on Saturdays?", "How much is a cleaning without insurance?", "Best dentist for nervous patients nearby?"]} />
     </>
   ),

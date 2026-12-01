@@ -318,7 +318,7 @@ export function quotaMessage(kind: QuotaKind, period: Period, limit: number, pla
   const when = reopens(period, now)
   const hint = upgradeHint(kind, period, plan)
   if (kind === "ai_cost_usd" || kind === "data_usd") {
-    return `I've done all the work your plan covers ${PERIOD_WORD[period]}, so I'm pausing new writing and research until ${when.replace(/^on /, "")}${hint}. Everything already made is safe.`
+    return `I've done everything your plan includes ${PERIOD_WORD[period]}. New writing and research start again ${when}${hint}. Everything I've made is safe.`
   }
   const [one, many] = NOUN[kind]
   const n = limit === 1 ? `1 ${one}` : `${limit.toLocaleString("en-US")} ${many}`

@@ -39,6 +39,8 @@ const RULES = [
   { re: /["'`>](No posts yet|No [A-Za-z${} ]{0,24}posts yet|No Google reviews yet|No social accounts connected yet|No account yet["'`<]? ?:|Waiting for a time|Draft discarded|Nothing waiting)/, why: "empty framing (voice guide): say what is ready to happen and what the next tap does" },
   // Voice guide (docs/voice-guide.md, 2026-12-01): momentum, never emptiness. Email & Flows + Ads retired these.
   { re: /["'`>]No (emails|ad plan|changes|published posts) yet|["'`>]Not (set|tracked yet|picked|shared)["'`<]|\bk: "(Goes to|I write|Waits for|Sent by)"|Nothing handed over yet|The monthly note/, why: "voice guide: say what's ready to happen and what the next tap does (no empty-state or fragment labels)" },
+  // Voice guide (docs/voice-guide.md rule 1, 2026-12-01): momentum, never emptiness. AI search, reports, vault and chat phrasings retired in the voice pass.
+  { re: /["'`>][^"'`<\n]*(I haven’t (asked|checked|looked at|found)|I can’t see your|I don’t have your|No sources came back|No mentions yet|No Google reviews on your listing yet|Setting up your first pass)/, why: "emptiness framing (voice guide rule 1): say what is ready to happen and what the next tap does" },
   { re: /error:\s*["'`](Unauthorized|Bad request|Invalid (JSON|input|request)|User not found|Not found|No GMB account connected|Failed to [^"'`]*)["'`]/, why: "raw error: answer with apiError(code) from lib/api-error.ts (sentences live in lib/errors.ts)" },
   { re: /\.error (\?\?|\|\|) ["'`][^"'`]/, why: "show errors through friendlyError(x.error, fallback) from lib/errors.ts" },
 ]

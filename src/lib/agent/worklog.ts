@@ -41,7 +41,7 @@ export async function workMessages(userId: string): Promise<Message[]> {
   if (!items.length) {
     return [agent([
       { kind: "text", text: `My next check is on ${next}.`, big: true },
-      { kind: "text", text: "I’ll ask ChatGPT, Gemini, Claude and Perplexity about you again, and every step I take shows up here as I do it." },
+      { kind: "text", text: "I’ll ask the four AIs about you again then. Every step I take shows up here as I do it." },
     ], "wk-empty")]
   }
   const byDay = new Map<string, WorkItem[]>()
@@ -51,7 +51,7 @@ export async function workMessages(userId: string): Promise<Message[]> {
   }
   const msgs: Message[] = [agent([
     { kind: "text", text: `I did ${items.length} ${items.length === 1 ? "thing" : "things"} for you in the last two weeks, so you didn’t have to.`, big: true },
-    { kind: "text", text: "Tap a day to see each step. New work shows up in this chat as I do it." },
+    { kind: "text", text: "Tap a day to see each step. New work lands in this chat as I do it." },
   ], "wk-head")]
   let i = 0
   for (const [day, list] of byDay) {

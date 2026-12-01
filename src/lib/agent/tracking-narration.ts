@@ -15,7 +15,7 @@ export function upgradeMessages(): Message[] {
   return [
     agent([
       { kind: "text", text: "Know exactly which marketing brings you customers.", big: true },
-      { kind: "text", text: "On the Pro plan I count every call, email and form your website gets, so you can see which marketing brings people in." },
+      { kind: "text", text: "On Pro I count every call, email and form your website gets, so you see which marketing brings people in." },
       { kind: "chips", items: [{ label: "See the Pro plan", action: { type: "link", href: "/dashboard/upgrade?plan=pro" }, primary: true }] },
     ], "trk-upgrade"),
   ]
@@ -60,14 +60,14 @@ export async function trackingMessages(user: User, opts: { fresh?: boolean } = {
   if (!t?.on || (!t.ga4 && !t.pixel)) {
     const blocks: Block[] = [
       { kind: "text", text: "Stop guessing which marketing works.", big: true },
-      { kind: "text", text: "Once every call, email and form from your website is counted, Google and Meta learn who your customers are and send you more people like them. I set it up in a few minutes." },
+      { kind: "text", text: "I count every call, email and form from your website, and Google and Meta learn to send you more people like them. Setup takes me a few minutes." },
     ]
     const line = check ? foundLine(check) : null
     if (line) blocks.push({ kind: "text", text: `${line} I’ll use what’s there and won’t add a second copy.` })
     const leads = check?.reachable ? leadsLine(check) : null
     if (leads) blocks.push({ kind: "text", text: leads })
-    else if (check && !check.reachable) blocks.push({ kind: "text", text: "I couldn’t open your website just now, so I’ll check what’s on it after you give me the IDs." })
-    blocks.push({ kind: "text", text: "I need two IDs. Both are in your accounts, and both are public (they’re in your page’s code, not passwords)." })
+    else if (check && !check.reachable) blocks.push({ kind: "text", text: "Your website didn’t open just now, so I’ll check what’s on it once I have your IDs." })
+    blocks.push({ kind: "text", text: "Two IDs and I can start. Both are in your accounts, and neither is a password." })
     blocks.push({ kind: "receipt", title: "Where to find them", items: [
       "Google Analytics: Admin → Data streams → your website → Measurement ID (starts with G-)",
       "Meta Pixel: Meta Events Manager → Data sources → your pixel → Pixel ID (a long number)",
@@ -103,7 +103,7 @@ export async function trackingMessages(user: User, opts: { fresh?: boolean } = {
   if (tagMissing) {
     const snippet = `<script async src="${APP()}/tag.js?id=${user.id}"></script>`
     out.push(agent([
-      { kind: "text", text: "Paste this once into your website’s header (the part before </head>). After that I can change your tracking from here without anyone touching the site again." },
+      { kind: "text", text: "Paste this once into your website’s header (the part before </head>). From then on I manage your tracking from here, and nobody touches the site again." },
       { kind: "doc", title: "Your Alphaa tag", meta: "paste once", text: snippet },
       { kind: "chips", items: [
         { label: "Copy it", action: { type: "copy", text: snippet, done: "Copied. Paste it before </head> on every page (most site builders have a “custom code” box for the header)." }, primary: true },
@@ -173,7 +173,7 @@ function capiForm(): import("@/lib/agent/types").ChipAction {
 export function testMessages(link: string): Message[] {
   return [agent([
     { kind: "text", text: "Let’s make sure it really works.", big: true },
-    { kind: "text", text: "Open this link. It’s your own website with a test code on the end. A few seconds after it loads, it sends a test signal to Google Analytics and Meta. It doesn’t count as a lead. Then come back and tap “Check the test”." },
+    { kind: "text", text: "Open this link to your own website. It sends one test signal that doesn’t count as a lead. Then come back and tap “Check the test”." },
     { kind: "doc", title: "Your test link", meta: "works for 2 hours", text: link },
     { kind: "chips", items: [
       { label: "Open the test page", action: { type: "link", href: link }, primary: true },
@@ -188,13 +188,13 @@ const STATE = { yes: "Got it", no: "Didn’t arrive", unknown: "Couldn’t check
 /** What the test proved. */
 export function verifyMessages(r: TestResult, opts: { ga4: boolean; pixel: boolean }): Message[] {
   const rows = [
-    { name: "Your website ran the test", status: r.beacon === "yes" ? "Yes" : "Not yet", ok: r.beacon === "yes", detail: r.beacon === "yes" ? undefined : "I haven’t heard from the test page. Open the link, wait about 5 seconds on the page, then check again. If it still doesn’t come through, my tracking isn’t loading on that page." },
+    { name: "Your website ran the test", status: r.beacon === "yes" ? "Yes" : "Not yet", ok: r.beacon === "yes", detail: r.beacon === "yes" ? undefined : "Open the link, wait about 5 seconds on the page, then check again. If it still doesn’t arrive, my tracking isn’t loading on that page yet." },
     ...(opts.ga4 && r.ga4 ? [{ name: "Google Analytics", status: STATE[r.ga4.state], ok: r.ga4.state === "yes", detail: r.ga4.why }] : []),
     ...(opts.pixel && r.meta ? [{ name: "Meta", status: STATE[r.meta.state], ok: r.meta.state === "yes", detail: r.meta.why }] : []),
   ]
   const all = rows.every((x) => x.ok)
   return [agent([
-    { kind: "text", text: all ? "It works. Your leads are being counted." : r.beacon === "yes" ? "Your site sent the test. Here’s what arrived." : "The test hasn’t come through yet.", big: true },
+    { kind: "text", text: all ? "It works. Your leads are being counted." : r.beacon === "yes" ? "Your site sent the test. Here’s what arrived." : "Still waiting on the test.", big: true },
     { kind: "sources", items: rows },
     { kind: "chips", items: [
       { label: "Check again", action: op({ op: "verify" }), primary: !all },

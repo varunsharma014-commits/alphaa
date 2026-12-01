@@ -15,7 +15,7 @@ export function weekRunningMessage(run: WeekRun | null, id: string): Message {
 }
 
 export function weekDoneMessages(run: WeekRun, id: string, siteChips: (op: "post", extra: { title?: string; text?: string; draftId?: string; docId?: string }) => Chip[], again = false): Message[] {
-  if (run.status === "failed") return [agent([{ kind: "text", text: "I couldn’t finish this week’s marketing. Nothing was published. Tap Try again and I’ll pick it up from the start." }, { kind: "chips", items: [{ label: "Try again", action: { type: "ask", text: "Run my marketing for this week" }, primary: true }] }], `week-${id}`)]
+  if (run.status === "failed") return [agent([{ kind: "text", text: "I couldn’t finish this week’s marketing, and nothing was published. Tap Try again and I’ll start it fresh." }, { kind: "chips", items: [{ label: "Try again", action: { type: "ask", text: "Run my marketing for this week" }, primary: true }] }], `week-${id}`)]
   const out: Message[] = []
   out.push(agent([
     { kind: "text", text: again ? "Your marketing for this week is already done. Here it is." : "Your marketing for this week is done.", big: true },
@@ -24,7 +24,7 @@ export function weekDoneMessages(run: WeekRun, id: string, siteChips: (op: "post
   ], `week-${id}`))
   if (run.trends.length) {
     out.push(agent([
-      { kind: "text", text: "What your customers are paying attention to this week:" },
+      { kind: "text", text: "What your customers are paying attention to this week, and what I built the plan around:" },
       { kind: "sources", items: run.trends.map((t) => ({ name: t.title, detail: t.why, status: t.when ?? "", ok: true, href: t.url })) },
     ], `week-${id}-trends`))
   }

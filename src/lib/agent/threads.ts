@@ -78,7 +78,7 @@ const ENGINE_NAME: Record<string, string> = { chatgpt: "ChatGPT", gemini: "Gemin
 const askForReviews = (hasReviews: boolean): Message =>
   agent([
     { kind: "text", text: hasReviews ? "Want more of them? Reviews are one of the strongest things AI weighs before naming a business." : "Reviews are one of the strongest things AI weighs before naming a business, so let’s get you some." },
-    { kind: "text", text: "I write the request and you send it: as a draft in your own email platform, as a text from your phone, or on a QR card at your counter. Everyone gets the same friendly ask." },
+    { kind: "text", text: "I write the request and you send it your way: by email, by text or on a QR card at your counter. Everyone gets the same friendly ask." },
     { kind: "chips", items: [{ label: "Ask customers for reviews", action: { type: "review-ask" }, primary: true }] },
   ], "rv-ask")
 
@@ -108,7 +108,7 @@ async function buildThreadInner(topic: Topic, userId: string): Promise<Thread> {
           messages: [
             agent([
               { kind: "text", text: "Every review answered, in your voice.", big: true },
-              { kind: "text", text: "On the Pro plan I read every new Google review, write a reply in your voice and post it when you tap approve. Pro also covers your social media, Google posts and emails to past customers." },
+              { kind: "text", text: "On Pro I read every new Google review, write the reply in your voice and post it on your OK. Your social media, Google posts and customer emails come with it." },
               { kind: "chips", items: [{ label: "See the Pro plan", action: { type: "link", href: "/dashboard/upgrade?plan=pro" }, primary: true }] },
             ], "rv-upgrade"),
           ],
@@ -119,8 +119,8 @@ async function buildThreadInner(topic: Topic, userId: string): Promise<Thread> {
           autorun: [],
           messages: [
             agent([
-              { kind: "text", text: "I can’t see your Google reviews yet.", big: true },
-              { kind: "text", text: "Connect Google once and I’ll read every new review each day, draft a reply in your voice, and post it when you tap approve." },
+              { kind: "text", text: "Connect Google and I’ll answer every review.", big: true },
+              { kind: "text", text: "I’ll read each new review daily and draft the reply in your voice. You approve, I post." },
               { kind: "chips", items: [{ label: "Connect my Google listing", action: { type: "link", href: "/api/integrations/google/connect?go=1&want=listing" }, primary: true }] },
             ], "rv-connect"),
           ],
@@ -131,8 +131,8 @@ async function buildThreadInner(topic: Topic, userId: string): Promise<Thread> {
           autorun: [],
           messages: [
             agent([
-              { kind: "text", text: "You’re connected to Google. I just need to know which listing is yours.", big: true },
-              { kind: "text", text: "Pick it once and I’ll start drafting replies to your reviews." },
+              { kind: "text", text: "Google is connected. Pick your listing and I’ll start on your reviews.", big: true },
+              { kind: "text", text: "One tap, once. My first reply drafts follow right after." },
               { kind: "chips", items: [{ label: "Pick my listing", action: { type: "link", href: "/dashboard/settings/integrations" }, primary: true }] },
             ], "rv-pick"),
           ],
@@ -140,7 +140,7 @@ async function buildThreadInner(topic: Topic, userId: string): Promise<Thread> {
       }
       const reviews = await db.gmbReview.findMany({ where: { userId }, orderBy: { publishedAt: "desc" }, take: 30 })
       if (reviews.length === 0) {
-        return { autorun: [], messages: [agent([{ kind: "text", text: "No Google reviews on your listing yet.", big: true }, { kind: "text", text: "I check every day. The moment one arrives I’ll draft a reply for you here." }], "rv-none")] }
+        return { autorun: [], messages: [agent([{ kind: "text", text: "Ready for your first review.", big: true }, { kind: "text", text: "I check your listing every day. The moment a review arrives, my reply draft will be waiting here." }], "rv-none")] }
       }
       const waiting = reviews.filter((r) => !r.reply)
       // Google's own average and total for the listing; no rating line when Google gave none.
@@ -148,8 +148,8 @@ async function buildThreadInner(topic: Topic, userId: string): Promise<Thread> {
       const sum = listing?.v.avg != null ? `You have ${listing.v.count.toLocaleString("en-US")} ${listing.v.count === 1 ? "review" : "reviews"} averaging ${listing.v.avg.toFixed(1)}★. ` : ""
       const msgs: Message[] = [
         agent([
-          { kind: "text", text: waiting.length ? `${waiting.length} ${waiting.length === 1 ? "review is" : "reviews are"} waiting for a reply.` : "Every review has a reply.", big: true },
-          { kind: "text", text: `${sum}${waiting.length ? "I’ll draft each one. You approve, I post." : "I check daily and will draft the next one as soon as it lands."}` },
+          { kind: "text", text: waiting.length ? `${waiting.length} ${waiting.length === 1 ? "review is" : "reviews are"} waiting for a reply.` : "You’re all caught up. Every review has a reply.", big: true },
+          { kind: "text", text: `${sum}${waiting.length ? "Tap one and I’ll draft the reply. You approve, I post." : "I check daily and draft the next reply as soon as a review lands."}` },
         ], "rv-sum"),
       ]
       for (const r of waiting.slice(0, 6)) {
@@ -167,19 +167,19 @@ async function buildThreadInner(topic: Topic, userId: string): Promise<Thread> {
     // ── Site Schema & Code ────────────────────────────────────────────────
     case "site": {
       if (!site) {
-        return { autorun: [], messages: [agent([{ kind: "text", text: "I don’t have your website address yet.", big: true }, { kind: "text", text: "Add it once and I’ll read your site the way ChatGPT, Claude and Perplexity do, then write the fixes." }, { kind: "chips", items: [{ label: "Add my website", action: { type: "link", href: "/dashboard/settings/business" }, primary: true }] }], "st-none")] }
+        return { autorun: [], messages: [agent([{ kind: "text", text: "Add your website and I’ll get to work.", big: true }, { kind: "text", text: "I’ll read it the way ChatGPT, Claude and Perplexity do, then write the fixes." }, { kind: "chips", items: [{ label: "Add my website", action: { type: "link", href: "/dashboard/settings/business" }, primary: true }] }], "st-none")] }
       }
       const s = await getAgentSettings(userId)
       const [sec, bing] = await Promise.all([cachedCheck<SecurityCheck>(userId, "security"), cachedCheck<BingResult>(userId, "bing", 8 * 86_400_000)])
       const autorun: Task[] = ["site-check"]
       if (!sec) autorun.push("security")
-      const tail: Message[] = sec ? securityMessages(sec.data, !!s.wp) : [agent([{ kind: "text", text: "Then I’ll run the security checks." }], "security-run")]
+      const tail: Message[] = sec ? securityMessages(sec.data, !!s.wp) : [agent([{ kind: "text", text: "Next I’ll run the security checks." }], "security-run")]
       if (s.bingKeyEnc) {
         if (bing) tail.push(...bingMessages(bing.data))
         else { autorun.push("bing"); tail.push(agent([{ kind: "text", text: "Reading your Bing numbers…" }], "bing-run")) }
       } else {
         tail.push(agent([
-          { kind: "text", text: "I can watch Bing too. ChatGPT’s search draws partly on Bing. Connect Bing Webmaster Tools and I’ll report your Bing clicks, what people search and any problems Bing has reading your website, and tell Bing about every new page." },
+          { kind: "text", text: "I can watch Bing too, which ChatGPT’s search partly draws on. Connect Bing Webmaster Tools and I’ll report your clicks and tell Bing about every new page." },
           { kind: "chips", items: [{ label: "Connect Bing", action: { type: "bing-connect" }, primary: true }] },
         ], "bing-offer"))
       }
@@ -208,7 +208,7 @@ async function buildThreadInner(topic: Topic, userId: string): Promise<Thread> {
       if (!hasPaidPlan(user) && !isComped(user.email)) {
         return { autorun: [], messages: [agent([
           { kind: "text", text: "Find out where your next customers are coming from.", big: true },
-          { kind: "text", text: "Every week I show you what’s bringing you customers, where you can win more, and what to post next. It comes with every paid plan." },
+          { kind: "text", text: "Every week I show you what’s bringing customers in, where you can win more and what to post next. It comes with every plan." },
           { kind: "chips", items: [{ label: "See plans", action: { type: "link", href: "/dashboard/upgrade" }, primary: true }] },
         ], "in-upgrade")] }
       }
@@ -223,7 +223,7 @@ async function buildThreadInner(topic: Topic, userId: string): Promise<Thread> {
       if (!hasPaidPlan(user) && !isComped(user.email)) {
         return { autorun: [], messages: [agent([
           { kind: "text", text: "See what’s working for businesses like yours.", big: true },
-          { kind: "text", text: "Every week I find the posts and ads getting the most attention in your niche, tell you why they work, and write your own version in one tap. It comes with every paid plan." },
+          { kind: "text", text: "Every week I find the posts and ads winning attention in your niche and why they work. One tap and I write your version. It comes with every plan." },
           { kind: "chips", items: [{ label: "See plans", action: { type: "link", href: "/dashboard/upgrade" }, primary: true }] },
         ], "ni-upgrade")] }
       }
@@ -262,7 +262,8 @@ async function buildThreadInner(topic: Topic, userId: string): Promise<Thread> {
           agent([
             { kind: "text", text: "Where AI checks your details, and whether they match.", big: true },
             { kind: "text", text: "First, two free listings most businesses skip." },
-            { kind: "text", text: "ChatGPT’s search draws partly on Bing, and Siri, Apple Maps and Spotlight read Apple Business Connect. Neither costs anything, and each takes about ten minutes. These need you, because both ask the owner to verify. Here’s exactly what to do." },
+            { kind: "text", text: "ChatGPT’s search leans on Bing, and Siri and Apple Maps read Apple Business Connect. Both are free and take about ten minutes each." },
+            { kind: "text", text: "Only the owner can verify them, so here are the exact steps." },
           ], "ls-intro"),
           agent([
             { kind: "text", text: s.bingPlacesDone ? `Bing Places: done on ${when(s.bingPlacesDone)}. ✓` : "1. Bing Places" },
@@ -294,15 +295,15 @@ async function buildThreadInner(topic: Topic, userId: string): Promise<Thread> {
           agent([
             { kind: "text", text: "I’m asking all four AIs your questions right now.", big: true },
             { kind: "steps", items: ["Asking ChatGPT, Gemini, Claude and Perplexity each question", "Noting who they name today", "Checking what they say about you is true"], done: mins >= 3 ? 1 : 0 },
-            { kind: "text", text: `Started ${mins} minute${mins === 1 ? "" : "s"} ago. It’s usually done in about five. Come back in a few minutes, or ask me anything meanwhile.` },
+            { kind: "text", text: `Started ${mins} minute${mins === 1 ? "" : "s"} ago, and it’s usually done in about five. The answers will be waiting here.` },
           ], "ans-running"),
           ...(latest ? answersMessages(latest.scan, latest.at) : []),
         ] }
       }
       if (!latest) {
         return { autorun: [], messages: [agent([
-          { kind: "text", text: "I haven’t asked your customer questions yet.", big: true },
-          { kind: "text", text: "I’ll write the questions your customers really ask, put each one to ChatGPT, Gemini, Claude and Perplexity every week, and check what they say about you: wrong hours, wrong phone, “closed”. The first run takes a few minutes." },
+          { kind: "text", text: "Ready to ask the AIs your customers’ questions.", big: true },
+          { kind: "text", text: "Tap below and I’ll put each question to all four AIs, then check what they say about you is true. The first run takes a few minutes, and I repeat it every week." },
           { kind: "chips", items: [{ label: "Ask them now", action: { type: "questions-run" }, primary: true }, { label: "See the questions first", action: { type: "questions-edit" } }] },
         ], "ans-none")] }
       }
@@ -325,7 +326,7 @@ async function buildThreadInner(topic: Topic, userId: string): Promise<Thread> {
           ], "ct-voice")
         : null
       const msgs: Message[] = [agent([
-        { kind: "text", text: ready.length ? `${ready.length} ${ready.length === 1 ? "post is" : "posts are"} ready for your OK.` : "You’re caught up on posts. I’m writing the next one.", big: true },
+        { kind: "text", text: ready.length ? `${ready.length} ${ready.length === 1 ? "post is" : "posts are"} ready for your OK.` : "You’re all caught up. I’m writing your next post.", big: true },
         { kind: "text", text: `I write ${perMonth} posts a month, each answering a question the AIs didn’t name you for${published.length ? `. ${published.length} published so far` : ""}.${wp ? " Approve one and it goes live on your site." : ""}` },
       ], "ct-sum")]
       if (voiceMsg) msgs.push(voiceMsg)
@@ -344,21 +345,21 @@ async function buildThreadInner(topic: Topic, userId: string): Promise<Thread> {
       for (const d of autoDone) {
         const m = d.metadata as { title?: string; url?: string; changeId?: string; repurposed?: unknown }
         msgs.push(agent([
-          { kind: "text", text: `I published “${m.title}” on my own, as you asked.` },
+          { kind: "text", text: `I published “${m.title}” for you, as Autopilot allows.` },
           { kind: "chips", items: [...(m.url ? [{ label: "Open it", action: { type: "link", href: m.url } } as const] : []), ...reuse(d.id, m), ...(m.changeId ? [{ label: "Undo", action: { type: "wp-undo", changeId: m.changeId } } as const] : [])] },
         ], `ct-auto-${d.id}`))
       }
       const liveOnes = published.filter((d) => !autoDone.includes(d)).slice(0, 3)
       if (pro && liveOnes.length) {
         msgs.push(agent([
-          { kind: "text", text: `Live on your site: ${liveOnes.map((d) => `“${(d.metadata as { title?: string }).title ?? "a post"}”`).join(", ")}. One tap turns a post into a social post, a LinkedIn post, a Google post, an email and a video script, each waiting for your OK.` },
+          { kind: "text", text: `Live on your site: ${liveOnes.map((d) => `“${(d.metadata as { title?: string }).title ?? "a post"}”`).join(", ")}. One tap turns any of them into a social post, a Google post, an email and a video script, each waiting for your OK.` },
           { kind: "chips", items: liveOnes.flatMap((d) => { const m = d.metadata as { title?: string; url?: string; repurposed?: unknown }; const short = (m.title ?? "post").slice(0, 32); return [{ label: `${m.repurposed ? "Drafts from" : "Repurpose"} “${short}${(m.title ?? "").length > 32 ? "…" : ""}”`, action: { type: "agent-op", endpoint: "repurpose", body: { draftId: d.id } } } as const] }) },
         ], "ct-live"))
       }
       msgs.push(agent([{ kind: "chips", items: [{ label: "Write a post now", action: { type: "draft", topic: "auto", mode: "post" }, primary: !ready.length }] }], "ct-more"))
       if (/pro|full|growth/i.test(user.plan)) {
         msgs.push(agent([
-          { kind: "text", text: s.autoPublishPosts ? "Autopilot is on for website posts: posts with no missing facts go live without asking, and you can undo any of them." : "With Autopilot on for website posts, I publish the ones with no missing facts without asking. Each one has an Undo." },
+          { kind: "text", text: s.autoPublishPosts ? "Autopilot is on for website posts. Finished posts go live on their own, and each one has an Undo." : "Want posts to go live on their own? Turn Autopilot on for website posts. Each one has an Undo." },
           { kind: "chips", items: [s.autoPublishPosts
             ? { label: "Turn Autopilot off for posts", action: { type: "setting", key: "autoPublishPosts", value: false, done: "Autopilot is off for website posts. I’ll ask before each post goes live." } }
             : { label: "Turn Autopilot on for posts", action: { type: "setting", key: "autoPublishPosts", value: true, done: "Autopilot is on for website posts. Posts with no missing facts go live on their own. You’ll see each one here with an Undo." }, primary: true }] },
@@ -366,7 +367,7 @@ async function buildThreadInner(topic: Topic, userId: string): Promise<Thread> {
       }
       for (const l of s.locations ?? []) {
         msgs.push(agent([
-          { kind: "text", text: `Your ${l.city} location needs its own page so AI knows you’re there.` },
+          { kind: "text", text: `Your ${l.city} location is ready for its own page, so AI knows you’re there.` },
           { kind: "chips", items: [{ label: `Write the ${l.city} page`, action: { type: "draft", topic: `${l.city} location page`, mode: "location", locationId: l.id } }] },
         ], `ct-loc-${l.id}`))
       }
@@ -383,9 +384,9 @@ async function buildThreadInner(topic: Topic, userId: string): Promise<Thread> {
       const comps = (await relevantCompetitors(userId, allComps)).slice(0, 6)
       const gapRow = (await relevantGaps(userId, gapRows))[0] ?? null
       if (comps.length === 0) {
-        return { autorun: [], messages: [agent([{ kind: "text", text: "I haven’t found your competitors yet.", big: true }, { kind: "text", text: "I pick them up from the businesses the AIs name today. Ask the AIs once and I’ll start watching the top ones." }, { kind: "chips", items: [{ label: "Ask the AIs now", action: { type: "link", href: "/dashboard" }, primary: true }] }], "cp-none")] }
+        return { autorun: [], messages: [agent([{ kind: "text", text: "Your competitor watch starts with one AI check.", big: true }, { kind: "text", text: "I pick competitors up from the businesses the AIs name today. Ask the AIs once and I’ll start watching the top ones." }, { kind: "chips", items: [{ label: "Ask the AIs now", action: { type: "link", href: "/dashboard" }, primary: true }] }], "cp-none")] }
       }
-      const msgs: Message[] = [agent([{ kind: "text", text: `I’m watching ${comps.length} ${comps.length === 1 ? "competitor" : "competitors"} and re-reading their sites every week.`, big: true }, { kind: "text", text: "Here’s what’s working for them, and the gaps I can close for you." }], "cp-sum")]
+      const msgs: Message[] = [agent([{ kind: "text", text: `I’m watching ${comps.length} ${comps.length === 1 ? "competitor" : "competitors"} and re-reading their sites every week.`, big: true }, { kind: "text", text: "Here’s what’s working for them and the gaps I can close for you. Every draft you approve shows up in your Calendar." }], "cp-sum")]
       for (const c of comps.slice(0, 3)) {
         const d = isRecord(c.crawlData) ? c.crawlData : {}
         const strengths = (Array.isArray(d.strengths) ? d.strengths : []).filter((s): s is string => typeof s === "string").slice(0, 3)
@@ -398,7 +399,7 @@ async function buildThreadInner(topic: Topic, userId: string): Promise<Thread> {
       for (const g of gaps.filter((g) => g.topic).sort((a, b) => (a.priority === "high" ? -1 : 0) - (b.priority === "high" ? -1 : 0)).slice(0, 3)) {
         msgs.push(
           agent([
-            { kind: "text", text: `${rival} answers “${g.topic}”. You don’t yet, so when AI gets asked, they’re the answer. I can write yours.` },
+            { kind: "text", text: `${rival} answers “${g.topic}”, so when AI gets asked, they’re the answer. Tap below and I’ll write yours.` },
             { kind: "chips", items: [{ label: "Draft it for me", action: { type: "draft", topic: g.suggestedTitle || g.topic!, competitor: rival }, primary: true }, { label: "Skip", action: { type: "dismiss" } }] },
           ], `gap-${g.topic}`)
         )
@@ -416,15 +417,15 @@ async function buildThreadInner(topic: Topic, userId: string): Promise<Thread> {
       const resultsMsg: Message = results.length
         ? agent([{ kind: "divider", text: "Your results" }, { kind: "text", text: results[0], big: true }, ...results.slice(1).map((t) => ({ kind: "text", text: t }) as Block)], "br-roi")
         : agent([
-            { kind: "text", text: "I can’t see your results yet.", big: true },
-            { kind: "text", text: "Connect Google and I’ll show the calls and direction requests your listing gets. Connect your website and I’ll count every visitor ChatGPT, Perplexity, Claude or Gemini sends you." },
+            { kind: "text", text: "Your results start here once I’m connected.", big: true },
+            { kind: "text", text: "Connect Google and I’ll show the calls your listing brings in. Connect your website and I’ll count every visitor the four AIs send you." },
             { kind: "chips", items: [
               ...(user.integration ? [] : [{ label: "Connect Google", action: { type: "link", href: "/api/integrations/google/connect?go=1" }, primary: true } as const]),
               { label: "Connect my website", action: { type: "wp-connect" } },
             ] },
           ], "br-roi")
       if (reports.length === 0) {
-        return { autorun: [], messages: [resultsMsg, agent([{ kind: "text", text: "Your first Monday report arrives on Monday.", big: true }, { kind: "text", text: "Each week I’ll tell you what I did, what moved, and what needs your OK, here and by email." }], "br-none")] }
+        return { autorun: [], messages: [resultsMsg, agent([{ kind: "text", text: "Your first Monday report arrives on Monday.", big: true }, { kind: "text", text: "Each week I’ll tell you what I did, what moved and what needs your OK. You’ll get it here and by email." }], "br-none")] }
       }
       const msgs: Message[] = [resultsMsg]
       for (const r of reports) {
@@ -464,7 +465,7 @@ async function listingsTail(userId: string, plan: string, s: Awaited<ReturnType<
   const shopify = s.site?.platform === "shopify"
   out.push(agent([
     // No Pro upsell for Shopify merchants: /pricing sells through Stripe (App Store rule 1.2.1).
-    { kind: "text", text: locs.length ? `Your other locations: ${locs.map((x) => `${x.name} (${x.city})`).join(", ")}.` : extra ? "Got more than one location? Add each one. I’ll write its page, add its details for AI to read, and track questions for its city." : shopify ? "I cover your main location." : "More locations come with the Pro plan (up to 3)." },
+    { kind: "text", text: locs.length ? `Your other locations: ${locs.map((x) => `${x.name} (${x.city})`).join(", ")}.` : extra ? "Got more than one location? Add each one and I’ll write its page and track questions for its city." : shopify ? "I cover your main location." : "More locations come with the Pro plan (up to 3)." },
     { kind: "chips", items: extra > locs.length ? [{ label: "Add a location", action: { type: "location-add" } }] : locs.length || shopify ? [] : [{ label: "See the Pro plan", action: { type: "link", href: "/dashboard/upgrade?plan=pro" } }] },
   ], "ls-locs"))
   return out

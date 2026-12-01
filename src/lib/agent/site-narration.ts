@@ -19,7 +19,7 @@ export function siteCheckBlocks(check: Check): Block[] {
   if (check.blocked) {
     return [
       { kind: "text", text: "Your website blocked me, and it blocks some AI assistants the same way.", big: true },
-      { kind: "text", text: "So they fall back on what other sites say about you. Your web person can fix it in one line. I’ll write the note to send them." },
+      { kind: "text", text: "So they fall back on what other sites say about you. It’s a one line fix, and I’ll write the note for your web person." },
       { kind: "sources", items: check.checks.filter((c) => c.ok !== null).map(srcItem) },
     ]
   }
@@ -30,7 +30,7 @@ export function siteCheckBlocks(check: Check): Block[] {
     ...groups.map(({ g, items }) => ({ kind: "sources", title: `${GROUP_TITLE[g]}  ·  ${items.filter((c) => c.ok === true).length} of ${items.length}`, collapseOk: true, items: [...items].sort((a, b) => rank(a) - rank(b)).map(srcItem) }) as Block),
     worst.length
       ? { kind: "text", text: `What’s hurting you most: ${worst.slice(0, 3).map((c) => CHECK_SHORT[c.key]).join("; ")}.` }
-      : { kind: "text", text: "Your website is in good shape for AI. The gap is what the rest of the web says about you. I check that every week." },
+      : { kind: "text", text: "Your website is in good shape for AI. Next is what the rest of the web says about you, which I check every week." },
   ]
 }
 

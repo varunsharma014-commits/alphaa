@@ -37,7 +37,7 @@ export function ShareWinButton({ winId, headline, align = "left" }: ShareWinButt
   async function copyLink() {
     try {
       await navigator.clipboard.writeText(winUrl)
-      toast.success("Win link copied. Paste it anywhere")
+      toast.success("Link copied. Paste it anywhere to share your win.")
     } catch {
       toast.error("That didn’t copy. Copy the link from the address bar instead.")
     }

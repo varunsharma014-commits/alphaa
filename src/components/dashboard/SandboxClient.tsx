@@ -149,7 +149,7 @@ export default function SandboxClient({
         )}
         {error && <p className="xp-ask__meta"><span className="warn">{error}</span></p>}
       </form>
-      <p className="xp-disc">Answers change from one run to the next. This is what each AI said this time, not a ranking.</p>
+      <p className="xp-disc">AI answers change from one ask to the next. This is what each one said this time, not a ranking.</p>
 
       {(loading || (results && askedQuestion)) && (
         <>
@@ -170,10 +170,10 @@ export default function SandboxClient({
                 <article key={key} className="xp-eng">
                   <div className="xp-eng__top">
                     <span className="xp-eng__name"><EngineMark engine={key} />{label}</span>
-                    {unavailable ? <Pill tone="idle">No answer</Pill> : r.appeared ? <Pill tone="ok" dot>Names you</Pill> : <Pill tone="warn">Doesn’t name you</Pill>}
+                    {unavailable ? <Pill tone="idle">No answer</Pill> : r.appeared ? <Pill tone="ok" dot>Names you</Pill> : <Pill tone="warn">Not yet</Pill>}
                   </div>
                   {unavailable ? (
-                    <p className="ax-p">{!r || r.status === "not_configured" ? `I can’t ask ${label} on this account yet, so there’s nothing to show.` : `${label} didn’t answer this time. Try again in a minute.`}</p>
+                    <p className="ax-p">{!r || r.status === "not_configured" ? `${label} isn’t switched on for your account yet. The other answers are right here.` : `${label} didn’t answer this time. Try again in a minute.`}</p>
                   ) : (
                     <>
                       <p className="xp-eng__quote full xp-ans">{highlight(r.answer, businessName, r.mentioned)}</p>
@@ -203,8 +203,8 @@ export default function SandboxClient({
           <EmptyState
             icon={<Glyph name="spark" size={22} />}
             title="Ask what your customers ask"
-            text="Type a question or tap one I already ask every week. You’ll see all four answers side by side."
-            bullets={["Whether each AI names you", "Who it names instead", "The full answer, with names highlighted"]}
+            text="Type a question, or tap one I already ask every week. All four answers appear side by side."
+            bullets={["See which AIs name you", "See who they name today", "Read every answer in full"]}
           />
         </div>
       )}

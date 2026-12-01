@@ -19,7 +19,7 @@ export function EngineMark({ engine, size = "md" }: { engine: string; size?: "md
 export function verdictPill(state: AiCard["state"]) {
   if (state === "yes") return <Pill tone="ok" dot>Names you</Pill>
   if (state === "no") return <Pill tone="warn">Not yet</Pill>
-  return <Pill tone="idle">Not checked yet</Pill>
+  return <Pill tone="idle">Check coming up</Pill>
 }
 
 /** The part of the stored answer worth reading: the sentence about the owner, else its opening. */
@@ -44,7 +44,7 @@ export function EngineCard({ card, href }: { card: AiCard; href?: string }) {
       </div>
 
       {card.state === "unknown" ? (
-        <p className="ax-p">I haven’t asked {card.name} a customer question yet. My weekly check runs on Wednesday, or ask it a question now.</p>
+        <p className="ax-p">{card.name} is next on my list. My weekly check runs on Wednesday, or ask it a question now.</p>
       ) : (
         <>
           {card.question && <div className="xp-eng__q">“{card.question}”</div>}
@@ -60,7 +60,7 @@ export function EngineCard({ card, href }: { card: AiCard; href?: string }) {
 
       <div className="xp-eng__foot">
         <span>{card.at ? <When at={card.at} mode="ago" prefix="Asked " fallback="" /> : ""}</span>
-        {href && <span className="xp-eng__go">See details <Glyph name="chevron" size={13} /></span>}
+        {href && <span className="xp-eng__go">See every answer <Glyph name="chevron" size={13} /></span>}
       </div>
     </article>
   )

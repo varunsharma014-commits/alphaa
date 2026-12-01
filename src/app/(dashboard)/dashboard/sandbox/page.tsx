@@ -32,7 +32,7 @@ export default async function SandboxPage() {
     <>
       <PageHeader
         title="Ask the AIs"
-        sub="Ask any question a customer might ask and see what ChatGPT, Claude, Perplexity and Gemini answer right now."
+        sub="Type what a customer would ask and see what the four AIs answer right now. I ask your tracked questions the same way every week."
       />
       <SandboxClient
         businessName={user.businessName ?? ""}

@@ -100,7 +100,7 @@ async function detectAndRecordWins(user: WinUser, auditId: string): Promise<Dete
     candidates.push({
       kind: "engine_appeared",
       engine: result.engine,
-      title: `🎉 ${label} now mentions ${businessName}`,
+      title: `🎉 ${label} now names ${businessName}`,
       description: prevResult
         ? `My latest AI check found ${businessName} in ${label}'s answers. It wasn't there the time before.`
         : `My latest AI check found ${businessName} in ${label}'s answers. It wasn't there before.`,

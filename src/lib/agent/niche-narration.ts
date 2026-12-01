@@ -53,14 +53,14 @@ export function nicheMessages(v: NicheView, opts: { compact?: boolean } = {}): M
   if (!show) {
     if (v.running || v.latest?.status === "running") {
       return [agent([
-        { kind: "text", text: "I’m looking at what’s working in your niche. I need a bit longer.", big: true },
+        { kind: "text", text: "I’m reading what’s working in your niche. Almost there.", big: true },
         { kind: "text", text: v.instagram === "on" ? "I’m reading the top posts on Instagram and YouTube for businesses like yours, and what your competitors posted lately. It takes a few minutes." : "I’m reading the top YouTube videos for businesses like yours. It takes a few minutes." },
         ...(instagramNote(v.instagram) ? [instagramNote(v.instagram)!] : []),
         { kind: "chips", items: [check] },
       ], "ni-head")]
     }
     return [agent([
-      { kind: "text", text: v.latest?.status === "failed" ? "I couldn’t read the posts in your niche just now." : "I haven’t looked at your niche yet.", big: true },
+      { kind: "text", text: v.latest?.status === "failed" ? "I couldn’t read the posts in your niche just now." : "Ready to see what’s working in your niche.", big: true },
       ...(instagramNote(v.instagram) ? [instagramNote(v.instagram)!] : []),
       { kind: "chips", items: [{ ...refresh, primary: true }, ...(v.instagram === "connect" ? [connectChip] : [])] },
     ], "ni-head")]
@@ -68,22 +68,22 @@ export function nicheMessages(v: NicheView, opts: { compact?: boolean } = {}): M
   const when = new Date(show.at).toLocaleDateString("en-US", { month: "long", day: "numeric" })
   if (!show.items.length) {
     return [agent([
-      { kind: "text", text: "I didn’t find posts in your niche that stood out this week.", big: true },
-      { kind: "text", text: `I looked at ${show.terms.slice(0, 4).join(", ") || "posts for businesses like yours"}. I’ll look again next week.` },
+      { kind: "text", text: "A quiet week in your niche.", big: true },
+      { kind: "text", text: `Nothing stood out for ${show.terms.slice(0, 4).join(", ") || "businesses like yours"}. I’ll look again next week.` },
       ...(instagramNote(v.instagram) ? [instagramNote(v.instagram)!] : []),
       ...(compact ? [] : [{ kind: "chips", items: [refresh, ...(v.instagram === "connect" ? [connectChip] : [])] } as Block]),
     ], "ni-head")]
   }
   const items = compact ? show.items.slice(0, 3) : show.items
   const out: Message[] = [agent([
-    { kind: "text", text: "What’s working in your niche this week", big: true },
+    { kind: "text", text: "Here’s what’s working in your niche this week.", big: true },
     { kind: "text", text: `${show.items.length === 1 ? "This one is" : `These ${show.items.length} are`} getting real attention from businesses like yours. Tap “Make my version” and I’ll write yours, in your voice, with your brand image.` },
     { kind: "text", text: `From ${list(show.sources) || "public posts"}${show.terms.length ? `, searching ${show.terms.slice(0, 4).join(", ")}` : ""}. Updated ${when}.${v.running ? " I’m checking for newer ones now." : ""}` },
     ...(instagramNote(v.instagram) ? [instagramNote(v.instagram)!] : []),
   ], "ni-head")]
   items.forEach((i, k) => out.push(itemMessage(i, k)))
   out.push(agent([
-    { kind: "text", text: compact && show.items.length > items.length ? `${show.items.length - items.length} more in your niche.` : "I look again every week, so you always see what’s getting attention right now." },
+    { kind: "text", text: compact && show.items.length > items.length ? `${show.items.length - items.length} more in your niche.` : "I look again every week, so you always see what’s winning attention right now." },
     { kind: "chips", items: compact ? [{ label: "See everything in your niche", action: { type: "thread", topic: "niche" } }] : [refresh] },
   ], "ni-end"))
   return out
@@ -92,7 +92,7 @@ export function nicheMessages(v: NicheView, opts: { compact?: boolean } = {}): M
 /** The result of "Make my version". */
 export function madeMessage(r: { text: string; image: string | null; saved: boolean; growth: boolean; from: NicheItem }): Message {
   const blocks: Block[] = [
-    { kind: "text", text: r.saved ? "Here’s your version. It’s saved as a draft in your social posts." : "Here’s your version. Copy it and post it from your own account." },
+    { kind: "text", text: r.saved ? "Here’s your version. It’s waiting as a draft in Social Studio." : "Here’s your version, ready to copy and post from your own account." },
     { kind: "doc", title: "Your post", meta: `Inspired by a ${PLATFORM_LABEL[r.from.platform]} ${r.from.platform === "meta_ad" ? "ad" : r.from.platform === "youtube" ? "video" : "post"} in your niche`, text: r.text, ...(r.image ? { image: r.image, square: true } : {}) },
   ]
   const chips: Chip[] = [{ label: "Copy the caption", action: { type: "copy", text: r.text, done: "Copied." }, primary: !r.saved }]
