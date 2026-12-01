@@ -51,12 +51,12 @@ export function AdsConnect({ focus = null, preview, choice: initial = null, conn
   if (v.ask) {
     // Not the moment yet: no ad plan, nothing to go live with. Nothing is asked.
     if (!ready) return null
-    if (!canAds) return <section className="ax-card x3-where" id="connect"><h3>Where should I run your ads?</h3><p>Ask your account owner to choose where the ads run and give me access.</p></section>
+    if (!canAds) return <section className="ax-card x3-where" id="connect"><h3>Where should I run your ads?</h3><p>Your account owner picks where the ads run and gives me access. Ask them to open this page.</p></section>
     return (
       <section className="ax-card x3-where" id="connect" aria-label="Where should I run your ads?">
         <div>
           <h3>Where should I run your ads?</h3>
-          <p>Your ad plan is ready. Pick where you want to go live and I’ll show you how to give me access, the way you would add an agency. No passwords, and nothing spends without the monthly limit you set.</p>
+          <p>Your ad plan is ready. Pick where to go live and I’ll walk you through access, the way you’d add an agency.</p>
         </div>
         <div className="x3-where__o">
           <button type="button" className="x3-where__b" disabled={!!busy} aria-busy={busy === "meta"} onClick={() => void pick("meta")}>
@@ -72,7 +72,7 @@ export function AdsConnect({ focus = null, preview, choice: initial = null, conn
             <span>{bothNote(cap)}</span>
           </button>
         </div>
-        <p>You can add the other one later.</p>
+        <p>No passwords, and nothing spends without the monthly limit you set. You can add the other one any time.</p>
       </section>
     )
   }
@@ -84,7 +84,7 @@ export function AdsConnect({ focus = null, preview, choice: initial = null, conn
       {v.note && <p className="ax-note x3-flat" role="note">{v.note}</p>}
       {v.add && canAds && (
         <div className="x3-addads">
-          <span>Only {NAME[v.show[0]]} for now. {bothNote(cap)}</span>
+          <span>Just {NAME[v.show[0]]} for now. {bothNote(cap)}</span>
           <Button size="sm" loading={busy === "both"} onClick={() => void pick("both")}>{v.add === "google" ? "Add Google Ads" : "Add Facebook & Instagram ads"}</Button>
         </div>
       )}

@@ -14,9 +14,10 @@ import { NeedConnection } from "./NeedConnection"
 import "./p3.css"
 
 // Email & Flows: I write the customer emails, the business's own email platform sends them (owner
-// decision 2026-11-28). "How it runs" = your email platform, the monthly note (steps you can tap)
-// and this month's note as the real email with "Put it in <platform>" or Copy / Download HTML.
-// Opens and clicks live in their platform, so they're never shown here.
+// decision 2026-11-28). "This month" reads as one story (voice guide 2026-12-01): this month's email
+// as the real email with "Put it in <platform>" or Copy / Download HTML → how each month runs (one
+// sentence per step, each tappable) → your email platform → what's coming. Opens and clicks live in
+// their platform, so they're never shown here.
 
 type Tab = "flow" | "emails"
 const TABS = ["flow", "emails"] as const
@@ -37,7 +38,7 @@ export function EmailView({ data }: { data: EmailData | null }) {
     setHoldBusy(false)
     if (!res?.ok) return toast(friendlyError(d?.error, "That didn’t go through. Nothing changed."))
     setHeld(on)
-    toast(on ? d?.need?.held ?? "Approved. It goes into your email platform as a draft as soon as one is connected." : "Back to a draft")
+    toast(on ? d?.need?.held ?? "Approved. It lands in your email platform as a draft the moment you connect one." : "Back to a draft. Nothing went anywhere.")
   }
   useEffect(() => {
     if (!data?.island) return
@@ -45,13 +46,13 @@ export function EmailView({ data }: { data: EmailData | null }) {
     return () => { window.clearTimeout(t); window.dispatchEvent(new CustomEvent<string | null>(ISLAND_EVENT, { detail: null })) }
   }, [data?.island])
 
-  const sub = "I write emails to your own customers in your voice and put them in your email platform, ready to send."
+  const sub = "I write to your customers in your voice, and you approve each email. It lands in your email platform ready to send, and shows in your Calendar too."
   const pill = <Pill tone="info">Pro</Pill>
   if (!data) {
     return (
       <>
         <PageHeader title="Email & Flows" sub={sub} pill={pill} />
-        <PlanGate plan="Pro" title="Email comes with the Pro plan" text="Pro adds emails to your past customers (written by me, sent by your email platform), social posts, Google posts, review replies and lead tracking." />
+        <PlanGate plan="Pro" title="Email your customers with Pro" text="On Pro I write to your past customers in your voice, and your email platform sends it. Social posts, Google posts, review replies and lead tracking come with it." />
       </>
     )
   }
@@ -60,16 +61,18 @@ export function EmailView({ data }: { data: EmailData | null }) {
   const toPlatform = () => { setTab("flow"); window.setTimeout(() => document.getElementById("platform")?.scrollIntoView({ behavior: "smooth", block: "start" }), 50) }
   const handed = data.campaigns.filter((c) => c.via)
   const last = handed[0]
-  const nodes = [
-    { next: !tool, k: "Goes to", t: tool ?? "Your email platform", d: tool ? "Your list there, with its own unsubscribe link" : "Connect yours, or copy the email", go: toPlatform },
-    { next: !!tool && !data.address, k: "I write", t: "One email a month", d: "In your voice, only facts you gave me", go: () => (data.issue ? document.getElementById("issue")?.scrollIntoView({ behavior: "smooth", block: "start" }) : askAlphaa({ chip: data.chips.write })) },
-    { next: false, k: data.auto ? "Then" : "Waits for", t: data.auto ? "Into your platform" : "Your OK", d: data.auto ? "Autopilot puts it there as a draft. You send it" : "Turn on Autopilot to put it there without asking", go: () => askAlphaa({ topic: "autopilot", label: "What I do without asking" }) },
-    { next: false, k: "Sent by", t: tool ?? "You", d: last ? `Last one handed over ${last.when}` : "Nothing handed over yet", go: () => setTab("emails") },
+  // How each month runs, as one sentence per step in the order it happens (no fragment labels).
+  // Every step is still tappable: it opens the thing that step is about.
+  const steps = [
+    { next: !!tool && !data.address, t: "I write one email a month, in your voice.", d: "Only from facts you’ve given me.", go: () => (data.issue ? document.getElementById("issue")?.scrollIntoView({ behavior: "smooth", block: "start" }) : askAlphaa({ chip: data.chips.write })) },
+    { next: false, t: data.auto ? "Autopilot gives the OK for you." : "You read it and give your OK.", d: data.auto ? "Your call. Change it any time." : "Rather skip this step? Turn on Autopilot.", go: () => askAlphaa({ topic: "autopilot", label: "What I do without asking" }) },
+    { next: !tool, t: tool ? `It lands in ${tool} as a draft.` : "It lands in your email platform as a draft.", d: tool ? "Addressed to your list, with its own unsubscribe link." : "Pick yours when you’re ready, or copy the email.", go: toPlatform },
+    { next: false, t: tool ? `You press send in ${tool}.` : "You press send there, never me.", d: last ? `The last one went over ${last.when}.` : "Every email I hand over shows under All emails.", go: () => setTab("emails") },
   ]
 
   // The drafted issue is the first row under Emails, even before the list loads it as a campaign.
   const issueRow = data.issue && !data.campaigns.some((c) => c.id === data.issue!.id) ? data.issue : null
-  const openCampaign = (c: CampaignCard) => open({ eb: `Email · ${c.status}`, title: c.subject, rows: [{ k: "Preview line", v: c.preview }, { k: "Body", v: c.body.join("\n\n"), box: true }, ...(c.via ? [{ k: "Where it is", v: `In your ${PROVIDER_NAME[c.via.provider] ?? "email platform"} for “${c.via.listName}”. ${c.via.scheduledFor ? "It sends it at the time you picked." : "It waits there as a draft until you send it."}`, ...(c.via.url ? { href: c.via.url } : {}) }] : [])], cta: { label: "Open it in chat", topic: "email" } })
+  const openCampaign = (c: CampaignCard) => open({ eb: `Email · ${c.status}`, title: c.subject, rows: [{ k: "Preview line", v: c.preview }, { k: "The email", v: c.body.join("\n\n"), box: true }, ...(c.via ? [{ k: "Where it is now", v: `In ${PROVIDER_NAME[c.via.provider] ?? "your email platform"}, for “${c.via.listName}”. ${c.via.scheduledFor ? "It goes out at the time you picked." : "It waits there as a draft until you press send."}`, ...(c.via.url ? { href: c.via.url } : {}) }] : [])], cta: { label: "Open it in chat", topic: "email" } })
 
   return (
     <>
@@ -77,15 +80,15 @@ export function EmailView({ data }: { data: EmailData | null }) {
         title="Email & Flows"
         sub={sub}
         pill={pill}
-        tabs={<Tabs<Tab> label="Email sections" value={tab} onChange={setTab} tabs={[{ key: "flow", label: "How it runs" }, { key: "emails", label: "Emails", count: (data.campaigns.length + (issueRow ? 1 : 0)) || undefined }]} />}
+        tabs={<Tabs<Tab> label="Email sections" value={tab} onChange={setTab} tabs={[{ key: "flow", label: "This month" }, { key: "emails", label: "All emails", count: (data.campaigns.length + (issueRow ? 1 : 0)) || undefined }]} />}
       />
 
       {!data.address && (
         <section className="ax-card ax-q x3-top">
           <div className="x3-qb">
-            <span className="ax-eb">One question · a new fact</span>
+            <span className="ax-eb">One quick thing</span>
             <p className="t">What’s your business mailing address?</p>
-            <p className="s">The law (CAN-SPAM, CASL) needs it at the bottom of every marketing email, so I put it in every email I write.</p>
+            <p className="s">The law asks for it at the bottom of every marketing email. Tell me once and I’ll add it to each one.</p>
           </div>
           <div className="acts"><Button variant="primary" onClick={() => askAlphaa({ chip: data.chips.address })}>Add my address</Button></div>
         </section>
@@ -93,26 +96,12 @@ export function EmailView({ data }: { data: EmailData | null }) {
 
       {tab === "flow" && (
         <div className="x3-col x3-top">
-          <YourPlatform data={data} />
-          <section>
-            <SectionHeader title="The monthly note" sub="Tap any step to change it." />
-            <div className="ax-card x3-flow" role="list" aria-label="How the monthly note runs">
-              {nodes.map((n, i) => (
-                <button key={i} type="button" role="listitem" className={`x3-node${n.next ? " next" : ""}`} onClick={n.go}>
-                  <span className="x3-node__n"><i>{i + 1}</i>{n.k}</span>
-                  <span className="x3-node__t">{n.t}</span>
-                  <span className="x3-node__d">{n.d}</span>
-                </button>
-              ))}
-            </div>
-          </section>
-
           {data.issue ? (
             <section className="ax-card x3-issue" id="issue">
               <div className="x3-issue__h">
                 <div>
                   <div className="ax-eb">Issue #{data.issue.number} · {data.issue.subject}</div>
-                  <div className="x3-issue__t">{tool ? `This month’s note. Put it in ${tool} and send it from there.` : data.address ? "This month’s note. Copy it into your email tool, or connect your platform above." : "This month’s note. Add your mailing address and it’s ready to hand off."}</div>
+                  <div className="x3-issue__t">{tool ? `This month’s email is ready. Put it in ${tool} and press send there.` : data.address ? "This month’s email is ready. Pick your email platform below, or copy it into any tool." : "This month’s email is written. Add your mailing address and it’s ready to go."}</div>
                 </div>
                 <div className="x3-acts">
                   {data.address && tool && <HandOffButton campaignId={data.issue.id} tools={data.tools} />}
@@ -130,7 +119,7 @@ export function EmailView({ data }: { data: EmailData | null }) {
                   need={{ ...data.need, options: [] }}
                   onUndo={held && canPublish ? () => void hold(false) : null}
                   extra={<>
-                    {!held && canPublish && <Button size="sm" variant="primary" loading={holdBusy} onClick={() => void hold(true)}>Approve it</Button>}
+                    {!held && canPublish && <Button size="sm" variant="primary" loading={holdBusy} onClick={() => void hold(true)}>Approve</Button>}
                     {data.need.options.length > 0 && <Button size="sm" variant={held || !canPublish ? "primary" : "secondary"} onClick={toPlatform}>Pick my email platform</Button>}
                     <CopyEmail issue={data.issue} />
                   </>}
@@ -140,13 +129,30 @@ export function EmailView({ data }: { data: EmailData | null }) {
             </section>
           ) : data.writingIssue ? (
             <section className="ax-card x3-pad" aria-busy="true">
-              <div className="x3-row"><b>I’m writing this month’s note</b><Pill tone="info" dot>Writing</Pill></div>
+              <div className="x3-row"><b>I’m writing this month’s email</b><Pill tone="info" dot>Writing</Pill></div>
               <Skeleton kind="line" width="60%" /><Skeleton kind="line" /><Skeleton kind="line" width="80%" />
-              <div className="ax-t11">It shows up here in a minute or two.</div>
+              <div className="ax-t11">It’ll be here in a minute or two, ready for you to read.</div>
             </section>
           ) : null}
 
-          <div className="x3-next"><Glyph name="clock" size={16} /><span><b>Next:</b> a welcome email for each new customer, and a win back note for customers you haven’t seen in a while.</span></div>
+          <section>
+            <SectionHeader first={!data.issue && !data.writingIssue} title="How each month runs" sub="Four steps, start to send. Tap any one to change it." />
+            <ol className="ax-card x3-run" aria-label="How each month runs">
+              {steps.map((s, i) => (
+                <li key={i}>
+                  <button type="button" className={`x3-run__s${s.next ? " next" : ""}`} onClick={s.go}>
+                    <i aria-hidden="true">{i + 1}</i>
+                    <span className="x3-run__b"><b>{s.t}</b><small>{s.d}</small></span>
+                    <span className="x3-run__c" aria-hidden="true"><Glyph name="chevron" size={14} /></span>
+                  </button>
+                </li>
+              ))}
+            </ol>
+          </section>
+
+          <YourPlatform data={data} />
+
+          <div className="x3-next"><Glyph name="clock" size={16} /><span><b>Coming next:</b> a welcome email for every new customer, and a win back email for the ones you haven’t seen in a while.</span></div>
         </div>
       )}
 
@@ -169,7 +175,7 @@ export function EmailView({ data }: { data: EmailData | null }) {
                   key={c.id}
                   lead={<span className="xd-row__ic"><Glyph name="mail" size={16} /></span>}
                   title={c.subject}
-                  meta={c.via ? `Handed to ${PROVIDER_NAME[c.via.provider] ?? "your email platform"} for “${c.via.listName}” · ${c.when}` : c.preview}
+                  meta={c.via ? `In ${PROVIDER_NAME[c.via.provider] ?? "your email platform"} for “${c.via.listName}” · ${c.when}` : c.preview}
                   end={<Pill tone={tone(c.pc)}>{c.status}</Pill>}
                   onClick={() => openCampaign(c)}
                   wrapEnd
@@ -177,13 +183,14 @@ export function EmailView({ data }: { data: EmailData | null }) {
               ))}
             </List>
           ) : data.writingIssue ? (
-            <div className="ax-card x3-pad"><Skeleton kind="row" rows={1} /><div className="ax-t11">I’m writing this month’s note. It shows up here in a minute or two.</div></div>
+            <div className="ax-card x3-pad"><Skeleton kind="row" rows={1} /><div className="ax-t11">I’m writing this month’s email. It’ll be here in a minute or two.</div></div>
           ) : (
             <EmptyState
               icon={<Glyph name="mail" size={22} />}
-              title="No emails yet"
-              text="I write one in your voice from what’s new at your business. You see it before it goes anywhere."
-              actions={<Button variant="primary" onClick={() => askAlphaa({ chip: data.chips.write })}>Write an email</Button>}
+              title="Ready for your first email"
+              text="Tap below and I’ll write it in your voice, from what’s new at your business. You read it before it goes anywhere."
+              bullets={["Your voice, your real facts", "One tap to approve", "Sent from your own email platform"]}
+              actions={<Button variant="primary" onClick={() => askAlphaa({ chip: data.chips.write })}>Write my first email</Button>}
             />
           )}
         </div>

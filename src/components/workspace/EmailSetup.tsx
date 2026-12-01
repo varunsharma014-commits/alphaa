@@ -20,12 +20,12 @@ type Json = Record<string, unknown> & { error?: string; note?: string }
 async function post(url: string, body: unknown): Promise<Json> {
   const r = await fetch(url, { method: "POST", headers: { "content-type": "application/json" }, body: JSON.stringify(body) })
   const j = (await r.json().catch(() => ({}))) as Json
-  if (!r.ok) throw new Error(friendlyError(j.error, "That didn’t work. Try again."))
+  if (!r.ok) throw new Error(friendlyError(j.error, "That didn’t work. Nothing changed. Try again."))
   return j
 }
 /** Opens the "Put it in <platform>" sheet on this month's email (HandOffButton listens). */
 const HANDOFF_EVENT = "alphaa:email-handoff"
-const fail = (e: unknown) => toast(e instanceof Error ? e.message : "That didn’t work. Try again.")
+const fail = (e: unknown) => toast(e instanceof Error ? e.message : "That didn’t work. Nothing changed. Try again.")
 
 // ── 1. Your email platform (Mailchimp, Klaviyo, Constant Contact, Brevo, MailerLite, ActiveCampaign, Kit) ──
 
@@ -45,11 +45,11 @@ const KEY_STEPS: Partial<Record<Provider, { where: string; make: string; access?
 }
 
 const CONNECT_NOTES: Record<string, (n: string) => string> = {
-  connected: (n) => `Connected ${n}. Now pick which list to use.`,
-  denied: (n) => `${n} wasn’t connected.`,
-  expired: (n) => `That ${n} sign in expired. Try again.`,
-  one: () => "I use one email platform per brand. Disconnect the one you have first.",
-  failed: (n) => `${n} didn’t connect. Try again.`,
+  connected: (n) => `${n} is connected. Now pick who gets my emails.`,
+  denied: (n) => `${n} isn’t connected yet. Try again when you’re ready.`,
+  expired: (n) => `That ${n} sign in timed out. Nothing changed. Try again.`,
+  one: () => "I work with one email platform per business. Disconnect the current one first.",
+  failed: (n) => `${n} didn’t connect. Nothing changed. Try again.`,
 }
 
 /** The platform tiles + the sheet that connects and manages the picked one. */
@@ -78,7 +78,7 @@ export function PlatformTiles({ tools, compact = false, issueReady = false }: { 
   }, [])
   const choose = (p: Provider) => {
     if (!state[p].configured) return
-    if (cur && cur !== p) { toast(`You’re connected to ${NAME[cur]}. I use one email platform per brand, so disconnect it first.`); return }
+    if (cur && cur !== p) { toast(`You’re on ${NAME[cur]}. I work with one email platform per business, so disconnect it first.`); return }
     setOpen(p)
   }
   return (
@@ -87,7 +87,7 @@ export function PlatformTiles({ tools, compact = false, issueReady = false }: { 
         {PROVIDERS.map((p) => {
           const t = state[p]
           const c = t.connection
-          const st = !t.configured ? "Coming soon" : c ? (c.status === "broken" ? "Needs you" : c.list ? "Connected" : "Pick a list") : null
+          const st = !t.configured ? "Coming soon" : c ? (c.status === "broken" ? "Reconnect" : c.list ? "Connected" : "Pick a list") : null
           return (
             <button key={p} type="button" role="listitem" className={`xe-plat${c ? " on" : ""}${!t.configured ? " off" : ""}`} disabled={!t.configured} onClick={() => choose(p)} aria-label={`${NAME[p]}${st ? `, ${st}` : ""}`}>
               <Mark p={p} />
@@ -97,7 +97,7 @@ export function PlatformTiles({ tools, compact = false, issueReady = false }: { 
           )
         })}
       </div>
-      <button type="button" className="xe-link ax-t11" onClick={() => askAlphaa({ say: "My email platform isn’t in the list. Can you connect it?" })}>Don’t see yours? Tell me</button>
+      <button type="button" className="xe-link ax-t11" onClick={() => askAlphaa({ say: "My email platform isn’t in the list. Can you connect it?" })}>Use a different one? Tell me and I’ll look into it</button>
       {open && <PlatformSheet p={open} tool={state[open]} from={from} issueReady={issueReady} onClose={() => setOpen(null)} onChange={(t) => { setState(t); router.refresh() }} />}
     </>
   )
@@ -140,7 +140,7 @@ function PlatformSheet({ p, tool, from: backTo, issueReady, onClose, onChange }:
     void post("/api/email/integrations", { provider: p, op: "senders" }).then((j) => setSenders((j.senders as RemoteSender[] | null) ?? []), () => setSenders([]))
   }, [linked, meta.sender, p])
   const disconnect = async () => {
-    if (!(await confirm({ title: `Disconnect ${meta.name}?`, text: "Your emails stay here. Nothing changes in your account there.", confirmLabel: "Disconnect", danger: true }))) return
+    if (!(await confirm({ title: `Disconnect ${meta.name}?`, text: `Your emails stay safe here, and nothing changes in ${meta.name}. You can connect again any time.`, confirmLabel: "Disconnect", danger: true }))) return
     await act({ op: "disconnect" }, "disconnect", () => onClose())
   }
   const keyOk = key.trim().length >= 10 && (!steps?.prefix || key.trim().startsWith(steps.prefix)) && (meta.auth !== "key_url" || url.trim().startsWith("https://"))
@@ -153,15 +153,16 @@ function PlatformSheet({ p, tool, from: backTo, issueReady, onClose, onChange }:
         footer={oauth ? <Button variant="primary" href={`/api/email/connect/${p}`}>Sign in to {meta.name}</Button> : <Button variant="primary" loading={busy === "key"} disabled={!keyOk} onClick={() => void act({ op: "key", key, ...(meta.auth === "key_url" ? { url } : {}) }, "key", () => { setKey(""); setView("main") })}>Connect</Button>}>
         {oauth ? (
           <ul className="xe-bul">
-            <li>You sign in on {meta.name}’s own page and choose what I can reach.</li>
-            <li>I read the {meta.listWord} you pick and add approved emails as drafts. I never send on my own.</li>
+            <li>Sign in on {meta.name}’s own page. You choose what I can reach.</li>
+            <li>I add approved emails as drafts for the {meta.listWord} you pick.</li>
+            <li>You press send, never me.</li>
           </ul>
         ) : steps && (
           <>
             <ol className="xe-steps">
               <li><b>{steps.where}</b><span>{steps.make}.</span></li>
-              {steps.access && <li><b>Access it needs</b><span>{steps.access}</span></li>}
-              <li><b>Paste it here</b><span>I keep it encrypted and never show it again.</span></li>
+              {steps.access && <li><b>Give it this access</b><span>{steps.access}</span></li>}
+              <li><b>Paste it below</b><span>I keep it encrypted and never show it again.</span></li>
             </ol>
             {meta.auth === "key_url" && <Field label="API URL" hint="It looks like https://youraccount.api-us1.com"><TextInput value={url} onChange={(e) => setUrl(e.target.value)} placeholder="https://youraccount.api-us1.com" autoComplete="off" spellCheck={false} inputMode="url" /></Field>}
             <Field label={meta.auth === "key_url" ? "API key" : p === "mailerlite" ? "API token" : "API key"}><TextInput value={key} onChange={(e) => setKey(e.target.value)} placeholder={steps.placeholder} autoComplete="off" spellCheck={false} /></Field>
@@ -174,10 +175,10 @@ function PlatformSheet({ p, tool, from: backTo, issueReady, onClose, onChange }:
 
   if (view === "list") {
     return (
-      <Sheet open onClose={() => setView("main")} title={`Pick your ${meta.listWord}`} sub={meta.name} footer={<Button variant="primary" loading={busy === "pick"} disabled={!listId} onClick={() => void act({ op: "pick", listId }, "pick", () => setView("main"))}>Use this one</Button>}>
+      <Sheet open onClose={() => setView("main")} title={`Pick your ${meta.listWord}`} sub={meta.name} footer={<Button variant="primary" loading={busy === "pick"} disabled={!listId} onClick={() => void act({ op: "pick", listId }, "pick", () => setView("main"))}>Use this {meta.listWord}</Button>}>
         {lists == null ? <Skeleton kind="row" rows={2} /> : lists.length ? (
           <Field label={meta.listWord[0].toUpperCase() + meta.listWord.slice(1)}><Select value={listId} onChange={(e) => setListId(e.target.value)} options={lists.map((l) => ({ value: l.id, label: l.count != null ? `${l.name} (${l.count.toLocaleString("en-US")})` : l.name }))} /></Field>
-        ) : <p className="ax-t13 xe-mut">I didn’t find any {meta.listWord}s in that account.</p>}
+        ) : <p className="ax-t13 xe-mut">I don’t see a {meta.listWord} in that account yet. Add one in {meta.name}, then come back and I’ll pick it up.</p>}
       </Sheet>
     )
   }
@@ -187,22 +188,22 @@ function PlatformSheet({ p, tool, from: backTo, issueReady, onClose, onChange }:
     <Sheet open onClose={onClose} title={meta.name} sub={`Connected as ${c.account}`}
       footer={<Button variant="ghost" loading={busy === "disconnect"} onClick={() => void disconnect()}>Disconnect</Button>}>
       {broken && (
-        <div className="xe-mb warn"><Glyph name="mail" size={16} /><span>{friendlyError(c.error, "The connection stopped working")}. Connect it again.</span></div>
+        <div className="xe-mb warn"><Glyph name="mail" size={16} /><span>{friendlyError(c.error, "The connection stopped working")}. Your emails are safe. Reconnect and I’ll carry on.</span></div>
       )}
       {broken ? (meta.auth === "oauth" ? <Button variant="primary" href={`/api/email/connect/${p}`}>Sign in again</Button> : <Button variant="primary" onClick={() => setView("key")}>Add my key again</Button>) : (
         <div className="xe-psteps">
           <div className="xe-pstep">
             <div className="x3-row"><b>{meta.listWord[0].toUpperCase() + meta.listWord.slice(1)}</b>{c.list ? <Pill tone="ok" dot>Picked</Pill> : <Pill tone="warn" dot>Pick one</Pill>}</div>
-            <p className="ax-t13 xe-mut">{c.list ? `“${c.list.name}”${c.list.count != null ? `, ${c.list.count.toLocaleString("en-US")} people` : ""}. My emails go to them.` : `Pick the ${meta.listWord} my emails go to.`}</p>
+            <p className="ax-t13 xe-mut">{c.list ? `“${c.list.name}”${c.list.count != null ? `, ${c.list.count.toLocaleString("en-US")} people` : ""}. Each email is addressed to them.` : `Choose who gets my emails. You can change it any time.`}</p>
             <div className="x3-acts"><Button size="sm" variant={c.list ? "secondary" : "primary"} loading={busy === "lists"} onClick={() => void openLists()}>{c.list ? `Change ${meta.listWord}` : `Pick a ${meta.listWord}`}</Button></div>
           </div>
           {meta.sender !== "default" && (
             <div className="xe-pstep">
-              <div className="x3-row"><b>From address</b>{c.fromEmail ? <Pill tone="ok" dot>Set</Pill> : <Pill tone="warn" dot>Needed</Pill>}</div>
+              <div className="x3-row"><b>From address</b>{c.fromEmail ? <Pill tone="ok" dot>Set</Pill> : <Pill tone="warn" dot>Pick one</Pill>}</div>
               {meta.sender === "pick" ? (
                 senders == null ? <Skeleton kind="line" /> : senders.length ? (
                   <Field label={`A sender you verified in ${meta.name}`}><Select value={from || senders[0].email} onChange={(e) => setFrom(e.target.value)} options={senders.map((s) => ({ value: s.email, label: s.name ? `${s.name} (${s.email})` : s.email }))} /></Field>
-                ) : <p className="ax-t13 xe-mut">I didn’t find a verified sender in {meta.name}. Verify your address there, then come back.</p>
+                ) : <p className="ax-t13 xe-mut">I don’t see a verified sender in {meta.name} yet. Verify your address there and it shows up here.</p>
               ) : (
                 <Field label="From address" hint={`Use an address you verified in ${meta.name}.`}><TextInput type="email" inputMode="email" value={from} onChange={(e) => setFrom(e.target.value)} placeholder="hello@yourbusiness.com" /></Field>
               )}
@@ -213,10 +214,10 @@ function PlatformSheet({ p, tool, from: backTo, issueReady, onClose, onChange }:
           )}
           {c.list && senderOk && (
             <div className="xe-pstep">
-              <div className="x3-row"><b>Ready</b><Pill tone="ok" dot>All set</Pill></div>
+              <div className="x3-row"><b>You’re all set</b><Pill tone="ok" dot>Ready</Pill></div>
               <p className="ax-t13 xe-mut">{issueReady
-                ? `This month’s email is written. Put it in ${meta.name} as a draft and read it there. You press send in ${meta.name}, never me.`
-                : `On each email I write, “Put it in ${meta.name}” adds it there as a draft. You press send in ${meta.name}, never me.`}</p>
+                ? `This month’s email is written and waiting. Put it in ${meta.name} as a draft, read it there, and press send when you’re happy.`
+                : `From here on, every email I write has a “Put it in ${meta.name}” button. It lands there as a draft, and you press send.`}</p>
               <div className="x3-acts">
                 {issueReady && <Button size="sm" variant="primary" onClick={() => { onClose(); window.setTimeout(() => window.dispatchEvent(new CustomEvent(HANDOFF_EVENT)), 80) }}>Put this month’s email in as a draft</Button>}
                 {backTo && <Button size="sm" variant="secondary" href={`${backTo}${backTo.includes("?") ? "&" : "?"}connected=email&payoff=email`}>Back to where I was</Button>}
@@ -267,7 +268,7 @@ export function HandOffButton({ campaignId, tools }: { campaignId: string; tools
     setBusy(true)
     try {
       const j = await post("/api/email/integrations", { op: "push", provider: p, id: campaignId, ...(schedule && when ? { when: new Date(when).toISOString() } : {}) })
-      toast(j.note ?? "Done.")
+      toast(j.note ?? "Done. It’s in your email platform.")
       setOpen(false)
       if (typeof j.url === "string") window.open(j.url, "_blank", "noopener")
       router.refresh()
@@ -277,11 +278,11 @@ export function HandOffButton({ campaignId, tools }: { campaignId: string; tools
     <>
       <Button variant="primary" onClick={() => { setOk(false); setOpen(true) }}>Put it in {ready.length === 1 ? NAME[ready[0]] : "my email platform"}</Button>
       <Sheet open={open} onClose={() => setOpen(false)} title={`Put it in ${name}`} sub={list ? `To “${list.name}”${list.count != null ? `, ${list.count.toLocaleString("en-US")} people` : ""}` : undefined} footer={<Button variant="primary" loading={busy} disabled={!ok || (schedule && !when)} onClick={() => void go()}>{schedule ? "Schedule it" : `Put it in ${name}`}</Button>}>
-        {ready.length > 1 && <Field label="Which platform"><Select value={p} onChange={(e) => setP(e.target.value as Provider)} options={ready.map((x) => ({ value: x, label: NAME[x] }))} /></Field>}
+        {ready.length > 1 && <Field label="Where it goes"><Select value={p} onChange={(e) => setP(e.target.value as Provider)} options={ready.map((x) => ({ value: x, label: NAME[x] }))} /></Field>}
         <ul className="xe-bul">
-          <li>I add it to {name} as a draft: subject, preview line and this email, with {name}’s own unsubscribe link.</li>
-          <li>{name} sends it from the sender you verified there. Replies come to you.</li>
-          <li>Without a time it waits there as a draft until you send it.</li>
+          <li>It lands in {name} as a draft, with {name}’s own unsubscribe link.</li>
+          <li>{name} sends it from your verified sender. Replies come to you.</li>
+          <li>No time picked? It waits as a draft until you press send.</li>
         </ul>
         <label className="x3-check"><input type="checkbox" checked={schedule} onChange={(e) => setSchedule(e.target.checked)} /> Schedule it for a time I pick</label>
         {schedule && <Field label="Send at (your time)" hint={SCHEDULE_HINT[p]}><TextInput type="datetime-local" value={when} onChange={(e) => setWhen(e.target.value)} /></Field>}
@@ -308,18 +309,18 @@ export function YourPlatform({ data }: { data: EmailData }) {
   const cur = connectedOf(data.tools)
   return (
     <section id="platform" className="xe-send">
-      <SectionHeader first title="Your email platform" sub={cur ? `I put each email in your ${NAME[cur]} as a draft. ${NAME[cur]} sends it to your list when you say so.` : "I write your emails and put them in your email platform, ready to send. Pick yours."} />
+      <SectionHeader title={cur ? "Your email platform" : "Pick where your emails land"} sub={cur ? `Every email you approve lands in ${NAME[cur]} as a draft. You press send there.` : "Tap yours and approved emails land there as drafts. You press send, never me."} />
       <div className="ax-card x3-pad">
         <PlatformTiles tools={data.tools} issueReady={!!data.issue && !!data.address} />
       </div>
       {!cur && (
         <div className="ax-card x3-pad">
-          <div className="x3-row"><b>No email tool yet?</b></div>
-          <p className="ax-t13 xe-mut">Brevo and MailerLite both have free plans. Sign up, add your customers there, then connect it here.</p>
+          <div className="x3-row"><b>New to email platforms?</b></div>
+          <p className="ax-t13 xe-mut">Brevo and MailerLite both have free plans. Sign up, add your customers, then tap its tile above.</p>
           <div className="x3-acts">
             {FREE_PLANS.map((f) => <Button key={f.name} size="sm" variant="secondary" href={f.url} external>{f.name} ↗</Button>)}
           </div>
-          <p className="ax-t11 xe-mut">A small list? Copy this month’s email into Gmail or Outlook instead, with the addresses in Bcc so nobody sees the others.</p>
+          <p className="ax-t11 xe-mut">Only a few customers? Copy this month’s email into Gmail or Outlook, with the addresses in Bcc so nobody sees the others.</p>
         </div>
       )}
     </section>
@@ -337,9 +338,9 @@ export function CopyEmail({ issue }: { issue: NonNullable<EmailData["issue"]> })
       } else {
         await navigator.clipboard.writeText(copy.text)
       }
-      toast(`Copied. Subject: ${issue.subject}`)
+      toast(`Copied. Paste it into any email tool. Subject: ${issue.subject}`)
     } catch {
-      toast("That didn’t copy. Tap Download HTML instead.")
+      toast("That didn’t copy. Tap Download HTML and you’ll have the same email.")
     }
   }
   const download = () => {

@@ -336,3 +336,17 @@
 .ax .x3-addads { display: flex; gap: 10px; align-items: center; flex-wrap: wrap; font-size: var(--x-fs-sm); color: var(--x-mut); }
 .ax .x3-addads > span { flex: 1 1 220px; min-width: 0; }
 @media (max-width: 640px) { .ax .x3-where { padding: 16px; } .ax .x3-where__o { grid-template-columns: minmax(0, 1fr); } }
+
+/* Email & Flows: how each month runs, one sentence per step (voice guide 2026-12-01; replaced the x3-flow fragment cards). */
+.ax .x3-run { list-style: none; margin: 14px 0 0; padding: 6px; display: flex; flex-direction: column; }
+.ax .x3-run > li + li { border-top: 1px solid var(--x-line); }
+.ax .x3-run__s { width: 100%; display: flex; align-items: center; gap: 14px; padding: 14px; min-height: 44px; text-align: left; background: none; border: 0; border-radius: 14px; font: inherit; color: inherit; cursor: pointer; transition: background .18s var(--x-ease); }
+.ax .x3-run__s:hover { background: var(--x-soft); }
+.ax .x3-run__s:focus-visible { outline: none; box-shadow: 0 0 0 3px var(--x-focus); }
+.ax .x3-run__s > i { flex: 0 0 26px; height: 26px; border-radius: 50%; display: grid; place-items: center; font-style: normal; font-size: var(--x-fs-sm); font-weight: 700; background: var(--x-soft); color: var(--x-ink); }
+.ax .x3-run__s.next > i { background: var(--x-blue); color: #fff; }
+.ax .x3-run__b { flex: 1; min-width: 0; display: flex; flex-direction: column; gap: 2px; }
+.ax .x3-run__b > b { font-size: var(--x-fs-md); font-weight: 600; line-height: 1.35; overflow-wrap: anywhere; }
+.ax .x3-run__b > small { font-size: var(--x-fs-sm); color: var(--x-mut); line-height: 1.45; overflow-wrap: anywhere; }
+.ax .x3-run__c { flex: none; color: var(--x-mut); display: inline-flex; }
+@media (max-width: 420px) { .ax .x3-run__s { padding: 12px 8px; gap: 10px; } }

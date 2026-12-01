@@ -35,6 +35,8 @@ const RULES = [
   { re: /(title|text)=["{`'][^\n]{0,4}(No (ideas|topic plan|ad plan|page gaps|searches|versions)[^"'`\n]{0,40} yet|Nothing in this group|I haven’t (checked|looked)[^"'`\n]{0,40} yet|I’m not watching any competitors yet)/, why: "emptiness headline: say what is ready to happen and what the next tap does (docs/voice-guide.md)" },
   // Voice guide (docs/voice-guide.md, 2026-12-01): momentum, never emptiness.
   { re: /["'`>](No posts yet|No [A-Za-z${} ]{0,24}posts yet|No Google reviews yet|No social accounts connected yet|No account yet["'`<]? ?:|Waiting for a time|Draft discarded|Nothing waiting)/, why: "empty framing (voice guide): say what is ready to happen and what the next tap does" },
+  // Voice guide (docs/voice-guide.md, 2026-12-01): momentum, never emptiness. Email & Flows + Ads retired these.
+  { re: /["'`>]No (emails|ad plan|changes|published posts) yet|["'`>]Not (set|tracked yet|picked|shared)["'`<]|\bk: "(Goes to|I write|Waits for|Sent by)"|Nothing handed over yet|The monthly note/, why: "voice guide: say what's ready to happen and what the next tap does (no empty-state or fragment labels)" },
   { re: /error:\s*["'`](Unauthorized|Bad request|Invalid (JSON|input|request)|User not found|Not found|No GMB account connected|Failed to [^"'`]*)["'`]/, why: "raw error: answer with apiError(code) from lib/api-error.ts (sentences live in lib/errors.ts)" },
   { re: /\.error (\?\?|\|\|) ["'`][^"'`]/, why: "show errors through friendlyError(x.error, fallback) from lib/errors.ts" },
 ]

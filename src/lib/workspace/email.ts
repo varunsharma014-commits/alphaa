@@ -112,7 +112,7 @@ export async function getEmailData(user: User): Promise<EmailData> {
     campaigns,
     issue,
     writingIssue: !fresh && writingIssue,
-    island: issue ? `Issue #${issue.number} is ready${ready ? ` · put it in ${PROVIDER_NAME[ready]}` : " · copy it or connect your email platform"}` : "Writing this month’s note for your customers",
+    island: issue ? `Issue #${issue.number} is ready${ready ? ` · put it in ${PROVIDER_NAME[ready]}` : " · pick your email platform or copy it"}` : "Writing this month’s email for your customers",
     chips: { address: addressChip(address ?? undefined), write: writeChip("Write an email", true) },
     tools,
     ready,

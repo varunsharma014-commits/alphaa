@@ -20,7 +20,7 @@ async function call<T>(url: string, body?: unknown): Promise<(T & { said?: strin
 }
 
 function LoadFailed({ what, onRetry }: { what: string; onRetry: () => void }) {
-  return <EmptyState title={`I couldn’t load ${what}`} text="That’s on my side. Nothing changed. Try again in a moment." actions={<Button onClick={onRetry}>Try again</Button>} />
+  return <EmptyState title={`I couldn’t load ${what}`} text="That’s on my side, and nothing changed. Tap below and I’ll try again." actions={<Button onClick={onRetry}>Try again</Button>} />
 }
 
 const fmtDay = (iso: string) => new Date(iso).toLocaleDateString("en-US", { month: "short", day: "numeric" })
@@ -76,7 +76,7 @@ export function AdRulesPanel() {
     if (!draft) return
     const { budgetDir, ...rule } = draft
     const pct = Math.abs(Number(rule.budgetPct) || 0) * (budgetDir === "down" ? -1 : 1)
-    if (await post({ op: "save", rule: { ...rule, budgetPct: pct } }, "save")) { setDraft(null); toast("Rule saved") }
+    if (await post({ op: "save", rule: { ...rule, budgetPct: pct } }, "save")) { setDraft(null); toast("Rule saved. I check it once a day.") }
   }
   const fromPreset = (p: RulesData["presets"][number]) => setDraft({ ...blank, ...p.rule, id: draft?.id, budgetPct: Math.abs(p.rule.budgetPct ?? 20), budgetDir: (p.rule.budgetPct ?? 1) < 0 ? "down" : "up" })
   const unit = METRICS.find((m) => m.v === draft?.metric)?.unit ?? "money"
@@ -88,7 +88,7 @@ export function AdRulesPanel() {
       <SectionHeader
         first
         title="Your automations"
-        sub="Rules I check once a day against your real numbers, on running ads only. Every change shows below with Undo."
+        sub="Set a rule once and I check it every day against your real numbers. Every change lands in What I changed below, with an Undo."
         end={d.rules.length > 0 ? (
           <span className="x3-acts">
             <Button size="sm" loading={busy === "check"} disabled={!d.rules.some((r) => r.on)} onClick={() => void post({ op: "check" }, "check")}>Check now</Button>
@@ -96,13 +96,13 @@ export function AdRulesPanel() {
           </span>
         ) : undefined}
       />
-      {!d.canChangeBudget && <p className="ax-note x3-flat">Budget rules only tell you until Autopilot is on. Pause and “tell me” rules work now.</p>}
-      {d.canChangeBudget && !d.hasLimit && <p className="ax-note x3-flat">Set your monthly limit first. I never raise a budget without one.</p>}
+      {!d.canChangeBudget && <p className="ax-note x3-flat">Pause and “tell me” rules work right away. Budget rules tell you first, and act once Autopilot is on.</p>}
+      {d.canChangeBudget && !d.hasLimit && <p className="ax-note x3-flat">Save your monthly limit and budget rules can act. I never raise a budget without one.</p>}
 
       {d.preview && (
         <section className="ax-card x3-pad">
           <b>If I checked now</b>
-          {d.preview.length ? d.preview.map((p, i) => <div key={i} className="x3-line">{p.why}</div>) : <div className="ax-t11">No rule would act{d.waiting ? `. ${d.waiting} ${d.waiting === 1 ? "check is" : "checks are"} still waiting for enough data` : ""}.</div>}
+          {d.preview.length ? d.preview.map((p, i) => <div key={i} className="x3-line">{p.why}</div>) : <div className="ax-t11">All clear. No rule would act right now{d.waiting ? `, and ${d.waiting} ${d.waiting === 1 ? "check is" : "checks are"} waiting for enough data` : ""}.</div>}
           {(d.errors ?? []).map((e, i) => <div key={`e${i}`} className="ax-t11 x3-warn">{e}</div>)}
         </section>
       )}
@@ -110,8 +110,8 @@ export function AdRulesPanel() {
       {!draft && !d.rules.length && (
         <EmptyState
           icon={<Glyph name="spark" size={22} />}
-          title="Start from one of mine"
-          text="Tap one, then change the numbers to yours. Nothing runs until you save it."
+          title="Your first rule starts here"
+          text="Tap one of mine and make the numbers yours. Nothing runs until you save it."
           chips={<div className="x3-presets">{d.presets.map((p) => <button key={p.key} type="button" className="x3-preset" onClick={() => fromPreset(p)}><Glyph name="spark" size={14} />{p.label}</button>)}</div>}
           actions={<Button onClick={() => setDraft({ ...blank })}>Write my own</Button>}
         />
@@ -121,7 +121,7 @@ export function AdRulesPanel() {
         <section className="ax-card x3-pad x3-builder" aria-label="Rule builder">
           {d.presets.length > 0 && (
             <div>
-              <div className="x3-k">Start from</div>
+              <div className="x3-k">Start from one of mine</div>
               <div className="x3-presets">{d.presets.map((p) => <button key={p.key} type="button" className="x3-preset" onClick={() => fromPreset(p)}>{p.label}</button>)}</div>
             </div>
           )}
@@ -135,13 +135,13 @@ export function AdRulesPanel() {
             is {draft.metric === "conversions" ? "under" : <TokenSelect label="Over or under" value={draft.op ?? "gt"} onChange={(v) => set({ op: v as AdRule["op"] })} options={[{ value: "gt", label: "over" }, { value: "lt", label: "under" }]} />}
           </Sentence>
           <div className="x3-fields">
-            <Field label="Limit"><TextInput type="number" min={0} step="any" prefix={unit === "money" ? cur.trim() : undefined} suffix={unit === "pct" ? "%" : unit === "x" ? "x" : undefined} value={String(draft.value ?? 0)} onChange={(e) => set({ value: n(e.target.value) })} /></Field>
+            <Field label="The number"><TextInput type="number" min={0} step="any" prefix={unit === "money" ? cur.trim() : undefined} suffix={unit === "pct" ? "%" : unit === "x" ? "x" : undefined} value={String(draft.value ?? 0)} onChange={(e) => set({ value: n(e.target.value) })} /></Field>
             <Field label="Wait until it has spent"><TextInput type="number" min={0} prefix={cur.trim()} value={String(draft.minSpend ?? 0)} onChange={(e) => set({ minSpend: n(e.target.value) })} /></Field>
             <Field label="And been seen at least"><TextInput type="number" min={0} suffix="times" value={String(draft.minImpressions ?? 0)} onChange={(e) => set({ minImpressions: n(e.target.value) })} /></Field>
             <Field label="Looking at the last"><Select value={String(draft.days ?? 30)} onChange={(e) => set({ days: Number(e.target.value) as AdRule["days"] })} options={[{ value: "7", label: "7 days" }, { value: "14", label: "14 days" }, { value: "30", label: "30 days" }]} /></Field>
           </div>
           <div className="x3-preview" aria-live="polite"><span className="x3-k">In plain words</span>{ruleSentence(draft, cur, d.campaigns)}</div>
-          <div className="ax-t11">I always wait for enough data, change each ad at most once a day, never touch paused campaigns and never go over your monthly limit.</div>
+          <div className="ax-t11">I wait for enough data, change each ad once a day at most, and leave paused campaigns alone. I never go over your monthly limit.</div>
           <div className="x3-acts">
             <Button variant="primary" loading={busy === "save"} onClick={() => void save()}>Save rule</Button>
             <Button onClick={() => setDraft(null)}>Cancel</Button>
@@ -160,7 +160,7 @@ export function AdRulesPanel() {
               wrapEnd
               end={<>
                 <Button size="sm" onClick={() => setDraft({ ...r, budgetPct: Math.abs(r.budgetPct ?? 20), budgetDir: (r.budgetPct ?? 1) < 0 ? "down" : "up" })}>Edit</Button>
-                <Button size="sm" variant="ghost" loading={busy === `d${r.id}`} onClick={async () => { if (await confirm({ title: "Delete this rule?", text: r.text, confirmLabel: "Delete it", danger: true })) void post({ op: "delete", id: r.id }, `d${r.id}`) }}>Delete</Button>
+                <Button size="sm" variant="ghost" loading={busy === `d${r.id}`} onClick={async () => { if (await confirm({ title: "Delete this rule?", text: r.text, confirmLabel: "Delete", danger: true })) void post({ op: "delete", id: r.id }, `d${r.id}`) }}>Delete</Button>
               </>}
             />
           ))}
@@ -222,22 +222,22 @@ export function PromotePanel({ note }: { note?: string | null }) {
     <div className="x3-col">
       {!d.metaOn && (
         <EmptyState
-          title="Connect your Facebook & Instagram ad account"
-          text="Then I can show your best posts to more people near you. Every promotion is built paused for your OK."
-          actions={<Button variant="primary" onClick={() => askAlphaa({ topic: "ads", label: "Connect Facebook & Instagram ads" })}>Connect it</Button>}
+          title="Put your best posts in front of more people"
+          text="Connect your Facebook & Instagram ad account and I’ll build each promotion paused, ready for your OK."
+          actions={<Button variant="primary" onClick={() => askAlphaa({ topic: "ads", label: "Connect Facebook & Instagram ads" })}>Connect my ad account</Button>}
         />
       )}
       {blocked && (
         <section className="ax-card x3-banner">
           <Glyph name="link" size={18} />
           <span>{d.defaults!.ready}</span>
-          <Button size="sm" variant="primary" onClick={() => askAlphaa({ topic: "ads", label: "Pick my ad account" })}>Pick it</Button>
+          <Button size="sm" variant="primary" onClick={() => askAlphaa({ topic: "ads", label: "Pick my ad account" })}>Pick my ad account</Button>
         </section>
       )}
       {d.linkedin.flag && !d.linkedin.usable && (
         <section className="ax-card x3-banner">
           <Glyph name="link" size={18} />
-          <span>Promote your LinkedIn company Page posts too. Connect your LinkedIn ad account first.</span>
+          <span>Want your LinkedIn company Page posts promoted too? Connect your LinkedIn ad account.</span>
           <Button size="sm" href="/api/linkedin-ads/connect">Connect LinkedIn</Button>
         </section>
       )}
@@ -253,7 +253,7 @@ export function PromotePanel({ note }: { note?: string | null }) {
             <ListRow
               key={p.id}
               title={`${p.li ? "LinkedIn" : PNAME[p.from as "facebook" | "instagram"]} promotion · ${p.daily} ${p.currency} a day for ${p.days} days`}
-              meta={p.error ? `Didn’t finish building: ${p.error}` : p.status === "active" ? `Running${p.endsAt ? ` until ${fmtDay(p.endsAt)}` : ""}` : p.status === "paused" ? "Built and paused. Nothing is spending." : p.status}
+              meta={p.error ? `Didn’t finish building: ${p.error}` : p.status === "active" ? `Running${p.endsAt ? ` until ${fmtDay(p.endsAt)}` : ""}` : p.status === "paused" ? "Built and paused. Turn it on when you’re ready." : p.status}
               wrapEnd
               end={!p.error && p.status === "paused" ? <Button size="sm" variant="primary" loading={busy === p.id} onClick={() => void post({ op: p.li ? "li_on" : "meta_on", id: p.id }, p.id)}>Turn it on</Button>
                 : p.status === "active" ? <Button size="sm" loading={busy === p.id} onClick={() => void post({ op: p.li ? "li_off" : "meta_off", id: p.id }, p.id)}>Pause</Button>
@@ -268,11 +268,11 @@ export function PromotePanel({ note }: { note?: string | null }) {
         <div className="ax-g3 x3-flat">{d.ranked.map(cardFor)}</div>
       </>)}
       {d.recent.length > 0 && (<>
-        <SectionHeader title="Recent posts" sub="Newest first. These don’t have enough reach numbers yet to rank." />
+        <SectionHeader title="Recent posts" sub="Newest first. I’ll rank them once they’ve reached enough people." />
         <div className="ax-g3 x3-flat">{d.recent.map(cardFor)}</div>
       </>)}
       {!d.ranked.length && !d.recent.length && (d.metaOn || d.linkedin.usable) && (
-        <EmptyState title="No published posts yet" text="Once I publish your social posts, the ones you can promote show up here." actions={<Button href="/dashboard/social">Open Social Studio</Button>} />
+        <EmptyState title="Your published posts will show up here" text="Once a post is live, you can promote it in two taps. Approve this week’s posts in Social Studio to get going." actions={<Button variant="primary" href="/dashboard/social">Open Social Studio</Button>} />
       )}
 
       <Sheet
@@ -288,7 +288,7 @@ export function PromotePanel({ note }: { note?: string | null }) {
         {open && (
           <div className="x3-col">
             <p className="ax-p ax-clamp x3-ink">{open.text}</p>
-            <Field label={`A day (${d.defaults?.currency ?? ""})`} hint={d.defaults?.maxDaily != null ? `Up to ${d.defaults.maxDaily} a day fits your monthly limit.${li ? " LinkedIn needs at least 10 a day." : ""}` : `No monthly limit set yet.${li ? " LinkedIn needs at least 10 a day." : ""}`}>
+            <Field label={`A day (${d.defaults?.currency ?? ""})`} hint={d.defaults?.maxDaily != null ? `Up to ${d.defaults.maxDaily} a day fits your monthly limit.${li ? " LinkedIn needs at least 10 a day." : ""}` : `Save a monthly limit and I’ll show what fits.${li ? " LinkedIn needs at least 10 a day." : ""}`}>
               <TextInput type="number" min={min} max={d.defaults?.maxDaily ?? undefined} value={String(daily)} onChange={(e) => setDaily(Number(e.target.value))} className="x3-amt" />
             </Field>
             <input type="range" className="ax-range" min={min} max={Math.max(min, d.defaults?.maxDaily ?? 100)} step={1} value={daily} onChange={(e) => setDaily(Number(e.target.value))} aria-label="Daily budget slider" />
@@ -298,7 +298,7 @@ export function PromotePanel({ note }: { note?: string | null }) {
             </div>
             {d.defaults?.audience && <div className="ax-t11">Who sees it: {d.defaults.audience}.</div>}
             {li && <label className="x3-check"><input type="checkbox" checked={notPolitical} onChange={(e) => setNotPolitical(e.target.checked)} /> This isn’t political advertising under the law of the countries it targets, including EU law.</label>}
-            <p className="ax-note x3-flat">Nothing spends until you tap Turn it on.</p>
+            <p className="ax-note x3-flat">I build it paused. Nothing spends until you tap Turn it on.</p>
           </div>
         )}
       </Sheet>
@@ -329,12 +329,12 @@ export function ReportPanel() {
   return (
     <div className="x3-col">
       <section className="ax-card x3-pad">
-        <SectionHeader first title="Share a read-only report" sub="Spend, leads, cost per lead, each campaign, your top ads and what I changed. Anyone with the link can see it, nobody can change anything." />
+        <SectionHeader first title="Share your results in one link" sub="Spend, leads, every campaign, your top ads and what I changed. Anyone with the link can read it. Nobody can change a thing." />
         <div className="x3-fields">
           <div><div className="x3-k">Dates</div><Segmented label="Dates" value={range} onChange={setRange} options={[{ value: "last7", label: "7 days" }, { value: "last30", label: "30 days" }, { value: "month", label: "Last month" }]} /></div>
           <Field label="Link works for"><Select value={ttl} onChange={(e) => setTtl(e.target.value)} options={d.ttls.map((x) => ({ value: String(x), label: `${x} days` }))} /></Field>
         </div>
-        <div className="x3-acts"><Button variant="primary" loading={busy === "create"} onClick={() => void post({ op: "create", range, ttl: Number(ttl) }, "create")}>Make a link</Button></div>
+        <div className="x3-acts"><Button variant="primary" loading={busy === "create"} onClick={() => void post({ op: "create", range, ttl: Number(ttl) }, "create")}>Make my link</Button></div>
         {fresh?.url && (
           <div className="x3-copy">
             <TextInput readOnly value={fresh.url} aria-label="Report link" onFocus={(e) => e.currentTarget.select()} />
@@ -346,7 +346,7 @@ export function ReportPanel() {
 
       {d.links.length > 0 && (
         <section>
-          <SectionHeader title="Your links" />
+          <SectionHeader title="Links you’ve made" sub="Copy one again, or turn it off the moment you want it closed." />
           <List card label="Report links">
             {d.links.map((l) => (
               <ListRow
@@ -357,7 +357,7 @@ export function ReportPanel() {
                 end={<>
                   {l.live ? <Pill tone="ok" dot>Works until {fmtDay(l.expiresAt)}</Pill> : <Pill tone="idle">{l.revokedAt ? "Turned off" : "Expired"}</Pill>}
                   {l.live && l.url && <CopyButton text={l.url} />}
-                  {l.live && <Button size="sm" variant="ghost" loading={busy === l.id} onClick={async () => { if (await confirm({ title: "Turn this link off?", text: "Anyone who has it won’t be able to open the report anymore.", confirmLabel: "Turn it off", danger: true })) void post({ op: "revoke", id: l.id }, l.id) }}>Turn off</Button>}
+                  {l.live && <Button size="sm" variant="ghost" loading={busy === l.id} onClick={async () => { if (await confirm({ title: "Turn this link off?", text: "Anyone holding it loses access right away. You can make a fresh link any time.", confirmLabel: "Turn it off", danger: true })) void post({ op: "revoke", id: l.id }, l.id) }}>Turn off</Button>}
                 </>}
               />
             ))}
@@ -368,7 +368,7 @@ export function ReportPanel() {
       <section className="ax-card x3-pad">
         <div className="x3-sw">
           <button className={`ax-sw${d.monthly ? " on" : ""}`} type="button" role="switch" aria-checked={d.monthly} aria-label="Monthly report email" disabled={!!busy} onClick={() => void post({ op: "monthly", on: !d.monthly, to: to.trim() || null }, "monthly")}><i /></button>
-          <div><b>Email me last month’s report on the 1st</b><div className="ax-t11">It goes to your account email.</div></div>
+          <div><b>Email me last month’s report on the 1st</b><div className="ax-t11">It lands in your account email, with the same numbers as the link.</div></div>
         </div>
         {d.monthly && (
           <div className="x3-inline">

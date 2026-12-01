@@ -34,8 +34,8 @@ export default async function AdReportPage({ params }: { params: Promise<{ t: st
     return (
       <main className="min-h-screen bg-white px-4 py-16 text-neutral-900">
         <div className="mx-auto max-w-lg">
-          <h1 className="text-2xl font-semibold">This report link isn’t active.</h1>
-          <p className="mt-3 text-neutral-600">It may have expired or been turned off by the business. Ask them for a new link.</p>
+          <h1 className="text-2xl font-semibold">This report link has closed.</h1>
+          <p className="mt-3 text-neutral-600">It reached its end date, or the business turned it off. Ask them for a fresh link and you’re back in.</p>
         </div>
       </main>
     )
@@ -88,7 +88,7 @@ export default async function AdReportPage({ params }: { params: Promise<{ t: st
             ))}
           </div>
         )}
-        {r.kpis && r.kpis.roas === null && r.rows.length > 0 && <p className="mt-2 text-xs text-neutral-500">Return on ad spend shows once sales values are tracked.</p>}
+        {r.kpis && r.kpis.roas === null && r.rows.length > 0 && <p className="mt-2 text-xs text-neutral-500">Return on ad spend shows here once sales are tracked.</p>}
 
         <h2>Campaigns</h2>
         {r.rows.length ? (
@@ -103,7 +103,7 @@ export default async function AdReportPage({ params }: { params: Promise<{ t: st
               </tbody>
             </table>
           </div>
-        ) : <p className="text-neutral-600">No campaign spent anything in this period.</p>}
+        ) : <p className="text-neutral-600">No campaign spent in these dates.</p>}
 
         {r.topAds.length > 0 && (
           <>
@@ -122,7 +122,7 @@ export default async function AdReportPage({ params }: { params: Promise<{ t: st
           <ul className="space-y-2">
             {r.changes.map((c, i) => <li key={i} className="border-b border-neutral-100 pb-2"><div>{c.text}</div><div className="text-xs text-neutral-500">{c.by === "Me" ? "Alphaa" : "The business"} · {fmtDay(c.at.slice(0, 10))}</div></li>)}
           </ul>
-        ) : <p className="text-neutral-600">No changes in this period.</p>}
+        ) : <p className="text-neutral-600">No changes to the ads in these dates.</p>}
 
         <p className="mt-10 text-xs text-neutral-500">Numbers come straight from the ad platforms ({Array.from(new Set(r.rows.map((x) => x.platform))).join(", ") || "none connected"}) and can change by a day while the platforms finish counting. Made {fmtDay(r.at.slice(0, 10))} by Alphaa.</p>
       </div>

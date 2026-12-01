@@ -33,7 +33,7 @@ export default async function AdPlanPage({ searchParams }: { searchParams: Promi
     />
   )
   if (!hasPro(user)) {
-    return <>{head("Video scripts, opening lines and static ads written from what your competitors run.")}<PlanGate plan="Pro" title="Your ad plan comes with the Pro plan" text="I read your competitors’ live ads, then write your video scripts, opening lines and static ads, every line checked against your own facts." /></>
+    return <>{head("Video scripts, opening lines and static ads written from what your competitors run.")}<PlanGate plan="Pro" title="Get your ad plan with Pro" text="I study your competitors’ live ads, then write your video scripts, opening lines and static ads, every line checked against your facts. I write your ad plan on Pro. Running the ads comes with Growth." /></>
   }
   const s = await lastReadyStrategy(user.id)
   if (!s) {
@@ -42,9 +42,9 @@ export default async function AdPlanPage({ searchParams }: { searchParams: Promi
         {head("Video scripts, opening lines and static ads written from what your competitors run.")}
         <EmptyState
           hero
-          title="No ad plan yet"
-          text="I read your competitors’ live ads first, then write yours. It takes a few minutes."
-          bullets={["12 short video scripts, scene by scene", "Opening lines to test, by type", "Facebook, Instagram and Google ads with their pictures"]}
+          title="Ready for your ad plan"
+          text="Tap below and I’ll study your competitors’ live ads, then write yours. Give me a few minutes."
+          bullets={["12 short video scripts, scene by scene", "Opening lines ready to test", "Facebook, Instagram and Google ads, pictures included"]}
           actions={<Button variant="primary" href="/dashboard/ads/plan?ask=adplan">Write my ad plan</Button>}
         />
       </>
@@ -56,7 +56,7 @@ export default async function AdPlanPage({ searchParams }: { searchParams: Promi
     const page = access?.picks?.pageName?.trim() || s.business?.name?.trim() || user.businessName?.trim() || "Your business"
     return (
       <>
-        {head("Your scripts, opening lines and ads, written from what your competitors run.")}
+        {head("Your scripts, opening lines and ads, written from what your competitors run. Film, post and test from here, and set your budget in the last tab.")}
         <AdPlanView s={s} images={images} page={page} site={user.websiteUrl ?? null}
           budget={settings.autopilot?.adBudget ?? null}
           inputs={{ b2b: !!s.business?.b2b, local: s.business?.local ?? true, currency: s.testing?.currency ?? "USD" }}

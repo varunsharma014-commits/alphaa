@@ -107,7 +107,7 @@ export async function getAdsData(user: User): Promise<AdsData> {
   let g: Awaited<ReturnType<typeof gadsReportCached>> = null
   if (gacc?.customerId) {
     g = await gadsReportCached(user.id)
-    if (!g) fetchFailed = fetchFailed ?? "Couldn’t reach Google Ads just now. I’ll retry."
+    if (!g) fetchFailed = fetchFailed ?? "I couldn’t reach Google Ads just now. I’ll try again shortly."
     if (g) {
       const a = g.account[1]
       const cur = gacc.currency ?? "USD"

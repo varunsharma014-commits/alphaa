@@ -89,8 +89,8 @@ export function GoogleManagerCard({ focus = false, preview }: { focus?: boolean;
             <Button variant="ghost" size="sm" loading={busy === "remove"} onClick={async () => {
               if (!(await confirm({ title: "Remove my access to this ad account?", text: "I stop reading and changing it right away. Your campaigns stay in your Google Ads account exactly as they are, including any that are running.", confirmLabel: "Remove access", danger: true }))) return
               const d = await send({ op: "remove" })
-              if (d?.ok) { toast("Access removed."); router.refresh() }
-            }}>Remove Alphaa’s access</Button>
+              if (d?.ok) { toast("Access removed. Your campaigns are untouched."); router.refresh() }
+            }}>Remove my access</Button>
           </div>
         )}
         {error && <p className="x3-link__err" role="alert">{error}</p>}
@@ -104,8 +104,8 @@ export function GoogleManagerCard({ focus = false, preview }: { focus?: boolean;
     if (!state.oauth) return null
     return (
       <section className="ax-card x3-link" aria-label="Connect Google Ads" ref={box}>
-        {head(<Pill tone="idle">Not connected</Pill>)}
-        <p className="ax-p">{state.needs === "pick" ? "You’re signed in. Pick the ad account I should use." : "Sign in on Google and pick your ad account. I never see your password."}</p>
+        {head(<Pill tone="idle">Ready to connect</Pill>)}
+        <p className="ax-p">{state.needs === "pick" ? "You’re signed in. Pick the ad account I should use and you’re set." : "Sign in on Google and pick your ad account. I never see your password."}</p>
         <div className="x3-link__acts"><Button variant="primary" href="/api/gads/connect">{state.needs === "reconnect" ? "Reconnect Google Ads" : "Sign in with Google"}</Button></div>
       </section>
     )
@@ -115,8 +115,8 @@ export function GoogleManagerCard({ focus = false, preview }: { focus?: boolean;
   const bad = id.trim() !== "" && !ID_RE.test(id)
   return (
     <section className="ax-card x3-link" aria-label="Connect Google Ads" ref={box}>
-      {head(pending ? <Pill tone="warn" dot>Waiting for you</Pill> : <Pill tone="idle">Not connected</Pill>)}
-      <p className="ax-p">No Google sign in and no password. You stay the owner of your ad account and pay Google directly. Everything I build starts paused.</p>
+      {head(pending ? <Pill tone="warn" dot>Waiting for you</Pill> : <Pill tone="idle">Ready to connect</Pill>)}
+      <p className="ax-p">{pending ? "One step left: accept my request in Google Ads and I’m in." : "Link your account the way you’d add an agency, with no sign in and no password."} You stay the owner and pay Google directly, and everything I build starts paused.</p>
       <ol className="x3-steps">
         <li className={pending ? "done" : "on"}>
           <span className="x3-steps__n" aria-hidden="true">1</span>
@@ -146,7 +146,7 @@ export function GoogleManagerCard({ focus = false, preview }: { focus?: boolean;
           <span className="x3-steps__n" aria-hidden="true">3</span>
           <div className="x3-steps__b">
             <b>Come back and tap “I accepted”</b>
-            <p className="ax-p">I also look by myself every few seconds while this page is open.</p>
+            <p className="ax-p">I also check on my own every few seconds while this page is open.</p>
             {pending && (
               <div className="x3-link__acts">
                 <Button variant="primary" loading={busy === "check"} onClick={() => void send({ op: "check" })}>I accepted</Button>

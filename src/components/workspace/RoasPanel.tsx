@@ -25,11 +25,11 @@ export function RoasKpis({ roas, win }: { roas: RoasView; win: 7 | 30 }) {
   const tracked = w.roas !== "—"
   return (
     <section className="ax-card x3-pad" aria-label="Return on ad spend">
-      <SectionHeader first title="Return on ad spend" sub={`Last ${win} days`} end={<Pill tone={tracked ? "ok" : "idle"}>{tracked ? "From real sales" : w.estimate ? "Estimate, from your customer value" : "Not tracked yet"}</Pill>} />
+      <SectionHeader first title="Return on ad spend" sub={`Last ${win} days`} end={<Pill tone={tracked ? "ok" : "idle"}>{tracked ? "From real sales" : w.estimate ? "Estimate, from your customer value" : "Ready to track"}</Pill>} />
       <StatRow>
-        <StatTile soft label="Return on ad spend" value={tracked ? w.roas : w.estimate ? `About ${w.estimate.roas}` : null} empty="Not tracked yet" />
-        <StatTile soft label="Sales from ads" value={w.revenue ?? null} empty="Not tracked yet" />
-        <StatTile soft label={`Cost per ${tracked ? w.saleWord : "sale"}`} value={w.perSale ?? null} empty="Not tracked yet" />
+        <StatTile soft label="Return on ad spend" value={tracked ? w.roas : w.estimate ? `About ${w.estimate.roas}` : null} empty="Shows with your first tracked sale" />
+        <StatTile soft label="Sales from ads" value={w.revenue ?? null} empty="Shows with your first tracked sale" />
+        <StatTile soft label={`Cost per ${tracked ? w.saleWord : "sale"}`} value={w.perSale ?? null} empty="Shows with your first tracked sale" />
       </StatRow>
       <div className="x3-notes">
         {tracked && w.label && <span>{w.label}</span>}
@@ -76,13 +76,13 @@ export function RoasLeads({ roas }: { roas: RoasView }) {
 
   async function won(ref: string) {
     const a = Number(amount.replace(/[^0-9.]/g, ""))
-    if (!(a > 0)) return toast("Type the amount of the sale.")
+    if (!(a > 0)) return toast("Type what the sale was worth and I’ll count it.")
     setBusy(ref)
     const r = await post({ op: "won", ref, amount: a })
     setBusy(null)
     if (!r.ok) return toast(friendlyError(r.error, "That didn’t save. Nothing changed."))
     setOpen(null)
-    toast("Marked as won. I’ve counted the sale.")
+    toast("Marked as won. The sale is in your numbers now.")
     router.refresh()
   }
   async function unwon(ref: string) {
@@ -90,7 +90,7 @@ export function RoasLeads({ roas }: { roas: RoasView }) {
     const r = await post({ op: "unwon", ref })
     setBusy(null)
     if (!r.ok) return toast(friendlyError(r.error, "That didn’t undo. Nothing changed."))
-    toast(r.note ?? "Undone")
+    toast(r.note ?? "Undone. It’s back the way it was.")
     router.refresh()
   }
   async function uploads(k: "google" | "meta", on: boolean) {
@@ -105,7 +105,7 @@ export function RoasLeads({ roas }: { roas: RoasView }) {
   const u = roas.uploads
   return (
     <section>
-      <SectionHeader title="Leads from your ads" sub="When one becomes a customer, mark it won with the amount. I count it as a real sale." />
+      <SectionHeader title="Leads from your ads" sub="When one becomes a customer, mark it won with the amount. I count it as a real sale in the numbers above." />
       {roas.leads.length ? (
         <List card label="Leads from your ads">
           {roas.leads.map((l) => (
@@ -131,13 +131,13 @@ export function RoasLeads({ roas }: { roas: RoasView }) {
             />
           ))}
         </List>
-      ) : <p className="ax-note x3-flat">No leads from your ads in the last 30 days. Form leads from Facebook & Instagram and website leads from an ad click show up here.</p>}
+      ) : <p className="ax-note x3-flat">Leads from your ads land here: form leads from Facebook & Instagram, and website leads that started with an ad click. I’m watching the last 30 days.</p>}
       <details className="ax-card x3-guard">
-        <summary>Tell Google and Meta about won sales</summary>
-        <p className="ax-p">So their ads learn which clicks became customers. Only for leads that came from their ad, never for visitors who asked not to be tracked.</p>
+        <summary>Teach Google and Meta which clicks became customers</summary>
+        <p className="ax-p">Switch one on and I tell that platform about each sale you mark won, so its ads find more people like them. Only for leads from its own ad, never for visitors who asked not to be tracked.</p>
         <div className="x3-switches">
-          <SwitchRow label="Google Ads" on={u.google} busy={busy === "google"} disabled={!u.canGoogle && !u.google} hint={u.google && u.googleAction ? `Into “${u.googleAction}”` : !u.canGoogle ? "Connect Google Ads first" : undefined} onChange={(v) => void uploads("google", v)} />
-          <SwitchRow label="Facebook & Instagram" on={u.meta} busy={busy === "meta"} disabled={!u.canMeta && !u.meta} hint={!u.canMeta && !u.meta ? <>Turn on lead tracking for Meta first, in <Link className="ax-lnk" href="/dashboard/tracking">Tracking & Setup</Link></> : undefined} onChange={(v) => void uploads("meta", v)} />
+          <SwitchRow label="Google Ads" on={u.google} busy={busy === "google"} disabled={!u.canGoogle && !u.google} hint={u.google && u.googleAction ? `Into “${u.googleAction}”` : !u.canGoogle ? "Turns on once Google Ads is connected" : undefined} onChange={(v) => void uploads("google", v)} />
+          <SwitchRow label="Facebook & Instagram" on={u.meta} busy={busy === "meta"} disabled={!u.canMeta && !u.meta} hint={!u.canMeta && !u.meta ? <>Turns on with Meta lead tracking, in <Link className="ax-lnk" href="/dashboard/tracking">Tracking & Setup</Link></> : undefined} onChange={(v) => void uploads("meta", v)} />
         </div>
       </details>
     </section>

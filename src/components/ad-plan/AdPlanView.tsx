@@ -67,7 +67,7 @@ export function AdPlanView({ s, images, rules, page, site, budget, inputs }: Pro
       <section className="ax-card x3-planhero">
         <div className="x3-k">Written {when}</div>
         <h2>{scripts.length + staticsCount} ads, ready to make</h2>
-        <p className="ax-p">Start with these three this week. Everything else is below when you want more.</p>
+        <p className="ax-p">Start with these three this week. The rest is right below whenever you want more.</p>
         {(s.angles ?? []).length > 0 && <div className="x3-presets">{(s.angles ?? []).map((a) => <Pill key={a.name} tone="info" title={a.why}>{a.name}</Pill>)}</div>}
       </section>
 
@@ -92,7 +92,7 @@ export function AdPlanView({ s, images, rules, page, site, budget, inputs }: Pro
           <section className="ax-card x3-pad">
             <div className="x3-step"><span>3</span>Test these openings</div>
             {firstLines.map((h) => <div key={h.line} className="x3-lineitem"><span>{h.line}</span><CopyButton text={h.line} /></div>)}
-            <div className="ax-t11">Run 3 at a time. Swap the weakest every week or two.</div>
+            <div className="ax-t11">Run 3 at a time, and swap the weakest every week or two.</div>
           </section>
         )}
       </div>
@@ -171,7 +171,7 @@ export function AdPlanView({ s, images, rules, page, site, budget, inputs }: Pro
       )}
 
       <section>
-        <SectionHeader title="Before you film" />
+        <SectionHeader title="Before you film" sub="The fine print, kept short. Open what you need." />
         <div className="ax-card x3-folds">
           <details className="x3-fold"><summary>Sizes, captions and pacing</summary><ul>{rules.specs.map(([k, v]) => <li key={k}><b>{k}:</b> {v}</li>)}</ul></details>
           <details className="x3-fold"><summary>Music you can use</summary><ul>{rules.music.map((r) => <li key={r}>{r}</li>)}</ul></details>
@@ -199,8 +199,8 @@ export function AdPlanView({ s, images, rules, page, site, budget, inputs }: Pro
       </section>
 
       <List card label="Plan actions">
-        <ListRow lead={<span className="xd-row__ic"><Glyph name="copy" size={16} /></span>} title="Save the full plan as a PDF" meta="Opens a print view in a new tab" end={<Button size="sm" href="/dashboard/ads/plan?print=1" external>Open</Button>} />
-        <ListRow lead={<span className="xd-row__ic"><Glyph name="spark" size={16} /></span>} title="Write a fresh plan" meta="I read your competitors’ ads again and start over" onClick={() => askAlphaa({ topic: "adplan", label: "Write a fresh ad plan" })} />
+        <ListRow lead={<span className="xd-row__ic"><Glyph name="copy" size={16} /></span>} title="Save the full plan as a PDF" meta="Opens ready to print or share" end={<Button size="sm" href="/dashboard/ads/plan?print=1" external>Open</Button>} />
+        <ListRow lead={<span className="xd-row__ic"><Glyph name="spark" size={16} /></span>} title="Write a fresh plan" meta="I study your competitors’ latest ads and start over" onClick={() => askAlphaa({ topic: "adplan", label: "Write a fresh ad plan" })} />
       </List>
     </div>
   )
