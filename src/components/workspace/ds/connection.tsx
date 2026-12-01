@@ -30,7 +30,7 @@ export function ConnectionCard({ logo, name, state, status, synced, action, onOp
       <div className="xd-conn__top">
         <span className="xd-conn__logo">{logo}</span>
         <div className="xd-conn__b">
-          <div className="xd-conn__n"><StatusDot tone={tone} label={state === "ok" ? "Connected" : state === "warn" ? "Needs attention" : state === "bad" ? "Not working" : "Not connected"} />{name}</div>
+          <div className="xd-conn__n"><StatusDot tone={tone} label={state === "ok" ? "Connected" : state === "warn" ? "Needs attention" : state === "bad" ? "Not working" : "Ready to connect"} />{name}</div>
           <div className={`xd-conn__s${state === "warn" ? " warn" : state === "bad" ? " bad" : ""}`}>{status}</div>
           {synced && <div className="ax-t11" style={{ marginTop: 2, color: "var(--x-ter)" }}>{synced}</div>}
         </div>

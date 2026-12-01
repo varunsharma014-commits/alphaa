@@ -28,7 +28,7 @@ export async function autopilotMessages(user: User): Promise<Message[]> {
 
   out.push(agent([
     { kind: "text", text: "Get your time back.", big: true },
-    { kind: "text", text: "Tell me once what I can handle on my own, and you won’t have to approve every post. You’ll still see everything I do here, and anything I change on your website can be undone." },
+    { kind: "text", text: "Tell me once what I can handle on my own and I’ll keep your marketing moving. You see everything I do here, and every website change has Undo." },
   ], "ap-intro"))
 
   // One switch for all of it, behind a warning the owner accepts (components/agent/AutoApproveModal).
@@ -74,12 +74,12 @@ export async function autopilotMessages(user: User): Promise<Message[]> {
 
   out.push(agent([
     { kind: "text", text: "Social posts" },
-    { kind: "text", text: "Set it once now. It kicks in as each of your social accounts is connected." },
+    { kind: "text", text: "Set it once now. It starts the moment each social account is connected." },
     { kind: "chips", items: [op({ op: "set", key: "social", value: "ask" }, "Ask me first", (a.social ?? "ask") === "ask"), op({ op: "set", key: "social", value: "auto" }, "Post without asking", a.social === "auto")] },
   ], "ap-social"))
 
   out.push(agent([
-    { kind: "text", text: "This month’s email to your past customers (I put it in your email platform as a draft; it never sends on its own)" },
+    { kind: "text", text: "This month’s email to your past customers. I place it in your email platform as a draft, and you press send there." },
     { kind: "chips", items: [op({ op: "set", key: "email", value: "ask" }, "Ask me first", (a.email ?? "ask") === "ask"), op({ op: "set", key: "email", value: "auto" }, "Put it there without asking", a.email === "auto")] },
   ], "ap-email"))
 
@@ -96,7 +96,7 @@ export async function autopilotMessages(user: User): Promise<Message[]> {
   out.push(agent([
     { kind: "text", text: "Ads" },
     { kind: "text", text: "Set it once now. It kicks in the day ads start on your account." },
-    { kind: "text", text: `Ads. Monthly budget: ${budget ? `${budget.toLocaleString("en-US")} a month, never more` : "not set yet"}. Ad spend is billed to you by Google and Meta directly. I never mark it up.` },
+    { kind: "text", text: `${budget ? `Monthly ad budget: ${budget.toLocaleString("en-US")} a month, never more.` : "Set your monthly ad budget and I’ll never spend past it."} Google and Meta bill you directly for ad spend. I never mark it up.` },
     { kind: "chips", items: [
       { label: budget ? "Change my budget" : "Set my monthly budget", primary: !budget, action: { type: "agent-op", endpoint: "autopilot", body: { op: "budget" }, form: {
         text: "What’s the most you want to spend on ads each month, across Google and Meta together?",

@@ -34,13 +34,13 @@ export async function channelsMessages(user: User): Promise<Message[]> {
   const chips: Chip[] = []
 
   const gbp = !!(integ?.gmbAccountId && integ?.gmbLocationId)
-  rows.push({ name: "Google listing", detail: gbp ? "Google posts and review replies" : "So I can write Google posts and reply to reviews", status: gbp ? "Connected" : "Not connected", ok: gbp })
-  rows.push({ name: "Google Search Console", detail: integ?.gscSiteUrl ? "Which searches bring you visitors" : "Shows which searches bring you visitors", status: integ?.gscSiteUrl ? "Connected" : "Not connected", ok: !!integ?.gscSiteUrl })
-  rows.push({ name: "Google Analytics", detail: integ?.gaPropertyId ? "Your website visits" : "Your website visits and where they come from", status: integ?.gaPropertyId ? "Connected" : "Not connected", ok: !!integ?.gaPropertyId })
+  rows.push({ name: "Google listing", detail: gbp ? "Google posts and review replies" : "So I can write Google posts and reply to reviews", status: gbp ? "Connected" : "Ready to connect", ok: gbp })
+  rows.push({ name: "Google Search Console", detail: integ?.gscSiteUrl ? "Which searches bring you visitors" : "Shows which searches bring you visitors", status: integ?.gscSiteUrl ? "Connected" : "Ready to connect", ok: !!integ?.gscSiteUrl })
+  rows.push({ name: "Google Analytics", detail: integ?.gaPropertyId ? "Your website visits" : "Your website visits and where they come from", status: integ?.gaPropertyId ? "Connected" : "Ready to connect", ok: !!integ?.gaPropertyId })
   if (!integ || !gbp) chips.push({ label: "Connect Google", primary: true, action: { type: "link", href: "/api/integrations/google/connect?go=1" } })
 
   const site = s.wp ? "WordPress" : s.site?.platform ? s.site.platform[0].toUpperCase() + s.site.platform.slice(1) : null
-  rows.push({ name: "Your website", detail: site ? `${site}: I publish posts and fixes` : "So I can publish posts and fixes for you", status: site ? "Connected" : "Not connected", ok: !!site })
+  rows.push({ name: "Your website", detail: site ? `${site}: I publish posts and fixes` : "So I can publish posts and fixes for you", status: site ? "Connected" : "Ready to connect", ok: !!site })
   if (!site) chips.push({ label: "Connect my website", action: { type: "link", href: "/dashboard/settings/website" } })
 
   rows.push({ name: "AI assistants", detail: "ChatGPT, Gemini, Claude and Perplexity, asked every week", status: paid ? "Checking weekly" : "On any plan", ok: paid })
@@ -50,7 +50,7 @@ export async function channelsMessages(user: User): Promise<Message[]> {
   rows.push({
     name: "Social media",
     detail: active.length ? Array.from(new Set(active.map((a) => PLATFORM_NAME[a.platform]))).join(", ") : pro ? "Facebook, Instagram, LinkedIn" : "Pro plan",
-    status: expired.length ? "Reconnect needed" : active.length ? `${active.length} connected` : pro ? "Not connected" : "Pro plan",
+    status: expired.length ? "Reconnect to resume" : active.length ? `${active.length} connected` : pro ? "Ready to connect" : "Pro plan",
     ok: active.length > 0 && !expired.length,
   })
   if (pro) chips.push({ label: active.length ? "Manage social accounts" : "Connect social accounts", action: { type: "thread", topic: "social" } })
@@ -59,12 +59,12 @@ export async function channelsMessages(user: User): Promise<Message[]> {
   if (canvaConfigured()) {
     const canva = await getCanvaAccount(user.id)
     const on = canva?.status === "active"
-    rows.push({ name: "Canva", detail: on ? "Your designs on your posts, and edits to mine" : "Post your own designs and touch up mine", status: !pro ? "Pro plan" : on ? "Connected" : canva ? "Reconnect needed" : "Not connected", ok: !!on })
+    rows.push({ name: "Canva", detail: on ? "Your designs on your posts, and edits to mine" : "Post your own designs and touch up mine", status: !pro ? "Pro plan" : on ? "Connected" : canva ? "Reconnect to resume" : "Ready to connect", ok: !!on })
     if (pro) chips.push(on ? { label: "Use my Canva designs", action: { type: "agent-op", endpoint: "canva", body: { op: "designs" } } } : connectCanvaChip("channels"))
   }
 
   const t = s.tracking
-  rows.push({ name: "Lead tracking", detail: t?.on ? [t.ga4 && "Google Analytics", t.pixel && "Meta Pixel"].filter(Boolean).join(" and ") + " counting calls, emails and forms" : "Counts the calls, emails and forms your marketing brings", status: t?.on ? "On" : pro ? "Not set up" : "Pro plan", ok: !!t?.on })
+  rows.push({ name: "Lead tracking", detail: t?.on ? [t.ga4 && "Google Analytics", t.pixel && "Meta Pixel"].filter(Boolean).join(" and ") + " counting calls, emails and forms" : "Counts the calls, emails and forms your marketing brings", status: t?.on ? "On" : pro ? "Ready to turn on" : "Pro plan", ok: !!t?.on })
   if (pro && !t?.on) chips.push({ label: "Set up tracking", action: { type: "thread", topic: "tracking" } })
 
   const adsPlanNow = growth ? await import("@/lib/agent/ads-thread").then((m) => m.adsPlan(user)).catch(() => null) : null
@@ -78,7 +78,7 @@ export async function channelsMessages(user: User): Promise<Message[]> {
     rows.push({
       name: "Google Ads",
       detail: live && gads?.customerName ? `${gads.customerName}${c ? `: “${c.name}”` : ""}` : "Campaigns built and tuned every week, inside your budget",
-      status: !gads ? "Not connected" : !live ? "Reconnect needed" : !gads.customerId ? "Pick your ad account" : c?.status === "ENABLED" ? "Running" : c ? "Ready, paused" : "Connected",
+      status: !gads ? "Ready to connect" : !live ? "Reconnect to resume" : !gads.customerId ? "Pick your ad account" : c?.status === "ENABLED" ? "Running" : c ? "Ready, paused" : "Connected",
       ok: live && !!gads?.customerId,
     })
     // Only the platform the owner chose on the Ads page is offered (lib/needs-rules.ts adsThread).
@@ -103,7 +103,7 @@ export async function channelsMessages(user: User): Promise<Message[]> {
 
   const connected = rows.filter((r) => r.ok).length
   const out: Message[] = [agent([
-    { kind: "text", text: connected ? `I’m working on ${connected} ${connected === 1 ? "channel" : "channels"} for you.` : "Connect one channel and I get to work on it.", big: true },
+    { kind: "text", text: connected ? `I’m working on ${connected} ${connected === 1 ? "channel" : "channels"} for you.` : "Connect your first channel and I’ll get to work on it.", big: true },
     { kind: "text", text: recent ? `I did ${recent} things across them in the last 7 days. Each one you connect is one more thing off your plate.` : "Each one you connect is one more thing off your plate." },
     { kind: "sources", items: rows },
     ...(chips.length ? [{ kind: "chips" as const, items: chips }] : []),

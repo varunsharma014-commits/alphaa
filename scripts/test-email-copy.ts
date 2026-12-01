@@ -187,6 +187,42 @@ async function main() {
     assert.match(readFileSync("src/lib/ad-report/links.ts", "utf8"), /adReportUnsubLinks\(user\.id, extra\)/)
   })
 
+  // Owner, 2026-12-01: the first customer email read "Thanks for choosing Growth Turbine. We wanted to check in…".
+  await test("customer email: real facts or one question, never filler", async () => {
+    const F = await import("../src/lib/email-campaigns/facts-rules")
+    // Not enough: nothing, or services alone (specific, but no reason to open).
+    assert.equal(F.enoughFacts([]), false)
+    assert.equal(F.enoughFacts([{ kind: "services", text: "Capital raising campaigns; investor outreach" }]), false)
+    assert.equal(F.enoughFacts([{ kind: "season", text: "  " }]), false, "an empty angle is not a fact")
+    // Enough: any one real reason to open.
+    for (const kind of ["note", "page", "post", "season", "review"] as const) assert.equal(F.enoughFacts([{ kind, text: "x" }]), true, kind)
+    // Which reason leads: the owner's note, then the linked page, a date, a new post, review praise.
+    const all = (["review", "post", "season", "page", "note", "services"] as const).map((kind) => ({ kind, text: kind }))
+    assert.equal(F.leadAngle(all)!.kind, "note")
+    assert.equal(F.leadAngle(all.filter((a) => a.kind !== "note" && a.kind !== "page"))!.kind, "season")
+    assert.equal(F.leadAngle([{ kind: "services", text: "x" }]), null)
+    assert.deepEqual(F.angleLines([{ kind: "season", text: "Family Day is Monday, February 15, 2027 (in 12 days)." }, { kind: "services", text: "" }]), ["COMING UP ON THE CALENDAR: Family Day is Monday, February 15, 2027 (in 12 days)."])
+    // Filler is rejected wherever it appears; a real opener passes.
+    for (const bad of ["Thanks for choosing Growth Turbine. We wanted to check in and say we’re here whenever you need us again.", "Just checking in to see how things are going.", "A quick hello from Growth Turbine", "I hope this email finds you well.", "Thank you for being a valued customer."]) assert.ok(F.fillerIn(bad), bad)
+    for (const good of ["Family Day is February 15, and our hours change that week.", "We just published a guide to Reg CF timelines.", "Saturday appointments start next month."]) assert.equal(F.fillerIn(good), null, good)
+    // The question follows the voice guide and is one question.
+    houseRules("owner question", F.OWNER_QUESTION + " " + F.QUESTION_TITLE + " " + F.QUESTION_WHY)
+    assert.equal((F.OWNER_QUESTION.match(/\?/g) ?? []).length, 1)
+    assert.ok(F.isNeedsOwnerNote(new F.NeedsOwnerNote()) && !F.isNeedsOwnerNote(new Error("x")))
+    // The writer: no filler template is left, it checks the facts first, and both failure paths ask the owner.
+    const { readFileSync } = await import("node:fs")
+    const w = readFileSync("src/lib/email-campaigns/write.ts", "utf8")
+    assert.ok(!/Thanks for choosing|wanted to check in and say|A quick hello from/.test(w.replace(/^\s*(\/\/|- Never open).*$/gm, "")), "the filler template is gone")
+    assert.match(w, /if \(!enoughFacts\(angles\)\) throw new NeedsOwnerNote\("no_facts"\)/)
+    assert.match(w, /throw new NeedsOwnerNote\("rejected"\)/)
+    assert.match(w, /if \(fillerIn\(all\)\) return/)
+    // Every caller turns it into the question (never an error page, never a silent filler email).
+    for (const f of ["src/app/api/agent/email/route.ts", "src/app/api/cron/email-campaigns/route.ts", "src/lib/workspace/email.ts", "src/lib/chat/deps.ts"]) assert.match(readFileSync(f, "utf8"), /isNeedsOwnerNote/, f)
+    // Email & Flows asks for the mailing address once on a screen.
+    const view = readFileSync("src/components/workspace/EmailView.tsx", "utf8")
+    assert.equal((view.match(/>Add my address</g) ?? []).length, 1, "one 'Add my address' button")
+  })
+
   console.log(`\n${passed} tests passed`)
   process.exit(0)
 }

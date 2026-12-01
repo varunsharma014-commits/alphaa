@@ -10,7 +10,9 @@ import { hasPro } from "@/lib/billing"
 import { agent, type Message } from "@/lib/agent/types"
 import { getAgentSettings, saveAgentSettings } from "@/lib/agent/settings"
 import { once } from "@/lib/draft-dedupe"
-import { emailMessages } from "@/lib/email-campaigns/narration"
+import { emailMessages, questionChip } from "@/lib/email-campaigns/narration"
+import { isNeedsOwnerNote, OWNER_QUESTION, QUESTION_WHY } from "@/lib/email-campaigns/facts-rules"
+import { emailWritten } from "@/lib/email-campaigns/asked"
 import { createCampaign, getCampaign, listCampaigns, updateCampaign } from "@/lib/email-campaigns/store"
 import { writeCampaign } from "@/lib/email-campaigns/write"
 import { requireCan } from "@/lib/team/actor"
@@ -73,8 +75,11 @@ export async function POST(req: Request) {
         })
       } catch (e) {
         if (isQuotaError(e)) return NextResponse.json(...quotaBody(e))
+        // Nothing real to build an email on: one question for the owner, never filler.
+        if (isNeedsOwnerNote(e)) return reply(undefined, [agent([{ kind: "text", text: OWNER_QUESTION }, { kind: "text", text: QUESTION_WHY }, { kind: "chips", items: [questionChip()] }], "em-question")])
         throw e
       }
+      emailWritten(user.id)
       return reply(undefined, drafts.map((d) => agent([{ kind: "text", text: "Replaced with the new draft below." }], `em-draft-${d.id}`)).filter((m) => m.id !== `em-draft-${made.id}`))
     }
 

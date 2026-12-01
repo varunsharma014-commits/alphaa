@@ -1,7 +1,7 @@
 // "What's working / trending in your niche": the pure part (types, metric lines, the engagement
 // gate). No env, no network, no database, so scripts/test-niche-trends.ts can run it. The data
 // collection lives in lib/niche-posts.ts, which re-exports all of this.
-import { agoWords, RECENT_DAYS, viewsPerDay } from "@/lib/niche-trends"
+import { agoWords, isTrendingAge, RECENT_DAYS, TREND_MAX_DAYS, viewsPerDay } from "@/lib/niche-trends"
 
 const DAY = 86_400_000
 const n = (x: number) => Math.round(x).toLocaleString("en-US")
@@ -139,18 +139,19 @@ function measureOf(r: Raw): { group: string; value: number | null; kind: "views"
 
 /** Best first within each source group, then taken in turn so one platform doesn't fill the list. */
 export function rankNiche(raw: Raw[], ownHandles: Set<string>): Raw[] {
-  const cutoff = Date.now() - 120 * DAY
-  const ytCutoff = Date.now() - 365 * DAY
+  // Trending = the last 90 days at most (TREND_MAX_DAYS), last 30 days first. An older post never shows.
+  const cutoff = Date.now() - TREND_MAX_DAYS * DAY
   const seen = new Set<string>()
   const ok = raw.filter((r) => {
     if (seen.has(r.url)) return false
     seen.add(r.url)
     if (r.handle && ownHandles.has(r.handle.toLowerCase().replace(/^@/, ""))) return false
     if (r.platform === "meta_ad") return true
-    // Google's Instagram results: within a year when the age is shown; counts are judged below.
-    if (r.source === "google") return r.ageDays == null || r.ageDays <= 365
+    // Google's Instagram results and YouTube only say "3 weeks ago": the age must be shown and
+    // within 90 days ("1 year ago", or no age at all, is never trending); counts are judged below.
+    if (r.source === "google") return isTrendingAge(r)
+    if (r.platform === "youtube") return isTrendingAge({ ageDays: r.ageDays, postedAt: r.postedAt ?? r.ageAt }) && engagement(r.metrics) >= 10
     if (r.postedAt && Date.parse(r.postedAt) < cutoff) return false
-    if (r.ageAt && Date.parse(r.ageAt) < ytCutoff) return false
     return engagement(r.metrics) >= 10
   })
   // Engagement gate: only posts that beat the median of their own group in this same pull (ads are
@@ -196,4 +197,21 @@ export function rankNiche(raw: Raw[], ownHandles: Set<string>): Raw[] {
     }
   }
   return out
+}
+
+/**
+ * A stored look, read later: only what may still be called trending today (lib/niche-trends.ts
+ * TREND_MAX_DAYS). A stored age is as of the look, so the days since the look are added. Covers
+ * looks saved before the 90-day rule (2026-12-01) and a look that has aged. Ads are judged by how
+ * long they have run, not by a post date. YouTube and Instagram-via-Google need a known age.
+ */
+export function stillTrending<T extends Pick<NicheItem, "platform" | "source" | "postedAt"> & { ageDays?: number | null }>(items: T[], lookAt: string | null | undefined, now = Date.now()): T[] {
+  const since = lookAt && Number.isFinite(Date.parse(lookAt)) ? Math.max(0, (now - Date.parse(lookAt)) / DAY) : 0
+  return items.filter((i) => {
+    if (i.platform === "meta_ad") return true
+    const needsAge = i.platform === "youtube" || i.source === "google"
+    if (i.ageDays != null) return isTrendingAge({ ageDays: i.ageDays + since }, now)
+    if (i.postedAt) return isTrendingAge({ postedAt: i.postedAt }, now)
+    return !needsAge
+  })
 }

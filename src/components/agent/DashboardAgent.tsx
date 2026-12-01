@@ -378,7 +378,7 @@ export function DashboardAgent({
     const named = answered.filter((r) => r.appeared)
     const blocks: Block[] = [
       { kind: "verdicts", items: results.map((r) => ({ engine: r.engine, state: r.status === "appeared" ? "found" : r.status === "not_appearing" ? "missing" : "unknown" })) },
-      { kind: "text", text: named.length === 0 ? `None of the ${answered.length} named you this time. That’s normal at the start. I’m writing the pages that change it.` : `${named.length} of ${answered.length} named you${named.length ? `: ${named.map((r) => r.engine === "chatgpt" ? "ChatGPT" : r.engine[0].toUpperCase() + r.engine.slice(1)).join(", ")}` : ""}.` },
+      { kind: "text", text: named.length === 0 ? "No AI named you this time. That’s normal at the start. I’m writing the pages that change it." : `${named.length} of ${answered.length} named you${named.length ? `: ${named.map((r) => r.engine === "chatgpt" ? "ChatGPT" : r.engine[0].toUpperCase() + r.engine.slice(1)).join(", ")}` : ""}.` },
     ]
     const lead = answered.find((r) => r.engine === "chatgpt" && r.answer.trim()) ?? answered.find((r) => r.answer.trim())
     if (lead) blocks.push({ kind: "answer", engine: lead.engine, query: question, answer: lead.answer, appeared: lead.appeared, mentioned: lead.mentioned, businessName })

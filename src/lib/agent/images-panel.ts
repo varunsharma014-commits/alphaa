@@ -39,7 +39,7 @@ export async function imagesMessages(userId: string, opts: { growth?: boolean } 
   const tall = (s.size ?? "square") === "portrait"
 
   const blocks: Block[] = [
-    { kind: "text", text: "How your images look" },
+    { kind: "text", text: "Your brand on every picture" },
     { kind: "text", text: `Every social post gets a picture with a short headline and your logo. ${style === "card" ? "Right now it’s your colour with the headline." : style === "photo" ? "Right now I use your own photos, a different one each time." : style === "ai" ? "Right now I make a picture with AI for each post." : "Right now I fill your Canva template."} Pick what fits you.` },
   ]
   const sample = (st: ImageStyle, id: string | null, meta: string, text: string) => blocks.push({ kind: "doc", title: NAME[st], meta: style === st ? `using this · ${meta}` : meta, text, ...(id ? { image: imageUrl(id), square: st === "card" || !tall } : {}) })
@@ -71,11 +71,11 @@ function photosMessage(photos: BrandPhoto[]): Message {
   const by = (src: BrandPhoto["source"]) => photos.filter((p) => p.source === src).length
   const parts = [by("google") && `${by("google")} from your Google listing`, by("website") && `${by("website")} from your website`, by("upload") && `${by("upload")} you added`, by("canva") && `${by("canva")} from your Canva`].filter(Boolean) as string[]
   const blocks: Block[] = [
-    { kind: "text", text: photos.length ? `Your photos: ${photos.length}${parts.length ? ` (${parts.join(", ")})` : ""}. I use the one used least, so posts don’t repeat.` : "I don’t have any of your photos yet. I look on your Google listing and your website, or you can add some here." },
+    { kind: "text", text: photos.length ? `Your photos: ${photos.length}${parts.length ? ` (${parts.join(", ")})` : ""}. I use the one used least, so posts don’t repeat.` : "Add a few of your own photos and I’ll use them on your posts. I also look on your Google listing and your website." },
   ]
   // The newest few, each removable.
   for (const p of [...photos].reverse().slice(0, 4)) {
-    blocks.push({ kind: "doc", title: p.source === "google" ? "From your Google listing" : p.source === "website" ? "From your website" : p.source === "canva" ? "From your Canva" : "You added this", meta: p.usedCount ? `used ${p.usedCount}×` : "not used yet", text: "", image: photoUrl(p.id), square: true })
+    blocks.push({ kind: "doc", title: p.source === "google" ? "From your Google listing" : p.source === "website" ? "From your website" : p.source === "canva" ? "From your Canva" : "You added this", meta: p.usedCount ? `used ${p.usedCount}×` : "ready to use", text: "", image: photoUrl(p.id), square: true })
     blocks.push({ kind: "chips", items: [op({ op: "img-photo-remove", id: p.id }, "Don’t use this one")] })
   }
   const chips: Chip[] = []

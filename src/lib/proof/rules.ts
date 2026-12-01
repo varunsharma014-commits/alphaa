@@ -253,9 +253,9 @@ export type Hours = {
   minutes: number
   /** Rounded DOWN to the half hour. */
   hours: number
-  /** "About 14 hours of work this month", or null when under half an hour. */
+  /** "About 14 hours of work this month", or null when under 3 hours (HOURS_FLOOR). */
   line: string | null
-  /** "At $40 an hour that’s about $560." null when there is no line. */
+  /** "At $40 an hour that’s about $560." Only when it is at least the plan price on a 45+ day account (gateHours); else null. */
   valueLine: string | null
   rate: number
   jobs: { key: JobKey; count: number; label: string; minutes: number }[]
@@ -266,7 +266,26 @@ export function cleanRate(rate: unknown): number {
   return Math.min(RATE_MAX, Math.max(RATE_MIN, r))
 }
 
-export function hoursOf(counts: JobCounts, opts: { period?: string; rate?: number } = {}): Hours {
+/** Under this many hours there is no hours line at all: a tiny number reads as "not much happened". */
+export const HOURS_FLOOR = 3
+/** The dollar line waits until the account is this old: a first month is setup, not a full month of work. */
+export const VALUE_MIN_AGE_DAYS = 45
+/**
+ * What decides whether the dollar line may show (owner decision 2026-12-01): only when the account
+ * is 45+ days old AND the figure is at least the customer's own monthly plan price. A figure under
+ * the plan price makes the plan look overpriced, so it is never shown. Unknown price or age = hours only.
+ */
+export type HoursCtx = { planPrice?: number | null; ageDays?: number | null }
+
+/** Apply the floor and the dollar rule to an Hours (also to a stored one, e.g. an older recap row). */
+export function gateHours(h: Hours, ctx: HoursCtx = {}): Hours {
+  if (!h.line || h.hours < HOURS_FLOOR) return { ...h, line: null, valueLine: null }
+  const dollars = Math.floor((h.hours * h.rate) / 10) * 10
+  const ok = typeof ctx.planPrice === "number" && ctx.planPrice > 0 && typeof ctx.ageDays === "number" && ctx.ageDays >= VALUE_MIN_AGE_DAYS && dollars >= ctx.planPrice
+  return { ...h, valueLine: ok ? `At $${int(h.rate)} an hour that’s about $${int(dollars)}.` : null }
+}
+
+export function hoursOf(counts: JobCounts, opts: { period?: string; rate?: number } & HoursCtx = {}): Hours {
   const rate = cleanRate(opts.rate)
   const jobs = (Object.keys(JOB_MINUTES) as JobKey[])
     .map((key) => ({ key, count: Math.max(0, Math.floor(counts[key] ?? 0)) }))
@@ -275,11 +294,8 @@ export function hoursOf(counts: JobCounts, opts: { period?: string; rate?: numbe
   const minutes = jobs.reduce((t, j) => t + j.minutes, 0)
   const hours = Math.floor(minutes / 30) / 2
   const period = opts.period ?? "this month"
-  const line = hours < 0.5 ? null : `About ${hours === 0.5 ? "half an hour" : hours === 1 ? "1 hour" : `${hours % 1 ? hours.toFixed(1) : int(hours)} hours`} of work ${period}`
-  // Dollars rounded DOWN to the nearest $10 (nearest $1 under $10).
-  const dollars = hours * rate >= 10 ? Math.floor((hours * rate) / 10) * 10 : Math.floor(hours * rate)
-  const valueLine = line && dollars > 0 ? `At $${int(rate)} an hour that’s about $${int(dollars)}.` : null
-  return { minutes, hours, line, valueLine, rate, jobs }
+  const line = hours < HOURS_FLOOR ? null : `About ${hours % 1 ? hours.toFixed(1) : int(hours)} hours of work ${period}`
+  return gateHours({ minutes, hours, line, valueLine: null, rate, jobs }, opts)
 }
 
 // ── The monthly recap ────────────────────────────────────────────────────────

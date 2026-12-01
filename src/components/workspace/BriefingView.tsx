@@ -103,7 +103,7 @@ export function BriefingView({ data, notice, lead }: { data: BriefingData; notic
     // Approved with its connection missing: the OK is kept and the ask (connect, or "Ask your
     // account owner…") shows at the top with the other waiting approvals.
     if (d?.waiting) {
-      setTeamDone((x) => ({ ...x, [it.id]: d.need?.waiting ?? "Approved, waiting for a connection" }))
+      setTeamDone((x) => ({ ...x, [it.id]: d.need?.waiting ?? "Approved. Goes out when connected" }))
       if (d.need) setPlanNeeds((cur) => (cur.some((n) => n.key === d.need!.key) ? cur : [...cur, d.need!]))
       toast(d.need?.held ?? d.message ?? "Approved. It goes out as soon as its connection is made.")
       router.refresh()
@@ -122,7 +122,7 @@ export function BriefingView({ data, notice, lead }: { data: BriefingData; notic
     setPlanDone(true)
     if (d?.needs?.length) setPlanNeeds(d.needs)
     const held = d?.waiting ?? 0
-    toast(d?.problems?.length ? `Approved ${d.done}. ${d.problems[0]}` : held ? `Approved. ${d?.done ? `${d.done} on the schedule, ` : ""}${held} waiting for a connection.` : `Approved ${d?.done ?? 0}. They go out on schedule.`)
+    toast(d?.problems?.length ? `Approved ${d.done}. ${d.problems[0]}` : held ? `Approved. ${d?.done ? `${d.done} on the schedule, ` : ""}${held} ${held === 1 ? "goes" : "go"} out when connected.` : `Approved ${d?.done ?? 0}. They go out on schedule.`)
     if (held) router.refresh()
   }
 
@@ -375,7 +375,7 @@ export function BriefingView({ data, notice, lead }: { data: BriefingData; notic
               <List label="This week’s plan">
                 {data.plan.items.map((it, i) => {
                   const c = PLAN_CHANNEL[it.kind]
-                  return <PlanRow key={i} channels={c.channels} label={c.label} title={it.title} when={it.day} actions={it.waiting ? <Pill tone="warn" dot>Approved, waiting for a connection</Pill> : it.needsOk && !planDone && data.plan!.needsOk < data.plan!.items.length ? <Pill tone="idle">Ready for your OK</Pill> : null} />
+                  return <PlanRow key={i} channels={c.channels} label={c.label} title={it.title} when={it.day} actions={it.waiting ? <Pill tone="warn" dot>Approved. Goes out when connected</Pill> : it.needsOk && !planDone && data.plan!.needsOk < data.plan!.items.length ? <Pill tone="idle">Ready for your OK</Pill> : null} />
                 })}
               </List>
             </>

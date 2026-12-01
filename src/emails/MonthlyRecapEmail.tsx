@@ -65,7 +65,7 @@ export default function MonthlyRecapEmail({ firstName, brand, recap: r, dashboar
                   <b>{r.hours.line}.</b>{r.hours.valueLine ? ` ${r.hours.valueLine}` : ""}
                 </Text>
               )}
-              {r.hours.line && <Text style={{ ...muted, margin: "6px 0 0" }}>My estimate of the time these jobs take a person{r.hours.valueLine ? `, at an assumed $${r.hours.rate} an hour. You can change the rate in Reports` : ""}. It’s not a claim about your revenue.</Text>}
+              {r.hours.line && <Text style={{ ...muted, margin: "6px 0 0" }}>My estimate of the time these jobs take a person{r.hours.valueLine ? `, at an assumed $${r.hours.rate} an hour. You can change the rate in Monday reports` : ""}. It’s not a claim about your revenue.</Text>}
             </Section>
           )}
 

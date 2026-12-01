@@ -3,6 +3,8 @@
 // ledger rows), so the page isn't only Google posts and reviews. Real rows only.
 import { db } from "@/lib/db"
 import { realEmail } from "@/lib/sites"
+import { isDiscouragingNote, quietWeekNote } from "@/lib/agent/weekly-note"
+import { quietFacts } from "@/lib/agent/weekly-note-data"
 
 const ENGINE_NAME: Record<string, string> = { chatgpt: "ChatGPT", perplexity: "Perplexity", google_ai: "Claude", claude: "Claude", gemini: "Gemini" }
 
@@ -55,5 +57,12 @@ export async function getReportsData(user: { id: string; email: string }): Promi
       movers: movers.filter((m) => typeof m.query === "string" && typeof m.change === "number" && m.change !== 0).slice(0, 5).map((m) => ({ query: m.query as string, change: m.change as number })),
     }
   })
+  // The newest note, when that week had nothing go out and was written before the quiet-week rule
+  // (2026-12-01): say why and the one action, from today's real counts, instead of "nothing went out".
+  const top = weeks[0]
+  if (top?.summary && Date.now() - Date.parse(top.at) < 8 * 86_400_000 && Object.entries(top.counts).every(([k, v]) => k === "reviews" || v === 0) && isDiscouragingNote(top.summary)) {
+    const facts = await quietFacts(user.id, { out: 0, checked: false, named: [] }).catch(() => null)
+    if (facts) top.summary = quietWeekNote(facts)
+  }
   return { email: realEmail(user.email), weeks }
 }

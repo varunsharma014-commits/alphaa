@@ -101,12 +101,12 @@ export function EmailView({ data }: { data: EmailData | null }) {
               <div className="x3-issue__h">
                 <div>
                   <div className="ax-eb">Issue #{data.issue.number} · {data.issue.subject}</div>
-                  <div className="x3-issue__t">{tool ? `This month’s email is ready. Put it in ${tool} and press send there.` : data.address ? "This month’s email is ready. Pick your email platform below, or copy it into any tool." : "This month’s email is written. Add your mailing address and it’s ready to go."}</div>
+                  <div className="x3-issue__t">{tool ? `This month’s email is ready. Put it in ${tool} and press send there.` : data.address ? "This month’s email is ready. Pick your email platform below, or copy it into any tool." : "This month’s email is written. Add your mailing address above and it’s ready to go."}</div>
                 </div>
                 <div className="x3-acts">
                   {data.address && tool && <HandOffButton campaignId={data.issue.id} tools={data.tools} />}
                   {(tool || !data.need) && <CopyEmail issue={data.issue} />}
-                  {!data.address && <Button variant="primary" onClick={() => askAlphaa({ chip: data.chips.address })}>Add my address</Button>}
+                  {/* The address is asked ONCE, in the card at the top of this page (never a second button here). */}
                 </div>
               </div>
               <DraftFeedback kind="email" itemId={data.issue.id} topic={data.issue.subject} />
@@ -127,6 +127,15 @@ export function EmailView({ data }: { data: EmailData | null }) {
               )}
               <iframe title={`Issue #${data.issue.number}`} srcDoc={data.issue.html} sandbox="" loading="lazy" />
             </section>
+          ) : data.ask ? (
+            <section className="ax-card ax-q" id="issue">
+              <div className="x3-qb">
+                <span className="ax-eb">{data.ask.title}</span>
+                <p className="t">{data.ask.text}</p>
+                <p className="s">{data.ask.why}</p>
+              </div>
+              <div className="acts"><Button variant="primary" onClick={() => askAlphaa({ chip: data.ask!.chip })}>{data.ask.chip.label}</Button></div>
+            </section>
           ) : data.writingIssue ? (
             <section className="ax-card x3-pad" aria-busy="true">
               <div className="x3-row"><b>I’m writing this month’s email</b><Pill tone="info" dot>Writing</Pill></div>
@@ -136,7 +145,7 @@ export function EmailView({ data }: { data: EmailData | null }) {
           ) : null}
 
           <section>
-            <SectionHeader first={!data.issue && !data.writingIssue} title="How each month runs" sub="Four steps, start to send. Tap any one to change it." />
+            <SectionHeader first={!data.issue && !data.writingIssue && !data.ask} title="How each month runs" sub="Four steps, start to send. Tap any one to change it." />
             <ol className="ax-card x3-run" aria-label="How each month runs">
               {steps.map((s, i) => (
                 <li key={i}>

@@ -49,7 +49,7 @@ for (const tier of ["pro", "growth"] as const) for (const k of KINDS) ok(`${tier
 const social = needFor("social", NONE)!
 eq("social: the sentence", social.title, "Connect Instagram, Facebook or LinkedIn and I’ll post it")
 eq("social: after approving", social.approved, "Approved. Connect Instagram, Facebook or LinkedIn and I’ll post it.")
-eq("social: the status until then", social.waiting, "Approved, waiting for a connection")
+eq("social: the status until then", social.waiting, "Approved. Goes out when connected")
 eq("social: it is the shared constant", social.waiting, WAITING_TEXT)
 eq("social: one button per login, Meta first", social.options.map((o) => o.href), ["/api/social/connect/meta", "/api/social/connect/linkedin_pages", "/api/social/connect/linkedin"])
 ok("social: copy is the way around", social.alts.includes("copy") && !social.alts.includes("handoff"))

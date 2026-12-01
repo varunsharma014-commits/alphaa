@@ -223,11 +223,14 @@ export function SocialView({ data }: { data: SocialData | null }) {
         <Button size="sm" onClick={() => askAlphaa({ topic: "social", label: "My social accounts" })}>{data.accounts.length ? "Manage accounts" : data.canConnect ? "Connect an account" : "See what’s opening soon"}</Button>
       </div>
 
-      <div className="xs-stats">
+      {/* No posts = no row of zeros (docs/voice-guide.md): the counts show from the first post on. */}
+      {(posts.length > 0 || followers.length > 0) && <div className="xs-stats">
         <StatRow>
-          <StatTile label="Ready for your OK" value={String(counts.ready)} hint={counts.ready ? "Approve them below" : posts.length ? "You’re all caught up" : "Your first drafts land here"} />
-          <StatTile label="Going out soon" value={String(counts.going)} hint={counts.going ? "Stop any of them first" : counts.ready ? "Approve a post to start" : "Approved posts move here"} />
-          <StatTile label="Posted" value={String(counts.posted)} hint={counts.posted ? "Live on your accounts" : "Your first post is next"} />
+          {posts.length > 0 && <>
+            <StatTile label="Ready for your OK" value={counts.ready ? String(counts.ready) : "All caught up"} hint={counts.ready ? "Approve them below" : "Nothing waits on you"} />
+            <StatTile label="Going out soon" value={counts.going ? String(counts.going) : "Next up"} hint={counts.going ? "Stop any of them first" : counts.ready ? "Approve a post to start" : "Approved posts move here"} />
+            <StatTile label="Posted" value={counts.posted ? String(counts.posted) : "Next up"} hint={counts.posted ? "Live on your accounts" : "Your first post is next"} />
+          </>}
           {followers.map((a) => (
             <StatTile
               key={`${a.platform}:${a.name}`}
@@ -239,7 +242,7 @@ export function SocialView({ data }: { data: SocialData | null }) {
             />
           ))}
         </StatRow>
-      </div>
+      </div>}
       {data.statsAsk && (data.statsAsk.href ? (
         <section className="ax-card xs-ask">
           <span className="xs-ask__ic" aria-hidden="true"><Glyph name="spark" size={16} /></span>

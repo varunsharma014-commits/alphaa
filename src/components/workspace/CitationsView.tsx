@@ -1,5 +1,6 @@
 "use client"
 
+import { AI_ANSWERS_LABEL } from "@/lib/ai-measure"
 import type { CitationsData, EngineCell, QuestionRow } from "@/lib/workspace/citations"
 import { TONE_LABEL, type SourceKind } from "@/lib/ai-sources"
 import { ShareOfVoiceChart } from "./ShareOfVoiceChart"
@@ -83,7 +84,7 @@ export function CitationsView({ data }: { data: CitationsData }) {
       {header}
 
       <StatRow>
-        <StatTile label="Answers that name you" value={lastShare != null ? `${lastShare}%` : null} hint={own ? `Latest week, ${data.sov!.weeks[data.sov!.weeks.length - 1].answers} answers` : "Starts after two weekly checks"} />
+        <StatTile label={AI_ANSWERS_LABEL} value={own && lastShare != null ? `${own.points[own.points.length - 1].count} of ${data.sov!.weeks[data.sov!.weeks.length - 1].answers}` : null} hint={lastShare != null ? `${lastShare}% of the answers in my latest weekly check` : "Starts after two weekly checks"} />
         <StatTile label="Your site as a source" value={data.at ? `${data.ownCited} of ${data.totalCitations}` : null} hint={data.at ? "Pages the AIs used in my latest check" : "Starts with my next weekly check"} />
         <StatTile label="How they talk about you" value={named ? `${data.tones.positive} positive` : null} empty="Starts with your first mention" hint={named ? `${data.tones.neutral} neutral, ${data.tones.mixed} mixed, ${data.tones.negative} negative` : "I’m writing the pages that get you named"} />
         <StatTile label="Google AI Overviews" value={ov.length ? `${ovShown.length} of ${ov.length}` : null} empty={data.overviewsOn ? "Not measured yet" : "Not in my checks yet"} hint={ov.length ? `questions show one, ${ov.filter((c) => c.cited).length} use your site` : data.overviewsOn ? "Checked with my next weekly check" : undefined} />

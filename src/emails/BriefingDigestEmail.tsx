@@ -54,7 +54,7 @@ export default function BriefingDigestEmail({ firstName, preview, intro, section
             <Text style={eyebrow}>{quiet ? "A quiet week" : "Your week"} · {sections.length} brands</Text>
             <Text style={muted}>{hi(firstName)}</Text>
             <Text style={headlineStyle}>{intro}</Text>
-            {quiet && <Text style={{ ...para, margin: "12px 0 0" }}>Nothing new went out this week and nothing is waiting for your OK. I’m still checking the four AIs and your sites, and I’ll write when there is something to show you.</Text>}
+            {quiet && <Text style={{ ...para, margin: "12px 0 0" }}>I’m still checking the four AIs and your sites every week. Your next week of content starts with one tap in Alphaa.</Text>}
           </Section>
 
           {sections.map((s, i) => (
@@ -101,7 +101,7 @@ export default function BriefingDigestEmail({ firstName, preview, intro, section
           ))}
 
           <Section style={sec}>
-            {quietBrands.length > 0 && <Text style={muted}>A quiet week for {listOf(quietBrands)}: nothing new, nothing needs you.</Text>}
+            {quietBrands.length > 0 && <Text style={muted}>{listOf(quietBrands)}: checked this week, ready for the next plan when you are.</Text>}
             <Text style={{ ...muted, margin: "6px 0 0" }}>
               <Link href={dashboardUrl} style={link}>Open Alphaa</Link> and pick a brand at the top left to see everything.
             </Text>

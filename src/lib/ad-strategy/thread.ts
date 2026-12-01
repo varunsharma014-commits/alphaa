@@ -28,14 +28,14 @@ export async function adPlanMessages(user: User): Promise<Message[]> {
     out.push(agent([
       { kind: "text", text: "I’m writing your ad plan.", big: true },
       { kind: "steps", items: ["Reading your competitors’ ads", "Picking your two strongest angles", "Writing your opening lines and static ads", "Writing your video scripts", "Making the images"], done: 1, ticker: [["Checking the Meta Ad Library…"], ["Comparing what they say with what you offer…"], ["Checking every line against your facts…"], ["Scene by scene…"], ["In your brand’s style…"]] },
-      { kind: "text", text: "It takes about 3 minutes. You can leave this page; it’ll be here when you come back." },
+      { kind: "text", text: "It takes about 3 minutes. Feel free to leave, it’ll be here when you come back." },
       { kind: "chips", items: [{ label: "Check again", action: { type: "thread", topic: "adplan" }, primary: true }] },
     ], "ap-run"))
     if (!ready) return out
   } else if (latest?.status === "failed" && !ready) {
     return [agent([
-      { kind: "text", text: "I couldn’t finish your ad plan.", big: true },
-      { kind: "text", text: "Usually that means I don’t know enough about what you sell yet to write ads I can stand behind. Tell me more in Settings → Business, then try again." },
+      { kind: "text", text: "Your ad plan needs one more thing from you.", big: true },
+      { kind: "text", text: "Tell me a little more about what you sell in your business settings, and I’ll write ads I can stand behind." },
       { kind: "chips", items: [make("Try again"), { label: "Open business settings", action: { type: "link", href: "/dashboard/settings/business" } }] },
     ], "ap-failed")]
   }
@@ -44,7 +44,7 @@ export async function adPlanMessages(user: User): Promise<Message[]> {
     return [agent([
       { kind: "text", text: "Your ads, planned for you.", big: true },
       { kind: "text", text: "I’ll read what your competitors run right now, then write your two strongest angles, 20+ opening lines, a dozen short video scripts you can film on your phone, ready static ads for Facebook, Instagram, Google and LinkedIn, and a plan for your budget: where it goes and when to pause or scale each ad." },
-      { kind: "text", text: "Every line uses only facts you’ve given me. Nothing runs until you say so." },
+      { kind: "text", text: "Every line uses only facts you’ve given me, and it all waits for your OK." },
       { kind: "chips", items: [make()] },
     ], "ap-intro")]
   }
@@ -59,7 +59,7 @@ function planMessages(s: AdStrategy, canRedo: boolean): Message[] {
   const first = s.hooks?.[0]
   return [agent([
     { kind: "text", text: `Your ad plan is ready: ${total} ads to make.`, big: true },
-    { kind: "text", text: "Start with three things this week:" },
+    { kind: "text", text: "Three things to start with this week:" },
     { kind: "receipt", title: "This week", items: [
       ...(short ? [`Film “${short.title}”, ${short.seconds} seconds on your phone`] : []),
       ...(hero ? [`Post the ad “${hero.headline}”`] : []),

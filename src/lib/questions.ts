@@ -237,3 +237,14 @@ export async function latestQuestionScan(userId: string): Promise<{ scan: Questi
   const row = await db.mockActivity.findFirst({ where: { userId, type: "question_scan" }, orderBy: { createdAt: "desc" } })
   return row?.metadata ? { scan: row.metadata as unknown as QuestionScan, at: row.createdAt } : null
 }
+
+/**
+ * THE primary AI number ("AI answers that name you: 14 of 40", lib/ai-measure.ts): every answer in
+ * the newest weekly question check, when it is under 14 days old. The Briefing tile, AI search,
+ * "Where AI gets its answers" and the chat all read this one function, so they always agree.
+ */
+export async function aiAnswersNow(userId: string): Promise<{ named: number; asked: number; at: string } | null> {
+  const qs = await latestQuestionScan(userId).catch(() => null)
+  if (!qs || Date.now() - qs.at.getTime() >= 14 * 86_400_000 || !(qs.scan.answers > 0)) return null
+  return { named: qs.scan.named, asked: qs.scan.answers, at: qs.at.toISOString() }
+}

@@ -1,7 +1,10 @@
 // Writes one customer email in the owner's voice. Facts only: the business profile, the owner's
-// own note for this email, and pages that really exist on their site. A draft is rejected (one
-// retry, then a plain template) if it uses a number, price or offer that isn't in the facts,
-// names another AI, or uses hype words.
+// own note for this email, pages that really exist on their site, the next date on their calendar,
+// what customers praise in reviews and the services they confirmed (./facts.ts). A draft is
+// rejected (one retry) if it uses a number, price or offer that isn't in the facts, names another
+// AI, uses hype words or opens with filler ("we wanted to check in"). There is NO filler template
+// (owner, 2026-12-01): with no real reason to open, or two rejected drafts, the writer throws
+// NeedsOwnerNote and the owner is asked ONE question instead (./facts-rules.ts).
 import { withQuota } from "@/lib/quotas"
 import { z } from "zod/v4"
 import { zodOutputFormat } from "@anthropic-ai/sdk/helpers/zod"
@@ -10,6 +13,8 @@ import { claudeFor } from "@/lib/claude"
 import { voiceFor } from "@/lib/voice"
 import { enforce, finishEmail } from "@/lib/guardrails"
 import type { Campaign } from "./store"
+import { emailAngles, publishedPosts } from "./facts"
+import { angleLines, enoughFacts, fillerIn, leadAngle, NeedsOwnerNote } from "./facts-rules"
 
 const anthropic = claudeFor("email-campaign")
 const MODEL = "claude-opus-5-5"
@@ -46,21 +51,20 @@ async function writeCampaignUnmetered(userId: string, opts: { topic?: string; av
   const links: Link[] = []
   if (opts.link && /^https:\/\//.test(opts.link.url)) links.push({ label: opts.link.label.slice(0, 140), url: opts.link.url })
   if (user.websiteUrl) links.push({ label: "Your website (homepage)", url: withHttps(user.websiteUrl) })
-  const posts = await db.mockActivity.findMany({ where: { userId, type: "post_draft", createdAt: { gte: new Date(Date.now() - 45 * 86_400_000) } }, orderBy: { createdAt: "desc" }, take: 20, select: { title: true, metadata: true } })
-  for (const p of posts) {
-    const m = p.metadata as { status?: string; url?: string; title?: string } | null
-    if (m?.status === "published" && m.url && /^https:\/\//.test(m.url) && links.length < 5 && !links.some((l) => l.url === m.url)) links.push({ label: `Blog post: ${(m.title ?? p.title).replace(/^Drafted a post:?\s*/i, "").slice(0, 120)}`, url: m.url })
-  }
+  for (const p of await publishedPosts(userId).catch(() => [])) if (links.length < 5 && !links.some((l) => l.url === p.url)) links.push({ label: `Blog post: ${p.title}`, url: p.url })
   const voice = await voiceFor(userId).catch(() => null)
   const topic = opts.topic?.trim().slice(0, 600) || undefined
+  // The real material: no reason to open = no email. The owner is asked one question instead.
+  const angles = await emailAngles(userId, { topic, context: opts.context, linkLabel: opts.link?.label })
+  if (!enoughFacts(angles)) throw new NeedsOwnerNote("no_facts")
+  const lead = leadAngle(angles)
   const known = await (await import("@/lib/learning/facts")).primeFacts(userId)
   const facts = [
     `BUSINESS: ${biz}`,
     user.businessType ? `TYPE: ${user.businessType}` : null,
     user.city?.trim() ? `CITY: ${user.city.trim()}${user.state?.trim() ? `, ${user.state.trim()}` : ""}` : null,
     user.voiceDescription?.trim() ? `ABOUT (the owner's description): ${user.voiceDescription.trim().slice(0, 800)}` : null,
-    topic ? `THE OWNER'S NOTE FOR THIS EMAIL: ${topic}` : null,
-    opts.context?.trim() ? `WHAT THE LINKED PAGE SAYS (its own words, already checked): ${opts.context.trim().slice(0, 1500)}` : null,
+    ...angleLines(angles),
     // What the owner confirmed about the business (lib/learning/facts.ts): usable facts, and their numbers are allowed.
     known || null,
     links.length ? `LINKS:\n${links.map((l, i) => `${i}: ${l.label} ${l.url}`).join("\n")}` : null,
@@ -70,8 +74,11 @@ async function writeCampaignUnmetered(userId: string, opts: { topic?: string; av
   const allowed = new Set([...nums(facts), ...nums(opts.numbersFrom ?? ""), String(year), String(year + 1), "24/7", "1"])
 
   const prompt = `Write one short email from ${biz} to its own past customers.
-Goal: be genuinely useful or welcome, and give them a reason to come back or get in touch. ${topic ? "Build it around the owner's note." : "Pick one helpful, seasonal or practical angle that fits this kind of business. If a blog post link fits, point to it."}
+Goal: give them one real reason to open it and to come back or get in touch. ${topic ? "Build it around the owner's note." : lead?.kind === "page" ? "Build it around the page this email is about." : lead?.kind === "season" ? "Build it around the date coming up on the calendar: what it means for a customer of this business, and what to do before it. State the date exactly as given." : lead?.kind === "post" ? "Build it around the article they just published: the one thing a customer learns from it. The button opens it." : "Build it around what customers praise in their reviews, as the reason to come back. Say customers often mention it; never quote a customer or give a count."}
+The subject line and the first sentence carry that reason. A customer must learn something specific about ${biz} from the first sentence.
 Rules:
+- Never open with filler: no "we wanted to check in", "just checking in", "thanks for choosing us", "a quick hello", "we're here whenever you need us", "hope you're well".
+- Name what the business offers only from the facts below.
 - Use only the facts below. Never invent offers, discounts, prices, dates, awards, reviews, stats or results. The only numbers you may use are ones in the facts.
 - Write like a person who runs the business, not an ad. Plain English, short sentences, no dashes, no hype words ("best", "leading", "act now", "limited time").
 - Never mention AI, ChatGPT or any AI tool.
@@ -88,6 +95,7 @@ ${facts}`
     if (BANNED.test(all)) return "banned"
     if (/[—–]/.test(all)) return "dash"
     if (/\[[^\]]+\]/.test(all)) return "placeholder"
+    if (fillerIn(all)) return `filler ${fillerIn(all)}`
     const badNum = nums(all).find((n) => !allowed.has(n))
     if (badNum) return `number ${badNum}`
     const offer = /[$€£]\s?\d|\d+\s?%|\b\d+\s?off\b|\b(discount|coupon|promo code|for free|free (gift|consultation|consult|trial|shipping|session|estimate|quote|check))\b/i.exec(all)
@@ -119,16 +127,6 @@ ${facts}`
       console.error("[email-campaign] write", err instanceof Error ? err.message : err)
     }
   }
-  // Template: says nothing that isn't true.
-  const site = links[0]
-  return {
-    subject: `A quick hello from ${biz}`.slice(0, 80),
-    preview: "Thanks for being a customer. Here is how to reach us.",
-    paragraphs: [
-      `Thanks for choosing ${biz}. We wanted to check in and say we’re here whenever you need us again.`,
-      topic ? topic : "If there’s anything we can help with, just reply to this email and it comes straight to us.",
-    ],
-    cta: site ? { label: `Visit ${host(site.url).split("/")[0]}`, url: site.url } : undefined,
-    topic,
-  }
+  // Two drafts rejected: never a filler template. The owner's own line gives me something real to write from.
+  throw new NeedsOwnerNote("rejected")
 }

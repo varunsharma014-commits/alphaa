@@ -11,8 +11,22 @@ export const DAY = 86_400_000
 export const BREAKOUT = 5000
 /** A rising search is kept only when searches at least doubled (+100%) over the period. */
 export const MIN_RISE = 100
-/** Videos newer than this are "this month". */
+/** Videos newer than this are "this month" (shown first). */
 export const RECENT_DAYS = 30
+/**
+ * Trending means NOW (owner, 2026-12-01: a reel "posted 1 year ago" sat under "Trending in your
+ * niche"). A post or video older than this is never shown as trending, however well it did.
+ */
+export const TREND_MAX_DAYS = 90
+
+/**
+ * May this post or video be shown as trending? Its age must be KNOWN (the platform's own "3 weeks
+ * ago", else its date) and at most 90 days. Unknown age = can't be called trending = out.
+ */
+export function isTrendingAge(i: { ageDays?: number | null; postedAt?: string | null }, now = Date.now()): boolean {
+  const age = i.ageDays ?? (i.postedAt && Number.isFinite(Date.parse(i.postedAt)) ? (now - Date.parse(i.postedAt)) / DAY : null)
+  return age != null && age >= 0 && age <= TREND_MAX_DAYS
+}
 
 const UNIT: Record<string, number> = { minute: 1 / 1440, hour: 1 / 24, day: 1, week: 7, month: 30, year: 365 }
 

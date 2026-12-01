@@ -2,6 +2,9 @@
 // function a page button already calls, as the brand that is open: the writers (quota + brand
 // rules inside), the workspace readers (real rows only), the calendar rules, the guardrails store.
 // Nothing here publishes: approving is lib/workspace/approve-item.ts, run only from the confirm tap.
+import { isNeedsOwnerNote, OWNER_QUESTION } from "@/lib/email-campaigns/facts-rules"
+import { aiAnswersNow } from "@/lib/questions"
+import { AI_ANSWERS_LABEL, AI_ENGINES_LABEL, answersValue } from "@/lib/ai-measure"
 import type { User } from "@prisma/client"
 import { db } from "@/lib/db"
 import type { Block } from "@/lib/agent/types"
@@ -39,11 +42,12 @@ async function numbers(user: User, topic: NumberTopic): Promise<{ data: unknown;
     }
   }
   if (topic === "ai_answers") {
-    const cards = await getAiCards(user)
+    const [cards, answers] = await Promise.all([getAiCards(user), aiAnswersNow(user.id)])
     const checked = cards.filter((c) => c.state !== "unknown")
     return {
-      data: { engines: cards.map((c) => ({ ai: c.name, names_the_business: c.state === "unknown" ? "not checked yet" : c.state, question_asked: c.questionFull ?? c.question, other_businesses_named: c.names.slice(0, 6), checked_at: c.at })) },
-      blocks: checked.length ? [{ kind: "verdicts", items: cards.map((c) => ({ engine: c.engine, state: c.state === "yes" ? "found" as const : c.state === "no" ? "missing" as const : "unknown" as const })) }] : [],
+      // The primary number first, worded as everywhere else (lib/ai-measure.ts); per AI is the detail.
+      data: { primary: answers ? { label: AI_ANSWERS_LABEL, value: answersValue(answers), checked_at: answers.at } : { label: AI_ANSWERS_LABEL, value: "not measured yet: my weekly check has not run" }, per_ai_detail_label: AI_ENGINES_LABEL, engines: cards.map((c) => ({ ai: c.name, names_the_business: c.state === "unknown" ? "not checked yet" : c.state, question_asked: c.questionFull ?? c.question, other_businesses_named: c.names.slice(0, 6), checked_at: c.at })) },
+      blocks: checked.length ? [...(answers ? [stat(answersValue(answers), AI_ANSWERS_LABEL)] : []), { kind: "verdicts" as const, items: cards.map((c) => ({ engine: c.engine, state: c.state === "yes" ? "found" as const : c.state === "no" ? "missing" as const : "unknown" as const })) }] : [],
     }
   }
   if (topic === "rankings") {
@@ -131,7 +135,11 @@ async function write(user: User, kind: "social" | "google" | "blog" | "email", t
     // Same as the Email & Flows "write" action: one draft at a time, the new one replaces the old.
     const made = await once(`email-write:${user.id}`, async () => {
       const existing = await listCampaigns(user.id, 10)
-      const c = await writeCampaign(user.id, { topic, avoid: existing.filter((r) => r.c.status === "handed").slice(0, 4).map((r) => r.c.subject) })
+      const c = await writeCampaign(user.id, { topic, avoid: existing.filter((r) => r.c.status === "handed").slice(0, 4).map((r) => r.c.subject) }).catch((e) => {
+        // The writer found nothing real to build on: a sentence the chat can say, with the one question.
+        if (isNeedsOwnerNote(e)) throw new Error(`I only write customer emails from real facts, and I need one from you first. ${OWNER_QUESTION}`)
+        throw e
+      })
       for (const d of existing.filter((r) => r.c.status === "draft")) await updateCampaign(d.id, { status: "deleted" })
       return createCampaign(user.id, { v: 1, status: "draft", ...c })
     })

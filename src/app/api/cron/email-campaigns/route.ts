@@ -1,6 +1,7 @@
 export const dynamic = "force-dynamic"
 export const maxDuration = 300
 
+import { isNeedsOwnerNote } from "@/lib/email-campaigns/facts-rules"
 import { NextRequest, NextResponse } from "next/server"
 import { db } from "@/lib/db"
 import { compedEmailWhere } from "@/lib/billing"
@@ -50,7 +51,11 @@ export async function GET(req: NextRequest) {
         const pushed = p ? await pushCampaign(u.id, p, row.id) : null
         if (pushed?.ok) return
         await logActivity(u.id, "email_campaign_draft", `Wrote this month’s email to your customers: “${c.subject}”`, pushed && !pushed.ok && p ? `I couldn’t put it in ${PROVIDER_NAME[p]}: ${pushed.error}` : "", { campaignId: row.id })
-      }).catch((e) => console.error("[email-campaigns] brand", u.id, e instanceof Error ? e.message : e))
+      }).catch((e) => {
+        // Not enough real facts for an email worth opening: nothing is written, and Email & Flows asks the owner one question.
+        if (isNeedsOwnerNote(e)) { console.log("[email-campaigns] waiting for the owner's note", u.id); return }
+        console.error("[email-campaigns] brand", u.id, e instanceof Error ? e.message : e)
+      })
     }
   })().finally(() => { running = false })
   return NextResponse.json({ started: due.length })

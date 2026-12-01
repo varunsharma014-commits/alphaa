@@ -214,7 +214,7 @@ export function DsGallery() {
       <div style={{ display: "flex", flexDirection: "column", gap: 12 }}>
         <ConnectionCard logo={<ChannelMark channel="google" size={28} />} name="Google" state="ok" status="Connected as sample@example.com" synced="Last synced 2h ago" action={<Button size="sm">Manage</Button>} onOpen={() => toast("Inspector")} subs={[{ label: "Search Console", value: "example.com" }, { label: "Analytics", value: "Sample property" }, { label: "Google listing", value: "Sample Dental" }]} />
         <ConnectionCard logo={<ChannelMark channel="instagram" size={28} />} name="Instagram" state="warn" status="The login expired. Reconnect once and I carry on." action={<Button size="sm" variant="primary">Reconnect</Button>} />
-        <ConnectionCard logo={<ChannelMark channel="web" size={28} />} name="Your website" state="off" status="Not connected yet. I can still write, you copy it in." action={<Button size="sm" variant="primary">Connect</Button>} preview="Once connected, I publish posts and fixes straight to your site." />
+        <ConnectionCard logo={<ChannelMark channel="web" size={28} />} name="Your website" state="off" status="Ready to connect. Until then I write, you copy it in." action={<Button size="sm" variant="primary">Connect</Button>} preview="Once connected, I publish posts and fixes straight to your site." />
         <section className="ax-card" style={{ padding: 6 }}>
           <ConnectionRow logo={<ChannelMark channel="facebook" size={22} />} name="Facebook Page" state="ok" status="Sample Page" />
           <ConnectionRow logo={<ChannelMark channel="linkedin" size={22} />} name="LinkedIn" state="bad" status="Posting failed twice" action={<Button size="sm">Fix</Button>} />

@@ -6,7 +6,7 @@
 // says "Not measured at the start"; flat and down months say so.
 import { db } from "@/lib/db"
 import { getAgentSettings } from "@/lib/agent/settings"
-import { ensureBaseline } from "@/lib/proof/baseline"
+import { ensureBaseline, gateStoredHours, hoursCtx } from "@/lib/proof/baseline"
 import { jobCounts, partsOfMonth, postsBetween, repliesBetween, upcomingCounts } from "@/lib/proof/measure"
 import { lastMonth, monthKey } from "@/lib/proof/rules"
 import { composeRecap, nextLines, recapMetrics, type Recap } from "@/lib/proof/recap-rules"
@@ -25,7 +25,7 @@ export async function buildRecap(userId: string, range = lastMonth()): Promise<R
   if (!user) return null
   const { start, end } = range
   const prevRange = lastMonth(start)
-  const [base, settings] = await Promise.all([ensureBaseline(userId), getAgentSettings(userId)])
+  const [base, settings, ctx] = await Promise.all([ensureBaseline(userId), getAgentSettings(userId), hoursCtx(userId, end).catch(() => ({}))])
   // The month before only counts when I was already working for them then.
   const hadPrev = !!base && Date.parse(base.startedAt) < start.getTime()
   const [cur, prev, replies, repliesPrev, posts, postsPrev, counts, wins, up] = await Promise.all([
@@ -41,14 +41,14 @@ export async function buildRecap(userId: string, range = lastMonth()): Promise<R
   ])
   const metrics = recapMetrics({ cur, prev, base, replies: { now: replies, prev: repliesPrev }, posts: { now: posts.total, prev: postsPrev?.total ?? null } })
   const milestones = [...new Set(wins.filter((w) => (w.metadata as { kind?: string } | null)?.kind !== "engine_named").map((w) => w.title.replace(/^🎉\s*/u, "")))].slice(0, 4)
-  return composeRecap({ start, metrics, counts, rate: settings.proof?.hourlyRate, next: nextLines({ ...up, nextCheckDay: nextCheckDay() }), milestones })
+  return composeRecap({ start, metrics, counts, rate: settings.proof?.hourlyRate, ...ctx, next: nextLines({ ...up, nextCheckDay: nextCheckDay() }), milestones })
 }
 
 /** The stored recap for a month (built once, so the email, the card and Reports show the same numbers). */
 export async function monthRecap(userId: string, range = lastMonth(), opts: { build?: boolean } = {}): Promise<Recap | null> {
   const key = monthKey(range.start)
   const row = await db.mockActivity.findFirst({ where: { userId, type: MONTH_RECAP, metadata: { path: ["key"], equals: key } }, select: { metadata: true } })
-  if (row) return row.metadata as unknown as Recap
+  if (row) return gateStoredHours(userId, row.metadata as unknown as Recap)
   if (opts.build === false) return null
   const recap = await buildRecap(userId, range)
   if (!recap) return null

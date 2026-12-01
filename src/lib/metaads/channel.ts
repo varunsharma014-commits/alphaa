@@ -14,8 +14,8 @@ export async function metaAdsChannel(user: User, accounts: SocialAccount[]): Pro
   const access = await getAccess(user.id)
   if (!access) {
     const before = accounts.some((a) => a.platform === "facebook" || a.platform === "instagram")
-    if (metaPartnerConfigured()) return { row: { name, detail, status: "Not connected", ok: false }, chip: { label: "Give me partner access", action: { type: "link", href: "/dashboard/ads?connect=meta#connect" } } }
-    return { row: { name, detail, status: before ? "Reconnect to turn on ads" : "Not connected", ok: false }, chip: { label: before ? "Reconnect to turn on ads" : "Connect Meta Ads", action: { type: "link", href: "/api/social/connect/meta" } } }
+    if (metaPartnerConfigured()) return { row: { name, detail, status: "Ready to connect", ok: false }, chip: { label: "Give me partner access", action: { type: "link", href: "/dashboard/ads?connect=meta#connect" } } }
+    return { row: { name, detail, status: before ? "Reconnect to turn on ads" : "Ready to connect", ok: false }, chip: { label: before ? "Reconnect to turn on ads" : "Connect Meta Ads", action: { type: "link", href: "/api/social/connect/meta" } } }
   }
   const acct = access.adAccounts.find((a) => a.id === access.picks.adAccountId)
   const live = (await listCampaigns(user.id, 20)).filter((c) => c.status === "active" || c.status === "paused")

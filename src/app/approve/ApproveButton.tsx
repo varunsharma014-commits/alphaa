@@ -13,7 +13,7 @@ export function HeldNote({ need, message }: { need: Need | null; message?: strin
   const links = (need?.options ?? []).filter((o) => o.href)
   return (
     <div role="status" className="rounded-2xl border border-neutral-200 p-4">
-      <p className="text-sm text-neutral-500 mb-1">{need?.waiting ?? "Approved, waiting for a connection"}</p>
+      <p className="text-sm text-neutral-500 mb-1">{need?.waiting ?? "Approved. Goes out when connected"}</p>
       <p className="font-medium">{message ?? need?.held ?? "Approved. It goes out as soon as its connection is made."}</p>
       {!need?.soon && <p className="mt-1 text-sm text-neutral-600">Nothing is lost, and nothing went out yet.</p>}
       {need?.askOwner && <p className="mt-3 text-sm text-neutral-700">{need.askOwner}</p>}

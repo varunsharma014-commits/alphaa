@@ -5,7 +5,7 @@
 import { db } from "@/lib/db"
 import { getAgentSettings } from "@/lib/agent/settings"
 import { MONTH_RECAP, lastMonth, monthRecap } from "@/lib/agent/recap"
-import { ensureBaseline, sinceJoined } from "@/lib/proof/baseline"
+import { ensureBaseline, gateStoredHours, hoursCtx, sinceJoined } from "@/lib/proof/baseline"
 import { getDay90 } from "@/lib/proof/day90"
 import { jobCounts } from "@/lib/proof/measure"
 import { hoursOf, type Hours, type SinceRow } from "@/lib/proof/rules"
@@ -68,18 +68,20 @@ export async function getProofBrief(userId: string): Promise<ProofBrief> {
 export async function getProofReport(userId: string): Promise<ProofReport> {
   const now = new Date()
   await ensureBaseline(userId).catch(() => null)
-  const [since, settings, counts, recapRow, day90, milestones] = await Promise.all([
+  const [since, settings, counts, recapRow, day90, milestones, ctx] = await Promise.all([
     within(sinceJoined(userId), 9000, null).catch(() => null),
     getAgentSettings(userId),
     jobCounts(userId, new Date(now.getTime() - 30 * DAY), now),
     db.mockActivity.findFirst({ where: { userId, type: MONTH_RECAP }, orderBy: { createdAt: "desc" }, select: { metadata: true } }),
     getDay90(userId).catch(() => null),
     recentMilestones(userId, 365, 12).catch(() => []),
+    hoursCtx(userId, now).catch(() => ({})),
   ])
+  const stored = (recapRow?.metadata as unknown as Recap | null) ?? null
   return {
     since: since && since.rows.length ? { startedAt: since.startedAt, days: since.days, rows: since.rows } : null,
-    hours: hoursOf(counts, { period: "in the last 30 days", rate: settings.proof?.hourlyRate }),
-    recap: (recapRow?.metadata as unknown as Recap | null) ?? null,
+    hours: hoursOf(counts, { period: "in the last 30 days", rate: settings.proof?.hourlyRate, ...ctx }),
+    recap: stored?.key && stored.hours ? await gateStoredHours(userId, stored) : stored,
     day90: day90?.report ?? null,
     milestones,
   }

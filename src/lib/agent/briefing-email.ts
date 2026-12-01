@@ -50,6 +50,10 @@ export async function briefingEmailProps(userId: string, firstName: string | nul
     import("@/lib/wins").then((m) => m.recentMilestones(userId, 7, 2)).then((list) => list.map((x) => ({ title: x.title, shareUrl: x.shareUrl }))).catch(() => []),
     Promise.all([import("@/lib/proof/measure"), import("@/lib/proof/rules")]).then(async ([m, r]) => r.hoursOf(await m.jobCounts(userId, new Date(Date.now() - 7 * 86_400_000), new Date()), { period: "this week" }).line).catch(() => null),
   ])
+  const isQuiet = week.done === 0 && needsOk === 0
+  const quietNote = isQuiet
+    ? await Promise.all([import("@/lib/agent/weekly-note"), import("@/lib/agent/weekly-note-data")]).then(async ([w, d]) => { const f = await d.quietFacts(userId, { out: 0, checked: false, named: [] }); return f ? w.quietAction(f) : null }).catch(() => null)
+    : null
   const result = [
     v && v.total > 0 ? `${v.total} ${v.total === 1 ? "person" : "people"} found you through AI in the last 30 days${v.prev !== null && v.total > v.prev ? `, up ${v.total - v.prev} from the month before` : ""}.` : null,
     hero?.value && hero.paysFor && hero.paysFor >= 1 ? `One new customer is worth about $${hero.value.amount.toLocaleString("en-US")} to you, so just one pays for ${hero.paysFor > 24 ? "Alphaa for years" : hero.paysFor === 1 ? "a month of Alphaa" : `${hero.paysFor} months of Alphaa`}.` : null,
@@ -61,7 +65,8 @@ export async function briefingEmailProps(userId: string, firstName: string | nul
     lead: didLine(week),
     standing,
     preview: previewLine({ firstDone: b.ledger[0]?.text ?? null, done: week.done, needsOk, standing }),
-    quiet: week.done === 0 && needsOk === 0,
+    quiet: isQuiet,
+    quietNote,
     firstName: firstName ?? b.firstName,
     headline: b.headline,
     lights: b.lights.map((l) => ({ name: l.name, light: l.light })),

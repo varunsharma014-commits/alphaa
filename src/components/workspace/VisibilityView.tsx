@@ -3,6 +3,7 @@
 import type { ReactNode } from "react"
 import type { VisibilityData } from "@/lib/workspace/visibility"
 import { VisibilityTrend } from "@/components/dashboard/VisibilityTrend"
+import { AI_ANSWERS_LABEL, AI_ENGINES_LABEL, answersPercent, answersValue } from "@/lib/ai-measure"
 import { EngineCard } from "./EngineCard"
 import { ShareOfVoiceChart } from "./ShareOfVoiceChart"
 import { Button, EmptyState, Glyph, PageHeader, SectionHeader, StatRow, StatTile, When } from "./ui"
@@ -41,8 +42,8 @@ export function VisibilityView({ data, action }: { data: VisibilityData; action:
       ) : (
         <>
           <StatRow>
-            <StatTile label="AIs that name you" value={naming ? `${naming} of 4` : "Working on all 4"} delta={delta} hint={naming ? `${data.checked} of 4 checked` : "I’m writing the pages that change it"} />
-            <StatTile label="Answers that name you" value={data.share.last != null ? `${data.share.last}%` : null} delta={shareDelta} hint={data.share.answers ? `Latest week, ${data.share.answers} answers` : "Starts after two weekly checks"} empty="Not measured yet" />
+            <StatTile label={AI_ANSWERS_LABEL} value={data.answers ? answersValue(data.answers) : null} delta={data.answers ? shareDelta : null} hint={data.answers ? `${answersPercent(data.answers)}% of the answers in my latest weekly check` : "Starts with my next weekly check"} empty="My first check runs this week" />
+            <StatTile label={AI_ENGINES_LABEL} value={naming ? `${naming} of 4` : "Working on all 4"} delta={delta} hint={naming ? "The same answers, counted per AI" : "I’m writing the pages that change it"} />
             <StatTile label="Your site as a source" value={data.totalCitations ? `${data.ownCited} of ${data.totalCitations}` : null} hint={data.totalCitations ? "Pages the AIs used in my latest check" : "Starts with my next weekly check"} href={data.totalCitations ? "/dashboard/citations" : undefined} />
           </StatRow>
 

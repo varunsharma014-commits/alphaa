@@ -4,6 +4,8 @@ const ENGINE_NAMES: Record<string, string> = { chatgpt: "ChatGPT", gemini: "Gemi
 export const dynamic = "force-dynamic"
 export const maxDuration = 300
 
+import { isQuietWeek, quietWeekNote } from "@/lib/agent/weekly-note"
+import { quietFacts } from "@/lib/agent/weekly-note-data"
 import { asUser } from "@/lib/usage"
 import { NextRequest, NextResponse } from "next/server"
 import { db } from "@/lib/db"
@@ -154,7 +156,12 @@ async function processUser(
   const city = user.city ?? ""
 
   let summary = ""
-  try {
+  // Nothing went out this week: the note is written in code from real counts (why, plus the one
+  // action that moves it), never "nothing happened" (lib/agent/weekly-note.ts, owner 2026-12-01).
+  const out = postsPublished + socialPosted + repliesPosted + emailsSent + adChanges
+  const quiet = isQuietWeek({ out }) ? await quietFacts(user.id, { out, checked: checksThisWeek > 0, named: namedThisWeek }).catch(() => null) : null
+  if (quiet) summary = quietWeekNote(quiet)
+  else try {
     const msg = await anthropic.messages.create({
       model: "claude-sonnet-4-6",
       max_tokens: 200,
@@ -163,7 +170,7 @@ async function processUser(
           role: "user",
           content: `You are Alphaa, an AI agent working for ${businessName}${city ? ` in ${city}` : ""}. Write the owner's weekly note: 2-3 short sentences, first person ("I"), plain English.
 Data (the only facts you may use):
-- Google updates I published this week: ${postsPublished}
+- Google posts I published this week: ${postsPublished}
 - Social posts I published this week: ${socialPosted}
 - Review replies I posted this week: ${repliesPosted}
 - Customer emails I put in their email platform this week: ${emailsSent}
@@ -175,8 +182,8 @@ Data (the only facts you may use):
 - New reviews this week without a reply yet: ${reviewsUnanswered}
 - Change in AI assistants naming the business: ${Object.entries(visibilityDelta).map(([e, d]) => `${ENGINE_NAMES[e] ?? e}: ${d > 0 ? "started naming it" : d < 0 ? "stopped naming it" : "no change"}`).join(", ")}
 
-Shape: what you checked, then what you did, then what needs the owner's OK. Example of the tone (do not copy its facts): "I asked ChatGPT about you this week. I published two Google updates. One draft needs your OK." Only say you asked an AI if "AI checks I ran this week" is not "none". Only mention drafts or reviews waiting if their count is above 0.
-Rules: state only what the data shows. If nothing changed, say so plainly and say what you'll do next week. Never describe results as "steady", "strong" or "holding firm" and never imply the business is being recommended unless the data says an AI started naming it. Name engines only as ChatGPT, Gemini, Claude or Perplexity. No hype, no exclamation marks, no lists, no em-dashes.`,
+Shape: what you checked, then what you did, then what needs the owner's OK. Example of the tone (do not copy its facts): "I asked ChatGPT about you this week. I published two Google posts. One draft needs your OK." Only say you asked an AI if "AI checks I ran this week" is not "none". Only mention drafts or reviews waiting if their count is above 0.
+Rules: state only what the data shows. If little changed, say what is ready next and the one thing the owner can do to move it. Never write "nothing went out" or that you will "aim" or "try" to do something. Never describe results as "steady", "strong" or "holding firm" and never imply the business is being recommended unless the data says an AI started naming it. Name engines only as ChatGPT, Gemini, Claude or Perplexity. No hype, no exclamation marks, no lists, no em-dashes.`,
         },
       ],
     })
@@ -184,7 +191,7 @@ Rules: state only what the data shows. If nothing changed, say so plainly and sa
     summary = block.type === "text" ? block.text : ""
   } catch (err) {
     console.error(`[weekly-cron] Claude error for user ${user.id}:`, err)
-    summary = `This week, ${businessName} published ${postsPublished} post${postsPublished !== 1 ? "s" : ""} and received ${reviewsNew} new review${reviewsNew !== 1 ? "s" : ""}.`
+    summary = `This week I published ${postsPublished} Google post${postsPublished !== 1 ? "s" : ""} for ${businessName}, and ${reviewsNew} new review${reviewsNew !== 1 ? "s" : ""} came in.`
   }
 
   // 6. Save WeeklyReport
@@ -203,7 +210,7 @@ Rules: state only what the data shows. If nothing changed, say so plainly and sa
   await logActivity(
     user.id,
     "weekly_report",
-    "Your weekly report is ready",
+    "Your Monday report is ready",
     summary ? `${summary.slice(0, 120)}${summary.length > 120 ? "…" : ""}` : undefined
   )
 

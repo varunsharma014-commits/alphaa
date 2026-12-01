@@ -64,7 +64,7 @@ export type Need = {
   soon: boolean
 }
 
-export const WAITING_TEXT = "Approved, waiting for a connection"
+export const WAITING_TEXT = "Approved. Goes out when connected"
 const PRO_KINDS: ItemKind[] = ["social", "gbp", "review", "email", "leads"]
 /** Plan gates are unchanged: a kind the plan doesn't include never asks for a connection. */
 export const planCovers = (kind: ItemKind, tier: PlanTier) => tier !== "starter" || !PRO_KINDS.includes(kind)

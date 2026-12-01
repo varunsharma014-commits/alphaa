@@ -5,7 +5,10 @@
 import { db } from "@/lib/db"
 import { cached } from "@/lib/workspace/common"
 import { partsAtStart, partsNow } from "./measure"
-import { ageDays, diffEngines, diffSince, mergeParts, pickStrip, PART_KEYS, SINCE_MIN_DAYS, type Baseline, type PartKey, type Parts, type SinceRow } from "./rules"
+import { PLAN_PRICES } from "@/lib/constants"
+import { isComped } from "@/lib/billing"
+import { planKeyOf } from "@/lib/billing-summary"
+import { ageDays, diffEngines, diffSince, gateHours, mergeParts, pickStrip, PART_KEYS, SINCE_MIN_DAYS, type Baseline, type Hours, type HoursCtx, type PartKey, type Parts, type SinceRow } from "./rules"
 
 export const BASELINE = "baseline"
 /** Parts with no measurement yet are looked for again at most this often… */
@@ -125,4 +128,27 @@ export async function backfillBaselines(userIds: string[]): Promise<number> {
     if (await ensureBaseline(id, "backfill")) made++
   }
   return made
+}
+
+/**
+ * What the hours line is judged against (rules.ts gateHours): the customer's own monthly plan price
+ * (a comped account counts as the plan it has, Pro when none is set) and how old the account was at
+ * `at`. Unknown plan = no price = the dollar line never shows.
+ */
+export async function hoursCtx(userId: string, at = new Date()): Promise<HoursCtx> {
+  const [user, base] = await Promise.all([
+    db.user.findUnique({ where: { id: userId }, select: { plan: true, email: true, createdAt: true } }),
+    getBaseline(userId).catch(() => null),
+  ])
+  if (!user) return {}
+  const key = planKeyOf(user.plan) ?? (isComped(user.email) ? "pro" : null)
+  const started = base?.baseline.startedAt ?? user.createdAt.toISOString()
+  return { planPrice: key ? PLAN_PRICES[key].monthly : null, ageDays: ageDays(started, at.getTime()) }
+}
+
+/** A stored recap's hours, re-judged with today's rules (rows saved before 2026-12-01 carry the old dollar line). */
+export async function gateStoredHours<T extends { key: string; hours: Hours }>(userId: string, recap: T): Promise<T> {
+  const [y, m] = recap.key.split("-").map(Number)
+  const end = Number.isFinite(y) && Number.isFinite(m) ? new Date(Date.UTC(y, m, 1)) : new Date()
+  return { ...recap, hours: gateHours(recap.hours, await hoursCtx(userId, end).catch(() => ({}))) }
 }

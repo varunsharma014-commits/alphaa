@@ -96,15 +96,36 @@ async function main() {
   const ytRaw: R[] = yt.map((v) => ({ url: v.url, platform: "youtube", source: "keyword", via: "teeth whitening at home", handle: v.channel, metrics: { views: v.views ?? 0 }, postedAt: null, caption: v.title, ageDays: t.ageDays(v.published, v.timestamp), ageAt: v.timestamp }))
   const ranked = np.rankNiche(ytRaw, new Set())
   ok(ranked.length > 0 && ranked.every((r) => (r.lift ?? 0) > 1 && r.liftKind === "pace"), "only videos above the search's median views a day pass")
-  ok(ranked.every((r) => (r.ageDays ?? 9999) <= 365), "nothing older than a year")
+  ok(ranked.every((r) => r.ageDays != null && r.ageDays <= t.TREND_MAX_DAYS), "YouTube: nothing older than 90 days is trending")
   const recentFirst = ranked.findIndex((r) => (r.ageDays ?? 999) > t.RECENT_DAYS)
   ok(recentFirst === -1 || ranked.slice(recentFirst).every((r) => (r.ageDays ?? 999) > t.RECENT_DAYS), "last-30-day videos are listed first")
   const igR: R[] = ig.map((x) => ({ url: x.url, platform: "instagram", source: "google", via: "teeth whitening reel", handle: x.handle, metrics: x.likes != null ? { likes: x.likes, likesAtLeast: x.likesPlus } : {}, postedAt: null, caption: x.caption, ageDays: t.ageDays(x.ago), googleRank: x.rank }))
   const rIg = np.rankNiche(igR, new Set(["doctorcelik"]))
-  ok(rIg.length > 0 && rIg.every((r) => r.liftKind === "likes" && (r.lift ?? 0) > 1 && (r.ageDays ?? 0) <= 365), "Instagram via Google: likes a day above the median, within a year")
+  ok(rIg.every((r) => r.liftKind === "likes" && (r.lift ?? 0) > 1 && r.ageDays != null && r.ageDays <= t.TREND_MAX_DAYS), "Instagram via Google (recorded): only reels from the last 90 days, above the median")
   ok(!rIg.some((r) => r.handle === "doctorcelik"), "the owner's own handle never counts")
-  const noCounts = np.rankNiche(igR.map((r) => ({ ...r, metrics: {} })), new Set())
-  ok(noCounts.length === 3 && noCounts.every((r) => r.lift == null) && noCounts[0].googleRank! < noCounts[2].googleRank!, "no counts at all: Google's top 3 by position, no badge")
+  // Trending = the last 90 days at most (owner, 2026-12-01: a reel "posted 1 year ago" showed with "144× typical likes a day").
+  const reel = (n: number, ago: string | null, likes: number | null): R => ({ url: `https://www.instagram.com/reel/r${n}/`, platform: "instagram", source: "google", via: "reel", handle: `h${n}`, metrics: likes != null ? { likes } : {}, postedAt: null, caption: "", ageDays: t.ageDays(ago), googleRank: n })
+  const mixed = np.rankNiche([reel(1, "1 year ago", 900000), reel(2, "3 weeks ago", 4000), reel(3, "2 months ago", 600), reel(4, "5 days ago", 20), reel(5, "4 months ago", 80000), reel(6, null, 50000)], new Set())
+  ok(mixed.length > 0 && mixed.every((r) => r.ageDays != null && r.ageDays <= 90), "a year-old reel, a 4-month-old reel and an undated reel never show, however many likes")
+  ok(mixed.some((r) => r.url.endsWith("/r2/")) && !mixed.some((r) => /\/r(1|5|6)\//.test(r.url)), "the fresh reel above the median is the one that shows")
+  const video = (n: number, ago: string | null, views: number): R => ({ url: `https://youtube.com/watch?v=v${n}`, platform: "youtube", source: "keyword", via: "x", handle: "c", metrics: { views }, postedAt: null, caption: "", ageDays: t.ageDays(ago), ageAt: null })
+  const vids = np.rankNiche([video(1, "1 year ago", 9_000_000), video(2, "2 weeks ago", 40000), video(3, "2 months ago", 9000), video(4, "11 months ago", 5_000_000), video(5, null, 800000), video(6, "6 days ago", 300)], new Set())
+  ok(vids.length > 0 && vids.every((r) => r.ageDays != null && r.ageDays <= 90) && vids[0].url.endsWith("v2"), "YouTube: old classics and undated videos are out, the 2-week-old video leads")
+  ok(t.isTrendingAge({ ageDays: 90 }) && !t.isTrendingAge({ ageDays: 91 }) && !t.isTrendingAge({ ageDays: null }) && t.isTrendingAge({ postedAt: new Date(NOW - 10 * 86_400_000).toISOString() }, NOW) && !t.isTrendingAge({ postedAt: new Date(NOW - 120 * 86_400_000).toISOString() }, NOW), "isTrendingAge: known age, 90 days at most")
+  // A look stored before the rule, or one that has aged: filtered when read.
+  const lookAt = new Date(NOW - 20 * 86_400_000).toISOString()
+  const stored = [
+    { platform: "instagram" as const, source: "google" as const, postedAt: null, ageDays: 365, id: "old" },
+    { platform: "instagram" as const, source: "google" as const, postedAt: null, ageDays: 60, id: "ok" },
+    { platform: "youtube" as const, source: "keyword" as const, postedAt: null, ageDays: 80, id: "aged" },
+    { platform: "youtube" as const, source: "keyword" as const, postedAt: null, ageDays: null, id: "undated" },
+    { platform: "meta_ad" as const, source: "ad" as const, postedAt: null, ageDays: null, id: "ad" },
+    { platform: "instagram" as const, source: "hashtag" as const, postedAt: new Date(NOW - 100 * 86_400_000).toISOString(), id: "oldtag" },
+  ]
+  const kept = np.stillTrending(stored, lookAt, NOW).map((x) => x.id)
+  ok(kept.join(",") === "ok,ad", `stored look: the year-old reel, the video now past 90 days, undated and old hashtag posts are dropped (${kept.join(",")})`)
+  const noCounts = np.rankNiche([reel(1, "1 week ago", null), reel(2, "1 year ago", null), reel(3, "3 weeks ago", null), reel(4, "2 months ago", null), reel(5, "1 month ago", null)], new Set())
+  ok(noCounts.length === 3 && noCounts.every((r) => r.lift == null && (r.ageDays ?? 999) <= 90) && noCounts[0].googleRank! < noCounts[2].googleRank!, "no counts at all: Google's top 3 fresh posts by position, no badge")
   ok(np.metricLine({ platform: "instagram", metrics: { likes: 1800, likesAtLeast: true }, postedAt: null, ageDays: 210 }) === "1,800+ likes · posted 7 months ago", "metric line keeps the + floor and the age")
 
   console.log("Ids")

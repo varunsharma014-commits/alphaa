@@ -62,7 +62,7 @@ const MORE: { title: string; icon: IconName; items: MoreItem[] }[] = [
     { href: "/dashboard/posts", label: "Google listing posts" },
     { href: "/dashboard/reviews", label: "Reviews" },
   ] },
-  { title: "Reports", icon: "doc", items: [
+  { title: "Monday reports", icon: "doc", items: [
     { href: "/dashboard/reports", label: "Monday reports" },
   ] },
 ]
@@ -324,7 +324,7 @@ export function WorkspaceShell({ data, theme: initialTheme, admin, children, sho
               {ni("calendar", "/dashboard/social/calendar", "Calendar", "calendar")}
               {ni("email", "/dashboard/email", "Email & Flows", "email", tag("Pro"))}
               {ni("ads", "/dashboard/ads", "Ads", "ads", tag("Growth"))}
-              {ni("tracking", "/dashboard/tracking", "Tracking & Setup", "tracking", data.trackingNeeds ? <span className="ax-bdg amber" title={`${data.trackingNeeds} approved ${data.trackingNeeds === 1 ? "item is" : "items are"} waiting for a connection`}>{data.trackingNeeds}</span> : null)}
+              {ni("tracking", "/dashboard/tracking", "Tracking & Setup", "tracking", data.trackingNeeds ? <span className="ax-bdg amber" title={`${data.trackingNeeds} approved ${data.trackingNeeds === 1 ? "item goes" : "items go"} out when you connect`}>{data.trackingNeeds}</span> : null)}
             </nav>
             <nav className="ax-nav">
               {ni("settings", "/dashboard/settings", "Settings", "rules")}

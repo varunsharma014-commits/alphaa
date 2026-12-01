@@ -20,6 +20,8 @@ export interface BriefingEmailProps {
   preview?: string | null
   /** Nothing new and nothing to approve: the short note. */
   quiet?: boolean
+  /** The quiet week's why + one action, from real counts (lib/agent/weekly-note.ts). */
+  quietNote?: string | null
   headline: string
   lights: { name: string; light: "yes" | "no" | "unknown" }[]
   plan?: string | null
@@ -39,7 +41,7 @@ export interface BriefingEmailProps {
 
 const clip = (s: string, n: number) => (s.length > n ? `${s.slice(0, n).trimEnd()}…` : s)
 
-export default function BriefingEmail({ firstName, brand, lead: leadLine, standing, preview, quiet, headline, lights, plan, result, asOf, weekPlan, inbox, ledger, dashboardUrl, milestones = [], hoursLine, footer: foot }: BriefingEmailProps) {
+export default function BriefingEmail({ firstName, brand, lead: leadLine, standing, preview, quiet, quietNote, headline, lights, plan, result, asOf, weekPlan, inbox, ledger, dashboardUrl, milestones = [], hoursLine, footer: foot }: BriefingEmailProps) {
   // Finished work first; setup steps after it.
   const items = [...inbox].sort((a, b) => Number(!!b.needsOk) - Number(!!a.needsOk))
   const waiting = items.filter((it) => it.needsOk).length
@@ -55,7 +57,7 @@ export default function BriefingEmail({ firstName, brand, lead: leadLine, standi
             {brand && <Text style={eyebrow}>{quiet ? "A quiet week" : "Your week"} · {brand}</Text>}
             <Text style={muted}>{hi(firstName)}</Text>
             <Text style={headlineStyle}>{leadLine || headline}</Text>
-            {quiet && <Text style={{ ...para, margin: "12px 0 0" }}>Nothing new went out this week and nothing is waiting for your OK. I’m still checking the four AIs and your site, and I’ll write when there is something to show you.</Text>}
+            {quiet && <Text style={{ ...para, margin: "12px 0 0" }}>{quietNote ?? "I’m still checking the four AIs and your site every week. Your next week of content starts with one tap in Alphaa."}</Text>}
           </Section>
 
           {(!quiet || shown.length > 0) && (

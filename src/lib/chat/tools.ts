@@ -37,7 +37,7 @@ export const PAGES = {
   citations: { label: "See where AI gets its answers", href: "/dashboard/citations" },
   reviews: { label: "Open your reviews", href: "/dashboard/reviews" },
   google_posts: { label: "Open your Google posts", href: "/dashboard/posts" },
-  reports: { label: "Open your reports", href: "/dashboard/reports" },
+  reports: { label: "Open your Monday reports", href: "/dashboard/reports" },
   brand_rules: { label: "Open your rules", href: "/dashboard/settings" },
   billing: { label: "Open plans and billing", href: "/dashboard/settings/billing" },
   team: { label: "Open your team", href: "/dashboard/settings" },
@@ -81,7 +81,7 @@ export const TOOL_DEFS: ToolDef[] = [
   {
     name: "get_numbers",
     description:
-      "Read this business's real numbers. Call it before stating any number; never answer a numbers question from memory. Topics: calls_leads (calls and leads over 30 days), ai_answers (which of the four AIs name the business, the question asked and who they name instead), rankings (Google searches from Search Console: clicks, impressions, position), reviews (count, average, how many wait for a reply), ads (spend, leads, return on ad spend), scheduled (what is going out soon, with ids), done_this_week (what I did in the last 7 days). The owner sees the numbers as tiles, so add one sentence of meaning, not a list of the same numbers.",
+      "Read this business's real numbers. Call it before stating any number; never answer a numbers question from memory. Topics: calls_leads (calls and leads over 30 days), ai_answers (the primary number, AI answers that name you (N of M), from my newest weekly check, then per AI: which of the four name the business, the question asked and who they name instead; always lead with the primary number and call it exactly that), rankings (Google searches from Search Console: clicks, impressions, position), reviews (count, average, how many wait for a reply), ads (spend, leads, return on ad spend), scheduled (what is going out soon, with ids), done_this_week (what I did in the last 7 days). The owner sees the numbers as tiles, so add one sentence of meaning, not a list of the same numbers.",
     input_schema: obj({ topic: { type: "string", enum: [...NUMBER_TOPICS] } }, ["topic"]),
   },
   {

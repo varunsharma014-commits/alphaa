@@ -27,7 +27,7 @@ import { claudeFor } from "@/lib/claude"
 import { dataforseoConfigured, forumSearch, googleTrendsQueries, instagramSearch, youtubeSearch } from "@/lib/dataforseo"
 import { countryFor, COUNTRY_NAME, type IgSerpPost } from "@/lib/dataforseo-parse"
 import { ageDays, forumFact, forumGate, isBreakout, riseFact, risingGate, threadLine, trendsUrl } from "@/lib/niche-trends"
-import { engagementRate, formatOf, hookOf, median, metricLine, PLATFORM_LABEL, rankNiche, type ForumItem, type NicheItem, type NicheMetrics, type NichePlatform, type NicheSource, type Raw, type RisingItem } from "@/lib/niche-rank"
+import { engagementRate, formatOf, hookOf, median, metricLine, PLATFORM_LABEL, rankNiche, stillTrending, type ForumItem, type NicheItem, type NicheMetrics, type NichePlatform, type NicheSource, type Raw, type RisingItem } from "@/lib/niche-rank"
 export { engagementRate, formatOf, hookOf, median, metricLine, PLATFORM_LABEL, rankNiche }
 export type { ForumItem, NicheItem, NicheMetrics, NichePlatform, NicheSource, RisingItem }
 import { businessDiscovery, hashtagTopMedia, igAccess, type IgMedia, type IgState } from "@/lib/social/meta-insights"
@@ -449,7 +449,10 @@ export async function latestNichePosts(userId: string): Promise<(NichePosts & { 
 /** The last finished result (a newer run may still be going). */
 export async function lastReadyNichePosts(userId: string): Promise<NichePosts | null> {
   const rows = await db.mockActivity.findMany({ where: { userId, type: NICHE }, orderBy: { createdAt: "desc" }, take: 3, select: { metadata: true } })
-  return (rows.map((r) => r.metadata as NichePosts | null).find((m) => m?.v === 1 && m.status === "ready") ?? null)
+  const found = rows.map((r) => r.metadata as NichePosts | null).find((m) => m?.v === 1 && m.status === "ready") ?? null
+  // Every reader (Research, the Briefing teaser, the chat, "Make my version") gets the same list:
+  // nothing older than 90 days is ever shown as trending, whatever an older look stored.
+  return found ? { ...found, items: stillTrending(found.items ?? [], found.at) } : null
 }
 
 export const nicheFresh = (p: Pick<NichePosts, "at" | "status"> | null) => !!p && p.status === "ready" && Date.now() - Date.parse(p.at) < FRESH_MS

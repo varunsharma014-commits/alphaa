@@ -7,7 +7,8 @@ import { db } from "@/lib/db"
 import { getProfileActions } from "@/lib/gmb"
 import { eventDays, type EventDay } from "@/lib/tracking-events"
 import { countLeads, getAccess } from "@/lib/metaads/store"
-import { latestQuestionScan } from "@/lib/questions"
+import { aiAnswersNow, latestQuestionScan } from "@/lib/questions"
+import { AI_ANSWERS_LABEL, AI_ENGINES_LABEL, answersValue } from "@/lib/ai-measure"
 import { getEngineEvidence } from "@/lib/engine-evidence"
 import { getAgentSettings } from "@/lib/agent/settings"
 import { GOOGLE_LISTING_HREF, GOOGLE_SEARCH_HREF, setupProgress } from "@/lib/agent/setup"
@@ -184,23 +185,23 @@ export async function getHeadline(user: User): Promise<Headline> {
 }
 
 export async function getTiles(user: User): Promise<Tile[]> {
-  const [qs, snap, integ] = await Promise.all([
-    latestQuestionScan(user.id).catch(() => null),
+  const [answers, snap, integ] = await Promise.all([
+    aiAnswersNow(user.id),
     db.analyticsSnapshot.findFirst({ where: { userId: user.id }, orderBy: { date: "desc" } }),
     db.integration.findUnique({ where: { userId: user.id }, select: { gmbLocationId: true, gaPropertyId: true } }),
   ])
   const tiles: Tile[] = []
 
   // AI answers: the weekly question scan across the four AIs, else the per-AI evidence.
-  if (qs && Date.now() - qs.at.getTime() < 14 * DAY && qs.scan.answers > 0) {
-    tiles.push({ key: "ai", label: "AI answers naming you", value: `${qs.scan.named} of ${qs.scan.answers}`, delta: null, empty: "" })
+  if (answers) {
+    tiles.push({ key: "ai", label: AI_ANSWERS_LABEL, value: answersValue(answers), delta: null, empty: "" })
   } else {
     const ev = await getEngineEvidence({ id: user.id, email: user.email }).catch(() => null)
     const known = ENGINE_ORDER.filter((e) => ev?.[e] && ev[e].state !== "unknown")
     const yes = known.filter((e) => ev![e].state === "found" || ev![e].state === "partial")
     tiles.push(known.length
-      ? { key: "ai", label: "AIs naming you", value: `${yes.length} of ${known.length}`, delta: null, empty: "" }
-      : { key: "ai", label: "AI answers naming you", value: null, delta: null, empty: "My first check runs this week." })
+      ? { key: "ai", label: AI_ENGINES_LABEL, value: `${yes.length} of ${known.length}`, delta: null, empty: "" }
+      : { key: "ai", label: AI_ANSWERS_LABEL, value: null, delta: null, empty: "My first check runs this week." })
   }
 
   // Website visits: Google Analytics, synced as 28-day totals.

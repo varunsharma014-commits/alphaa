@@ -31,10 +31,10 @@ const wk = ["2026-10-19", "2026-10-26", "2026-11-02", "2026-11-09", "2026-11-16"
 const line = (vals: number[]) => vals.map((v, i) => ({ week: wk[i], share: v, count: Math.round(v * 0.4) }))
 
 function visibility(empty: boolean): VisibilityData {
-  if (empty) return { business: "Sample Dental", cards: CARDS.map((c) => ({ ...c, state: "unknown" as const, question: null, answer: null, names: [], at: null })), naming: 0, checked: 0, prevNaming: null, lastAt: null, share: { last: null, prev: null, answers: null }, sov: null, sovWeeks: 0, trend: [], ownCited: null, totalCitations: null }
+  if (empty) return { business: "Sample Dental", cards: CARDS.map((c) => ({ ...c, state: "unknown" as const, question: null, answer: null, names: [], at: null })), naming: 0, checked: 0, prevNaming: null, lastAt: null, share: { last: null, prev: null, answers: null }, answers: null, sov: null, sovWeeks: 0, trend: [], ownCited: null, totalCitations: null }
   return {
     business: "Sample Dental", cards: CARDS, naming: 1, checked: 3, prevNaming: 0, lastAt: ago(2),
-    share: { last: 20, prev: 15, answers: 40 },
+    share: { last: 20, prev: 15, answers: 40 }, answers: { named: 8, asked: 40, at: ago(2) },
     sov: { weeks: wk.map((w) => ({ week: w, answers: 40 })), series: [
       { key: "you", name: "Sample Dental", own: true, points: line([5, 7.5, 7.5, 12.5, 15, 20]) },
       { key: "a", name: "Rival Clinic A", own: false, points: line([30, 32.5, 27.5, 30, 25, 22.5]) },

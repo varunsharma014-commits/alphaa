@@ -7,7 +7,7 @@ import assert from "node:assert/strict"
 import React from "react"
 import { render } from "@react-email/render"
 import {
-  addMonths, baseNote, cleanRate, diffEngines, diffSince, emptyParts, guaranteeRule, guaranteeWindow, hoursOf, JOB_MINUTES, lastMonth, median, mergeParts, metricLine,
+  addMonths, baseNote, cleanRate, diffEngines, diffSince, emptyParts, gateHours, guaranteeRule, guaranteeWindow, hoursOf, HOURS_FLOOR, JOB_MINUTES, VALUE_MIN_AGE_DAYS, lastMonth, median, mergeParts, metricLine,
   milestonesDue, NOT_MEASURED, pickStrip, listingRatingOf, ratingAsOf, recapDue, recapText, rivalDropped, sumTallies,
   type Baseline, type Had, type MilestoneState, type Parts,
 } from "../src/lib/proof/rules"
@@ -102,6 +102,26 @@ async function main() {
     assert.deepEqual(rows[0], { engine: "chatgpt", name: "ChatGPT", before: "0 of 10", now: "3 of 10" })
   })
 
+  // Owner, 2026-12-01: "1 of 4 AIs name you", "35% answers" and "14 of 40 AI answers" read as three results.
+  await test("one primary AI number, worded the same on every surface", async () => {
+    const m = await import("../src/lib/ai-measure")
+    const { readFileSync } = await import("node:fs")
+    assert.equal(m.AI_ANSWERS_LABEL, "AI answers that name you")
+    assert.equal(m.answersValue({ named: 14, asked: 40 }), "14 of 40")
+    assert.equal(m.answersLine({ named: 14, asked: 40 }), "AI answers that name you: 14 of 40")
+    assert.equal(m.answersPercent({ named: 14, asked: 40 }), 35)
+    // Reports ("Since you joined") and the recap use the same words.
+    for (const f of ["src/lib/proof/rules.ts", "src/lib/proof/recap-rules.ts"]) assert.ok(readFileSync(f, "utf8").includes(`"${m.AI_ANSWERS_LABEL}"`), f)
+    // Briefing, AI search, Where AI gets its answers and the chat read the constant, and none keeps an old label.
+    for (const f of ["src/lib/workspace/briefing.ts", "src/components/workspace/VisibilityView.tsx", "src/components/workspace/CitationsView.tsx", "src/lib/chat/deps.ts"]) {
+      const t = readFileSync(f, "utf8")
+      assert.ok(t.includes("AI_ANSWERS_LABEL"), f)
+      assert.ok(!/"(AI answers naming you|Answers that name you|AIs naming you)"/.test(t), `${f}: an old label is left`)
+    }
+    // The same reader behind the Briefing tile, AI search and the chat.
+    for (const f of ["src/lib/workspace/briefing.ts", "src/lib/workspace/visibility.ts", "src/lib/chat/deps.ts"]) assert.ok(readFileSync(f, "utf8").includes("aiAnswersNow("), f)
+  })
+
   // ── Hours ─────────────────────────────────────────────────────────────────
   await test("hours: minutes per job x counts, rounded down, with a stated rate", () => {
     assert.deepEqual(JOB_MINUTES, { blog: 90, social: 20, review: 5, google: 15, fix: 30, ai_check: 45, report: 30, email: 45 })
@@ -110,18 +130,45 @@ async function main() {
     assert.equal(h.minutes, 1155)
     assert.equal(h.hours, 19)
     assert.equal(h.line, "About 19 hours of work this month")
-    assert.equal(h.valueLine, "At $40 an hour that’s about $760.")
+    assert.equal(h.valueLine, null, "no plan price and age given = hours only")
     assert.equal(h.jobs.find((j) => j.key === "review")!.label, "9 review replies written")
-    assert.equal(hoursOf({ blog: 1 }, { period: "in October" }).line, "About 1.5 hours of work in October")
-    assert.equal(hoursOf({ blog: 1 }, { rate: 55 }).valueLine, "At $55 an hour that’s about $80.") // 82.5 rounded down to the ten
-    assert.equal(hoursOf({ social: 3 }).line, "About 1 hour of work this month")
-    assert.equal(hoursOf({ social: 2 }).line, "About half an hour of work this month") // 40 min → 0.5h
+    assert.equal(hoursOf({ blog: 3 }, { period: "in October" }).line, "About 4.5 hours of work in October")
+    assert.equal(hoursOf({ blog: 2 }).line, "About 3 hours of work this month", "exactly the floor shows")
+  })
+
+  // Owner, 2026-12-01: "About 5 hours… At $40 an hour that's about $200" on a $499 plan undersells the product.
+  await test("hours: no dollar value under the plan price, on a young account, or for a tiny number of hours", () => {
+    const big = { blog: 4, social: 12, review: 9, google: 8, fix: 3, ai_check: 4, report: 4 } // 19h = $760 at $40
+    assert.equal(hoursOf(big, { planPrice: 499, ageDays: 60 }).valueLine, "At $40 an hour that’s about $760.", "above the plan price on a 45+ day account: shown")
+    assert.equal(hoursOf(big, { planPrice: 799, ageDays: 60 }).valueLine, null, "$760 is under a $799 plan: hours only")
+    assert.equal(hoursOf(big, { planPrice: 499, ageDays: 44 }).valueLine, null, "under 45 days old: hours only")
+    assert.equal(hoursOf(big, { planPrice: 499, ageDays: 45 }).valueLine, "At $40 an hour that’s about $760.")
+    assert.equal(hoursOf(big, { planPrice: null, ageDays: 400 }).valueLine, null, "unknown plan price: never a dollar line")
+    assert.equal(hoursOf(big, { planPrice: 760, ageDays: 60 }).valueLine, "At $40 an hour that’s about $760.", "equal to the plan price is allowed")
+    // The walk-through case: 5 hours, Pro, joined Nov 12.
+    const walk = hoursOf({ blog: 2, ai_check: 2, report: 1 }, { period: "in the last 30 days", planPrice: 499, ageDays: 19 }) // 300 min = 5h
+    assert.deepEqual([walk.hours, walk.line, walk.valueLine], [5, "About 5 hours of work in the last 30 days", null])
+    assert.equal(hoursOf({ blog: 2, ai_check: 2, report: 1 }, { planPrice: 499, ageDays: 300 }).valueLine, null, "$200 on a $499 plan is never shown, whatever the age")
+    // Tiny: under 3 hours says nothing at all (jobs are still listed by the caller).
+    for (const c of [{ social: 3 }, { blog: 1 }, { blog: 1, report: 2 }] as const) {
+      const t = hoursOf(c, { planPrice: 99, ageDays: 400, rate: 500 })
+      assert.deepEqual([t.line, t.valueLine], [null, null])
+      assert.ok(t.jobs.length > 0)
+    }
+    assert.equal(HOURS_FLOOR, 3)
+    assert.equal(VALUE_MIN_AGE_DAYS, 45)
+    // A recap row stored before the rule is judged again when it is read.
+    const old = { minutes: 300, hours: 5, line: "About 5 hours of work in November", valueLine: "At $40 an hour that’s about $200.", rate: 40, jobs: [] }
+    assert.equal(gateHours(old, { planPrice: 499, ageDays: 19 }).valueLine, null)
+    assert.equal(gateHours(old, { planPrice: 499, ageDays: 19 }).line, "About 5 hours of work in November")
+    assert.equal(gateHours({ ...old, hours: 2, line: "About 2 hours of work in November" }, {}).line, null)
+    assert.equal(hoursOf(big, { rate: 55, planPrice: 499, ageDays: 90 }).valueLine, "At $55 an hour that’s about $1,040.") // 1,045 rounded down to the ten
   })
 
   await test("hours: nothing done = no line, and the rate is clamped", () => {
     const h = hoursOf({})
     assert.deepEqual([h.minutes, h.line, h.valueLine, h.jobs.length], [0, null, null, 0])
-    assert.equal(hoursOf({ review: 5 }).line, null, "25 minutes is under half an hour: no claim")
+    assert.equal(hoursOf({ review: 5 }).line, null, "25 minutes: no claim")
     assert.equal(hoursOf({ blog: -3, social: 1.9 }).minutes, 20, "negative and fractional counts never add time")
     assert.deepEqual([cleanRate(undefined), cleanRate(5), cleanRate(9999), cleanRate(NaN), cleanRate(62.4)], [40, 10, 500, 40, 62])
   })

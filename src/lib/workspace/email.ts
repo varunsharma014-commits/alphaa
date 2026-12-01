@@ -7,7 +7,10 @@ import { createCampaign, listCampaigns, updateCampaign } from "@/lib/email-campa
 import { writeCampaign } from "@/lib/email-campaigns/write"
 import { render } from "@/lib/email-campaigns/render"
 import { runAsUser } from "@/lib/usage"
-import { addressChip, writeChip } from "@/lib/email-campaigns/narration"
+import { addressChip, questionChip, writeChip } from "@/lib/email-campaigns/narration"
+import { emailAngles } from "@/lib/email-campaigns/facts"
+import { isNoteNeeded, noteNeeded } from "@/lib/email-campaigns/asked"
+import { enoughFacts, fillerIn, isNeedsOwnerNote, OWNER_QUESTION, QUESTION_TITLE, QUESTION_WHY } from "@/lib/email-campaigns/facts-rules"
 import { getAgentSettings } from "@/lib/agent/settings"
 import type { Chip } from "@/lib/agent/types"
 import { ago, n, whenAhead } from "./common"
@@ -39,6 +42,8 @@ export type EmailData = {
    *  tool (Gmail, Outlook…): "Hi there," and a reply-to-unsubscribe line, with the real address. */
   issue: { id: string; number: number; subject: string; preview: string; html: string; copy: { html: string; text: string } | null } | null
   writingIssue: boolean
+  /** Not enough real facts for an email worth opening: ONE question for the owner instead of filler (lib/email-campaigns/facts-rules.ts). */
+  ask?: { title: string; text: string; why: string; chip: Chip } | null
   island: string
   chips: { address: Chip; write: Chip }
   /** Every email platform, in tile order (one per brand can be connected). */
@@ -73,9 +78,15 @@ export async function getEmailData(user: User): Promise<EmailData> {
   // (the existing writer: facts-only claims, no invented offers). One write per brand at a time.
   const heldIds = new Set((settings.waiting ?? []).filter((w) => w.kind === "email").map((w) => w.id))
   const newestDraft = rows.find((r) => r.c.status === "draft" && heldIds.has(r.id)) ?? rows.find((r) => r.c.status === "draft")
-  const fresh = newestDraft && Date.now() - newestDraft.createdAt.getTime() < 30 * 86_400_000 ? newestDraft : null
+  // A draft from before the no-filler rule ("Thanks for choosing…, we wanted to check in") is not an
+  // issue: it is retired and written again from real facts, or the owner gets the one question.
+  const filler = (r: (typeof rows)[number]) => !heldIds.has(r.id) && !r.c.topic && !!fillerIn([r.c.subject, r.c.preview, ...r.c.paragraphs].join(" "))
+  const fresh = newestDraft && Date.now() - newestDraft.createdAt.getTime() < 30 * 86_400_000 && !filler(newestDraft) ? newestDraft : null
   let writingIssue = writing.has(user.id)
-  if (!fresh && !writingIssue) {
+  let asking = isNoteNeeded(user.id)
+  if (!fresh && !writingIssue && !asking) asking = !enoughFacts(await emailAngles(user.id).catch(() => []))
+  if (!fresh && asking) for (const d of rows.filter((r) => r.c.status === "draft" && filler(r))) await updateCampaign(d.id, { status: "deleted" }).catch(() => null)
+  if (!fresh && !writingIssue && !asking) {
     writing.add(user.id)
     writingIssue = true
     void runAsUser(user.id, async () => {
@@ -84,7 +95,11 @@ export async function getEmailData(user: User): Promise<EmailData> {
       // An email the owner approved that waits for a platform is never thrown away.
       for (const d of rows.filter((r) => r.c.status === "draft" && !heldIds.has(r.id))) await updateCampaign(d.id, { status: "deleted" })
       await createCampaign(user.id, { v: 1, status: "draft", ...c })
-    }).catch((e) => console.error("[workspace/email] issue", e instanceof Error ? e.message : e)).finally(() => setTimeout(() => writing.delete(user.id), 60_000))
+    }).catch((e) => {
+      // Two drafts were rejected: ask the owner for one line (cleared when an email is written).
+      if (isNeedsOwnerNote(e)) { noteNeeded(user.id); return }
+      console.error("[workspace/email] issue", e instanceof Error ? e.message : e)
+    }).finally(() => setTimeout(() => writing.delete(user.id), 60_000))
   }
   const ordered = [...rows].sort((a, b) => a.createdAt.getTime() - b.createdAt.getTime())
   const biz = user.businessName?.trim() || user.fullName?.trim() || "Your business"
@@ -111,8 +126,9 @@ export async function getEmailData(user: User): Promise<EmailData> {
     auto: settings.autopilot?.email === "auto",
     campaigns,
     issue,
-    writingIssue: !fresh && writingIssue,
-    island: issue ? `Issue #${issue.number} is ready${ready ? ` · put it in ${PROVIDER_NAME[ready]}` : " · pick your email platform or copy it"}` : "Writing this month’s email for your customers",
+    writingIssue: !fresh && writingIssue && !asking,
+    ask: !fresh && asking ? { title: QUESTION_TITLE, text: OWNER_QUESTION, why: QUESTION_WHY, chip: questionChip() } : null,
+    island: issue ? `Issue #${issue.number} is ready${ready ? ` · put it in ${PROVIDER_NAME[ready]}` : " · pick your email platform or copy it"}` : asking ? "One question, then I write this month’s email" : "Writing this month’s email for your customers",
     chips: { address: addressChip(address ?? undefined), write: writeChip("Write an email", true) },
     tools,
     ready,

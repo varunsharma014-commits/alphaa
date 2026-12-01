@@ -57,11 +57,11 @@ export function nextLines(o: { scheduled: number; waiting: number; nextCheckDay:
 }
 
 /** Pure: the recap from measured inputs (the DB part is buildRecap). */
-export function composeRecap(o: { start: Date; metrics: Metric[]; counts: Parameters<typeof hoursOf>[0]; rate?: number; next: string[]; milestones?: string[] }): Recap {
+export function composeRecap(o: { start: Date; metrics: Metric[]; counts: Parameters<typeof hoursOf>[0]; rate?: number; planPrice?: number | null; ageDays?: number | null; next: string[]; milestones?: string[] }): Recap {
   const month = monthName(o.start), prevMonth = monthName(lastMonth(o.start).start)
   // A zero with nothing to compare against says nothing: leave it out.
   const lines = o.metrics.map((m) => metricLine(m, prevMonth)).filter((l): l is MetricLine => !!l && !(l.value === "0" && l.dir == null && ["replies", "posts"].includes(l.key)))
-  const hours = hoursOf(o.counts, { period: `in ${month}`, rate: o.rate })
+  const hours = hoursOf(o.counts, { period: `in ${month}`, rate: o.rate, planPrice: o.planPrice, ageDays: o.ageDays })
   const jobs = hours.jobs.reduce((t, j) => t + j.count, 0)
   const text = recapText({ month, lines, jobs })
   return { key: monthKey(o.start), month, prevMonth, subject: text.subject, summary: text.summary, quiet: text.quiet, lines, changing: text.down.length > 0, hours, jobs, next: o.next, milestones: o.milestones ?? [] }

@@ -7,6 +7,7 @@ import { hasPro } from "@/lib/billing"
 import { readyPlatform } from "@/lib/email-integrations/client"
 import { PROVIDER_NAME, type Provider } from "@/lib/email-integrations/types"
 import { listCampaigns, type CampaignRow } from "./store"
+import { OWNER_QUESTION, QUESTION_WHY } from "./facts-rules"
 
 const op = (body: Record<string, string | number | boolean>, label: string, primary = false): Chip => ({ label, primary, action: { type: "agent-op", endpoint: "email", body } })
 const day = (d: Date | string) => new Date(d).toLocaleDateString("en-US", { month: "short", day: "numeric" })
@@ -23,6 +24,23 @@ export const addressChip = (current?: string, label = "Add my mailing address"):
       fields: [{ name: "address", label: "Mailing address", type: "text", placeholder: "123 Main St, Toronto, ON M5V 1A1", value: current ?? "", required: true }],
       cta: "Save it",
       fine: "A PO box works too. It only appears in the email footer.",
+    },
+  },
+})
+
+/** Asked instead of writing filler (./facts-rules.ts): the owner's one line becomes the email's reason to open. */
+export const questionChip = (label = "Answer in one line"): Chip => ({
+  label,
+  primary: true,
+  action: {
+    type: "agent-op",
+    endpoint: "email",
+    body: { op: "write" },
+    form: {
+      text: OWNER_QUESTION,
+      fields: [{ name: "topic", label: "This month", type: "textarea", placeholder: "We now offer Saturday appointments", required: true }],
+      cta: "Write my email",
+      fine: QUESTION_WHY,
     },
   },
 })
@@ -71,9 +89,9 @@ function draftMessage(r: CampaignRow, tool: Provider | null, blocked: string | n
   chips.push(writeChip("Write a different one"))
   chips.push(op({ op: "delete", id: r.id }, "Delete it"))
   const blocks: Block[] = [
-    { kind: "text", text: c.auto ? "I wrote this month’s email to your customers." : "Here’s your email." },
+    { kind: "text", text: c.auto ? "This month’s email to your customers is written." : "Your email is written." },
     { kind: "doc", title: c.subject, meta: `Draft · ${day(r.createdAt)}`, text: body },
-    { kind: "text", text: blocked ?? (tool ? `When it looks right, I put it in your ${PROVIDER_NAME[tool]} as a draft. ${PROVIDER_NAME[tool]} sends it when you say so.` : "When it looks right, copy it into your email platform, or connect yours and I put it there for you.") },
+    { kind: "text", text: blocked ?? (tool ? `Once you’re happy with it, I’ll place it in ${PROVIDER_NAME[tool]} as a draft. You press send there.` : "Once you’re happy with it, connect your email platform and I’ll place it there for you. Prefer to paste it in yourself? Copy it with one tap.") },
     { kind: "chips", items: chips },
   ]
   return agent(blocks, `em-draft-${r.id}`)
@@ -82,8 +100,8 @@ function draftMessage(r: CampaignRow, tool: Provider | null, blocked: string | n
 export async function emailMessages(user: User, note?: string | null): Promise<Message[]> {
   if (!hasPro(user)) {
     return [agent([
-      { kind: "text", text: "Email your past customers", big: true },
-      { kind: "text", text: "Your past customers are the easiest people to win back. On the Pro plan I write your customer emails in your voice and put them in your email platform (Klaviyo, Mailchimp, Brevo…) ready to send." },
+      { kind: "text", text: "Bring your past customers back", big: true },
+      { kind: "text", text: "They’re the easiest people to win back. On Pro I write one email a month in your voice and place it in your email platform, ready for you to send." },
       { kind: "chips", items: [{ label: "See the Pro plan", primary: true, action: { type: "link", href: "/dashboard/upgrade?plan=pro" } }] },
     ], "em-upsell")]
   }
@@ -93,25 +111,26 @@ export async function emailMessages(user: User, note?: string | null): Promise<M
   const out: Message[] = []
 
   const rows = [
-    { name: "Your email platform", detail: tool ? `${PROVIDER_NAME[tool]} sends my emails to your list there` : "Klaviyo, Mailchimp, Constant Contact, Brevo, MailerLite, ActiveCampaign or Kit. No platform yet? Copy the email instead.", status: tool ? "Connected" : "Not connected", ok: !!tool },
-    { name: "Mailing address", detail: address ?? "Required by anti-spam law in every email", status: address ? "Set" : "Needed", ok: !!address },
-    { name: "Each month", detail: auto ? "I put the monthly email in your platform as a draft without asking" : "I write it and wait for your OK", status: auto ? "Automatic" : "Ask first", ok: true },
+    { name: "Your email platform", detail: tool ? `${PROVIDER_NAME[tool]} sends my emails to your list there` : "Klaviyo, Mailchimp, Constant Contact, Brevo, MailerLite, ActiveCampaign or Kit. Prefer to copy the email in yourself? That works too.", status: tool ? "Connected" : "Ready to connect", ok: !!tool },
+    { name: "Mailing address", detail: address ?? "Goes at the bottom of every email, as the law asks", status: address ? "Set" : "One line from you", ok: !!address },
+    { name: "Each month", detail: auto ? "I write it and place it in your platform as a draft. You press send there." : "I write it, you give your OK, then it lands in your platform", status: auto ? "Autopilot" : "Your OK first", ok: true },
   ]
   const chips: Chip[] = []
   if (!address) chips.push(addressChip())
   if (!tool) chips.push({ label: "Connect my email platform", primary: !!address, action: { type: "link", href: "/dashboard/email#platform" } })
   if (!campaigns.some((r) => r.c.status === "draft")) chips.push(writeChip("Write an email", !!address && !!tool))
   if (address) chips.push(addressChip(address, "Change my address"))
+  const draftNow = campaigns.some((r) => r.c.status === "draft")
   out.push(agent([
     ...(note ? [{ kind: "text" as const, text: note }] : []),
-    { kind: "text", text: "Email your past customers", big: true },
-    { kind: "text", text: "Once a month at most, I write a short email in your voice that gives people a reason to come back. I put it in your email platform ready to send; your platform sends it to your list, with its own unsubscribe link." },
+    { kind: "text", text: draftNow ? "This month’s email is ready for you" : "Your next customer email starts here", big: true },
+    { kind: "text", text: "I write one short email a month in your voice, built on real news from your business. You approve it, and it lands in your email platform ready to send." },
     { kind: "sources", items: rows },
     { kind: "chips", items: chips },
   ], "em-head"))
 
   const draft = campaigns.find((r) => r.c.status === "draft")
-  if (draft) out.push(draftMessage(draft, tool, !address ? "Add your mailing address and it’s ready to hand off." : null))
+  if (draft) out.push(draftMessage(draft, tool, !address ? "Add your mailing address above and it’s ready to go." : null))
 
   const past = campaigns.filter((r) => r.c.status === "handed" && r.c.via)
   if (past.length) {
@@ -122,7 +141,7 @@ export async function emailMessages(user: User, note?: string | null): Promise<M
         status: r.c.via!.scheduledFor ? "Scheduled there" : "Draft there",
         ok: true,
       })) },
-      { kind: "text", text: "Your platform sends them, handles unsubscribes and shows opens and clicks." },
+      { kind: "text", text: "Your platform sends them and looks after unsubscribes. Opens and clicks show up there." },
     ], "em-past"))
   }
   return out

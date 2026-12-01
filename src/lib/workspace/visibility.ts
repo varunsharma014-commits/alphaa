@@ -4,6 +4,8 @@
 // (lib/workspace/citations.ts), the trend from the weekly audits. Nothing is promised or estimated.
 import type { User } from "@prisma/client"
 import { db } from "@/lib/db"
+import { aiAnswersNow } from "@/lib/questions"
+import type { AiAnswers } from "@/lib/ai-measure"
 import { getAiCards, type AiCard } from "./ai-cards"
 import { getCitationsData, type CitationsData, type PageRef } from "./citations"
 import type { SovData, Tone } from "@/lib/ai-sources"
@@ -23,6 +25,8 @@ export type VisibilityData = {
   /** Newest weekly AI check. */
   lastAt: string | null
   share: { last: number | null; prev: number | null; answers: number | null }
+  /** The primary number, the same one the Briefing shows: answers in my newest weekly check that named the business. */
+  answers: AiAnswers | null
   sov: SovData | null
   sovWeeks: number
   /** AIs naming you, per weekly check, oldest first (fallback chart before 2 question weeks exist). */
@@ -46,10 +50,11 @@ function namedIn(a: AuditLike): number {
 }
 
 export async function getVisibilityData(user: User): Promise<VisibilityData> {
-  const [cards, audits, cites] = await Promise.all([
+  const [cards, audits, cites, answers] = await Promise.all([
     getAiCards(user),
     db.audit.findMany({ where: { userId: user.id }, orderBy: { createdAt: "desc" }, take: 12, select: { createdAt: true, aiSearchStatus: true, aiEngineResults: { select: { engine: true, appeared: true } } } }),
     getCitationsData(user).catch((): CitationsData | null => null),
+    aiAnswersNow(user.id),
   ])
   const naming = cards.filter((c) => c.state === "yes").length
   const checked = cards.filter((c) => c.state !== "unknown").length
@@ -69,6 +74,7 @@ export async function getVisibilityData(user: User): Promise<VisibilityData> {
       prev: own && n > 1 ? own.points[n - 2]?.share ?? null : null,
       answers: n ? cites!.sov!.weeks[n - 1].answers : null,
     },
+    answers,
     sov: cites?.sov ?? null,
     sovWeeks: cites?.sovWeeks ?? 0,
     trend: [...audits].reverse().map((a) => ({ at: a.createdAt.toISOString(), pct: Math.round((namedIn(a) / ENGINE_ORDER.length) * 100) })),
