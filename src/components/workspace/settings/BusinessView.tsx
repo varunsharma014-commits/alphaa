@@ -65,18 +65,18 @@ export function BusinessView() {
   const ro = !canEdit
   return (
     <>
-      <PageHeader title="Your business" sub="What I know about your business. I use it in every post, page and answer." tabs={<SettingsTabs />} />
+      <PageHeader title="Your business" sub="Everything here shapes what I write. Start with the basics, then your voice, your facts and your team." tabs={<SettingsTabs />} />
       <div className="xs-stack">
         {error && <div className="xs-banner bad" role="alert">{error}</div>}
         {!canEdit && <div className="xs-banner warn">Only the owner or an admin can change these. You can still read them.</div>}
 
-        <SettingsSection title="About your business" text="Keep this accurate. I check your website every week and write in your area.">
+        <SettingsSection title="About your business" text="The basics. Your name, website and area go into everything I write.">
           {loading ? (
             <><Skeleton kind="line" width="40%" /><Skeleton kind="line" height={40} /><Skeleton kind="line" width="40%" /><Skeleton kind="line" height={40} /></>
           ) : (
             <>
               <Field label="Business name"><TextInput value={form.businessName} onChange={set("businessName")} placeholder="Bright Smile Dental" readOnly={ro} autoComplete="organization" /></Field>
-              <Field label="Website address" hint="I check this site every week for anything hurting how you show up."><TextInput value={form.websiteUrl} onChange={set("websiteUrl")} placeholder="yourbusiness.com" readOnly={ro} inputMode="url" autoComplete="url" /></Field>
+              <Field label="Website address" hint="I check this site every week and fix what holds you back."><TextInput value={form.websiteUrl} onChange={set("websiteUrl")} placeholder="yourbusiness.com" readOnly={ro} inputMode="url" autoComplete="url" /></Field>
               <Field label="City"><TextInput value={form.city} onChange={set("city")} placeholder="Austin or Ottawa" readOnly={ro} autoComplete="address-level2" /></Field>
               <FieldGrid min={140}>
                 <Field label="State or province"><TextInput value={form.state} onChange={set("state")} placeholder="TX or ON" readOnly={ro} autoComplete="address-level1" /></Field>
@@ -86,12 +86,12 @@ export function BusinessView() {
           )}
         </SettingsSection>
 
-        <SettingsSection title="How I write" text="What sets you apart, and anything I should stay away from.">
+        <SettingsSection title="How I write" text="Tell me what sets you apart and what to stay away from. I’ll sound like you from the first draft.">
           {loading ? (
             <><Skeleton kind="line" width="50%" /><Skeleton kind="line" height={72} /></>
           ) : (
             <>
-              <Field label="What makes your business different?" hint="I write your posts around this, so they sound like you and not generic AI."><TextArea value={form.voiceDescription} onChange={set("voiceDescription")} placeholder="Family owned, gentle care, no-wait appointments" readOnly={ro} /></Field>
+              <Field label="What makes your business different?" hint="I build your posts around this, so they sound like you."><TextArea value={form.voiceDescription} onChange={set("voiceDescription")} placeholder="Family owned, gentle care, no-wait appointments" readOnly={ro} /></Field>
               <Field label="Topics to avoid" optional><TextArea rows={2} value={form.topicsToAvoid} onChange={set("topicsToAvoid")} placeholder="Don’t mention pricing" readOnly={ro} /></Field>
             </>
           )}

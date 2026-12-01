@@ -48,7 +48,7 @@ export function SiteUpkeep({ data }: { data: Upkeep }) {
       title={<><a className="x3-path" href={p.page} target="_blank" rel="noopener noreferrer">{p.path}</a>{p.ours && <> <Pill tone="idle">I wrote it</Pill></>}</>}
       meta={<>
         {p.evidence.map((e) => <span key={e} className="x3-ev">{e}</span>)}
-        {p.blocker && !p.draft && <span className="x3-ev">{p.blocker} I’ll write it, then you can send it to your web person.</span>}
+        {p.blocker && !p.draft && <span className="x3-ev">{p.blocker} I’ll write it either way, ready for your web person.</span>}
       </>}
       end={draftAct(p.draft, p.page, "draft", p.path, p.blocker)}
       wrapEnd
@@ -89,9 +89,9 @@ export function SiteUpkeep({ data }: { data: Upkeep }) {
           end={<Button size="sm" loading={checking} onClick={() => void checkSite()}>{checking ? "Checking, about a minute" : "Check links now"}</Button>}
         />
         {!l.crawledAt ? (
-          <p className="ax-note x3-flat">I haven’t checked your links yet. It takes about a minute.</p>
+          <p className="ax-note x3-flat">Tap Check links now and I’ll test every link on your site. It takes about a minute.</p>
         ) : l.checked == null ? (
-          <p className="ax-note x3-flat">I’m adding link checks to your next site check. Tap Check my site now to see them today.</p>
+          <p className="ax-note x3-flat">Link checks join my next weekly check. Tap Check links now to see them today.</p>
         ) : l.pages.length ? (
           <List card label="Pages with links to fix">{l.pages.map(linkPage)}</List>
         ) : (
@@ -105,13 +105,13 @@ export function SiteUpkeep({ data }: { data: Upkeep }) {
           sub={`${g.span ? `Google Search Console, ${g.span}. ` : ""}I flag a page when it loses 30% or more of its clicks or views, or drops 3 or more places.`}
         />
         {!g.connected ? (
-          <EmptyState icon={<Glyph name="globe" size={22} />} title="Connect Google Search Console" text="Then I compare every page’s Google clicks with the 4 weeks before and tell you which ones need a refresh." actions={<Button variant="primary" href="/dashboard/settings/integrations">Connect Google</Button>} />
+          <EmptyState icon={<Glyph name="globe" size={22} />} title="Connect Search Console and I’ll spot pages losing traffic" text="I compare every page’s Google clicks with the 4 weeks before. Then I write the refresh for you to approve." actions={<Button variant="primary" href="/dashboard/settings/integrations">Connect Google</Button>} />
         ) : !g.at ? (
-          <p className="ax-note x3-flat">Your first page by page comparison arrives with my next daily look at Search Console.</p>
+          <p className="ax-note x3-flat">Your first page by page comparison is on its way. It arrives with my next daily look at Search Console.</p>
         ) : g.pages.length ? (
           <List card label="Pages losing Google traffic">{g.pages.map(decayRow)}</List>
         ) : (
-          <div className="ax-card x3-banner"><StatusDot tone="ok" /><span>No page is losing Google traffic right now. I compared {g.checked} page{g.checked === 1 ? "" : "s"} (<When at={g.at} mode="ago" prefix="checked " fallback="checked recently" />).</span></div>
+          <div className="ax-card x3-banner"><StatusDot tone="ok" /><span>Every page is holding its Google traffic. I compared {g.checked} page{g.checked === 1 ? "" : "s"} (<When at={g.at} mode="ago" prefix="checked " fallback="checked recently" />).</span></div>
         )}
       </section>
 
@@ -198,7 +198,7 @@ export function RefreshSheet({ req, autopilot, webPersonEmail, onClose }: { req:
     const res = await fetch("/api/agent/handoff", { method: "POST", headers: { "Content-Type": "application/json" }, body: JSON.stringify({ what: "refresh", email, title: v.title, text: v.html, url: v.refresh.url }) }).catch(() => null)
     const d = (await res?.json().catch(() => null)) as { error?: string } | null
     setBusy(false)
-    if (!res?.ok) return toast(friendlyError(d?.error, "The email didn’t send. Nothing went out. Try again in a minute."))
+    if (!res?.ok) return toast(friendlyError(d?.error, "The email didn’t send, so no message left. Try again in a minute."))
     setDone({ text: `Sent to ${email}. Replies go to you.`, changeId: null })
     toast("Sent")
   }
@@ -237,7 +237,7 @@ export function RefreshSheet({ req, autopilot, webPersonEmail, onClose }: { req:
             </div>
           ) : <Skeleton kind="card" lines={5} />
         )}
-        {error && <EmptyState plain title="That didn’t work" text={error} actions={req.op !== "get" ? <Button onClick={() => void load()}>Try again</Button> : undefined} />}
+        {error && <EmptyState plain title="That didn’t go through" text={error} actions={req.op !== "get" ? <Button onClick={() => void load()}>Try again</Button> : undefined} />}
         {v && (
           <>
             <Field label="Address (unchanged)"><TextInput readOnly value={v.refresh.url} /></Field>

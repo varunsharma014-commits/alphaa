@@ -33,7 +33,7 @@ export function WeeklyEmailCard() {
 
   if (d === null) return null
   return (
-    <SettingsSection title="Weekly briefing email" text="Once a week I email what I did and what needs your OK. You get one email, however many brands you have: each brand you switch on here is a short section in it.">
+    <SettingsSection title="Monday report" text="Every Monday I email what I did and what needs your OK. You get one email, however many businesses you have, with a short section for each one you switch on here.">
       {d === undefined ? (
         <Skeleton kind="row" rows={1} />
       ) : d.blocked ? (
@@ -41,7 +41,7 @@ export function WeeklyEmailCard() {
       ) : (
         <label className="xs-check">
           <input type="checkbox" checked={d.on} disabled={busy} onChange={(e) => void set(e.target.checked)} />
-          Email me the weekly briefing for this brand
+          Email me the Monday report for this business
         </label>
       )}
       {err && <div className="xs-err" role="alert">{err}</div>}

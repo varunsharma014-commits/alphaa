@@ -65,7 +65,7 @@ export function PlansView({ data }: { data: PlansData }) {
     ? "Your account has every feature at no charge, so there’s nothing to change here."
     : currentName
       ? `You’re on ${currentName}${data.billedYearly ? ", billed yearly" : data.billedYearly === false ? ", billed monthly" : ""}. Switch whenever you like.`
-      : "Pick the plan that fits. Switch or cancel any time."
+      : "Pick the plan that fits. Switch or cancel any time, your call."
 
   function cta(p: PlanInfo): { node: ReactNode; fine?: ReactNode } {
     if (comped) return { node: <Button disabled>Included with your account</Button> }
@@ -159,7 +159,7 @@ export function PlansView({ data }: { data: PlansData }) {
         </PlanGrid>
       </div>
 
-      <SectionHeader title="Compare plans" sub="What each plan includes, side by side." />
+      <SectionHeader title="Compare plans" sub="Everything each plan does for you, side by side." />
       <section className="ax-card xs-card">
         <table className="xs-cmp">
           <caption className="sr-only">Plan comparison</caption>

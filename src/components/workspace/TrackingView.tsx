@@ -80,14 +80,14 @@ export function TrackingView({ data, health, upkeep, vitals, initialTab }: { dat
     window.location.reload()
   }
 
-  const details = (c: Conn) => open({ eb: "Tracking & Setup", title: c.name, rows: [{ k: "Status", v: c.state === "ok" ? "Working." : c.state === "optional" ? "Optional. Only needed if you use it." : c.warn ?? "Not working yet." }, { k: "What it does", v: c.detail, box: true }, { k: "Right now", v: c.sum }, ...(c.key === "leads" && data.health.length ? [{ k: "Each check", v: data.health.map((h) => `${h.ok ? "✓" : "•"} ${h.name}: ${h.status}${h.detail ? ` (${h.detail})` : ""}`).join("\n") }] : [])], cta: c.act ? { ...c.act, primary: true } : null })
+  const details = (c: Conn) => open({ eb: "Tracking & Setup", title: c.name, rows: [{ k: "Status", v: c.state === "ok" ? "Working." : c.state === "optional" ? "Optional. Connect it if you use it." : c.warn ?? "Ready to connect." }, { k: "What it does", v: c.detail, box: true }, { k: "Right now", v: c.sum }, ...(c.key === "leads" && data.health.length ? [{ k: "Each check", v: data.health.map((h) => `${h.ok ? "✓" : "•"} ${h.name}: ${h.status}${h.detail ? ` (${h.detail})` : ""}`).join("\n") }] : [])], cta: c.act ? { ...c.act, primary: true } : null })
 
   const healthStats = health && health.at ? (
     <StatRow>
       <StatTile label="Pages checked" value={health.pages != null ? String(health.pages) : null} />
-      <StatTile label="Fix first" value={String(health.serious)} hint={health.serious ? "Fix these first" : "None found"} />
+      <StatTile label="Fix first" value={String(health.serious)} hint={health.serious ? "Start with these" : "All clear"} />
       <StatTile label="Smaller problems" value={String(health.smaller)} />
-      <StatTile label="Speed on phones" value={vitals?.cwv ? speedWord(vitals) : null} hint={vitals?.cwv ? "Real visitors, homepage" : undefined} empty={vitals?.keyMissing ? "Not checked" : "Not measured yet"} onClick={() => document.getElementById("vitals")?.scrollIntoView({ behavior: "smooth", block: "start" })} />
+      <StatTile label="Speed on phones" value={vitals?.cwv ? speedWord(vitals) : null} hint={vitals?.cwv ? "Real visitors, homepage" : undefined} empty={vitals?.keyMissing ? "Starts soon" : "Waiting on Google"} onClick={() => document.getElementById("vitals")?.scrollIntoView({ behavior: "smooth", block: "start" })} />
     </StatRow>
   ) : null
 
@@ -95,8 +95,8 @@ export function TrackingView({ data, health, upkeep, vitals, initialTab }: { dat
     <>
       <PageHeader
         title="Tracking & Setup"
-        sub="Every connection I rely on, checked from the real thing, and how healthy your website is."
-        pill={<Pill tone={data.needs ? "warn" : "ok"} dot>{data.needs ? `${data.needs} waiting for a connection` : `${ok.length} connected`}</Pill>}
+        sub="Each connection lets me do more of the work for you, and the results land in your Briefing. Site health is my weekly check of your website."
+        pill={<Pill tone={data.needs ? "warn" : "ok"} dot>{data.needs ? `${data.needs} ready to go once connected` : ok.length ? `${ok.length} connected` : "Ready when you are"}</Pill>}
         tabs={<Tabs<Tab> label="Tracking sections" value={tab} onChange={setTab} tabs={[{ key: "conn", label: "Connections", count: data.needs || undefined }, { key: "health", label: "Site health" }]} />}
       />
 
@@ -107,13 +107,13 @@ export function TrackingView({ data, health, upkeep, vitals, initialTab }: { dat
               <span className="x3-next__ic" aria-hidden="true">{logoFor(next.key)}</span>
               <div className="x3-next__b">
                 <span className="ax-eb">Next step</span>
-                {data.next.waiting > 0 && <Pill tone="warn" dot>{data.next.waiting === 1 ? "1 approved item is waiting for this" : `${data.next.waiting} approved items are waiting for this`}</Pill>}
+                {data.next.waiting > 0 && <Pill tone="warn" dot>{data.next.waiting === 1 ? "1 approved item ready to go" : `${data.next.waiting} approved items ready to go`}</Pill>}
                 <b>{next.name}</b>
                 <p>{next.warn ? `${next.warn}. ` : ""}{next.sum}</p>
                 {data.next.payoff && <p className="x3-next__p">{data.next.payoff}</p>}
-                {data.next.waiting > 0 && <p>Nothing is lost. The moment it’s connected, {data.next.waiting === 1 ? "it goes" : "they go"} out as planned.</p>}
-                {!data.canConnect && <p className="x3-next__p">Ask your account owner to connect this one.</p>}
-                {data.canConnect && data.next.handoff && <SendSteps step={data.next.handoff} />}
+                {data.next.waiting > 0 && <p>Once it’s connected, {data.next.waiting === 1 ? "it goes" : "they go"} out as planned.</p>}
+                {!data.canConnect && <p className="x3-next__p">Your account owner connects this one.</p>}
+                {data.canConnect && data.next.handoff && <SendSteps step={data.next.handoff} label={data.next.handoff === "site" ? "Prefer your web person to do it? Send them the steps" : undefined} />}
               </div>
               <div className="x3-next__a">
                 {data.canConnect && next.act && <ActButton act={{ ...next.act, primary: true }} />}
@@ -125,15 +125,15 @@ export function TrackingView({ data, health, upkeep, vitals, initialTab }: { dat
             <section className="ax-card x3-next done" aria-label="Next step">
               <span className="x3-next__ic" aria-hidden="true"><Glyph name="check" size={18} stroke={2.4} /></span>
               <div className="x3-next__b">
-                <b>Nothing I need from you right now</b>
-                <p>I’ll ask for anything else when I need it, right next to the work it unlocks.</p>
+                <b>You’re all set for now</b>
+                <p>I have what I need to keep working. If something new would help, I’ll ask right beside the work it unlocks.</p>
               </div>
               {data.skipped.length > 0 && data.canConnect && <div className="x3-next__a"><Button loading={skipBusy} onClick={() => void skip(null)}>Show what I skipped</Button></div>}
             </section>
           )}
 
           <section>
-            <SectionHeader title={`Connected (${ok.length})`} sub={ok.length ? "I check these myself and fix what breaks." : undefined} />
+            <SectionHeader title={ok.length ? `Connected (${ok.length})` : "Your connections"} sub={ok.length ? "I check each one myself and tell you the moment one needs you." : undefined} />
             {ok.length ? (
               <div className="x3-chips" role="list" aria-label="Connected">
                 {ok.map((c) => (
@@ -145,12 +145,12 @@ export function TrackingView({ data, health, upkeep, vitals, initialTab }: { dat
                   </button>
                 ))}
               </div>
-            ) : <p className="ax-note x3-flat">Nothing connected yet. The next step above takes about a minute.</p>}
+            ) : <p className="ax-note x3-flat">Your first connection lands here. The step above takes about a minute.</p>}
           </section>
 
           {later.length > 0 && (
             <details className="ax-card x3-later">
-              <summary><span><b>When you’re ready</b><span className="x3-later__n">{later.length} optional. I ask for each one only when I need it.</span></span><Glyph name="down" size={16} /></summary>
+              <summary><span><b>When you’re ready</b><span className="x3-later__n">{later.length} more. I’ll ask for each one right when it helps.</span></span><Glyph name="down" size={16} /></summary>
               <List label="When you’re ready">
                 {later.map((c) => {
                   const state: ConnState = c.warn ? "warn" : "off"
@@ -174,7 +174,7 @@ export function TrackingView({ data, health, upkeep, vitals, initialTab }: { dat
 
           {data.signals.length > 0 && (
             <section>
-              <SectionHeader title={<span className="x3-ttl"><StatusDot tone="ok" />Live activity</span>} sub="Newest first. Leads from your site, visits from AI assistants and leads from your ads." />
+              <SectionHeader title={<span className="x3-ttl"><StatusDot tone="ok" />Live activity</span>} sub="What your marketing brought in, newest first: leads from your site, visits from AI assistants and leads from your ads." />
               <div className="ax-card x3-feed" role="list" aria-label="Live activity">
                 {data.signals.map((s, i) => (
                   <div key={i} className="x3-feedrow" role="listitem">
@@ -189,7 +189,7 @@ export function TrackingView({ data, health, upkeep, vitals, initialTab }: { dat
 
           {data.health.length > 0 && (
             <section>
-              <SectionHeader title="Lead tracking checks" sub="From my last look at your live site." end={<Button size="sm" onClick={() => askAlphaa({ topic: "tracking", label: "Check my tracking now" })}>Check now</Button>} />
+              <SectionHeader title="Lead tracking checks" sub="What I saw on your live site the last time I tested it." end={<Button size="sm" onClick={() => askAlphaa({ topic: "tracking", label: "Check my tracking now" })}>Check now</Button>} />
               <List card label="Lead tracking checks">
                 {data.health.map((h) => (
                   <ListRow key={h.key} lead={<StatusDot tone={h.ok ? "ok" : h.soft ? "idle" : "warn"} />} title={h.name} meta={h.detail ? `${h.status}. ${h.detail}` : h.status} />
@@ -203,19 +203,19 @@ export function TrackingView({ data, health, upkeep, vitals, initialTab }: { dat
       {tab === "health" && (
         <div className="x3-health" id="health">
           {!health?.site ? (
-            <EmptyState hero icon={<Glyph name="globe" size={26} />} title="Tell me your website first" text="Then I check it every week: problems that hurt you on Google and AI, broken links, speed and the facts it states in code." actions={<Button variant="primary" href="/dashboard/settings/website">Add my website</Button>} />
+            <EmptyState hero icon={<Glyph name="globe" size={26} />} title="Add your website and I’ll check it every week" text="I look for what hurts you on Google and AI, broken links and slow pages. Then I tell you what to fix first." actions={<Button variant="primary" href="/dashboard/settings/website">Add my website</Button>} />
           ) : !health.at ? (
             <EmptyState
               hero
               icon={<Glyph name="globe" size={26} />}
-              title="I haven’t checked your site yet"
-              text="It takes about a minute. After that I check it every week on my own."
-              bullets={["Problems that hurt you on Google and AI, grouped with their pages", "Broken links and links that bounce through redirects", "Speed for real visitors and the facts your pages state in code"]}
+              title="Ready for your first site check"
+              text="Tap below and I’ll read your whole site in about a minute. After that I check it every week on my own."
+              bullets={["Problems that hurt you on Google and AI", "Broken links and redirect chains", "Speed for real visitors"]}
               actions={<Button variant="primary" loading={checking} onClick={() => void checkSite()}>Check my site now</Button>}
             />
           ) : (
             <>
-              <SectionHeader first title="Your website" sub={<>Checked <When at={health.at} mode="ago" fallback={new Date(health.at).toLocaleDateString("en-US", { month: "short", day: "numeric" })} />. I check it every week.</>} end={<span className="x3-acts"><StaleBadge at={health.at} scheduleDays={7} /><Button size="sm" loading={checking} onClick={() => void checkSite()}>{checking ? "Checking, about a minute" : "Check again"}</Button></span>} />
+              <SectionHeader first title="Your website" sub={<>Checked <When at={health.at} mode="ago" fallback={new Date(health.at).toLocaleDateString("en-US", { month: "short", day: "numeric" })} />. I check every week and list what to fix first.</>} end={<span className="x3-acts"><StaleBadge at={health.at} scheduleDays={7} /><Button size="sm" loading={checking} onClick={() => void checkSite()}>{checking ? "Checking, about a minute" : "Check again"}</Button></span>} />
               {healthStats}
               {health.aiBlocks.map((b) => (
                 <section key={b.engine} className="ax-card x3-alert">
@@ -224,14 +224,14 @@ export function TrackingView({ data, health, upkeep, vitals, initialTab }: { dat
                 </section>
               ))}
               <section>
-                <SectionHeader title="Things to fix" sub="Each problem once, with the pages it’s on. Open one to see them." />
+                <SectionHeader title="What to fix first" sub="Most important first. Open one to see its pages, or tap Help me fix it and I’ll walk you through it." />
                 <div className="ax-card x3-issues">
                   <IssueList
                     groups={health.groups.map((g) => ({
                       key: g.key, title: g.title, why: g.why, severity: g.severity, urls: g.urls, fix: g.fix,
                       action: <Button size="sm" onClick={() => askAlphaa({ say: `Help me fix this on my website: ${g.title.toLowerCase()}. Pages: ${g.urls.slice(0, 5).join(", ")}` })}>Help me fix it</Button>,
                     }))}
-                    empty={<div className="x3-pad"><b>Nothing to fix from my last check.</b><span className="ax-t11">Every page had a title, a summary, a main heading and described pictures.</span></div>}
+                    empty={<div className="x3-pad"><b>Your pages passed my last check.</b><span className="ax-t11">Every page had a title, a summary, a main heading and described pictures.</span></div>}
                   />
                 </div>
               </section>

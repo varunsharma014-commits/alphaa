@@ -62,7 +62,7 @@ export function LearnedRulesCard() {
     <SettingsSection
       id="learned"
       title="What I noticed in your edits"
-      text="Each week I compare what I wrote with what you published. When you make the same change in 2 or more drafts, I suggest a rule. I only follow it once you tap Keep."
+      text="Each week I compare what I wrote with what you published. When the same change shows up in 2 or more drafts, I suggest a rule, and I follow it once you tap Keep."
       footer={canEdit && data ? <Button size="sm" variant="ghost" loading={busy} onClick={() => void run()}>Look at my edits now</Button> : undefined}
     >
       {!data ? (

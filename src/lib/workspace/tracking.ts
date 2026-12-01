@@ -104,7 +104,7 @@ export async function getTrackingData(user: User, opts: { wait?: boolean } = {})
   })
   conns.push({
     key: "ga", name: "Google Analytics", state: integ?.gaPropertyId ? "ok" : gaOpen ? "needs" : "optional",
-    sum: integ?.gaPropertyId ? "Website visits, and visits sent by AI assistants." : gaOpen ? "Connect it and I’ll show your website visits." : "Not open yet. Google is still reviewing my request to read Analytics, so I don’t ask you for it.",
+    sum: integ?.gaPropertyId ? "Website visits, and visits sent by AI assistants." : gaOpen ? "Connect it and I’ll show your website visits." : "Opening soon. Google is still reviewing my request to read Analytics, so there’s nothing for you to do yet.",
     act: integ?.gaPropertyId || !gaOpen ? undefined : scopes.includes(GA_SCOPE) ? { label: "Pick your property", href: pick } : { label: "Connect Analytics", href: "/api/integrations/google/connect?go=1&want=analytics" },
     verified: integ?.gaPropertyId && snap ? { verb: "Synced", at: snap.createdAt.toISOString() } : null,
     detail: "Google Analytics tells me how many people visit your site and where they came from. I sync it every morning.",
@@ -121,15 +121,15 @@ export async function getTrackingData(user: User, opts: { wait?: boolean } = {})
   conns.push({
     key: "site", name: "Your website", state: site || script?.live ? "ok" : "needs",
     sum: site
-      ? `Connected${platform ? ` (${PLATFORM_LABEL[platform] ?? platform})` : ""}. I publish approved posts and fixes myself.`
+      ? `Connected${platform ? ` (${PLATFORM_LABEL[platform] ?? platform})` : ""}. I publish what you approve, and every change has an Undo.`
       : script?.live
-        ? "Connected (custom script). I keep your business details on every page and email your web person the rest."
-        : "Not connected. I email your web person instead of publishing myself.",
+        ? "Connected with my script. I keep your business details current on every page. Connect your site builder too and I’ll publish approved pages for you."
+        : "Connect your website and I’ll publish approved pages for you.",
     act: site || script?.live ? undefined : { label: "Connect my website", href: "/dashboard/settings/website" },
     verified: s.wp?.lastSeenAt ? { verb: "Plugin checked in", at: s.wp.lastSeenAt } : script?.seenAt ? { verb: "Script seen", at: script.seenAt } : script?.checkedAt && script.inHtml ? { verb: "Checked", at: script.checkedAt } : null,
     detail: script?.live
-      ? "Your Alphaa script adds your business details for Google to every page and runs lead tracking. Posts and page fixes go to your web person by email."
-      : "With your website connected I publish posts and fixes myself, and every change has an Undo.",
+      ? "My script keeps your business details current on every page and runs lead tracking. Connect your site builder too and I’ll publish posts and fixes for you."
+      : "Once your website is connected, I publish the posts and fixes you approve, and every change has an Undo. Prefer your web person to do it? Send them the steps.",
   })
   const health = pro ? healthItems(s, s.tracking?.check, days) : []
   if (pro) {
@@ -138,7 +138,7 @@ export async function getTrackingData(user: User, opts: { wait?: boolean } = {})
     conns.push({
       key: "leads", name: "Lead tracking on your site", state: on && !broken ? "ok" : "needs",
       warn: on && broken ? `${broken} check${broken === 1 ? "" : "s"} need${broken === 1 ? "s" : ""} attention` : null,
-      sum: on ? "Phone taps, email taps and form sends are counted." : "Off. Calls, forms and bookings from your website aren’t counted yet.",
+      sum: on ? "Phone taps, email taps and form sends are counted." : "Turn it on and I’ll count every call, form and booking from your website.",
       act: { label: on ? (broken ? "Fix it" : "Check it now") : "Turn it on", topic: "tracking" },
       verified: on && s.tracking?.check?.at ? { verb: "Checked", at: s.tracking.check.at } : null,
       detail: "I add Google Analytics and the Meta Pixel to your site, count every phone tap, email tap and form send, and test it myself every morning.",
@@ -152,8 +152,8 @@ export async function getTrackingData(user: User, opts: { wait?: boolean } = {})
       key: "social", name: "Social accounts",
       state: !accounts.length ? "needs" : bad.length ? "needs" : "ok",
       warn: bad.length ? `${bad.length} need${bad.length === 1 ? "s" : ""} attention` : null,
-      sum: accounts.length ? accounts.map((a) => `${PLATFORM_NAME[a.platform]}: ${displayName(a.name)}${bad.includes(a) ? " (login expired)" : ""}`).join(" · ") : "None connected. I write your posts, but I can’t post them yet.",
-      act: bad.length ? { label: `Reconnect ${PLATFORM_NAME[bad[0].platform]}`, href: `/api/social/connect/${provider(bad[0].platform)}` } : accounts.length ? undefined : { label: "Connect", topic: "social" },
+      sum: accounts.length ? accounts.map((a) => `${PLATFORM_NAME[a.platform]}: ${displayName(a.name)}${bad.includes(a) ? " (sign-in expired)" : ""}`).join(" · ") : "Connect an account once you’re happy with your posts, and I’ll publish them for you.",
+      act: bad.length ? { label: `Reconnect ${PLATFORM_NAME[bad[0].platform]}`, href: `/api/social/connect/${provider(bad[0].platform)}` } : accounts.length ? undefined : { label: "Connect an account", topic: "social" },
       verified: !bad.length && lastPosted ? { verb: "Last posted", at: lastPosted } : null,
       detail: "Facebook, Instagram and LinkedIn accounts I post to. I read each account’s login state before every post.",
     })
@@ -162,7 +162,7 @@ export async function getTrackingData(user: User, opts: { wait?: boolean } = {})
     const tool = emails[0] ?? null
     conns.push({
       key: "email", name: "Email platform", state: tool ? "ok" : "optional",
-      sum: tool ? `Connected${tool.list ? `: “${tool.list.name}”` : ". Pick the list I should use."}` : "Not connected. I write your customer emails, and you copy them into the tool you use.",
+      sum: tool ? `Connected${tool.list ? `: “${tool.list.name}”` : ". Pick the list I should use."}` : "Pick your email platform and each approved email lands there as a draft, ready for you to send.",
       act: tool ? undefined : { label: "Pick my email platform", href: "/dashboard/email?tab=flow&from=%2Fdashboard%2Ftracking#platform" },
       verified: null,
       detail: "Mailchimp, Klaviyo and five others. I put each approved email in your platform as a draft. You press send there, never me.",
@@ -173,19 +173,19 @@ export async function getTrackingData(user: User, opts: { wait?: boolean } = {})
     const lastPoll = mCamps.map((c) => c.lastLeadPollAt).filter((x): x is string => !!x).sort().pop() ?? null
     // Ads stay separate and per platform: only the platform(s) they chose on the Ads page show here.
     const ads = adsView({ choice: s.adsPlatforms?.choice, connected: { meta: !!meta, google: !!gacc?.customerId }, allowed: 1 })
-    if (ads.ask) conns.push({ key: "ads", name: "Ad account", state: "optional", sum: "Not chosen yet. When your ad plan is ready, tell me where to run your ads: Facebook & Instagram, Google or both.", act: { label: "Open Ads", href: "/dashboard/ads" }, verified: null, detail: "Ads access is asked on the Ads page, for the platform you choose. I never ask for it during setup." })
+    if (ads.ask) conns.push({ key: "ads", name: "Ad account", state: "optional", sum: "When your ad plan is ready, tell me where to run your ads: Facebook & Instagram, Google or both.", act: { label: "Open Ads", href: "/dashboard/ads" }, verified: null, detail: "I ask for ads access on the Ads page, and only for the platform you choose." })
     if (ads.show.includes("meta")) conns.push({
       key: "meta", name: "Meta ads account", state: meta ? "ok" : metaUsed ? "needs" : "optional",
-      sum: meta ? "Connected. I read results and leads from the campaigns I build." : "Not connected. Only needed if you run ads on Facebook & Instagram.",
-      act: meta ? undefined : { label: "Connect", href: "/dashboard/ads?connect=meta" },
+      sum: meta ? "Connected. I read results and leads from the campaigns I build." : "Connect it when you run ads on Facebook & Instagram, and I’ll read results and leads for you.",
+      act: meta ? undefined : { label: "Connect Meta ads", href: "/dashboard/ads?connect=meta" },
       verified: meta && lastPoll ? { verb: "Leads checked", at: lastPoll } : null,
       detail: "Your Facebook & Instagram ad account, for the campaigns I build and their results.",
     })
     const gLink = gacc?.customerId ? null : await getLinkRequest(user.id).catch(() => null)
     if (ads.show.includes("google")) conns.push({
       key: "gads", name: "Google Ads account", state: gacc?.customerId ? "ok" : gacc || gLink ? "needs" : "optional",
-      sum: gacc?.customerId ? `${gacc.kind === "manager" ? "Linked to my manager account" : "Connected"}${gacc.customerName ? `: ${gacc.customerName}` : ""}.` : gacc ? "Signed in, but no ad account picked yet." : gLink ? "Waiting for you to accept my request in Google Ads." : "Not connected. Only needed if you run ads on Google.",
-      act: gacc?.customerId ? undefined : gacc ? { label: "Pick the account", topic: "ads" } : gadsManagerConfigured() ? { label: gLink ? "Finish linking" : "Connect", href: "/dashboard/ads?connect=google" } : { label: "Connect", topic: "ads" },
+      sum: gacc?.customerId ? `${gacc.kind === "manager" ? "Linked to my manager account" : "Connected"}${gacc.customerName ? `: ${gacc.customerName}` : ""}.` : gacc ? "You’re signed in. Pick the ad account and I’ll take it from there." : gLink ? "One step left: accept my request in Google Ads." : "Connect it when you run ads on Google, and I’ll read spend, clicks and conversions for you.",
+      act: gacc?.customerId ? undefined : gacc ? { label: "Pick the account", topic: "ads" } : gadsManagerConfigured() ? { label: gLink ? "Finish linking" : "Connect Google Ads", href: "/dashboard/ads?connect=google" } : { label: "Connect Google Ads", topic: "ads" },
       verified: null,
       detail: "Your Google Ads account: spend, clicks and conversions, and the search campaign I build.",
     })
@@ -267,12 +267,12 @@ export async function getTrackingData(user: User, opts: { wait?: boolean } = {})
 /** "Track sales from your ads": which revenue sources feed ROAS (lib/roas/sources.ts) and the one next step. */
 async function salesRow(user: User, adsConnected: boolean, wait: boolean): Promise<Conn> {
   const base = { key: "sales", name: "Track sales from your ads", detail: "Return on ad spend needs real sales: purchase values from your Meta Pixel or Google Ads tags, purchases in Google Analytics, WooCommerce orders through the plugin, or leads you mark as won on the Ads page. I use one source per ad platform so a sale is never counted twice, and I label my estimate from your customer value apart from real sales." }
-  if (!adsConnected) return { ...base, state: "optional", sum: "Only needed once you run ads. Then I show what each dollar of ads brings back.", verified: null }
+  if (!adsConnected) return { ...base, state: "optional", sum: "Once you run ads, I show what each dollar brings back.", verified: null }
   const { getRoas, peekRoas } = await import("@/lib/roas/sources")
   // The sidebar badge (shell) never waits on ad platforms: it uses what's cached and warms it.
   const r = wait ? await within(getRoas(user), 7000, null) : await peekRoas(user)
   if (!r && !wait) return { ...base, state: "optional", sum: "Checking your sales sources.", verified: null }
-  if (!r) return { ...base, state: "needs", sum: "I couldn’t read your sales sources just now. I’ll retry.", act: { label: "Open Ads", href: "/dashboard/ads" }, verified: null }
+  if (!r) return { ...base, state: "needs", sum: "I couldn’t read your sales sources just now. I’ll try again shortly.", act: { label: "Open Ads", href: "/dashboard/ads" }, verified: null }
   const live = r.sources.filter((x) => x.state === "data")
   const update = r.sources.find((x) => x.state === "update")
   const spent = r.windows[30].platforms.some((p) => p.spend > 0)
@@ -281,7 +281,7 @@ async function salesRow(user: User, adsConnected: boolean, wait: boolean): Promi
     ...base,
     state: live.length ? "ok" : "needs",
     warn: live.length && update ? update.text : null,
-    sum: live.length ? live.map((x) => x.text).join(" ") : r.next ?? "No sales tracked from your ads yet.",
+    sum: live.length ? live.map((x) => x.text).join(" ") : r.next ?? "Mark a lead as won and I’ll start showing what your ads bring back.",
     act: live.length ? undefined : { label: "Mark leads won", href: "/dashboard/ads" },
     verified: live.length ? { verb: "Checked", at: r.at } : null,
     detail: `${base.detail} ${r.sources.map((x) => x.text).join(" ")}`,

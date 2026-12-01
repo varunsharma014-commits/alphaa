@@ -43,11 +43,11 @@ export function ScriptInstall({ script, onChange }: { script: ScriptState; onCha
     setBusy(null)
     if (!r?.ok || !d) return setNote({ ok: false, text: friendlyError(d?.error, "I couldn’t check just now. Try again in a minute.") })
     onChange(d)
-    if (d.noSite) return setNote({ ok: false, text: "I don’t have your website address yet. Add it under Business details, then check again." })
-    if (d.inHtml) return setNote({ ok: true, text: "I can see your script on your homepage. You’re connected. I’m checking your site now." })
+    if (d.noSite) return setNote({ ok: false, text: "Add your website address under Your business, then check again." })
+    if (d.inHtml) return setNote({ ok: true, text: "I can see my script on your homepage, so you’re connected. I’m checking your site now." })
     if (d.seenAt) return setNote({ ok: true, text: `Your script is running on your site. I last saw it ${sinceText(d.seenAt)}.` })
-    if (d.reachable === false) return setNote({ ok: false, text: "I couldn’t open your homepage just now. Check the address under Business details, or try again in a minute." })
-    setNote({ ok: false, text: "I don’t see it yet. If you added it through Google Tag Manager or your site builds pages in the browser, open your site once, then check again." })
+    if (d.reachable === false) return setNote({ ok: false, text: "I couldn’t open your homepage just now. Check the address under Your business, or try again in a minute." })
+    setNote({ ok: false, text: "Almost there. I don’t see it on your homepage yet. If you added it through Google Tag Manager or your site builds pages in the browser, open your site once, then check again." })
   }
 
   async function send() {
@@ -55,13 +55,14 @@ export function ScriptInstall({ script, onChange }: { script: ScriptState; onCha
     const r = await fetch("/api/agent/handoff", { method: "POST", headers: { "Content-Type": "application/json" }, body: JSON.stringify({ what: "tag", email }) }).catch(() => null)
     const d = await r?.json().catch(() => null)
     setBusy(null)
-    toast(r?.ok ? `Sent to ${email}. I’ll show it as connected once it’s on your site.` : friendlyError(d?.error, "The email didn’t send. Nothing went out. Try again in a minute."))
+    toast(r?.ok ? `Sent to ${email}. I’ll show it as connected once it’s on your site.` : friendlyError(d?.error, "The email didn’t send, so no message left. Try again in a minute."))
   }
 
   return (
     <section className="ax-card xs-card xs-script" aria-labelledby="xs-script-h">
       <h2 id="xs-script-h">Add my script</h2>
-      <p className="xs-mute">One line in your site’s header. It adds your business details for Google (structured data) to every page and keeps them current without anyone editing your site again. On Pro it also runs your lead tracking. ChatGPT, Claude and Perplexity don’t run scripts, so for them I still send page fixes to your web person.</p>
+      <p className="xs-mute">Paste one line into your site’s header and I keep your business details current on every page for Google. On Pro it also runs your lead tracking.</p>
+      <p className="xs-fine">ChatGPT, Claude and Perplexity don’t run scripts, so page fixes for them still go to your web person.</p>
       <CodeBlock code={script.snippet} title="Your Alphaa script" where="Paste it once, just before </head>, on every page." copyLabel="Copy" />
       <div className="xs-script__where">
         <b>Where to paste it</b>

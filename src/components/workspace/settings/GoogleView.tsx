@@ -21,7 +21,7 @@ export function GoogleView() {
   const [connecting, setConnecting] = useState(false)
   const [syncing, setSyncing] = useState(false)
   const [disconnecting, setDisconnecting] = useState(false)
-  const [error, setError] = useState<string | null>(params.get("error") ? "The Google sign-in didn’t finish. No problem, tap Connect Google to try again." : null)
+  const [error, setError] = useState<string | null>(params.get("error") ? "The Google sign-in didn’t finish. Nothing changed. Tap Connect Google to try again." : null)
   const [synced, setSynced] = useState(false)
   const justConnected = params.get("connected") === "true"
   const canConnect = useCan("connect")
@@ -109,7 +109,7 @@ export function GoogleView() {
             logo={<ChannelMark channel="google" size={28} />}
             name="Google"
             state={s.gscSiteUrl || s.gmbLocationName || s.gaPropertyId ? "ok" : "warn"}
-            status={s.gscSiteUrl || s.gmbLocationName || s.gaPropertyId ? "Connected. I check your numbers every day." : "Connected, but this Google account has nothing for your business yet."}
+            status={s.gscSiteUrl || s.gmbLocationName || s.gaPropertyId ? "Connected. I check your numbers every day." : "Connected, but I can’t find your business in this Google account. Try the account that manages your listing."}
             synced={synced ? "Checked just now" : s.lastSyncedAt ? `Last checked ${sinceText(s.lastSyncedAt)}` : "Getting your first numbers now. Nothing for you to do."}
             action={<Button size="sm" loading={syncing} onClick={() => void sync()}>Check Google now</Button>}
             subs={[
@@ -128,18 +128,18 @@ export function GoogleView() {
         ) : (
           <EmptyState
             icon={<ChannelMark channel="google" size={30} />}
-            title="Connect me to Google"
-            text="One sign-in covers your Google listing (Google calls it your Business Profile), Search Console and Analytics. You never have to log in to them again."
-            bullets={["Your Google listing posts and review replies, ready for your OK", "Which searches bring people to your site, every week", "Visits and leads from Google, in your briefing"]}
+            title="One sign-in connects all of Google"
+            text="Tap below and one sign-in covers your Google listing (Google calls it your Business Profile), Search Console and Analytics."
+            bullets={["Google posts and review replies, drafted", "The searches that bring people in", "Visits and leads in your Briefing"]}
             actions={canConnect ? <Button variant="primary" loading={connecting} onClick={() => void connect()}>Connect Google</Button> : <span className="xs-fine">The owner or an admin connects Google.</span>}
           />
         )}
 
         <p className="xs-fine">I only ask Google for the access I need. Your data stays private and is never shared.</p>
 
-        <SectionHeader title="Website health" sub="Broken links, speed and what AI can read on your site." />
+        <SectionHeader title="Website health" sub="Google tells me who finds you. Site health shows what they find: broken links, speed and what AI can read." />
         <List card label="Website health">
-          <ListRow lead={<RowIcon><Glyph name="globe" size={18} /></RowIcon>} title="See your website health" meta="I check your site every week and fix what I can." href="/dashboard/audit" chevron />
+          <ListRow lead={<RowIcon><Glyph name="globe" size={18} /></RowIcon>} title="See your website health" meta="I check your site every week and list what to fix first." href="/dashboard/audit" chevron />
         </List>
       </div>
       {node}

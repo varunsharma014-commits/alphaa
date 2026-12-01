@@ -29,7 +29,7 @@ export function UsageCard() {
   return (
     <section className="ax-card xs-card" aria-busy={!data}>
       <h2>This month</h2>
-      <p className="xs-mute">What your plan includes and what I’ve used so far.{started && since ? ` I started counting on ${since}.` : ""}</p>
+      <p className="xs-mute">What your plan includes and how much of it I’ve put to work so far.{started && since ? ` I started counting on ${since}.` : ""}</p>
       {!data ? (
         <div className="xs-meters"><Skeleton kind="line" width="90%" /><Skeleton kind="line" width="80%" /><Skeleton kind="line" width="85%" /><Skeleton kind="line" width="70%" /></div>
       ) : (
@@ -56,7 +56,7 @@ export function UsageCard() {
         <div className="xs-row xs-credits">
           <p className="xs-mute">
             Credits: <b>{(Math.round(credits.balance * 10) / 10).toLocaleString("en-US")}</b>
-            {credits.balance > 0 ? (credits.autoUse ? ". I use them when your plan’s work runs out." : ". Not used until you turn them on.") : ". For when your plan’s work runs out."}
+            {credits.balance > 0 ? (credits.autoUse ? ". I use them when your plan’s work runs out." : ". They stay untouched until you switch them on.") : ". Add some and I keep going when your plan’s work runs out."}
           </p>
           {credits.shopifyUrl ? (
             <Button size="sm" href={credits.shopifyUrl}>Upgrade your plan in Shopify</Button>

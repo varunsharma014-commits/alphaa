@@ -133,7 +133,7 @@ export function healthItems(s: AgentSettings, check: TrackingCheck | undefined, 
   const counted = installed && t.events
   const c = sumCounts(days.slice(0, 30))
 
-  if (t.via === "tag") out.push({ key: "install", name: "Alphaa tag", status: installed ? "On your site" : "Not on your site yet", ok: installed })
+  if (t.via === "tag") out.push({ key: "install", name: "Alphaa tag", status: installed ? "On your site" : "Ready to add to your site", ok: installed })
   else out.push({
     key: "install",
     name: "WordPress plugin",
@@ -164,8 +164,8 @@ export function healthItems(s: AgentSettings, check: TrackingCheck | undefined, 
   const seen = (n: number | undefined) => (n ? ` · ${n} in the last 30 days` : "")
   const leadLine = (key: string, name: string, present: boolean, n: number | undefined, canCount = true) => {
     if (!present) return
-    if (!t.events) out.push({ key, name, status: "Not counted", ok: false, detail: "Lead counting is off." })
-    else if (!canCount) out.push({ key, name, status: "Not counted yet", ok: false, detail: `Update the WordPress plugin to ${WP_BEACON_VERSION} and I’ll count it.` })
+    if (!t.events) out.push({ key, name, status: "Off", ok: false, detail: "Turn on lead counting and I’ll count these." })
+    else if (!canCount) out.push({ key, name, status: "Needs the plugin update", ok: false, detail: `Update the WordPress plugin to ${WP_BEACON_VERSION} and I’ll count it.` })
     else out.push({ key, name, status: counted ? `Counted${seen(n)}` : "Counted once the tag is on", ok: counted })
   }
   if (leads) {
@@ -179,7 +179,7 @@ export function healthItems(s: AgentSettings, check: TrackingCheck | undefined, 
       } else leadLine(e, EMBED_NAME[e], true, c[e], beacons)
     }
     if (!leads.phone && !leads.email && !leads.forms && !leads.embeds.length) {
-      out.push({ key: "no-leads", name: "Ways to reach you", status: "None on your homepage", ok: false, detail: "I didn’t find a tap-to-call link, an email link or a form. Add one and people who want to buy have an easy next step." })
+      out.push({ key: "no-leads", name: "Ways to reach you", status: "Add one to your homepage", ok: false, detail: "Add a tap-to-call link, an email link or a form, and people who want to buy have an easy next step. I’ll count each one." })
     }
   }
 

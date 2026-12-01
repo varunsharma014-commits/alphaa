@@ -34,7 +34,7 @@ const BRAND: Record<string, string> = { visa: "Visa", mastercard: "Mastercard", 
 
 function statusPill(s: BillingSummary): { tone: Tone; text: string } | null {
   if (s.source === "comped") return { tone: "ok", text: "No charge" }
-  if (s.source === "none") return { tone: "idle", text: "No plan yet" }
+  if (s.source === "none") return null
   if (s.status === "paused") return { tone: "warn", text: "Paused" }
   if (s.endsAt) return { tone: "warn", text: `Ends ${day(s.endsAt)}` }
   if (s.status === "past_due" || s.status === "unpaid") return { tone: "bad", text: "Payment failed" }
@@ -71,7 +71,7 @@ export function BillingView({ data }: { data: BillingData }) {
 
   return (
     <>
-      <PageHeader title="Plan & billing" sub="Your plan, what it costs and when you pay next." tabs={<SettingsTabs />} />
+      <PageHeader title="Plan & billing" sub="Your plan, your next charge and what I’ve done with it this month." tabs={<SettingsTabs />} />
       <div className="xs-stack">
         {/* Pause, a scheduled cancel ("Changed my mind"), the yearly offer from day 60. The failed-payment line lives in the plan card below. */}
         {data.notices && <PlanNotices data={{ ...data.notices, dunning: null }} />}
@@ -80,14 +80,14 @@ export function BillingView({ data }: { data: BillingData }) {
             <div>
               <div className="xs-hero__k">Your plan</div>
               <div className="xs-hero__n">
-                <b>{s.source === "comped" ? "Full access" : data.planName ?? "No plan yet"}</b>
+                <b>{s.source === "comped" ? "Full access" : data.planName ?? "Pick your plan"}</b>
                 {pill && <Pill tone={pill.tone} dot>{pill.text}</Pill>}
               </div>
               {s.source === "comped" && <p className="xs-hero__p">Your account has every plan’s features at no charge.</p>}
               {s.source === "shopify" && <p className="xs-hero__p">Billed through Shopify. Change or cancel it in Shopify.</p>}
-              {s.source === "none" && <p className="xs-hero__p">Pick a plan and I start on your marketing the same day.</p>}
+              {s.source === "none" && <p className="xs-hero__p">Choose a plan and I start on your marketing the same day.</p>}
               {price && <p className="xs-hero__p"><b>{price}</b>{s.discounted ? " before your discount" : ""}{s.extraAdAccounts ? `, including ${s.extraAdAccounts} extra ad account${s.extraAdAccounts === 1 ? "" : "s"}` : ""}</p>}
-              {stripe && failed && !s.endsAt && <p className="xs-hero__p" role="status">Your last payment didn’t go through. This is usually an expired card. I’m still working. Update your card and I’ll try the payment again.</p>}
+              {stripe && failed && !s.endsAt && <p className="xs-hero__p" role="status">Your last payment didn’t go through, usually an expired card. I’m still working. Update your card and I’ll try the payment again.</p>}
               {stripe && s.status !== "paused" && (s.nextChargeAt || s.endsAt) && (
                 <p className="xs-hero__p">{s.endsAt ? <>Your plan stays on until <b>{day(s.endsAt)}</b>. No more charges after that.</> : <>Next charge on <b>{day(s.nextChargeAt!)}</b>{s.card ? <> to your {BRAND[s.card.brand] ?? s.card.brand} ending <b>{s.card.last4}</b></> : null}.</>}</p>
               )}
@@ -101,7 +101,7 @@ export function BillingView({ data }: { data: BillingData }) {
         </section>
 
         {stripe && (
-          <SettingsSection title="Payment and invoices" text="Change the card you pay with, update your billing details or download past invoices.">
+          <SettingsSection title="Payment and invoices" text="Change your card, update your billing details or download past invoices.">
             <div className="xs-row">
               <PortalButton flow="card">{s.card ? "Change card" : "Add a card"}</PortalButton>
               <PortalButton>Invoices and billing details</PortalButton>

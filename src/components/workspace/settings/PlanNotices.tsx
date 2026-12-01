@@ -91,7 +91,7 @@ export function PlanNotices({ data }: { data: Banner }) {
           onClose={() => setAsking(false)}
           busy={busy === "annual"}
           title="Switch to yearly billing?"
-          text={`Your card is charged ${usd(annual.yearly)} today for the year, less the part of this month you have not used. Your plan and everything in it stay the same.`}
+          text={`Your card is charged ${usd(annual.yearly)} today for the year, less the part of this month you haven’t used. Your plan and everything in it stay the same.`}
           confirmLabel="Switch to yearly"
           cancelLabel="Stay monthly"
           onConfirm={() => void run("annual_accept", "annual", "Done. You’re on yearly billing now.")}

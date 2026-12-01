@@ -59,7 +59,7 @@ export async function getUpkeep(user: U): Promise<Upkeep> {
     draftFor.set(k, { id: d.id, status: m.status, kind: m.refresh.kind, changeId: m.changeId, url: m.url })
   }
   const connected = !!(s.wp || s.site)
-  const blocker = (url: string) => (connected ? updateBlocker(s, url) : "Your website isn’t connected, so I can’t update it myself.")
+  const blocker = (url: string) => (connected ? updateBlocker(s, url) : "Connect your website and I’ll publish this update for you.")
 
   const decay = snap ? detectDecay(snap) : []
   const gsc: Upkeep["gsc"] = {

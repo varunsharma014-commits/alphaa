@@ -79,7 +79,7 @@ function StrategyBlock({ r, s }: { r: StrategyResult | null; s: Strategy }) {
           })}
         </>
       ) : (
-        <div className="x3-ev">Not enough Chrome visitors yet for Google to report real visitor speed on {s === "mobile" ? "phones" : "computers"}. The lab test below is all there is for now.</div>
+        <div className="x3-ev">Google needs more Chrome visitors before it reports real speed on {s === "mobile" ? "phones" : "computers"}. Until then, the lab test below is the best read.</div>
       )}
       {r.lab && (
         <details className="x3-fold">
@@ -149,7 +149,7 @@ export function SiteVitals({ data: initial }: { data: Data }) {
     const r = await fetch("/api/agent/handoff", { method: "POST", headers: { "Content-Type": "application/json" }, body: JSON.stringify({ what: "schema", email }) }).catch(() => null)
     const d = await r?.json().catch(() => null)
     setBusy(null)
-    toast(r?.ok ? `Sent to ${email}` : friendlyError(d?.error, "The email didn’t send. Nothing went out. Try again in a minute."))
+    toast(r?.ok ? `Sent to ${email}` : friendlyError(d?.error, "The email didn’t send, so no message left. Try again in a minute."))
   }
 
   const code = useMemo(() => (data.generated?.items ?? []).map((i) => `<script type="application/ld+json">\n${JSON.stringify(i.jsonLd, null, 2)}\n</script>`).join("\n\n"), [data.generated])
@@ -171,9 +171,9 @@ export function SiteVitals({ data: initial }: { data: Data }) {
           </span>}
         />
         {data.keyMissing ? (
-          <EmptyState icon={<Glyph name="clock" size={22} />} title="Speed checks start soon" text="I read these numbers from Google, and I won’t guess them. Everything below is already running." />
+          <EmptyState icon={<Glyph name="clock" size={22} />} title="Speed checks start soon" text="I read these numbers from Google and never guess them. Everything below is already running." />
         ) : !cwv ? (
-          <p className="ax-note x3-flat">{data.cwvFail ? "My last try didn’t get through. I’ll try again on Thursday, or tap Check now." : "No speed check yet. It runs every Thursday, or tap Check now."}</p>
+          <p className="ax-note x3-flat">{data.cwvFail ? "My last try didn’t get through. I’ll try again on Thursday, or tap Check now." : "Your first speed check runs Thursday. Want it today? Tap Check now."}</p>
         ) : (
           <List card label="Speed by page">
             {cwv.pages.map((p) => (
@@ -222,7 +222,7 @@ export function SiteVitals({ data: initial }: { data: Data }) {
             </section>
           )}
           {!sd ? (
-            <p className="ax-note x3-flat">{running ? "Checking your pages now." : "No check yet. It runs every Thursday, or tap Check now above."}</p>
+            <p className="ax-note x3-flat">{running ? "Checking your pages now." : "Your first check runs Thursday. Want it today? Tap Check now above."}</p>
           ) : (
             <List card label="Pages checked">
               {sd.pages.map((p: PageAudit) => {
@@ -233,7 +233,7 @@ export function SiteVitals({ data: initial }: { data: Data }) {
                     lead={<StatusDot tone={p.status == null || !p.blocks ? "idle" : p.errors ? "bad" : p.warnings ? "warn" : "ok"} />}
                     title={<a className="x3-path" href={p.url} target="_blank" rel="noopener noreferrer">{pathOf(p.url)}</a>}
                     meta={<>
-                      <span className="x3-ev">{p.status == null ? "I couldn’t open this page." : p.blocks ? `${typeWords(p.types)}. ${p.errors ? `${p.errors} to fix` : "Nothing to fix"}${p.warnings ? `, ${p.warnings} suggestion${p.warnings === 1 ? "" : "s"}` : ""}.` : "This page doesn’t describe itself to Google and AI."}</span>
+                      <span className="x3-ev">{p.status == null ? "I couldn’t open this page." : p.blocks ? `${typeWords(p.types)}. ${p.errors ? `${p.errors} to fix` : "Nothing to fix"}${p.warnings ? `, ${p.warnings} suggestion${p.warnings === 1 ? "" : "s"}` : ""}.` : "This page is ready for your business details. See “What I’d add” below."}</span>
                       {p.parseErrors.length > 0 && <span className="x3-ev x3-warn">One block has a typo in its code, so Google ignores all of it.</span>}
                       {issues.length > 0 && (
                         <details className="x3-fold">

@@ -92,7 +92,7 @@ export function FactsCard() {
 
   const ex = FACT_KINDS.find((k) => k.kind === kind)
   async function add() {
-    if (!value.trim()) return toast("Add the fact itself.")
+    if (!value.trim()) return toast("Type the fact first, then save it.")
     setBusy("add")
     const d = await call({ op: "add", kind, label: label.trim() || kindName(kind), value: value.trim() })
     setBusy(null)
@@ -100,7 +100,7 @@ export function FactsCard() {
   }
   async function addDate() {
     const month = Number(dm), day = Number(dd)
-    if (!dl.trim() || !month || !day) return toast("Add what the date is, the month and the day.")
+    if (!dl.trim() || !month || !day) return toast("Tell me what the date is, then pick the month and day.")
     setBusy("date")
     const d = await call({ op: "date_add", label: dl.trim(), month, day })
     setBusy(null)
@@ -129,7 +129,7 @@ export function FactsCard() {
         <><Skeleton kind="row" /><Skeleton kind="row" /><Skeleton kind="row" /></>
       ) : (
         <div className="xl-stack">
-          {data.reading && <div className="xl-row"><Pill tone="info" dot>Reading your website</Pill><span className="xl-mut">This takes about a minute. Facts show up here as I find them.</span></div>}
+          {data.reading && <div className="xl-row"><Pill tone="info" dot>Reading your website</Pill><span className="xl-mut">About a minute. Facts land here as I find them.</span></div>}
           {groups.length === 0 && !data.reading && <p className="xl-mut">Add your hours, a price or your service area, and I’ll use them in every draft from now on.</p>}
           {groups.length > 0 && (
             <div className="xl-list">
@@ -158,7 +158,7 @@ export function FactsCard() {
 
           <div className="xl-list">
             <div className="xl-group">Your key dates</div>
-            <p className="xl-mut">Your anniversary, a yearly sale, a local event. I plan a post two to three weeks ahead. Public holidays and your busy seasons are already on my calendar.</p>
+            <p className="xl-mut">Add your anniversary, a yearly sale or a local event, and I’ll plan a post two to three weeks ahead. Public holidays and your busy seasons are already on my calendar.</p>
             {data.dates.map((d) => (
               <div key={d.id} className="xl-fact">
                 <div className="xl-fact__b"><div className="xl-fact__v">{d.label}</div><div className="xl-fact__m">{dateText(d)}, every year</div></div>

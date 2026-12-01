@@ -158,11 +158,11 @@ export function CancelFlow({ open, onClose, work }: { open: boolean; onClose: ()
           <>
             {start.lines.length > 0 ? (
               <>
-                <p>Here is what I have done for you so far. If you cancel, this work stops{start.endsAt ? <> on <b>{day(start.endsAt)}</b></> : null}.</p>
+                <p>Here’s what I’ve done for you so far. If you cancel, this work stops{start.endsAt ? <> on <b>{day(start.endsAt)}</b></> : null}.</p>
                 <ul className="xr-list">{start.lines.map((l) => <li key={l}>{l}</li>)}</ul>
               </>
             ) : (
-              <p>I have not finished much for you yet, so there is little to lose today. If something got in the way, tell me on the next step and I will pass it on.</p>
+              <p>I’m still early in my work for you. If something got in the way, tell me on the next step and I’ll pass it on.</p>
             )}
             {start.kept.length > 0 && (
               <>
@@ -184,7 +184,7 @@ export function CancelFlow({ open, onClose, work }: { open: boolean; onClose: ()
             ))}
           </div>
           {reason && (
-            <Field label={reason === "missing_feature" ? "What is missing?" : reason === "switching" ? "What are you switching to?" : "Anything you want me to know?"} optional>
+            <Field label={reason === "missing_feature" ? "What’s missing?" : reason === "switching" ? "What are you switching to?" : "Anything you want me to know?"} optional>
               <TextArea value={note} onChange={(e) => setNote(e.target.value)} maxLength={500} rows={2} placeholder="A real person reads this." />
             </Field>
           )}
@@ -218,10 +218,10 @@ export function CancelFlow({ open, onClose, work }: { open: boolean; onClose: ()
 
       {step === "done" && ended && (
         ended.url ? (
-          <p>Your plan is billed by Shopify, so the last step happens there. Open Shopify and cancel the plan on its page. I have noted your reason.</p>
+          <p>Your plan is billed by Shopify, so the last step happens there. Open Shopify and cancel the plan on its page. I’ve noted your reason.</p>
         ) : (
           <>
-            <p>{ended.endsAt ? <>Your plan stays on until <b>{day(ended.endsAt)}</b>. You will not be charged again, and I keep working until that day.</> : <>You will not be charged again.</>}</p>
+            <p>{ended.endsAt ? <>Your plan stays on until <b>{day(ended.endsAt)}</b>. You won’t be charged again, and I keep working until that day.</> : <>You won’t be charged again.</>}</p>
             <p>After that I stop new work. Anything already published stays live, and I keep your data for {ended.keptDays} days in case you come back.</p>
             <p className="xr-mut">Changed your mind? You can undo this here or in Plan & billing until the plan ends.</p>
           </>

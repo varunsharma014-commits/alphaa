@@ -126,7 +126,7 @@ export async function acceptOffer(user: User, offer: unknown, monthsRaw?: unknow
   const c = await flowCtx(user)
   const now = Date.now()
   const blocked = offerBlocker(offer, offerCtx(c, now))
-  if (blocked) return { ok: false, error: blocked === "used in the last 12 months" ? "You have already used this offer in the last 12 months." : "That offer isn't available on your plan." }
+  if (blocked) return { ok: false, error: blocked === "used in the last 12 months" ? "You’ve already used this offer in the last 12 months." : "That offer isn't available on your plan." }
   const reason = lastReason(c.state)?.reason ?? null
   const months = monthsRaw === 2 || monthsRaw === "2" ? 2 : 1
 
@@ -152,7 +152,7 @@ export async function acceptOffer(user: User, offer: unknown, monthsRaw?: unknow
     const r = await downgradeToStarter(subId)
     if (!r.ok) return r
     await db.user.update({ where: { id: user.id }, data: { plan: "starter" } })
-    message = `Done. You are on Starter at $${PLAN_PRICES.starter.monthly} a month. The unused part of what you paid comes off your next bills.`
+    message = `Done. You’re on Starter at $${PLAN_PRICES.starter.monthly} a month. The unused part of what you paid comes off your next bills.`
   }
   await updateRetention(user.id, (s) => {
     s.accepted = [...(s.accepted ?? []), { offer, at: new Date(now).toISOString(), reason, ...(offer === "pause" ? { months } : {}) }]
@@ -256,7 +256,7 @@ export async function acceptAnnual(user: User): Promise<{ ok: true; message: str
   await updateRetention(user.id, (s) => { s.annual = { ...(s.annual ?? {}), acceptedAt: new Date().toISOString() } })
   void track(user.id, "offer_accepted", { offer: "annual" })
   void founderNote(user.id, "offer", { offer: "annual" })
-  return { ok: true, message: "Done. You are on yearly billing now, 15% less than paying monthly." }
+  return { ok: true, message: "Done. You’re on yearly billing now, 15% less than paying monthly." }
 }
 
 // ── What the Briefing and the Billing page show ──────────────────────────────

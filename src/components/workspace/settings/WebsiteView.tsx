@@ -150,20 +150,19 @@ export function WebsiteView() {
           <button type="button" aria-current={custom || undefined} onClick={() => { setCustom(true); setShopFor(false); setWp(false) }}>
             <ChannelMark channel="web" size={30} />
             <b>Other / custom site</b>
-            <small>Add my script</small>
+            <small>One line to paste</small>
           </button>
         )}
       </div>
       {shopFor && shopForm}
       {wp && <WordPressConnect onConnected={wpConnected} />}
-      {!custom && !wp && <p className="xs-fine">Someone else runs your site? Pick Other / custom site and I email them one line to add. On any fix, tap “Email it to my web person” and I send them the exact change.</p>}
     </div>
   )
 
   const since = connected?.connectedAt ? new Date(connected.connectedAt).toLocaleDateString("en-US", { month: "long", day: "numeric", year: "numeric" }) : null
   return (
     <>
-      <PageHeader title="Your website" sub="Connect your site once and I publish the fixes and posts you approve." tabs={<SettingsTabs />} />
+      <PageHeader title="Your website" sub="Connect your site once and I publish the fixes and posts you approve. Every change has an Undo." tabs={<SettingsTabs />} />
       <div className="xs-stack">
         {error && <div className="xs-banner bad" role="alert">{error}</div>}
         {connectError && <div className="xs-banner bad" role="alert">That didn’t connect: {connectError} Nothing changed.</div>}
@@ -177,7 +176,7 @@ export function WebsiteView() {
               logo={<PlatformIcon platform={connected.platform as Platform} size={26} />}
               name={PLATFORM_NAME[connected.platform as Platform]}
               state={connected.health === "ok" ? "ok" : connected.health === "error" ? "bad" : "warn"}
-              status={connected.health === "ok" ? <>Connected to {connected.siteUrl ? <a href={connected.siteUrl} target="_blank" rel="noopener noreferrer">{connected.label ?? connected.siteUrl}</a> : connected.label}</> : connected.health === "error" ? `${connected.healthError ?? "Your site isn’t answering."} Reconnecting usually fixes it.` : "I couldn’t check the connection just now."}
+              status={connected.health === "ok" ? <>Connected to {connected.siteUrl ? <a href={connected.siteUrl} target="_blank" rel="noopener noreferrer">{connected.label ?? connected.siteUrl}</a> : connected.label}</> : connected.health === "error" ? `${connected.healthError ?? "Your site isn’t answering."} Reconnecting usually fixes it.` : "I couldn’t check the connection just now. Tap Check again in a minute."}
               synced={since ? `Connected since ${since}` : undefined}
               action={<Button size="sm" loading={loading} onClick={() => void load()}>Check again</Button>}
               preview={`I publish ${WHAT[connected.platform as Platform]} here once you approve them, and every change has an Undo. Anything ${PLATFORM_NAME[connected.platform as Platform]} doesn’t let apps change, I email to your web person.`}
@@ -204,14 +203,14 @@ export function WebsiteView() {
               state="ok"
               status={<>Connected (custom script){script.seenHost ? <> on {script.seenHost}</> : null}</>}
               synced={script.seenAt ? `Last seen ${sinceText(script.seenAt)}` : script.checkedAt ? `Found on your homepage ${sinceText(script.checkedAt)}` : undefined}
-              preview="Your script adds your business details for Google to every page and runs lead tracking. Posts and page fixes I email to your web person, or connect a platform below to let me publish them myself."
+              preview="My script keeps your business details current on every page and runs lead tracking. Connect your site builder below and I’ll publish posts and fixes for you too."
             >
               <div className="xs-row">
                 <Button size="sm" onClick={() => setPicking((v) => !v)}>{picking ? "Hide the options" : "Show my script"}</Button>
               </div>
             </ConnectionCard>
             {picking && <ScriptInstall script={script} onChange={setScript} />}
-            <SectionHeader title="Want me to publish posts too?" sub="If your site is on one of these, connect it and I publish what you approve myself." />
+            <SectionHeader title="Want me to publish posts too?" sub="If your site is built on one of these, connect it and I’ll publish what you approve." />
             <div className="xs-stack flush">
               <div className="xs-pick">
                 {PLATFORMS.map((p) => (
@@ -232,13 +231,13 @@ export function WebsiteView() {
               logo={<ChannelMark channel="web" size={28} />}
               name="Your website"
               state="off"
-              status="Not connected yet. I can still write, and you copy it in."
-              preview="Once connected, I publish the fixes you approve straight to your site: FAQ pages, blog posts, page titles and descriptions. Every change has an Undo."
+              status="Ready to connect. Pick where your site is built below."
+              preview="Connect it and I publish what you approve straight to your site: FAQ pages, blog posts, page titles and descriptions."
             />
             <SectionHeader title="Where is your site built?" sub="Pick yours. It takes about a minute." />
             {picker}
             {custom && script && <ScriptInstall script={script} onChange={(s) => { setScript(s); if (s.live) setPaid(["site"]) }} />}
-            {!custom && <SendSteps step="site" className="xs-sendsteps" label="Someone else runs your site? Send this to my web person" />}
+            {!custom && <SendSteps step="site" className="xs-sendsteps" label="Prefer your web person to do it? Send them the steps" />}
           </>
         )}
       </div>

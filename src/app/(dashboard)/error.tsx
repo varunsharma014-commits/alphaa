@@ -17,7 +17,7 @@ export default function DashboardError({ error, reset }: { error: Error & { dige
       hero
       icon={<Glyph name="clock" size={22} />}
       title="This page didn’t load"
-      text={<>Something went wrong on my side. Your work is safe and nothing was published or changed. Try again, or tell me what you were doing and I’ll look into it. You can also write to <a className="ax-lnk" href={`mailto:${SUPPORT}`}>{SUPPORT}</a>.</>}
+      text={<>Your work is safe, and nothing was published or changed. Try again, or tell me what you were doing and I’ll look into it. Prefer email? <a className="ax-lnk" href={`mailto:${SUPPORT}`}>{SUPPORT}</a></>}
       actions={<>
         <Button variant="primary" onClick={() => reset()}>Try again</Button>
         <Button href="/dashboard">Back to my Briefing</Button>

@@ -50,21 +50,21 @@ export function TeamCard() {
     </div>
   )
 
-  if (d === undefined) return <SettingsSection title="Team" text="People who work on this brand with you."><Skeleton kind="row" rows={2} /></SettingsSection>
+  if (d === undefined) return <SettingsSection title="Team" text="The people who work on this business with you."><Skeleton kind="row" rows={2} /></SettingsSection>
   if (d === null) return null
   const seatsLeft = Math.max(0, d.seats - d.used)
 
   // A team member's own view.
   if (d.role !== "owner" && !d.manage) {
     return (
-      <SettingsSection title="Team" text={<>You’re a <b>{ROLE_LABEL[d.role].toLowerCase()}</b> on this brand. {ROLE_HINT[d.role]}</>}>
+      <SettingsSection title="Team" text={<>You’re a <b>{ROLE_LABEL[d.role].toLowerCase()}</b> on this business. {ROLE_HINT[d.role]}</>}>
         {d.me && (
           <label className="xs-check">
             <input type="checkbox" checked={d.me.briefing} disabled={busy === "briefing"} onChange={async (e) => { const on = e.target.checked; const r = await post({ op: "briefing", on }, "briefing"); if (r.ok) setD({ ...d, me: { ...d.me!, briefing: on } }) }} />
-            Email me the weekly briefing too
+            Email me the Monday report too
           </label>
         )}
-        <div><Button variant="ghost" loading={busy === "leave"} onClick={async () => { if (!(await confirm({ title: "Leave this brand?", text: "You lose access straight away. The owner can invite you again.", confirmLabel: "Leave", danger: true }))) return; const r = await post({ op: "leave" }, "leave"); if (r.ok) window.location.href = "/dashboard" }}>Leave this brand</Button></div>
+        <div><Button variant="ghost" loading={busy === "leave"} onClick={async () => { if (!(await confirm({ title: "Leave this business?", text: "You lose access straight away. The owner can invite you again.", confirmLabel: "Leave", danger: true }))) return; const r = await post({ op: "leave" }, "leave"); if (r.ok) window.location.href = "/dashboard" }}>Leave this business</Button></div>
         {notes}
         {node}
       </SettingsSection>
@@ -74,14 +74,14 @@ export function TeamCard() {
   return (
     <SettingsSection
       title="Team"
-      text="Invite people to work on this brand with you. Nothing they make goes live until a publisher or you say so. Only you can turn on Autopilot."
+      text="Invite your people and they work alongside me. Nothing they make goes live until a publisher or you say so, and only you can turn on Autopilot."
       id="team"
     >
       {d.seats === 0 ? (
-        <p className="xs-mute">Teams come with Pro and Growth. On your plan it’s just you. <Link href="/dashboard/upgrade?plan=pro">See the plans</Link></p>
+        <p className="xs-mute">Teams come with Pro and Growth. Move up and you can invite your people. <Link href="/dashboard/upgrade?plan=pro">See the plans</Link></p>
       ) : (
         <>
-          <div className="xs-row"><Pill tone={seatsLeft ? "idle" : "warn"}>{d.used} of {d.seats} seats used</Pill></div>
+          <div className="xs-row"><Pill tone={seatsLeft ? "idle" : "warn"}>{d.used} of {d.seats} team members</Pill></div>
           {d.members.length > 0 && (
             <div>
               {d.members.map((m) => (
@@ -105,7 +105,7 @@ export function TeamCard() {
               <Button type="submit" variant="primary" loading={busy === "invite"} disabled={!email.trim()}>Invite</Button>
             </form>
           ) : (
-            <p className="xs-mute">Every seat is taken. Remove someone to invite someone else, or write to <a href="mailto:hi@alphaa.app">hi@alphaa.app</a>.</p>
+            <p className="xs-mute">Your team is full. Remove someone to invite someone new, or write to <a href="mailto:hi@alphaa.app">hi@alphaa.app</a>.</p>
           )}
 
           <ul className="xs-roles">

@@ -10,8 +10,8 @@ export default function DashboardNotFound() {
     <EmptyState
       hero
       icon={<Glyph name="globe" size={22} />}
-      title="I can’t find that page"
-      text={<>The link may be out of date, or the item was deleted. Nothing is lost. Start from your Briefing, or tell me what you were looking for. You can also write to <a className="ax-lnk" href={`mailto:${SUPPORT}`}>{SUPPORT}</a>.</>}
+      title="That link is out of date"
+      text={<>Everything is still here. Start from your Briefing, or tell me what you were looking for and I’ll take you there. Prefer email? <a className="ax-lnk" href={`mailto:${SUPPORT}`}>{SUPPORT}</a></>}
       actions={<>
         <Button variant="primary" href="/dashboard">Back to my Briefing</Button>
         <Button variant="undo" onClick={() => askAlphaa()}>Tell Alphaa</Button>

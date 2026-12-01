@@ -15,6 +15,8 @@ const RULES = [
   { re: /["'`>][^"'`<\n]*\b(we|We|us)\b(?! (?:the|a) |’ll connect your accounts)[^"'`<\n]*["'`<]/, why: "third-person we/us in owner copy (the agent speaks as I)" },
   { re: /["'`>][^"'`<\n]*\b[Aa]lphaa (is|will|publishes|sends|checks|writes|pulls|keeps)\b/, why: "third-person 'Alphaa does…' (the agent speaks as I)" },
   { re: /Loading…|Loading\.\.\./, why: "loading text: use <Skeleton>" },
+  // Voice guide (docs/voice-guide.md rule 1 and 3): momentum, never emptiness; never a worse path before the button.
+  { re: /["'`>][^"'`<\n]*(Not connected(\.| yet)|None connected|Nothing connected yet|Not chosen yet|No plan yet|I haven’t checked your|instead of publishing myself)/, why: "voice guide: say what is ready to happen and what the next tap does (docs/voice-guide.md)" },
   { re: /style=\{\{[^}]*fontSize:\s*1[0-9](\.5)?\b/, why: "hand-set font size: use the --x-fs-* tokens or a ds component" },
   // Copy glossary (CLAUDE.md "Copy glossary", language audit 2026-11-30): one name per thing.
   { re: /["'`>][^"'`<\n]*\b[Aa]uto-(approve|publish)\b/, why: "retired term: say Autopilot (capital A, only for the publish-without-asking switch)" },
