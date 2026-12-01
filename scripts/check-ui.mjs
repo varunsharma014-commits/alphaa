@@ -28,6 +28,9 @@ const RULES = [
   { re: /["'`>][^"'`<\n]*\b(rivals?|team seats?)\b/, why: "say competitors / team members" },
   { re: /["'`>][^"'`<\n]*\b(TikTok|[Ff]ree trial|[Tt]rial ends|left in trial)\b/, why: "stale: there is no trial and no TikTok posting" },
   { re: /["'`>][^"'`<\n]*(Named instead of you|Great news!|Nothing (yet|logged|posted yet|went out)|\b0 of 4\b)/, why: "discouraging framing: say what I am doing about it and offer one action" },
+  // Voice guide (docs/voice-guide.md rule 1, 2026-12-01): momentum, never emptiness. Briefing, first run, shell.
+  { re: /["'`>](Not counted yet|Nothing scheduled right now|Not connected yet|Nothing finished to show yet|Not checked yet\.|Setup not finished|Nothing is lost\.)/, why: "emptiness headline (voice guide rule 1): say what is ready to happen and what the next tap does" },
+  { re: /["'`>][^"'`<\n]*\b0 of \$\{[^}]+\} (done|connected)\b/, why: "a bare '0 of N' can show (voice guide rule 1): give the zero case its own momentum line" },
   { re: /error:\s*["'`](Unauthorized|Bad request|Invalid (JSON|input|request)|User not found|Not found|No GMB account connected|Failed to [^"'`]*)["'`]/, why: "raw error: answer with apiError(code) from lib/api-error.ts (sentences live in lib/errors.ts)" },
   { re: /\.error (\?\?|\|\|) ["'`][^"'`]/, why: "show errors through friendlyError(x.error, fallback) from lib/errors.ts" },
 ]

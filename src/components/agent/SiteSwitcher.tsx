@@ -51,7 +51,7 @@ export function SiteSwitcher({ name, sample }: { name: string; /** Dev preview: 
   const status = (s: Site) => {
     const h = host(s.url)
     if (s.role && s.role !== "owner") return `${ROLE_LABEL[s.role]}${h ? ` · ${h}` : ""}`
-    return !s.ready ? "Setup not finished" : s.paid ? h : `${h}${h ? " · " : ""}No plan yet`
+    return !s.ready ? "Ready to finish setup" : s.paid ? h : `${h}${h ? " · " : ""}Ready for a plan`
   }
   const row = (s: Site) => {
     const on = s.id === activeId
@@ -85,14 +85,14 @@ export function SiteSwitcher({ name, sample }: { name: string; /** Dev preview: 
           ) : (
             <>
               {mine.map(row)}
-              {shared.length > 0 && <p className="ax-am__h">Brands you work on</p>}
+              {shared.length > 0 && <p className="ax-am__h">Businesses you work on</p>}
               {shared.map(row)}
-              {hidden > 0 && <button type="button" className="ax-ss__more" onClick={() => setShowTest(true)}>Show {hidden} test brand{hidden === 1 ? "" : "s"}</button>}
+              {hidden > 0 && <button type="button" className="ax-ss__more" onClick={() => setShowTest(true)}>Show {hidden} test website{hidden === 1 ? "" : "s"}</button>}
             </>
           )}
           <button type="button" role="menuitem" className="ax-ss__add" disabled={!!busy} onClick={() => go("add", "/api/sites", { method: "POST" })}>
             <span className="ax-ss__plus" aria-hidden="true"><Icon name="plus" size={16} /></span>
-            <span className="ax-ss__t"><b>{busy === "add" ? "Adding…" : "Add a website"}</b><small>50% off each extra website</small></span>
+            <span className="ax-ss__t"><b>{busy === "add" ? "Adding…" : "Add a website"}</b><small>Each extra website is 50% off</small></span>
           </button>
           {error && <p className="ax-ss__err" role="alert">{error}</p>}
         </div>

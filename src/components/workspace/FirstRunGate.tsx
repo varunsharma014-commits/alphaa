@@ -125,7 +125,7 @@ export function FirstRunGate({ data, notice, ctx, initial, upgraded = false, sam
       <span className="ax-orb" aria-hidden="true" />
       <div className="xf-entry__b">
         <b>Your first week</b>
-        <span>{weekReady(fr) ? (week?.detail ?? "It’s ready for you to review.") : "I’m still building it. I’ll have it here as soon as it’s done."}</span>
+        <span>{weekReady(fr) ? (week?.detail ?? "It’s ready for you to review.") : "I’m building it now. It lands here the moment it’s done."}</span>
       </div>
       <div className="xf-entry__a">
         {weekReady(fr)

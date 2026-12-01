@@ -39,7 +39,7 @@ export function SendSteps({ step, label, className = "" }: { step: ConnectStep; 
     const res = await fetch("/api/workspace/needs", { method: "POST", headers: { "Content-Type": "application/json" }, body: JSON.stringify({ op: "handoff", step, email: email.trim() }) }).catch(() => null)
     const d = (await res?.json().catch(() => null)) as { error?: string } | null
     setBusy(false)
-    if (!res?.ok) return toast(friendlyError(d?.error, "The email didn’t send. Nothing went out. Try again in a minute."))
+    if (!res?.ok) return toast(friendlyError(d?.error, "That email didn’t send. Try again in a minute."))
     setSent(email.trim())
     toast(`Sent to ${email.trim()}`)
   }
@@ -50,7 +50,7 @@ export function SendSteps({ step, label, className = "" }: { step: ConnectStep; 
         <p className="xn-send__ok" role="status">Sent to {sent}. Their reply comes to you.</p>
       ) : (
         <form className="xn-send__f" onSubmit={(e) => { e.preventDefault(); if (/^\S+@\S+\.\S+$/.test(email)) void send() }}>
-          <Field label={`Your ${who}’s email`} hint="I email them the steps. No password is shared, and replies come to you.">
+          <Field label={`Your ${who}’s email`} hint="I’ll email them the steps. No password is shared, and their reply comes to you.">
             <TextInput type="email" inputMode="email" autoComplete="email" placeholder="name@example.com" value={email} onChange={(e) => setEmail(e.target.value)} />
           </Field>
           <Button type="submit" loading={busy} disabled={!/^\S+@\S+\.\S+$/.test(email)}>Send the steps</Button>
@@ -83,7 +83,7 @@ export function NeedConnection({ need, approved = false, count, copyText, downlo
 }) {
   const here = useHere()
   const waiting = approved || (count ?? 0) > 0
-  const title = waiting ? (count && count > 1 ? `${count} approved items are waiting. ${need.title.replace(/ it$/, " them")}.` : need.approved) : `${need.title}${need.soon ? "" : "."}`
+  const title = waiting ? (count && count > 1 ? `${count} approved items are ready to go. ${need.title.replace(/ it$/, " them")}.` : need.approved) : `${need.title}${need.soon ? "" : "."}`
   const copy = need.alts.includes("copy") && copyText
   const dl = need.alts.includes("download") && download
   return (
@@ -93,19 +93,19 @@ export function NeedConnection({ need, approved = false, count, copyText, downlo
         {waiting && <Pill tone="warn" dot>{need.waiting}</Pill>}
         <b>{title}</b>
         {waiting && !need.soon && (need.kind === "email"
-          ? <p>Nothing is lost. The moment it’s connected, it goes into your platform as a draft. You press send there, never me.</p>
-          : <p>Nothing is lost. The moment it’s connected, {count && count > 1 ? "they go" : "it goes"} out as planned.</p>)}
+          ? <p>Your OK is saved. The moment it’s connected, it lands in your platform as a draft, ready for you to send.</p>
+          : <p>Your OK is saved. The moment it’s connected, {count && count > 1 ? "they go" : "it goes"} out as planned.</p>)}
         {!!items?.length && <ul className="xn__items">{items.slice(0, 4).map((t, i) => <li key={i}>{t}</li>)}{items.length > 4 && <li>and {items.length - 4} more</li>}</ul>}
         {need.askOwner && <p className="xn__ask">{need.askOwner}</p>}
         <div className="xn__a">
           {need.options.map((o, i) => <OptionButton key={o.label} o={o} here={here} primary={i === 0} small={compact} />)}
-          {copy && <Button size={compact ? "sm" : undefined} onClick={() => { navigator.clipboard?.writeText(copyText!).then(() => toast("Copied"), () => toast("That didn’t copy. Select the text and copy it yourself.")) }}>Copy it</Button>}
+          {copy && <Button size={compact ? "sm" : undefined} onClick={() => { navigator.clipboard?.writeText(copyText!).then(() => toast("Copied"), () => toast("That didn’t copy. Select the text and copy it from there.")) }}>Copy it</Button>}
           {dl && <Button size={compact ? "sm" : undefined} onClick={() => saveFile(download!)}>Download it</Button>}
           {need.alts.includes("handoff") && onHandoff && <Button size={compact ? "sm" : undefined} onClick={onHandoff}>Send it to my web person</Button>}
           {onUndo && <Button size={compact ? "sm" : undefined} variant="undo" onClick={onUndo}>Undo</Button>}
           {extra}
         </div>
-        {need.handoff && <SendSteps step={need.handoff} label={need.handoff === "site" ? "Someone else runs your site? Send them the steps" : undefined} />}
+        {need.handoff && <SendSteps step={need.handoff} label={need.handoff === "site" ? "Prefer your web person to do it? Send them the steps" : undefined} />}
       </div>
     </section>
   )
@@ -119,7 +119,7 @@ function saveFile(f: { name: string; text: string; type?: string }) {
     a.download = f.name
     a.click()
     window.setTimeout(() => URL.revokeObjectURL(url), 2000)
-  } catch { toast("Couldn’t download it") }
+  } catch { toast("That didn’t download. Try again.") }
 }
 
 /** Loads the Need for one kind of work when the page didn't get it from the server (sheets opened from anywhere). */

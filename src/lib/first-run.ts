@@ -149,11 +149,11 @@ const STEPS: Record<StepKey, StepFn> = {
   // (a) The free check → real items in the account.
   async import(userId) {
     const r = await importFreeCheck(userId, (await budgetOpen()) ? {} : { review: null })
-    if (!r.found) return { status: "skipped", detail: "You came straight in without a free check, so I’m starting fresh." }
+    if (!r.found) return { status: "skipped", detail: "You came straight in without a free AI check, so I’m starting fresh." }
     const by = (k: string) => r.items.filter((i) => i.status === "imported" && i.kind === k).length
     const parts = [by("page") ? "the page I drafted" : "", by("social") ? plural(by("social"), "social post", "social posts") : "", by("google") ? "a Google post" : "", by("idea") ? plural(by("idea"), "page idea", "page ideas") : ""].filter(Boolean)
-    if (!parts.length) return { status: "done", detail: r.held ? `I kept ${plural(r.held, "post", "posts")} from your free check. Social posts and Google posts open on Pro.` : "I brought over what the AIs said about you." }
-    return { status: "done", detail: `I brought over ${list(parts)} from your free check.${r.held ? ` ${plural(r.held, "more post waits", "more posts wait")} for the Pro plan.` : ""}` }
+    if (!parts.length) return { status: "done", detail: r.held ? `I kept ${plural(r.held, "post", "posts")} from your free AI check. Social posts and Google posts open on Pro.` : "I brought over what the AIs said about you." }
+    return { status: "done", detail: `I brought over ${list(parts)} from your free AI check.${r.held ? ` ${plural(r.held, "more post waits", "more posts wait")} for the Pro plan.` : ""}` }
   },
 
   // (e) Brand kit + voice.
@@ -168,7 +168,7 @@ const STEPS: Record<StepKey, StepFn> = {
     if (!brand && !voice) return { status: "retry", note: "site not readable" }
     const look = [brand?.logo ? "your logo" : "", brand?.colors.length ? plural(brand.colors.length, "colour", "colours") : "", brand?.font ? `your ${brand.font} font` : ""].filter(Boolean)
     const sound = voice?.options?.find((o) => o.id === voice.chosen)?.name ?? voice?.options?.[0]?.name ?? null
-    return { status: "done", detail: `${look.length ? `I read ${list(look)} from your site.` : "I couldn’t read a logo or colours from your site yet."}${sound ? ` Your voice: ${sound}.` : ""}` }
+    return { status: "done", detail: `${look.length ? `I read ${list(look)} from your site.` : "Show me your logo and colours and I’ll use them on every picture."}${sound ? ` Your voice: ${sound}.` : ""}` }
   },
 
   // (b) The customer-question scan now (counts as this week's: the Wednesday cron skips a brand scanned in 5 days).
@@ -233,7 +233,7 @@ const STEPS: Record<StepKey, StepFn> = {
     const { relevantCompetitors } = await import("@/lib/competitor-relevance")
     const rows = await db.competitor.findMany({ where: { userId }, orderBy: { createdAt: "asc" }, take: 30, select: { url: true, name: true, crawlData: true } })
     const real = rows.length ? await relevantCompetitors(user, rows).catch(() => rows) : []
-    if (!real.length) return { status: "skipped", detail: user.businessType ? "I didn’t find a clear competitor yet. I look again every Sunday." : "Tell me what kind of business you are and I’ll find your competitors." }
+    if (!real.length) return { status: "skipped", detail: user.businessType ? "I’m still looking for your closest competitors. I look again every Sunday." : "Tell me what kind of business you are and I’ll find your competitors." }
     const names = real.map((c) => c.name).filter((n): n is string => !!n).slice(0, 3)
     return { status: "done", detail: `I’m watching ${plural(real.length, "competitor", "competitors")}${names.length ? `: ${list(names)}` : ""}.` }
   },
@@ -290,7 +290,7 @@ const STEPS: Record<StepKey, StepFn> = {
     const count = (k: string, one: string, many: string) => { const n = run!.items.filter((i) => i.kind === k && i.status !== "failed").length; return n ? plural(n, one, many) : "" }
     const parts = [count("blog", "page", "pages"), count("social", "social post", "social posts"), count("google", "Google post", "Google posts")].filter(Boolean)
     if (!parts.length) return { status: "retry", note: "week run wrote nothing", afterMs: msToTomorrow(), ref: id! }
-    return { status: "done", detail: `Your first week is written: ${list(parts)}, waiting for your OK.`, ref: id! }
+    return { status: "done", detail: `Your first week is written: ${list(parts)}, ready for your OK.`, ref: id! }
   },
 }
 /** Week runs this process started (a "running" row from any other process is dead). */

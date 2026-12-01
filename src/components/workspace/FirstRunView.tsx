@@ -64,10 +64,10 @@ export function FirstRunView({ fr, ctx, stale, onDismiss, onReview }: {
   const line = ready
     ? "Your first week is ready. Have a look, change anything, and approve what you like."
     : working
-      ? `I’m checking how AI talks about you and building your first week right now. ${ctx.autopilot ? "You can stop anything before it goes out." : "Nothing goes out until you approve it."}`
+      ? `I’m checking how the four AIs talk about you and building your first week right now. ${ctx.autopilot ? "You can stop anything before it goes out." : "Nothing goes out without your OK."}`
       : week?.status === "failed"
-        ? "I finished my first checks, but I couldn’t finish your first week. I’ll try again shortly."
-        : "I finished my first checks. Here’s what I found and what I made."
+        ? "My first checks are done. Your first week needs one more try, and I’m on it."
+        : "My first checks are done. Here’s what I found and what I made for you."
 
   return (
     <div className="xf">
@@ -87,8 +87,8 @@ export function FirstRunView({ fr, ctx, stale, onDismiss, onReview }: {
           first
           title={made.length ? "Here’s what I already made for you" : "What I’m making right now"}
           sub={made.length
-            ? carried ? "From your free check, now in your account. Open any of them, or approve it." : "Open any of them, or approve it."
-            : "Each piece shows up here the moment it’s done."}
+            ? carried ? "I brought these over from your free AI check. Open any of them, or approve it." : "Open any of them, or approve it."
+            : "Each piece lands here the moment it’s done."}
         />
         {made.length ? (
           <div className="xf-made">
@@ -101,8 +101,8 @@ export function FirstRunView({ fr, ctx, stale, onDismiss, onReview }: {
           </div>
         ) : (
           <div className="ax-card xf-none">
-            <b>Nothing finished to show yet</b>
-            <p>{failed.length ? "Some of my first work didn’t finish. I’ll try again shortly, and anything I make lands in your Briefing." : "Anything I make from here lands in your Briefing."}</p>
+            <b>Your first pieces are on their way</b>
+            <p>{failed.length ? "Some of my first work needs another try, and I’m on it. Everything I make lands in your Briefing." : "Everything I make from here lands in your Briefing."}</p>
           </div>
         )}
       </section>
@@ -110,8 +110,8 @@ export function FirstRunView({ fr, ctx, stale, onDismiss, onReview }: {
       <section className="xf-sec" aria-label="What I’m doing">
         <SectionHeader
           title={working ? "What I’m doing right now" : "What I did"}
-          sub={working ? "Live. Each line fills in with what I actually found." : null}
-          end={counted.length > 0 ? <Pill tone={working ? "info" : failed.length ? "warn" : "ok"} dot>{done} of {counted.length} done</Pill> : null}
+          sub={working ? "Live. Each line fills in with what I find." : null}
+          end={counted.length > 0 ? <Pill tone={working ? "info" : failed.length ? "warn" : "ok"} dot>{done ? `${done} of ${counted.length} done` : "Just started"}</Pill> : null}
         />
         <div className="ax-card xf-live">
           {ready && (
@@ -133,9 +133,9 @@ export function FirstRunView({ fr, ctx, stale, onDismiss, onReview }: {
               {fr.steps.map((s) => <StepRow key={s.key} s={s} />)}
             </ol>
           ) : (
-            <p className="xf-live__n">I haven’t started yet. This fills in as soon as I do.</p>
+            <p className="xf-live__n">Starting now. Each step fills in as I go.</p>
           )}
-          {stale && <p className="xf-live__n" role="status">I lost the connection for a moment. I’ll keep checking.</p>}
+          {stale && <p className="xf-live__n" role="status">I lost the connection for a moment. The work carries on, and this catches up shortly.</p>}
         </div>
       </section>
 
@@ -154,8 +154,8 @@ export function FirstRunView({ fr, ctx, stale, onDismiss, onReview }: {
                 {ess.steps.map((x) => <li key={x.key} className={x.ok ? "ok" : x.key === ctx.next!.key ? "now" : ""}><span aria-hidden="true">{x.ok ? <Glyph name="check" size={11} stroke={2.6} /> : null}</span>{x.label}<span className="sr-only">{x.ok ? " (done)" : x.key === ctx.next!.key ? " (now)" : ""}</span></li>)}
               </ul>
             )}
-            <p className="xf-next__l">That’s all I ask for now. I’ll ask for anything else when I need it.</p>
-            {back.error && <p className="xf-next__e" role="alert">That didn’t connect: {back.error} Nothing changed. You can try again.</p>}
+            <p className="xf-next__l">That’s all for now. I’ll ask for anything else right beside the work it unlocks.</p>
+            {back.error && <p className="xf-next__e" role="alert">That didn’t connect: {back.error} Nothing changed. Try again when you’re ready.</p>}
             {ctx.next.payoffKey && !canConnect && <p className="xf-next__l">Ask your account owner to do this one.</p>}
           </div>
           <div className="xf-next__a">
@@ -169,13 +169,13 @@ export function FirstRunView({ fr, ctx, stale, onDismiss, onReview }: {
           <span className="xf-next__ic ok" aria-hidden="true"><Glyph name="check" size={18} stroke={2.4} /></span>
           <div className="xf-next__b">
             <b>You’re set.</b>
-            <p>I’ll ask for anything else when I need it, right next to the work it unlocks.</p>
+            <p>I’ll ask for anything else right beside the work it unlocks.</p>
           </div>
         </section>
       ) : null}
 
       <div className="xf-foot">
-        <Button onClick={onDismiss}>{working ? "Go to my Briefing. I’ll keep working" : "Go to my Briefing"}</Button>
+        <Button onClick={onDismiss}>{working ? "Go to my Briefing while I work" : "Go to my Briefing"}</Button>
       </div>
     </div>
   )
@@ -185,7 +185,7 @@ function StepRow({ s }: { s: FirstRunStep }) {
   const word = s.status === "done" ? "done" : s.status === "running" ? "in progress" : s.status === "failed" ? "didn’t finish" : s.status === "skipped" ? "skipped" : "up next"
   const detail = s.status === "failed"
     ? `${s.detail ? `${s.detail.replace(/[.!]$/, "")}. ` : "This didn’t finish. "}I’ll try again shortly.`
-    : s.detail ?? (s.status === "running" ? "Working on it now" : s.status === "waiting" ? "Up next" : s.status === "skipped" ? "Skipped" : null)
+    : s.detail ?? (s.status === "running" ? "Working on it now" : s.status === "waiting" ? "Up next" : s.status === "skipped" ? "Saved for my weekly check" : null)
   return (
     <li className={`xf-step ${s.status}`}>
       <span className="xf-step__ic" aria-hidden="true">
@@ -235,7 +235,7 @@ function MadeCard({ m, can }: { m: FirstRunMade; can: FirstRunCtx["can"] }) {
       <div className="xf-card__b">
         <div className="xf-card__k">
           <span>{k.label}</span>
-          {m.fromFreeCheck && <Pill tone="idle">From your free check</Pill>}
+          {m.fromFreeCheck && <Pill tone="idle">From your free AI check</Pill>}
         </div>
         <h3>{m.title}</h3>
         {state ? <Pill tone="ok" dot>{state}</Pill> : null}

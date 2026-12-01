@@ -75,10 +75,10 @@ async function steps(user: User, s: AgentSettings): Promise<Step[]> {
   const all: Record<SetupStepKey, Step> = {
     voice: {
       key: "voice",
-      name: s.voice ? "I wrote three ways to sound like you. Pick one." : "Let me write three ways to sound like you",
+      name: s.voice ? "Pick the voice that sounds like you" : "Let me write three ways to sound like you",
       why: s.voice
-        ? "I read your own website and wrote three versions of your voice. Pick the one that sounds like you, so every post reads like you wrote it."
-        : "I read your own website and write three versions of your voice. You pick the one that sounds like you. It takes me about a minute.",
+        ? "I read your website and wrote three versions of your voice. Pick one and every post reads like you wrote it."
+        : "I’ll read your website and write three versions of your voice. You pick the one that sounds like you.",
       ok: !!s.voice?.pickedAt || !!st.done?.voice,
       chips: [{ label: s.voice ? "Show me the three" : "Write them", primary: true, action: { type: "thread", topic: "voice" } }, ...(s.voice ? [op({ op: "done", step: "voice" }, "Use your closest match")] : [])],
     },
@@ -86,15 +86,15 @@ async function steps(user: User, s: AgentSettings): Promise<Step[]> {
       key: "brand",
       name: brandBits.length ? "Here’s your brand as I read it" : "Show me your brand",
       why: brandBits.length
-        ? `From your website I took ${brandBits.join(", ").replace(/, ([^,]*)$/, " and $1")}. I use them on every post picture. Tell me if it looks right.${libraryHint()}`
-        : `I couldn’t read a logo or colours from your website. Give them to me once and I use them on every post picture.${libraryHint()}`,
+        ? `From your website I took ${brandBits.join(", ").replace(/, ([^,]*)$/, " and $1")}. They go on every post picture. One tap if it looks right.${libraryHint()}`
+        : `Show me your logo and colours once and they go on every post picture.${libraryHint()}`,
       ok: s.brand?.source === "owner" || !!st.done?.brand,
       chips: [{ label: "Show me", primary: true, action: { type: "thread", topic: "voice" } }, ...(brandBits.length ? [op({ op: "done", step: "brand" }, "Looks right")] : [])],
     },
     google: {
       key: "google",
       name: "Connect your Google listing",
-      why: pro ? "One tap, and I can reply to your reviews and post updates on your Google listing. I ask Google for your listing only." : "One tap, and I can check the details Google shows about you against what the AIs say. I ask Google for your listing only.",
+      why: pro ? "One tap and I’ll reply to your reviews and publish Google posts for you. I ask Google for your listing only." : "One tap and I’ll check what Google shows about you against what the four AIs say. I ask Google for your listing only.",
       payoff: pGoogle,
       payoffKey: "google",
       ok: !!integ?.gmbLocationId,
@@ -103,7 +103,7 @@ async function steps(user: User, s: AgentSettings): Promise<Step[]> {
     site: {
       key: "site",
       name: "Connect your website",
-      why: "So I can publish your pages and fixes myself. WordPress, Shopify, Webflow and Wix take about a minute. No passwords.",
+      why: "Connect it and I’ll publish your approved pages and fixes for you. WordPress, Shopify, Webflow and Wix take about a minute, with no passwords.",
       payoff: pSite,
       payoffKey: "site",
       ok: site,
@@ -112,7 +112,7 @@ async function steps(user: User, s: AgentSettings): Promise<Step[]> {
     search: {
       key: "search",
       name: "Show me your Google searches",
-      why: "Google Search Console tells me what people type to find you. I can read it and never change it.",
+      why: "Search Console shows me what people type to find you, so I write the pages they’re looking for. I only read it.",
       payoff: pSearch,
       payoffKey: "gsc",
       ok: !!integ?.gscSiteUrl,
@@ -122,8 +122,8 @@ async function steps(user: User, s: AgentSettings): Promise<Step[]> {
       key: "social",
       name: "Connect your social accounts",
       why: anyApp
-        ? "Facebook, Instagram or LinkedIn. Then I post for you on the days that work best."
-        : "Posting straight to Facebook, Instagram and LinkedIn opens as each platform approves the app. Until then I write each post and you copy it with one tap.",
+        ? "Connect Facebook, Instagram or LinkedIn and I’ll post for you on the days that work best."
+        : "Posting straight to Facebook, Instagram and LinkedIn opens as each platform approves my app. Until then I write each post and you copy it with one tap.",
       payoff: anyApp ? pSocial : undefined,
       payoffKey: "social",
       ok: accounts.some((a) => a.status === "active"),
@@ -134,22 +134,22 @@ async function steps(user: User, s: AgentSettings): Promise<Step[]> {
       key: "tracking",
       name: "Count your leads",
       why: t?.on
-        ? "Tracking is on. Run a 1 minute test so I know every call, email and form your marketing brings is counted."
-        : "So you can see which calls, emails and forms your marketing brought in.",
+        ? "Tracking is on. Run a one minute test and I’ll confirm every call, email and form is counted."
+        : "Turn it on and you’ll see every call, email and form your marketing brings in.",
       ok: !!t?.on && t?.test?.result?.beacon === "yes",
       chips: [{ label: t?.on ? "Run the test" : "Set it up", primary: true, action: { type: "thread", topic: "tracking" } }],
     },
     autopilot: {
       key: "autopilot",
       name: "Choose what I do without asking",
-      why: "Decide once what I can post on my own and what waits for your tap. You can change it any time.",
+      why: "Decide once what I post on my own and what waits for your OK. You can change it any time.",
       ok: !!s.autopilot?.at || !!st.done?.autopilot,
       chips: [{ label: "Choose", primary: true, action: { type: "thread", topic: "autopilot" } }, op({ op: "done", step: "autopilot" }, "Ask me before anything goes out")],
     },
     email: {
       key: "email",
       name: "Connect your email platform",
-      why: "Mailchimp, Klaviyo and five others. I write your emails and hand them to the platform you already use.",
+      why: "I write your emails and put them in the platform you already use, ready to send. Mailchimp, Klaviyo and five others.",
       payoff: pEmail,
       payoffKey: "email",
       ok: emails.length > 0,
@@ -159,7 +159,7 @@ async function steps(user: User, s: AgentSettings): Promise<Step[]> {
     ads: {
       key: "ads",
       name: "Give me access to your ads",
-      why: "Once your ad plan is ready, you add me as a partner on the ad account you want me to run, the way you would add an agency. No passwords, and you can remove me any time. Nothing spends without a monthly limit you set.",
+      why: "When your ad plan is ready, add me as a partner on your ad account, the way you’d add an agency. No passwords, and nothing spends without a monthly limit you set.",
       ok: ads,
       optional: true,
       chips: [link("Open Ads", "/dashboard/ads")],
@@ -188,7 +188,7 @@ async function view(user: User, s: AgentSettings): Promise<View> {
   return { all, next: all.find((x) => x.key === pick.next) ?? null, nextOptional: pick.nextOptional, done: pick.done, total: pick.total, complete: pick.complete, skipped }
 }
 
-const statusOf = (x: Step, v: View) => (x.ok ? "Done" : x.soon ? "Opening soon" : v.skipped.has(x.key) ? "Skipped for now" : x.optional ? "When you’re ready" : x === v.next ? "Next" : "To do")
+const statusOf = (x: Step, v: View) => (x.ok ? "Done" : x.soon ? "Opening soon" : v.skipped.has(x.key) ? "Saved for later" : x.optional ? "When you’re ready" : x === v.next ? "Next" : "Coming up")
 /** A connection made in the last half hour: its result leads the card ("pays off immediately"). */
 const FRESH_MS = 30 * 60_000
 const fresh = (p: Payoff[]) => p.filter((x) => Date.now() - Date.parse(x.at) < FRESH_MS).sort((a, b) => Date.parse(b.at) - Date.parse(a.at))[0] ?? null
@@ -200,14 +200,14 @@ export async function setupMessages(user: User): Promise<Message[]> {
   const rows = v.all.map((x) => ({ name: x.name, status: statusOf(x, v), ok: x.ok }))
   const just = fresh(payoffs)
   const lead: Block[] = just ? [...payoffBlocks(just), { kind: "divider", text: v.next ? "Next" : "Setup" }] : []
-  const quiet = `${v.done} of ${v.total} done`
+  const quiet = v.done ? `${v.done} of ${v.total} done` : `${v.total} quick things, one at a time`
 
   if (v.complete && !st.completedAt) await saveAgentSettings(user.id, { setup: { ...st, completedAt: new Date().toISOString() } })
   if (!v.next) {
     return [agent([
       ...lead,
       { kind: "text", text: "You’re set.", big: true },
-      { kind: "text", text: "I’ll ask for anything else when I need it, right next to the work it unlocks. Want me to plan and write your first week of marketing now?" },
+      { kind: "text", text: "I’ll ask for anything else right beside the work it unlocks. Ready for your first week? Tap below and I’ll plan and write it." },
       { kind: "chips", items: [
         { label: "Run my marketing for this week", primary: true, action: { type: "ask", text: "Run my marketing for this week" } },
         { label: "See what I can connect later", action: { type: "link", href: "/dashboard/tracking" } },
@@ -243,7 +243,7 @@ export async function setupOp(user: User, body: { op?: string; step?: string }):
   if (body.op === "reset") st.skipped = []
   if (body.op === "dismiss") st.dismissedAt = new Date().toISOString()
   await saveAgentSettings(user.id, { setup: st })
-  if (body.op === "dismiss") return [agent([{ kind: "text", text: "Done. Say “run my marketing for this week” whenever you’re ready." }], "setup")]
+  if (body.op === "dismiss") return [agent([{ kind: "text", text: "All set. Say “run my marketing for this week” whenever you’re ready." }], "setup")]
   return setupMessages(user)
 }
 

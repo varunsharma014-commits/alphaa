@@ -93,7 +93,7 @@ const step = (key: FirstRunStepKey, label: string, status: FirstRunStatus, detai
 export function sampleFirstRun(state: "running" | "done" | "failed", empty: boolean): FirstRun {
   const done = state === "done"
   const steps: FirstRunStep[] = [
-    step("import", "Bringing in your free check", empty ? "skipped" : "done", empty ? "No free check to bring in (sample)" : "Brought in 1 page, 2 posts and your brand (sample)"),
+    step("import", "Bringing over what I made in your free AI check", empty ? "skipped" : "done", empty ? "You came straight in, so I’m starting fresh (sample)" : "Brought in 1 page, 2 posts and your brand (sample)"),
     step("ai_scan", "Asking the AI assistants about you", "done", "ChatGPT named you in 3 of 10 answers (sample)", "#"),
     step("site_check", "Checking your website", state === "failed" ? "failed" : "done", state === "failed" ? "Your website didn’t answer (sample)" : "Checked 24 pages, 3 things to fix (sample)", "#"),
     step("competitors", "Finding your real competitors", done ? "done" : "running", done ? "Found 4 real competitors (sample)" : undefined),
@@ -122,7 +122,7 @@ export const SAMPLE_CTX: FirstRunCtx = {
     payoffKey: "google",
     icon: "google",
     title: "Connect your Google listing",
-    text: "One tap, and I can reply to your reviews and post updates on your Google listing. I ask Google for your listing only.",
+    text: "One tap and I’ll reply to your reviews and publish Google posts for you. I ask Google for your listing only.",
     promise: "The moment it’s connected, I draft replies to your unanswered reviews and check your listing. (sample)",
     act: { label: "Connect your Google listing", href: "#" },
   },

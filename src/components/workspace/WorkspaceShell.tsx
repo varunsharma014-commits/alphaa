@@ -32,14 +32,14 @@ import "./shell.css"
 
 type Suggest = { label: string; say?: string; topic?: string }
 const SUGGEST: Record<string, Suggest[]> = {
-  "/dashboard": [{ label: "Run my marketing for this week", say: "Run my marketing for this week" }, { label: "What’s working?", topic: "insights" }, { label: "What have you done?", topic: "work" }],
+  "/dashboard": [{ label: "Run my marketing for this week", say: "Run my marketing for this week" }, { label: "What’s working?", topic: "insights" }, { label: "What have you done this week?", topic: "work" }],
   "/dashboard/research": [{ label: "What’s working in my niche?", topic: "niche" }, { label: "What are my competitors doing?", topic: "competitors" }, { label: "Ideas from my numbers", topic: "insights" }],
   "/dashboard/social": [{ label: "Plan this week’s posts", say: "Run my marketing for this week" }, { label: "My social accounts", topic: "social" }, { label: "How my images look", topic: "voice" }],
   "/dashboard/social/calendar": [{ label: "Plan this week’s posts", say: "Run my marketing for this week" }, { label: "Website posts & pages", topic: "content" }, { label: "Write an email", topic: "email" }],
-  "/dashboard/email": [{ label: "Write an email", topic: "email" }, { label: "Who is on my list?", topic: "email" }, { label: "Autopilot", topic: "autopilot" }],
+  "/dashboard/email": [{ label: "Write this month’s email", topic: "email" }, { label: "My email platform", topic: "email" }, { label: "What I do without asking", topic: "autopilot" }],
   "/dashboard/ads": [{ label: "How are my ads doing?", topic: "ads" }, { label: "Show my ad plan", topic: "adplan" }, { label: "My monthly limit", topic: "autopilot" }],
   "/dashboard/citations": [{ label: "Every question and answer", topic: "answers" }, { label: "What are my competitors doing?", topic: "competitors" }, { label: "What’s your plan?", topic: "insights" }],
-  "/dashboard/tracking": [{ label: "Is everything counting?", topic: "tracking" }, { label: "Finish setting up", topic: "setup" }, { label: "All my channels", topic: "channels" }],
+  "/dashboard/tracking": [{ label: "Is everything counting?", topic: "tracking" }, { label: "What’s my next step?", topic: "setup" }, { label: "All my channels", topic: "channels" }],
 }
 
 // More: the older detail pages, grouped. Pages that were folded into a workspace (keywords,
@@ -142,7 +142,7 @@ export function WorkspaceShell({ data, theme: initialTheme, admin, children, sho
     const on = (e: Event) => {
       const d = (e as CustomEvent<AutoApproveChangedDetail>).detail
       setAp(!!d?.on)
-      flash(d?.on ? "Autopilot on" : "Autopilot off: I’ll ask first")
+      flash(d?.on ? "Autopilot on. You can stop anything before it goes out." : "Autopilot off. I’ll ask before anything goes out.")
     }
     window.addEventListener(AUTO_APPROVE_CHANGED, on)
     return () => window.removeEventListener(AUTO_APPROVE_CHANGED, on)
@@ -155,7 +155,7 @@ export function WorkspaceShell({ data, theme: initialTheme, admin, children, sho
     return () => window.clearTimeout(t)
   }, [data.consentStale])
   const toggleAp = async () => {
-    if (!apAllowed) return flash(ap ? "Only the owner or an admin can turn Autopilot off" : "Only the owner can turn Autopilot on")
+    if (!apAllowed) return flash(ap ? "The owner or an admin can turn Autopilot off" : "Turning Autopilot on is the owner’s call")
     if (ap) { if (!(await turnOffAutoApprove())) flash("That didn’t save. Try again.") }
     else openAutoApprove()
   }
@@ -293,7 +293,7 @@ export function WorkspaceShell({ data, theme: initialTheme, admin, children, sho
   // Upgrade tags only where the plan doesn't include the workspace (Email: Pro, Ads: Growth).
   const tag = (need: "Pro" | "Growth") => (need === "Pro" ? !data.pro : !data.growth) ? <span className="ax-tag">{need}</span> : null
   const failing = data.signals ? data.signals.total - data.signals.ok : 0
-  const island = `Working on ${data.channels} channel${data.channels === 1 ? "" : "s"} · ${data.goingOut ? `${data.goingOut} going out this week` : "planning what goes out next"}`
+  const island = `${data.channels ? `Working on ${data.channels} channel${data.channels === 1 ? "" : "s"}` : "Getting your marketing ready"} · ${data.goingOut ? `${data.goingOut} going out this week` : "planning what goes out next"}`
 
   return (
     <RoleContext.Provider value={role}>
@@ -311,13 +311,13 @@ export function WorkspaceShell({ data, theme: initialTheme, admin, children, sho
           <div ref={sbt} className={`ax-sbt${sbFade ? " fade" : ""}`} onScroll={checkFade}>
             <div className="ax-brand">
               <span className="ax-orb" style={{ width: 30, height: 30 }} />
-              <span><b>Alphaa</b><small>{!showUser ? data.businessName : role !== "owner" ? `${ROLE_LABEL[role]} on this brand` : "Your marketing agent"}</small></span>
+              <span><b>Alphaa</b><small>{!showUser ? data.businessName : role !== "owner" ? `${ROLE_LABEL[role]} for this business` : "Your marketing agent"}</small></span>
               <button type="button" className="ax-x ax-sbclose" aria-label="Close menu" onClick={() => setDrawer(false)}><Icon name="x" size={16} /></button>
             </div>
             <div className="ax-site"><SiteSwitcher name={data.businessName} sample={showUser ? undefined : PREVIEW_SITES} /></div>
-            <p className="ax-sec">Command</p>
+            <p className="ax-sec">Today</p>
             <nav className="ax-nav">{ni("briefing", "/dashboard", "Briefing", "briefing")}</nav>
-            <p className="ax-sec">Agent workspaces</p>
+            <p className="ax-sec">Where I work for you</p>
             <nav className="ax-nav">
               {ni("research", "/dashboard/research", "Research & Ideas", "research")}
               {ni("social", "/dashboard/social", "Social Studio", "social", data.socialScheduled ? <span className="ax-bdg" title={`${data.socialScheduled} going out this week`}>{data.socialScheduled}</span> : tag("Pro"))}
@@ -359,7 +359,7 @@ export function WorkspaceShell({ data, theme: initialTheme, admin, children, sho
           <div className={`ax-sbb${sbFade ? " lift" : ""}`}>
             {sbFade && <button type="button" className="ax-sbmore" onClick={scrollNav} aria-label="Show more of the menu" title="More below"><Icon name="chevron" size={12} /></button>}
             <div className="ax-row">
-              <div><div className="ax-t13">Autopilot</div><div className="ax-t11">{ap ? "On · stop anything before it goes out" : "Off · I ask before anything goes out"}{!apAllowed && role !== "owner" ? " · the owner decides" : ""}</div></div>
+              <div><div className="ax-t13">Autopilot</div><div className="ax-t11">{ap ? "On · you can stop anything first" : "Off · I ask before anything goes out"}{!apAllowed && role !== "owner" ? " · the owner decides" : ""}</div></div>
               <button type="button" role="switch" aria-checked={ap} aria-label="Autopilot" aria-disabled={!apAllowed} onClick={() => void toggleAp()} className={`ax-sw${ap ? " on" : ""}${apAllowed ? "" : " off"}`}><i /></button>
             </div>
             <div className="ax-acct">
@@ -374,7 +374,7 @@ export function WorkspaceShell({ data, theme: initialTheme, admin, children, sho
           <div className="ax-island" role="status">
             <span className="ax-orb" style={{ width: 14, height: 14 }} />
             <span style={{ overflow: "hidden", textOverflow: "ellipsis" }}>{pageIsland ?? island}</span>
-            {data.signals && <span className={`chip${failing ? "" : " ok"}`}>{data.signals.ok}/{data.signals.total} signals</span>}
+            {data.signals && <span className={`chip${failing ? "" : " ok"}`}>{failing ? "Check tracking" : "Tracking on"}</span>}
           </div>
           {isWs ? (
             <div className="ax-stage">{children}</div>

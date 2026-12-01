@@ -160,7 +160,7 @@ export async function getHeadline(user: User): Promise<Headline> {
   if (integ?.gmbLocationId) {
     const c = await googleCalls(user.id, integ).catch(() => null)
     if (c) parts.push({ label: "Calls from Google", value: c.now, prev: c.prev })
-  } else missing.push("Connect your Google listing to count calls from Google.")
+  } else missing.push("Connect your Google listing and I’ll count the calls it brings.")
 
   if (settings.tracking?.on) {
     const days = await eventDays(user.id, 60).catch(() => [])
@@ -170,7 +170,7 @@ export async function getHeadline(user: User): Promise<Headline> {
     parts.push({ label: "Calls from your website", value: s.now.phone, prev: pv(s.prev.phone) })
     parts.push({ label: "Messages and forms", value: s.now.message, prev: pv(s.prev.message) })
     if (s.now.booking || s.prev.booking) parts.push({ label: "Bookings", value: s.now.booking, prev: pv(s.prev.booking) })
-  } else missing.push("Turn on lead tracking to count calls, forms and bookings from your website.")
+  } else missing.push("Turn on lead tracking and I’ll count calls, forms and bookings from your website.")
 
   if (meta) {
     const [now, all] = await Promise.all([countLeads(user.id, 30), countLeads(user.id, 60)]).catch(() => [0, 0])
@@ -212,7 +212,7 @@ export async function getTiles(user: User): Promise<Tile[]> {
     const p = pctChange(snap.sessions, before?.sessions)
     tiles.push({ key: "visits", label: "Website visits · 28 days", value: n(snap.sessions), delta: p == null ? null : `${p > 0 ? "+" : ""}${p}%`, empty: "" })
   } else {
-    tiles.push({ key: "visits", label: "Website visits", value: null, delta: null, empty: integ?.gaPropertyId ? "Reading your visits from Google now." : "Connect Google Analytics to see visits.", href: integ?.gaPropertyId ? undefined : "/dashboard/settings/integrations" })
+    tiles.push({ key: "visits", label: "Website visits", value: null, delta: null, empty: integ?.gaPropertyId ? "I’m reading your visits from Google now." : "Connect Google Analytics and I’ll show your visits.", href: integ?.gaPropertyId ? undefined : "/dashboard/settings/integrations" })
   }
 
   // Google rating: Google's own average for the listing (lib/proof/measure.ts ratingPart), never
@@ -224,9 +224,9 @@ export async function getTiles(user: User): Promise<Tile[]> {
     ])
     tiles.push(rating?.v.avg != null
       ? { key: "rating", label: "Google rating", value: `${rating.v.avg.toFixed(1)} ★`, delta: fresh ? `${fresh} new review${fresh === 1 ? "" : "s"}` : null, empty: "" }
-      : { key: "rating", label: "Google rating", value: null, delta: null, empty: "I read your reviews every day. Your rating shows here after the first one." })
+      : { key: "rating", label: "Google rating", value: null, delta: null, empty: "I read your reviews every day. Your rating shows here with the first one." })
   } else {
-    tiles.push({ key: "rating", label: "Google rating", value: null, delta: null, empty: "Connect your Google listing to see reviews.", href: GOOGLE_LISTING_HREF })
+    tiles.push({ key: "rating", label: "Google rating", value: null, delta: null, empty: "Connect your Google listing and I’ll show your rating.", href: GOOGLE_LISTING_HREF })
   }
 
   // Social: people reached by the posts I published in the last 30 days (Instagram / Facebook / LinkedIn
@@ -274,7 +274,7 @@ async function roasTile(user: User): Promise<Tile | null> {
   const o = w.overall
   return o.roas !== null && o.revenue !== null && o.currency
     ? { key: "roas", label: "Tracked ROAS · 30 days", value: fmtRoas(o.roas), delta: `${new Intl.NumberFormat("en-US", { style: "currency", currency: o.currency, maximumFractionDigits: 0 }).format(o.revenue)} in sales`, empty: "", href: "/dashboard/ads" }
-    : { key: "roas", label: "Return on ad spend", value: null, delta: null, empty: r.next ?? "Mark leads as won to see what your ads earn.", href: "/dashboard/ads" }
+    : { key: "roas", label: "Return on ad spend", value: null, delta: null, empty: r.next ?? "Mark a lead as won and I’ll show what your ads earn.", href: "/dashboard/ads" }
 }
 
 /** Scheduled social and Google posts: they go out on their own, and Stop holds them. */
@@ -290,7 +290,7 @@ export async function getGoing(user: User): Promise<GoingItem[]> {
       const where = Array.from(new Set(accs.map((a) => PLATFORM_NAME[a.platform])))
       const channels = Array.from(new Set(accs.map((a) => a.platform as string).filter((x): x is Channel => x === "facebook" || x === "instagram" || x === "linkedin" || x === "x")))
       out.push({
-        id: p.id, kind: "social", lane: `Social · ${where.join(" & ") || "not connected"}`,
+        id: p.id, kind: "social", lane: where.length ? `Social · ${where.join(" & ")}` : "Social post",
         big: short(p.title || headlineOf(p.text, 40), 40), small: where.length ? `${where.length} account${where.length === 1 ? "" : "s"}` : "",
         title: headlineOf(p.text), text: p.text, image: p.imageId ? imageUrl(p.imageId) : null,
         at: p.scheduledFor, when: whenAhead(p.scheduledFor), art: ART.social, channels,
@@ -300,7 +300,7 @@ export async function getGoing(user: User): Promise<GoingItem[]> {
   const gbp = await db.gbpPost.findMany({ where: { userId: user.id, status: "scheduled", scheduledFor: { gte: new Date(now - 10 * 60_000) } }, orderBy: { scheduledFor: "asc" }, take: 6 })
   for (const g of gbp) {
     out.push({
-      id: g.id, kind: "gbp", lane: "Google listing · update", big: short(headlineOf(g.content, 40), 40), small: "On your Google listing",
+      id: g.id, kind: "gbp", lane: "Google post", big: short(headlineOf(g.content, 40), 40), small: "On your Google listing",
       title: headlineOf(g.content), text: g.content, image: null, at: g.scheduledFor!.toISOString(), when: whenAhead(g.scheduledFor!.toISOString()), art: ART.google, channels: ["google"],
     })
   }
@@ -339,8 +339,8 @@ export async function getQuestion(user: User, waiting: { total: number; topic: s
     return {
       id: `fact:${short(high.claim, 40)}`, eyebrow: "AI answers · a fact to check",
       title: `${ai} tells customers “${short(high.claim, 120)}”. Is that wrong?`,
-      text: `What I found on your site: ${short(high.truth, 200)}. I’ve written the correction.`,
-      fallback: "Until you confirm, I don’t change anything on your site.",
+      text: `Your site says: ${short(high.truth, 200)}. The correction is written and ready.`,
+      fallback: "Nothing on your site changes until you confirm.",
       acts: [{ label: "See every answer", topic: "answers" }],
       review: { ai, claim: high.claim, truth: high.truth, fix: { label: "Write the correction", action: { type: "draft", topic: `The facts about ${user.businessName ?? "our business"}: ${short(high.truth, 160)}` } } },
     }
@@ -353,9 +353,9 @@ export async function getQuestion(user: User, waiting: { total: number; topic: s
       id: `links:${links.id}`, eyebrow: "Website · links to fix",
       title: `My weekly check found ${n} new broken link${n === 1 ? "" : "s"} on your site.`,
       text: links.drafts
-        ? `They’re on ${links.pages} page${links.pages === 1 ? "" : "s"}. I’ve fixed them in ${links.drafts === 1 ? "a draft" : `${links.drafts} drafts`}. Take a look and publish.`
-        : `They’re on ${links.pages} page${links.pages === 1 ? "" : "s"}. I couldn’t fix them in the page text, so they need your web person.`,
-      fallback: "Until you publish, nothing on your site changes.",
+        ? `They’re on ${links.pages} page${links.pages === 1 ? "" : "s"}. The fix is ready in ${links.drafts === 1 ? "a draft" : `${links.drafts} drafts`}. Take a look and publish.`
+        : `They’re on ${links.pages} page${links.pages === 1 ? "" : "s"}. These need your web person. Open the list and I’ll show where each one is.`,
+      fallback: "Nothing on your site changes until you publish.",
       acts: [{ label: "Fix the links", href: "/dashboard/tracking#links", primary: true }],
     }
   }
@@ -375,8 +375,8 @@ export async function getQuestion(user: User, waiting: { total: number; topic: s
   if (hasGrowth(user) && !settings.autopilot?.adBudget) {
     return {
       id: "money:adBudget", eyebrow: "Ads · budget", title: "What’s the most I can spend on ads each month?",
-      text: "Across Google and Meta together. Google and Meta bill you directly; I never mark it up.",
-      fallback: "If you skip this, I won’t run any ads.",
+      text: "One limit across Google and Meta together. They bill you directly, and I never mark it up.",
+      fallback: "No ad runs until you set it.",
       acts: [{ label: "Set my monthly limit", primary: true, chip: { label: "Set my monthly budget", action: { type: "agent-op", endpoint: "autopilot", body: { op: "budget" }, form: { text: "What’s the most you want to spend on ads each month, across Google and Meta together?", fields: [{ name: "amount", label: "Monthly ad budget", type: "text", placeholder: "500", value: "", required: true }], cta: "Save my budget", fine: "A number in the currency you pay Google and Meta in. I never go over it." } } } }],
     }
   }
@@ -385,9 +385,9 @@ export async function getQuestion(user: User, waiting: { total: number; topic: s
   if (!autopilot && waiting.total > 0 && hasPro(user)) {
     return {
       id: `autopilot:${waiting.total}`, eyebrow: "Autopilot",
-      title: `${waiting.total} thing${waiting.total === 1 ? " is" : "s are"} ready. Let me send ${waiting.total === 1 ? "it" : "them"} on my own from now on?`,
-      text: "With Autopilot on, finished posts and replies go out on schedule and show up under “Going out soon”, where you can stop any of them.",
-      fallback: "If you skip this, they wait for your OK.",
+      title: `${waiting.total} thing${waiting.total === 1 ? " is" : "s are"} ready. Want me to send finished work on my own from now on?`,
+      text: "With Autopilot on, finished posts and replies go out on schedule. Each one shows under “Going out soon” first, where you can stop it.",
+      fallback: "Your call. Until then, they wait for your OK.",
       acts: [{ label: "Turn on Autopilot", autopilot: true, primary: true }, { label: "Look at them first", topic: waiting.topic }],
     }
   }

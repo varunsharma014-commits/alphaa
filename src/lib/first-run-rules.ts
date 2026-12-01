@@ -8,7 +8,7 @@ export type StepStatus = "waiting" | "running" | "done" | "skipped" | "failed"
 
 /** Owner-facing, first person. */
 export const STEP_LABEL: Record<StepKey, string> = {
-  import: "Bringing over what I made in your free check",
+  import: "Bringing over what I made in your free AI check",
   ai_scan: "Asking the four AIs your customers’ questions",
   site_check: "Checking your website",
   competitors: "Finding your competitors",

@@ -121,7 +121,7 @@ export function needFor(kind: ItemKind, st: ConnState): Need | null {
   }
   if (kind === "social") {
     const { names, options } = socialOptions(st.socialOpen)
-    if (!options.length) return make({ thing: "a social account", then: "post it", options: [], alts: ["copy"], soon: true, title: "Posting straight to your accounts opens as each platform approves my app. Until then, copy it and post it yourself." })
+    if (!options.length) return make({ thing: "a social account", then: "post it", options: [], alts: ["copy"], soon: true, title: "Posting straight to your accounts opens as each platform approves my app. Until then, copy it with one tap and post it." })
     return make({ thing: list(names), then: "post it", options, alts: ["copy"] })
   }
   if (kind === "gbp" || kind === "review" || kind === "calls") {

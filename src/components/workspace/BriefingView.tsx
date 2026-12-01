@@ -154,7 +154,7 @@ export function BriefingView({ data, notice, lead }: { data: BriefingData; notic
     if (h.total != null) out.push({ eb: "Last 30 days", big: `${h.total} calls and leads`, small: h.prev != null ? `${h.prev} in the 30 days before.` : h.parts.map((p) => `${p.label}: ${p.value}`).join(" · "), bg: "linear-gradient(135deg,#0071e3,#af52de)" })
     for (const t of data.tiles) if (t.value) out.push({ eb: t.label, big: t.value, small: t.delta ?? "", bg: out.length % 2 ? "linear-gradient(135deg,#0f766e,#0071e3)" : "linear-gradient(135deg,#db2777,#7c3aed)" })
     if (data.done.length) out.push({ eb: "This week", big: `${data.done.length} thing${data.done.length === 1 ? "" : "s"} done`, small: data.done.slice(0, 2).map((d) => d.text).join(". "), bg: "linear-gradient(135deg,#1e3a8a,#0071e3)" })
-    out.push({ eb: "Next", big: data.going.length ? `${data.going.length} going out soon` : "This week’s plan is next", small: data.going.length ? "Stop any of them before it goes out." : "I’m planning this week’s marketing. It shows up here for your OK.", bg: "linear-gradient(135deg,#1d1d1f,#3a3a3c)" })
+    out.push({ eb: "Next", big: data.going.length ? `${data.going.length} going out soon` : "This week’s plan is next", small: data.going.length ? "You can stop any of them first." : "I’m planning your week. It lands here for your OK.", bg: "linear-gradient(135deg,#1d1d1f,#3a3a3c)" })
     return out
   }, [h, data.tiles, data.done, data.going])
   const slide = recap != null ? slides[recap] : null
@@ -163,7 +163,7 @@ export function BriefingView({ data, notice, lead }: { data: BriefingData; notic
   const goingLive = data.going.filter((g) => !stopped[g.id]).length
   const sub = h.total != null
     ? `${h.total.toLocaleString("en-US")} calls and leads in the last 30 days.`
-    : [goingLive ? `${goingLive} going out soon` : null, data.done.length ? `${data.done.length} thing${data.done.length === 1 ? "" : "s"} I did this week` : null].filter(Boolean).join(" · ") || "Here’s where your marketing stands today."
+    : [goingLive ? `${goingLive} going out soon` : null, data.done.length ? `${data.done.length} thing${data.done.length === 1 ? "" : "s"} I did this week` : null].filter(Boolean).join(" · ")
   const who = data.firstName || data.businessName?.trim() || null
   const title = `${greet ?? "Hello"}${who ? `, ${who}` : ""}`
 
@@ -173,13 +173,17 @@ export function BriefingView({ data, notice, lead }: { data: BriefingData; notic
   const setupMode = h.total == null && data.tiles.filter((t) => !t.value).length >= 2
   // Approved work that waits for a connection: from the server, plus what this visit's approval just held.
   const blockedGroups = (data.blocked?.length ? data.blocked : planNeeds.map((need) => ({ need, items: [] as { title?: string | null }[] })))
+  // One orienting line under the greeting: the page reads top to bottom as what needs you, what AI says, what goes out next, what I did.
+  const story = needs || blockedGroups.length > 0
+    ? "What needs you is first, then what goes out next and what I’ve done."
+    : "You’re all caught up. Here’s what goes out next and what I’ve done."
   const countNeeds = data.countNeeds ?? []
 
   return (
     <>
       <PageHeader
         title={<span suppressHydrationWarning>{title}</span>}
-        sub={sub}
+        sub={sub ? `${sub}${/[.!?]$/.test(sub) ? "" : "."} ${needs || blockedGroups.length > 0 ? "What needs you is first." : "You’re all caught up."}` : story}
         pill={h.total != null && h.prev != null ? <Pill tone={h.total >= h.prev ? "ok" : "idle"}>{h.total >= h.prev ? "+" : "−"}{Math.abs(h.total - h.prev)} vs the 30 days before</Pill> : null}
         actions={
           <>
@@ -208,7 +212,7 @@ export function BriefingView({ data, notice, lead }: { data: BriefingData; notic
 
       {needs && (
         <>
-          <SectionHeader title="Needs you" sub={q ? "One thing at a time. I keep working on everything else." : "These wait for you."} />
+          <SectionHeader title="Needs you" sub={q ? "One thing at a time. I keep working on everything else." : "A quick look from you and these move on."} />
           <div className="xb-needs">
             {q && (
               <section className="ax-card xb-q" aria-label="One question for you">
@@ -225,7 +229,7 @@ export function BriefingView({ data, notice, lead }: { data: BriefingData; notic
                     toast(q.id.startsWith("setup:") ? "Okay. I’ll ask again only when I need it." : "Okay. I’ll keep going without it.")
                   }}>{q.id.startsWith("setup:") ? "Do it later" : "Not now"}</Button>
                   {q.review
-                    ? <Button variant="primary" onClick={() => open({ eb: `${q.review!.ai} · a fact to check`, title: "Review & fix", rows: [{ k: `What ${q.review!.ai} tells customers`, v: `“${q.review!.claim}”`, box: true }, { k: "What your website says", v: q.review!.truth, box: true }, { k: "What I do when you confirm", v: "I write a short correction for your site in your voice. You see it before it goes live, and I check the AI answer again next week." }], cta: { label: "Confirm & write the correction", chip: q.review!.fix } })}>Review & fix</Button>
+                    ? <Button variant="primary" onClick={() => open({ eb: `${q.review!.ai} · a fact to check`, title: "Review & fix", rows: [{ k: `What ${q.review!.ai} tells customers`, v: `“${q.review!.claim}”`, box: true }, { k: "What your website says", v: q.review!.truth, box: true }, { k: "What happens when you confirm", v: "I write a short correction in your voice. You see it before it goes live, and I check the AI answer again next week." }], cta: { label: "Confirm & write the correction", chip: q.review!.fix } })}>Review & fix</Button>
                     : q.acts.slice().reverse().map((a, i) => <ActButton key={i} act={a} />)}
                 </div>
               </section>
@@ -233,12 +237,12 @@ export function BriefingView({ data, notice, lead }: { data: BriefingData; notic
             {alerts.length > 0 && (
               <List card label="Your website needs a look">
                 {alerts.map((a, i) => (
-                  <ListRow key={i} lead={<RowIcon><Glyph name="globe" size={18} /></RowIcon>} title={a.text} meta="Your website · from my weekly check" href={a.href} end={<Pill tone="warn">Needs a look</Pill>} wrapEnd />
+                  <ListRow key={i} lead={<RowIcon><Glyph name="globe" size={18} /></RowIcon>} title={a.text} meta="Found in my weekly website check" href={a.href} end={<Pill tone="warn">Needs a look</Pill>} wrapEnd />
                 ))}
               </List>
             )}
             {teamItems.length > 0 && (
-              <List card label="Waiting for review">
+              <List card label="Ready for your review">
                 {teamItems.map((it) => {
                   const doneText = teamDone[it.id]
                   const can = canPublish || (canStop && it.state === "submitted")
@@ -280,13 +284,13 @@ export function BriefingView({ data, notice, lead }: { data: BriefingData; notic
         </List>
       )}
 
-      <SectionHeader title="Calls and leads" sub={h.total != null ? "Last 30 days, from every source that’s connected." : "Every call and lead I can count, once its source is connected."} />
+      <SectionHeader title="Calls and leads" sub={h.total != null ? "The last 30 days, from every source you’ve connected." : "Every call and lead your marketing brings, counted in one place."} />
       {setupMode ? (
         <section className="ax-card xb-num">
           <div className="xb-setup">
             <div>
-              <h3>Not counted yet</h3>
-              <p>{countNeeds.length ? "I can count every call and lead your marketing brings. It takes one connection." : h.missing[0] ?? "Calls and leads show here as soon as the first one comes in."}</p>
+              <h3>Ready to count your calls and leads</h3>
+              <p>{countNeeds.length ? "Tap below and I’ll start counting every call and lead your marketing brings. It takes one connection." : h.missing[0] ?? "Your first call or lead shows here the moment it comes in."}</p>
             </div>
             {countNeeds.length > 0 && !counting && <Button onClick={() => setCounting(true)}>Start counting</Button>}
           </div>
@@ -306,7 +310,7 @@ export function BriefingView({ data, notice, lead }: { data: BriefingData; notic
                 </>
               ) : (
                 <>
-                  <div className="xb-num__l" style={{ marginTop: 0 }}>{h.missing[0] ?? "Once a source is connected, I count every call and lead."}</div>
+                  <div className="xb-num__l" style={{ marginTop: 0 }}>{h.missing[0] ?? "Your first call or lead shows here the moment it comes in."}</div>
                 </>
               )}
             </div>
@@ -325,7 +329,11 @@ export function BriefingView({ data, notice, lead }: { data: BriefingData; notic
       <SectionHeader
         id="this-week"
         title="Going out soon"
-        sub={data.autopilot ? "These go out on their own. Stop anything before it goes out." : "Scheduled to go out. Stop anything before it goes out."}
+        sub={data.going.length
+          ? data.autopilot ? "Everything here goes out on its own. You can stop any of it first." : "Approved and on the schedule. You can stop any of it first."
+          : data.plan && !data.plan.running
+            ? data.autopilot || planDone ? "Here’s this week’s plan. You can stop any of it before it goes out." : "Here’s this week’s plan. One OK puts it on the schedule and in your Calendar."
+            : "Your week lands here with a day and time for each piece."}
         end={<>{data.going.length > 0 && <Pill tone="info">{goingLive} scheduled</Pill>}<Link className="ax-lnk" href="/dashboard/social/calendar">See the calendar</Link></>}
       />
       {data.going.length ? (
@@ -356,7 +364,7 @@ export function BriefingView({ data, notice, lead }: { data: BriefingData; notic
       ) : data.plan ? (
         <section className="ax-card xb-plan" aria-label="This week’s plan">
           {data.plan.running ? (
-            <div className="xb-running"><span className="ax-dot" /><span><b>I’m planning this week now.</b> Real posts and pages show up here as I finish them. This updates on its own.</span></div>
+            <div className="xb-running"><span className="ax-dot" /><span><b>I’m planning your week now.</b> Each post and page lands here as I finish it.</span></div>
           ) : (
             <>
               <div className="xb-plan__h">
@@ -367,7 +375,7 @@ export function BriefingView({ data, notice, lead }: { data: BriefingData; notic
               <List label="This week’s plan">
                 {data.plan.items.map((it, i) => {
                   const c = PLAN_CHANNEL[it.kind]
-                  return <PlanRow key={i} channels={c.channels} label={c.label} title={it.title} when={it.day} actions={it.waiting ? <Pill tone="warn" dot>Approved, waiting for a connection</Pill> : it.needsOk && !planDone && data.plan!.needsOk < data.plan!.items.length ? <Pill tone="idle">Waiting for your OK</Pill> : null} />
+                  return <PlanRow key={i} channels={c.channels} label={c.label} title={it.title} when={it.day} actions={it.waiting ? <Pill tone="warn" dot>Approved, waiting for a connection</Pill> : it.needsOk && !planDone && data.plan!.needsOk < data.plan!.items.length ? <Pill tone="idle">Ready for your OK</Pill> : null} />
                 })}
               </List>
             </>
@@ -376,20 +384,22 @@ export function BriefingView({ data, notice, lead }: { data: BriefingData; notic
       ) : (
         <EmptyState
           icon={<Glyph name="clock" size={22} />}
-          title="Nothing scheduled right now"
-          text={data.waiting ? `${data.waiting} finished piece${data.waiting === 1 ? " is" : "s are"} waiting for your OK${data.autopilot ? "" : " because Autopilot is off"}.` : "Ask me to run your week and I’ll plan, write and schedule it."}
-          bullets={["Each post and page shows here with its day and time", "Stop any of them before it goes out"]}
+          title={data.waiting ? `${data.waiting} finished piece${data.waiting === 1 ? " is" : "s are"} ready for your OK` : "Ready to run your week"}
+          text={data.waiting
+            ? "Have a look and approve what you like. Approved pieces land here with their day and time."
+            : `Tap below and I’ll plan, write, and schedule your week. ${data.autopilot ? "You can stop anything before it goes out." : "Nothing goes out without your OK."}`}
+          bullets={["Posts and pages in your voice", "A day and time for each one", "Stop anything before it goes out"]}
           actions={
             <>
-              <Button variant="primary" onClick={() => askAlphaa({ say: "Run my marketing for this week" })}>Run my marketing for this week</Button>
-              {data.waiting > 0 && <Button onClick={() => askAlphaa({ topic: data.waitingTopic, label: "What’s waiting?" })}>See what’s waiting</Button>}
+              {data.waiting > 0 && <Button variant="primary" onClick={() => askAlphaa({ topic: data.waitingTopic, label: "What’s ready for my OK?" })}>See what’s ready</Button>}
+              <Button variant={data.waiting > 0 ? "secondary" : "primary"} onClick={() => askAlphaa({ say: "Run my marketing for this week" })}>Run my marketing for this week</Button>
             </>
           }
         />
       )}
       <p className="ax-note" role="note">{AI_NOTE}</p>
 
-      <SectionHeader title="Done on my own" sub="The last 7 days. Open any of them to see it." />
+      <SectionHeader title="Done on my own" sub="Everything I did in the last 7 days. Open any of it." />
       {data.done.length ? (
         <section className="ax-card xb-done" aria-label="Done on my own">
           {mounted ? (
@@ -407,7 +417,7 @@ export function BriefingView({ data, notice, lead }: { data: BriefingData; notic
           ) : null}
         </section>
       ) : (
-        <EmptyState icon={<Glyph name="spark" size={22} />} title="This week’s work shows up here" text="Every post, reply, fix and check I do lands here with a link to it. My weekly AI check runs on Wednesday." actions={<Button size="sm" onClick={() => askAlphaa({ topic: "work", label: "What are you working on?" })}>See what I’m working on</Button>} />
+        <EmptyState icon={<Glyph name="spark" size={22} />} title="Your first week of work lands here" text="Every post, reply, fix and check I do shows up here with a link. My weekly AI check runs on Wednesday." actions={<Button size="sm" onClick={() => askAlphaa({ topic: "work", label: "What are you working on?" })}>See what I’m working on</Button>} />
       )}
 
       {slide && (
@@ -443,7 +453,7 @@ function Tile({ t }: { t: BriefingData["tiles"][number] }) {
       soft
       delta={signed ? { text: t.delta!.slice(1), dir: t.delta!.startsWith("-") ? "down" : "up" } : null}
       hint={t.value ? (!signed && t.delta ? t.delta : null) : t.href ? <a className="ax-lnk" href={t.href}>{t.empty}</a> : t.empty}
-      empty="Not connected yet"
+      empty="Ready to connect"
     />
   )
 }
@@ -456,13 +466,13 @@ function AiRow({ cards, open, pages }: { cards: AiCard[]; open: (i: Insp | null)
   const checked = cards.filter((c) => c.state !== "unknown")
   const missing = cards.filter((c) => c.state === "no").map((c) => c.name)
   const line = !checked.length
-    ? "I haven’t asked them yet. My first check runs this week."
+    ? "My first check runs this week. Each answer shows up here."
     : missing.length
       ? `${missing.join(", ").replace(/, ([^,]*)$/, " and $1")} ${missing.length === 1 ? "doesn’t" : "don’t"} name you yet. I’m writing pages that answer these questions.`
       : checked.length === cards.length ? "All four name you. I check again every week." : "I check them again every week."
   return (
     <section>
-      <SectionHeader title="What AI tells your customers" sub="How each assistant answers when customers look for you." />
+      <SectionHeader title="What AI tells your customers" sub="How each of the four AIs answers when customers look for a business like yours." />
       <div className="ax-ai">
         {cards.map((c) => (
           <article key={c.engine} className="ax-card ax-aicard">
@@ -477,7 +487,7 @@ function AiRow({ cards, open, pages }: { cards: AiCard[]; open: (i: Insp | null)
               </span>
             </div>
             {c.state === "unknown" ? (
-              <p className="ax-p" style={{ marginTop: 4 }}>Not checked yet. I’ll check this week.</p>
+              <p className="ax-p" style={{ marginTop: 4 }}>First check coming this week.</p>
             ) : (
               <>
                 {c.question && <p className="ax-p" style={{ color: "var(--x-ink)" }}>“{c.question}”</p>}
@@ -491,7 +501,7 @@ function AiRow({ cards, open, pages }: { cards: AiCard[]; open: (i: Insp | null)
                   <span className="ax-t11" style={{ whiteSpace: "nowrap" }}>{c.at ? <When at={c.at} mode="ago" prefix="asked " fallback="" /> : ""}</span>
                   <span style={{ display: "inline-flex", gap: 12, alignItems: "center", flexWrap: "wrap" }}>
                     {c.citedPages ? <Link className="ax-lnk" href={`/dashboard/citations#${c.engine}`}>Cited sources ({c.citedPages})</Link> : null}
-                    {c.answer && <button className="ax-lnk" type="button" onClick={() => open({ eb: `${c.name} · ${c.state === "yes" ? "names you" : "doesn’t name you yet"}`, title: c.questionFull ?? "The answer", rows: [{ k: "What it answered", v: c.answer ?? "", box: true }, ...(c.names.length ? [{ k: c.state === "yes" ? "Also named" : "Named instead", v: c.names.join(", ") }] : [])], cta: { label: "See every question", topic: "answers" } })}>See the answer</button>}
+                    {c.answer && <button className="ax-lnk" type="button" onClick={() => open({ eb: `${c.name} · ${c.state === "yes" ? "names you" : "doesn’t name you yet"}`, title: c.questionFull ?? "The answer", rows: [{ k: "What it answered", v: c.answer ?? "", box: true }, ...(c.names.length ? [{ k: c.state === "yes" ? "Also named" : "Who it names today", v: c.names.join(", ") }] : [])], cta: { label: "See every question", topic: "answers" } })}>See the answer</button>}
                   </span>
                 </div>
               </>
