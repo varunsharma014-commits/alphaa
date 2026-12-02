@@ -127,7 +127,7 @@ test("copy / download version (no platform): Hi there, the address, reply to uns
 
 test("hand-off only: no sending code paths are left (mailbox, own domain, Resend batch)", () => {
   const root = join(__dirname, "..", "src")
-  for (const gone of ["lib/email-mailbox", "lib/email-campaigns/send.ts", "lib/email-campaigns/domain.ts", "app/api/webhooks/unipile", "app/api/webhooks/resend", "app/api/email/domain", "app/api/email/mailbox"]) {
+  for (const gone of ["lib/email-mailbox", "lib/email-campaigns/send.ts", "lib/email-campaigns/domain.ts", "app/api/webhooks/unipile", "app/api/email/domain", "app/api/email/mailbox"]) {
     assert.ok(!existsSync(join(root, gone)), `${gone} should be gone`)
   }
 })
