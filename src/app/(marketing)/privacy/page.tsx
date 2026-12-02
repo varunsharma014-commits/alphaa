@@ -24,7 +24,7 @@ Account Information: When you create an account, we collect your name, email add
 
 Business Information: Information you provide about your business, including business name, address, phone number, website URL, business category, hours of operation, and any other details you submit to the Service.
 
-Google API Data: When you connect your Google Business Profile, we access your business profile information, post history, photo data, review content, and performance metrics (impressions, clicks, calls) via Google's official APIs. This data is used exclusively to provide the Service.
+Google API Data: When you connect Google, we read only what the permissions you grant allow: your Google Business Profile details, the photos you added to it, your reviews and performance numbers (calls, direction requests and website clicks); your Search Console search queries, clicks, impressions and positions; if you add Google Analytics, your website's visit totals; if you connect Google Ads, your ad account's campaigns and results; and the Google Drive files you pick for your brand library. Section 5 lists every Google permission we ask for and what we do with it. This data is used exclusively to provide the Service.
 
 Usage Data: Information about how you interact with the Service, including pages visited, features used, actions taken, timestamps, IP address, browser type, operating system, and device identifiers.
 
@@ -50,7 +50,7 @@ Lead Tracking (Pro and Growth plans): If you turn on tracking, the Alphaa tag or
 
 Service Delivery: To provide, maintain, and improve the features of the Alphaa platform, including generating content, posting to your Google Business Profile, tracking AI search visibility, and delivering weekly reports.
 
-Content Generation: To send your business information to the Anthropic Claude API for the purpose of generating optimized content on your behalf.
+Content Generation: To send your business information, and the parts of your connected Google, social and ad account data needed for the task, to the Anthropic Claude API so it can write content, review replies, reports and plans on your behalf. Sections 5 and 6a say what is sent.
 
 Transactional Communications: To send emails directly related to your account and use of the Service, including: welcome and onboarding messages, weekly visibility reports, billing confirmations and receipts, product update notifications, and service interruption alerts.
 
@@ -99,18 +99,18 @@ Data shared: Your email address and the content of transactional emails.
 Privacy policy: https://resend.com/privacy
 
 Anthropic (AI Content Generation)
-Purpose: Generating AI-powered content (business descriptions, posts, FAQs) using the Claude API.
-Data shared: Your business name, location, category, and other business details necessary to generate relevant content. We do not send your personal contact information or payment data to Anthropic.
+Purpose: Writing your content, review replies, weekly notes, reports and marketing and ad plans, and answering you in the in-app chat, using the Claude API.
+Data shared: Your business name, location, category and other business details, text from your own website, and the data needed for the task from the accounts you connect: for example the text, star rating and reviewer name of a Google review when we write a reply to it, your Search Console search queries when we plan and write pages, your website visit totals and top pages, your ad results when you ask about them, and your social post results. We do not send your password, payment data or access tokens to Anthropic.
 Privacy policy: https://www.anthropic.com/privacy
 
 Google APIs (Google Business Profile Integration)
-Purpose: Posting content to your Google Business Profile, retrieving performance metrics.
+Purpose: Reading and posting to your Google Business Profile, reading Search Console and Google Analytics, running the Google Ads you approve, and opening the Google Drive files you pick.
 Data shared: OAuth tokens and business profile data as authorized by you. See Section 5 for full Google API disclosure.
 Privacy policy: https://policies.google.com/privacy
 
 OpenAI (AI visibility checks and content)
-Purpose: Asking ChatGPT models the questions your customers ask, to see whether your business is named, and helping draft content.
-Data shared: Your business name, website, city, category and the questions we ask. No payment data; we do not send your personal contact details.
+Purpose: Asking ChatGPT models the questions your customers ask, to see whether your business is named, and, only if you turn on AI-made pictures, drawing a picture for a post.
+Data shared: Your business name, website, city, category and the questions we ask; for a picture, your business type, city and the topic of the post. No payment data; we do not send your personal contact details.
 Privacy policy: https://openai.com/policies/privacy-policy
 
 Google Gemini (AI visibility checks)
@@ -150,16 +150,29 @@ We do not share your personal information with any other third parties except as
 
 Alphaa's use of information received from Google APIs will adhere to the Google API Services User Data Policy, including the Limited Use requirements.
 
-OAuth Scopes We Request and Why:
+Google Permissions (OAuth Scopes) We Request and Why:
+
+Each button asks only for the permission it needs, and you can connect one without the others.
 
 • https://www.googleapis.com/auth/business.manage (Google Business Profile)
-  We use this scope to read your business profile information (name, address, hours, category), retrieve existing posts and performance metrics (impressions, clicks, calls), publish new posts you generate through Alphaa, and fetch customer reviews so you can monitor and respond to them from within the Alphaa dashboard.
+  We use this scope to list your business locations so you can pick one, to read your business profile information (name, address, phone, hours, category), the photos you added to your profile (so your posts can use your own photos), your performance numbers (calls, direction requests and website clicks), your customer reviews and the rating and review count Google shows, and to publish the posts and review replies you approve or have set to publish automatically.
 
-• https://www.googleapis.com/auth/webmasters.readonly (Google Search Console)
-  We use this scope to retrieve your website's keyword ranking data, including search queries, click-through rates, impressions, and average position. This data is displayed in your Alphaa Keywords dashboard to help you understand your organic search performance.
+• https://www.googleapis.com/auth/webmasters.readonly (Google Search Console, read only)
+  We use this scope to list your Search Console sites so you can pick one, and to read your search queries and pages with their clicks, impressions, click-through rate and average position. We use this to show your rankings, find pages that are losing traffic, choose and plan the pages we write for you, and report changes in your weekly report. We cannot change anything in Search Console.
 
-• https://www.googleapis.com/auth/analytics.readonly (Google Analytics, optional)
-  We use this read-only scope to count the visits your website receives, by channel, and how many of those visits came from AI assistants (ChatGPT, Gemini, Claude and Perplexity). These totals appear in your Weekly Briefing and weekly report email so you can see whether being named by AI assistants brings you visitors. We never change your Analytics settings or data, and we do not use it for advertising.
+• https://www.googleapis.com/auth/analytics.readonly (Google Analytics, optional, read only)
+  We ask for this only if you choose to connect Google Analytics, and only where this option is open to your account. We use it to list your Analytics properties so you can pick one, and to read totals for your website: sessions, page views, bounce rate, session length, your top pages, your traffic sources and channels, visits that came from AI assistants (ChatGPT, Gemini, Claude and Perplexity), visits by day of the week and hour (to suggest the best time to post), revenue by source and campaign if you record sales in Analytics (to show the return on your ads), and whether a test event from your lead tracking arrived. These are totals, not information about individual visitors. We never change your Analytics settings or data.
+
+• https://www.googleapis.com/auth/adwords (Google Ads, Growth plan, optional)
+  This is a separate Google sign-in that asks for this scope alone. We use it to read your ad account's campaigns, keywords, search terms, conversion settings and results (spend, clicks, conversions and their value), to get keyword ideas and search volumes, and to create, pause and adjust the campaigns and budgets you approve, inside the monthly limit you set. If you turn it on, we also report a sale you marked as won back to Google Ads as an offline conversion. The other way to connect Google Ads needs no Google sign-in: you accept a manager link request from Alphaa's Google Ads manager account inside Google Ads, and we work on your ad account through that link in the same way, without holding any token of yours.
+
+• https://www.googleapis.com/auth/drive.file (Google Drive, optional)
+  This is a separate Google sign-in that asks for this scope alone. It lets us open only the files you pick in Google's own file picker for your brand library. See Section 6b.
+
+• openid and email
+  Google's basic sign-in scopes, sent with the Business Profile and Search Console request so Google can identify the account you choose. We do not use them to read anything else.
+
+How Google data is used with AI: to do the work you asked for, we put the parts of your Google data that a task needs into the request we send to our AI provider, Anthropic (the Claude API). This includes the text, star rating and reviewer name of a Google review when we write a reply to it or look for themes in your reviews; your Search Console queries and their numbers when we plan topics, write pages and write your weekly note; your Analytics totals, top pages and traffic sources when we work out what is working; and your Google Ads results when you ask about them in the in-app chat. Search phrases from your Search Console may also be sent to DataForSEO and to Google's Keyword Planner to look up how often they are searched and how hard they are to rank for. If you turn on AI-made pictures, the topic of a post (which can come from one of your searches) is sent to OpenAI to draw the picture. Apart from that, what we send to OpenAI, Google Gemini and Perplexity in your AI checks is your business details and the questions we ask, not your Google account data. We send Google data to these providers only to deliver the feature you are using. We do not use it to develop, improve or train generalized AI or machine learning models, and we do not give it to anyone for that purpose.
 
 Limited Use Commitments:
 • We access Google user data solely to provide the features and functionality of the Alphaa Service that you have explicitly requested and authorized.
@@ -167,11 +180,13 @@ Limited Use Commitments:
 • We do not sell Google user data to any third parties.
 • We do not use or transfer Google user data for advertising purposes or to brokers.
 • We do not transfer Google user data to any third party except as necessary to provide or improve the user-facing features you have authorized, for security purposes, to comply with applicable law, or as part of a merger or acquisition with prior notice to you.
-• Google user data is protected with encryption in transit (TLS) and at rest; OAuth access and refresh tokens are stored encrypted and are accessible only to your own account's server-side integration — never exposed to other users or third parties.
+• Google user data is protected with encryption in transit (TLS) and at rest; OAuth access and refresh tokens are encrypted with AES-256-GCM before they are saved, are decrypted only on our servers when Alphaa acts for your account, and are never shown in the dashboard, sent to your browser or exposed to other users or third parties.
 • We do not allow humans to read your Google user data except: (a) with your explicit consent; (b) where necessary for security purposes and to investigate suspected abuse; (c) to comply with applicable law; or (d) where the data has been aggregated and anonymized and is no longer linkable to you.
-• We store Google API data only as long as necessary to provide the Service, and delete it within 30 days of account deletion or revocation of access.
+• We store Google API data only as long as necessary to provide the Service. Disconnecting deletes your tokens at once (see below). The data we already read stays in your Alphaa account so your reports keep their history, until you ask us to delete it or you delete your account; we then delete it within 30 days.
 
-You may revoke Alphaa's access to your Google data at any time by visiting https://myaccount.google.com/permissions and removing Alphaa's access. Revoking access will disable features that depend on Google integrations but will not affect your Alphaa account otherwise.`,
+How to disconnect: in the dashboard, open Settings → Google and choose Disconnect. We delete the stored access and refresh tokens at once, stop reading your Business Profile, Search Console and Analytics, stop posting to your profile, and ask Google to revoke the permission you gave Alphaa. The one exception: if another Google connection of yours with Alphaa (Google Ads, Google Drive, or another business under the same login) may still use the same permission, we delete the tokens but leave the permission in place so that connection keeps working; it is revoked when you disconnect the last one. Google Ads and Google Drive each have their own Disconnect, which works the same way. If you connected Google Ads through the manager link, "Remove Alphaa's access" ends the link; your campaigns stay as they are.
+
+You can also remove Alphaa's access from Google's side at any time at https://myaccount.google.com/permissions. Disconnecting or revoking turns off the features that depend on Google but does not affect your Alphaa account otherwise. Posts and replies already published stay on your Business Profile until you remove them. To have the Google data we already read deleted, email privacy@alphaa.app from your account email.`,
   },
   {
     title: "6. Website Connections (WordPress, Shopify, Webflow)",
@@ -192,18 +207,31 @@ What we keep: a log of each change Alphaa made to your site (what it was, the pa
 Disconnecting: in Settings → Website connection, click Disconnect. We delete the stored connection and tokens at once and, for Webflow, ask Webflow to revoke the token. For Shopify, you can also uninstall the app in your Shopify admin; Shopify then notifies us and we delete the connection. For Webflow, you can also uninstall the app in your Webflow workspace; Webflow then refuses the token, and we delete it as soon as we see that (we check every Webflow connection daily). Content already published stays on your site until you remove it or use Undo.`,
   },
   {
-    title: "6a. Social Media and Ad Accounts (Facebook, Instagram, LinkedIn, TikTok)",
-    body: `On the Pro and Growth plans you can connect your business's social media accounts, and on the Growth plan your ad accounts. Alphaa uses each connection only to do the marketing work you approve (or set to run automatically): publishing your posts and, where you turn it on, building and adjusting ads inside the budget you approved. Ad spend is billed by the platform to your own ad account; Alphaa never pays for or marks up your ads.
+    title: "6a. Social Media and Ad Accounts (Facebook, Instagram, LinkedIn)",
+    body: `On the Pro and Growth plans you can connect your business's Facebook Pages, Instagram business accounts and LinkedIn profile or company Page, and on the Growth plan your ad accounts. Alphaa uses each connection only to do the marketing work you approve (or set to run automatically): publishing your posts, showing you how they did and, where you turn it on, building and adjusting ads inside the budget you approved. Ad spend is billed by the platform to your own ad account; Alphaa never pays for or marks up your ads.
 
 What we store: the IDs, names, handles and profile pictures of the Pages and accounts you choose to connect, an access token for each, the posts and ads Alphaa created for you, and their results. We do not read your personal profile, friends, private messages or personal photos, and we do not sell or share this data.
 
+Facebook and Instagram: Alphaa connects through Facebook Login for Business. You choose which Pages and Instagram business accounts to share, and you can change that choice at any time. From Meta we read and store:
+• Results of the posts Alphaa published for you: likes, comments and shares, and, where you have granted the insights permissions, reach, views, saves and clicks.
+• Your follower count for each connected Page and Instagram account, saved once a day so we can show how it changes.
+• Your own most recent Instagram posts, including their captions, so what we write for you can refer to them.
+• Where Meta has approved these features for Alphaa: public numbers for competitors' Instagram business accounts through Instagram's Business Discovery (follower count, number of posts, and for recent posts the link, date, type and counts of likes, comments and views), and the top public posts for hashtags in your field (link, date, type and counts of likes and comments). We never request or store other accounts' captions, pictures or videos.
+We use this to show your results, suggest the best time to post, and give you ideas for your own posts. Your post results and business details may be included in requests to our AI provider, Anthropic, to write your posts, reports and plans. We do not use Meta data to train generalized AI models.
+
+Facebook and Instagram ads (Growth plan): the main way to connect is partner access. In Meta Business Settings you add Alphaa's Business portfolio as a partner and share your ad account, Page, dataset (pixel) and Instagram account with it. We then work on those assets with a system user of our own business, so we hold no login token of yours for ads. Through this access (or, if you connect with Facebook Login instead, through the ad permissions you grant) we read your ad account's details, your pixels, and the campaigns, ad sets, ads and their results (spend, impressions, frequency, clicks, leads, purchases and purchase value), and we create, pause and adjust the campaigns you approve.
+
 Lead ads: if you run a Facebook or Instagram lead form campaign through Alphaa, we read the leads it collects for you and store only the name, email address and phone number the form asked for, encrypted, so you can see and contact them in your dashboard. We act for you as your processor for these leads: we do not use them for anything else, never add them to our own marketing, and delete them when you ask (email privacy@alphaa.app) or when you close your account.
 
-Facebook and Instagram: Alphaa connects through Facebook Login for Business. You choose which Pages, Instagram business accounts, ad accounts and pixels to share, and you can change that choice at any time.
+LinkedIn: we store the name, profile picture and ID of the profile or company Page you connect and an access token, and we publish the posts you approve. For company Pages we also read the results of the posts Alphaa published (views, likes, comments, reposts and clicks). We read no results for posts on a personal profile.
 
 How tokens are stored: access tokens are encrypted with AES-256-GCM before they are saved, are only decrypted on our servers when Alphaa acts for you, and are never shown in the dashboard or sent to your browser.
 
-Deleting your data: in the dashboard, open "Social accounts & posts" and choose Disconnect for any account; we delete its stored token and connection at once. You can also remove Alphaa from Facebook (Settings → Business Integrations) or from the other platform's connected apps page. To have all data Alphaa received from Facebook, Instagram, LinkedIn or TikTok deleted, email privacy@alphaa.app from your account email; we delete it within 30 days and confirm by email. Posts already published stay on your accounts until you remove them.`,
+Disconnecting: in the dashboard, open Social Studio, choose "Manage accounts", then Disconnect for the account. We delete that account's connection and access token at once and stop posting there. For a Facebook Page or Instagram account we also delete its saved follower counts, and when you disconnect the last one we delete the stored Facebook login, pause any ads Alphaa is running through that login, and ask Meta to remove the permissions you gave Alphaa. For ads, choose "Stop ads access" (or disconnect the partner connection): we pause the campaigns Alphaa is running and remove the connection; with partner access we also remove your shared assets from our Business portfolio, and you can remove Alphaa as a partner in Meta Business Settings. You can also remove Alphaa from Facebook's side (Settings → Business Integrations) or from LinkedIn's connected apps page. When Facebook tells us you did, we delete your Facebook and Instagram connections and tokens automatically.
+
+What we keep after you disconnect: the posts and ads Alphaa created for you and the results already read for them, the leads from your lead forms, and the research numbers described above stay in your Alphaa account as your history. We keep them until you ask us to delete them or you delete your account, and then delete them within 30 days. Posts already published stay on your own Pages and accounts until you remove them.
+
+Deleting your data: you can ask for deletion in two ways. (1) From Facebook: open Settings → Business Integrations (or Apps and Websites), remove Alphaa and ask for your data to be deleted. Facebook sends that request to our data deletion address (https://alphaa.app/api/webhooks/meta/data-deletion). We then delete the Facebook Pages and Instagram accounts you connected, their access tokens, the saved follower counts and the post results we read from Meta for those accounts, and give Facebook a confirmation code and a link to a page where you can check the request. (2) By email: write to privacy@alphaa.app from your account email to have all data Alphaa received from Facebook, Instagram or LinkedIn deleted, including leads and research numbers; we delete it within 30 days and confirm by email.`,
   },
   {
     title: "6b. Google Drive and Dropbox (your brand library)",
@@ -245,7 +273,9 @@ Generated Content and Reports: AI-generated content and visibility report data m
 
 Legal Holds: Notwithstanding the above, we may retain information longer if required by applicable law, regulation, or legal process, or to enforce our rights under these Terms.
 
-Google API Data: Data obtained through Google APIs is deleted within 30 days of account deletion or revocation of Google access, whichever occurs first.`,
+Google API Data: When you disconnect Google, your Google tokens are deleted at once. Data already obtained through Google APIs is deleted within 30 days of account deletion or of your request to delete it, whichever occurs first.
+
+Facebook, Instagram and LinkedIn Data: see Section 6a for what is deleted when you disconnect and what is kept until you ask or delete your account.`,
   },
   {
     title: "9. Your Privacy Rights",
@@ -322,7 +352,7 @@ export default function PrivacyPage() {
       <Section flush>
       <div className="rd3">
         <h1 className="v3-h1 v3-h1--md">Privacy Policy</h1>
-        <p className="lgl3-updated" style={{ marginBottom: 32 }}>Last updated: November 28, 2026</p>
+        <p className="lgl3-updated" style={{ marginBottom: 32 }}>Last updated: December 2, 2026</p>
 
         <p className="lgl3-note">
           This Privacy Policy explains how Alphaa collects, uses, and protects your personal information. It is designed to comply with GDPR (for EEA users) and CCPA (for California residents). We take your privacy seriously and are committed to transparency about our data practices.
