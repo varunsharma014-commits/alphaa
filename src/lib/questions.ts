@@ -189,7 +189,7 @@ export async function runQuestionScan(userId: string): Promise<QuestionScan | nu
 
   const result: QuestionScan = { at: new Date().toISOString(), questions, named, answers, rivals, facts, ...(overviews ? { overviews } : {}) }
   await db.mockActivity.create({
-    data: { userId, type: "question_scan", title: `Asked the four AIs ${qs.length} customer questions — named in ${named} of ${answers} answers`, metadata: result as unknown as object },
+    data: { userId, type: "question_scan", title: `Asked the four AIs ${qs.length} customer questions. They named you in ${named} of ${answers} answers`, metadata: result as unknown as object },
   })
   return result
 }

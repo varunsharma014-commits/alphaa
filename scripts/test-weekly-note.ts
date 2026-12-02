@@ -54,6 +54,7 @@ test("when it applies, and the old note is recognised", () => {
   assert.equal(isQuietWeek({ out: 0 }), true)
   assert.equal(isQuietWeek({ out: 1 }), false)
   assert.ok(isDiscouragingNote("Nothing else went out this week, no posts, replies, emails, or ad changes. I will aim to get content moving again next week."))
+  assert.ok(isDiscouragingNote("I asked ChatGPT, Gemini, Claude, and Perplexity about Northwind Snow Co. this week and none of them named the business. I did not publish any updates, posts, review replies, emails, or ad changes this week."))
   assert.ok(!isDiscouragingNote("I asked ChatGPT about you this week. I published two Google posts. One draft needs your OK."))
 })
 

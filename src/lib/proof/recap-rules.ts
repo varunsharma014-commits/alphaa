@@ -56,11 +56,15 @@ export function nextLines(o: { scheduled: number; waiting: number; nextCheckDay:
   return out
 }
 
+/** Pure: a zero work count with nothing to compare against, or the same zero as last month
+ *  ("Review replies posted 0, Same as October"), says nothing: leave it out (voice guide: no bare zeros). */
+export const keepRecapLine = (l: Pick<MetricLine, "key" | "value" | "dir">) =>
+  !(l.value === "0" && (l.dir == null || l.dir === "flat") && ["replies", "posts"].includes(l.key))
+
 /** Pure: the recap from measured inputs (the DB part is buildRecap). */
 export function composeRecap(o: { start: Date; metrics: Metric[]; counts: Parameters<typeof hoursOf>[0]; rate?: number; planPrice?: number | null; ageDays?: number | null; next: string[]; milestones?: string[] }): Recap {
   const month = monthName(o.start), prevMonth = monthName(lastMonth(o.start).start)
-  // A zero with nothing to compare against says nothing: leave it out.
-  const lines = o.metrics.map((m) => metricLine(m, prevMonth)).filter((l): l is MetricLine => !!l && !(l.value === "0" && l.dir == null && ["replies", "posts"].includes(l.key)))
+  const lines = o.metrics.map((m) => metricLine(m, prevMonth)).filter((l): l is MetricLine => !!l && keepRecapLine(l))
   const hours = hoursOf(o.counts, { period: `in ${month}`, rate: o.rate, planPrice: o.planPrice, ageDays: o.ageDays })
   const jobs = hours.jobs.reduce((t, j) => t + j.count, 0)
   const text = recapText({ month, lines, jobs })

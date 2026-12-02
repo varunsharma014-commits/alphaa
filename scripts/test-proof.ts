@@ -11,7 +11,7 @@ import {
   milestonesDue, NOT_MEASURED, pickStrip, listingRatingOf, ratingAsOf, recapDue, recapText, rivalDropped, sumTallies,
   type Baseline, type Had, type MilestoneState, type Parts,
 } from "../src/lib/proof/rules"
-import { composeRecap, nextLines, recapMetrics } from "../src/lib/proof/recap-rules"
+import { composeRecap, keepRecapLine, nextLines, recapMetrics } from "../src/lib/proof/recap-rules"
 import { day90Subject, guaranteeText, type Day90 } from "../src/lib/proof/day90-rules"
 import { GUARANTEE_LINE } from "../src/lib/offer-copy"
 
@@ -443,3 +443,9 @@ async function main() {
 }
 
 main().catch((e) => { console.error(e); process.exit(1) })
+
+// 2026-12-02: a zero work count that matches last month is left out (stored rows too).
+assert.equal(keepRecapLine({ key: "replies", value: "0", dir: "flat" }), false)
+assert.equal(keepRecapLine({ key: "posts", value: "0", dir: "down" }), true)
+assert.equal(keepRecapLine({ key: "ai", value: "0 of 40", dir: "flat" }), true)
+console.log("keepRecapLine OK")

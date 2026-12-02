@@ -59,4 +59,4 @@ export function quietWeekNote(f: QuietFacts): string {
 }
 
 /** Older stored notes written before this rule (shown on Monday reports): recognised so the newest one can be replaced. */
-export const isDiscouragingNote = (text: string) => /nothing (else )?(went out|was published|changed)|no posts, replies|get content moving|quiet week/i.test(text)
+export const isDiscouragingNote = (text: string) => /nothing (else )?(went out|was published|changed)|no posts, replies|get content moving|quiet week|(did not|didn['’]t) publish any/i.test(text)

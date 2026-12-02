@@ -111,7 +111,7 @@ function ledgerBase(type: string, title: string, meta: Record<string, unknown>):
     case REVIEW_DRAFT: return title
     case "post_draft": return meta.status === "published" && meta.auto ? title.replace(/^Drafted a post/, "Wrote and published a post") : title.replace(/^Drafted a post/, "Wrote a new post for you")
     case "draft_written": return title
-    case "question_scan": return title
+    case "question_scan": return title.replace(/ — named in /, ". They named you in ") // rows before 2026-12-02 had a dash
     case "visibility_scan": return "Checked whether ChatGPT, Gemini, Claude and Perplexity name you"
     case "citation_scan": return "Found the pages AI reads before it names a business like yours"
     case "site_check": return "Read your website the way AI does"

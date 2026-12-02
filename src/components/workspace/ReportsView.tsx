@@ -35,8 +35,8 @@ function WeekBody({ w }: { w: ReportWeek }) {
         <StatRow min={130}>
           {shown.map((c) => <StatTile key={c.key} soft label={cap(w.counts[c.key] === 1 ? c.one : c.many)} value={w.counts[c.key]} />)}
         </StatRow>
-      ) : (
-        <p className="ax-p">I ran your checks and worked on fixes that week. Nothing new needed to go out.</p>
+      ) : w.summary ? null : (
+        <p className="ax-p">I ran your checks and worked on fixes that week.</p>
       )}
       {w.ai.length > 0 && (
         <div>

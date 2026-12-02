@@ -8,7 +8,8 @@ import { partsAtStart, partsNow } from "./measure"
 import { PLAN_PRICES } from "@/lib/constants"
 import { isComped } from "@/lib/billing"
 import { planKeyOf } from "@/lib/billing-summary"
-import { ageDays, diffEngines, diffSince, gateHours, mergeParts, pickStrip, PART_KEYS, SINCE_MIN_DAYS, type Baseline, type Hours, type HoursCtx, type PartKey, type Parts, type SinceRow } from "./rules"
+import { ageDays, diffEngines, diffSince, gateHours, mergeParts, pickStrip, PART_KEYS, SINCE_MIN_DAYS, type Baseline, type Hours, type HoursCtx, type MetricLine, type PartKey, type Parts, type SinceRow } from "./rules"
+import { keepRecapLine } from "./recap-rules"
 
 export const BASELINE = "baseline"
 /** Parts with no measurement yet are looked for again at most this often… */
@@ -146,9 +147,11 @@ export async function hoursCtx(userId: string, at = new Date()): Promise<HoursCt
   return { planPrice: key ? PLAN_PRICES[key].monthly : null, ageDays: ageDays(started, at.getTime()) }
 }
 
-/** A stored recap's hours, re-judged with today's rules (rows saved before 2026-12-01 carry the old dollar line). */
-export async function gateStoredHours<T extends { key: string; hours: Hours }>(userId: string, recap: T): Promise<T> {
+/** A stored recap's hours, re-judged with today's rules (rows saved before 2026-12-01 carry the old dollar line),
+ *  and its rows re-filtered (rows saved before 2026-12-02 kept "0, Same as October" work counts). */
+export async function gateStoredHours<T extends { key: string; hours: Hours; lines?: MetricLine[] }>(userId: string, recap: T): Promise<T> {
   const [y, m] = recap.key.split("-").map(Number)
   const end = Number.isFinite(y) && Number.isFinite(m) ? new Date(Date.UTC(y, m, 1)) : new Date()
-  return { ...recap, hours: gateHours(recap.hours, await hoursCtx(userId, end).catch(() => ({}))) }
+  const lines = Array.isArray(recap.lines) ? { lines: recap.lines.filter(keepRecapLine) } : {}
+  return { ...recap, ...lines, hours: gateHours(recap.hours, await hoursCtx(userId, end).catch(() => ({}))) }
 }
