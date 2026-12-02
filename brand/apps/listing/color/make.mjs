@@ -13,7 +13,7 @@ import { orbSvg } from "../../../color/orb.mjs"
 
 const here = path.dirname(fileURLToPath(import.meta.url))
 const P = (f) => path.join(here, f)
-for (const d of ["shopify", "webflow", "icons", "src/html"]) await mkdir(P(d), { recursive: true })
+for (const d of ["shopify", "webflow", "wix", "icons", "src/html"]) await mkdir(P(d), { recursive: true })
 
 const PILLS = `<div class=pills><span class="pill mk">Social media</span><span class="pill ct">Content</span><span class="pill se">SEO &amp; AI search</span><span class="pill em">Email</span><span class="pill ad">Ads<small>· early access</small></span></div>`
 const LOCK = `<div class=lock><span class=orb></span>alphaa</div>`
@@ -25,7 +25,7 @@ const PLANS = `<div class=plans>
 <div class="plan rec"><h3>Pro</h3><div class=pr>$499<small>/month</small></div><span class="badge pill em">Everything except ads</span><ul><li>Starter, plus social media posts</li><li>Google Business posts and review replies</li><li>Email to your customers</li><li>4 blog posts a month</li></ul></div>
 <div class=plan><h3>Growth</h3><div class=pr>$799<small>/month</small></div><span class="badge pill ad">Early access</span><ul><li>Pro, plus Google or Meta ads</li><li>Within the monthly limit you set</li></ul></div></div>`
 
-const W = { shopify: [1600, 900, { pad: "90px", gap: "60px", lw: "500px", h: "62px", s: "22px", ww: "1080px", bleed: "130px" }], webflow: [1280, 846, { pad: "60px", gap: "40px", lw: "390px", h: "48px", s: "18px", ww: "880px", bleed: "90px" }] }
+const W = { shopify: [1600, 900, { pad: "90px", gap: "60px", lw: "500px", h: "62px", s: "22px", ww: "1080px", bleed: "130px" }], webflow: [1280, 846, { pad: "60px", gap: "40px", lw: "390px", h: "48px", s: "18px", ww: "880px", bleed: "90px" }], wix: [1600, 1200, { pad: "90px", gap: "56px", lw: "500px", h: "62px", s: "23px", ww: "1080px", bleed: "130px" }] }
 const FRAMES = [
   // Shopify App Store (no prices)
   { m: "shopify", id: "alphaa-shopify-feature", blend: true, h: "Your AI <span>marketing agent</span>", sub: "Social, content, SEO &amp; AI search and email, done every week for your store. You approve.", pills: true, shot: "briefing" },
@@ -39,8 +39,18 @@ const FRAMES = [
   { m: "webflow", id: "alphaa-webflow-3", tone: "ct", tag: "Content", h: "Pages AI and Google <span>look for</span>", sub: "Drafted from real searches and what’s working in your niche, then published to your Webflow CMS.", shot: "research" },
   { m: "webflow", id: "alphaa-webflow-4", tone: "em", h: "Three plans, <span>month to month</span>", sub: "Cancel online in a minute.", plans: true },
 ]
+// Wix App Market (4:3, at least 1200x900, no prices: Wix shows the plans itself)
+FRAMES.push(
+  { m: "wix", id: "alphaa-wix-1", blend: true, h: "Your AI <span>marketing agent</span>", sub: "I check what the AIs say about your business every week and write the pages that get you named. You approve.", shot: "briefing" },
+  { m: "wix", id: "alphaa-wix-2-ai-answers", tone: "ad", tag: "AI search", h: "See what <span>ChatGPT, Gemini, Claude and Perplexity</span> say", sub: "Who named you, who they named instead, and the pages I’m writing so they name you.", shot: "briefing" },
+  { m: "wix", id: "alphaa-wix-3-content", tone: "ct", tag: "Content", h: "Blog posts your customers <span>search for</span>", sub: "Drafted from real searches, each with its source. Published to your Wix blog when you approve.", shot: "research" },
+  { m: "wix", id: "alphaa-wix-4-social", tone: "mk", tag: "Social media · Pro", h: "Posts ready to publish <span>in one tap</span>", sub: "Written and designed in your voice, with your logo and colours.", shot: "social" },
+)
+// ONLY=wix renders one marketplace and leaves the icons and the preview sheet alone.
+const ONLY = process.env.ONLY
 const out = []
 for (const f of FRAMES) {
+  if (ONLY && f.m !== ONLY) continue
   const [w, h, v] = W[f.m]
   const vars = Object.entries(v).map(([k, x]) => `--${k}:${x}`).join(";")
   const right = f.plans ? PLANS : win(f.shot, "alphaa.app/dashboard")
@@ -58,6 +68,7 @@ for (const f of FRAMES) {
   console.log("ok", f.m, f.id)
 }
 
+if (ONLY) process.exit(0)
 // Icons: the orb on white (square app icon). 900px must stay under 50KB (Webflow form).
 for (const s of [1200, 900, 512, 256]) {
   const svg = Buffer.from(orbSvg({ size: s, bg: "#ffffff", scale: 0.72 }))

@@ -5,8 +5,8 @@
 > - **Plans:** social posting is on Pro ($499/mo) and up; ads are Growth ($799/mo). The "$499
 >   Growth plan" wording below is from 2026-11-17.
 > - **Legal entity:** use ONE name on every application. The docs use **9629033 Canada INC** (as on
->   alphaa.app/privacy). The Meta Data Handling draft used "18355355 Canada Inc.": OWNER MUST
->   CONFIRM which is right and fix the other (`docs/meta-app-review-submission.md` "Legal entity").
+>   alphaa.app/privacy). Confirmed by Varun 2026-12-02: 9629033 Canada Inc. everywhere
+>   (the 2026-11-19 Meta Data Handling answer said "18355355 Canada Inc." and needs correcting there).
 > - **Meta round 1 = exactly five permissions** (`pages_show_list`, `pages_read_engagement`,
 >   `pages_manage_posts`, `instagram_basic`, `instagram_content_publish`). `business_management`
 >   and the ads permissions are round 2. The Login configuration in `META_LOGIN_CONFIG_ID` must

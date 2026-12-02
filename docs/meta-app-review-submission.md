@@ -167,19 +167,13 @@ Page through a portfolio (most agencies, many small businesses).
    (Page → Settings → Page access).
 Record which result happened, the date and the tester, in this section.
 
-## Legal entity: ONE name everywhere (owner must confirm)
+## Legal entity: ONE name everywhere (confirmed)
 
-Two names were in use: **"18355355 Canada Inc."** (this file's Data Handling draft, and what the
-2026-11-19 submission listed as the responsible entity) and **"9629033 Canada INC"** (the published
-privacy policy, the LinkedIn applications, `docs/growth-platform-applications.md`). Meta compares
-the entity in Data Handling with the privacy policy and Business Verification.
-
-This file now uses **9629033 Canada INC** throughout, because that is what alphaa.app/privacy
-publishes today. **OWNER MUST CONFIRM which corporation operates Alphaa.** If it is 18355355 Canada
-Inc., change the privacy policy (sections 11 and the contact block), Terms, and the LinkedIn
-applications to that name before resubmitting, and change it back here. Also confirm the verified
-business on the Meta app (portfolio "GT", 574311160209067) is, or is owned by, that same
-corporation; if "GT" is a different legal entity, say so in the Data Handling answer.
+**9629033 Canada Inc.** operates Alphaa (Varun, 2026-12-02: "9629033 Canada inc everywhere"). Use
+it in Data Handling, Business Verification answers, LinkedIn, Shopify, Wix and Google. The
+2026-11-19 Meta submission listed "18355355 Canada Inc.": correct it in Data Handling when round 1
+comes back or round 2 is filed. If the verified business on the Meta app (portfolio "GT",
+574311160209067) is a different legal entity, say so in the Data Handling answer.
 
 ## Per permission
 
@@ -417,9 +411,7 @@ anchor `#meta-data-deletion`, and sections 4, 8, 11).
 
 **Who is responsible for the Platform Data?**
 9629033 Canada INC (operating as Alphaa), 1000 Innovation Drive, Suite 500, Kanata, ON
-K2K 3E7, Canada (name and address as on the privacy page). **OWNER MUST CONFIRM** (see "Legal
-entity" above): the 2026-11-19 submission said 18355355 Canada Inc.; the answer here, the privacy
-policy and Business Verification must all carry the same corporation. The app is under the GT
+K2K 3E7, Canada (name and address as on the privacy page). Confirmed by Varun 2026-12-02 (the 2026-11-19 submission said 18355355 Canada Inc.; correct it there). The app is under the GT
 business portfolio (574311160209067): confirm how GT relates to that corporation.
 
 **Do you have data processors or service providers with access to Platform Data?** Yes:

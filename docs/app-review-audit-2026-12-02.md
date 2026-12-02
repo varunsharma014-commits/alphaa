@@ -178,4 +178,4 @@ test-wp-connect, test-meta-callbacks, test-meta-insights, test-team. The plugin 
   the 7 listing blockers (release a version, images, company info, 3 contact emails + phone,
   category, keywords), reviewer login, video.
 - **Legal name**: Shopify and the site say "9629033 Canada INC"; older Meta/LinkedIn docs say
-  "18355355 Canada Inc.". Varun picks one.
+  "18355355 Canada Inc.". DECIDED 2026-12-02: 9629033 Canada Inc. everywhere.
