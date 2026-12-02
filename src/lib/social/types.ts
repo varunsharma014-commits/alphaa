@@ -40,6 +40,8 @@ export type SocialAccount = {
   extra?: Record<string, string>
   status: "active" | "expired"
   connectedAt: string
+  /** When name and picture were last read from the platform (every connect / reconnect). LinkedIn member profiles may be kept 8 weeks unless refreshed (lib/social/linkedin-retention.ts). */
+  profileAt?: string | null
 }
 
 /**

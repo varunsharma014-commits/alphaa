@@ -3,6 +3,7 @@
 import { agent, type Block, type Chip, type Message } from "@/lib/agent/types"
 import { imageUrl } from "@/lib/images"
 import { statsLine } from "@/lib/social/stats"
+import { ownerError } from "@/lib/social/errors"
 import { PLATFORM_NAME, PROVIDER_NAME, PROVIDERS, providerConfigured, type SocialAccount, type SocialPost } from "@/lib/social/types"
 
 const op = (body: Record<string, string>, label: string, primary = false): Chip => ({ label, primary, action: { type: "agent-op", endpoint: "social", body } })
@@ -43,8 +44,9 @@ export function socialMessages(o: { growth: boolean; accounts: SocialAccount[]; 
     for (const p of open) {
       const meta = p.status === "draft" ? "needs your OK" : p.status === "scheduled" ? `scheduled ${when(p.scheduledFor)}` : p.status === "partial" ? "posted to some accounts" : "didn’t post · tap Try again"
       const blocks: Block[] = [{ kind: "doc", title: p.title ?? "Social post", meta: `${meta} · ${where(p)}`, text: p.text, image: p.imageId ? imageUrl(p.imageId) : undefined, square: true }]
+      // A result stored before 2026-12-02 can hold the platform's raw text: only an owner sentence is shown.
       const errs = (p.results ?? []).filter((r) => !r.ok)
-      if (errs.length) blocks.push({ kind: "text", text: errs.map((r) => `${PLATFORM_NAME[r.platform]}: ${r.error}`).join(" · ") })
+      if (errs.length) blocks.push({ kind: "text", text: errs.map((r) => `${PLATFORM_NAME[r.platform]}: ${ownerError(r.error ?? "", PLATFORM_NAME[r.platform])}`).join(" · ") })
       const chips: Chip[] =
         p.status === "draft" ? [op({ op: "approve", id: p.id }, p.scheduledFor ? `Approve for ${when(p.scheduledFor)}` : "Approve", true), op({ op: "post_now", id: p.id }, "Post now"), op({ op: "delete", id: p.id }, "Delete")]
           : p.status === "scheduled" ? [op({ op: "post_now", id: p.id }, "Post now instead"), op({ op: "unschedule", id: p.id }, "Stop"), op({ op: "delete", id: p.id }, "Delete")]

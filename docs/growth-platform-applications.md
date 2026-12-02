@@ -29,7 +29,18 @@
 >   by a super admin. Advertising API Standard tier is requested by support ticket.
 > - **TikTok and X are not offered** (owner decisions 2026-11-28 and 2026-11-18); their rows below
 >   are history.
-> - **Graph API:** posting and stats use `v24.0` (`src/lib/social/graph-version.ts`).
+> - **Graph API:** posting and stats use `v24.0`; ads, lead forms, the Conversions API and the Ad
+>   Library use the Marketing version `v26.0` (both in `src/lib/social/graph-version.ts`;
+>   `META_GRAPH_VERSION` / `META_ADS_GRAPH_VERSION` override them).
+> - **Google Ads: the main path is a manager link** (since 2026-11-29). The owner types their
+>   Google Ads account ID, Alphaa's manager account (664-083-6362) sends a link request, the owner
+>   accepts it in Google Ads. The owner does not sign in to Google for ads and no token of theirs
+>   is stored. The owner's own Google sign in (`adwords` scope) is the second path only. Where
+>   section 1 or the "access granted" notes below say otherwise, `docs/google-ads-design.md` and
+>   `docs/ads-agency-access.md` are right. Alphaa is still a software tool, not a media buying
+>   agency: it never pays for media and every campaign is approved by the owner.
+> - **Canva:** the default login no longer asks for the two brand template scopes (section
+>   "Canva" below).
 
 Drafted 2026-11-17. Ads and social posting for the Growth plan ($499/mo) can't go live until
 these are approved. Each one is submitted from the account that owns it (see the account
@@ -45,16 +56,26 @@ Shared facts used in every form:
 
 ---
 
-## 1. Google Ads API: developer token (Basic access)
+## 1. Google Ads API access (Basic)
 
-Where: Google Ads **manager account (MCC)** → Admin → API Center → apply for Basic access.
-Needs first: a manager account owned by Alphaa, and the Google Cloud project that will hold
-the OAuth client (add scope `https://www.googleapis.com/auth/adwords`; it's a sensitive
-scope, so the OAuth consent screen needs re-verification).
+**Corrected 2026-12-02.** This section was drafted on 2026-11-17, before access was granted and
+before the manager link was built. What is true now:
+- Access is per Google Cloud project (`alphaa-497512`, Basic, granted 2026-11-18). There is no
+  developer token to apply for any more.
+- Alphaa HAS a manager account (664-083-6362) and uses it: the main way a customer's account is
+  reached is a manager link the owner accepts in Google Ads (Admin → Access and security →
+  Managers). Env `GADS_MANAGER_CUSTOMER_ID` turns it on. See `docs/ads-agency-access.md`.
+- The owner's own Google sign in (scope `https://www.googleapis.com/auth/adwords`, a sensitive
+  scope, verification submitted 2026-11-18) is the second path, for owners who can't or won't
+  accept a manager link.
+- The current text for Google's review is `docs/google-ads-design.md`. Use that, not the paste
+  below, for any new form.
 
-**Company type:** Advertiser tools / third-party tool for advertisers (not an agency).
+**Company type / tool type:** full service tool (creation, management and reporting) for external
+advertisers. On the main path Alphaa acts as a manager with access the advertiser granted. It is
+a software tool, not a media buying agency.
 
-**Intended use (paste):**
+**Intended use (the 2026-11-17 draft, kept as history; it describes only the sign in path):**
 > Alphaa is an AI marketing agent for small local businesses. With the business owner's
 > OAuth consent, Alphaa connects to the owner's own Google Ads account and: (1) researches
 > keywords and drafts Search campaigns, ad groups, responsive search ads and negative keyword
@@ -68,11 +89,11 @@ scope, so the OAuth consent screen needs re-verification).
 
 **API services used:** GoogleAdsService (search/reporting), CampaignService,
 CampaignBudgetService, AdGroupService, AdGroupAdService, AdGroupCriterionService,
-KeywordPlanIdeaService, ConversionActionService, CustomerService (list accessible customers).
+KeywordPlanIdeaService, ConversionActionService, CustomerService (list accessible customers),
+CustomerClientLinkService (send, check and end the manager link, from Alphaa's manager account).
 
-**Design doc:** Google asks for one. Attach a 1–2 page PDF: the flow above plus 3
-screenshots (connect Google Ads → paused campaign preview → approve budget). I can produce
-it once the ads screens exist.
+**Design doc:** written: `docs/google-ads-design.md` (manager link first, then the sign in path,
+with the screenshots it lists).
 
 ---
 
@@ -140,7 +161,7 @@ domain and Page verification by a super admin. Script, test credentials line and
 
 ## Order and timing (typical, not promised)
 1. Meta Business Verification (often days to 2 weeks), then App Review (often 1–3 weeks).
-2. Google Ads Basic access (often a few business days to 2 weeks after the design doc).
+2. Google Ads Basic access: granted 2026-11-18 (see "Google Ads API: access granted" below).
 3. LinkedIn Community Management (varies; can take weeks).
 
 When an approval lands: build that feature's screens, record the screencast if the review
@@ -176,7 +197,7 @@ Founders see what Alphaa did for each brand and the AI tokens it used at
 `{"claude-opus-5-5":[in,out],"claude-sonnet-4-6":[in,out]}` in dollars per million tokens.
 
 ## Canva (2026-11-18)
-Create a Connect API integration at canva.com/developers → Your integrations → Create. Redirect URL: `https://alphaa.app/api/canva/callback` (local testing needs `http://127.0.0.1:3000/api/canva/callback`, not localhost). Scopes: `design:meta:read design:content:read design:content:write asset:read asset:write brandtemplate:meta:read brandtemplate:content:read profile:read`. Set `CANVA_CLIENT_ID` and `CANVA_CLIENT_SECRET` on Railway. Until Canva reviews and makes the integration public, only the creating account's team can connect. Brand template autofill needs a Canva plan with brand templates.
+Create a Connect API integration at canva.com/developers → Your integrations → Create. Redirect URL: `https://alphaa.app/api/canva/callback` (local testing needs `http://127.0.0.1:3000/api/canva/callback`, not localhost). Scopes: `design:meta:read design:content:read design:content:write asset:read asset:write profile:read` (the default since 2026-12-02). The two brand template scopes (`brandtemplate:meta:read brandtemplate:content:read`) are for Canva Enterprise and are left out of the first submission; to turn "Use my brand template" on later, tick both in the portal and set `CANVA_SCOPES` on Railway to the full list (`src/lib/canva/scopes.ts`). Set `CANVA_CLIENT_ID` and `CANVA_CLIENT_SECRET` on Railway. Until Canva reviews and makes the integration public, only the creating account's team can connect. Brand template autofill needs a Canva plan with brand templates.
 
 ## What's working in your niche
 Needs `DATAFORSEO_LOGIN` / `DATAFORSEO_PASSWORD` (set; YouTube results). Instagram comes through Meta's own API once round 2 is approved (`instagram_manage_insights` for rivals, Public Content Access + `META_HASHTAG_SEARCH=1` for hashtags). Optional `META_AD_LIBRARY_TOKEN` (Meta developer account with identity confirmed, facebook.com/ads/library/api; long-lived user token, rotate ~60 days). Outside the EU/UK the Ad Library API returns only political/issue ads.
@@ -197,7 +218,8 @@ No new keys. The GA4 realtime check needs the `analytics.readonly` scope (founde
 - Google dropped developer tokens: API access is now per Cloud project (Cloud Console → Google Ads API → Access levels).
 - Project alphaa-497512: Google Ads API enabled; Explorer, then **Basic** granted the same minute (15,000 production ops/day, full API incl. campaign management). Standard (unlimited) = separate application, ~10-15 business days.
 - Manager account JGJ (664-083-6362, varunsharma014@gmail.com) exists; its old API Center token (test level, company 9629033 Canada Inc / growthturbine.com) is no longer needed.
-- Still to do when building: add scope https://www.googleapis.com/auth/adwords to the OAuth consent screen (sensitive scope → Google verification of the consent screen).
+- Since 2026-11-29 that manager account is how customers connect: Alphaa sends a manager link request to the Google Ads account ID the owner types, the owner accepts it in Google Ads, and every call uses the manager login with `login-customer-id` = the manager account (`GADS_MANAGER_CUSTOMER_ID`; `docs/ads-agency-access.md`). Not yet run end to end with a real invitation.
+- The `https://www.googleapis.com/auth/adwords` scope on the OAuth consent screen (sensitive, verification submitted 2026-11-18) is only needed for the second path, "Sign in with Google instead".
 
 ## Brand library: Google Drive + Dropbox (built 2026-11-18)
 Owners link a brand book (PDF), photos and videos from Google Drive or Dropbox ("Your brand & voice" → "Your brand library"). We store links, a ≤400px preview, tags and a one-line description, never the files. Both buttons stay hidden until their keys exist.

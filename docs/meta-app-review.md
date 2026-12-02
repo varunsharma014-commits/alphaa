@@ -6,8 +6,9 @@ business (a Growth-plan account) that owns a Facebook Page, a linked Instagram p
 account, an ad account and a pixel. Checked against developers.facebook.com on 2026-11-18.
 Updated 2026-12-02 for the current UI (Social Studio) and the review findings. Graph version for
 posting and stats: `v24.0` (`src/lib/social/graph-version.ts`); "v27.0" is not a listed version
-(newest listed on 2026-12-02: v26.0), and `src/lib/metaads/graph.ts` still has to be corrected
-before the ads round.
+(newest listed on 2026-12-02: v26.0). Ads calls (`src/lib/metaads/graph.ts`), the Conversions API
+and the Ad Library use the Marketing version from the same file, `v26.0`
+(`META_ADS_GRAPH_VERSION` overrides it).
 
 **Round 1 = five permissions only** (`pages_show_list`, `pages_read_engagement`,
 `pages_manage_posts`, `instagram_basic`, `instagram_content_publish`). The submission pack, the

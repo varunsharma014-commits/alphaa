@@ -14,7 +14,10 @@ import type { ContentSnapshot, MetaInput, PublishInput, PublishResult, SiteConne
 // SEO:       https://shopify.dev/docs/apps/build/marketing-analytics/optimize-storefront-seo
 //            (metafields namespace "global", keys "title_tag"/"description_tag", type single_line_text_field)
 
-export const SHOPIFY_API_VERSION = "2026-07" // latest stable per https://shopify.dev/docs/api/usage/versioning
+// Latest stable on https://shopify.dev/docs/api/usage/versioning (checked 2026-12-02; 2027-01 is the
+// release candidate). The queries and mutations here were checked against the 2026-10 reference.
+// Shop.billingAddress is marked deprecated there but still answers (shopifyProfile is best effort).
+export const SHOPIFY_API_VERSION = "2026-10"
 export const SHOPIFY_SCOPES = "read_content,write_content"
 const TIMEOUT = 20_000
 const SHOP_RE = /^[a-z0-9][a-z0-9-]*\.myshopify\.com$/
@@ -155,6 +158,19 @@ async function persistTokens(shop: string, tokenEnc: string) {
   }
 }
 
+/** Save a config value (the blog found or made at the first post) on every settings row connected to this shop. */
+async function persistConfig(shop: string, patch: Record<string, string>) {
+  const { db } = await import("@/lib/db")
+  const rows = await db.mockActivity.findMany({
+    where: { type: "agent_settings", metadata: { path: ["site", "config", "shop"], equals: shop } },
+  })
+  for (const row of rows) {
+    const meta = (row.metadata ?? {}) as { site?: SiteConnection }
+    if (!meta.site || meta.site.platform !== "shopify") continue
+    await db.mockActivity.update({ where: { id: row.id }, data: { metadata: { ...meta, site: { ...meta.site, config: { ...meta.site.config, ...patch } } } as object } })
+  }
+}
+
 // ---------- GraphQL ----------
 
 type UserError = { field?: string[] | null; message: string }
@@ -193,6 +209,41 @@ async function storeUrl(shop: string, token: string): Promise<string> {
   return clean(d.shop.primaryDomain?.url || d.shop.url || `https://${shop}`)
 }
 
+type BlogNode = { id: string; handle: string; title?: string }
+
+/** The blog posts go to: "news" (Shopify's default), else "blog", else the first one. Null = the store has none. */
+export function pickBlog<B extends BlogNode>(blogs: B[]): B | null {
+  return blogs.find((b) => b.handle === "news") ?? blogs.find((b) => b.handle === "blog") ?? blogs[0] ?? null
+}
+
+/** What goes to blogCreate when a store still has no blog at its first post (write_content covers Blog). */
+export const NEW_BLOG = { title: "News" } as const
+
+/**
+ * The blog for a post. A store with no blog connects fine (blogId ""): the blog is looked up
+ * again at the first post, and only created then if the store still has none.
+ */
+async function ensureBlog(conn: SiteConnection, token: string): Promise<string> {
+  if (conn.config.blogId) return conn.config.blogId
+  const shop = conn.config.shop
+  const d = await gql<{ blogs: { nodes: BlogNode[] } }>(shop, token, `{ blogs(first: 50) { nodes { id handle } } }`)
+  let id = pickBlog(d.blogs.nodes)?.id
+  if (!id) {
+    const c = await gql<{ blogCreate: { blog: { id: string } | null; userErrors: UserError[] } }>(
+      shop,
+      token,
+      `mutation($blog: BlogCreateInput!) { blogCreate(blog: $blog) { blog { id handle } userErrors { field message } } }`,
+      { blog: NEW_BLOG },
+    )
+    check("add a blog to the store", c.blogCreate.userErrors)
+    id = c.blogCreate.blog?.id
+    if (!id) throw new Error("Shopify didn't add a blog to the store. In Shopify, go to Online Store → Blog posts → Manage blogs → Add blog, then try again.")
+  }
+  conn.config = { ...conn.config, blogId: id }
+  await persistConfig(shop, { blogId: id }).catch((e) => console.error("[shopify] could not save the blog", e instanceof Error ? e.message : e))
+  return id
+}
+
 /** After OAuth: find the store's public address and the blog posts should go to. */
 export async function shopifySetup(
   shop: string,
@@ -203,14 +254,13 @@ export async function shopifySetup(
       shop: { name: string; url: string; primaryDomain: { url: string } | null }
       blogs: { nodes: { id: string; handle: string; title: string }[] }
     }>(shop, accessToken, `{ shop { name url primaryDomain { url } } blogs(first: 50) { nodes { id handle title } } }`)
-    const blogs = d.blogs.nodes
-    const blog = blogs.find((b) => b.handle === "news") ?? blogs.find((b) => b.handle === "blog") ?? blogs[0]
-    if (!blog) return { error: "Your Shopify store has no blog yet. In Shopify, go to Online Store → Blog posts → Manage blogs → Add blog, then connect again." }
+    // No blog yet is fine: the store still connects, and the blog is added with the first post (ensureBlog).
+    const blog = pickBlog(d.blogs.nodes)
     return {
       siteUrl: clean(d.shop.primaryDomain?.url || d.shop.url || `https://${shop}`),
       label: shop,
       name: d.shop.name?.trim() || shop,
-      config: { shop, blogId: blog.id },
+      config: { shop, blogId: blog?.id ?? "" },
     }
   } catch (e) {
     return { error: e instanceof Error ? e.message : "Couldn't read your Shopify store." }
@@ -362,9 +412,8 @@ export const shopify: SiteConnector = {
     const note = input.jsonld?.length ? "Shopify's theme adds its own structured data; the extra schema wasn't added." : undefined
 
     if (input.kind === "post") {
-      if (!conn.config.blogId) throw new Error("No Shopify blog is linked. Please reconnect your store.")
       const article: Record<string, unknown> = {
-        blogId: conn.config.blogId,
+        blogId: await ensureBlog(conn, token),
         title: input.title,
         body: input.html,
         isPublished: true,

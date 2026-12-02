@@ -41,6 +41,28 @@ const spec = (o: Partial<CampaignSpec> = {}): CampaignSpec => ({
 })
 
 async function main() {
+  await test("one Graph version file: ads use the Marketing version, nothing is hard-coded", async () => {
+    const { readdirSync, readFileSync, statSync } = await import("node:fs")
+    const { join } = await import("node:path")
+    const v = await import("../src/lib/social/graph-version")
+    const g = await import("../src/lib/metaads/graph")
+    const t = await import("../src/lib/tracking-events")
+    assert.equal(v.META_ADS_GRAPH_VERSION, process.env.META_ADS_GRAPH_VERSION ?? "v26.0")
+    assert.equal(g.G, v.META_ADS_GRAPH, "ads calls")
+    assert.equal(g.GRAPH_VERSION, v.META_ADS_GRAPH_VERSION)
+    assert.equal(t.META_GRAPH, v.META_ADS_GRAPH, "the Conversions API")
+    assert.match(v.META_GRAPH, /^https:\/\/graph\.facebook\.com\/v\d+\.\d$/)
+    const hard: string[] = []
+    const walk = (dir: string) => {
+      for (const f of readdirSync(dir)) {
+        const p = join(dir, f)
+        if (statSync(p).isDirectory()) walk(p)
+        else if (/\.tsx?$/.test(f) && !p.endsWith("graph-version.ts") && /facebook\.com\/v\d+\.\d/.test(readFileSync(p, "utf8"))) hard.push(p)
+      }
+    }
+    walk("src")
+    assert.deepEqual(hard, [], "a Graph version typed outside lib/social/graph-version.ts")
+  })
   await test("deliveryFor: instant form = LEAD_GENERATION, ON_AD, promoted_object page_id", () => {
     const d = deliveryFor({ goal: "OUTCOME_LEADS", pageId: "p", pixelId: "px", website: "https://x.com" })
     assert.deepEqual(d, { optimization_goal: "LEAD_GENERATION", destination_type: "ON_AD", promoted_object: { page_id: "p" }, form: true })

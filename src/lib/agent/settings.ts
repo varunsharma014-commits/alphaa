@@ -24,6 +24,8 @@ export type AgentSettings = {
   site?: import("@/lib/connector/types").SiteConnection
   /** The Shopify store this website was installed from. Kept after an uninstall, so a reinstall finds the same website and the account is never offered Stripe (lib/connector/shopify-attach.ts). */
   shopifyShop?: string
+  /** What the Shopify install copied from the store onto the profile, so shop/redact can erase exactly that (lib/connector/shopify-redact-rules.ts). */
+  shopifyCopied?: import("@/lib/connector/shopify-redact-rules").ShopifyCopied
   /** The Alphaa script (/tag.js) ran on the owner's own site: last page load seen (lib/connector/script.ts). */
   tagSeen?: { at: string; host: string | null }
   /** Last "Check it's installed": was the script in the homepage HTML. */

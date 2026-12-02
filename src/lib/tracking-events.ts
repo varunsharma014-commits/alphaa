@@ -9,10 +9,12 @@ import { createHmac, timingSafeEqual } from "crypto"
 import { db } from "@/lib/db"
 import { decryptSecret } from "@/lib/checks/bing-webmaster"
 import type { Tracking } from "@/lib/tracking"
+import { META_ADS_GRAPH } from "@/lib/social/graph-version"
 
 export const EVENT_KINDS = ["phone", "email", "form", "hubspot", "typeform", "calendly", "test"] as const
 export type EventKind = (typeof EVENT_KINDS)[number]
-export const META_GRAPH = "https://graph.facebook.com/v21.0"
+// The Conversions API is part of the Marketing API: one version for it, in lib/social/graph-version.ts.
+export const META_GRAPH = META_ADS_GRAPH
 
 export type CapiResult = { ok: boolean; received?: number; error?: string; test?: boolean }
 

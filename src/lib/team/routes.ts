@@ -123,7 +123,7 @@ export const ROUTE_POLICY: Entry[] = [
   entry("POST", "/api/workspace/needs", "self"), // undo/handoff = publish; skip/unskip = connect; ads = ads (lib/needs.ts)
   entry("POST", "/api/workspace/trending", "create"), // look at trending in the niche again (paid data, max once a day)
   entry("POST", "/api/workspace/originality", "create"), // check a draft / rewrite flagged lines (an AI version)
-  entry("POST", "/api/workspace/promote", "ads"), // promote a post on Meta / LinkedIn (spends)
+  entry("POST", "/api/workspace/promote", "self"), // li_disconnect = connect; everything else spends = ads
   entry("POST", "/api/workspace/refresh", "self"), // draft/links/get = create; publish/schedule = publish
   entry("POST", "/api/workspace/restyle", "create"),
   entry("POST", "/api/workspace/review-ask", "self"), // link = settings; push (a draft in their email platform) = publish

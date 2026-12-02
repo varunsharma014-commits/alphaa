@@ -16,6 +16,7 @@ import { runAsUser } from "@/lib/usage"
 import { refreshPostStats, statsLine } from "@/lib/social/stats"
 import { audienceOf, metaGrants } from "@/lib/social/meta-stats"
 import { displayName } from "@/lib/display-name"
+import { ownerError } from "@/lib/social/errors"
 import { hasGrowth } from "@/lib/billing"
 
 const kicked = new Set<string>()
@@ -96,7 +97,7 @@ export async function getSocialData(user: User): Promise<SocialData> {
       result,
       resultBy,
       links: ok.filter((r) => r.url).map((r) => ({ label: PLATFORM_NAME[r.platform], url: r.url! })),
-      error: (p.results ?? []).find((r) => !r.ok)?.error ?? null,
+      error: ((r) => (r ? ownerError(r.error ?? "", PLATFORM_NAME[r.platform]) : null))((p.results ?? []).find((r) => !r.ok)),
       creative: creativeView(p.creative, imageUrl),
     }
   })

@@ -5,6 +5,7 @@ import { useCallback, useEffect, useState } from "react"
 import { askAlphaa, toast } from "@/lib/workspace/events"
 import type { AdRule, RuleMetric } from "@/lib/ad-rules/engine"
 import { Button, CopyButton, EmptyState, Field, Glyph, List, ListRow, Pill, SectionHeader, Segmented, Select, Sentence, Sheet, Skeleton, TextInput, TokenSelect, useConfirm } from "./ui"
+import { useCan } from "./role"
 import "./p3.css"
 
 // Three Ads sections that load their own data: Automations (the owner's ad rules: preset cards,
@@ -187,6 +188,8 @@ export function PromotePanel({ note }: { note?: string | null }) {
   const [notPolitical, setNotPolitical] = useState(true)
   const [busy, setBusy] = useState<string | null>(null)
   const [failed, setFailed] = useState(false)
+  const { confirm, node: confirmNode } = useConfirm()
+  const canConnect = useCan("connect")
   const load = useCallback(() => { setFailed(false); void call<PromoData>("/api/workspace/promote").then((x) => { setD(x); setFailed(!x); if (x?.defaults) { setDaily(x.defaults.daily); setDays(x.defaults.days) } }) }, [])
   useEffect(() => { load() }, [load])
   useEffect(() => { if (note) toast(note) }, [note])
@@ -246,6 +249,13 @@ export function PromotePanel({ note }: { note?: string | null }) {
           <Select value={d.linkedin.pick ?? ""} placeholder="Pick one" onChange={(e) => void post({ op: "li_pick", id: e.target.value }, "pick")} options={d.linkedin.accounts.map((a) => ({ value: a.id, label: a.name }))} />
         </Field>
       )}
+      {d.linkedin.connected && canConnect && (
+        <section className="ax-card x3-banner">
+          <Glyph name="link" size={18} />
+          <span>Your LinkedIn ad account is connected.</span>
+          <Button size="sm" variant="ghost" loading={busy === "li_disconnect"} onClick={async () => { if (await confirm({ title: "Disconnect LinkedIn Ads?", text: "I’ll pause any LinkedIn promotion that’s running, then give up my access to your LinkedIn ad account. Posting to LinkedIn stays as it is.", confirmLabel: "Disconnect", danger: true })) void post({ op: "li_disconnect" }, "li_disconnect") }}>Disconnect</Button>
+        </section>
+      )}
 
       {promos.length > 0 && (
         <List card label="Your promotions">
@@ -302,6 +312,7 @@ export function PromotePanel({ note }: { note?: string | null }) {
           </div>
         )}
       </Sheet>
+      {confirmNode}
     </div>
   )
 }

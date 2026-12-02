@@ -2,6 +2,9 @@
 //   CONNECTOR_SECRET=test-only-key npx tsx scripts/test-shopify-install.ts
 import assert from "node:assert/strict"
 import { readShopifyState, signShopifyState, sealShopifyPending, openShopifyPending } from "@/lib/connector/shopify-attach"
+import { readFileSync } from "node:fs"
+import { NEW_BLOG, pickBlog, SHOPIFY_API_VERSION } from "@/lib/connector/shopify"
+import { holdsShop, noteCopied, redactPlan } from "@/lib/connector/shopify-redact-rules"
 import { currentShopifySub, shopifyPlanFor, shopifyPlanNow, shopifyPricingUrl } from "@/lib/connector/shopify-billing"
 
 const KEY = "test-secret"
@@ -65,5 +68,55 @@ assert.equal(shopifyPlanFor(sub("Mystery", 0)), "starter", "unknown never grants
 // --- the plan page uses the app handle from shopify.app.toml ---
 delete process.env.SHOPIFY_APP_HANDLE
 assert.equal(shopifyPricingUrl(shop), "https://admin.shopify.com/store/bright-smile/charges/alphaa-ai-agent/pricing_plans")
+
+// --- a store with no blog still connects; the blog is picked (or made) at the first post ---
+{
+  assert.equal(pickBlog([]), null, "no blog = nothing picked, and no error")
+  assert.equal(pickBlog([{ id: "1", handle: "recipes" }, { id: "2", handle: "news" }])?.id, "2", "Shopify's default blog first")
+  assert.equal(pickBlog([{ id: "1", handle: "recipes" }, { id: "3", handle: "blog" }])?.id, "3")
+  assert.equal(pickBlog([{ id: "1", handle: "recipes" }])?.id, "1")
+  assert.deepEqual(NEW_BLOG, { title: "News" })
+  assert.equal(SHOPIFY_API_VERSION, "2026-10")
+  assert.ok(readFileSync("shopify-app/shopify.app.toml", "utf8").includes(`api_version = "${SHOPIFY_API_VERSION}"`), "the webhooks use the same API version as the code")
+}
+
+// --- shop/redact: erase the store's own data, never what the owner typed, never a plan paid another way ---
+{
+  const copied = { shop, websiteUrl: "brightsmile.com", businessName: "Bright Smile", city: "Ottawa", businessType: "Teeth whitening kits" }
+  const profile = { websiteUrl: "brightsmile.com", businessName: "Bright Smile", city: "Ottawa", businessType: "Teeth whitening kits" }
+  const settings = { shopifyShop: shop, shopifyCopied: copied, site: { platform: "shopify", config: { shop, blogId: "" } } }
+  const all = redactPlan(shop, profile, settings, { paidElsewhere: false })
+  assert.deepEqual(all.settings, ["site", "shopifyShop", "shopifyCopied"])
+  assert.deepEqual(all.profile, ["websiteUrl", "businessName", "city", "businessType"])
+
+  // the owner changed the name and city since: those stay
+  const edited = redactPlan(shop, { ...profile, businessName: "Bright Smile Dental", city: "Toronto" }, settings, { paidElsewhere: false })
+  assert.deepEqual(edited.profile, ["websiteUrl", "businessType"])
+
+  // paid through Stripe (or comped): the connection and markers go, the profile stays
+  const paid = redactPlan(shop, profile, settings, { paidElsewhere: true })
+  assert.deepEqual(paid.settings, ["site", "shopifyShop", "shopifyCopied"])
+  assert.deepEqual(paid.profile, [])
+
+  // a row from before the copies were noted: only the store's own myshopify address goes
+  const legacy = redactPlan(shop, { ...profile, websiteUrl: `https://${shop}/` }, { shopifyShop: shop }, { paidElsewhere: false })
+  assert.deepEqual(legacy, { settings: ["shopifyShop"], profile: ["websiteUrl"] })
+  assert.deepEqual(redactPlan(shop, profile, { shopifyShop: shop }, { paidElsewhere: false }).profile, [], "no note of what was copied = the profile is left alone")
+
+  // another store's request touches nothing here
+  const other = "other-store.myshopify.com"
+  assert.deepEqual(redactPlan(other, profile, settings, { paidElsewhere: false }), { settings: [], profile: [] })
+  assert.equal(holdsShop(other, profile, settings), false)
+  assert.equal(holdsShop(shop, profile, settings), true)
+  assert.equal(holdsShop(shop, { websiteUrl: shop }, {}), true)
+  // a WordPress connection on the same row is not a Shopify connection
+  assert.deepEqual(redactPlan(shop, profile, { shopifyShop: shop, site: { platform: "webflow", config: {} } }, { paidElsewhere: false }).settings, ["shopifyShop"])
+
+  // what the install notes
+  assert.equal(noteCopied(shop, undefined, {}), null, "nothing copied = nothing noted")
+  assert.deepEqual(noteCopied(shop, undefined, { city: "Ottawa" }), { shop, city: "Ottawa" })
+  assert.deepEqual(noteCopied(shop, { shop, businessName: "Bright Smile" }, { city: "Ottawa" }), { shop, businessName: "Bright Smile", city: "Ottawa" }, "a second install keeps the first note")
+  assert.deepEqual(noteCopied(shop, { shop: other, businessName: "Other" }, { city: "Ottawa" }), { shop, city: "Ottawa" }, "another store's note is not carried over")
+}
 
 console.log("shopify install + billing: all checks passed")

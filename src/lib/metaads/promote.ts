@@ -2,7 +2,7 @@
 // (so likes and comments stay on the post), built PAUSED. The owner turns it on with one tap,
 // inside the monthly limit and the ad-account allowance; it stops after the days they picked.
 //
-// Checked on developers.facebook.com, 2026-11-28 (Marketing API v27.0):
+// Checked on developers.facebook.com, 2026-11-28 (the version is set in lib/social/graph-version.ts, META_ADS_GRAPH_VERSION):
 // - Facebook post: POST /act_{id}/adcreatives  object_story_id = "<PAGE_ID>_<POST_ID>". If a
 //   creative already uses that post, Meta answers with the existing creative id.
 // - Instagram post: POST /act_{id}/adcreatives  object_id = <PAGE_ID>, instagram_user_id,

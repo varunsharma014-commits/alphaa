@@ -9,14 +9,15 @@
 import { createHash, createHmac, randomBytes, timingSafeEqual } from "crypto"
 import { enc, dec } from "@/lib/social/store"
 import { getCanvaAccount, saveCanvaAccount, removeCanvaAccount, type CanvaAccount } from "./store"
+import { canvaScopes, templateScopesGranted } from "./scopes"
 
 const API = "https://api.canva.com/rest/v1"
 const AUTH = "https://www.canva.com/api/oauth/authorize"
 const APP = () => process.env.NEXT_PUBLIC_APP_URL || "https://alphaa.app"
 export const CANVA_REDIRECT = () => `${APP()}/api/canva/callback`
 export const CANVA_PKCE_COOKIE = "alphaa_canva_pkce"
-// Every scope must also be ticked in the Canva Developer Portal (Scopes tab).
-export const CANVA_SCOPES = () => process.env.CANVA_SCOPES || "design:meta:read design:content:read design:content:write asset:read asset:write brandtemplate:meta:read brandtemplate:content:read profile:read"
+// The scope list lives in ./scopes.ts (brand template scopes are opt-in through CANVA_SCOPES).
+export const CANVA_SCOPES = () => canvaScopes()
 
 export const canvaConfigured = () => !!(process.env.CANVA_CLIENT_ID && process.env.CANVA_CLIENT_SECRET)
 
@@ -189,6 +190,8 @@ export type BrandTemplate = { id: string; title: string; thumbnail: string | nul
 
 /** True when the account can see brand templates. Any error = no access (skip quietly). */
 export async function hasBrandTemplates(userId: string): Promise<boolean> {
+  // Without both brand template permissions on this login there is nothing to ask Canva.
+  if (!templateScopesGranted((await getCanvaAccount(userId))?.scope)) return false
   try {
     await canvaApi(userId, "/brand-templates?limit=1")
     return true
