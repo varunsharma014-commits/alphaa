@@ -129,20 +129,18 @@ Varun to do:
   (`RESEND_WEBHOOK_SECRET`); `ADMIN_EMAILS`.
 - Mailchimp and Constant Contact app registration; Meta round 2; LinkedIn Ads API application.
 - Outreach domains: DNS for getalphaa.com / tryalphaa.com warm-up (Google Workspace limits to check).
-- App resubmissions (details: docs/app-review-audit-2026-12-02.md):
-  - Shopify (locked until 2026-12-15): Railway `SHOPIFY_APP_HANDLE` = `alphaa-ai-agent`; plan names
-    contain Starter / Pro / Growth; ask Shopify if a non-embedded app is OK; full run on a
-    development store (install signed out, pick a plan, change plan up and down, reinstall);
-    re-record; resubmit.
-  - Google: run `scripts/backfill-google-token-encryption.ts` once (dry run first); Cloud Console
-    scopes and branding; re-record the Ads video; send the Tool Change form; approve the privacy wording.
-  - Meta: Login configuration with exactly the 5 round-1 permissions; register the deauthorize and
-    data-deletion URLs; one legal name everywhere; re-record one video per permission.
-  - LinkedIn: new Community Management app (a rejected one can't be re-reviewed).
-  - Webflow: three live checks in the submission doc §7; re-record; resubmit.
-  - WordPress: try plugin 1.8.0 on a real site; set `CONNECTOR_SECRET` before customers connect;
-    real wordpress.org username.
-  - Wix: not ready to submit. Decide Wix Billing or Partner Billed first.
+- App resubmissions (what is done and what is left: docs/app-review-audit-2026-12-02.md, "Done live"):
+  - Shopify (locked until 2026-12-15): signed-out install + reinstall test, `shopify app deploy`,
+    ask about non-embedded, new screencast, then submit. Listing text is saved.
+  - Google: review in progress, don't edit the console. Upload the new Ads video; send the Tool Change form.
+  - Meta: round 1 still in review. Upload new videos as unlisted; one legal name everywhere.
+  - LinkedIn: on app 264619709 press Request access (Community Management API), enter the business
+    email + code, send the form; then put the new client id and secret on Railway.
+  - Webflow: two signed-out new-account installs; new video; resubmit.
+  - WordPress: real wordpress.org username, then submit plugin 1.8.1.
+  - Wix: see docs/wix-app-market-submission.md.
+- Claude may do dashboard work in Varun's signed-in Chrome (Varun, 2026-12-02: "its a lot faster
+  this way"); Varun does final submissions, uploads, codes and secrets.
 
 Code:
 - Not yet tested with a real paying account: first-run screen, cancel flow and offers, chat publish.

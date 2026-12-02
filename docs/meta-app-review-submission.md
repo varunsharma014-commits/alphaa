@@ -34,12 +34,11 @@ whatever the **Facebook Login for Business configuration** lists, not what the c
 - `META_LOGIN_CONFIG_ID` pointed (2026-11-18) at "Alphaa connect v2" (id 1852075075984045), which
   lists **10** permissions including the ads ones and `business_management`, with ad accounts and
   pixels as assets. That is more than round 1 covers and is what the first videos show.
-- **Owner to do:** developers.facebook.com → My Apps → Alphaa → Facebook Login for Business →
-  Configurations → Create configuration "Alphaa connect round 1": access token = User access token
-  (or System-user if Meta insists; then re-test), assets = **Pages and Instagram accounts only**,
-  permissions = exactly `pages_show_list`, `pages_read_engagement`, `pages_manage_posts`,
-  `instagram_basic`, `instagram_content_publish`. Nothing else. Put its id in
-  `META_LOGIN_CONFIG_ID` on Railway, then re-record (below).
+- **DONE 2026-12-02:** configuration "Alphaa connect round 1" (id 2980076495687685): User access
+  token, permissions exactly `pages_show_list`, `pages_read_engagement`, `pages_manage_posts`,
+  `instagram_basic`, `instagram_content_publish`. Railway `META_LOGIN_CONFIG_ID` points at it.
+  Deauthorize and data deletion URLs are registered in the app. Still to do: one real connect with
+  it, then re-record (below).
 - Alternative: remove `META_LOGIN_CONFIG_ID`; the code then sends `scope=` with exactly the five.
 - Ads for customers do not depend on this login any more: the main path is partner access
   (`docs/ads-agency-access.md`). With a five-permission login no ad account is read or stored.

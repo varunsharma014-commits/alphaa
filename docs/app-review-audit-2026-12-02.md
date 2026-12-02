@@ -131,5 +131,39 @@ tsc, lint and build pass. Tests: test-shopify-install, test-google-oauth-state, 
 test-wp-connect, test-meta-callbacks, test-meta-insights, test-team. The plugin passes `php -l` and
 `php scripts/wp-plugin-smoke.php wordpress/alphaa-connector '<options json>'` (stub WordPress).
 
-NOT checked live: Shopify on a development store, the plugin in a real WordPress site, Webflow and
-Meta round trips, the Google token backfill.
+## Done live on 2026-12-02 (after the code fixes)
+
+- **Shopify** (dev store alphaa-test, signed-in path): open app, OAuth, dashboard; Starter to Pro and
+  back on Shopify's plan page, Plan & billing showed the new plan at once; a blog post published to
+  the store. Listing text and the 8-step testing instructions are saved, NOT submitted (locked to
+  2026-12-15). Railway `SHOPIFY_APP_HANDLE` = `alphaa-ai-agent`. Code since: tokens shared across
+  every account on one store, stale refresh token recovery, Growth hidden for Shopify stores
+  (`NEXT_PUBLIC_SHOPIFY_PLANS`, default starter,pro), API 2026-10, `ensureBlog`, shop/redact cleanup.
+  Still open: uninstall then reinstall, a signed-out install, `shopify app deploy` (the live app
+  version is from Oct 6), ask Shopify about a non-embedded app, new screencast. Shopify sells Pro at
+  $399; the site says $499 (change after approval).
+- **Google**: token backfill run on prod (5 connections sealed, 0 failed). Cloud Console shows
+  branding verified and data access under review ("Privacy policy requirements" step), so nothing in
+  the console was touched. Privacy page rewritten (every scope and its use). Still open: Ads video,
+  Tool Change form.
+- **Meta**: App Review round 1 is still "in progress" (not rejected). New Login configuration
+  "Alphaa connect round 1" id 2980076495687685 with exactly the 5 permissions; Railway
+  `META_LOGIN_CONFIG_ID` now points at it (set by Claude on Varun's "do it"). Deauthorize and data
+  deletion URLs registered in the app. Not yet tried with a real connect. Graph versions live in
+  `lib/social/graph-version.ts` (posting v24.0, ads v26.0).
+- **LinkedIn**: the old app (264290118) shows Community Management API "Access denied". New app
+  "Alphaa Company Pages", app id 264619709, client id 86k0cwcqr8vynn, Page "Alphaa AI Agent"
+  verified, redirect `https://alphaa.app/api/social/callback/linkedin_pages`. "Request access" for
+  Community Management API now asks for a business email + code: Varun's step, then the form.
+  After that: new client id and secret into Railway `LINKEDIN_PAGES_CLIENT_ID` / `_SECRET`.
+- **Webflow**: live checks passed: install link goes straight to Webflow with the 5 scopes, a
+  callback with no state is sent back to start (nothing exchanged), Cancel lands in the dashboard
+  with "You cancelled the Webflow connection". Still open: the two signed-out brand-new-account
+  installs (need a signed-out browser), new video.
+- **WordPress**: plugin 1.8.1 run on real WordPress 7.1.5 / PHP 8.6 (142 checks, empty debug log),
+  Plugin Check clean. Fixed a real bug (replay guard refused two signed calls in one second), added
+  the signed `forget` route, key versions and "Reset the connection key". `CONNECTOR_SECRET` is set
+  on Railway; keys made with the old secret stay accepted and 1.8.1 re-keys itself.
+  Not run: WooCommerce installed, multisite uninstall, plugins before 1.8.0 against the new server.
+- **Legal name**: Shopify and the site say "9629033 Canada INC"; older Meta/LinkedIn docs say
+  "18355355 Canada Inc.". Varun picks one.
