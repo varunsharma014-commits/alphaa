@@ -20,7 +20,7 @@ export async function GET(req: NextRequest) {
   const s = await getAgentSettings(user.id)
   // The plugin key connects a website to this brand: owner and admins only (lib/team).
   const allowed = can(await getActor(), "connect")
-  const key = allowed ? connectionKey(user.id) : null
+  const key = allowed ? connectionKey(user.id, s.wpKey?.v) : null
   const links = allowed ? wpAdminLinks(user.websiteUrl, connectCode(user.id)) : null
   if (!s.wp) return NextResponse.json({ connected: false, key, links })
   if (req.nextUrl.searchParams.get("light") === "1") return NextResponse.json({ connected: true, siteUrl: s.wp.siteUrl, connectedAt: s.wp.connectedAt, version: s.wp.version })

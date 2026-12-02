@@ -177,7 +177,7 @@ export async function pushChange(user: User, input: PushInput): Promise<NextResp
     return NextResponse.json({ error: `Your website didn’t accept it: ${msg}. Nothing changed.` }, { status: 502 })
   }
 
-  const indexed = ["page", "post", "schema", "meta"].includes(input.op) ? await pingIndexNow(user.id, s.wp.siteUrl, [result.url]) : false
+  const indexed = ["page", "post", "schema", "meta"].includes(input.op) ? await pingIndexNow(user.id, s.wp.siteUrl, [result.url], s.wp.legacy === true) : false
   await db.mockActivity.create({
     data: { userId: user.id, type: "site_change", title: label, metadata: { op: input.op, changeId: result.id, url: result.url, indexed, undone: false } },
   })

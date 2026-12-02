@@ -5,8 +5,9 @@
 import { readFileSync, existsSync } from "fs"
 import { join } from "path"
 process.env.CONNECTOR_SECRET ||= "test-secret"
-import { CONNECT_CODE_MS, codeHash, connectCode, connectionKey, verifyConnectCode } from "../src/lib/connector/keys"
-import { isLocalHost, maskEmail, wpReturnUrl } from "../src/lib/connector/wp-links"
+import { createHmac } from "crypto"
+import { CONNECT_CODE_MS, REKEY_PLUGIN, acceptsOldKeys, codeHash, connectCode, connectionKey, helloKey, indexNowKey, keyUserId, matchConnectionKey, signingKeys, verifyConnectCode, verifyConnectionKey, versionAtLeast } from "../src/lib/connector/keys"
+import { isLocalHost, maskEmail, resetKeyMessage, wpReturnUrl } from "../src/lib/connector/wp-links"
 
 let pass = 0, fail = 0
 const ok = (name: string, cond: unknown) => { if (cond) pass++; else { fail++; console.error(`FAIL ${name}`) } }
@@ -55,6 +56,79 @@ ok("plugin: replay guard", php.includes("alphaa_replay"))
 ok("plugin: no blanket Allow for the AI bots", !php.includes("admin-ajax.php\\nAllow: /\\n"))
 ok("plugin: uninstall.php clears tracking options and post meta", existsSync(join(dir, "uninstall.php")) && ["alphaa_tracking", "alphaa_tracking_prev", "'_alphaa'", "_alphaa_schema", "_alphaa_prev_", "_alphaa_click"].every((k) => readFileSync(join(dir, "uninstall.php"), "utf8").includes(k)))
 ok("readme: Google, Meta and IndexNow under External services", ["googletagmanager.com/gtag/js", "connect.facebook.net/en_US/fbevents.js", "api.indexnow.org", "policies.google.com/privacy", "facebook.com/privacy/policy"].every((k) => readme.includes(k)))
+
+// ── Key reset per site, and moving from the CLERK_SECRET_KEY fallback to CONNECTOR_SECRET (audit P8) ──
+{
+  const env = { c: process.env.CONNECTOR_SECRET, k: process.env.CLERK_SECRET_KEY, a: process.env.CONNECTOR_ACCEPT_OLD }
+  const set = (c?: string, k?: string, a?: string) => {
+    for (const [name, v] of [["CONNECTOR_SECRET", c], ["CLERK_SECRET_KEY", k], ["CONNECTOR_ACCEPT_OLD", a]] as const) { if (v === undefined) delete process.env[name]; else process.env[name] = v }
+  }
+  const byHand = (secret: string, value: string) => `${uid}.${createHmac("sha256", secret).update(`wp:${value}`).digest("hex").slice(0, 40)}`
+
+  // One secret, as every site was connected until today.
+  set("one-secret")
+  const k0 = connectionKey(uid)
+  eq("key: version 0 is exactly the key sites already hold", [k0, connectionKey(uid, 0), connectionKey(uid, undefined)], [byHand("one-secret", uid), k0, k0])
+  eq("key: a site that never reset still verifies", [verifyConnectionKey(k0), matchConnectionKey(k0), matchConnectionKey(k0, 0)], [uid, { userId: uid, legacy: false }, { userId: uid, legacy: false }])
+  const k1 = connectionKey(uid, 1)
+  ok("reset: the next version is another key", k1 !== k0 && /^[a-z0-9]+\.[a-f0-9]{40}$/.test(k1) && connectionKey(uid, 2) !== k1)
+  eq("reset: the old key is refused at the new version", matchConnectionKey(k0, 1), null)
+  eq("reset: the new key is accepted at the new version only", [matchConnectionKey(k1, 1)?.userId, matchConnectionKey(k1, 0), verifyConnectionKey(k1)], [uid, null, null])
+  eq("reset: another brand's key never matches", matchConnectionKey(connectionKey("cmzzz999yyy888xxx777www6", 1).replace("cmzzz999yyy888xxx777www6", uid), 1), null)
+  eq("key shape: junk is not a key", [keyUserId(""), keyUserId(null), keyUserId("abc"), keyUserId(`${uid}.xyz`), keyUserId(`${k0}.extra`), keyUserId(code), keyUserId(` ${k0} `)], [null, null, null, null, null, null, uid])
+  eq("signing: one secret, one key to sign with", signingKeys(uid, {}), [{ key: k0, legacy: false }])
+  eq("signing: the version the site holds", signingKeys(uid, { keyV: 1 }), [{ key: k1, legacy: false }])
+  eq("hello: a good key, nothing to send back", helloKey(k0, 0, "1.8.0"), { userId: uid, held: { keyV: 0, legacy: false }, send: null })
+  eq("hello: a key from before the reset is refused", [helloKey(k0, 1, "1.8.1"), helloKey("nonsense", 0, "1.8.1")], [null, null])
+  ok("no earlier secret: old keys are not a thing", !acceptsOldKeys())
+
+  // The fallback: only CLERK_SECRET_KEY set. Then CONNECTOR_SECRET is added.
+  set(undefined, "clerk-secret")
+  const old0 = connectionKey(uid)
+  const old1 = connectionKey(uid, 1)
+  const oldIndex = indexNowKey(uid)
+  eq("fallback: CLERK_SECRET_KEY makes the key when CONNECTOR_SECRET is unset", old0, byHand("clerk-secret", uid))
+  set("connector-secret", "clerk-secret")
+  const new0 = connectionKey(uid)
+  ok("moving: CONNECTOR_SECRET makes a new key", new0 === byHand("connector-secret", uid) && new0 !== old0 && acceptsOldKeys())
+  eq("moving: the key a site already holds is still accepted, marked legacy", [matchConnectionKey(old0), matchConnectionKey(new0)], [{ userId: uid, legacy: true }, { userId: uid, legacy: false }])
+  eq("moving: still at the brand's own version", [matchConnectionKey(old0, 1), matchConnectionKey(old1, 1)?.legacy], [null, true])
+  eq("moving: plugin 1.8.1 gets the new key back on its next hello", helloKey(old0, 0, "1.8.1"), { userId: uid, held: { keyV: 0, legacy: false }, send: new0 })
+  eq("moving: a newer plugin too", helloKey(old1, 1, "1.10.0")?.send, connectionKey(uid, 1))
+  eq("moving: an older plugin keeps its key, and I keep signing with it", helloKey(old0, 0, "1.8.0"), { userId: uid, held: { keyV: 0, legacy: true }, send: null })
+  eq("moving: a site already on the new key gets nothing back", helloKey(new0, 0, "1.8.1"), { userId: uid, held: { keyV: 0, legacy: false }, send: null })
+  eq("signing: not on record which key the site holds = new first, then old", signingKeys(uid, {}), [{ key: new0, legacy: false }, { key: old0, legacy: true }])
+  eq("signing: on record as old", signingKeys(uid, { legacy: true }), [{ key: old0, legacy: true }])
+  eq("signing: on record as new", signingKeys(uid, { legacy: false, keyV: 1 }), [{ key: connectionKey(uid, 1), legacy: false }])
+  eq("the old key can be made on purpose, the new one by default", [connectionKey(uid, 0, true), connectionKey(uid, 1, true)], [old0, old1])
+  eq("IndexNow: a site on the old key keeps the key file it serves", [indexNowKey(uid, true), indexNowKey(uid) !== oldIndex], [oldIndex, true])
+  set("connector-secret", "clerk-secret", "0")
+  eq("CONNECTOR_ACCEPT_OLD=0: old keys are refused from then on", [matchConnectionKey(old0), acceptsOldKeys(), signingKeys(uid, { legacy: true })], [null, false, [{ key: new0, legacy: false }]])
+  set("same", "same")
+  ok("both secrets the same: nothing is 'old'", !acceptsOldKeys() && matchConnectionKey(connectionKey(uid))?.legacy === false)
+  set(env.c, env.k, env.a)
+
+  eq("plugin versions", [versionAtLeast("1.8.1", "1.8.1"), versionAtLeast("1.8.0", "1.8.1"), versionAtLeast("1.10.0", "1.8.1"), versionAtLeast("2.0", "1.8.1"), versionAtLeast("1.8", "1.8.1"), versionAtLeast("", "1.8.1"), versionAtLeast("1.8.1-beta", "1.8.1"), versionAtLeast(undefined, "1.8.1")], [true, false, true, true, false, false, false, false])
+  eq("the plugin version that can be re-keyed is the one in the repo or older", versionAtLeast(v, REKEY_PLUGIN), true)
+
+  // What the owner reads after the reset: first person, no dashes, says what to do.
+  const msgs = [resetKeyMessage({ wasConnected: false, told: false }), resetKeyMessage({ wasConnected: true, told: true }), resetKeyMessage({ wasConnected: true, told: false })]
+  ok("reset copy: three different sentences, in my voice, no dashes", new Set(msgs).size === 3 && msgs.every((m) => /^I made a new key/.test(m) && !/[—–]| - /.test(m) && /Connect/.test(m)))
+  ok("reset copy: says so when the site still trusts the old key", /still trusts the old key/.test(msgs[2]) && !/still trusts/.test(msgs[1]))
+
+  // Wiring: the route is owner/admin only, and the plugin has its half.
+  const src = (p: string) => readFileSync(join(__dirname, "..", "src", p), "utf8")
+  ok("team: POST /api/connect/wp/key needs the connect role", src("lib/team/routes.ts").includes('entry("POST", "/api/connect/wp/key", "connect")') && src("app/api/connect/wp/key/route.ts").includes('requireCan("connect")'))
+  ok("hello: a refused key says rekey, and the key sent back is at the brand's version", src("app/api/connect/wp/hello/route.ts").includes("rekey: true") && src("app/api/connect/wp/hello/route.ts").includes("connectionKey(user.id, keyV)"))
+  ok("status: the key shown is at the brand's version", src("app/api/connect/wp/status/route.ts").includes("connectionKey(user.id, s.wpKey?.v)"))
+  ok("nothing signs with a bare connectionKey any more", !src("lib/connector/wordpress.ts").includes("connectionKey("))
+  const uninstall = readFileSync(join(dir, "uninstall.php"), "utf8")
+  ok("plugin: forget route, drops the key, asks to connect again", php.includes("'forget' => 'alphaa_rest_forget'") && php.includes("delete_option('alphaa_key')") && php.includes("Connect again") && php.includes("alphaa_rekey"))
+  ok("plugin: a key Alphaa sends back is saved, on either path", php.includes("update_option('alphaa_key', $got_ok ? $got : $key, false)"))
+  ok("plugin: the reset marker is removed on uninstall", uninstall.includes("'alphaa_reset'"))
+  ok("plugin: replay marker is per route", php.includes("$req->get_route() . '|' . $sig"))
+  ok("readme: tested with WordPress 7 or newer", Number(readme.match(/^Tested up to: (\d+)/m)?.[1]) >= 7)
+}
 
 console.log(`${pass} passed, ${fail} failed`)
 if (fail) process.exit(1)

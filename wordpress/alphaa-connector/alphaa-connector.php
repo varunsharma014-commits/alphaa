@@ -3,7 +3,7 @@
  * Plugin Name:       Alphaa Connector
  * Plugin URI:        https://alphaa.app
  * Description:       Lets your Alphaa agent publish the pages, structured data and llms.txt you approve — and undo them in one tap. Also tells you when ChatGPT, Perplexity, Claude or Gemini send you a visitor.
- * Version:           1.8.0
+ * Version:           1.8.1
  * Requires at least: 5.7
  * Requires PHP:      7.4
  * Author:            Alphaa
@@ -15,7 +15,7 @@
 
 if (!defined('ABSPATH')) exit;
 
-define('ALPHAA_VERSION', '1.8.0');
+define('ALPHAA_VERSION', '1.8.1');
 if (!defined('ALPHAA_API')) define('ALPHAA_API', 'https://alphaa.app');
 
 /* ─── Helpers ─────────────────────────────────────────────────────────── */
@@ -66,11 +66,13 @@ function alphaa_verify(WP_REST_Request $req) {
   // Replay guard: a signature is good once inside its 5 minute window. WordPress asks this
   // callback twice for one request (once more for the Allow header), hence the per-request memo.
   // The two read-only routes are left out: Alphaa signs with a one-second timestamp, so two
-  // identical reads in the same second are normal.
+  // identical reads in the same second are normal. The marker is per route: the signature covers
+  // the time and the body, and two different changes with the same (often empty) body can arrive
+  // in the same second (robots, sitemap, headers).
   static $passed = array();
   if (isset($passed[$sig])) return true;
   if (!in_array($req->get_route(), array('/alphaa/v1/status', '/alphaa/v1/orders'), true)) {
-    $seen = 'alphaa_sig_' . substr(hash('sha256', $sig), 0, 40);
+    $seen = 'alphaa_sig_' . substr(hash('sha256', $req->get_route() . '|' . $sig), 0, 40);
     if (get_transient($seen)) return new WP_Error('alphaa_replay', 'This request was already used.', array('status' => 401));
     set_transient($seen, 1, 660);
   }
@@ -93,6 +95,7 @@ add_action('rest_api_init', function () {
     'tracking' => 'alphaa_rest_tracking',
     'update' => 'alphaa_rest_update',
     'orders' => 'alphaa_rest_orders',
+    'forget' => 'alphaa_rest_forget',
   );
   foreach ($routes as $route => $cb) {
     register_rest_route('alphaa/v1', '/' . $route, array(
@@ -121,6 +124,18 @@ function alphaa_rest_status() {
   );
 }
 
+// The owner reset the connection key in Alphaa (1.8.1): this site stops trusting the key it holds,
+// and Settings → Alphaa asks to connect again. Everything already published stays as it is.
+function alphaa_rest_forget() {
+  alphaa_drop_key();
+  return array('ok' => true);
+}
+function alphaa_drop_key() {
+  delete_option('alphaa_key');
+  delete_option('alphaa_account');
+  update_option('alphaa_reset', 1, false);
+}
+
 function alphaa_seo_plugin() {
   if (defined('WPSEO_VERSION')) return 'yoast';
   if (defined('RANK_MATH_VERSION')) return 'rankmath';
@@ -132,7 +147,11 @@ function alphaa_sitemap_url() {
   $seo = alphaa_seo_plugin();
   if ($seo === 'yoast' || $seo === 'rankmath') return home_url('/sitemap_index.xml');
   if ($seo === 'aioseo') return home_url('/sitemap.xml');
-  if (function_exists('get_sitemap_url') && apply_filters('wp_sitemaps_enabled', (bool) get_option('blog_public'))) return get_sitemap_url('index');
+  // WordPress's own sitemap, when it is on (core asks its "wp_sitemaps_enabled" filter itself).
+  if (function_exists('get_sitemap_url') && function_exists('wp_sitemaps_get_server')) {
+    $server = wp_sitemaps_get_server();
+    if ($server && $server->sitemaps_enabled()) return (string) get_sitemap_url('index');
+  }
   return '';
 }
 
@@ -619,6 +638,7 @@ register_activation_hook(__FILE__, function () {
 add_action('admin_init', function () {
   if (!get_transient('alphaa_activated')) return;
   delete_transient('alphaa_activated');
+  // phpcs:ignore WordPress.Security.NonceVerification.Recommended -- only read to skip the redirect when several plugins were activated at once; nothing is changed from it.
   if (isset($_GET['activate-multi']) || wp_doing_ajax() || is_network_admin() || !current_user_can('manage_options')) return;
   wp_safe_redirect(admin_url('options-general.php?page=alphaa'));
   exit;
@@ -651,20 +671,28 @@ function alphaa_hello_call($extra) {
 
 /**
  * Tell Alphaa about this site. With a key (pasted), or with a connect code from a connect link:
- * Alphaa then answers with the key, so nothing is pasted. Returns true or an error message.
+ * Alphaa then answers with the key, so nothing is pasted. Returns true, an error message, or a
+ * WP_Error 'alphaa_rekey' when Alphaa says that key no longer works (it was reset there).
+ * The key is saved only when Alphaa accepts it. Alphaa may answer a pasted key with a newer key
+ * for the same site (1.8.1); that one is kept.
  */
 function alphaa_hello($key, $code = '') {
   $r = alphaa_hello_call($code ? array('code' => $code) : array('key' => $key));
   if (!is_array($r)) return $r;
   list($status, $body) = $r;
-  if ($status !== 200 || empty($body['ok'])) return isset($body['error']) ? sanitize_text_field($body['error']) : ($code ? 'Alphaa did not accept that connect link.' : 'Alphaa did not accept that key.');
+  if ($status !== 200 || empty($body['ok'])) {
+    $error = isset($body['error']) ? sanitize_text_field($body['error']) : ($code ? 'Alphaa did not accept that connect link.' : 'Alphaa did not accept that key.');
+    return (!$code && !empty($body['rekey'])) ? new WP_Error('alphaa_rekey', $error) : $error;
+  }
+  $got = isset($body['key']) ? sanitize_text_field($body['key']) : '';
+  $got_ok = (bool) preg_match('/^[A-Za-z0-9]{10,40}\.[a-f0-9]{40}$/', $got);
   if ($code) {
-    $got = isset($body['key']) ? sanitize_text_field($body['key']) : '';
-    if (!preg_match('/^[A-Za-z0-9]{10,40}\.[a-f0-9]{40}$/', $got)) return 'Alphaa did not send a key back. Paste your connection key instead.';
-    update_option('alphaa_key', $got, false);
+    if (!$got_ok) return 'Alphaa did not send a key back. Paste your connection key instead.';
     // A connect code works once. Remember it went through, so reloading this screen says so.
     set_transient('alphaa_code_' . md5($code), 1, 15 * MINUTE_IN_SECONDS);
   }
+  update_option('alphaa_key', $got_ok ? $got : $key, false);
+  delete_option('alphaa_reset');
   if (!empty($body['account'])) update_option('alphaa_account', sanitize_text_field($body['account']), false);
   elseif (!$code) delete_option('alphaa_account');
   if (!empty($body['indexnow'])) update_option('alphaa_indexnow', sanitize_key($body['indexnow']), false);
@@ -701,10 +729,14 @@ function alphaa_settings_page() {
     // A pasted key.
     $key = sanitize_text_field(wp_unslash($_POST['alphaa_key']));
     $prev = alphaa_key();
+    // Held while Alphaa answers: once it accepts the key, it may call this site straight away.
     update_option('alphaa_key', $key, false);
     $r = alphaa_hello($key);
     if ($r === true) { $ok = true; $msg = $done; }
-    else { update_option('alphaa_key', $prev, false); $msg = 'Couldn’t connect: ' . $r; }
+    elseif (is_wp_error($r) && $prev !== '' && hash_equals($prev, $key)) {
+      // The key this site holds was reset in Alphaa: stop trusting it. The notice below says what to do.
+      alphaa_drop_key();
+    } else { update_option('alphaa_key', $prev, false); $msg = 'Couldn’t connect: ' . (is_wp_error($r) ? $r->get_error_message() : $r); }
   } elseif (isset($_POST['alphaa_prefs']) && check_admin_referer('alphaa_prefs')) {
     update_option('alphaa_visits', empty($_POST['alphaa_visits']) ? '0' : '1', true);
     $ok = true; $msg = 'Saved.';
@@ -718,7 +750,7 @@ function alphaa_settings_page() {
     $code = alphaa_connect_code($_GET['alphaa_code']);
     $state = isset($_GET['alphaa_state']) ? sanitize_text_field(wp_unslash($_GET['alphaa_state'])) : '';
     // phpcs:enable
-    if ($code && get_transient('alphaa_code_' . md5($code))) {
+    if ($code && alphaa_key() && get_transient('alphaa_code_' . md5($code))) {
       // This link already connected the site (the screen was reloaded).
       $ok = true; $msg = $done;
     } elseif ($code && $state && wp_verify_nonce($state, 'alphaa_start')) {
@@ -734,6 +766,8 @@ function alphaa_settings_page() {
     }
   }
   $connected = (bool) alphaa_key();
+  // The connection key was reset in Alphaa (or Alphaa refused it): this site has to connect again.
+  $reset = !$connected && !$ask && get_option('alphaa_reset');
   $account = $connected ? (string) get_option('alphaa_account', '') : '';
   $start = ALPHAA_API . '/api/connect/wp/start?back=' . rawurlencode(admin_url('options-general.php?page=alphaa')) . '&state=' . rawurlencode(wp_create_nonce('alphaa_start'));
   $self = admin_url('options-general.php?page=alphaa');
@@ -755,7 +789,8 @@ function alphaa_settings_page() {
         </form>
       </div>
     <?php elseif (!$connected): ?>
-      <p><a class="button button-primary button-hero" href="<?php echo esc_url($start); ?>">Connect to Alphaa</a></p>
+      <?php if ($reset): ?><div class="notice notice-warning inline"><p><strong>This site is no longer connected.</strong> Its connection key was reset in Alphaa, so the old key has been removed from this site. Click Connect again. Everything already published stays as it is.</p></div><?php endif; ?>
+      <p><a class="button button-primary button-hero" href="<?php echo esc_url($start); ?>"><?php echo esc_html($reset ? 'Connect again' : 'Connect to Alphaa'); ?></a></p>
       <p class="alphaa-muted">Opens Alphaa, checks you are signed in, and brings you straight back here connected.</p>
     <?php endif; ?>
     <h2 class="alphaa-h"><?php echo esc_html($connected ? 'Connection key' : 'Or paste your connection key'); ?></h2>
@@ -764,7 +799,7 @@ function alphaa_settings_page() {
       <p><input name="alphaa_key" type="text" class="regular-text code alphaa-key" value="<?php echo esc_attr(alphaa_key()); ?>" placeholder="Paste your key" autocomplete="off" /></p>
       <p><button class="button<?php echo esc_attr($connected ? '' : ' button-secondary'); ?>"><?php echo esc_html($connected ? 'Reconnect' : 'Connect with this key'); ?></button></p>
     </form>
-    <p class="alphaa-muted">Status: <?php if ($connected): ?><strong>connected</strong><?php if ($account !== ''): ?> to the Alphaa account <?php echo esc_html($account); ?><?php endif; ?><?php else: ?>not connected<?php endif; ?></p>
+    <p class="alphaa-muted">Status: <?php if ($connected): ?><strong>connected</strong><?php if ($account !== ''): ?> to the Alphaa account <?php echo esc_html($account); ?><?php endif; ?><?php elseif ($reset): ?>not connected (the connection key was reset in Alphaa)<?php else: ?>not connected<?php endif; ?></p>
     <h2 class="alphaa-h">Visitors</h2>
     <form method="post" action="<?php echo esc_url($self); ?>">
       <?php wp_nonce_field('alphaa_prefs'); ?>

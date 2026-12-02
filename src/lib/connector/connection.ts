@@ -78,7 +78,26 @@ export async function disconnectSite(userId: string): Promise<{ platform: Platfo
   return { platform, revoked }
 }
 
-export const REVOKED_MSG = "Webflow access was removed (the app was uninstalled or its access revoked in Webflow), so Alphaa deleted its Webflow token. Connect Webflow again to keep publishing."
+/**
+ * "Reset the connection key" for WordPress. The brand moves to its next key version, so the old
+ * key (and any copy of it) is refused at /api/connect/wp/hello and never signs a request again.
+ * A connected site is first told to forget the old key (plugin 1.8.1+ `forget` route, signed with
+ * the key it still holds; an older plugin or an unreachable site = `told: false`), then the
+ * connection is dropped: the owner presses Connect again and the plugin is handed the new key.
+ */
+export async function resetWpKey(userId: string): Promise<{ wasConnected: boolean; told: boolean; version: number }> {
+  const s = await getAgentSettings(userId)
+  let told = false
+  if (s.wp) told = await wpCall<{ ok?: boolean }>(userId, s.wp, "forget").then((r) => r?.ok === true).catch(() => false)
+  const version = (s.wpKey?.v ?? 0) + 1
+  await saveAgentSettings(userId, { wpKey: { v: version, at: new Date().toISOString() }, wp: undefined })
+  await db.mockActivity.create({
+    data: { userId, type: "site_key_reset", title: "Reset the WordPress connection key", metadata: { version, wasConnected: !!s.wp, told } },
+  })
+  return { wasConnected: !!s.wp, told, version }
+}
+
+export const REVOKED_MSG ="Webflow access was removed (the app was uninstalled or its access revoked in Webflow), so Alphaa deleted its Webflow token. Connect Webflow again to keep publishing."
 
 /**
  * Webflow answered 401: the app was uninstalled or its access revoked on Webflow's side (Webflow

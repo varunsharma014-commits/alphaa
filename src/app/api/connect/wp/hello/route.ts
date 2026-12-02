@@ -4,10 +4,10 @@ import { apiError } from "@/lib/api-error"
 import { NextResponse } from "next/server"
 import { z } from "zod"
 import { db } from "@/lib/db"
-import { CONNECT_CODE_MS, codeHash, connectionKey, verifyConnectCode, verifyConnectionKey, indexNowKey } from "@/lib/connector/keys"
+import { CONNECT_CODE_MS, codeHash, connectionKey, helloKey, keyUserId, verifyConnectCode, indexNowKey } from "@/lib/connector/keys"
 import { maskEmail } from "@/lib/connector/wp-links"
 import { realEmail } from "@/lib/sites"
-import { saveAgentSettings } from "@/lib/agent/settings"
+import { getAgentSettings, saveAgentSettings } from "@/lib/agent/settings"
 import { publicUrl, bareHost, assertPublicHost } from "@/lib/connector/user"
 import { startPayoff } from "@/lib/agent/payoff"
 import { track } from "@/lib/track"
@@ -23,6 +23,7 @@ import { track } from "@/lib/track"
 // Plugin 1.7.0 sends no `peek` and connects as before.
 const body = z.object({ key: z.string().min(10).max(200).optional(), code: z.string().min(10).max(200).optional(), peek: z.boolean().optional(), siteUrl: z.string().max(500), restUrl: z.string().max(500), version: z.string().max(20) })
 
+const REKEY_MSG = "This key no longer works for this site. Go back to Alphaa and tap Connect my site again."
 const USED = "wp_code_used"
 const USED_MSG = "That connect link was already used. If Alphaa shows your site as connected, you’re done. If not, go back to Alphaa and tap Connect my site again."
 // Claimed in this process first (two requests can't both pass the database look-up), then on record.
@@ -50,10 +51,17 @@ export async function POST(req: Request) {
   }
   const byCode = !input.key && !!input.code
   if (byCode && !verifyConnectCode(input.code)) return NextResponse.json({ ok: false, error: "That connect link has expired. Go back to Alphaa and tap Connect my site again." }, { status: 401 })
-  const userId = byCode ? verifyConnectCode(input.code) : input.key ? verifyConnectionKey(input.key) : null
+  const userId = byCode ? verifyConnectCode(input.code) : keyUserId(input.key)
   if (!userId) return NextResponse.json({ ok: false, error: "That key isn’t valid. Copy it again from your Alphaa agent." }, { status: 401 })
   const user = await db.user.findUnique({ where: { id: userId } })
   if (!user) return NextResponse.json({ ok: false, error: "That key isn’t valid. Copy it again from your Alphaa agent." }, { status: 401 })
+  // The brand's key version: 0 until the owner resets the key (POST /api/connect/wp/key).
+  const keyV = (await getAgentSettings(user.id)).wpKey?.v ?? 0
+  // A pasted key must be this brand's key at that version. `rekey` tells the plugin (1.8.1+) its
+  // key is no longer good, so it shows "Connect again" instead of a dead key.
+  const pasted = byCode ? null : helloKey(input.key, keyV, input.version)
+  if (!byCode && !pasted) return NextResponse.json({ ok: false, rekey: true, error: REKEY_MSG }, { status: 401 })
+  const held = pasted?.held ?? { keyV, legacy: false }
 
   const site = publicUrl(input.siteUrl)
   const rest = publicUrl(input.restUrl)
@@ -77,10 +85,13 @@ export async function POST(req: Request) {
   if (byCode && !(await claimCodeOnce(user.id, input.code!))) return NextResponse.json({ ok: false, error: USED_MSG }, { status: 401 })
 
   const now = new Date().toISOString()
-  await saveAgentSettings(user.id, { site: undefined, wp: { siteUrl: site.toString(), restUrl: rest.toString(), version: input.version, connectedAt: now, lastSeenAt: now } })
+  await saveAgentSettings(user.id, { site: undefined, wp: { siteUrl: site.toString(), restUrl: rest.toString(), version: input.version, connectedAt: now, lastSeenAt: now, ...held } })
   await db.mockActivity.create({ data: { userId: user.id, type: "site_connected", title: `Connected to ${bareHost(site.hostname)} (WordPress)`, metadata: { siteUrl: site.toString() } } })
   // Pays off right away: I check the site and line up the first fix (lib/agent/payoff.ts).
   await startPayoff(user.id, ["site"]).catch(() => null)
   void track(user.id, "connected", { what: ["site"], platform: "wordpress" })
-  return NextResponse.json({ ok: true, indexnow: indexNowKey(user.id), account, ...(byCode ? { key: connectionKey(user.id) } : {}) })
+  // The key goes back with a connect code, and when a site that came with a key from the earlier
+  // server secret can save its new one (the plugin keeps whatever key this answer carries).
+  const key = byCode ? connectionKey(user.id, keyV) : pasted?.send ?? null
+  return NextResponse.json({ ok: true, indexnow: indexNowKey(user.id, held.legacy), account, ...(key ? { key } : {}) })
 }
