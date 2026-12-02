@@ -1,6 +1,6 @@
 import { db } from "@/lib/db"
 import type { User } from "@prisma/client"
-import { compedEmailWhere, isComped, shopifyBilledShop } from "@/lib/billing"
+import { compedEmailWhere, isComped, storeBilled } from "@/lib/billing"
 import { isReviewer } from "@/lib/email-gate"
 import { isTestBrand } from "@/lib/email-rules"
 import type { AgentSettings } from "@/lib/agent/settings"
@@ -20,7 +20,7 @@ export type HealthRow = {
   name: string
   email: string
   plan: string
-  billing: "stripe" | "shopify" | "comped"
+  billing: "stripe" | "shopify" | "wix" | "comped"
   daysIn: number
   /** Days to the next charge (Stripe only), or null. */
   renewsIn: number | null
@@ -84,7 +84,7 @@ async function rowFor(u: User, s: RetentionState, now: number, withStripe: boole
   const cancelling = cancelScheduled(s.cancel, now) || !!facts?.cancelAtPeriodEnd
   const ps = pauseState(s.pause, now)
   const autopilot = !!settings.autoApprove
-  const billing = isComped(u.email) ? "comped" : shopifyBilledShop(u) ? "shopify" : "stripe"
+  const billing = isComped(u.email) ? "comped" : storeBilled(u) ?? "stripe"
   const risks = risksOf({
     daysSinceSignup: daysIn, connections: connections.length, lastApprovalAt: lastApprove?.createdAt.getTime() ?? null, lastPublishAt: lastPublish, autopilot,
     paymentFailed: failed, cancelScheduled: cancelling, paused: ps === "paused",

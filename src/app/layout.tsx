@@ -110,7 +110,7 @@ export default function RootLayout({ children }: { children: React.ReactNode }) 
               id="ga4-init"
               strategy="afterInteractive"
               dangerouslySetInnerHTML={{
-                __html: `window.__alphaaGA=function(){if(window.__gaOn)return;window.__gaOn=1;var t=document.createElement('script');t.async=true;t.src='https://www.googletagmanager.com/gtag/js?id=${GA_ID}';document.head.appendChild(t);window.dataLayer=window.dataLayer||[];window.gtag=function(){dataLayer.push(arguments)};gtag('js',new Date());gtag('config','${GA_ID}')};if(window.__cc&&window.__cc.a)window.__alphaaGA();`,
+                __html: `window.__alphaaGA=function(){if(window.__gaOn)return;window.__gaOn=1;var t=document.createElement('script');t.async=true;t.src='https://www.googletagmanager.com/gtag/js?id=${GA_ID}';document.head.appendChild(t);window.dataLayer=window.dataLayer||[];window.gtag=function(){dataLayer.push(arguments)};gtag('js',new Date());gtag('config','${GA_ID}')};if(location.pathname.indexOf('/wix/dashboard')!==0&&window.__cc&&window.__cc.a)window.__alphaaGA();`,
               }}
             />
           )}
@@ -125,7 +125,7 @@ export default function RootLayout({ children }: { children: React.ReactNode }) 
               id="fb-pixel"
               strategy="afterInteractive"
               dangerouslySetInnerHTML={{
-                __html: `window.__alphaaPixel=function(){if(window.__pxOn)return;window.__pxOn=1;!function(f,b,e,v,n,t,s){if(f.fbq)return;n=f.fbq=function(){n.callMethod?n.callMethod.apply(n,arguments):n.queue.push(arguments)};if(!f._fbq)f._fbq=n;n.push=n;n.loaded=!0;n.version='2.0';n.queue=[];t=b.createElement(e);t.async=!0;t.src=v;s=b.getElementsByTagName(e)[0];s.parentNode.insertBefore(t,s)}(window,document,'script','https://connect.facebook.net/en_US/fbevents.js');fbq('init','${FB_PIXEL_ID}');fbq('track','PageView')};if(window.__cc&&window.__cc.ad)window.__alphaaPixel();`,
+                __html: `window.__alphaaPixel=function(){if(window.__pxOn)return;window.__pxOn=1;!function(f,b,e,v,n,t,s){if(f.fbq)return;n=f.fbq=function(){n.callMethod?n.callMethod.apply(n,arguments):n.queue.push(arguments)};if(!f._fbq)f._fbq=n;n.push=n;n.loaded=!0;n.version='2.0';n.queue=[];t=b.createElement(e);t.async=!0;t.src=v;s=b.getElementsByTagName(e)[0];s.parentNode.insertBefore(t,s)}(window,document,'script','https://connect.facebook.net/en_US/fbevents.js');fbq('init','${FB_PIXEL_ID}');fbq('track','PageView')};if(location.pathname.indexOf('/wix/dashboard')!==0&&window.__cc&&window.__cc.ad)window.__alphaaPixel();`,
               }}
             />
           )}

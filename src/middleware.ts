@@ -56,6 +56,13 @@ const isPublicRoute = createRouteMatcher([
   "/api/connect/wix/start",
   "/api/connect/wp/start", // the WordPress plugin's "Connect to Alphaa" button (checks the session and the site itself)
   "/api/connect/wix/callback",
+  // Wix App Market install (lib/connector/wix-attach.ts). The dashboard page is framed inside Wix
+  // and trusts only Wix's signed `instance`; link/finish/connect check the session themselves and
+  // send signed-out owners to /signup with redirect_url.
+  "/wix/dashboard",
+  "/wix/connect",
+  "/api/connect/wix/link",
+  "/api/connect/wix/finish",
 ])
 
 const isAuthRoute = createRouteMatcher(["/login(.*)", "/signup(.*)"])

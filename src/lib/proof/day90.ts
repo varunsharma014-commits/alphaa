@@ -56,7 +56,7 @@ export async function runDay90(userId: string, opts: { dryRun?: boolean } = {}):
           if (!done.eligible) return { userId, status: "error", reason: `credit not applied: ${done.reason}` }
           facts = done
           credited = true
-          const via = done.shop ? "shopify" as const : "stripe" as const
+          const via = done.shop ? "shopify" as const : done.wix ? "wix" as const : "stripe" as const
           guarantee = { applies: true, credited: dollars(done.amountCents), via, text: guaranteeText({ applies: true, credited: dollars(done.amountCents), via }) }
         } else {
           facts = v.facts ?? null

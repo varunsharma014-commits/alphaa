@@ -8,7 +8,7 @@ import { Button, Skeleton } from "@/components/workspace/ui"
 // (GET /api/usage → lib/quotas.ts ownerUsage). Real counts only; a skeleton until it loads, and
 // nothing at all if it can't load. Credits only for accounts that can buy them (never comped).
 type Line = { label: string; used: number; included: number | null; per: string }
-type Credits = { balance: number; autoUse: boolean; comped: boolean; shopifyUrl: string | null }
+type Credits = { balance: number; autoUse: boolean; comped: boolean; shopifyUrl: string | null; store?: "Shopify" | "Wix" | null }
 
 export function UsageCard() {
   const [data, setData] = useState<{ lines: Line[]; since: string } | null>(null)
@@ -59,7 +59,7 @@ export function UsageCard() {
             {credits.balance > 0 ? (credits.autoUse ? ". I use them when your plan’s work runs out." : ". They stay untouched until you switch them on.") : ". Add some and I keep going when your plan’s work runs out."}
           </p>
           {credits.shopifyUrl ? (
-            <Button size="sm" href={credits.shopifyUrl}>Upgrade your plan in Shopify</Button>
+            <Button size="sm" href={credits.shopifyUrl}>Upgrade your plan in {credits.store ?? "Shopify"}</Button>
           ) : (
             <Button size="sm" onClick={() => openCredits()}>Buy credits</Button>
           )}

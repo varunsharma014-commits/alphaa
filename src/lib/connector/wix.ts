@@ -190,6 +190,25 @@ async function tokenFor(conn: SiteConnection): Promise<string> {
   throw new Error("The Wix connection has expired. Reconnect Wix.")
 }
 
+/** A token for an install we only know by its instanceId (webhooks, the Wix dashboard page, plan reads). */
+async function tokenForInstance(instanceId: string): Promise<string> {
+  const cached = tokenCache.get(instanceId)
+  if (fresh(cached)) return cached!.accessToken
+  const t = await wixExchange("", instanceId)
+  tokenCache.set(instanceId, t)
+  return t.accessToken
+}
+
+/**
+ * Get App Instance for one install: the site (name, address, Wix apps on it) and what it pays for
+ * (`instance.isFree`, `instance.billing.packageName`). Throws a plain sentence when Wix refuses,
+ * which is also what happens once the app has been removed from the site.
+ *   https://dev.wix.com/docs/api-reference/app-management/app-instance/get-app-instance.md
+ */
+export async function wixAppInstance(instanceId: string): Promise<import("./wix-app").WixInstanceInfo> {
+  return wx<import("./wix-app").WixInstanceInfo>(await tokenForInstance(instanceId), "/apps/v1/instance")
+}
+
 // ---------------------------------------------------------------------------
 // Setup (after install)
 

@@ -3,8 +3,8 @@ export const dynamic = "force-dynamic"
 import { auth } from "@/lib/auth"
 import { redirect } from "next/navigation"
 import { db } from "@/lib/db"
-import { hasPaidPlan, isComped, shopifyBilledShop } from "@/lib/billing"
-import { shopifyMerchantShop, shopifyPricingUrl, syncShopifyPlan } from "@/lib/connector/shopify-billing"
+import { hasPaidPlan, isComped, storeBilled } from "@/lib/billing"
+import { storeMerchant, syncStorePlan } from "@/lib/connector/store-billing"
 import { GROWTH_CTA, GROWTH_ON_SALE } from "@/lib/growth"
 import { onGrowthWaitlist } from "@/lib/growth-waitlist"
 import { realEmail } from "@/lib/sites"
@@ -28,18 +28,18 @@ export default async function UpgradePage({ searchParams }: { searchParams: Prom
   if (!userId) redirect("/login")
   let user = await db.user.findUnique({ where: { clerkId: userId } })
   if (!user) redirect("/dashboard")
-  // Shopify stores: Shopify is the source of truth for the plan (App Store rule 1.2.2).
-  const live = await syncShopifyPlan(user).catch(() => undefined)
+  // Shopify stores and Wix sites: the store is the source of truth for the plan (Shopify App Store rule 1.2.2, Wix Billing).
+  const live = await syncStorePlan(user).catch(() => undefined)
   if (live !== undefined) user = (await db.user.findUnique({ where: { id: user.id } })) ?? user
   const asked = (await searchParams).plan
   // A Shopify-billed login is shown its Shopify plan even when the address is on the comp list
   // (app review logins): the reviewer must see the plan they picked and be able to change it.
-  const comped = isComped(user.email) && !shopifyBilledShop(user)
+  const comped = isComped(user.email) && !storeBilled(user)
   const current = comped ? null : planKeyOf(user.plan)
   if (!hasPaidPlan(user) && !comped) redirect(`/onboarding?plan=${asked === "growth" || asked === "starter" ? asked : "pro"}`)
 
   const [shop, summary, settings, onList] = await Promise.all([
-    shopifyMerchantShop(user),
+    storeMerchant(user),
     billingSummary(user),
     getAgentSettings(user.id).catch(() => null),
     GROWTH_ON_SALE ? Promise.resolve(false) : onGrowthWaitlist(realEmail(user.email)).catch(() => false),
@@ -78,7 +78,8 @@ export default async function UpgradePage({ searchParams }: { searchParams: Prom
         current,
         comped,
         billedYearly: summary.source === "stripe" && summary.interval ? summary.interval === "year" : null,
-        shopifyUrl: shop ? shopifyPricingUrl(shop) : null,
+        shopifyUrl: shop?.url ?? null,
+        store: shop?.store,
         shopifyPlan: live ?? null,
         growthOnSale: GROWTH_ON_SALE,
         growthJoined: onList,

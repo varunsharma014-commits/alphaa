@@ -24,6 +24,8 @@ export type AgentSettings = {
   site?: import("@/lib/connector/types").SiteConnection
   /** The Shopify store this website was installed from. Kept after an uninstall, so a reinstall finds the same website and the account is never offered Stripe (lib/connector/shopify-attach.ts). */
   shopifyShop?: string
+  /** The Wix app instance (one install of the Alphaa app on one Wix site) this website is linked to. Kept after the app is removed, so a reinstall finds the same website (lib/connector/wix-attach.ts). */
+  wixInstance?: string
   /** The Alphaa script (/tag.js) ran on the owner's own site: last page load seen (lib/connector/script.ts). */
   tagSeen?: { at: string; host: string | null }
   /** Last "Check it's installed": was the script in the homepage HTML. */

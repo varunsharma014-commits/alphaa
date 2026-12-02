@@ -1,3 +1,6 @@
+// Who may frame the Wix dashboard page: the Wix dashboard and editors (and ourselves).
+const WIX_FRAME_ANCESTORS = "frame-ancestors 'self' https://*.wix.com https://*.editorx.com https://*.wixstudio.com"
+
 /** @type {import('next').NextConfig} */
 const nextConfig = {
   // Native renderer for social post images (lib/social-card.ts).
@@ -26,9 +29,19 @@ const nextConfig = {
         headers: [
           { key: 'Strict-Transport-Security', value: 'max-age=31536000' },
           { key: 'X-Content-Type-Options', value: 'nosniff' },
-          { key: 'X-Frame-Options', value: 'SAMEORIGIN' },
           { key: 'Referrer-Policy', value: 'strict-origin-when-cross-origin' },
         ],
+      },
+      // No other site may frame Alphaa. The one exception is the page Wix shows inside a site
+      // owner's Wix dashboard (src/app/wix/dashboard): it holds no session, is proven only by
+      // Wix's signed `instance`, and may be framed by Wix alone.
+      {
+        source: '/((?!wix/dashboard).*)',
+        headers: [{ key: 'X-Frame-Options', value: 'SAMEORIGIN' }],
+      },
+      {
+        source: '/wix/dashboard',
+        headers: [{ key: 'Content-Security-Policy', value: WIX_FRAME_ANCESTORS }],
       },
     ]
   },

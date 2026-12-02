@@ -4,8 +4,7 @@ import { NextRequest, NextResponse } from "next/server"
 import { auth } from "@/lib/auth"
 import { stripe } from "@/lib/stripe"
 import { db } from "@/lib/db"
-import { shopifyBilledShop } from "@/lib/billing"
-import { shopifyPricingUrl } from "@/lib/connector/shopify-billing"
+import { storeBilledNow } from "@/lib/connector/store-billing"
 import { requireCan } from "@/lib/team/actor"
 
 // Stripe Customer Portal. Body `{ flow?: "cancel" | "update" | "card" }` opens the portal straight
@@ -18,9 +17,9 @@ export async function POST(req: NextRequest) {
   if (!userId) return apiError("signed_out")
 
   const user = await db.user.findUnique({ where: { clerkId: userId } })
-  // Billed through Shopify Managed Pricing: the plan is managed (and cancelled) in Shopify admin.
-  const shop = user ? shopifyBilledShop(user) : null
-  if (shop) return NextResponse.json({ url: shopifyPricingUrl(shop) })
+  // Billed through Shopify Managed Pricing or Wix Billing: the plan is managed (and cancelled) in that store.
+  const shop = user ? storeBilledNow(user) : null
+  if (shop) return NextResponse.json({ url: shop.url })
   if (!user?.stripeCustomerId) return apiError("no_billing")
 
   const body = (await req.json().catch(() => ({}))) as { flow?: unknown }
