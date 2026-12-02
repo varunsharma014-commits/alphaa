@@ -16,7 +16,7 @@ import "./retention.css"
 // Every step talks to POST /api/billing/retention (lib/retention/flow.ts).
 
 type Step = "lose" | "reason" | "offers" | "saved" | "done"
-type Start = { source: "stripe" | "shopify"; lines: string[]; kept: string[]; endsAt: string | null }
+type Start = { source: "stripe" | "shopify"; store?: "Shopify" | "Wix" | null; lines: string[]; kept: string[]; endsAt: string | null }
 
 const DATE: Intl.DateTimeFormatOptions = { month: "long", day: "numeric", year: "numeric" }
 const day = (iso: string) => new Date(iso).toLocaleDateString("en-US", DATE)
@@ -111,7 +111,8 @@ export function CancelFlow({ open, onClose, work }: { open: boolean; onClose: ()
     setStep("saved")
   }
 
-  const title = step === "lose" ? "Before you go" : step === "reason" ? "What’s the main reason?" : step === "offers" ? "One thing before you cancel" : step === "saved" ? "You’re staying" : ended?.url ? "One more step in Shopify" : "Your plan is set to end"
+  const storeName = start?.store ?? "Shopify"
+  const title = step === "lose" ? "Before you go" : step === "reason" ? "What’s the main reason?" : step === "offers" ? "One thing before you cancel" : step === "saved" ? "You’re staying" : ended?.url ? `One more step in ${storeName}` : "Your plan is set to end"
   const eyebrow = step === "saved" || step === "done" ? undefined : `Step ${step === "lose" ? 1 : step === "reason" ? 2 : 3} of 3`
   const [first, ...rest] = offers
 
@@ -133,7 +134,7 @@ export function CancelFlow({ open, onClose, work }: { open: boolean; onClose: ()
     ) : step === "done" ? (
       <>
         {!ended?.url && <Button variant="secondary" loading={busy === "undo"} onClick={() => void undo()}>Changed my mind</Button>}
-        {ended?.url ? <Button variant="primary" href={ended.url}>Open Shopify</Button> : <Button variant="primary" onClick={close}>Done</Button>}
+        {ended?.url ? <Button variant="primary" href={ended.url} external={storeName === "Wix"}>Open {storeName}</Button> : <Button variant="primary" onClick={close}>Done</Button>}
       </>
     ) : (
       <Button variant="primary" onClick={close}>Done</Button>
@@ -218,7 +219,9 @@ export function CancelFlow({ open, onClose, work }: { open: boolean; onClose: ()
 
       {step === "done" && ended && (
         ended.url ? (
-          <p>Your plan is billed by Shopify, so the last step happens there. Open Shopify and cancel the plan on its page. I’ve noted your reason.</p>
+          storeName === "Wix"
+            ? <p>Your plan is billed by Wix, so the last step happens there. Open Subscriptions in your Wix account and cancel the Alphaa plan. I’ve noted your reason.</p>
+            : <p>Your plan is billed by Shopify, so the last step happens there. Open Shopify and cancel the plan on its page. I’ve noted your reason.</p>
         ) : (
           <>
             <p>{ended.endsAt ? <>Your plan stays on until <b>{day(ended.endsAt)}</b>. You won’t be charged again, and I keep working until that day.</> : <>You won’t be charged again.</>}</p>

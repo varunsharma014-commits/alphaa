@@ -1,7 +1,7 @@
 import { db } from "@/lib/db"
 import type { User } from "@prisma/client"
-import { isComped, shopifyBilledShop } from "@/lib/billing"
-import { shopifyPricingUrl } from "@/lib/connector/shopify-billing"
+import { isComped, storeBilled, wixBilledInstance } from "@/lib/billing"
+import { storeBilledNow, type StoreName } from "@/lib/connector/store-billing"
 import { PLAN_PRICES } from "@/lib/constants"
 import { track } from "@/lib/track"
 import { planKeyOf } from "@/lib/billing-summary"
@@ -21,10 +21,13 @@ import {
 
 type Source = OfferCtx["source"]
 export const STRIPE_LIVE = ["active", "trialing", "past_due", "paused"]
+/** Where a Wix site owner cancels an app's plan (Wix account → Billing → Subscriptions). */
+export const WIX_SUBSCRIPTIONS_URL = "https://manage.wix.com/account/subscriptions"
 
 export function sourceOf(u: Pick<User, "email" | "stripeSubscriptionId" | "subscriptionStatus">): Source {
   if (isComped(u.email)) return "comped"
-  if (shopifyBilledShop(u)) return u.subscriptionStatus === "active" || u.subscriptionStatus === "trialing" ? "shopify" : "none"
+  // "shopify" here = billed by an app store (Shopify or Wix): the plan is changed and cancelled on the store's side.
+  if (storeBilled(u)) return u.subscriptionStatus === "active" || u.subscriptionStatus === "trialing" ? "shopify" : "none"
   return u.stripeSubscriptionId?.startsWith("sub_") && STRIPE_LIVE.includes(u.subscriptionStatus) ? "stripe" : "none"
 }
 
@@ -38,7 +41,7 @@ export type OfferView =
   | { key: "pause"; title: string; text: string; cta: string; months: number[] }
   | { key: "downgrade"; title: string; text: string; cta: string; price: number; url: string | null }
 
-function offerView(key: OfferKey, reason: ReasonKey, o: { plan: string | null; interval: "month" | "year" | null; trend: string | null; shopifyUrl: string | null }): OfferView {
+function offerView(key: OfferKey, reason: ReasonKey, o: { plan: string | null; interval: "month" | "year" | null; trend: string | null; shopifyUrl: string | null; store?: StoreName | null }): OfferView {
   const was = price(o.plan, "month")
   if (key === "discount") {
     const slow = reason === "no_results"
@@ -61,21 +64,23 @@ function offerView(key: OfferKey, reason: ReasonKey, o: { plan: string | null; i
     key,
     title: "Move down to Starter",
     text: o.shopifyUrl
-      ? `Starter is $${PLAN_PRICES.starter.monthly} a month: the weekly AI checks, website fixes and 2 blog posts a month. You switch plans in Shopify.`
+      ? `Starter is $${PLAN_PRICES.starter.monthly} a month: the weekly AI checks, website fixes and 2 blog posts a month. You switch plans in ${o.store ?? "Shopify"}.`
       : `Starter is $${PLAN_PRICES.starter.monthly} a month: the weekly AI checks, website fixes and 2 blog posts a month. Social posts, Google posts, review replies and customer emails stop. The unused part of what you paid comes off your next bills.`,
-    cta: o.shopifyUrl ? "Change plan in Shopify" : "Move to Starter",
+    cta: o.shopifyUrl ? `Change plan in ${o.store ?? "Shopify"}` : "Move to Starter",
     price: PLAN_PRICES.starter.monthly,
     url: o.shopifyUrl,
   }
 }
 
-export type FlowCtx = { source: Source; plan: ReturnType<typeof planKeyOf>; interval: "month" | "year" | null; facts: SubFacts | null; state: RetentionState; shopifyUrl: string | null }
+export type FlowCtx = { source: Source; plan: ReturnType<typeof planKeyOf>; interval: "month" | "year" | null; facts: SubFacts | null; state: RetentionState; shopifyUrl: string | null; store: StoreName | null }
 
 export async function flowCtx(user: User): Promise<FlowCtx> {
   const source = sourceOf(user)
-  const shop = shopifyBilledShop(user)
+  const shop = storeBilledNow(user)
+  // Wix has no cancel button on its plan page: a Wix plan is cancelled under Subscriptions in the owner's Wix account.
+  const url = shop ? (wixBilledInstance(user) ? WIX_SUBSCRIPTIONS_URL : shop.url) : null
   const [facts, state] = await Promise.all([source === "stripe" ? subFacts(user.stripeSubscriptionId) : Promise.resolve(null), getRetention(user.id)])
-  return { source, plan: facts?.plan ?? planKeyOf(user.plan), interval: facts?.interval ?? null, facts, state, shopifyUrl: shop ? shopifyPricingUrl(shop) : null }
+  return { source, plan: facts?.plan ?? planKeyOf(user.plan), interval: facts?.interval ?? null, facts, state, shopifyUrl: url, store: shop?.store ?? null }
 }
 
 const offerCtx = (c: FlowCtx, now: number): OfferCtx => ({
@@ -86,7 +91,7 @@ const offerCtx = (c: FlowCtx, now: number): OfferCtx => ({
 
 // ── Step 1: what they'd lose ─────────────────────────────────────────────────
 
-export type StartView = { ok: true; source: Source; plan: string | null; lines: string[]; kept: string[]; endsAt: string | null; loss: Loss } | { ok: false; error: string }
+export type StartView = { ok: true; source: Source; store?: StoreName | null; plan: string | null; lines: string[]; kept: string[]; endsAt: string | null; loss: Loss } | { ok: false; error: string }
 
 export async function startCancel(user: User): Promise<StartView> {
   const c = await flowCtx(user)
@@ -94,7 +99,7 @@ export async function startCancel(user: User): Promise<StartView> {
   const loss = await lossFor(user)
   void track(user.id, "cancel_started", { plan: c.plan, source: c.source })
   const kept = ["How your business sounds, learned from your own words", "Your brand colours, logo and rules", "Every week of AI check history"].filter((_, i) => (i === 0 ? loss.voice : i === 2 ? loss.aiChecks > 0 : true))
-  return { ok: true, source: c.source, plan: c.plan, lines: lossLines(loss), kept, endsAt: c.facts?.periodEnd ? new Date(c.facts.periodEnd).toISOString() : null, loss }
+  return { ok: true, source: c.source, store: c.store, plan: c.plan, lines: lossLines(loss), kept, endsAt: c.facts?.periodEnd ? new Date(c.facts.periodEnd).toISOString() : null, loss }
 }
 
 // ── Step 2: the reason → step 3: the offers ──────────────────────────────────
@@ -104,9 +109,10 @@ export async function saveReason(user: User, reason: ReasonKey, note: string | n
   await updateRetention(user.id, (s) => { s.reasons = [...(s.reasons ?? []), { reason, note: clean, at: new Date().toISOString(), outcome: null }].slice(-20) })
   void track(user.id, "cancel_reason", { reason, note: !!clean })
   const c = await flowCtx(user)
-  const keys = offersFor(reason, offerCtx(c, Date.now()))
+  // Wix's plan page takes upgrades only (App Market guideline: no downgrade through the pricing page), so a Wix-billed owner gets no "move down" offer.
+  const keys = c.store === "Wix" ? [] : offersFor(reason, offerCtx(c, Date.now()))
   const trend = keys.includes("discount") && reason === "no_results" ? trendLine(await answerTrend(user.id).catch(() => null)) : null
-  const offers = keys.map((k) => offerView(k, reason, { plan: c.plan, interval: c.interval, trend, shopifyUrl: c.shopifyUrl }))
+  const offers = keys.map((k) => offerView(k, reason, { plan: c.plan, interval: c.interval, trend, shopifyUrl: c.shopifyUrl, store: c.store }))
   if (offers.length) void track(user.id, "cancel_offer_shown", { reason, offers: keys })
   void founderNote(user.id, "reason", { reason, note: clean, withSummary: true })
   return { ok: true, offers }
@@ -133,8 +139,8 @@ export async function acceptOffer(user: User, offer: unknown, monthsRaw?: unknow
   // Shopify bills its own merchants: the plan is changed on Shopify's page.
   if (c.source === "shopify") {
     await updateRetention(user.id, (s) => { setOutcome(s, offer) })
-    void track(user.id, "offer_accepted", { offer, reason, via: "shopify" })
-    return { ok: true, offer, message: "Opening Shopify's plan page.", url: c.shopifyUrl ?? undefined }
+    void track(user.id, "offer_accepted", { offer, reason, via: c.store === "Wix" ? "wix" : "shopify" })
+    return { ok: true, offer, message: `Opening ${c.store ?? "Shopify"}'s plan page.`, url: c.shopifyUrl ?? undefined }
   }
   const subId = user.stripeSubscriptionId!
   let message = ""
@@ -168,16 +174,16 @@ const day = (ms: number) => new Date(ms).toLocaleDateString("en-US", { month: "l
 
 // ── Step 4: cancel at period end, undo ───────────────────────────────────────
 
-export type CancelResult = { ok: true; endsAt: string | null; url?: string; keptDays: number } | { ok: false; error: string }
+export type CancelResult = { ok: true; endsAt: string | null; url?: string; store?: StoreName | null; keptDays: number } | { ok: false; error: string }
 
 export async function confirmCancel(user: User): Promise<CancelResult> {
   const c = await flowCtx(user)
   const r = lastReason(c.state)
   if (c.source === "shopify") {
     await updateRetention(user.id, (s) => { setOutcome(s, "cancelled") })
-    void track(user.id, "cancel_confirmed", { reason: r?.reason ?? null, via: "shopify" })
+    void track(user.id, "cancel_confirmed", { reason: r?.reason ?? null, via: c.store === "Wix" ? "wix" : "shopify" })
     void founderNote(user.id, "cancel", { reason: r?.reason, note: r?.note, withSummary: true })
-    return { ok: true, endsAt: null, url: c.shopifyUrl ?? undefined, keptDays: DATA_KEPT_DAYS }
+    return { ok: true, endsAt: null, url: c.shopifyUrl ?? undefined, store: c.store, keptDays: DATA_KEPT_DAYS }
   }
   if (c.source !== "stripe") return { ok: false, error: "There is no paid plan on this account to cancel." }
   const done = await cancelAtPeriodEnd(user.stripeSubscriptionId!, r?.reason ?? null)

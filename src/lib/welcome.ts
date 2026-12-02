@@ -10,14 +10,14 @@ import type { WelcomePlan } from "@/emails/WelcomeEmail"
 
 const EMAIL_KEY = "welcome"
 
-export function welcomePlanOf(plan: string, via: "stripe" | "shopify" | "comped"): WelcomePlan {
+export function welcomePlanOf(plan: string, via: "stripe" | "shopify" | "wix" | "comped"): WelcomePlan {
   if (via === "comped") return "comped"
   if (/growth/i.test(plan)) return "growth"
   if (/pro|full/i.test(plan)) return "pro"
   return "starter"
 }
 
-export async function sendPlanWelcome(userId: string, o: { plan: string; via: "stripe" | "shopify" | "comped" }): Promise<boolean> {
+export async function sendPlanWelcome(userId: string, o: { plan: string; via: "stripe" | "shopify" | "wix" | "comped" }): Promise<boolean> {
   if (!process.env.RESEND_API_KEY) return false
   const user = await db.user.findUnique({ where: { id: userId }, select: { id: true, email: true, fullName: true, businessName: true, createdAt: true } })
   if (!user?.email?.includes("@")) return false

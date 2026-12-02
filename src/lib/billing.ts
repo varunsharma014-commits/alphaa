@@ -16,6 +16,23 @@ export function shopifyBilledShop(u: { stripeSubscriptionId: string | null }): s
 }
 
 /**
+ * Wix App Market installs pay through the Wix Billing System (App Market guideline "Accepting
+ * Payments"). Same idea as Shopify: the marker "wix:<instanceId>" (lib/connector/wix-billing.ts).
+ */
+export const WIX_SUB_PREFIX = "wix:"
+export const wixSubMarker = (instanceId: string) => `${WIX_SUB_PREFIX}${instanceId}`
+
+/** The Wix app instance a Wix-billed account pays through, or null. */
+export function wixBilledInstance(u: { stripeSubscriptionId: string | null }): string | null {
+  return u.stripeSubscriptionId?.startsWith(WIX_SUB_PREFIX) ? u.stripeSubscriptionId.slice(WIX_SUB_PREFIX.length) : null
+}
+
+/** Which app store bills this account, if one does (never Stripe then). */
+export function storeBilled(u: { stripeSubscriptionId: string | null }): "shopify" | "wix" | null {
+  return shopifyBilledShop(u) ? "shopify" : wixBilledInstance(u) ? "wix" : null
+}
+
+/**
  * A real, live subscription (Stripe or Shopify). Status alone isn't trusted: the column's DB default is "trialing".
  * "past_due" counts (2026-11-30): while Stripe retries a failed charge the customer keeps the app
  * and sees the "update your card" banner, instead of being sent to the pay step for a second plan.
@@ -29,9 +46,9 @@ export function isPausedPlan(u: { subscriptionStatus: string; stripeSubscription
   return !!u.stripeSubscriptionId?.startsWith("sub_") && u.subscriptionStatus === "paused"
 }
 
-/** A live subscription billed by Stripe specifically (not the Shopify marker). */
+/** A live subscription billed by Stripe specifically (not the Shopify or Wix marker). */
 export function hasStripePlan(u: { subscriptionStatus: string; stripeSubscriptionId: string | null }) {
-  return hasPaidPlan(u) && !shopifyBilledShop(u)
+  return hasPaidPlan(u) && !storeBilled(u)
 }
 
 /**

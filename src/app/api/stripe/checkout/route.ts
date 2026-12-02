@@ -5,7 +5,7 @@ import { auth } from "@/lib/auth"
 import { stripe, STRIPE_PRICE_IDS, EXTRA_AD_ACCOUNT_PRICE_IDS, isAdAccountAddon, planItem } from "@/lib/stripe"
 import { db } from "@/lib/db"
 import { isComped, hasStripePlan, isExtraBrand, EXTRA_BRAND_COUPON, EXTRA_BRAND_PERCENT } from "@/lib/billing"
-import { shopifyMerchantShop, shopifyPricingUrl } from "@/lib/connector/shopify-billing"
+import { storeMerchant } from "@/lib/connector/store-billing"
 import { MARKET_CURRENCY, MARKET_COOKIE, isMarketKey } from "@/content/markets/prices"
 import type Stripe from "stripe"
 import { realEmail } from "@/lib/sites"
@@ -179,14 +179,15 @@ export async function POST(req: NextRequest) {
     })
   }
 
-  // Shopify merchants are billed only through Shopify (App Store rule 1.2.1): the plan opens
-  // Shopify's own plan page. Growth isn't sold to them yet.
-  const shop = await shopifyMerchantShop(user)
+  // Shopify merchants are billed only through Shopify (App Store rule 1.2.1) and Wix site owners
+  // only through Wix (Wix Billing): the plan opens the store's own plan page, never Stripe.
+  // Growth isn't sold to them yet.
+  const shop = await storeMerchant(user)
   if (shop) {
     if (purchase === "growth") {
-      return NextResponse.json({ error: "This isn’t available for Shopify stores. Email hi@alphaa.app and I’ll sort it out with you." }, { status: 403 })
+      return NextResponse.json({ error: `This isn’t available for ${shop.key === "wix" ? "Wix sites" : "Shopify stores"}. Email hi@alphaa.app and I’ll sort it out with you.` }, { status: 403 })
     }
-    return NextResponse.json({ url: shopifyPricingUrl(shop) })
+    return NextResponse.json({ url: shop.url })
   }
 
   let stripeCustomerId = user.stripeCustomerId

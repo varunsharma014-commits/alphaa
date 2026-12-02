@@ -18,7 +18,7 @@ export function openCredits(reason?: string) {
   window.dispatchEvent(new CustomEvent<string | undefined>(CREDITS_EVENT, { detail: reason }))
 }
 
-type Info = { balance: number; autoUse: boolean; bought: boolean; nextExpiry: { credits: number; at: string } | null; packs: { credits: number; usd: number }[]; costs: Record<"blog" | "social" | "gbp" | "email" | "week", number | null>; comped: boolean; shopifyUrl: string | null }
+type Info = { balance: number; autoUse: boolean; bought: boolean; nextExpiry: { credits: number; at: string } | null; packs: { credits: number; usd: number }[]; costs: Record<"blog" | "social" | "gbp" | "email" | "week", number | null>; comped: boolean; shopifyUrl: string | null; store?: "Shopify" | "Wix" | null }
 
 let patched = false
 function watchQuota() {
@@ -122,8 +122,8 @@ export function CreditsSheet() {
         )
       ) : info.shopifyUrl ? (
         <div className="ax-cr">
-          <p className="ax-cr__p">Your plan is billed through Shopify. For more each month, move up a plan there.</p>
-          <div><Button variant="primary" href={info.shopifyUrl} external>Upgrade your plan in Shopify</Button></div>
+          <p className="ax-cr__p">Your plan is billed through {info.store ?? "Shopify"}. For more each month, move up a plan there.</p>
+          <div><Button variant="primary" href={info.shopifyUrl} external>Upgrade your plan in {info.store ?? "Shopify"}</Button></div>
         </div>
       ) : (
         <div className="ax-cr">

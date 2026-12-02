@@ -65,7 +65,7 @@ export type Step = {
 }
 export type FirstRunState = {
   v: 1
-  source: "checkout" | "shopify" | "comped" | "catchup" | "manual"
+  source: "checkout" | "shopify" | "wix" | "comped" | "catchup" | "manual"
   startedAt: string
   finishedAt: string | null
   steps: Step[]

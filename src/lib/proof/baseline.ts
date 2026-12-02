@@ -24,7 +24,7 @@ const REFILL_DAYS = 45
 export async function planStart(userId: string): Promise<Date | null> {
   const user = await db.user.findUnique({ where: { id: userId }, select: { createdAt: true, stripeSubscriptionId: true, stripeCustomerId: true } })
   if (!user) return null
-  const shopify = await db.mockActivity.findFirst({ where: { userId, type: "shopify_billing", metadata: { path: ["status"], equals: "ACTIVE" } }, orderBy: { createdAt: "asc" }, select: { createdAt: true } })
+  const shopify = await db.mockActivity.findFirst({ where: { userId, type: { in: ["shopify_billing", "wix_billing"] }, metadata: { path: ["status"], equals: "ACTIVE" } }, orderBy: { createdAt: "asc" }, select: { createdAt: true } }) // billed by an app store (Shopify or Wix)
   if (shopify) return shopify.createdAt
   if (user.stripeSubscriptionId && user.stripeCustomerId && process.env.STRIPE_SECRET_KEY) {
     try {

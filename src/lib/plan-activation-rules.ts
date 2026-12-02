@@ -95,7 +95,7 @@ export function convertEligible(u: Acct & { email: string; clerkId?: string }, c
 }
 
 /** The welcome email goes out when a plan turns on, once per account. Comped: only a new account. */
-export function welcomeDue(o: { alreadySent: boolean; via: "stripe" | "shopify" | "comped"; createdAt: Date; now?: Date }): boolean {
+export function welcomeDue(o: { alreadySent: boolean; via: "stripe" | "shopify" | "wix" | "comped"; createdAt: Date; now?: Date }): boolean {
   if (o.alreadySent) return false
   if (o.via !== "comped") return true
   return (o.now ?? new Date()).getTime() - o.createdAt.getTime() < 7 * 24 * 60 * 60 * 1000

@@ -161,6 +161,9 @@ export function ConsentBanner() {
     }
   }
 
+  // The page Wix frames inside a site owner's dashboard sets no measurement or ad cookies at all.
+  if (path?.startsWith("/wix/dashboard")) return null
+
   return (
     <>
       {show && (() => {

@@ -34,6 +34,8 @@ export type AgentSettings = {
   shopifyShop?: string
   /** What the Shopify install copied from the store onto the profile, so shop/redact can erase exactly that (lib/connector/shopify-redact-rules.ts). */
   shopifyCopied?: import("@/lib/connector/shopify-redact-rules").ShopifyCopied
+  /** The Wix app instance (one install of the Alphaa app on one Wix site) this website is linked to. Kept after the app is removed, so a reinstall finds the same website (lib/connector/wix-attach.ts). */
+  wixInstance?: string
   /** The Alphaa script (/tag.js) ran on the owner's own site: last page load seen (lib/connector/script.ts). */
   tagSeen?: { at: string; host: string | null }
   /** Last "Check it's installed": was the script in the homepage HTML. */

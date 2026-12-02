@@ -6,16 +6,16 @@ import { currentUser } from "@/lib/connector/user"
 import { isComped } from "@/lib/billing"
 import { creditState, setAutoUse } from "@/lib/credits"
 import { CREDIT_PACKS, creditCost } from "@/lib/credit-rules"
-import { shopifyMerchantShop, shopifyPricingUrl } from "@/lib/connector/shopify-billing"
+import { storeMerchant } from "@/lib/connector/store-billing"
 import { requireCan } from "@/lib/team/actor"
 
 // GET: the brand's credit balance, the packs, and whether buying is possible here
-// (Shopify-billed merchants upgrade in Shopify instead; comped accounts never need credits).
+// (Shopify-billed merchants upgrade in Shopify instead, Wix-billed site owners in Wix; comped accounts never need credits).
 // POST { autoUse: boolean }: the "Use credits when I run out" switch.
 export async function GET() {
   const user = await currentUser()
   if (!user) return apiError("signed_out")
-  const [st, shop] = await Promise.all([creditState(user.id), shopifyMerchantShop(user)])
+  const [st, shop] = await Promise.all([creditState(user.id), storeMerchant(user)])
   const next = st.lots.filter((l) => l.left > 0 && new Date(l.expiresAt) > new Date()).sort((a, b) => a.expiresAt.localeCompare(b.expiresAt))[0]
   return NextResponse.json({
     balance: st.balance,
@@ -25,7 +25,8 @@ export async function GET() {
     packs: CREDIT_PACKS.map((p) => ({ credits: p.credits, usd: p.usd })),
     costs: { blog: creditCost("content_piece:blog"), social: creditCost("content_piece:social"), gbp: creditCost("content_piece:gbp"), email: creditCost("content_piece:email"), week: creditCost("week_run") },
     comped: isComped(user.email),
-    shopifyUrl: shop ? shopifyPricingUrl(shop) : null,
+    shopifyUrl: shop?.url ?? null,
+    store: shop?.store ?? null,
   })
 }
 

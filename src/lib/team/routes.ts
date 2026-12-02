@@ -102,6 +102,7 @@ export const ROUTE_POLICY: Entry[] = [
   entry("POST", "/api/user/onboarding-from-scan", "settings"),
   entry("PATCH", "/api/user/onboarding-progress", "settings"),
   entry("POST", "/api/webhooks/*", "create"), // signature-verified, no session
+  entry("POST", "/api/connect/wix/finish", "connect"), // the one confirming tap that links a Wix site to this business
   entry("POST", "/api/workspace/ad-report", "ads"), // shareable ad report links + the monthly report email
   entry("POST", "/api/workspace/ad-rules", "self"), // check (dry run) = create; save/delete/toggle/undo = ads
   entry("POST", "/api/workspace/approve-plan", "publish"),
@@ -148,6 +149,8 @@ export const GET_POLICY: Entry[] = [
   entry("GET", "/api/connect/webflow/finish", "connect"),
   entry("GET", "/api/connect/wix/start", "connect"),
   entry("GET", "/api/connect/wix/callback", "connect"),
+  entry("GET", "/api/connect/wix/link", "connect"),
+  entry("GET", "/api/connect/wix/finish", "connect"),
   entry("GET", "/api/connect/wp/start", "connect"), // the WordPress plugin's "Connect to Alphaa" button: hands out a connect code
   entry("GET", "/api/email/connect/:provider", "connect"),
   entry("GET", "/api/email/connect/:provider/callback", "connect"),

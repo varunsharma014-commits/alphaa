@@ -13,7 +13,9 @@
 // (The old rule, until 2026-11-30: named in ANY one answer voided it, so it almost never paid.)
 import { db } from "@/lib/db"
 import { SUPPORT_EMAIL } from "@/lib/constants"
-import { shopifyBilledShop } from "@/lib/billing"
+import { shopifyBilledShop, wixBilledInstance } from "@/lib/billing"
+import { PLAN_PRICES } from "@/lib/constants"
+import { planKeyOf } from "@/lib/billing-summary"
 import { getStripe, planItem } from "@/lib/stripe"
 import { sendAs, shell, esc } from "@/lib/connector/mail"
 import { answersBetween } from "@/lib/proof/measure"
@@ -26,14 +28,15 @@ const DAY = 86_400_000
 export type GuaranteeFacts = { start: Date; named: number; asked: number; scans: number; checks: number }
 
 export type GuaranteeVerdict =
-  | ({ eligible: true; amountCents: number; shop?: string } & GuaranteeFacts)
-  | { eligible: false; reason: string; stage: "none" | "early" | "due" | "late"; facts?: GuaranteeFacts; credited?: { amountCents: number; via: "stripe" | "shopify" } }
+  | ({ eligible: true; amountCents: number; shop?: string; wix?: string } & GuaranteeFacts)
+  | { eligible: false; reason: string; stage: "none" | "early" | "due" | "late"; facts?: GuaranteeFacts; credited?: { amountCents: number; via: "stripe" | "shopify" | "wix" } }
 
 export async function guaranteeVerdict(userId: string): Promise<GuaranteeVerdict> {
   const user = await db.user.findUnique({ where: { id: userId } })
   if (!user?.stripeSubscriptionId) return { eligible: false, reason: "no subscription", stage: "none" }
   const shop = shopifyBilledShop(user)
-  if (!shop && !user.stripeCustomerId) return { eligible: false, reason: "no subscription", stage: "none" }
+  const wix = wixBilledInstance(user)
+  if (!shop && !wix && !user.stripeCustomerId) return { eligible: false, reason: "no subscription", stage: "none" }
   const credit = await db.mockActivity.findFirst({ where: { userId, type: "guarantee_credit" }, select: { metadata: true } })
   let start: Date
   let amountCents = 0
@@ -48,6 +51,17 @@ export async function guaranteeVerdict(userId: string): Promise<GuaranteeVerdict
     if (!began) return { eligible: false, reason: "no Shopify start date", stage: "none" }
     start = began.createdAt
     amountCents = 9900 // the Shopify plan is Starter, $99/mo
+  } else if (wix) {
+    // Wix Billing: the plan started when Wix first reported it paid for this account (lib/connector/wix-billing.ts).
+    if (user.subscriptionStatus !== "active") return { eligible: false, reason: `subscription ${user.subscriptionStatus}`, stage: "none" }
+    const began = await db.mockActivity.findFirst({
+      where: { userId, type: "wix_billing", metadata: { path: ["status"], equals: "ACTIVE" } },
+      orderBy: { createdAt: "asc" },
+      select: { createdAt: true },
+    })
+    if (!began) return { eligible: false, reason: "no Wix start date", stage: "none" }
+    start = began.createdAt
+    amountCents = PLAN_PRICES[planKeyOf(user.plan) ?? "starter"].monthly * 100
   } else {
     const sub = await getStripe().subscriptions.retrieve(user.stripeSubscriptionId)
     if (sub.status !== "active") return { eligible: false, reason: `subscription ${sub.status}`, stage: "none" }
@@ -67,12 +81,12 @@ export async function guaranteeVerdict(userId: string): Promise<GuaranteeVerdict
   const facts: GuaranteeFacts = { start, named: t.named, asked: t.asked, scans: t.scans, checks: t.checks }
   if (credit) {
     const m = credit.metadata as { amountCents?: number; via?: string } | null
-    return { eligible: false, reason: "already credited", stage, facts, credited: { amountCents: m?.amountCents ?? amountCents, via: m?.via === "shopify" ? "shopify" : "stripe" } }
+    return { eligible: false, reason: "already credited", stage, facts, credited: { amountCents: m?.amountCents ?? amountCents, via: m?.via === "shopify" ? "shopify" : m?.via === "wix" ? "wix" : "stripe" } }
   }
   if (!guaranteeRule(t).applies) return { eligible: false, reason: `named in ${t.named} of ${t.asked} answers (1 in ${GUARANTEE_ONE_IN} or more)`, stage, facts }
 
   if (amountCents <= 0) return { eligible: false, reason: "no price", stage, facts }
-  return { eligible: true, amountCents, ...facts, ...(shop ? { shop } : {}) }
+  return { eligible: true, amountCents, ...facts, ...(shop ? { shop } : {}), ...(wix ? { wix } : {}) }
 }
 
 /**
@@ -91,6 +105,11 @@ export async function applyGuarantee(userId: string): Promise<GuaranteeVerdict> 
     await db.mockActivity.create({ data: { userId, type: "guarantee_credit", title: `Next month is free. The AI Visibility Guarantee: a $${dollars} credit is being applied through Shopify`, metadata: { amountCents: v.amountCents, start: v.start.toISOString(), checks: v.checks, named: v.named, asked: v.asked, via: "shopify", shop: v.shop, pending: true } } })
     const todo = `${user.email} (${v.shop}) qualified for the 90-day AI Visibility Guarantee (named in ${v.named} of ${v.asked} tracked answers). Issue a one-month app credit of $${dollars} in the Shopify Partner Dashboard within 5 business days.`
     await sendAs({ kind: "internal", fromName: "Alphaa guarantee", to: SUPPORT_EMAIL, subject: `Action: issue a $${dollars} Shopify app credit to ${v.shop}`, html: shell(`<p style="margin:0">${esc(todo)}</p>`, "Alphaa"), text: todo }).catch((err) => console.error("[guarantee] owner alert", err instanceof Error ? err.message : err))
+  } else if (v.wix) {
+    // Wix bills this site owner, so the month comes back through Wix. Recorded first so the daily cron never applies it twice.
+    await db.mockActivity.create({ data: { userId, type: "guarantee_credit", title: `Next month is free. The AI Visibility Guarantee: $${dollars} is coming back to you through Wix`, metadata: { amountCents: v.amountCents, start: v.start.toISOString(), checks: v.checks, named: v.named, asked: v.asked, via: "wix", instanceId: v.wix, pending: true } } })
+    const todo = `${user.email} (Wix site, app instance ${v.wix}) qualified for the 90-day AI Visibility Guarantee (named in ${v.named} of ${v.asked} tracked answers). Give back one month ($${dollars}) through Wix within 5 business days (Wix app dashboard, or Wix developer support if a refund has to be issued by Wix).`
+    await sendAs({ kind: "internal", fromName: "Alphaa guarantee", to: SUPPORT_EMAIL, subject: `Action: give back $${dollars} to a Wix customer (guarantee)`, html: shell(`<p style="margin:0">${esc(todo)}</p>`, "Alphaa"), text: todo }).catch((err) => console.error("[guarantee] owner alert", err instanceof Error ? err.message : err))
   } else {
     await getStripe().customers.createBalanceTransaction(
       user.stripeCustomerId!,

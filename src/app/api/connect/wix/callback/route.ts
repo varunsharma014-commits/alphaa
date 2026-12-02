@@ -1,93 +1,69 @@
 import { NextRequest, NextResponse } from "next/server"
 import { db } from "@/lib/db"
-import { saveAgentSettings } from "@/lib/agent/settings"
-import { encryptSecret } from "@/lib/checks/bing-webmaster"
-import { currentUser } from "@/lib/connector/user"
-import { wixExchange, wixSetup, wixVerifyInstance } from "@/lib/connector/wix"
+import { auth, realAuth } from "@/lib/auth"
+import { WIX_NONCE_COOKIE, WIX_PENDING_COOKIE, readWixInstance, readWixState, sealWixPending, wixCookieOpts } from "@/lib/connector/wix-app"
+import { attachWix } from "@/lib/connector/wix-attach"
+import { platformAvailability } from "@/lib/connector/availability"
 import { forgetReturn, landing, recallReturn } from "@/lib/connect-return"
-import { startPayoff } from "@/lib/agent/payoff"
-import { track } from "@/lib/track"
-import { friendlyError } from "@/lib/errors"
+import { SITE_COOKIE } from "@/lib/sites"
 
 export const dynamic = "force-dynamic"
 
-// Back to the page that started it (lib/connect-return.ts), else the Briefing's website thread.
-const back = (params: Record<string, string>, ret: string | null = null) =>
-  forgetReturn(NextResponse.redirect(new URL(landing(ret, "/dashboard?ask=site", params), process.env.NEXT_PUBLIC_APP_URL || "http://localhost:3000").toString()))
+// GET /api/connect/wix/callback?appId&tenantId&instanceId&signedInstance&state
+// Wix's installer sends the owner back here once the app is on their site (the postInstallationUrl
+// we gave it, with our `state`). Nothing in the query is trusted until signedInstance checks out.
+// Signed in on the website the install was started for: connect now. Otherwise the verified
+// install waits (encrypted, in their browser, no token in it) while they sign up or sign in, and
+// /finish connects it (lib/connector/wix-attach.ts).
+export async function GET(req: NextRequest) {
+  const base = process.env.NEXT_PUBLIC_APP_URL || req.nextUrl.origin
+  let ret: string | null = null
+  const clear = (res: NextResponse) => { res.cookies.set(WIX_NONCE_COOKIE, "", wixCookieOpts(0)); return res }
+  const back = (params: Record<string, string>) => clear(forgetReturn(NextResponse.redirect(new URL(landing(ret, "/dashboard?ask=site", params), base))))
+  const fail = (msg: string) => back({ connect_error: msg })
 
-// Wix's external install flow redirects here with appId, tenantId, instanceId, signedInstance,
-// plus the `state` we put on the postInstallationUrl. Missing instanceId/signedInstance = cancelled.
-export async function GET(request: NextRequest) {
-  const sp = request.nextUrl.searchParams
-  const state = sp.get("state")
-  const instanceId = sp.get("instanceId")
-  const signedInstance = sp.get("signedInstance")
-  const code = sp.get("code") // legacy (custom-auth) apps only
-  const oauthError = sp.get("error")
-  const user = await currentUser()
-  const ret = user ? recallReturn(request.cookies, user.id) : null
-  const fail = (msg: string) => back({ connect_error: msg }, ret)
-
-  if (oauthError) {
-    if (oauthError === "access_denied") return fail("You cancelled the Wix connection, so nothing was connected.")
+  const q = req.nextUrl.searchParams
+  if (q.get("error")) {
     // What Wix said stays in the server log (lib/errors.ts rule).
-    console.error("[Wix Callback] install error:", oauthError.slice(0, 80), (sp.get("error_description") || "").slice(0, 300))
-    return fail("Wix didn’t finish the connection, so nothing was connected. Try connecting again.")
+    console.error("[wix callback] Wix answered", (q.get("error") || "").slice(0, 80), (q.get("error_description") || "").slice(0, 300))
+    return fail(q.get("error") === "access_denied" ? "You cancelled the Wix connection, so nothing was connected." : "Wix didn’t finish the connection, so nothing was connected. Try connecting again.")
   }
-  if (!state) return fail("Wix didn’t send back the sign-in details. Nothing changed. Try connecting again.")
-  if (!code && (!instanceId || !signedInstance)) return fail("The Wix install didn’t finish, so nothing was connected. Try connecting again.")
+  if (!platformAvailability().wix) return back({ connect: "wix-unavailable" })
 
-  let stateUserId: string | null = null
+  const instanceId = q.get("instanceId")
+  const signed = q.get("signedInstance")
+  if (!instanceId || !signed) return fail("The Wix install didn’t finish, so nothing was connected. Try connecting again.")
+  // The install redirect comes straight from Wix's installer, where the person may show as a plain visitor: the signature and its date are the proof.
+  const check = readWixInstance(signed, { allowAnonymous: true })
+  if (!check.ok || check.instance.instanceId !== instanceId) return fail("I couldn’t verify that Wix install. Nothing changed. Try connecting again.")
+
+  // Signed by us, not expired, and started in THIS browser = the owner already chose to connect.
+  // Without it the install is still real (Wix signed it) but gets one confirming question first.
+  const state = readWixState(q.get("state"), req.cookies.get(WIX_NONCE_COOKIE)?.value)
+
+  const { userId: realClerk } = await realAuth()
+  const { userId: openClerk } = realClerk ? await auth() : { userId: null }
+  const user = state?.uid && openClerk ? await db.user.findFirst({ where: { id: state.uid, clerkId: openClerk } }) : null
+  if (!user) {
+    // Not signed in (started signed out), signed in as someone else, or no state: park and finish after sign-in.
+    const next = state ? "/api/connect/wix/finish" : "/wix/connect"
+    const res = NextResponse.redirect(new URL(realClerk ? next : `/signup?redirect_url=${encodeURIComponent(next)}`, base))
+    res.cookies.set(WIX_PENDING_COOKIE, sealWixPending({ instanceId, uid: null, confirmed: !!state, label: null }), wixCookieOpts(60 * 60))
+    return clear(res)
+  }
+
+  ret = recallReturn(req.cookies, user.id)
   try {
-    stateUserId = (JSON.parse(Buffer.from(state, "base64url").toString()) as { userId?: string }).userId ?? null
-  } catch {
-    stateUserId = null
-  }
-
-  // Signed out (the session ended while they were at Wix): sign in, then straight back to the Wix
-  // start route, so the install picks up again instead of being lost.
-  if (!user) return NextResponse.redirect(new URL(`/login?redirect_url=${encodeURIComponent("/api/connect/wix/start")}`, process.env.NEXT_PUBLIC_APP_URL || "http://localhost:3000").toString())
-  if (!stateUserId || stateUserId !== user.id) return fail("That Wix install didn’t match your account. Try connecting again.")
-
-  // Query params can be forged: only trust instanceId once signedInstance checks out.
-  if (instanceId) {
-    const verified = signedInstance ? wixVerifyInstance(signedInstance) : null
-    if (!verified || (verified.instanceId && verified.instanceId !== instanceId)) {
-      return fail("I couldn’t verify that Wix install. Nothing changed. Try connecting again.")
-    }
-  }
-
-  try {
-    const tokens = await wixExchange(code ?? "", instanceId ?? undefined)
-    const setup = await wixSetup({ ...tokens, ...(instanceId ? { instanceId } : {}) })
-    if ("error" in setup) return fail(setup.error)
-
-    // One website per account: connecting Wix replaces any WordPress connection.
-    await saveAgentSettings(user.id, {
-      wp: undefined,
-      site: {
-        platform: "wix",
-        siteUrl: setup.siteUrl,
-        label: setup.label,
-        tokenEnc: encryptSecret(JSON.stringify(tokens)),
-        config: setup.config,
-        connectedAt: new Date().toISOString(),
-      },
-    })
-    await db.mockActivity.create({
-      data: {
-        userId: user.id,
-        type: "site_connected",
-        title: `Connected your Wix site ${setup.label}`,
-        metadata: { platform: "wix", siteUrl: setup.siteUrl, label: setup.label },
-      },
-    })
-    // Pays off right away: I check the site and line up the first fix (lib/agent/payoff.ts).
-    await startPayoff(user.id, ["site"]).catch(() => null)
-    void track(user.id, "connected", { what: ["site"], platform: "wix" })
-    return back({ connected: "wix", payoff: "site" }, ret)
+    const r = await attachWix(user, instanceId)
+    if (!r.ok) return fail(r.error)
+    const res = r.to === "pricing"
+      ? clear(forgetReturn(NextResponse.redirect(r.url)))
+      : r.note ? fail(r.note) : back(r.first ? { connected: "wix", payoff: "site" } : { connected: "wix" })
+    // The Wix site was already one of this login's other websites: open that one.
+    if (r.rowId !== user.id) res.cookies.set(SITE_COOKIE, r.rowId, { httpOnly: true, sameSite: "lax", secure: process.env.NODE_ENV === "production", path: "/", maxAge: 60 * 60 * 24 * 365 })
+    return res
   } catch (e) {
-    console.error("[Wix Callback]", e instanceof Error ? e.message : "error")
-    return fail(friendlyError(e, "I couldn’t finish connecting Wix, so nothing was connected. Try again."))
+    console.error("[wix callback]", e instanceof Error ? e.message : e)
+    return fail("I couldn’t finish connecting your Wix site, so nothing was connected. Try again.")
   }
 }

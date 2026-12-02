@@ -7,7 +7,7 @@ import { db } from "@/lib/db"
 import { stripe, CREDIT_PRICE_IDS } from "@/lib/stripe"
 import { isComped } from "@/lib/billing"
 import { packFor } from "@/lib/credit-rules"
-import { shopifyMerchantShop } from "@/lib/connector/shopify-billing"
+import { storeMerchant } from "@/lib/connector/store-billing"
 import { MARKET_CURRENCY, MARKET_COOKIE, isMarketKey } from "@/content/markets/prices"
 import { realEmail } from "@/lib/sites"
 import { requireCan } from "@/lib/team/actor"
@@ -45,8 +45,8 @@ export async function POST(req: NextRequest) {
   const credits = Number(body.pack)
   if (!packFor(credits)) return NextResponse.json({ error: "Pick a pack: 50, 120 or 300 credits." }, { status: 400 })
   if (isComped(user.email)) return NextResponse.json({ error: "Your account never runs out, so there's nothing to buy." }, { status: 409 })
-  const shop = await shopifyMerchantShop(user)
-  if (shop) return NextResponse.json({ error: "Your plan is billed through Shopify. Upgrade your plan in Shopify for more." }, { status: 409 })
+  const shop = await storeMerchant(user)
+  if (shop) return NextResponse.json({ error: `Your plan is billed through ${shop.store}. Upgrade your plan in ${shop.store} for more.` }, { status: 409 })
 
   const price = await verifiedCreditPrice(credits)
   if (!price) return NextResponse.json({ error: "Credits aren't available right now. Email hi@alphaa.app." }, { status: 500 })

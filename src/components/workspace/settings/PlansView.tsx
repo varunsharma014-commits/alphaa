@@ -33,8 +33,10 @@ export type PlansData = {
   comped: boolean
   /** Their Stripe subscription is billed yearly (null = not billed by Stripe / unknown). */
   billedYearly: boolean | null
-  /** Shopify-billed: plan changes happen on this Shopify page. */
+  /** Billed by an app store (Shopify or Wix): plan changes happen on this page of theirs. */
   shopifyUrl: string | null
+  /** Which store that is. Default Shopify. */
+  store?: "Shopify" | "Wix"
   /** What Shopify says the store is on right now. */
   shopifyPlan?: { name: string } | null
   growthOnSale: boolean
@@ -54,8 +56,12 @@ const usd = (n: number) => `$${n.toLocaleString("en-US")}`
 export function PlansView({ data }: { data: PlansData }) {
   const [yearly, setYearly] = useState(data.billedYearly === true)
   const { current, comped, shopifyUrl } = data
+<<<<<<< HEAD
   // A Shopify store only sees plans it can really pick on Shopify's plan page.
   const plans = shopifyUrl ? data.plans.filter((p) => SHOPIFY_PLAN_KEYS.includes(p.key) || p.key === current) : data.plans
+=======
+  const store = data.store ?? "Shopify"
+>>>>>>> worktree-agent-a4d3bf0ffd5765635
 
   useEffect(() => {
     if (!data.asked) return
@@ -69,7 +75,7 @@ export function PlansView({ data }: { data: PlansData }) {
   const sub = comped
     ? "Your account has every feature at no charge, so there’s nothing to change here."
     : shopifyUrl
-      ? `${data.shopifyPlan?.name ? `Shopify is billing you for ${data.shopifyPlan.name}` : currentName ? `You’re on ${currentName}` : "Pick the plan that fits"}. You choose, change or cancel your plan on Shopify’s plan page.`
+      ? `${data.shopifyPlan?.name ? `${store} is billing you for ${data.shopifyPlan.name}` : currentName ? `You’re on ${currentName}` : "Pick the plan that fits"}. ${store === "Wix" ? "You choose or change your plan on Wix’s plan page, and cancel under Subscriptions in your Wix account." : "You choose, change or cancel your plan on Shopify’s plan page."}`
     : currentName
       ? `You’re on ${currentName}${data.billedYearly ? ", billed yearly" : data.billedYearly === false ? ", billed monthly" : ""}. Switch whenever you like.`
       : "Pick the plan that fits. Switch or cancel any time, your call."
@@ -79,8 +85,8 @@ export function PlansView({ data }: { data: PlansData }) {
     // Shopify stores: every plan is picked on Shopify's own plan page (App Store rules 1.2.1-1.2.3).
     // Every card has a working button; none is disabled, and none opens Stripe.
     if (shopifyUrl) {
-      if (current === p.key) return { node: <Button href={shopifyUrl}>Manage in Shopify</Button>, fine: "This is the plan Shopify is billing you for." }
-      return { node: <Button variant="primary" href={shopifyUrl}>Choose {p.name} in Shopify</Button>, fine: "Opens Shopify’s plan page. You approve the change there and it shows here as soon as you’re back." }
+      if (current === p.key) return { node: <Button href={shopifyUrl} external={store === "Wix"}>Manage in {store}</Button>, fine: `This is the plan ${store} is billing you for.` }
+      return { node: <Button variant="primary" href={shopifyUrl} external={store === "Wix"}>Choose {p.name} in {store}</Button>, fine: `Opens ${store}’s plan page. You approve the change there and it shows here as soon as you’re back.` }
     }
     if (current === p.key) return { node: <Button href="/dashboard/settings/billing">Manage billing</Button> }
     const up = current === null || RANK[p.key] > RANK[current]
@@ -129,7 +135,7 @@ export function PlansView({ data }: { data: PlansData }) {
 
       {shopifyUrl && (
         <div className="xs-bill">
-          <Button variant="primary" href={shopifyUrl}>See plans and prices in Shopify</Button>
+          <Button variant="primary" href={shopifyUrl} external={store === "Wix"}>See plans and prices in {store}</Button>
         </div>
       )}
       {!shopifyUrl && <div className="xs-bill">
@@ -161,9 +167,9 @@ export function PlansView({ data }: { data: PlansData }) {
                 current={isCur}
                 recommended={rec && !isCur}
                 status={isCur ? <Pill tone="ok">Your plan</Pill> : early ? <Pill tone="warn">Early access</Pill> : rec ? <Pill tone="info">Recommended</Pill> : undefined}
-                price={shopifyUrl ? "In Shopify" : usd(yearly ? p.annual : p.monthly)}
+                price={shopifyUrl ? `In ${store}` : usd(yearly ? p.annual : p.monthly)}
                 per={shopifyUrl ? undefined : "/month"}
-                was={shopifyUrl ? "Shopify’s plan page shows the price for your store" : <>{yearly ? `${usd(p.annualTotal)} billed once a year` : "Billed monthly, cancel any time"}{extra && <div className="xs-extra">{extra}</div>}</>}
+                was={shopifyUrl ? (store === "Wix" ? "Wix’s plan page shows the price for your site" : "Shopify’s plan page shows the price for your store") : <>{yearly ? `${usd(p.annualTotal)} billed once a year` : "Billed monthly, cancel any time"}{extra && <div className="xs-extra">{extra}</div>}</>}
                 text={<span className="xs-tag">{p.tagline}</span>}
                 includes={p.includes ? `${p.includes}, plus:` : "What you get:"}
                 features={p.features}
@@ -207,7 +213,7 @@ export function PlansView({ data }: { data: PlansData }) {
       </section>
 
       <p className="xs-foot">
-        {shopifyUrl ? "Shopify bills you for your plan on your Shopify invoice. " : ""}Prices in US dollars. Month to month, or {data.discount}% off billed yearly. Cancel online any time. Questions? Email <a href="mailto:hi@alphaa.app">hi@alphaa.app</a> and a real person replies.
+        {shopifyUrl ? `${store} bills you for your plan on your ${store} invoice. ` : ""}Prices in US dollars. Month to month, or {data.discount}% off billed yearly. Cancel online any time. Questions? Email <a href="mailto:hi@alphaa.app">hi@alphaa.app</a> and a real person replies.
       </p>
     </div>
   )

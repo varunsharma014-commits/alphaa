@@ -1,13 +1,14 @@
 import type Stripe from "stripe"
 import { stripe, planItem, extraAdAccounts, planFromPrice } from "@/lib/stripe"
-import { hasStripePlan, isComped, isPausedPlan, shopifyBilledShop } from "@/lib/billing"
+import { hasStripePlan, isComped, isPausedPlan, storeBilled } from "@/lib/billing"
 
 // What the owner pays for right now, read-only from Stripe (UI audit package 4: the Billing page
 // names the plan, price, next charge and card; the Plans page marks the current plan and period).
 // Never throws: a Stripe error returns what the User row already knows.
 export type BillingPlan = "starter" | "pro" | "growth"
 export type BillingSummary = {
-  source: "stripe" | "shopify" | "comped" | "none"
+  /** "shopify" / "wix" = billed by that app store (its marker on the row), never Stripe. */
+  source: "stripe" | "shopify" | "wix" | "comped" | "none"
   plan: BillingPlan | null
   status: string
   interval: "month" | "year" | null
@@ -37,7 +38,7 @@ type U = { email: string; plan: string; subscriptionStatus: string; stripeSubscr
 
 export async function billingSummary(user: U): Promise<BillingSummary> {
   const base: BillingSummary = {
-    source: shopifyBilledShop(user) ? "shopify" : isComped(user.email) ? "comped" : hasStripePlan(user) || isPausedPlan(user) ? "stripe" : "none",
+    source: storeBilled(user) ?? (isComped(user.email) ? "comped" : hasStripePlan(user) || isPausedPlan(user) ? "stripe" : "none"),
     plan: planKeyOf(user.plan),
     status: user.subscriptionStatus,
     interval: null, amount: null, currency: null, nextChargeAt: null, endsAt: null, card: null, extraAdAccounts: 0, discounted: false, pausedUntil: null,
