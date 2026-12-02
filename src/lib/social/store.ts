@@ -44,8 +44,23 @@ export async function patchAccount(userId: string, id: string, patch: Partial<So
   await db.mockActivity.update({ where: { id }, data: { metadata: rest as object } })
 }
 
+/**
+ * Disconnect one account: its stored token and connection are deleted at once. For Facebook and
+ * Instagram, lib/social/meta-disconnect.ts then removes the follower snapshots and, when this was
+ * the brand's last Meta account, the stored login token row and the app's permissions at Meta
+ * (best effort: a provider error never fails the disconnect).
+ */
 export async function removeAccount(userId: string, id: string): Promise<boolean> {
+  const cur = await getAccount(userId, id)
   const r = await db.mockActivity.deleteMany({ where: { id, userId, type: ACC } })
+  if (r.count > 0 && cur && (cur.platform === "facebook" || cur.platform === "instagram")) {
+    try {
+      const { afterMetaRemoved } = await import("./meta-disconnect")
+      await afterMetaRemoved(userId, cur)
+    } catch (err) {
+      console.error("[social] after disconnect", err instanceof Error ? err.message : err)
+    }
+  }
   return r.count > 0
 }
 

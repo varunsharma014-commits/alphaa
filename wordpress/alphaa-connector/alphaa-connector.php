@@ -3,18 +3,19 @@
  * Plugin Name:       Alphaa Connector
  * Plugin URI:        https://alphaa.app
  * Description:       Lets your Alphaa agent publish the pages, structured data and llms.txt you approve — and undo them in one tap. Also tells you when ChatGPT, Perplexity, Claude or Gemini send you a visitor.
- * Version:           1.7.0
- * Requires at least: 5.6
+ * Version:           1.8.0
+ * Requires at least: 5.7
  * Requires PHP:      7.4
  * Author:            Alphaa
  * Author URI:        https://alphaa.app
  * License:           GPL-2.0-or-later
+ * License URI:       https://www.gnu.org/licenses/gpl-2.0.html
  * Text Domain:       alphaa-connector
  */
 
 if (!defined('ABSPATH')) exit;
 
-define('ALPHAA_VERSION', '1.7.0');
+define('ALPHAA_VERSION', '1.8.0');
 if (!defined('ALPHAA_API')) define('ALPHAA_API', 'https://alphaa.app');
 
 /* ─── Helpers ─────────────────────────────────────────────────────────── */
@@ -23,11 +24,24 @@ function alphaa_key() { return (string) get_option('alphaa_key', ''); }
 function alphaa_site_id() { $k = alphaa_key(); $p = strpos($k, '.'); return $p ? substr($k, 0, $p) : ''; }
 function alphaa_home_path() { $p = wp_parse_url(home_url('/'), PHP_URL_PATH); return $p ? rtrim($p, '/') : ''; }
 function alphaa_request_path() {
-  $p = wp_parse_url(isset($_SERVER['REQUEST_URI']) ? wp_unslash($_SERVER['REQUEST_URI']) : '/', PHP_URL_PATH);
+  $p = wp_parse_url(isset($_SERVER['REQUEST_URI']) ? esc_url_raw(wp_unslash($_SERVER['REQUEST_URI'])) : '/', PHP_URL_PATH);
   $home = alphaa_home_path();
   if ($home && strpos($p, $home) === 0) $p = substr($p, strlen($home));
   return $p ? $p : '/';
 }
+
+/** Pages and posts Alphaa publishes belong to the site's first administrator (a signed request has no logged-in user). */
+function alphaa_author_id() {
+  $ids = get_users(array('role' => 'administrator', 'orderby' => 'ID', 'order' => 'ASC', 'number' => 1, 'fields' => 'ID'));
+  return $ids ? intval($ids[0]) : 0;
+}
+
+/** "Count visits from AI assistants and ad clicks" (Settings → Alphaa). On unless the owner unticks it. */
+function alphaa_visits_on() { return get_option('alphaa_visits', '1') !== '0'; }
+/** False only when the WP Consent API plugin is active and this visitor has not agreed to statistics. */
+function alphaa_has_consent() { return function_exists('wp_has_consent') ? (bool) wp_has_consent('statistics') : true; }
+// Tells the WP Consent API this plugin follows it.
+add_filter('wp_consent_api_registered_' . plugin_basename(__FILE__), '__return_true');
 
 function alphaa_changes() { $c = get_option('alphaa_changes', array()); return is_array($c) ? $c : array(); }
 function alphaa_log_change($op, $data) {
@@ -49,6 +63,18 @@ function alphaa_verify(WP_REST_Request $req) {
   if (!$ts || !$sig || abs(time() - intval($ts)) > 300) return new WP_Error('alphaa_stale', 'Request expired.', array('status' => 401));
   $want = hash_hmac('sha256', $ts . '.' . $req->get_body(), $key);
   if (!hash_equals($want, $sig)) return new WP_Error('alphaa_sig', 'Bad signature.', array('status' => 401));
+  // Replay guard: a signature is good once inside its 5 minute window. WordPress asks this
+  // callback twice for one request (once more for the Allow header), hence the per-request memo.
+  // The two read-only routes are left out: Alphaa signs with a one-second timestamp, so two
+  // identical reads in the same second are normal.
+  static $passed = array();
+  if (isset($passed[$sig])) return true;
+  if (!in_array($req->get_route(), array('/alphaa/v1/status', '/alphaa/v1/orders'), true)) {
+    $seen = 'alphaa_sig_' . substr(hash('sha256', $sig), 0, 40);
+    if (get_transient($seen)) return new WP_Error('alphaa_replay', 'This request was already used.', array('status' => 401));
+    set_transient($seen, 1, 660);
+  }
+  $passed[$sig] = true;
   return true;
 }
 
@@ -124,16 +150,17 @@ function alphaa_rest_page(WP_REST_Request $req) {
   $title = isset($p['title']) ? sanitize_text_field($p['title']) : '';
   $html = isset($p['html']) ? wp_kses_post($p['html']) : '';
   if (!$title || !$html) return new WP_Error('alphaa_bad', 'Missing title or content.', array('status' => 400));
-  $post_id = wp_insert_post(array(
+  $post_id = wp_insert_post(wp_slash(array(
     'post_type' => 'page',
     'post_status' => 'publish',
+    'post_author' => alphaa_author_id(),
     'post_title' => $title,
     'post_content' => $html,
     'post_name' => isset($p['slug']) ? sanitize_title($p['slug']) : sanitize_title($title),
-  ), true);
+  )), true);
   if (is_wp_error($post_id)) return $post_id;
   update_post_meta($post_id, '_alphaa', 1);
-  if (!empty($p['jsonld']) && is_array($p['jsonld'])) update_post_meta($post_id, '_alphaa_schema', wp_json_encode($p['jsonld']));
+  if (!empty($p['jsonld']) && is_array($p['jsonld'])) update_post_meta($post_id, '_alphaa_schema', wp_slash(wp_json_encode($p['jsonld'])));
   $id = alphaa_log_change('page', array('post_id' => $post_id));
   return array('ok' => true, 'id' => $id, 'url' => get_permalink($post_id));
 }
@@ -143,16 +170,17 @@ function alphaa_rest_post(WP_REST_Request $req) {
   $title = isset($p['title']) ? sanitize_text_field($p['title']) : '';
   $html = isset($p['html']) ? wp_kses_post($p['html']) : '';
   if (!$title || !$html) return new WP_Error('alphaa_bad', 'Missing title or content.', array('status' => 400));
-  $post_id = wp_insert_post(array(
+  $post_id = wp_insert_post(wp_slash(array(
     'post_type' => 'post',
     'post_status' => 'publish',
+    'post_author' => alphaa_author_id(),
     'post_title' => $title,
     'post_content' => $html,
     'post_excerpt' => isset($p['excerpt']) ? sanitize_text_field($p['excerpt']) : '',
-  ), true);
+  )), true);
   if (is_wp_error($post_id)) return $post_id;
   update_post_meta($post_id, '_alphaa', 1);
-  if (!empty($p['jsonld']) && is_array($p['jsonld'])) update_post_meta($post_id, '_alphaa_schema', wp_json_encode($p['jsonld']));
+  if (!empty($p['jsonld']) && is_array($p['jsonld'])) update_post_meta($post_id, '_alphaa_schema', wp_slash(wp_json_encode($p['jsonld'])));
   // Featured image, fetched from Alphaa's signed URL into the media library.
   if (!empty($p['image']['url'])) {
     require_once ABSPATH . 'wp-admin/includes/media.php';
@@ -161,7 +189,7 @@ function alphaa_rest_post(WP_REST_Request $req) {
     $att = media_sideload_image(esc_url_raw($p['image']['url']), $post_id, isset($p['image']['alt']) ? sanitize_text_field($p['image']['alt']) : $title, 'id');
     if (!is_wp_error($att)) {
       set_post_thumbnail($post_id, $att);
-      update_post_meta($att, '_wp_attachment_image_alt', isset($p['image']['alt']) ? sanitize_text_field($p['image']['alt']) : $title);
+      update_post_meta($att, '_wp_attachment_image_alt', wp_slash(isset($p['image']['alt']) ? sanitize_text_field($p['image']['alt']) : $title));
     }
   }
   $id = alphaa_log_change('post', array('post_id' => $post_id));
@@ -191,7 +219,7 @@ function alphaa_rest_update(WP_REST_Request $req) {
   $r = wp_update_post(wp_slash($data), true);
   if (is_wp_error($r)) return $r;
   // Structured data only on pages Alphaa published (others keep whatever their theme / SEO plugin adds).
-  if (get_post_meta($pid, '_alphaa', true) && !empty($p['jsonld']) && is_array($p['jsonld'])) update_post_meta($pid, '_alphaa_schema', wp_json_encode($p['jsonld']));
+  if (get_post_meta($pid, '_alphaa', true) && !empty($p['jsonld']) && is_array($p['jsonld'])) update_post_meta($pid, '_alphaa_schema', wp_slash(wp_json_encode($p['jsonld'])));
   $id = alphaa_log_change('update', array('post_id' => $pid));
   update_post_meta($pid, '_alphaa_prev_' . $id, wp_slash($prev));
   return array('ok' => true, 'id' => $id, 'url' => get_permalink($pid));
@@ -212,8 +240,8 @@ function alphaa_rest_meta(WP_REST_Request $req) {
     $tk = $seo === 'yoast' ? '_yoast_wpseo_title' : 'rank_math_title';
     $dk = $seo === 'yoast' ? '_yoast_wpseo_metadesc' : 'rank_math_description';
     $prev = array('store' => 'postmeta', 'post_id' => $pid, 'tk' => $tk, 'dk' => $dk, 'title' => get_post_meta($pid, $tk, true), 'desc' => get_post_meta($pid, $dk, true));
-    if ($title) update_post_meta($pid, $tk, $title);
-    if ($desc) update_post_meta($pid, $dk, $desc);
+    if ($title) update_post_meta($pid, $tk, wp_slash($title));
+    if ($desc) update_post_meta($pid, $dk, wp_slash($desc));
   } else {
     $key = $pid ? 'p' . $pid : 'home';
     $all = get_option('alphaa_meta', array());
@@ -303,8 +331,8 @@ function alphaa_rest_undo(WP_REST_Request $req) {
     case 'meta':
       $pv = isset($ch['prev']) ? $ch['prev'] : array();
       if (isset($pv['store']) && $pv['store'] === 'postmeta') {
-        update_post_meta(intval($pv['post_id']), $pv['tk'], $pv['title']);
-        update_post_meta(intval($pv['post_id']), $pv['dk'], $pv['desc']);
+        update_post_meta(intval($pv['post_id']), $pv['tk'], wp_slash($pv['title']));
+        update_post_meta(intval($pv['post_id']), $pv['dk'], wp_slash($pv['desc']));
       } elseif (isset($pv['store']) && $pv['store'] === 'option') {
         $all = get_option('alphaa_meta', array());
         if ($pv['value'] === null) unset($all[$pv['key']]); else $all[$pv['key']] = $pv['value'];
@@ -322,8 +350,9 @@ function alphaa_rest_undo(WP_REST_Request $req) {
 // The ad click a visitor arrived with (cookie alphaa_clk, set by the tracking script; never for
 // Global Privacy Control browsers), cleaned to ids and UTM words only.
 function alphaa_click_cookie() {
-  if (empty($_COOKIE['alphaa_clk'])) return null;
-  $raw = json_decode(wp_unslash((string) $_COOKIE['alphaa_clk']), true);
+  if (empty($_COOKIE['alphaa_clk']) || !alphaa_visits_on() || !alphaa_has_consent()) return null;
+  // JSON: decoded first, then every value is checked against a pattern or sanitized below.
+  $raw = json_decode(wp_unslash((string) $_COOKIE['alphaa_clk']), true); // phpcs:ignore WordPress.Security.ValidatedSanitizedInput.InputNotSanitized
   if (!is_array($raw)) return null;
   $out = array();
   foreach (array('g', 'b', 'w', 'f', 'fbc') as $k) {
@@ -333,7 +362,8 @@ function alphaa_click_cookie() {
     if (isset($raw[$k]) && is_string($raw[$k])) $out[$k] = substr(sanitize_text_field($raw[$k]), 0, 200);
   }
   if (isset($raw['t']) && is_numeric($raw['t'])) $out['t'] = (int) $raw['t'];
-  if (!empty($_COOKIE['_fbc']) && preg_match('/^fb\.\d\.\d{10,16}\.[A-Za-z0-9._\-]{6,300}$/', (string) $_COOKIE['_fbc'])) $out['fbc'] = (string) $_COOKIE['_fbc'];
+  $fbc = isset($_COOKIE['_fbc']) ? sanitize_text_field(wp_unslash($_COOKIE['_fbc'])) : '';
+  if ($fbc !== '' && preg_match('/^fb\.\d\.\d{10,16}\.[A-Za-z0-9._\-]{6,300}$/', $fbc)) $out['fbc'] = $fbc;
   return count($out) ? $out : null;
 }
 function alphaa_save_order_click($order) {
@@ -401,7 +431,8 @@ add_action('wp_head', function () {
   }
   foreach ($out as $block) {
     if (!is_array($block)) continue;
-    echo "\n<script type=\"application/ld+json\">" . wp_json_encode($block, JSON_UNESCAPED_SLASHES | JSON_UNESCAPED_UNICODE) . "</script>\n";
+    // JSON_HEX_TAG / JSON_HEX_AMP: a "</script>" inside a value can never close the block.
+    echo "\n<script type=\"application/ld+json\">" . wp_json_encode($block, JSON_UNESCAPED_UNICODE | JSON_HEX_TAG | JSON_HEX_AMP) . "</script>\n"; // phpcs:ignore WordPress.Security.EscapeOutput.OutputNotEscaped
   }
 }, 5);
 
@@ -409,7 +440,15 @@ add_action('wp_head', function () {
 // The same ID loaded some other way can't be seen from here, so Alphaa checks the live HTML first.
 // Lead events: phone taps, email taps and form sends. The Pixel is skipped when the visitor's
 // browser sends Global Privacy Control.
-add_action('wp_head', function () {
+// Everything is registered and enqueued (no script tags are echoed); each tag carries
+// data-alphaa-tracking so Alphaa can tell its own tags from ones the site already had.
+function alphaa_inline_handle($handle, $js, $footer = false) {
+  $deps = wp_script_is('wp-consent-api', 'registered') ? array('wp-consent-api') : array();
+  wp_register_script($handle, false, $deps, ALPHAA_VERSION, $footer);
+  wp_enqueue_script($handle);
+  wp_add_inline_script($handle, $js);
+}
+add_action('wp_enqueue_scripts', function () {
   $t = get_option('alphaa_tracking', array());
   if (!is_array($t)) return;
   $ga4 = isset($t['ga4']) ? (string) $t['ga4'] : '';
@@ -417,19 +456,22 @@ add_action('wp_head', function () {
   $events = !empty($t['events']);
   if ($ga4 === '' && $pixel === '' && !$events) return;
   if ($ga4 !== '') {
-    echo "\n<script async src=\"https://www.googletagmanager.com/gtag/js?id=" . esc_attr($ga4) . "\" data-alphaa-tracking></script>\n";
-    echo "<script data-alphaa-tracking>window.dataLayer=window.dataLayer||[];function gtag(){dataLayer.push(arguments);}gtag('js',new Date());gtag('config'," . wp_json_encode($ga4) . ");</script>\n";
+    // Google's own loader; the version is in Google's hands, so none is added to the address.
+    wp_enqueue_script('alphaa-gtag', 'https://www.googletagmanager.com/gtag/js?id=' . rawurlencode($ga4), array(), null, false); // phpcs:ignore WordPress.WP.EnqueuedResourceParameters.MissingVersion
+    alphaa_inline_handle('alphaa-ga4', "window.dataLayer=window.dataLayer||[];function gtag(){dataLayer.push(arguments);}gtag('js',new Date());gtag('config'," . wp_json_encode($ga4) . ");");
   }
   if ($pixel !== '') {
-    echo "<script data-alphaa-tracking>if(navigator.globalPrivacyControl!==true){!function(f,b,e,v,n,t,s){if(f.fbq)return;n=f.fbq=function(){n.callMethod?n.callMethod.apply(n,arguments):n.queue.push(arguments)};if(!f._fbq)f._fbq=n;n.push=n;n.loaded=!0;n.version='2.0';n.queue=[];t=b.createElement(e);t.async=!0;t.src=v;s=b.getElementsByTagName(e)[0];s.parentNode.insertBefore(t,s)}(window,document,'script','https://connect.facebook.net/en_US/fbevents.js');fbq('init'," . wp_json_encode($pixel) . ");fbq('track','PageView');}</script>\n";
+    $js = "if(navigator.globalPrivacyControl!==true){!function(f,b,e,v,n,t,s){if(f.fbq)return;n=f.fbq=function(){n.callMethod?n.callMethod.apply(n,arguments):n.queue.push(arguments)};if(!f._fbq)f._fbq=n;n.push=n;n.loaded=!0;n.version='2.0';n.queue=[];t=b.createElement(e);t.async=!0;t.src=v;s=b.getElementsByTagName(e)[0];s.parentNode.insertBefore(t,s)}(window,document,'script','https://connect.facebook.net/en_US/fbevents.js');fbq('init'," . wp_json_encode($pixel) . ");fbq('track','PageView');}";
+    alphaa_inline_handle('alphaa-pixel', $js);
   }
   // Lead events (and the ?alphaa_test= self-test, under its own event names so it never counts as a lead). Each also sends Alphaa a beacon with the kind of
   // event and an event id, so the agent can see tracking works and Meta can dedupe a server copy.
   // Events go through whatever Google tag / Pixel the page has, including ones loaded by Tag Manager.
-  $cfg = array('id' => alphaa_site_id(), 'api' => ALPHAA_API . '/api/tag/event', 'events' => $events);
-  echo "<script data-alphaa-tracking>(function(c){var gpc=navigator.globalPrivacyControl===true;window.dataLayer=window.dataLayer||[];if(!window.gtag)window.gtag=function(){window.dataLayer.push(arguments);};"
-    // Remembers the ad click a visitor arrived with (same code as CLICK_CAPTURE_JS in Alphaa's lib/roas/rules.ts). Nothing for GPC browsers.
-    . "var clk=(function(){if(gpc)return function(){return null;};var now=Date.now(),q=location.search,c=null;var g=function(n){var m=q.match(new RegExp('[?&]'+n+'=([^&#]{1,300})'));try{return m?decodeURIComponent(m[1]):'';}catch(e){return '';}};var n={g:g('gclid'),b:g('gbraid'),w:g('wbraid'),f:g('fbclid'),s:g('utm_source'),m:g('utm_medium'),c:g('utm_campaign')};try{var raw=(document.cookie.match(/(?:^|; )alphaa_clk=([^;]*)/)||[])[1];c=raw?JSON.parse(decodeURIComponent(raw)):null;}catch(e){c=null;}if(n.g||n.b||n.w||n.f||n.m){c={t:now};for(var k in n)if(n[k])c[k]=String(n[k]).slice(0,300);try{document.cookie='alphaa_clk='+encodeURIComponent(JSON.stringify(c))+'; max-age=7776000; path=/; SameSite=Lax'+(location.protocol==='https:'?'; Secure':'');}catch(e){}}if(c&&(!c.t||now-c.t>7776000000))c=null;return function(){var o=c?JSON.parse(JSON.stringify(c)):null;var f=(document.cookie.match(/(?:^|; )_fbc=([^;]{1,300})/)||[])[1];if(f){o=o||{};o.fbc=f;}return o;};})();"
+  $cfg = array('id' => alphaa_site_id(), 'api' => ALPHAA_API . '/api/tag/event', 'events' => $events, 'clk' => alphaa_visits_on(), 'consent' => function_exists('wp_has_consent'));
+  $js = "(function(c){var gpc=navigator.globalPrivacyControl===true;window.dataLayer=window.dataLayer||[];if(!window.gtag)window.gtag=function(){window.dataLayer.push(arguments);};"
+    // Remembers the ad click a visitor arrived with (same code as CLICK_CAPTURE_JS in Alphaa's lib/roas/rules.ts). Nothing for GPC browsers, when the owner
+    // unticked "Count visits from AI assistants and ad clicks", or without statistics consent (WP Consent API).
+    . "var noclk=gpc||!c.clk||(c.consent&&!(typeof window.wp_has_consent==='function'&&window.wp_has_consent('statistics')));var clk=(function(){if(noclk)return function(){return null;};var now=Date.now(),q=location.search,c=null;var g=function(n){var m=q.match(new RegExp('[?&]'+n+'=([^&#]{1,300})'));try{return m?decodeURIComponent(m[1]):'';}catch(e){return '';}};var n={g:g('gclid'),b:g('gbraid'),w:g('wbraid'),f:g('fbclid'),s:g('utm_source'),m:g('utm_medium'),c:g('utm_campaign')};try{var raw=(document.cookie.match(/(?:^|; )alphaa_clk=([^;]*)/)||[])[1];c=raw?JSON.parse(decodeURIComponent(raw)):null;}catch(e){c=null;}if(n.g||n.b||n.w||n.f||n.m){c={t:now};for(var k in n)if(n[k])c[k]=String(n[k]).slice(0,300);try{document.cookie='alphaa_clk='+encodeURIComponent(JSON.stringify(c))+'; max-age=7776000; path=/; SameSite=Lax'+(location.protocol==='https:'?'; Secure':'');}catch(e){}}if(c&&(!c.t||now-c.t>7776000000))c=null;return function(){var o=c?JSON.parse(JSON.stringify(c)):null;var f=(document.cookie.match(/(?:^|; )_fbc=([^;]{1,300})/)||[])[1];if(f){o=o||{};o.fbc=f;}return o;};})();"
     . "var beacon=function(k,eid,tok){if(!c.id)return;try{var b=JSON.stringify({id:c.id,k:k,eid:eid,u:location.origin+location.pathname,gpc:gpc?1:0,t:tok||undefined,c:k==='test'?undefined:(clk()||undefined)});if(navigator.sendBeacon)navigator.sendBeacon(c.api,b);else fetch(c.api,{method:'POST',body:b,keepalive:true,mode:'no-cors'});}catch(e){}};"
     . "var send=function(m){var eid='a'+Date.now().toString(36)+Math.random().toString(36).slice(2,8);var lead=m==='form'||m==='hubspot'||m==='typeform'||m==='calendly';try{window.gtag('event','generate_lead',{method:m});}catch(e){}try{if(window.fbq&&!gpc)fbq('track',lead?'Lead':'Contact',{method:m},{eventID:eid});}catch(e){}beacon(m,eid);};"
     . "var tok=(location.search.match(/[?&]alphaa_test=([A-Za-z0-9._-]{8,80})/)||[])[1];if(tok)setTimeout(function(){var eid='a'+Date.now().toString(36)+Math.random().toString(36).slice(2,8);try{window.gtag('event','alphaa_test',{debug_mode:true});}catch(e){}try{if(window.fbq&&!gpc)fbq('trackCustom','AlphaaTest',{},{eventID:eid});}catch(e){}beacon('test',eid,tok);},2500);"
@@ -437,8 +479,19 @@ add_action('wp_head', function () {
     . "document.addEventListener('click',function(e){var a=e.target&&e.target.closest?e.target.closest('a[href]'):null;if(!a)return;var h=(a.getAttribute('href')||'').toLowerCase();if(h.indexOf('tel:')===0)send('phone');else if(h.indexOf('mailto:')===0)send('email');},true);"
     . "document.addEventListener('submit',function(e){var f=e.target;if(f&&f.querySelector&&f.querySelector('input[type=email],input[type=tel],textarea'))send('form');},true);"
     . "window.addEventListener('message',function(e){var o=e.origin||'',d=e.data;try{if(typeof d==='string'&&d.charAt(0)==='{')d=JSON.parse(d);}catch(x){}if(!d)return;if(d.type==='hsFormCallback'&&d.eventName==='onFormSubmitted')send('hubspot');else if(/calendly\.com$/.test(o)&&d.event==='calendly.event_scheduled')send('calendly');else if(/typeform\.com$/.test(o)&&(d.type==='form-submit'||d.event==='form-submit'))send('typeform');});"
-    . "})(" . wp_json_encode($cfg, JSON_UNESCAPED_SLASHES) . ");</script>\n";
+    . "})(" . wp_json_encode($cfg) . ");";
+  alphaa_inline_handle('alphaa-events', $js);
 }, 2);
+
+// data-alphaa-tracking on the tags above, and async on Google's loader.
+add_filter('script_loader_tag', function ($tag, $handle) {
+  if ($handle !== 'alphaa-gtag') return $tag;
+  return str_replace('<script ', '<script async data-alphaa-tracking ', $tag);
+}, 10, 2);
+add_filter('wp_inline_script_attributes', function ($attr) {
+  if (isset($attr['id']) && preg_match('/^alphaa-(ga4|pixel|events)-js-/', (string) $attr['id'])) $attr['data-alphaa-tracking'] = true;
+  return $attr;
+});
 
 // Titles/descriptions set through Alphaa when no SEO plugin handles them.
 function alphaa_current_meta() {
@@ -479,7 +532,10 @@ add_action('parse_request', function () {
     if (!$text) return;
     header('Content-Type: text/plain; charset=utf-8');
     header('Cache-Control: public, max-age=3600');
-    echo $text; exit;
+    header('X-Content-Type-Options: nosniff');
+    // Plain text (never HTML): tags are stripped, entities would corrupt the file.
+    echo wp_strip_all_tags($text, false); // phpcs:ignore WordPress.Security.EscapeOutput.OutputNotEscaped
+    exit;
   }
   // WordPress only routes /robots.txt itself with pretty permalinks; serve it
   // here too so the AI-bot rules apply on sites using plain permalinks.
@@ -489,30 +545,61 @@ add_action('parse_request', function () {
   $ix = (string) get_option('alphaa_indexnow', '');
   if ($ix && $path === '/' . $ix . '.txt') {
     header('Content-Type: text/plain; charset=utf-8');
-    echo $ix; exit;
+    echo esc_html(sanitize_key($ix)); exit;
   }
 }, 0);
 
-// Let AI search assistants in. Each bot gets its own group, so WordPress's
-// default admin rules are repeated for it.
+// Let AI search assistants in, without undoing the site's own rules.
+// Nothing is added unless the site's "User-agent: *" group shuts every bot out ("Disallow: /").
+// Then the assistants get one group that repeats the site's other rules for everyone (so its own
+// Disallow lines still hold for them) minus that blanket line. An assistant the site already
+// names in a group of its own is left exactly as the site set it.
+function alphaa_robots_rules($output) {
+  $bots = array('OAI-SearchBot', 'ChatGPT-User', 'Claude-SearchBot', 'Claude-User', 'PerplexityBot', 'Perplexity-User');
+  $named = array(); $star = array(); $agents = array(); $open = false;
+  foreach (preg_split('/\r\n|\r|\n/', (string) $output) as $line) {
+    $line = trim(preg_replace('/#.*$/', '', $line));
+    if ($line === '' || strpos($line, ':') === false) continue;
+    list($k, $v) = array_map('trim', explode(':', $line, 2));
+    $k = strtolower($k);
+    if ($k === 'user-agent') {
+      if (!$open) { $agents = array(); $open = true; }
+      $agents[] = strtolower($v);
+      $named[strtolower($v)] = true;
+    } elseif ($k === 'sitemap') {
+      continue;
+    } else {
+      $open = false;
+      if (($k === 'allow' || $k === 'disallow') && in_array('*', $agents, true)) $star[] = array($k, $v);
+    }
+  }
+  $blocked = false; $keep = array();
+  foreach ($star as $r) {
+    if ($r[0] === 'disallow' && ($r[1] === '/' || $r[1] === '/*')) { $blocked = true; continue; }
+    if ($r[1] !== '') $keep[] = ($r[0] === 'allow' ? 'Allow: ' : 'Disallow: ') . $r[1];
+  }
+  if (!$blocked) return '';
+  $who = '';
+  foreach ($bots as $b) if (!isset($named[strtolower($b)])) $who .= "User-agent: $b\n";
+  if ($who === '') return '';
+  return "\n# Added by Alphaa: let AI search assistants read this site\n" . $who . ($keep ? implode("\n", array_unique($keep)) : 'Allow: /') . "\n";
+}
 add_filter('robots_txt', function ($output, $public) {
   if (!$public || !get_option('alphaa_robots')) return $output;
-  $bots = array('OAI-SearchBot', 'ChatGPT-User', 'Claude-SearchBot', 'Claude-User', 'PerplexityBot', 'Perplexity-User');
-  $add = "\n# Added by Alphaa: let AI search assistants read this site\n";
-  foreach ($bots as $b) $add .= "User-agent: $b\nDisallow: /wp-admin/\nAllow: /wp-admin/admin-ajax.php\nAllow: /\n\n";
-  return $output . $add;
+  return $output . alphaa_robots_rules($output);
 }, 99, 2);
 
 // Count visitors that arrive from an AI assistant. Sends only the assistant's
 // name and the page path — no cookies, no IP, nothing about the visitor.
-add_action('wp_footer', function () {
+// Off when the owner unticks it under Settings → Alphaa, and for visitors who have not
+// agreed to statistics when the WP Consent API plugin is active.
+add_action('wp_enqueue_scripts', function () {
   $site = alphaa_site_id();
-  if (!$site) return;
-  $endpoint = esc_url_raw(ALPHAA_API . '/api/connect/visit');
-  ?>
-<script>(function(){try{var r=document.referrer||"",u=(new URLSearchParams(location.search)).get("utm_source")||"",m=(r+" "+u).match(/chatgpt\.com|chat\.openai\.com|perplexity\.ai|claude\.ai|gemini\.google\.com|copilot\.microsoft\.com/i);if(!m)return;var k="alphaa_v_"+m[0];try{if(sessionStorage.getItem(k))return;sessionStorage.setItem(k,"1")}catch(e){}navigator.sendBeacon(<?php echo wp_json_encode($endpoint); ?>,JSON.stringify({s:<?php echo wp_json_encode($site); ?>,src:m[0].toLowerCase(),p:location.pathname}))}catch(e){}})();</script>
-  <?php
-}, 99);
+  if (!$site || !alphaa_visits_on()) return;
+  $cfg = array('s' => $site, 'api' => esc_url_raw(ALPHAA_API . '/api/connect/visit'), 'consent' => function_exists('wp_has_consent'));
+  $js = '(function(c){try{if(c.consent&&!(typeof window.wp_has_consent==="function"&&window.wp_has_consent("statistics")))return;var r=document.referrer||"",u=(new URLSearchParams(location.search)).get("utm_source")||"",m=(r+" "+u).match(/chatgpt\.com|chat\.openai\.com|perplexity\.ai|claude\.ai|gemini\.google\.com|copilot\.microsoft\.com/i);if(!m)return;var k="alphaa_v_"+m[0];try{if(sessionStorage.getItem(k))return;sessionStorage.setItem(k,"1")}catch(e){}navigator.sendBeacon(c.api,JSON.stringify({s:c.s,src:m[0].toLowerCase(),p:location.pathname}))}catch(e){}})(' . wp_json_encode($cfg) . ');';
+  alphaa_inline_handle('alphaa-visit', $js, true);
+}, 20);
 
 /* ─── Settings screen: connect in one tap, or paste your key ─────────── */
 
@@ -537,17 +624,21 @@ add_action('admin_init', function () {
   exit;
 });
 
-/**
- * Tell Alphaa about this site. With a key (pasted), or with a connect code from a connect link:
- * Alphaa then answers with the key, so nothing is pasted. Returns true or an error message.
- */
-function alphaa_hello($key, $code = '') {
-  $payload = array(
+// The settings screen's few styles, registered as an admin style (nothing inline in the markup).
+add_action('admin_enqueue_scripts', function ($hook) {
+  if ($hook !== 'settings_page_alphaa') return;
+  wp_register_style('alphaa-admin', false, array(), ALPHAA_VERSION);
+  wp_enqueue_style('alphaa-admin');
+  wp_add_inline_style('alphaa-admin', '.alphaa-wrap{max-width:640px}.alphaa-lead{font-size:14px}.alphaa-card{max-width:none;padding:16px 20px}.alphaa-card h2{margin-top:0}.alphaa-h{font-size:14px;margin-top:24px}.alphaa-muted{color:#646970}.alphaa-key{width:100%}.alphaa-who{font-size:14px;background:#f6f7f7;border-left:4px solid #2271b1;padding:10px 12px}');
+});
+
+/** POST to Alphaa's connect address. Returns array(HTTP status, decoded body) or an error message. */
+function alphaa_hello_call($extra) {
+  $payload = array_merge(array(
     'siteUrl' => home_url('/'),
     'restUrl' => rest_url('alphaa/v1/'),
     'version' => ALPHAA_VERSION,
-  );
-  if ($code) $payload['code'] = $code; else $payload['key'] = $key;
+  ), $extra);
   $res = wp_remote_post(ALPHAA_API . '/api/connect/wp/hello', array(
     'timeout' => 20,
     'headers' => array('Content-Type' => 'application/json'),
@@ -555,14 +646,44 @@ function alphaa_hello($key, $code = '') {
   ));
   if (is_wp_error($res)) return $res->get_error_message();
   $body = json_decode(wp_remote_retrieve_body($res), true);
-  if (wp_remote_retrieve_response_code($res) !== 200 || empty($body['ok'])) return isset($body['error']) ? $body['error'] : ($code ? 'Alphaa did not accept that connect link.' : 'Alphaa did not accept that key.');
+  return array(intval(wp_remote_retrieve_response_code($res)), is_array($body) ? $body : array());
+}
+
+/**
+ * Tell Alphaa about this site. With a key (pasted), or with a connect code from a connect link:
+ * Alphaa then answers with the key, so nothing is pasted. Returns true or an error message.
+ */
+function alphaa_hello($key, $code = '') {
+  $r = alphaa_hello_call($code ? array('code' => $code) : array('key' => $key));
+  if (!is_array($r)) return $r;
+  list($status, $body) = $r;
+  if ($status !== 200 || empty($body['ok'])) return isset($body['error']) ? sanitize_text_field($body['error']) : ($code ? 'Alphaa did not accept that connect link.' : 'Alphaa did not accept that key.');
   if ($code) {
     $got = isset($body['key']) ? sanitize_text_field($body['key']) : '';
     if (!preg_match('/^[A-Za-z0-9]{10,40}\.[a-f0-9]{40}$/', $got)) return 'Alphaa did not send a key back. Paste your connection key instead.';
     update_option('alphaa_key', $got, false);
+    // A connect code works once. Remember it went through, so reloading this screen says so.
+    set_transient('alphaa_code_' . md5($code), 1, 15 * MINUTE_IN_SECONDS);
   }
+  if (!empty($body['account'])) update_option('alphaa_account', sanitize_text_field($body['account']), false);
+  elseif (!$code) delete_option('alphaa_account');
   if (!empty($body['indexnow'])) update_option('alphaa_indexnow', sanitize_key($body['indexnow']), false);
   return true;
+}
+
+/**
+ * Whose Alphaa account a connect link belongs to, asked BEFORE anything is connected (nothing is
+ * used up or saved). Returns array('account' => 'v•••@example.com', 'business' => '…') or an error message.
+ */
+function alphaa_peek($code) {
+  $r = alphaa_hello_call(array('code' => $code, 'peek' => true));
+  if (!is_array($r)) return $r;
+  list($status, $body) = $r;
+  if ($status !== 200 || empty($body['ok'])) return isset($body['error']) ? sanitize_text_field($body['error']) : 'Alphaa did not accept that connect link.';
+  $account = isset($body['account']) ? sanitize_text_field($body['account']) : '';
+  // No account named = no confirming button: this screen never connects to an account it can't name.
+  if (empty($body['peek']) || $account === '') return 'Alphaa could not say which account this link is from. Go back to Alphaa and tap Connect my site again.';
+  return array('account' => $account, 'business' => isset($body['business']) ? sanitize_text_field($body['business']) : '');
 }
 
 /** A connect code from a link (c1.<id>.<expiry>.<signature>), or '' when it is not one. */
@@ -573,8 +694,9 @@ function alphaa_connect_code($raw) {
 
 function alphaa_settings_page() {
   if (!current_user_can('manage_options')) return;
-  $msg = ''; $ok = false; $ask = '';
+  $msg = ''; $ok = false; $ask = ''; $who = array();
   $done = 'Connected. Go back to Alphaa. Your agent can see your site now.';
+  $bad_link = 'That connect link isn’t valid. Go back to Alphaa and tap Connect my site again.';
   if (isset($_POST['alphaa_key']) && check_admin_referer('alphaa_connect')) {
     // A pasted key.
     $key = sanitize_text_field(wp_unslash($_POST['alphaa_key']));
@@ -583,58 +705,76 @@ function alphaa_settings_page() {
     $r = alphaa_hello($key);
     if ($r === true) { $ok = true; $msg = $done; }
     else { update_option('alphaa_key', $prev, false); $msg = 'Couldn’t connect: ' . $r; }
+  } elseif (isset($_POST['alphaa_prefs']) && check_admin_referer('alphaa_prefs')) {
+    update_option('alphaa_visits', empty($_POST['alphaa_visits']) ? '0' : '1', true);
+    $ok = true; $msg = 'Saved.';
   } elseif (isset($_POST['alphaa_code']) && check_admin_referer('alphaa_connect_code')) {
     // The Connect button under a connect link from Alphaa.
-    $code = alphaa_connect_code($_POST['alphaa_code']);
-    $r = $code ? alphaa_hello('', $code) : 'That connect link isn’t valid. Go back to Alphaa and tap Connect my site again.';
+    $code = alphaa_connect_code($_POST['alphaa_code']); // phpcs:ignore WordPress.Security.ValidatedSanitizedInput -- sanitized in alphaa_connect_code()
+    $r = $code ? alphaa_hello('', $code) : $bad_link;
     if ($r === true) { $ok = true; $msg = $done; } else { $msg = 'Couldn’t connect: ' . $r; }
   } elseif (isset($_GET['alphaa_code'])) {
+    // phpcs:disable WordPress.Security.NonceVerification.Recommended, WordPress.Security.ValidatedSanitizedInput -- a link from Alphaa: nothing is connected from it without the nonce checked below or the confirming form.
     $code = alphaa_connect_code($_GET['alphaa_code']);
     $state = isset($_GET['alphaa_state']) ? sanitize_text_field(wp_unslash($_GET['alphaa_state'])) : '';
-    if ($code && $state && wp_verify_nonce($state, 'alphaa_start')) {
+    // phpcs:enable
+    if ($code && get_transient('alphaa_code_' . md5($code))) {
+      // This link already connected the site (the screen was reloaded).
+      $ok = true; $msg = $done;
+    } elseif ($code && $state && wp_verify_nonce($state, 'alphaa_start')) {
       // Back from "Connect to Alphaa" below: this screen started it, so finish it.
       $r = alphaa_hello('', $code);
       if ($r === true) { $ok = true; $msg = $done; } else { $msg = 'Couldn’t connect: ' . $r; }
     } elseif ($code) {
-      // Arrived by a link from Alphaa: ask once before connecting.
-      $ask = $code;
+      // Arrived by a link: ask Alphaa whose account it is, show that, and connect only on the click.
+      $who = alphaa_peek($code);
+      if (is_array($who)) { $ask = $code; } else { $msg = 'Couldn’t connect: ' . $who; $who = array(); }
     } else {
-      $msg = 'That connect link isn’t valid. Go back to Alphaa and tap Connect my site again.';
+      $msg = $bad_link;
     }
   }
   $connected = (bool) alphaa_key();
+  $account = $connected ? (string) get_option('alphaa_account', '') : '';
   $start = ALPHAA_API . '/api/connect/wp/start?back=' . rawurlencode(admin_url('options-general.php?page=alphaa')) . '&state=' . rawurlencode(wp_create_nonce('alphaa_start'));
+  $self = admin_url('options-general.php?page=alphaa');
   ?>
-  <div class="wrap" style="max-width:640px">
+  <div class="wrap alphaa-wrap">
     <h1>Alphaa</h1>
     <?php if ($msg): ?><div class="notice <?php echo $ok ? 'notice-success' : 'notice-error'; ?>"><p><?php echo esc_html($msg); ?></p></div><?php endif; ?>
-    <p style="font-size:14px">Nothing goes live on this site until you approve it in Alphaa, and every change can be undone there in one tap.</p>
+    <p class="alphaa-lead">Nothing goes live on this site until you approve it in Alphaa, and every change can be undone there in one tap.</p>
     <?php if ($ask): ?>
-      <div class="card" style="max-width:none;padding:16px 20px">
-        <h2 style="margin-top:0">Connect this site to your Alphaa account?</h2>
-        <p>You opened this page from Alphaa. Click Connect and this site is linked to the Alphaa account you came from.</p>
-        <form method="post" action="<?php echo esc_url(admin_url('options-general.php?page=alphaa')); ?>">
+      <div class="card alphaa-card">
+        <h2>Connect this site to this Alphaa account?</h2>
+        <p class="alphaa-who"><strong><?php echo esc_html($who['account']); ?></strong><?php if ($who['business'] !== ''): ?> (<?php echo esc_html($who['business']); ?>)<?php endif; ?></p>
+        <p>Whoever holds that Alphaa account will be able to publish pages and posts on this site and change its titles, structured data and tracking.</p>
+        <p><strong>Continue only if this is your own Alphaa account and you started this from Alphaa yourself.</strong> If someone sent you this link, or you don’t recognise the account, close this page. Nothing has been connected.</p>
+        <form method="post" action="<?php echo esc_url($self); ?>">
           <?php wp_nonce_field('alphaa_connect_code'); ?>
           <input type="hidden" name="alphaa_code" value="<?php echo esc_attr($ask); ?>" />
-          <p><button class="button button-primary button-hero">Connect</button></p>
+          <p><button class="button button-primary button-hero">Connect to <?php echo esc_html($who['account']); ?></button> <a class="button button-hero" href="<?php echo esc_url($self); ?>">Cancel</a></p>
         </form>
       </div>
     <?php elseif (!$connected): ?>
       <p><a class="button button-primary button-hero" href="<?php echo esc_url($start); ?>">Connect to Alphaa</a></p>
-      <p style="color:#646970">Opens Alphaa, checks you are signed in, and brings you straight back here connected.</p>
+      <p class="alphaa-muted">Opens Alphaa, checks you are signed in, and brings you straight back here connected.</p>
     <?php endif; ?>
-    <h2 style="font-size:14px;margin-top:24px"><?php echo $connected ? 'Connection key' : 'Or paste your connection key'; ?></h2>
-    <form method="post" action="<?php echo esc_url(admin_url('options-general.php?page=alphaa')); ?>">
+    <h2 class="alphaa-h"><?php echo esc_html($connected ? 'Connection key' : 'Or paste your connection key'); ?></h2>
+    <form method="post" action="<?php echo esc_url($self); ?>">
       <?php wp_nonce_field('alphaa_connect'); ?>
-      <p><input name="alphaa_key" type="text" class="regular-text code" style="width:100%" value="<?php echo esc_attr(alphaa_key()); ?>" placeholder="Paste your key" autocomplete="off" /></p>
-      <p><button class="button<?php echo $connected ? '' : ' button-secondary'; ?>"><?php echo $connected ? 'Reconnect' : 'Connect with this key'; ?></button></p>
+      <p><input name="alphaa_key" type="text" class="regular-text code alphaa-key" value="<?php echo esc_attr(alphaa_key()); ?>" placeholder="Paste your key" autocomplete="off" /></p>
+      <p><button class="button<?php echo esc_attr($connected ? '' : ' button-secondary'); ?>"><?php echo esc_html($connected ? 'Reconnect' : 'Connect with this key'); ?></button></p>
     </form>
-    <p style="color:#646970">Status: <?php echo $connected ? '<strong>connected</strong>' : 'not connected'; ?></p>
+    <p class="alphaa-muted">Status: <?php if ($connected): ?><strong>connected</strong><?php if ($account !== ''): ?> to the Alphaa account <?php echo esc_html($account); ?><?php endif; ?><?php else: ?>not connected<?php endif; ?></p>
+    <h2 class="alphaa-h">Visitors</h2>
+    <form method="post" action="<?php echo esc_url($self); ?>">
+      <?php wp_nonce_field('alphaa_prefs'); ?>
+      <input type="hidden" name="alphaa_prefs" value="1" />
+      <p><label><input name="alphaa_visits" type="checkbox" value="1" <?php checked(alphaa_visits_on()); ?> /> Count visits from AI assistants and ad clicks</label></p>
+      <p class="alphaa-muted">On: when a visitor arrives from ChatGPT, Perplexity, Claude, Gemini or Copilot, Alphaa is told the assistant’s name and the page. If you set up lead tracking in Alphaa, the ad click a visitor arrived with is remembered in a cookie on your own site for 90 days. Off: neither happens. With the WP Consent API plugin, both wait for the visitor’s consent to statistics.</p>
+      <p><button class="button">Save</button></p>
+    </form>
   </div>
   <?php
 }
 
-register_uninstall_hook(__FILE__, 'alphaa_uninstall');
-function alphaa_uninstall() {
-  foreach (array('alphaa_key', 'alphaa_schema', 'alphaa_schema_prev', 'alphaa_llms', 'alphaa_llms_prev', 'alphaa_robots', 'alphaa_changes', 'alphaa_indexnow', 'alphaa_meta', 'alphaa_sitemap', 'alphaa_headers') as $o) delete_option($o);
-}
+// Removing the plugin: uninstall.php clears everything it stored.

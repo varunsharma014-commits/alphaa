@@ -1,6 +1,7 @@
 // Signed OAuth state (who is connecting, which provider, when) and PKCE for X.
 import { createHash, createHmac, randomBytes, timingSafeEqual } from "crypto"
 import type { ConnectProvider } from "./types"
+import { ProviderError, platformOfUrl } from "./errors"
 
 const secret = () => process.env.CONNECTOR_SECRET || process.env.CLERK_SECRET_KEY || "dev"
 const APP = () => process.env.NEXT_PUBLIC_APP_URL || "https://alphaa.app"
@@ -35,16 +36,32 @@ export function pkce(): { verifier: string; challenge: string } {
   return { verifier, challenge: createHash("sha256").update(verifier).digest("base64url") }
 }
 
-/** fetch + JSON with a readable error (platform messages pass through to the owner). */
+/**
+ * fetch + JSON. A refused call throws a ProviderError (./errors): its message is a sentence for the
+ * owner, the platform's own words are logged here and kept on `.raw`, never shown.
+ */
 export async function api<T>(url: string, init: RequestInit = {}): Promise<T> {
-  const r = await fetch(url, { ...init, signal: init.signal ?? AbortSignal.timeout(30_000) })
+  const platform = platformOfUrl(url)
+  let r: Response
+  try {
+    r = await fetch(url, { ...init, signal: init.signal ?? AbortSignal.timeout(30_000) })
+  } catch (err) {
+    // Never log the URL: it can carry a token.
+    console.error(`[social/api] ${platform} unreachable:`, err instanceof Error ? err.name : "failed")
+    throw new ProviderError(platform, 0, err instanceof Error ? err.name : "network")
+  }
   const text = await r.text()
   let data: unknown = null
   try { data = text ? JSON.parse(text) : null } catch { data = text }
   if (!r.ok) {
-    const d = data as { error?: { message?: string } | string; message?: string; error_description?: string; detail?: string } | null
-    const msg = (typeof d?.error === "object" ? d?.error?.message : d?.error_description ?? d?.detail ?? d?.message ?? (typeof d?.error === "string" ? d.error : null)) ?? `HTTP ${r.status}`
-    throw new Error(String(msg).slice(0, 300))
+    const d = data as { error?: { message?: string; code?: number; type?: string } | string; message?: string; error_description?: string; detail?: string } | null
+    const e = typeof d?.error === "object" && d.error ? d.error : null
+    const msg = (e ? [e.type, e.code != null ? `(#${e.code})` : null, e.message].filter(Boolean).join(" ") : d?.error_description ?? d?.detail ?? d?.message ?? (typeof d?.error === "string" ? d.error : null)) || `HTTP ${r.status}`
+    const raw = String(msg).slice(0, 300)
+    let path = ""
+    try { path = new URL(url).pathname.replace(/\/\d{5,}/g, "/:id") } catch { /* no path */ }
+    console.error(`[social/api] ${platform} ${init.method ?? "GET"} ${path} ${r.status}: ${raw}`)
+    throw new ProviderError(platform, r.status, raw)
   }
   return data as T
 }

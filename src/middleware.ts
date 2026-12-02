@@ -1,5 +1,6 @@
 import { clerkMiddleware, createRouteMatcher } from "@clerk/nextjs/server"
 import { NextResponse } from "next/server"
+import { safeNext } from "@/lib/auth-redirect"
 
 const isPublicRoute = createRouteMatcher([
   "/",
@@ -51,6 +52,7 @@ const isPublicRoute = createRouteMatcher([
   "/api/connect/webflow/start",
   "/api/connect/webflow/finish",
   "/api/connect/shopify/start",
+  "/api/connect/shopify/finish",
   "/api/connect/wix/start",
   "/api/connect/wp/start", // the WordPress plugin's "Connect to Alphaa" button (checks the session and the site itself)
   "/api/connect/wix/callback",
@@ -82,7 +84,9 @@ export default clerkMiddleware(async (auth, req) => {
 
   // Already signed in → bounce away from login/signup to dashboard
   if (userId && isAuthRoute(req)) {
-    return NextResponse.redirect(new URL("/dashboard", req.url))
+    // Keep where they were going (a Shopify or Webflow install mid-flow): dropping it here sent a
+    // fresh sign-up to the generic onboarding instead of finishing the install.
+    return NextResponse.redirect(new URL(safeNext(req.nextUrl.searchParams.get("redirect_url"), "/dashboard"), req.url))
   }
 
   if (!isPublicRoute(req)) {

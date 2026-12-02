@@ -1,6 +1,6 @@
 # Webflow Marketplace submission: Alphaa (Data Client app)
 
-Prepared 2026-11-27. Everything below is paste-ready. Nothing has been submitted.
+Prepared 2026-11-27, reviewer notes and video shot list rewritten 2026-12-02 against the current app (workspace shell, Settings, Your website) after the install fixes in §7. Everything below is paste-ready. Nothing has been submitted.
 
 **History:** first submitted 2026-10-05; review came back **Changes requested** on 2026-10-07 (install asked for Webflow authorization twice). That was fixed in October (140f25a, db79aeb). The resubmission then stalled on 2026-10-21 because the form demanded an App Review Preflight receipt (`wfpre_…`), which a Data Client app cannot produce. **That blocker is gone:** Webflow's current docs say a Data Client app without the Custom code scope is not asked for a receipt, and the form shows **"Not needed for this app"** once the Client ID is entered (see Sources).
 
@@ -15,7 +15,7 @@ Code was brought in line with the current Marketplace Guidelines on 2026-11-27 (
 3. **Record the reviewer demo video** (2:30 to 3:30, macOS screen recording): follow the shot list in §4. Upload it to YouTube as **Unlisted** (or Loom), then check that it plays in a private window.
 4. **Upload the promo video** `brand/apps/listing/color/webflow/alphaa-webflow-listing.mp4` to YouTube as **Unlisted**, title "Alphaa for Webflow", thumbnail `alphaa-webflow-listing-poster.png`. It is optional, but it helps.
 5. **Two-factor authentication** must be on for one admin of GT's Workspace (Webflow account settings, then Security).
-6. **Before you submit**, make sure the dependency upgrade in §7 (npm audit: 1 critical, 20 high) has shipped.
+6. **Before you submit**, deploy the 2026-12-02 install fixes (§7) and run the install once end to end from a signed-out private window with a brand-new sign-up (see "Check on the live site" in §7). `npm audit` has been at 0 since 2026-11-27.
 7. **Open the form** at developers.webflow.com/submit (signed in with the Webflow account that owns GT's Workspace). Paste §2 field by field. Upload the icon and the 4 screenshots in the same sitting, because file uploads don't autosave. Tick the 2 checkboxes, then Submit.
 8. After submitting, watch the **review contact inbox** (hi@alphaa.app forwards to your Gmail). Webflow aims to decide within **10 business days**. Keep the reviewer login, the test site and alphaa.app running the whole time, and keep them running after approval too, because Webflow audits later.
 
@@ -124,40 +124,48 @@ Alphaa works in English. Support: hi@alphaa.app.
 **Additional Notes** (reviewer notes; no credentials here):
 ```
 HOW TO TEST (about 10 minutes)
+Please use the review login in the credentials field (full access, no payment). Labels below are the exact words on screen.
 
 Install and OAuth
 1. In a private window, open the install URL: https://alphaa.app/api/connect/webflow/start
-   It goes straight to Webflow's authorization screen (scopes: sites:read cms:read cms:write pages:read pages:write, with a one-time state value tied to your browser).
-2. Deny: click Cancel. Alphaa shows "Webflow isn't connected: You cancelled the Webflow connection, so nothing was connected and Alphaa has no access to your site", with Try again. No token is requested or stored.
-3. Approve: click Try again, choose a site that has a CMS collection with a rich-text field, click Authorize. Alphaa asks you to create an account or sign in (use the credentials provided, or sign up with marketplaceteam@webflow.com, which gets full access automatically). You authorize Webflow only once: the code is exchanged at the callback and the token is held server-side until you finish signing in.
-4. You land in Alphaa with "I'm connected to your Webflow site." Alphaa found the site's blog collection and its required fields (Settings > Website connection shows it).
+   It goes straight to Webflow's authorization screen (scopes: sites:read cms:read cms:write pages:read pages:write) with a one-time state value tied to your browser. The callback refuses any arrival without that state.
+2. Deny: click Cancel. Alphaa shows the page "Webflow isn't connected": "You cancelled the Webflow connection, so nothing was connected and Alphaa has no access to your site." with a "Try again" button. No token is requested or stored.
+3. Approve: click "Try again", choose ONE site that has a CMS collection with a rich-text field (a Blog), and authorize. Alphaa then shows its sign-up page. Click "Sign in" and use the review login. You authorize Webflow exactly once: the code is exchanged at the callback and the token waits on our server (encrypted) for up to 60 minutes while you sign in. Signing in, or creating a new account, brings you straight back to finish the connection.
+4. You land on the Briefing with the chat open: "I'm connected to your Webflow site." Sidebar > More > Website > "Website connection" (https://alphaa.app/dashboard/settings/website, the Settings tab "Your website") shows "Connected to <your site>".
+   If you authorize several sites at once and none is the website on the Alphaa account, Alphaa connects one of them, names it on the connection page, and you can Disconnect and authorize only the site you want.
+
+Plans (before the first publish)
+5. A new Alphaa account picks a plan (Starter, Pro or Growth) during setup, before anything can be published. The review login is comped: every feature is unlocked and there is no payment step. Signing up with marketplaceteam@webflow.com gets the same access.
 
 Publish and Undo
-5. Open https://alphaa.app/dashboard?ask=content (Posts & Pages). Tap "Write a post now", then "Do it on my site" on the draft.
-6. Alphaa answers "Done — it's live on your site" with the live URL on the .webflow.io site and an Undo button. Open it: the post uses the site's own Collection template.
-7. Tap Undo: the item is unpublished and kept in the CMS as a draft (never deleted). Reload the live URL: it's gone.
-   If the site was never published, the item is saved in the CMS (Alphaa says so) and goes live with the next site publish.
+6. Sidebar > More > Website > "Website posts & pages" (or https://alphaa.app/dashboard?ask=content). The chat opens on the posts thread. Click "Write a post now", wait for the draft, then click "Publish it to my site".
+7. Alphaa answers "Done. It's live on your website." with the live address and two buttons: "Open it" and "Undo". "Open it" shows the post on the .webflow.io site in the site's own Collection template.
+8. Click "Undo": "Undone. It's off your site and kept there as a draft in case you want it back." The item is unpublished and stays in the CMS as a draft (never deleted). Reload the live address: it is gone.
+   If the Webflow site was never published, Alphaa says "Done. It's saved on your website." and the item goes live with the next site publish.
 
 Page titles
-8. Research & Ideas and the weekly checks suggest page title/description fixes. "Do it on my site" saves them to the page's SEO settings (staged until you publish in Webflow); Undo restores the previous title and description.
+9. The weekly website checks suggest page title and description fixes in the same chat. "Publish it to my site" saves them to the page's SEO settings (staged until you publish in Webflow); "Undo" restores the previous title and description.
 
 Disconnect, reconnect, uninstall
-9. Settings > Website connection (https://alphaa.app/dashboard/settings/website): shows the site and a live check. Disconnect calls Webflow's revoke_authorization and deletes the stored token at once. Reconnect runs the same install flow.
-10. Uninstalling Alphaa in Webflow revokes the token. Webflow sends apps no uninstall event, so Alphaa deletes the stored token the first time Webflow refuses it (any request, plus a daily check of every connection).
+10. Sidebar > More > Website > "Website connection": "Check again" runs a live check. "Disconnect" (then confirm "Disconnect") calls Webflow's revoke_authorization and deletes the stored token at once. "Reconnect or switch" > Webflow runs the same install flow.
+11. Uninstalling Alphaa in Webflow revokes the token. Webflow sends apps no uninstall event, so Alphaa deletes the stored token the first time Webflow refuses it (any request, plus a daily check of every connection).
     Alphaa adds no custom code or scripts, so uninstalling leaves nothing in the site's code. Posts the owner approved stay in the CMS as their content; the docs page explains how to remove them (Undo, or delete the item in the CMS).
 
 TESTING SITE
 The published testing site has Alphaa installed and connected to the review login. It shows one post Alphaa published and one it published and then undid (now a draft in the CMS).
 
+KNOWN LIMIT
+Webflow workspaces hosted in the EU data region are not supported yet (they use separate OAuth hosts). Please test with a site in a standard workspace.
+
 PRICING
-Billed on alphaa.app through Stripe: Starter $99, Pro $499, Growth $799 (early access) per month, 15% off yearly. No in-app purchases inside Webflow. All plans can publish to Webflow. The review login is comped with every feature unlocked and never expires.
+Billed on alphaa.app through Stripe: Starter $99, Pro $499, Growth $799 (early access) per month, 15% off yearly. A plan is chosen during account setup, before the first publish. No in-app purchases inside Webflow. All plans can publish to Webflow. The review login is comped with every feature unlocked and never expires.
 
 DATA HANDLING
 Stored per connection: site ID and address, the target CMS collection ID and field slugs, and the OAuth access token. Attestations:
 - The Webflow OAuth token is encrypted at rest (AES-256-GCM, key held only on our server).
-- It is stored server-side only: never in browser storage, cookies, client code, logs or API responses. A signed-out install keeps it in server memory for at most 30 minutes; the browser holds only an encrypted random handle.
+- It is stored server-side only: never in browser storage, cookies, client code, logs or API responses. During a signed-out install it waits encrypted in our database for at most 60 minutes and can be claimed once; the browser holds only an encrypted random handle in an httpOnly cookie. A token nobody claims is revoked at Webflow and deleted.
 - It is deleted on disconnect, on uninstall/revocation (first 401 from Webflow, plus a daily check), and on account deletion (where it is also revoked at Webflow).
-OAuth codes are exchanged immediately and never stored or logged. Every Data API call has a 20 s timeout; 429s are retried with exponential backoff (1 s, 2 s, 4 s, max 3 retries). All endpoints are HTTPS on alphaa.app; every endpoint that uses the token requires the signed-in Alphaa session (Clerk, SameSite cookies, no CORS allowances).
+OAuth codes are exchanged immediately and never stored or logged, and only after the state check passes. Error text from Webflow is logged on our server and never shown to users. Every Data API call has a 20 s timeout; 429s are retried with exponential backoff (1 s, 2 s, 4 s, max 3 retries). All endpoints are HTTPS on alphaa.app; every endpoint that uses the token requires the signed-in Alphaa session (Clerk, SameSite cookies, no CORS allowances).
 
 Documentation: https://alphaa.app/integrations/webflow  ·  Privacy: https://alphaa.app/privacy (section 6)  ·  Support: hi@alphaa.app
 ```
@@ -166,7 +174,7 @@ Documentation: https://alphaa.app/integrations/webflow  ·  Privacy: https://alp
 
 | Field | Value |
 |---|---|
-| Published testing site | `https://<new-test-site>.webflow.io` (from §5; fill in the real address) |
+| Published testing site | `https://alphaa-test-blog.webflow.io` |
 | App Access Credentials (max 2,000 chars) | see the block below |
 | "I confirm…" checkbox | tick (the login has the highest tier and doesn't expire) |
 
@@ -178,7 +186,7 @@ Password: <VARUN TYPES IT HERE>
 No one-time code is asked at sign-in.
 
 This login is already connected to the published testing site.
-To test the install yourself, open https://alphaa.app/api/connect/webflow/start (signed in or not) and authorize your own Webflow site; connecting a new site replaces the current one for this login.
+To test the install yourself, open https://alphaa.app/api/connect/webflow/start (signed in or not) and authorize ONE Webflow site of your own; connecting a new site replaces the current one for this login.
 
 Alternative: sign up at https://alphaa.app/signup with marketplaceteam@webflow.com. That address gets the same full access automatically, with no payment step.
 ```
@@ -213,28 +221,31 @@ All of these URLs were checked on 2026-11-27: they returned 200, or 307 to Webfl
 
 ---
 
-## 4. Reviewer demo video: shot list (target 2:45, hard limits 2:00 to 5:00)
+## 4. Reviewer demo video: shot list (target 3:00, hard limits 2:00 to 5:00)
 
 **Setup before recording**
 - Chrome, a **new guest/incognito window** at 1440x900, zoom 100%, bookmarks bar hidden. Close other tabs and silence notifications (Focus mode).
 - Signed **out** of alphaa.app in that window. In a second normal tab, be signed in to Webflow with the account that owns the test site.
-- Test site from §5 published. **Disconnect** it in the reviewer login first (Settings, Website connection, Disconnect), so the recording starts from "not connected".
+- Test site from §5 published. **Disconnect** it in the reviewer login first (sidebar More, Website, Website connection, Disconnect), so the recording starts from "not connected".
 - Record with ⌘⇧5, "Record Selected Portion", over the browser window. No microphone. Add on-screen captions afterwards: iMovie titles, or YouTube's subtitle editor with the caption text below. English captions satisfy "English or English subtitles".
 
 | # | Time | Do this (exact clicks) | Caption |
 |---|---|---|---|
-| 1 | 0:00-0:10 | Show the published test site's home page (`https://<test-site>.webflow.io`) and its /blog page. | "Test site: a published Webflow site with a Blog CMS collection." |
+| 1 | 0:00-0:10 | Show the published test site's home page (`https://alphaa-test-blog.webflow.io`) and its blog page. | "Test site: a published Webflow site with a Blog CMS collection." |
 | 2 | 0:10-0:25 | In the incognito tab, paste `https://alphaa.app/api/connect/webflow/start`. Webflow's authorization screen opens. Hover over the permissions list. | "Install starts Webflow OAuth. Alphaa asks for Sites read, CMS read/write, Pages read/write." |
-| 3 | 0:25-0:40 | **Deny:** click **Cancel**. The Alphaa page "Webflow isn't connected" appears. Hold 3 seconds. | "Deny: nothing is connected and no token is requested." |
-| 4 | 0:40-1:05 | **Approve:** click **Try again**, select the test site, click **Authorize App**. The Alphaa sign-up page appears. Click "Sign in", then type `webflow-review@alphaa.app` and the password (blur or crop the password field; never show it). | "Approve: pick the site, authorize once, then sign in to Alphaa." |
-| 5 | 1:05-1:15 | You land on the dashboard with "I’m connected to your Webflow site. ✓" (new logins finish the short onboarding first). | "Connected. Alphaa found the blog collection and its required fields." |
-| 6 | 1:15-1:40 | Go to `alphaa.app/dashboard?ask=content`, click **Write a post now**, wait for the draft, scroll it, click **Do it on my site**. Show "Done — it's live on your site" with the URL. | "Nothing is published until the owner approves." |
-| 7 | 1:40-1:55 | Click **Open it**. The post is live on the .webflow.io site in the site's own template. | "Published as a live item in the blog collection." |
-| 8 | 1:55-2:05 | In the Webflow tab, open the site's CMS, then Blog Posts. Show the new item as Published. | "It's a normal CMS item the owner can edit." |
-| 9 | 2:05-2:20 | Back in Alphaa, click **Undo**. Read "Undone. It's unpublished on your site, and kept as a draft…". Reload the live URL: 404. In the Webflow CMS, the item now shows as Draft. | "Undo unpublishes and keeps a draft. Alphaa never deletes content." |
-| 10 | 2:20-2:35 | Go to `alphaa.app/dashboard/settings/website`. Show "Connected" and click **Check again**. Click **Disconnect** and confirm. | "Disconnect revokes Alphaa's Webflow access and deletes the token." |
-| 11 | 2:35-2:50 | In Webflow, open the workspace's Apps & Integrations, Installed apps: Alphaa is gone or shows no access. Then show the install again (one Authorize click) to leave the test site connected for reviewers. | "Uninstalling in Webflow also revokes access; Alphaa deletes the token when Webflow refuses it." |
-| 12 | 2:50-2:55 | End on `alphaa.app/integrations/webflow`. | "Docs: alphaa.app/integrations/webflow · Support: hi@alphaa.app" |
+| 3 | 0:25-0:40 | **Deny:** click **Cancel**. The Alphaa page **"Webflow isn’t connected"** appears ("You cancelled the Webflow connection, so nothing was connected…"). Hold 3 seconds. | "Deny: nothing is connected and no token is requested." |
+| 4 | 0:40-1:05 | **Approve:** click **Try again**, select ONLY the test site, click **Authorize App**. The Alphaa sign-up page appears (with the plan panel beside the form). Click **Sign in**, then type `webflow-review@alphaa.app` and the password (blur or crop the password field; never show it). | "Approve: pick the site, authorize once, then sign in to Alphaa." |
+| 5 | 1:05-1:15 | You land on the **Briefing** with the chat open: **"I’m connected to your Webflow site. ✓"**. No second Webflow screen. | "Connected after one authorization. New accounts pick a plan in setup first; this review login has full access." |
+| 6 | 1:15-1:25 | In the sidebar click **More**, then under **Website** click **Website connection**. The Settings tab **Your website** shows **"Connected to alphaa-test-blog.webflow.io"**. | "The connection page: More, Website, Website connection." |
+| 7 | 1:25-1:50 | Sidebar **More**, **Website**, **Website posts & pages**. The chat opens on the posts thread. Click **Write a post now**, wait for the draft, scroll it, click **Publish it to my site**. Show **"Done. It’s live on your website."** with the address under "Live at". | "Nothing is published until the owner approves." |
+| 8 | 1:50-2:00 | Click **Open it**. The post is live on the .webflow.io site in the site's own template. | "Published as a live item in the blog collection." |
+| 9 | 2:00-2:10 | In the Webflow tab, open the site's CMS, then Blog Posts. Show the new item as Published. | "It's a normal CMS item the owner can edit." |
+| 10 | 2:10-2:25 | Back in Alphaa, click **Undo**. Read **"Undone. It’s off your site and kept there as a draft in case you want it back."** Reload the live address: 404. In the Webflow CMS, the item now shows as Draft. | "Undo unpublishes and keeps a draft. Alphaa never deletes content." |
+| 11 | 2:25-2:40 | **More**, **Website**, **Website connection**. Click **Check again**. Click **Disconnect**, then **Disconnect** in the confirmation ("Disconnect your Webflow site?"). | "Disconnect revokes Alphaa's Webflow access and deletes the token." |
+| 12 | 2:40-2:55 | In Webflow, open the workspace's Apps & Integrations, Installed apps: Alphaa is gone or shows no access. Then on the same Alphaa page click **Webflow** in the platform list and authorize once, to leave the test site connected for reviewers. | "Uninstalling in Webflow also revokes access; Alphaa deletes the token when Webflow refuses it." |
+| 13 | 2:55-3:00 | End on `alphaa.app/integrations/webflow`. | "Docs: alphaa.app/integrations/webflow · Support: hi@alphaa.app" |
+
+If a label on screen differs from this list on recording day, trust the screen and tell me, so the reviewer notes in §2 are changed to match before you submit.
 
 Re-record if anything shows: a real customer's data, any client site (FairWayPay, GT clients), the password, other browser tabs, or another Alphaa account in the site switcher.
 
@@ -254,7 +265,7 @@ Re-record if anything shows: a real customer's data, any client site (FairWayPay
 4. Home page settings: title "Alphaa Test Bakery", any short description.
 5. Click **Publish** to the `.webflow.io` staging domain. Copy the address (for example `https://alphaa-test-bakery.webflow.io`) into the form's "Published testing site" field and into this doc.
 6. In the browser signed in as **webflow-review@alphaa.app** (§6), open `https://alphaa.app/api/connect/webflow/start`, select **Alphaa Test Bakery**, then **Authorize App**. The app is now installed on that site and connected to the reviewer login.
-7. In that login: `dashboard?ask=content`, **Write a post now**, **Do it on my site** (stays live as the example). Then write and publish a second post and **Undo** it (it stays as a CMS draft, showing Undo works). Optionally approve one page title fix.
+7. In that login: sidebar **More**, **Website**, **Website posts & pages**, then **Write a post now**, **Publish it to my site** (stays live as the example). Then write and publish a second post and **Undo** it (it stays as a CMS draft, showing Undo works). Optionally approve one page title fix.
 8. Load the live post URL to confirm it renders, and check the home page.
 9. Leave the site published and the app installed until well after approval. Webflow audits later.
 
@@ -280,10 +291,13 @@ Steps (Varun; nothing has been created):
 
 | Guideline | Status |
 |---|---|
-| Unique `state` on every authorize request, verified before the code exchange | **Fixed** (`0badc73`): random nonce per request in an httpOnly `wf_state` cookie (15 min, one use). A missing or forged state is refused before the code is touched. Verified live: a forged state shows "That Webflow sign-in link expired…". Installs started from Webflow's own Install button arrive with no state and are still accepted for the browser's session. |
+| Unique `state` on every authorize request, verified before the code exchange | **Fixed** (`0badc73`, tightened 2026-12-02): random nonce per request in an httpOnly `wf_state` cookie (15 min, one use). A valid state is now REQUIRED (`checkWebflowState` in `lib/connector/webflow.ts`): a forged or expired one shows "That Webflow sign-in link expired…"; an arrival with no state is not exchanged and restarts at `/api/connect/webflow/start`, which issues a state and goes straight back to Webflow. |
 | Install URL starts a valid install (form check: client_id + scopes) | **Fixed**: `/api/connect/webflow/start` now goes straight to `webflow.com/oauth/authorize` with the client_id and exactly the 5 configured scopes, signed in or not (before, signed-out visitors got a 307 to /signup). |
 | Deny handled gracefully | ✓ `?error=access_denied`: signed in, a message in the dashboard thread; signed out (new), a plain page with Try again. Verified live. |
-| Token encrypted at rest, server-side only | ✓ AES-256-GCM (`encryptSecret`, key from `CONNECTOR_SECRET`) in agent settings. **Fixed:** a signed-out install used to park the encrypted token in a browser cookie. It now stays in server memory (30 min, one use, revoked at Webflow if never claimed); the cookie holds only an encrypted random handle. Railway runs 1 replica; a deploy during a signed-out install means "connect again". |
+| Token encrypted at rest, server-side only | ✓ AES-256-GCM (`encryptSecret`, key from `CONNECTOR_SECRET`) in agent settings. A signed-out install parks the token encrypted in one short-lived database row (`wf_pending`, 60 min, deleted as it is read = one use, revoked at Webflow if never claimed); the cookie holds only an encrypted random handle. **Changed 2026-12-02:** it used to sit in server memory, so a deploy between the authorization and the sign-up lost it and the reviewer had to authorize again. |
+| One authorization even on a brand-new sign-up | **Fixed 2026-12-02**: `/api/connect/webflow/finish` no longer depends on the Clerk webhook having written the account row. With a Clerk session and no row yet it waits up to 3 s, then creates the row the way the dashboard layout does, and attaches the token. Before, it sent a signed-in person to /login, the middleware bounced them to /dashboard, and the connection was dropped (the likely cause of the October "authorize twice"). The callback also sends an already signed-in person straight to /finish instead of /signup. |
+| The right site is connected | **Fixed 2026-12-02**: the account's own website wins (`chooseSite`). Several sites authorized and none matches: a deterministic pick, `needsSitePick` recorded on the connection and the `site_connected` row, and the landing URL carries `connect_note` ("I connected <site>. If that's the wrong site, disconnect and authorize only the site you want."). Exactly one site authorized and it differs from the account's website: an account with no earlier website connection and no payment history switches its website to that site; any other account keeps its website and the note says so. |
+| No provider error text on screen | **Fixed 2026-12-02**: Webflow's (and Wix's) own error text and `error_description` go to the server log; people see first-person sentences. |
 | Codes exchanged immediately, never stored or logged | ✓ (callback logs only error messages) |
 | Revoke / disconnect | ✓ Settings › Website connection › Disconnect → `revoke_authorization` (**now the documented `https://webflow.com/oauth/revoke_authorization`**; `api.webflow.com` also answered) + delete. |
 | Uninstall/revocation → stop using and delete the token | **Fixed**: any Webflow 401 deletes the token (`forgetRevokedWebflow`, in status checks, publish, undo and title changes), plus `/api/cron/webflow-tokens` daily at 03:00 UTC (one read per connection). Account deletion (Clerk `user.deleted`) revokes first. |
@@ -294,11 +308,18 @@ Steps (Varun; nothing has been created):
 | Endpoints using the token need a session; no hostile origins | ✓ Every `/api/connect/*` and publish route requires the Clerk session (SameSite=Lax cookie, no CORS headers). Verified live: a cross-origin POST to `/api/connect/disconnect` with no session gets 404. |
 | Webflow stays the source of truth | ✓ Alphaa keeps no editable copy of CMS items; only a change log with ids for Undo. |
 | Privacy policy covers Webflow | ✓ §6 of /privacy (what's stored, AES-256-GCM, disconnect). **Added** the Webflow-uninstall sentence and bumped "Last updated". |
-| Dependency CVE scan | **Open, do before submitting.** `npm audit --omit=dev` on 2026-11-27 found 1 critical (`next`: Server Actions DoS/SSRF) and 20 high (direct deps: `next`, `prisma`, `undici`, `zod`; also `sharp`/libvips, `ws`, `postcss` and others). npm says all have non-breaking fixes. Do it in a separate change: `npm audit fix` (never `--force`), then tsc, next build, `scripts/e2e-trial.sh`-style checks and the deploy. Webflow lists "known-vulnerable dependencies" as a rejection reason. |
+| Dependency CVE scan | ✓ `npm audit` = 0 since 2026-11-27 (`overrides` for `effect` and Next's `postcss` in package.json). Run it once more on submission day. |
+
+**Check on the live site before submitting (nothing here was run against Webflow):**
+1. Signed-out private window, install URL, authorize the test site, **create a brand-new account** (not the review login): you must land connected with no second Webflow screen.
+2. Same again, but redeploy on Railway between Authorize and finishing the sign-up: still connected.
+3. Open `/api/connect/webflow/callback?code=x` with no state: you are sent to Webflow's authorization screen, nothing is exchanged.
+4. Tests: `npx tsx scripts/test-webflow-install.ts`.
 
 **Bigger items worth doing (not done here):**
-- **No sidebar entry for "Posts & pages" or "Website connection"** in the Nov 26 workspace shell. Reviewers reach them only through the URLs in the notes (`/dashboard?ask=content`, `/dashboard/settings/website`). Shopify's reviewer rejected us on 2026-11-04 for exactly this kind of missing navigation. A "Your website" item in `WorkspaceShell.tsx` would remove the risk (the /start agent is working nearby, so it was left alone).
-- **EU-hosted Webflow workspaces** use separate OAuth hosts and client credentials (developers.webflow.com/data/reference/eu-hosting). They are unsupported today; installs from EU workspaces will fail.
+- **`connect_note` isn't shown yet.** The callback and /finish put the "I connected <site>…" sentence in the landing URL (`connect_note`, `site_pick=1`), but `lib/agent/connect-notice.ts` and `WebsiteView.tsx` don't read it yet (they were outside the 2026-12-02 change). The connection page already names the connected site. Wire it before submitting if you want the sentence on screen.
+- **Installs that start on Webflow's side with no state** now see Webflow's authorization screen a second time (the first arrival is not exchanged). Marketplace installs use the Install URL, which carries a state, so this should not happen in review; confirm with check 3 above.
+- **EU-hosted Webflow workspaces** use separate OAuth hosts and client credentials (developers.webflow.com/data/reference/eu-hosting). They are unsupported today; installs from EU workspaces will fail. The reviewer notes say so.
 - "Show when Webflow data was last fetched": the connection page has a live "Check again"; drafts aren't Webflow data. Fine as is.
 
 ---

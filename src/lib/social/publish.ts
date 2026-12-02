@@ -13,6 +13,7 @@ import { refreshHousePost, variantFor } from "@/lib/image-variants"
 import { formatForPlatform } from "@/lib/image-formats"
 import { PLATFORM_NAME, type Provider, type PostResult, type SocialPlatform, type SocialPost } from "./types"
 import { wentLive } from "@/lib/track"
+import { isExpired, ownerError, rawOf } from "./errors"
 
 export const providerFor = (p: SocialPlatform): Provider => (p === "facebook" || p === "instagram" ? meta : p === "linkedin" ? linkedin : p === "tiktok" ? tiktok : x)
 
@@ -64,9 +65,10 @@ export async function publishPost(userId: string, postId: string): Promise<Socia
       const r = await providerFor(acc.platform).publish(acc, { ...input, ...pic, text }, (patch) => patchAccount(userId, acc.id, patch))
       results.push({ accountId: id, platform: acc.platform, ok: true, url: r.url, externalId: r.externalId })
     } catch (err) {
-      const msg = err instanceof Error ? err.message : String(err)
-      if (/expired|reconnect|invalid.*token|OAuthException/i.test(msg)) await patchAccount(userId, acc.id, { status: "expired" })
-      results.push({ accountId: id, platform: acc.platform, ok: false, error: msg.slice(0, 240) })
+      // The platform's own words stay in the log; the owner reads a sentence (lib/social/errors.ts).
+      console.error(`[social/publish] ${acc.platform}:`, rawOf(err).slice(0, 300))
+      if (isExpired(err)) await patchAccount(userId, acc.id, { status: "expired" })
+      results.push({ accountId: id, platform: acc.platform, ok: false, error: ownerError(err, PLATFORM_NAME[acc.platform]).slice(0, 240) })
     }
   }
   const ok = results.filter((r) => r.ok).length

@@ -1,6 +1,8 @@
 # LinkedIn Advertising API: what to apply for
 
-Owner: Varun (it's his LinkedIn developer app). Company on the application: **9629033 Canada INC** (Alphaa), same Kanata address as the LinkedIn company Page verification.
+Updated 2026-12-02 (review findings).
+
+Owner: Varun (it's his LinkedIn developer app). Company on the application: **9629033 Canada INC** (Alphaa), same Kanata address as the LinkedIn company Page verification. OWNER TO CONFIRM this is the one legal name used everywhere (the Meta Data Handling draft said "18355355 Canada Inc."; see `docs/meta-app-review-submission.md` "Legal entity").
 
 The code is built and hidden: `src/lib/linkedin-ads/` (client, request builders, OAuth, promote flow), `/api/linkedin-ads/connect|callback`, Ads → "Promote a post". Nothing shows until LinkedIn grants access and `LINKEDIN_ADS=1` is set.
 
@@ -12,9 +14,10 @@ We do NOT: create ads for anyone who didn't connect their own ad account, manage
 
 ## Which product and scopes
 
-1. **Advertising API** (LinkedIn Marketing Developer Platform). Apply from the developer portal: app → **Products** → "Advertising API" → Request access. It starts at the **Development tier** (test accounts and a few real ad accounts the app's members admin), then **Standard tier** after review.
+1. **Advertising API** (LinkedIn Marketing Developer Platform). Apply from the developer portal: app → **Products** → "Advertising API" → Request access. It starts at the **Development tier** (test accounts and a few real ad accounts the app's members admin).
+   **Standard tier is not a button in the portal: it is requested by a support ticket** (LinkedIn Developer Support → "Advertising API" → ask for the Standard tier upgrade, with the app's client id, the use case below, a short screen recording of the flow in Development tier and the test steps). Until that ticket is approved the app only works for the few ad accounts allowed in Development tier, so customers can't use it.
 2. Scopes we request: `r_ads` (read ad accounts and campaigns), `rw_ads` (create and change campaigns, campaign groups and creatives), `r_ads_reporting` (results for the owner's report).
-3. Separate app: LinkedIn requires the **Community Management API** (company Pages, under appeal) to be the **only** product on its app. So the Advertising API goes on the main app (`LINKEDIN_CLIENT_ID`), or on a third app. The code reads `LINKEDIN_ADS_CLIENT_ID` / `LINKEDIN_ADS_CLIENT_SECRET` first and falls back to `LINKEDIN_CLIENT_ID` / `LINKEDIN_CLIENT_SECRET`.
+3. Separate app: LinkedIn requires the **Community Management API** (company Pages) to be the **only** product on its app. A rejected Community Management application can't be re-reviewed or appealed on the same app: it needs a new app, a business email on the company domain and Page verification by a super admin (`docs/linkedin-standard-tier-screencast.md`). So the Advertising API goes on the main app (`LINKEDIN_CLIENT_ID`), or on a third app. The code reads `LINKEDIN_ADS_CLIENT_ID` / `LINKEDIN_ADS_CLIENT_SECRET` first and falls back to `LINKEDIN_CLIENT_ID` / `LINKEDIN_CLIENT_SECRET`.
 4. Redirect URL to add on that app (Auth tab): `https://alphaa.app/api/linkedin-ads/callback`.
 
 ## Use-case text (paste into the application)
@@ -28,8 +31,9 @@ We do NOT: create ads for anyone who didn't connect their own ad account, manage
 3. Auth → add redirect URL `https://alphaa.app/api/linkedin-ads/callback`. Confirm `r_ads`, `rw_ads`, `r_ads_reporting` appear under OAuth scopes once access is granted.
 4. While in Development tier: create a LinkedIn **test ad account** (Campaign Manager → create account; the app's admins can use it) to verify the first build. Make sure your LinkedIn member has a role on the ad account (CAMPAIGN_MANAGER or ACCOUNT_MANAGER) and is ADMINISTRATOR (or DIRECT_SPONSORED_CONTENT_POSTER) on the company Page.
 5. When granted, set on Railway (service `alphaa`): `LINKEDIN_ADS=1` (+ `LINKEDIN_ADS_CLIENT_ID` / `LINKEDIN_ADS_CLIENT_SECRET` if it's a separate app). Optional `LINKEDIN_ADS_VERSION` (default `202611`).
-6. Company Page posts must be connectable first (Community Management API approved and `LINKEDIN_ORG_SCOPES=1`): a promotion needs a Page post URN, and the ranking needs Page post stats.
-7. First real check (Development tier, test account): Ads → Promote a post → a company Page post → Build it paused. Confirm in Campaign Manager: group ACTIVE, campaign PAUSED, creative referencing the post, budget and end date right. Verify the bidding fields there (costType CPM + optimizationTargetType MAX_IMPRESSION are not verified live yet). Then apply for Standard tier.
+6. Company Page posts must be connectable first: Community Management API approved on the Pages app and `LINKEDIN_PAGES_CLIENT_ID` / `LINKEDIN_PAGES_CLIENT_SECRET` set (provider `linkedin_pages`). **Not `LINKEDIN_ORG_SCOPES`**: that is the retired single-app path and stays unset. A promotion needs a Page post URN, and the ranking needs Page post stats.
+7. First real check (Development tier, test account): Ads → Promote a post → a company Page post → Build it paused. Confirm in Campaign Manager: group ACTIVE, campaign PAUSED, creative referencing the post, budget and end date right. Verify the bidding fields there (costType CPM + optimizationTargetType MAX_IMPRESSION are not verified live yet).
+8. Then open the support ticket for **Standard tier** (see "Which product and scopes" 1). Attach: a 1080p recording with captions of connect → pick ad account → Build it paused → Turn it on → Pause → disconnect, and a reviewer test login (password only in the ticket's private field).
 
 ## Rules the code keeps
 
@@ -38,3 +42,5 @@ We do NOT: create ads for anyone who didn't connect their own ad account, manage
 - LinkedIn counts as one ad account in the Growth allowance (1 included, +$200/month each extra).
 - `politicalIntent` is `NOT_POLITICAL` only when the owner ticks the confirmation (checked by default, as LinkedIn requires for EU targeting); otherwise `NOT_DECLARED`.
 - Every change: `ad_change` quota + an `ads_change` row (platform `linkedin`) in What I changed.
+- **Disconnect** (built 2026-12-02): `disconnectLiAds(user)` in `src/lib/linkedin-ads/ops.ts` pauses the promotions that are on (so nothing spends unwatched, same as Meta's "Stop ads access"), asks LinkedIn to revoke the token (best effort), and deletes the stored `li_ads_account` row and token. Not wired to a button yet: `POST /api/workspace/promote` needs an op `li_disconnect` that calls it (team action `connect`), and the Promote tab a "Stop LinkedIn Ads access" button.
+- Stored for LinkedIn Ads: the encrypted access token, its scopes and expiry, the ad accounts' ids, names, currencies and status, and the campaigns Alphaa built (URNs, budget, dates). No member data.

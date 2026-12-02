@@ -12,7 +12,7 @@ import { can } from "@/lib/team/permissions"
 
 // GET /api/connect/wp/status: is the WordPress plugin connected, and can I reach it.
 // Not connected = what the owner needs to connect: the key (to paste, any plugin version) and
-// `links` (plugin 1.7.0+: a link into their own wp-admin that connects in one tap, good for 30 min).
+// `links` (plugin 1.7.0+: a link into their own wp-admin that connects in one tap, good for 10 min, one use).
 // ?light=1 skips the live ping: the "Waiting for your site to say hello" check polls this.
 export async function GET(req: NextRequest) {
   const user = await currentUser()

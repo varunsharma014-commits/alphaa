@@ -36,6 +36,8 @@ export async function siteForShop(ownerClerk: string, active: Row, shop: string)
     const s = await getAgentSettings(r.id)
     settings.set(r.id, s)
     const site = s.site
+    // Installed from this store before (kept after an uninstall): the same website, not a new empty one.
+    if (s.shopifyShop === shop) return { id: r.id, created: false }
     if (site?.platform === "shopify" && site.config?.shop === shop && (!web || web === host(site.siteUrl))) return { id: r.id, created: false }
   }
 

@@ -37,7 +37,7 @@ type U = { email: string; plan: string; subscriptionStatus: string; stripeSubscr
 
 export async function billingSummary(user: U): Promise<BillingSummary> {
   const base: BillingSummary = {
-    source: isComped(user.email) ? "comped" : shopifyBilledShop(user) ? "shopify" : hasStripePlan(user) || isPausedPlan(user) ? "stripe" : "none",
+    source: shopifyBilledShop(user) ? "shopify" : isComped(user.email) ? "comped" : hasStripePlan(user) || isPausedPlan(user) ? "stripe" : "none",
     plan: planKeyOf(user.plan),
     status: user.subscriptionStatus,
     interval: null, amount: null, currency: null, nextChargeAt: null, endsAt: null, card: null, extraAdAccounts: 0, discounted: false, pausedUntil: null,

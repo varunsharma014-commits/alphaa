@@ -20,6 +20,8 @@ export type BillingData = {
   summary: BillingSummary
   planName: string | null
   shopifyUrl: string | null
+  /** What Shopify says the store is on right now (read live on every load). */
+  shopifyPlan?: { name: string; amount: number | null; currency: string | null; interval: "month" | "year" | null; renewsAt: string | null } | null
   adAccounts: { extra: number; monthly: number; annual: number; plan: number } | null
   /** What I've done for this brand so far (real counts), shown before they cancel. */
   work?: WorkSoFar | null
@@ -84,7 +86,14 @@ export function BillingView({ data }: { data: BillingData }) {
                 {pill && <Pill tone={pill.tone} dot>{pill.text}</Pill>}
               </div>
               {s.source === "comped" && <p className="xs-hero__p">Your account has every plan’s features at no charge.</p>}
-              {s.source === "shopify" && <p className="xs-hero__p">Billed through Shopify. Change or cancel it in Shopify.</p>}
+              {s.source === "shopify" && data.shopifyPlan && (
+                <p className="xs-hero__p">
+                  Your Shopify plan: <b>{data.shopifyPlan.name}</b>
+                  {data.shopifyPlan.amount !== null && data.shopifyPlan.interval ? <>, {money(data.shopifyPlan.amount, data.shopifyPlan.currency)} {data.shopifyPlan.interval === "year" ? "a year" : "every 30 days"}</> : null}
+                  {data.shopifyPlan.renewsAt ? <>. Renews on <b>{day(data.shopifyPlan.renewsAt)}</b></> : null}.
+                </p>
+              )}
+              {s.source === "shopify" && <p className="xs-hero__p">Billed through Shopify. Pick a different plan or cancel on Shopify’s plan page, and this page shows the change as soon as you’re back.</p>}
               {s.source === "none" && <p className="xs-hero__p">Choose a plan and I start on your marketing the same day.</p>}
               {price && <p className="xs-hero__p"><b>{price}</b>{s.discounted ? " before your discount" : ""}{s.extraAdAccounts ? `, including ${s.extraAdAccounts} extra ad account${s.extraAdAccounts === 1 ? "" : "s"}` : ""}</p>}
               {stripe && failed && !s.endsAt && <p className="xs-hero__p" role="status">Your last payment didn’t go through, usually an expired card. I’m still working. Update your card and I’ll try the payment again.</p>}
@@ -94,7 +103,7 @@ export function BillingView({ data }: { data: BillingData }) {
             </div>
             <div className="xs-row">
               {stripe && failed && !s.endsAt && <PortalButton flow="card" variant="primary">Update my card</PortalButton>}
-              {s.source !== "comped" && <Button variant={stripe && failed && !s.endsAt ? "secondary" : "primary"} href={s.source === "shopify" && shopifyUrl ? shopifyUrl : "/dashboard/upgrade"}>{s.source === "none" ? "See the plans" : "Change plan"}</Button>}
+              {s.source !== "comped" && <Button variant={stripe && failed && !s.endsAt ? "secondary" : "primary"} href={s.source === "shopify" && shopifyUrl ? shopifyUrl : "/dashboard/upgrade"}>{s.source === "none" ? "See the plans" : s.source === "shopify" ? "Change plan in Shopify" : "Change plan"}</Button>}
               {s.source === "comped" && <Button href="/dashboard/upgrade">See the plans</Button>}
             </div>
           </div>

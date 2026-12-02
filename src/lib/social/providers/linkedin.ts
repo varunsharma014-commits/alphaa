@@ -4,8 +4,10 @@
 import { api } from "../oauth"
 import type { Provider, SocialAccount } from "../types"
 import { dec, enc } from "../store"
+import { ProviderError, rawOf } from "../errors"
 
-const V = () => process.env.LINKEDIN_VERSION || "202509"
+// LinkedIn sunsets a version about a year after release ("202509" is gone). Same default as lib/linkedin-ads/api.ts.
+const V = () => process.env.LINKEDIN_VERSION || "202611"
 const orgScopes = () => process.env.LINKEDIN_ORG_SCOPES === "1"
 export const rest = (token: string, extra: Record<string, string> = {}) => ({ Authorization: `Bearer ${token}`, "LinkedIn-Version": V(), "X-Restli-Protocol-Version": "2.0.0", ...extra })
 
@@ -53,7 +55,10 @@ export const linkedin: Provider = {
         body: JSON.stringify({ initializeUploadRequest: { owner: author } }),
       })
       const up = await fetch(init.value.uploadUrl, { method: "PUT", headers: { Authorization: `Bearer ${token}` }, body: new Uint8Array(post.imageBytes) })
-      if (!up.ok) throw new Error(`LinkedIn image upload failed (${up.status}).`)
+      if (!up.ok) {
+        console.error(`[social/linkedin] image upload ${up.status}`)
+        throw new ProviderError("LinkedIn", up.status, `image upload ${up.status}`)
+      }
       media = init.value.image
     }
     const r = await fetch("https://api.linkedin.com/rest/posts", {
@@ -70,7 +75,11 @@ export const linkedin: Provider = {
       }),
       signal: AbortSignal.timeout(30_000),
     })
-    if (!r.ok) throw new Error(`LinkedIn didn’t accept the post: ${(await r.text()).slice(0, 200)}`)
+    if (!r.ok) {
+      const raw = (await r.text().catch(() => "")).slice(0, 300)
+      console.error(`[social/linkedin] post ${r.status}: ${raw}`)
+      throw new ProviderError("LinkedIn", r.status, raw || `HTTP ${r.status}`)
+    }
     const urn = r.headers.get("x-restli-id")
     return { externalId: urn, url: urn ? `https://www.linkedin.com/feed/update/${urn}` : null }
   },
@@ -95,14 +104,22 @@ export const linkedinPages: Provider = {
       body: new URLSearchParams({ grant_type: "authorization_code", code, redirect_uri: redirectUri, client_id: process.env.LINKEDIN_PAGES_CLIENT_ID!, client_secret: process.env.LINKEDIN_PAGES_CLIENT_SECRET! }),
     })
     const expiresAt = new Date(Date.now() + t.expires_in * 1000).toISOString()
-    const acl = await api<{ elements?: { organization: string }[] }>("https://api.linkedin.com/rest/organizationAcls?q=roleAssignee&role=ADMINISTRATOR&state=APPROVED", { headers: rest(t.access_token) })
+    // The list of Pages this person administers. A refusal here (wrong API version, the product not
+    // approved on this app, no Page role) is said in the owner's words; LinkedIn's own are in the log.
+    let acl: { elements?: { organization: string }[] }
+    try {
+      acl = await api<{ elements?: { organization: string }[] }>("https://api.linkedin.com/rest/organizationAcls?q=roleAssignee&role=ADMINISTRATOR&state=APPROVED", { headers: rest(t.access_token) })
+    } catch (err) {
+      console.error("[social/linkedin_pages] organizationAcls:", rawOf(err).slice(0, 200))
+      throw new Error("LinkedIn didn’t show me your company Pages. Nothing changed. Check that you’re an admin of the Page, then connect again.")
+    }
     const out: Awaited<ReturnType<Provider["connect"]>> = []
     for (const e of acl.elements ?? []) {
       const orgId = e.organization.split(":").pop()
       const org = await api<{ localizedName?: string; vanityName?: string }>(`https://api.linkedin.com/rest/organizations/${orgId}`, { headers: rest(t.access_token) }).catch(() => ({ localizedName: undefined, vanityName: undefined }))
       out.push({ platform: "linkedin", externalId: e.organization, name: org.localizedName ?? "Company page", handle: org.vanityName ?? null, tokenEnc: enc(t.access_token), expiresAt, extra: { author: e.organization, kind: "organization" } })
     }
-    if (!out.length) throw new Error("you’re not an admin of any LinkedIn company page. Ask a Page admin to add you, then connect again")
+    if (!out.length) throw new Error("I couldn’t find a LinkedIn company Page you’re an admin of. Ask a Page admin to add you, then connect again.")
     return out
   },
 

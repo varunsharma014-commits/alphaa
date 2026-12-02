@@ -10,7 +10,7 @@ import { StartAgent } from "@/components/agent/StartAgent"
 import { ConversionTracker } from "@/components/common/ConversionTracker"
 import { NewSiteBar } from "@/components/agent/NewSiteBar"
 import { isSiteClerkId, realEmail } from "@/lib/sites"
-import { shopifyMerchantShop, shopifyPricingUrl } from "@/lib/connector/shopify-billing"
+import { shopifyMerchantShop, shopifyPricingUrl, syncShopifyPlan } from "@/lib/connector/shopify-billing"
 import { PLAN_LABEL, choiceFromParams, resolveChoice, sellable, validScanId } from "@/lib/plan-intent"
 import { finishedScanFor, getIntent, rememberIntent } from "@/lib/plan-intent-store"
 import { activateFromReturn } from "@/lib/plan-activation"
@@ -82,7 +82,16 @@ export default async function OnboardingPage({ searchParams }: { searchParams: P
   if (comped && user.onboardingCompleted) await compedIn(user)
   // Shopify merchants pay only through Shopify (App Store rule 1.2.1): its plan page, never Stripe checkout.
   const shop = comped ? null : await shopifyMerchantShop(user)
-  if (shop) redirect(shopifyPricingUrl(shop))
+  if (shop) {
+    // Just approved a plan on Shopify's page and landed here before the webhook: ask Shopify now,
+    // so an approved charge opens the app instead of sending the merchant round the plan page again.
+    const live = await syncShopifyPlan(user).catch(() => undefined)
+    if (live) {
+      await db.user.update({ where: { id: user.id }, data: { onboardingCompleted: true } })
+      redirect("/dashboard?upgraded=true")
+    }
+    redirect(shopifyPricingUrl(shop))
+  }
 
   // The plan never gets lost: what this link says is saved on the account (agent settings
   // `intent`), and a link that says nothing restores what was saved. Nothing saved = Pro monthly.

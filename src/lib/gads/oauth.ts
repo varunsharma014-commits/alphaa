@@ -1,9 +1,10 @@
 // "Connect Google Ads": a separate Google sign-in that asks only for the Google Ads scope
-// (incremental auth). The adwords scope is on the consent screen but not verified by Google
+// alone (include_granted_scopes is off). The adwords scope is on the consent screen but not verified by Google
 // yet, so it's offered only when GOOGLE_ADS_ENABLED=1 or to founders: normal customers never
 // see Google's "unverified app" screen. The main Google connect (lib/google.ts) is untouched.
 import { createHmac, randomBytes, timingSafeEqual } from "crypto"
 import { isComped } from "@/lib/billing"
+import { ERRORS } from "@/lib/errors"
 
 export const ADWORDS_SCOPE = "https://www.googleapis.com/auth/adwords"
 const APP = () => process.env.NEXT_PUBLIC_APP_URL || "https://alphaa.app"
@@ -53,7 +54,9 @@ export function gadsAuthUrl(state: string): string {
     scope: ADWORDS_SCOPE,
     access_type: "offline",
     prompt: "consent", // always returns a refresh token
-    include_granted_scopes: "true",
+    // Off on purpose (same reason as lib/google.ts): folding in older grants can bring back an
+    // unverified scope and Google's "unverified app" screen. This grant is the Ads scope alone.
+    include_granted_scopes: "false",
     state,
   })
   return `https://accounts.google.com/o/oauth2/v2/auth?${q}`
@@ -70,11 +73,14 @@ async function token(params: Record<string, string>): Promise<TokenResponse> {
   })
   const r = await go().catch(() => go()).catch((err: unknown) => {
     const cause = err instanceof Error && err.cause instanceof Error ? `: ${err.cause.message}` : ""
-    throw new Error(`Couldn’t reach Google sign-in${cause}`)
+    console.error("[gads/oauth] token request failed" + cause)
+    throw new Error(ERRORS.google)
   })
   const data = (await r.json().catch(() => ({}))) as TokenResponse
   if (!r.ok || !data.access_token) {
-    const e = new Error((data.error_description ?? data.error ?? `Google answered HTTP ${r.status}`).slice(0, 200)) as Error & { code?: string }
+    // Google's own words stay in the log; the owner gets a plain sentence. Callers branch on `code`.
+    console.error("[gads/oauth] token", r.status, data.error ?? "", (data.error_description ?? "").slice(0, 200))
+    const e = new Error(ERRORS.google) as Error & { code?: string }
     e.code = data.error
     throw e
   }

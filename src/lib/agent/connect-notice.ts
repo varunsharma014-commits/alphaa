@@ -9,6 +9,9 @@ const PLATFORM_NAME: Record<string, string> = NAMES
 export function connectMessage(q: Record<string, string | string[] | undefined>): Message | null {
   const one = (k: string) => (Array.isArray(q[k]) ? q[k]![0] : q[k]) as string | undefined
   const ok = one("connected"), err = one("connect_error"), na = one("connect")
+  // Something the owner should know about a connection that worked (e.g. which Webflow site I picked). Plain text only.
+  const note = (one("connect_note") ?? "").slice(0, 240).trim()
+  const noted = note ? [{ kind: "text" as const, text: note }] : []
   // Google, social: the first result arrives a moment later (DashboardAgent polls ?payoff=, lib/agent/payoff.ts).
   if (ok === "google") {
     const gbp = one("gbp") === "found", gsc = one("gsc") === "found", did = (one("payoff") ?? "").split(",")
@@ -24,8 +27,8 @@ export function connectMessage(q: Record<string, string | string[] | undefined>)
   }
   if (ok === "email") return agent([{ kind: "text", text: "Your email platform is connected. ✓", big: true }], "connect-result")
   if (ok === "social") return agent([{ kind: "text", text: "Your social account is connected. ✓", big: true }], "connect-result")
-  if (ok && one("payoff") === "site") return agent([{ kind: "text", text: `I’m connected to your ${PLATFORM_NAME[ok] ?? ok} site. ✓`, big: true }, { kind: "text", text: "From now on, when you approve a post or page, I publish it there myself, and every change has an Undo. I’m checking your site now." }], "connect-result")
-  if (ok) return agent([{ kind: "text", text: `I’m connected to your ${PLATFORM_NAME[ok] ?? ok} site. ✓`, big: true }, { kind: "text", text: "From now on, when you approve a post or page, I publish it there myself, and every change has an Undo." }], "connect-result")
+  if (ok && one("payoff") === "site") return agent([{ kind: "text", text: `I’m connected to your ${PLATFORM_NAME[ok] ?? ok} site. ✓`, big: true }, { kind: "text", text: "From now on, when you approve a post or page, I publish it there myself, and every change has an Undo. I’m checking your site now." }, ...noted], "connect-result")
+  if (ok) return agent([{ kind: "text", text: `I’m connected to your ${PLATFORM_NAME[ok] ?? ok} site. ✓`, big: true }, { kind: "text", text: "From now on, when you approve a post or page, I publish it there myself, and every change has an Undo." }, ...noted], "connect-result")
   if (err) {
     console.warn("[connect] failed:", err.slice(0, 300))
     const google = /google/i.test(err)

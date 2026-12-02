@@ -80,7 +80,17 @@ export async function takeNote(userId: string): Promise<string | null> {
 }
 
 export async function removeGadsAccount(userId: string): Promise<void> {
+  const a = await getGadsAccount(userId)
   await db.mockActivity.deleteMany({ where: { userId, type: ACC } })
+  // The owner's own Google sign-in (not a manager link, which holds no token of theirs): tell
+  // Google too, but only when no other Google sign-in of this login (listing/searches, Drive)
+  // could share the grant: all three use one OAuth client (lib/google.ts). Best effort.
+  if (a && a.kind !== "manager" && a.refreshEnc) {
+    try {
+      const { revokeGoogleIfLast } = await import("@/lib/google")
+      await revokeGoogleIfLast(userId, "gads", dec(a.refreshEnc))
+    } catch { /* never fails the disconnect */ }
+  }
 }
 
 // ── Manager link request (waits for the owner to accept in Google Ads) ─────────

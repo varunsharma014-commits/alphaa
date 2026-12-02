@@ -72,17 +72,18 @@ async function wx<T>(token: string, path: string, init: { method?: string; body?
 export function wixErrorMessage(status: number, data: unknown): string {
   const d = (data ?? {}) as { message?: string; details?: { applicationError?: { description?: string; code?: string } } }
   const said = d.details?.applicationError?.description || d.message || ""
-  const lead =
-    status === 401 || status === 403
-      ? "Wix refused the request. Alphaa may have been removed from the site or is missing a permission. Reconnect Wix."
-      : status === 404
-        ? "Wix couldn’t find that item. It may have been deleted in Wix."
-        : status === 428
-          ? "Your Wix site is missing something this needs (usually the Wix Blog app). Add it in Wix, then try again."
-          : status === 429
-            ? "Wix is rate-limiting us. Try again in a minute."
-            : `Wix answered ${status}.`
-  return said ? `${lead} Wix said: ${said}` : lead
+  if (said) console.error(`[Wix] ${status}:`, String(said).slice(0, 500)) // server log only (lib/errors.ts rule)
+  return status === 401 || status === 403
+    ? "Wix refused the request. Alphaa may have been removed from the site or is missing a permission. Reconnect Wix."
+    : status === 404
+      ? "Wix couldn’t find that item. It may have been deleted in Wix."
+      : status === 428
+        ? "Your Wix site is missing something this needs (usually the Wix Blog app). Add it in Wix, then try again."
+        : status === 429
+          ? "Wix is busy right now. Nothing changed on your site. Try again in a minute."
+          : status === 400 || status === 409 || status === 422
+            ? "Wix didn’t accept that change, so nothing changed on your site. Try again in a minute."
+            : "I couldn’t reach Wix just now. Nothing changed on your site. Try again in a minute."
 }
 
 // ---------------------------------------------------------------------------
@@ -141,7 +142,8 @@ async function tokenCall(url: string, body: Record<string, string>): Promise<Wix
   const data = (await res.json().catch(() => ({}))) as TokenResponse
   if (!res.ok || !data.access_token) {
     const said = data.error_description || data.message || data.error
-    throw new Error(`Wix didn’t let Alphaa sign in to your site${said ? ` (${said})` : ""}. Reconnect Wix.`)
+    console.error("[Wix] sign-in refused:", res.status, String(said || "").slice(0, 300))
+    throw new Error("Wix didn’t let me sign in to your site, so nothing changed. Reconnect Wix.")
   }
   // Client-credentials tokens are valid for 4 hours (per the docs); trust expires_in when sent.
   const ttl = typeof data.expires_in === "number" && data.expires_in > 0 ? data.expires_in : 4 * 3600

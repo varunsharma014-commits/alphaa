@@ -17,8 +17,9 @@
 import { createHash } from "crypto"
 import { listAccounts, dec } from "@/lib/social/store"
 import { getAgentSettings, saveAgentSettings } from "@/lib/agent/settings"
+import { META_GRAPH } from "./graph-version"
 
-const G = "https://graph.facebook.com/v27.0"
+const G = META_GRAPH
 const DAY = 86_400_000
 export const HASHTAG_CAP = 30
 export const HASHTAG_WINDOW_MS = 7 * DAY

@@ -34,6 +34,24 @@ export function wpAdminLinks(websiteUrl: string | null | undefined, code: string
   }
 }
 
+/** A site on the developer's own machine (the only place a connect code may travel over http). */
+export function isLocalHost(hostname: string): boolean {
+  const h = hostname.toLowerCase()
+  return h === "localhost" || h === "127.0.0.1" || h === "[::1]" || h.endsWith(".localhost") || h.endsWith(".test")
+}
+
+/**
+ * The account a connect link belongs to, as the WordPress admin sees it before the confirming
+ * click: enough to recognise their own account, not enough to learn someone else's address.
+ * "varun@example.com" → "v•••@example.com".
+ */
+export function maskEmail(email: string | null | undefined): string {
+  const e = (email ?? "").trim()
+  const at = e.lastIndexOf("@")
+  if (at < 1 || at === e.length - 1) return ""
+  return `${e[0]}•••${e.slice(at)}`
+}
+
 /**
  * The plugin's own "Connect to Alphaa" button sends the admin here with `back` = their settings
  * screen. It may only go back to a wp-admin page on the site this account is for. Returns the
@@ -51,6 +69,8 @@ export function wpReturnUrl(o: { back: string | null | undefined; websiteUrl: st
   }
   const bare = (h: string) => h.toLowerCase().replace(/^www\./, "")
   if (!/^https?:$/.test(u.protocol) || u.username || u.password) return null
+  // The code rides in this address: https only, except a site on the developer's own machine.
+  if (u.protocol === "http:" && !isLocalHost(u.hostname)) return null
   if (bare(u.hostname) !== bare(new URL(base).hostname)) return null
   if (!/\/wp-admin\/(options-general|admin)\.php$/.test(u.pathname) || u.searchParams.get("page") !== "alphaa") return null
   const out = new URL(`${u.origin}${u.pathname}`)

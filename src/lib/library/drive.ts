@@ -63,9 +63,14 @@ export async function removeDriveAccount(userId: string): Promise<void> {
   const a = await getDriveAccount(userId)
   await db.mockActivity.deleteMany({ where: { userId, type: TYPE } })
   tokens.delete(userId)
-  // Tell Google too, so the grant disappears from the owner's Google account.
-  if (a) {
-    try { await fetch(`https://oauth2.googleapis.com/revoke?token=${encodeURIComponent(decryptSecret(a.refreshEnc))}`, { method: "POST", signal: AbortSignal.timeout(10_000) }) } catch { /* already gone */ }
+  // Tell Google too, so the grant disappears from the owner's Google account. Only when no other
+  // Google sign-in of this login (listing/searches, Google Ads) could share it: all three use one
+  // OAuth client, and revoking one token can end them all (lib/google.ts). Best effort.
+  if (a?.refreshEnc) {
+    try {
+      const { revokeGoogleIfLast } = await import("@/lib/google")
+      await revokeGoogleIfLast(userId, "drive", decryptSecret(a.refreshEnc))
+    } catch { /* never fails the disconnect */ }
   }
 }
 
@@ -77,8 +82,12 @@ export async function connectDrive(userId: string, code: string): Promise<void> 
     body: new URLSearchParams({ code, client_id: process.env.GOOGLE_CLIENT_ID!, client_secret: process.env.GOOGLE_CLIENT_SECRET!, redirect_uri: driveRedirectUri(), grant_type: "authorization_code" }),
     signal: AbortSignal.timeout(20_000),
   })
-  const t = (await r.json().catch(() => ({}))) as { access_token?: string; refresh_token?: string; expires_in?: number; scope?: string; error_description?: string }
-  if (!r.ok || !t.access_token) throw new Error(t.error_description || "Google didn’t accept the connection.")
+  const t = (await r.json().catch(() => ({}))) as { access_token?: string; refresh_token?: string; expires_in?: number; scope?: string; error?: string; error_description?: string }
+  if (!r.ok || !t.access_token) {
+    // Google's own words stay in the log.
+    console.error("[drive] token", r.status, t.error ?? "", (t.error_description ?? "").slice(0, 200))
+    throw new Error("Google didn’t accept the connection. Nothing changed. Try again.")
+  }
   if (!(t.scope ?? "").split(/\s+/).includes(DRIVE_SCOPE)) throw new Error("Google didn’t give access to the files you pick. Tick the box when Google asks.")
   const existing = await getDriveAccount(userId)
   const refresh = t.refresh_token ?? (existing ? decryptSecret(existing.refreshEnc) : null)

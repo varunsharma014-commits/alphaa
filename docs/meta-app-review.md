@@ -3,20 +3,34 @@
 What to paste into App Review → Permissions and features for each permission, and the screen
 recording to make for it. All recordings use the real product at https://alphaa.app with a test
 business (a Growth-plan account) that owns a Facebook Page, a linked Instagram professional
-account, an ad account and a pixel. Checked against developers.facebook.com on 2026-11-18
-(Graph/Marketing API v27.0, introduced 2026-11-04).
+account, an ad account and a pixel. Checked against developers.facebook.com on 2026-11-18.
+Updated 2026-12-02 for the current UI (Social Studio) and the review findings. Graph version for
+posting and stats: `v24.0` (`src/lib/social/graph-version.ts`); "v27.0" is not a listed version
+(newest listed on 2026-12-02: v26.0), and `src/lib/metaads/graph.ts` still has to be corrected
+before the ads round.
+
+**Round 1 = five permissions only** (`pages_show_list`, `pages_read_engagement`,
+`pages_manage_posts`, `instagram_basic`, `instagram_content_publish`). The submission pack, the
+per-permission shot lists and the open questions are in `docs/meta-app-review-submission.md`.
 
 ## Before you start
 
 - Business Verification for the business portfolio (GT, id 574311160209067) must be done.
-- Data deletion URL: https://alphaa.app/privacy#meta-data-deletion. Privacy: https://alphaa.app/privacy.
-- Login: Facebook Login for Business, configuration "Alphaa connect (business)" (`META_LOGIN_CONFIG_ID`).
-- The reviewer needs a way in: give them a Growth test account (email + password in the
-  "App verification details" box, never in a public field) and say where to click.
-- Recording rules Meta enforces: show the Facebook login dialog with the permission being
-  granted, then show the app *using* that permission end to end, with the result visible on
-  Facebook/Instagram. English UI, cursor visible, captions or a voice-over are fine. One video
-  can cover several permissions if each is clearly shown.
+- Data deletion callback: `https://alphaa.app/api/webhooks/meta/data-deletion`. Deauthorize
+  callback: `https://alphaa.app/api/webhooks/meta/deauthorize` (both built 2026-12-02; enter them
+  in Facebook Login for Business → Settings). Human-readable instructions:
+  https://alphaa.app/privacy#meta-data-deletion. Privacy: https://alphaa.app/privacy.
+- Login: Facebook Login for Business, configuration id in `META_LOGIN_CONFIG_ID`. **The round 1
+  configuration must contain exactly the five permissions**, with Pages and Instagram accounts as
+  the only assets (no ad accounts, no pixels, no `business_management`). The ads round uses its own
+  configuration. Without a configuration the code asks for exactly the five by `scope=`.
+- The reviewer needs a way in: give them a test account on the plan the feature needs (Pro for
+  posting, Growth for ads; email + password in the "App verification details" box, never in a
+  public field) and the numbered steps from the submission pack.
+- Recording rules: **one recording per permission**, 1080p, **captions on screen, not audio**.
+  Each one shows signing in, the click that opens Facebook's dialog, the **full login dialog** with
+  the permission readable, then the app *using* that permission end to end, with the result
+  visible on Facebook/Instagram. English UI, cursor visible.
 - **Do not request a permission whose feature isn't live.** Meta rejects a request if the
   recording can't show it in use. Today that means: hold back `pages_read_user_content`,
   `pages_manage_engagement` and `instagram_manage_comments` until the comment-reply feature
@@ -26,16 +40,28 @@ account, an ad account and a pixel. Checked against developers.facebook.com on 2
 
 ## Shared recording A: connect (used by every permission)
 
-1. Sign in at https://alphaa.app/login as the test business. The dashboard chat opens.
-2. Open the menu (left rail, or the header button on a narrow screen) → "Social accounts & posts".
-3. Tap "Connect Facebook & Instagram". The Facebook Login for Business dialog opens.
-4. Choose the test business, then tick the Page, the Instagram account, the ad account and the
-   pixel. Pause on the permissions screen so every permission is readable. Continue.
-5. Back in Alphaa, the chat says "Connected <Page name>, @<instagram>." and lists both accounts.
+1. Sign in at https://alphaa.app/login as the test business. The Briefing opens.
+2. Left sidebar → "Social Studio" (`/dashboard/social`). Press "Connect an account" (it reads
+   "Manage accounts" once something is connected). The chat panel opens on the right with "Connect
+   your social accounts and I’ll post for you."
+3. Press "Connect Facebook & Instagram". The Facebook Login for Business dialog opens.
+4. Round 1: choose the Page and the Instagram account (the dialog offers nothing else). Ads round:
+   also the ad account and the pixel. Pause 5 s on the permissions screen so every permission is
+   readable. Confirm.
+5. Back on Social Studio (the page the connect started from): a card says the account is
+   connected, and the Page and @instagram show as chips at the top. "Manage accounts" lists them
+   under "Your social accounts." with "Connected".
+6. The same connection also shows on "Tracking & Setup" (`/dashboard/tracking`) → Connections,
+   under "Connected (N)".
 
 ## Shared recording B: ads (ads_management, ads_read, business_management, pages_manage_ads, leads_retrieval)
 
-1. After A, open the menu → "Ads" (or the "Plan my Meta ads" chip in "Your marketing channels").
+NOT round 1. Since 2026-11-29 the main ads path for customers is partner access (the owner adds
+our Business portfolio as a partner; `docs/ads-agency-access.md`), which needs no Facebook login
+by the owner. Decide before the ads round which path the review shows, and re-check every label
+below against `/dashboard/ads` on the day (this script was written for the 2026-11-18 screens).
+
+1. After A, left sidebar → "Ads" (`/dashboard/ads`; Growth plan).
 2. Show the "Facebook & Instagram ads" card: ad account, Page, Instagram, Meta Pixel. If asked,
    tap the ad account and Page to use.
 3. Tap "Plan my first campaign". Show the plan: goal, who sees it (city + radius, adults 18+),
@@ -55,10 +81,16 @@ account, an ad account and a pixel. Checked against developers.facebook.com on 2
 
 ## Shared recording C: posting (pages_manage_posts, instagram_content_publish)
 
-1. After A, in the chat type "run my marketing for this week" (or open "Social accounts & posts"
-   if a draft is already waiting).
-2. Show a social post draft with its image; tap "Post now".
-3. Open the Facebook Page and the Instagram profile: the post is there. Tap "See it on Facebook".
+1. After A, Social Studio lists waiting posts under "Ready for your OK". If none is waiting, press
+   "Manage accounts", type "run my marketing for this week" in the panel and wait about two minutes.
+2. Publish at once: "Manage accounts" → the post with its image → "Post now" → "Posted." (Or the
+   scheduled way: "Approve" on the card under "Ready for your OK"; it moves to "Going out soon" and
+   posts about five minutes later.)
+3. In the panel, "Recently posted" → "See it on Facebook": the live post on the Page. Open the
+   Instagram profile: the same post is first in the grid.
+4. Social Studio → "Posted": the post with its likes and comments once the daily stats run.
+5. Remove access: "Manage accounts" → "Disconnect <name>" → "Disconnected. I won’t post there any
+   more." (tokens deleted at once; the last Facebook/Instagram account also revokes the app at Meta).
 
 ---
 
@@ -75,7 +107,8 @@ reads the results and proposes (or, if the owner allowed it, applies) small chan
 owner's monthly budget cap: pausing an ad that spent without results and moving budget between
 the owner's campaigns. Every change is logged and shown to the owner. Alphaa never exceeds the
 budget the owner set and never pays for or marks up ad spend.
-**Recording:** A, then B steps 1-6 and 9.
+**Recording:** A, then B steps 1-6 and 9. (Round 2. Every "Recording:" line below names the
+scenes for that permission's OWN file: one recording per permission, each starting with A.)
 
 ### ads_read
 **How will you use it:**
@@ -114,34 +147,41 @@ after the owner approves the campaign in Alphaa.
 **How will you use it:**
 Alphaa writes social posts for the business in the owner's voice, with an image in their brand
 colours. Each post is published to the owner's Facebook Page only after the owner approves it in
-Alphaa (or after the owner turned on "Post without asking" for social posts), at the time shown.
+Alphaa (or after the owner turned on Autopilot for social posts and accepted its declaration), at
+the time shown.
 **Recording:** A, then C.
 
 ### pages_read_engagement
 **How will you use it:**
-Alphaa reads the Pages the owner connected (name, picture, Page access token, the linked
-Instagram account) to show them in the dashboard and to publish approved posts and run approved
-ads from that Page. For lead ads it reads the lead and ad details of the forms Alphaa created.
-**Recording:** A step 5 (Page name and picture shown in Alphaa), then C.
+Round 1 text: Alphaa reads the Pages the owner connected (name, picture, Page access token, the
+linked Instagram account) to show them in Social Studio and to publish approved posts to that
+Page, and reads the reaction, comment and share counts of posts it published plus the Page's
+follower count once a day. (The ads round adds: run approved ads from that Page and read the lead
+and ad details of the forms Alphaa created.)
+**Recording:** A step 5 (Page name and picture shown in Alphaa), then C steps 2-4.
 
 ### pages_show_list
 **How will you use it:**
 After the owner connects, Alphaa lists the Facebook Pages they chose to share so they can see
-which Page Alphaa will post to and pick the Page their ads come from.
-**Recording:** A step 5, then B step 2 (Page picker/summary).
+which Page Alphaa will post to. (The ads round adds: and pick the Page their ads come from.)
+**Recording:** A step 5 (round 1). Ads round: also B step 2 (Page picker/summary).
 
 ### instagram_basic
 **How will you use it:**
 Alphaa reads the Instagram professional account linked to the owner's Page (id, username,
-profile picture) to show it in the dashboard, publish approved posts to it and use it as the
-Instagram identity of the owner's ads.
-**Recording:** A step 5 (@username shown), then B step 2 (Instagram row).
+profile picture) to show it in Social Studio and publish approved posts to it, and reads the like
+and comment counts of posts it published plus the follower count once a day. (The ads round adds:
+use it as the Instagram identity of the owner's ads.)
+**Recording:** A step 5 (@username shown). Ads round: also B step 2 (Instagram row).
 
 ### instagram_content_publish
 **How will you use it:**
 Alphaa publishes the social posts the owner approved (an image with a caption) to their Instagram
 professional account, at the scheduled time or when the owner taps "Post now".
-**Recording:** A, then C (show the post on the Instagram profile).
+**Recording:** A, then C steps 2-3 (show the post on the Instagram profile).
+**Open question:** when the owner's Page role comes only through a Business portfolio, Meta's docs
+say publishing also needs `ads_management` + `ads_read`. The test to run is in
+`docs/meta-app-review-submission.md` ("OPEN QUESTION").
 
 ### pages_read_user_content — NOT READY (comment replies not built)
 **How will you use it (when built):**

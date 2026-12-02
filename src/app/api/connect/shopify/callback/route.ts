@@ -1,130 +1,67 @@
 import { NextRequest, NextResponse } from "next/server"
 import { db } from "@/lib/db"
-import { currentUser } from "@/lib/connector/user"
-import { saveAgentSettings } from "@/lib/agent/settings"
-import { encryptSecret } from "@/lib/checks/bing-webmaster"
-import { isShopDomain, shopifyActiveSubscriptions, shopifyExchange, shopifyProfile, shopifySetup, verifyShopifyHmac } from "@/lib/connector/shopify"
-import { applyShopifySubscriptions, shopifyPricingUrl } from "@/lib/connector/shopify-billing"
-import { hasPaidPlan } from "@/lib/billing"
+import { auth, realAuth } from "@/lib/auth"
+import { isShopDomain, shopifyExchange, verifyShopifyHmac } from "@/lib/connector/shopify"
+import { SHOPIFY_NONCE_COOKIE, SHOPIFY_PENDING_COOKIE, attachShopify, cookieOpts, readShopifyState, sealShopifyPending } from "@/lib/connector/shopify-attach"
 import { platformAvailability } from "@/lib/connector/availability"
 import { forgetReturn, landing, recallReturn } from "@/lib/connect-return"
-import { startPayoff } from "@/lib/agent/payoff"
-import { track } from "@/lib/track"
 
 export const dynamic = "force-dynamic"
 
 // GET /api/connect/shopify/callback?code&hmac&shop&state&timestamp
-// Shopify sends the owner back here after they approve the app.
+// Shopify sends the merchant back here after they approve the app. Signed in on the website the
+// install was started for: connect now. Otherwise the token waits (encrypted, in their browser)
+// while they sign up or sign in, and /finish connects it (lib/connector/shopify-attach.ts).
 export async function GET(req: NextRequest) {
   const base = process.env.NEXT_PUBLIC_APP_URL || req.nextUrl.origin
-  // Back to the page that started it (lib/connect-return.ts), else the Briefing's website thread.
   let ret: string | null = null
-  const back = (params: Record<string, string>) => forgetReturn(NextResponse.redirect(new URL(landing(ret, "/dashboard?ask=site", params), base)))
+  const clear = (res: NextResponse) => { res.cookies.set(SHOPIFY_NONCE_COOKIE, "", cookieOpts(0)); return res }
+  const back = (params: Record<string, string>) => clear(forgetReturn(NextResponse.redirect(new URL(landing(ret, "/dashboard?ask=site", params), base))))
   const fail = (msg: string) => back({ connect_error: msg })
 
   const q = req.nextUrl.searchParams
-  if (q.get("error")) return fail(q.get("error_description") || "Shopify didn't approve the connection.")
-
-  const user = await currentUser()
-  if (!user) return NextResponse.redirect(new URL(`/login?redirect_url=${encodeURIComponent(`/api/connect/shopify/start?shop=${encodeURIComponent(q.get("shop") ?? "")}`)}`, base))
-  ret = recallReturn(req.cookies, user.id)
+  if (q.get("error")) {
+    console.error("[shopify callback] Shopify answered", q.get("error"), q.get("error_description"))
+    return fail("Shopify didn’t approve the connection, so nothing changed. Open Alphaa from your Shopify admin to try again.")
+  }
   if (!platformAvailability().shopify) return back({ connect: "shopify-unavailable" })
 
   const shop = q.get("shop")
   const code = q.get("code")
-  if (!isShopDomain(shop) || !code) return fail("Shopify sent back an incomplete answer. Please try connecting again.")
+  if (!isShopDomain(shop) || !code) return fail("Shopify sent back an incomplete answer. Open Alphaa from your Shopify admin to try again.")
   if (!verifyShopifyHmac(q)) return fail("I couldn’t confirm that answer came from Shopify. Nothing changed. Try connecting again.")
+  // Signed by us, not expired, for this store, and started in this browser. Anything else starts over.
+  const state = readShopifyState(q.get("state"), req.cookies.get(SHOPIFY_NONCE_COOKIE)?.value)
+  if (!state || state.shop !== shop) return clear(NextResponse.redirect(new URL(`/api/connect/shopify/start?shop=${encodeURIComponent(shop)}`, base)))
 
-  let state: { userId?: string; shop?: string } = {}
+  let tokens: Awaited<ReturnType<typeof shopifyExchange>>
   try {
-    state = JSON.parse(Buffer.from(q.get("state") ?? "", "base64url").toString("utf8"))
-  } catch {
-    /* handled below */
-  }
-  if (state.userId !== user.id || state.shop !== shop) {
-    return fail("This Shopify connection was started from a different account or store. Please start again from Alphaa.")
+    tokens = await shopifyExchange(shop, code)
+  } catch (e) {
+    console.error("[shopify callback] exchange", e instanceof Error ? e.message : e)
+    return fail("I couldn’t finish connecting your Shopify store. Nothing changed. Open Alphaa from your Shopify admin to try again.")
   }
 
+  // The website this install was started for, if that login is still the one signed in.
+  const { userId: realClerk } = await realAuth()
+  const { userId: openClerk } = realClerk ? await auth() : { userId: null }
+  const user = state.uid && openClerk ? await db.user.findFirst({ where: { id: state.uid, clerkId: openClerk } }) : null
+  if (!user) {
+    // Not signed in (a fresh App Store install), or signed in as someone else: park and finish after sign-in.
+    const next = "/api/connect/shopify/finish"
+    const res = NextResponse.redirect(new URL(realClerk ? next : `/signup?redirect_url=${encodeURIComponent(next)}`, base))
+    res.cookies.set(SHOPIFY_PENDING_COOKIE, sealShopifyPending(shop, tokens), cookieOpts(60 * 60))
+    return clear(res)
+  }
+
+  ret = recallReturn(req.cookies, user.id)
   try {
-    const tokens = await shopifyExchange(shop, code)
-    const setup = await shopifySetup(shop, tokens.accessToken)
-    if ("error" in setup) return fail(setup.error)
-
-    // One website per account: connecting Shopify replaces any WordPress connection.
-    await saveAgentSettings(user.id, {
-      wp: undefined,
-      site: {
-        platform: "shopify",
-        siteUrl: setup.siteUrl,
-        label: shop,
-        tokenEnc: encryptSecret(JSON.stringify(tokens)),
-        config: setup.config,
-        connectedAt: new Date().toISOString(),
-      },
-    })
-    // Merchants arriving from the Shopify App Store skip the agent setup, so fill the
-    // website from the store when the profile has none (stored without protocol).
-    // A website added for this store (lib/connector/shopify-sites.ts) starts as the bare
-    // *.myshopify.com address; use the storefront domain and the store's name.
-    const storeHost = setup.siteUrl.replace(/^https?:\/\//, "").replace(/\/$/, "")
-    if (!user.websiteUrl || user.websiteUrl === shop || !user.businessName?.trim()) {
-      await db.user.update({
-        where: { id: user.id },
-        data: {
-          ...(!user.websiteUrl || user.websiteUrl === shop ? { websiteUrl: storeHost } : {}),
-          ...(!user.businessName?.trim() && (!user.websiteUrl || user.websiteUrl === shop) ? { businessName: setup.name } : {}),
-        },
-      })
-    }
-    // A store-only profile (no setup scan) leaves posts full of [city]-style gaps; fill what the store knows.
-    if (!user.city || !user.businessType) {
-      const p = await shopifyProfile(shop, tokens.accessToken)
-      const data = {
-        ...(!user.city && p.city ? { city: p.city } : {}),
-        ...(!user.businessType && p.description ? { businessType: p.description.slice(0, 120) } : {}),
-      }
-      if (Object.keys(data).length) await db.user.update({ where: { id: user.id }, data })
-    }
-    await db.mockActivity.create({
-      data: {
-        userId: user.id,
-        type: "site_connected",
-        title: `Connected to ${shop} (Shopify)`,
-        metadata: { siteUrl: setup.siteUrl, platform: "shopify", shop },
-      },
-    })
-
-    // Billing (Shopify Managed Pricing): an active plan on this shop makes the account paid.
-    // No plan and not already paid via Stripe / comped → Shopify's hosted plan picker instead of
-    // Stripe checkout. After approving, Shopify returns the merchant to the app URL (/start),
-    // which runs OAuth again and lands back here paid; app_subscriptions/update also covers it.
-    let subs: Awaited<ReturnType<typeof shopifyActiveSubscriptions>> | null = null
-    try {
-      subs = await shopifyActiveSubscriptions(shop, tokens.accessToken)
-    } catch (e) {
-      console.error("[shopify callback] billing check", e instanceof Error ? e.message : e) // don't block the connection on it
-    }
-    if (subs) {
-      const paidViaShopify = await applyShopifySubscriptions(user, shop, subs)
-      const fresh = paidViaShopify ? null : await db.user.findUnique({ where: { id: user.id } })
-      // Comped logins (app review) go through Shopify's plan page too, so the review sees the
-      // real merchant path; on development stores the plan is free.
-      if (fresh && !hasPaidPlan(fresh)) {
-        return NextResponse.redirect(shopifyPricingUrl(shop))
-      }
-    }
-    // Paid through Shopify: the store is the setup, so the dashboard opens straight away (without
-    // this the layout detours through /onboarding and the "connected" confirmation is lost).
-    if (!user.onboardingCompleted) {
-      const now = await db.user.findUnique({ where: { id: user.id }, select: { subscriptionStatus: true, stripeSubscriptionId: true } })
-      if (now && hasPaidPlan(now)) await db.user.update({ where: { id: user.id }, data: { onboardingCompleted: true } })
-    }
-    // Pays off right away: I check the store and line up the first fix (lib/agent/payoff.ts).
-    await startPayoff(user.id, ["site"]).catch(() => null)
-    void track(user.id, "connected", { what: ["site"], platform: "shopify" })
-    return back({ connected: "shopify", payoff: "site" })
+    const r = await attachShopify(user, shop, tokens)
+    if (!r.ok) return fail(r.error)
+    if (r.to === "pricing") return clear(forgetReturn(NextResponse.redirect(r.url)))
+    return back(r.first ? { connected: "shopify", payoff: "site" } : { connected: "shopify" })
   } catch (e) {
     console.error("[shopify callback]", e instanceof Error ? e.message : e)
-    return fail(e instanceof Error ? e.message : "Couldn't connect your Shopify store.")
+    return fail("I couldn’t finish connecting your Shopify store. Nothing changed. Open Alphaa from your Shopify admin to try again.")
   }
 }

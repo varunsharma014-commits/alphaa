@@ -1,5 +1,36 @@
 # Growth plan: platform applications (drafts for Varun to submit)
 
+> **Updated 2026-12-02 (Meta + LinkedIn review findings).** The sections below are a dated log;
+> where they disagree with this box, this box is right.
+> - **Plans:** social posting is on Pro ($499/mo) and up; ads are Growth ($799/mo). The "$499
+>   Growth plan" wording below is from 2026-11-17.
+> - **Legal entity:** use ONE name on every application. The docs use **9629033 Canada INC** (as on
+>   alphaa.app/privacy). The Meta Data Handling draft used "18355355 Canada Inc.": OWNER MUST
+>   CONFIRM which is right and fix the other (`docs/meta-app-review-submission.md` "Legal entity").
+> - **Meta round 1 = exactly five permissions** (`pages_show_list`, `pages_read_engagement`,
+>   `pages_manage_posts`, `instagram_basic`, `instagram_content_publish`). `business_management`
+>   and the ads permissions are round 2. The Login configuration in `META_LOGIN_CONFIG_ID` must
+>   list exactly those five for round 1 ("Alphaa connect v2" lists ten: make a round 1
+>   configuration). One recording per permission, 1080p, captions not audio, full login dialog.
+> - **Meta callbacks (new):** Deauthorize `https://alphaa.app/api/webhooks/meta/deauthorize`, Data
+>   deletion `https://alphaa.app/api/webhooks/meta/data-deletion`. Enter both in Facebook Login for
+>   Business → Settings.
+> - **Open question:** Instagram publishing when the owner's Page role comes only through a
+>   Business portfolio may need `ads_management` + `ads_read`. Test in the submission pack.
+> - **Where owners connect now:** left sidebar "Social Studio" (`/dashboard/social`) → "Connect an
+>   account" / "Manage accounts" → "Connect Facebook & Instagram", "Connect LinkedIn profile" or
+>   "Connect LinkedIn company page"; disconnect = "Manage accounts" → "Disconnect <name>".
+>   Connections also show on "Tracking & Setup" (`/dashboard/tracking`). "Social accounts & posts"
+>   no longer exists.
+> - **LinkedIn:** Alphaa DOES post to the owner's own profile (app "Alphaa", Share on LinkedIn);
+>   company Pages go through the second app "Alphaa Pages" (`linkedin_pages`).
+>   `LINKEDIN_ORG_SCOPES` is retired and must stay unset. A rejected Community Management
+>   application can't be re-reviewed: new app, business email on the company domain, Page verified
+>   by a super admin. Advertising API Standard tier is requested by support ticket.
+> - **TikTok and X are not offered** (owner decisions 2026-11-28 and 2026-11-18); their rows below
+>   are history.
+> - **Graph API:** posting and stats use `v24.0` (`src/lib/social/graph-version.ts`).
+
 Drafted 2026-11-17. Ads and social posting for the Growth plan ($499/mo) can't go live until
 these are approved. Each one is submitted from the account that owns it (see the account
 ownership memory). Nothing here has been submitted.
@@ -57,15 +88,17 @@ the app in Live mode, privacy policy URL and data deletion instructions URL set.
 |---|---|
 | `ads_management` | Create campaigns, ad sets and ads in the owner's ad account, created paused; enable only after the owner approves budget and creative in Alphaa. Apply approved weekly optimisations. |
 | `ads_read` | Read campaign performance for the weekly report and to propose optimisations. |
-| `business_management` | List the ad accounts, Pages and Pixels the owner chooses to connect. |
+| `business_management` | Round 2 only. List the ad accounts and Pixels the owner chooses to connect. Not asked for at login in round 1. |
 | `pages_show_list` | Let the owner pick which Facebook Page Alphaa posts to. |
 | `pages_manage_posts` | Publish a Page post the owner approved in Alphaa. |
 | `pages_read_engagement` | Read likes/comments on posts Alphaa published, for the weekly report. |
 | `instagram_basic` | Read the Instagram business account linked to the Page. |
 | `instagram_content_publish` | Publish an Instagram post the owner approved in Alphaa. |
 
-**Screencast (one per permission group, ~1 min each):** sign in → connect Facebook → pick
-Page / ad account → Alphaa drafts a post → owner taps Approve → post appears on the Page;
+**Screencast (ONE PER PERMISSION, 1080p, captions not audio, the full login dialog shown; shot
+lists in `docs/meta-app-review-submission.md`):** sign in → Social Studio → "Connect an account" →
+"Connect Facebook & Instagram" → pick the Page and Instagram account → "Post now" on a draft →
+the post on the Page;
 and: Alphaa builds a paused campaign → owner approves budget → campaign shows Active in Ads
 Manager. Recorded with a test Page and a test ad account, never a customer's.
 
@@ -89,11 +122,19 @@ post stats), `rw_organization_admin` (list Pages the member administers).
 > Alphaa is an AI marketing agent for small businesses. A business owner who administers a
 > LinkedIn company Page connects it to Alphaa. Alphaa drafts Page posts in the owner's voice;
 > each post is published to the Page only after the owner approves it in Alphaa. Alphaa reads
-> post statistics for a weekly report. Alphaa never posts to personal profiles, never sends
-> messages or connection requests, and never scrapes member data.
+> post statistics (aggregate counts only: views, likes, comments, reposts, clicks) to show the
+> owner how each post did. With these permissions Alphaa posts only to company Pages the member
+> administers. It does not read, store or display member comments or any commenter's personal
+> data, never sends messages or connection requests, and never scrapes member data.
+
+(Corrected 2026-12-02: the old text said "never posts to personal profiles", which is not true of
+the product: the separate "Alphaa" app posts to the owner's own profile with `w_member_social`.)
 
 LinkedIn's review asks for a company LinkedIn Page, a privacy policy and a short demo video
-of the approve-then-post flow.
+of the approve-then-post flow. A rejected application can't be re-reviewed on the same app: it
+takes a new app (Community Management API as its only product), a business email on the company
+domain and Page verification by a super admin. Script, test credentials line and the
+"no member comments" statement: `docs/linkedin-standard-tier-screencast.md`.
 
 ---
 
@@ -115,8 +156,8 @@ the moment its keys are on Railway; until then the dashboard says "coming soon".
 
 | Platform | Create the app at | Callback URL to register | Railway env vars | Approval needed before customers (not just you) can use it |
 |---|---|---|---|---|
-| Facebook + Instagram | developers.facebook.com → the Alphaa app → add "Facebook Login for Business" | `https://alphaa.app/api/social/callback/meta` | `META_APP_ID`, `META_APP_SECRET` | Business Verification + App Review for `pages_show_list`, `pages_manage_posts`, `pages_read_engagement`, `instagram_basic`, `instagram_content_publish`, `business_management` (section 2 above). Works today for people with a role on the app. |
-| LinkedIn | linkedin.com/developers → app "Alphaa" → Products: "Sign In with LinkedIn using OpenID Connect" + "Share on LinkedIn" (self-serve) | `https://alphaa.app/api/social/callback/linkedin` | `LINKEDIN_CLIENT_ID`, `LINKEDIN_CLIENT_SECRET` (+ `LINKEDIN_ORG_SCOPES=1` once Community Management is approved) | Personal profiles: none. Company Pages: Community Management API (section 3 above). |
+| Facebook + Instagram | developers.facebook.com → the Alphaa app → add "Facebook Login for Business" | `https://alphaa.app/api/social/callback/meta` | `META_APP_ID`, `META_APP_SECRET` | Business Verification + App Review for `pages_show_list`, `pages_manage_posts`, `pages_read_engagement`, `instagram_basic`, `instagram_content_publish` (round 1, exactly these five; `business_management` is round 2). Works today for people with a role on the app. Also set the deauthorize + data deletion callback URLs (`/api/webhooks/meta/deauthorize`, `/api/webhooks/meta/data-deletion`). |
+| LinkedIn | linkedin.com/developers → app "Alphaa" → Products: "Sign In with LinkedIn using OpenID Connect" + "Share on LinkedIn" (self-serve) | `https://alphaa.app/api/social/callback/linkedin` | `LINKEDIN_CLIENT_ID`, `LINKEDIN_CLIENT_SECRET` (never `LINKEDIN_ORG_SCOPES`: retired). Company Pages use the second app: callback `https://alphaa.app/api/social/callback/linkedin_pages`, `LINKEDIN_PAGES_CLIENT_ID`, `LINKEDIN_PAGES_CLIENT_SECRET` | Personal profiles: none. Company Pages: Community Management API on the Pages app (section 3 above). |
 | TikTok | developers.tiktok.com → app → Login Kit + Content Posting API (Direct Post), verify the domain `alphaa.app` | `https://alphaa.app/api/social/callback/tiktok` | `TIKTOK_CLIENT_KEY`, `TIKTOK_CLIENT_SECRET` (+ `TIKTOK_AUDITED=1` after the audit) | Content Posting API audit. Until then posts are private ("only me"). |
 | X | developer.x.com → project → app → User authentication: OAuth 2.0, Web App, read + write | `https://alphaa.app/api/social/callback/x` | `X_CLIENT_ID`, `X_CLIENT_SECRET` | None, but posting volume depends on the X API plan (the free tier is very limited). |
 
@@ -146,7 +187,7 @@ No new keys. The GA4 realtime check needs the `analytics.readonly` scope (founde
 ## Meta app: created 2026-11-18
 - App "Alphaa", App ID 29091869270477242, business portfolio GT (verified, id 574311160209067), contact hi@alphaa.app, category Business and pages.
 - Use cases: Marketing API (ads), ad leads, Pages API, Instagram API.
-- Domains alphaa.app; privacy https://alphaa.app/privacy; terms https://alphaa.app/terms; data deletion https://alphaa.app/privacy#meta-data-deletion.
+- Domains alphaa.app; privacy https://alphaa.app/privacy; terms https://alphaa.app/terms; data deletion instructions https://alphaa.app/privacy#meta-data-deletion (since 2026-12-02 use the callback `https://alphaa.app/api/webhooks/meta/data-deletion` instead, plus the deauthorize callback `https://alphaa.app/api/webhooks/meta/deauthorize`).
 - Facebook Login for Business redirect: https://alphaa.app/api/social/callback/meta
 - Login configuration "Alphaa connect (business)", ID 1474632747934670: system-user token, never expires; assets Pages, ad accounts, pixels, Instagram (none required); 14 permissions: ads_management, ads_read, business_management, leads_retrieval, pages_manage_ads, pages_manage_engagement, pages_manage_posts, pages_read_engagement, pages_read_user_content, pages_show_list, instagram_basic, instagram_content_publish, instagram_manage_comments, instagram_manage_insights.
 - Railway: META_APP_ID, META_LOGIN_CONFIG_ID (set by Claude), META_APP_SECRET (Varun pastes from App settings → Basic).
@@ -192,4 +233,5 @@ This is a separate Google grant from Search Console / Business Profile (drive.fi
 ## LinkedIn apps (created 2026-11-20)
 - **App 1 "Alphaa"** (id 264295075, client ID 86xpmyxap73oxg, Page "Alphaa AI Agent"): Share on LinkedIn + Sign In with LinkedIn (OpenID Connect), self-serve. Redirect `https://alphaa.app/api/social/callback/linkedin`. Railway: `LINKEDIN_CLIENT_ID` (set), `LINKEDIN_CLIENT_SECRET` (Varun pastes). Posts to the owner's personal profile.
 - **App 2 "Alphaa Pages"** (company Pages): LinkedIn requires the Community Management API to be the ONLY product on its app, so Pages use a second app → provider `linkedin_pages`, redirect `https://alphaa.app/api/social/callback/linkedin_pages`, Railway `LINKEDIN_PAGES_CLIENT_ID` / `LINKEDIN_PAGES_CLIENT_SECRET`. Development tier first (works for Page admins added to the app), then the Standard tier review (screencast of connect → approve → post on a Page).
-- `LINKEDIN_ORG_SCOPES` (old single-app path) is not used.
+- `LINKEDIN_ORG_SCOPES` (old single-app path) is retired: keep it unset. The code still reads it in `src/lib/social/providers/linkedin.ts` (it would add the Page scopes to App 1, which LinkedIn does not allow); remove that branch in a later clean-up.
+- API version header for both apps: `202611` (default since 2026-12-02; "202509" was sunset). `LINKEDIN_VERSION` overrides.

@@ -93,9 +93,9 @@ export const INTEGRATIONS: Integration[] = [
       "Your store needs a blog to publish posts to. If it doesn’t have one yet, add one in Shopify under Online Store → Blog posts → Manage blogs.",
     ],
     steps: [
-      "In Alphaa, tap “Connect my website”, pick Shopify and enter your store address (yourstore.myshopify.com).",
+      "Add Alphaa to your store from the Shopify App Store.",
       "Shopify shows exactly what Alphaa can access. Click Install.",
-      "You’re back in Alphaa, connected. Approve your first post or page and it goes live on your store.",
+      "Sign in or create your Alphaa login, pick your plan on Shopify’s plan page, and you’re in, connected. Approve your first post or page and it goes live on your store.",
     ],
     perms: [
       { scope: "read_content", why: "To find your blog and your existing pages and posts, so Alphaa publishes to the right place and can update the right page." },

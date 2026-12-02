@@ -141,6 +141,7 @@ export const GET_POLICY: Entry[] = [
   entry("GET", "/api/canva/callback", "connect"),
   entry("GET", "/api/connect/shopify/start", "connect"),
   entry("GET", "/api/connect/shopify/callback", "connect"),
+  entry("GET", "/api/connect/shopify/finish", "connect"),
   entry("GET", "/api/connect/webflow/start", "connect"),
   entry("GET", "/api/connect/webflow/callback", "connect"),
   entry("GET", "/api/connect/webflow/finish", "connect"),

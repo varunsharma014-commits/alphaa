@@ -4,6 +4,7 @@ export const maxDuration = 30
 import { NextRequest, NextResponse } from "next/server"
 import { currentUser } from "@/lib/connector/user"
 import { connectDrive, readDriveState } from "@/lib/library/drive"
+import { ERRORS, friendlyError } from "@/lib/errors"
 import { saveLibrarySettings } from "@/lib/library/store"
 
 // Google sends the owner back here: exchange the code, keep the refresh token encrypted, and
@@ -18,7 +19,11 @@ export async function GET(req: NextRequest) {
   const note = async (text: string) => { await saveLibrarySettings(user.id, { note: text }); return back }
   const state = readDriveState(q.get("state"))
   if (!state || state.u !== user.id) return note("That Google Drive connection expired. Try again.")
-  if (q.get("error")) return note(q.get("error") === "access_denied" ? "Google Drive wasn’t connected. Nothing changed." : `Google Drive wasn’t connected: ${(q.get("error") ?? "").slice(0, 100)}.`)
+  if (q.get("error")) {
+    // Google's own words stay in the log; the owner gets a sentence.
+    console.error("[drive/callback] Google error:", q.get("error"), (q.get("error_description") ?? "").slice(0, 200))
+    return note(q.get("error") === "access_denied" ? "Google Drive wasn’t connected. Nothing changed." : ERRORS.google)
+  }
   const code = q.get("code")
   if (!code) return note("Google didn’t send a code back. Try again.")
   try {
@@ -26,6 +31,7 @@ export async function GET(req: NextRequest) {
     return note("Google Drive is connected. I can only see the files you pick. Tap “Add from Google Drive” to choose them.")
   } catch (err) {
     console.error("[drive/callback]", err instanceof Error ? err.message : err)
-    return note(`Google Drive didn’t connect: ${err instanceof Error ? err.message.slice(0, 200) : "something went wrong"}`)
+    // connectDrive throws owner sentences only (Google's text is logged there).
+    return note(friendlyError(err, "google"))
   }
 }

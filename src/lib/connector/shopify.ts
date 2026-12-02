@@ -238,6 +238,9 @@ export type ShopifyAppSubscription = {
   name: string
   status: string
   test: boolean
+  /** When Shopify created it: with two active at once (a plan change in flight), the newest is the merchant's choice. */
+  createdAt?: string
+  currentPeriodEnd?: string | null
   /** Recurring line item price + interval (EVERY_30_DAYS | ANNUAL). Absent on older reads. */
   lineItems?: { plan?: { pricingDetails?: { __typename?: string; price?: ShopifyRecurringPrice; interval?: string } | null } | null }[]
 }
@@ -247,7 +250,7 @@ export async function shopifyActiveSubscriptions(shop: string, token: string): P
   const d = await gql<{ currentAppInstallation: { activeSubscriptions: ShopifyAppSubscription[] } | null }>(
     shop,
     token,
-    `{ currentAppInstallation { activeSubscriptions { name status test lineItems { plan { pricingDetails { __typename ... on AppRecurringPricing { price { amount currencyCode } interval } } } } } } }`,
+    `{ currentAppInstallation { activeSubscriptions { name status test createdAt currentPeriodEnd lineItems { plan { pricingDetails { __typename ... on AppRecurringPricing { price { amount currencyCode } interval } } } } } } }`,
   )
   return d.currentAppInstallation?.activeSubscriptions ?? []
 }

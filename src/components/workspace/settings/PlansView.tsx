@@ -34,6 +34,8 @@ export type PlansData = {
   billedYearly: boolean | null
   /** Shopify-billed: plan changes happen on this Shopify page. */
   shopifyUrl: string | null
+  /** What Shopify says the store is on right now. */
+  shopifyPlan?: { name: string } | null
   growthOnSale: boolean
   /** Already on the Growth early access list. */
   growthJoined: boolean
@@ -63,22 +65,28 @@ export function PlansView({ data }: { data: PlansData }) {
   const currentName = current ? data.plans.find((p) => p.key === current)?.name : null
   const sub = comped
     ? "Your account has every feature at no charge, so there’s nothing to change here."
+    : shopifyUrl
+      ? `${data.shopifyPlan?.name ? `Shopify is billing you for ${data.shopifyPlan.name}` : currentName ? `You’re on ${currentName}` : "Pick the plan that fits"}. You choose, change or cancel your plan on Shopify’s plan page.`
     : currentName
       ? `You’re on ${currentName}${data.billedYearly ? ", billed yearly" : data.billedYearly === false ? ", billed monthly" : ""}. Switch whenever you like.`
       : "Pick the plan that fits. Switch or cancel any time, your call."
 
   function cta(p: PlanInfo): { node: ReactNode; fine?: ReactNode } {
     if (comped) return { node: <Button disabled>Included with your account</Button> }
-    if (current === p.key) return { node: <Button href={shopifyUrl ?? "/dashboard/settings/billing"}>{shopifyUrl ? "Manage in Shopify" : "Manage billing"}</Button> }
+    // Shopify stores: every plan is picked on Shopify's own plan page (App Store rules 1.2.1-1.2.3).
+    // Every card has a working button; none is disabled, and none opens Stripe.
+    if (shopifyUrl) {
+      if (current === p.key) return { node: <Button href={shopifyUrl}>Manage in Shopify</Button>, fine: "This is the plan Shopify is billing you for." }
+      return { node: <Button variant="primary" href={shopifyUrl}>Choose {p.name} in Shopify</Button>, fine: "Opens Shopify’s plan page. You approve the change there and it shows here as soon as you’re back." }
+    }
+    if (current === p.key) return { node: <Button href="/dashboard/settings/billing">Manage billing</Button> }
     const up = current === null || RANK[p.key] > RANK[current]
     if (!up) {
       return {
-        node: <PortalButton flow="update" fallbackHref={shopifyUrl}>Switch to {p.name}</PortalButton>,
-        fine: shopifyUrl ? "Plan changes happen in Shopify." : "Opens your secure billing page, where you confirm the change.",
+        node: <PortalButton flow="update">Switch to {p.name}</PortalButton>,
+        fine: "Opens your secure billing page, where you confirm the change.",
       }
     }
-    if (p.key === "growth" && shopifyUrl) return { node: <Button disabled>Coming to Shopify</Button>, fine: "Growth isn’t available for Shopify stores yet. Email hi@alphaa.app and I’ll tell you the day it opens." }
-    if (shopifyUrl) return { node: <Button variant="primary" href={shopifyUrl}>Switch in Shopify</Button>, fine: "Plan changes happen in Shopify." }
     if (p.key === "growth" && !data.growthOnSale) {
       // Early access: one tap adds this account to the list (no checkout, nobody is charged).
       return {
@@ -116,7 +124,12 @@ export function PlansView({ data }: { data: PlansData }) {
         pill={comped ? <Pill tone="ok">Full access</Pill> : undefined}
       />
 
-      <div className="xs-bill">
+      {shopifyUrl && (
+        <div className="xs-bill">
+          <Button variant="primary" href={shopifyUrl}>See plans and prices in Shopify</Button>
+        </div>
+      )}
+      {!shopifyUrl && <div className="xs-bill">
         <Segmented
           label="Billing period"
           value={yearly ? "y" : "m"}
@@ -126,7 +139,7 @@ export function PlansView({ data }: { data: PlansData }) {
             { value: "y", label: <>Yearly<span className="xs-save">Save {data.discount}%</span></> },
           ]}
         />
-      </div>
+      </div>}
 
       <div className="xs-plans">
         <PlanGrid>
@@ -134,7 +147,7 @@ export function PlansView({ data }: { data: PlansData }) {
             const { node, fine } = cta(p)
             const isCur = !comped && current === p.key
             const rec = p.key === "pro"
-            const early = p.key === "growth" && !data.growthOnSale
+            const early = p.key === "growth" && !data.growthOnSale && !shopifyUrl
             const extra = p.key === "growth" ? `+${usd(yearly ? data.extraAd.annual : data.extraAd.monthly)} a month for each extra ad account` : null
             return (
               <PlanCard
@@ -145,9 +158,9 @@ export function PlansView({ data }: { data: PlansData }) {
                 current={isCur}
                 recommended={rec && !isCur}
                 status={isCur ? <Pill tone="ok">Your plan</Pill> : early ? <Pill tone="warn">Early access</Pill> : rec ? <Pill tone="info">Recommended</Pill> : undefined}
-                price={usd(yearly ? p.annual : p.monthly)}
-                per="/month"
-                was={<>{yearly ? `${usd(p.annualTotal)} billed once a year` : "Billed monthly, cancel any time"}{extra && <div className="xs-extra">{extra}</div>}</>}
+                price={shopifyUrl ? "In Shopify" : usd(yearly ? p.annual : p.monthly)}
+                per={shopifyUrl ? undefined : "/month"}
+                was={shopifyUrl ? "Shopify’s plan page shows the price for your store" : <>{yearly ? `${usd(p.annualTotal)} billed once a year` : "Billed monthly, cancel any time"}{extra && <div className="xs-extra">{extra}</div>}</>}
                 text={<span className="xs-tag">{p.tagline}</span>}
                 includes={p.includes ? `${p.includes}, plus:` : "What you get:"}
                 features={p.features}
@@ -191,7 +204,7 @@ export function PlansView({ data }: { data: PlansData }) {
       </section>
 
       <p className="xs-foot">
-        Prices in US dollars. Month to month, or {data.discount}% off billed yearly. Cancel online any time. Questions? Email <a href="mailto:hi@alphaa.app">hi@alphaa.app</a> and a real person replies.
+        {shopifyUrl ? "Shopify bills you for your plan on your Shopify invoice. " : ""}Prices in US dollars. Month to month, or {data.discount}% off billed yearly. Cancel online any time. Questions? Email <a href="mailto:hi@alphaa.app">hi@alphaa.app</a> and a real person replies.
       </p>
     </div>
   )

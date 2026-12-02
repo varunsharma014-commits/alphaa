@@ -7,6 +7,7 @@ import { wixExchange, wixSetup, wixVerifyInstance } from "@/lib/connector/wix"
 import { forgetReturn, landing, recallReturn } from "@/lib/connect-return"
 import { startPayoff } from "@/lib/agent/payoff"
 import { track } from "@/lib/track"
+import { friendlyError } from "@/lib/errors"
 
 export const dynamic = "force-dynamic"
 
@@ -27,7 +28,12 @@ export async function GET(request: NextRequest) {
   const ret = user ? recallReturn(request.cookies, user.id) : null
   const fail = (msg: string) => back({ connect_error: msg }, ret)
 
-  if (oauthError) return fail(oauthError === "access_denied" ? "You cancelled the Wix connection." : `Wix said: ${sp.get("error_description") || oauthError}`)
+  if (oauthError) {
+    if (oauthError === "access_denied") return fail("You cancelled the Wix connection, so nothing was connected.")
+    // What Wix said stays in the server log (lib/errors.ts rule).
+    console.error("[Wix Callback] install error:", oauthError.slice(0, 80), (sp.get("error_description") || "").slice(0, 300))
+    return fail("Wix didn’t finish the connection, so nothing was connected. Try connecting again.")
+  }
   if (!state) return fail("Wix didn’t send back the sign-in details. Nothing changed. Try connecting again.")
   if (!code && (!instanceId || !signedInstance)) return fail("The Wix install didn’t finish, so nothing was connected. Try connecting again.")
 
@@ -38,7 +44,9 @@ export async function GET(request: NextRequest) {
     stateUserId = null
   }
 
-  if (!user) return NextResponse.redirect(new URL("/login", process.env.NEXT_PUBLIC_APP_URL || "http://localhost:3000").toString())
+  // Signed out (the session ended while they were at Wix): sign in, then straight back to the Wix
+  // start route, so the install picks up again instead of being lost.
+  if (!user) return NextResponse.redirect(new URL(`/login?redirect_url=${encodeURIComponent("/api/connect/wix/start")}`, process.env.NEXT_PUBLIC_APP_URL || "http://localhost:3000").toString())
   if (!stateUserId || stateUserId !== user.id) return fail("That Wix install didn’t match your account. Try connecting again.")
 
   // Query params can be forged: only trust instanceId once signedInstance checks out.
@@ -79,7 +87,7 @@ export async function GET(request: NextRequest) {
     void track(user.id, "connected", { what: ["site"], platform: "wix" })
     return back({ connected: "wix", payoff: "site" }, ret)
   } catch (e) {
-    console.error("[Wix Callback]", e)
-    return fail(e instanceof Error ? e.message : "Couldn’t finish connecting Wix.")
+    console.error("[Wix Callback]", e instanceof Error ? e.message : "error")
+    return fail(friendlyError(e, "I couldn’t finish connecting Wix, so nothing was connected. Try again."))
   }
 }

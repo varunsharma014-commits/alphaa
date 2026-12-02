@@ -15,7 +15,7 @@ export const RETURN_MAX_AGE = 3600
 /** App pages a connect can come back to. Never an API route, never another site. */
 const ALLOWED = ["/dashboard", "/onboarding"]
 /** Result params a landing adds; stripped from a return path so an old result never rides along. */
-const RESULT_PARAMS = ["connected", "connect_error", "connect", "payoff", "gsc", "gbp", "error"]
+const RESULT_PARAMS = ["connected", "connect_error", "connect_note", "site_pick", "connect", "payoff", "gsc", "gbp", "error"]
 
 const secret = () => process.env.CONNECTOR_SECRET || process.env.CLERK_SECRET_KEY || "dev"
 const ORIGIN = "https://return.invalid"

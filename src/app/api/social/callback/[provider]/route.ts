@@ -13,6 +13,7 @@ import { tiktok } from "@/lib/social/providers/tiktok"
 import { x } from "@/lib/social/providers/x"
 import { forgetReturn, landing, recallReturn } from "@/lib/connect-return"
 import { runPayoffs } from "@/lib/agent/payoff"
+import { loginRefusal, ownerError, rawOf } from "@/lib/social/errors"
 
 const P = { meta, linkedin, linkedin_pages: linkedinPages, tiktok, x }
 
@@ -34,7 +35,11 @@ export async function GET(req: NextRequest, { params }: { params: Promise<{ prov
   }
   // The state must be this signed-in owner's own (no cross-account connects).
   if (!state || state.u !== user.id) return note(`That ${PROVIDER_NAME[provider]} connection expired. Try again.`)
-  if (u.get("error")) return note(`${PROVIDER_NAME[provider]} wasn’t connected: ${u.get("error_description") ?? u.get("error")}.`)
+  if (u.get("error")) {
+    // The platform's own words go to the log, never to the owner.
+    console.error("[social/callback]", provider, "refused:", String(u.get("error")).slice(0, 80), String(u.get("error_description") ?? u.get("error_reason") ?? "").slice(0, 200))
+    return note(loginRefusal(PROVIDER_NAME[provider], `${u.get("error")} ${u.get("error_reason") ?? ""}`))
+  }
   const code = u.get("code")
   if (!code) return note(`${PROVIDER_NAME[provider]} didn’t send a code back. Try again.`)
   try {
@@ -44,7 +49,7 @@ export async function GET(req: NextRequest, { params }: { params: Promise<{ prov
     await runPayoffs(user.id, ["social"]).catch(() => null)
     return note(`Connected ${accounts.map((a) => a.name).join(", ")}.`, true)
   } catch (err) {
-    console.error("[social/callback]", provider, err instanceof Error ? err.message : err)
-    return note(`${PROVIDER_NAME[provider]} didn’t connect: ${err instanceof Error ? err.message : "something went wrong"}`)
+    console.error("[social/callback]", provider, rawOf(err).slice(0, 300))
+    return note(ownerError(err, PROVIDER_NAME[provider], `${PROVIDER_NAME[provider]} didn’t connect. Nothing changed. Try again in a minute.`))
   }
 }

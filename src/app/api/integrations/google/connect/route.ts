@@ -3,7 +3,7 @@ import { NextRequest, NextResponse } from 'next/server'
 import { auth } from '@/lib/auth'
 import { currentUser } from '@clerk/nextjs/server'
 import { db } from '@/lib/db'
-import { gaScopeAllowed, getGoogleAuthUrl } from '@/lib/google'
+import { gaScopeAllowed, getGoogleAuthUrl, signGoogleState } from '@/lib/google'
 import { grantedScopes, parseWants, scopesFor } from '@/lib/google-scopes'
 import { getAgentSettings } from '@/lib/agent/settings'
 import { pickReturn } from '@/lib/connect-return'
@@ -44,9 +44,8 @@ export async function GET(request: NextRequest) {
         ?? (go && sp.get('returnTo') !== 'onboarding' ? pickReturn({ param: '/dashboard', userId: user.id }) : null)
       : null
 
-    const state = Buffer.from(
-      JSON.stringify({ userId: clerkId, nonce: crypto.randomUUID(), returnTo, ...(ret ? { ret } : {}), ...(wants.length ? { want: wants.join(',') } : {}) }),
-    ).toString('base64url')
+    // Signed, 60 minutes, bound to this brand; the callback also checks who is signed in (lib/google.ts).
+    const state = signGoogleState(clerkId, { returnTo, ret, want: wants.length ? wants.join(',') : null })
 
     const authUrl = getGoogleAuthUrl(state, { scopes })
 

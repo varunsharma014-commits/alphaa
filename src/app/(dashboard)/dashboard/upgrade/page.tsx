@@ -3,8 +3,8 @@ export const dynamic = "force-dynamic"
 import { auth } from "@/lib/auth"
 import { redirect } from "next/navigation"
 import { db } from "@/lib/db"
-import { hasPaidPlan, isComped } from "@/lib/billing"
-import { shopifyMerchantShop, shopifyPricingUrl } from "@/lib/connector/shopify-billing"
+import { hasPaidPlan, isComped, shopifyBilledShop } from "@/lib/billing"
+import { shopifyMerchantShop, shopifyPricingUrl, syncShopifyPlan } from "@/lib/connector/shopify-billing"
 import { GROWTH_CTA, GROWTH_ON_SALE } from "@/lib/growth"
 import { onGrowthWaitlist } from "@/lib/growth-waitlist"
 import { realEmail } from "@/lib/sites"
@@ -26,10 +26,15 @@ export const metadata = { title: pageTitle("Plans") }
 export default async function UpgradePage({ searchParams }: { searchParams: Promise<{ plan?: string }> }) {
   const { userId } = await auth()
   if (!userId) redirect("/login")
-  const user = await db.user.findUnique({ where: { clerkId: userId } })
+  let user = await db.user.findUnique({ where: { clerkId: userId } })
   if (!user) redirect("/dashboard")
+  // Shopify stores: Shopify is the source of truth for the plan (App Store rule 1.2.2).
+  const live = await syncShopifyPlan(user).catch(() => undefined)
+  if (live !== undefined) user = (await db.user.findUnique({ where: { id: user.id } })) ?? user
   const asked = (await searchParams).plan
-  const comped = isComped(user.email)
+  // A Shopify-billed login is shown its Shopify plan even when the address is on the comp list
+  // (app review logins): the reviewer must see the plan they picked and be able to change it.
+  const comped = isComped(user.email) && !shopifyBilledShop(user)
   const current = comped ? null : planKeyOf(user.plan)
   if (!hasPaidPlan(user) && !comped) redirect(`/onboarding?plan=${asked === "growth" || asked === "starter" ? asked : "pro"}`)
 
@@ -74,6 +79,7 @@ export default async function UpgradePage({ searchParams }: { searchParams: Prom
         comped,
         billedYearly: summary.source === "stripe" && summary.interval ? summary.interval === "year" : null,
         shopifyUrl: shop ? shopifyPricingUrl(shop) : null,
+        shopifyPlan: live ?? null,
         growthOnSale: GROWTH_ON_SALE,
         growthJoined: onList,
         growthCta: GROWTH_CTA,

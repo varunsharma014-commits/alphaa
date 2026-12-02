@@ -5,7 +5,7 @@ import { db } from '@/lib/db'
 import { getPropertyList } from '@/lib/ga'
 import { getSiteList } from '@/lib/gsc'
 import { getLocationList } from '@/lib/gmb'
-import { getAuthenticatedClient } from '@/lib/google'
+import { getAuthenticatedClient, readToken } from '@/lib/google'
 
 export const dynamic = 'force-dynamic'
 
@@ -39,7 +39,7 @@ export async function GET() {
       expiresAt: integration.expiresAt,
     })
     const tokenRes = await oauthClient.getAccessToken()
-    const accessToken = tokenRes.token ?? integration.accessToken
+    const accessToken = tokenRes.token ?? readToken(integration.accessToken)
 
     const [gaProperties, gscSites, gmbLocations] = await Promise.allSettled([
       getPropertyList(accessToken),

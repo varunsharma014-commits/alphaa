@@ -4,6 +4,7 @@ export const maxDuration = 60
 import { NextRequest, NextResponse } from "next/server"
 import { currentUser } from "@/lib/connector/user"
 import { hasGrowth } from "@/lib/billing"
+import { ERRORS, friendlyError } from "@/lib/errors"
 import { gadsOAuthAvailable, readGadsState } from "@/lib/gads/oauth"
 import { connectGads } from "@/lib/gads/connect"
 import { setNote } from "@/lib/gads/store"
@@ -25,7 +26,11 @@ export async function GET(req: NextRequest) {
   // The state must be signed by us, under 60 minutes old, and this signed-in brand's own.
   const state = readGadsState(u.get("state"))
   if (!state || state.u !== user.id) return note("That Google Ads connection expired. Try again.")
-  if (u.get("error")) return note(`Google Ads wasn’t connected: ${(u.get("error_description") ?? u.get("error") ?? "").slice(0, 200)}.`)
+  if (u.get("error")) {
+    // Google's own words stay in the log; the owner gets a sentence.
+    console.error("[gads/callback] Google error:", u.get("error"), (u.get("error_description") ?? "").slice(0, 200))
+    return note(u.get("error") === "access_denied" ? "You cancelled on Google’s screen, so Google Ads wasn’t connected. Nothing changed." : ERRORS.google)
+  }
   const code = u.get("code")
   if (!code) return note("Google didn’t send a code back. Try again.")
   try {
@@ -34,6 +39,7 @@ export async function GET(req: NextRequest) {
     return note(acc.customerId ? `Connected Google Ads: ${acc.customerName}.` : n ? "Connected Google Ads. Pick the ad account to use." : "Connected, but I couldn’t find an ad account on that Google login.")
   } catch (err) {
     console.error("[gads/callback]", err instanceof Error ? err.message : err)
-    return note(`Google Ads didn’t connect: ${err instanceof Error ? err.message.slice(0, 200) : "something went wrong"}`)
+    // connectGads throws owner sentences for its own checks; anything that reads like a provider answer becomes the plain one.
+    return note(friendlyError(err, "google"))
   }
 }

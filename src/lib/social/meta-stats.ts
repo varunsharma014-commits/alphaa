@@ -3,7 +3,7 @@
 //   Instagram  like_count / comments_count on the media (instagram_basic, round 1) and, once the
 //              token has instagram_manage_insights (round 2), media insights: reach, views, saved,
 //              shares, total_interactions (GET /{ig-media-id}/insights). Valid for FEED and REELS
-//              in v27.0; `impressions`/`plays`/`video_views` are deprecated, never requested.
+//              in Graph v22.0 and later; `impressions`/`plays`/`video_views` are deprecated, never requested.
 //   Facebook   reactions / comments / shares on the Page post (pages_read_engagement, round 1) and,
 //              once the token has read_insights, post_media_view (views), post_total_media_view_unique
 //              (people reached) and post_clicks. post_impressions* were removed on 2025-11-15.
@@ -16,14 +16,15 @@
 import { db } from "@/lib/db"
 import { dec, listAccounts } from "./store"
 import type { PostStats, SocialAccount } from "./types"
+import { META_GRAPH } from "./graph-version"
 
-const G = "https://graph.facebook.com/v27.0"
+const G = META_GRAPH
 const DAY = 86_400_000
 export const AUDIENCE = "social_audience"
 
 export const IG_INSIGHT_SCOPES = ["instagram_basic", "instagram_manage_insights", "pages_read_engagement"]
 export const FB_INSIGHT_SCOPES = ["read_insights", "pages_read_engagement"]
-/** Media insights metrics we ask for. All valid for FEED (image, carousel album) and REELS in v27.0. */
+/** Media insights metrics we ask for. All valid for FEED (image, carousel album) and REELS (Graph version: ./graph-version.ts). */
 export const IG_METRICS = ["reach", "views", "likes", "comments", "shares", "saved", "total_interactions"]
 export const IG_CORE = ["reach", "likes", "comments", "shares", "saved"]
 /** Page post insights metrics (lifetime). */

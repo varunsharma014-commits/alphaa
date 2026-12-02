@@ -4,7 +4,7 @@
 // else the only location. Analytics: only when the GA scope is enabled, same matching.
 // Anything that can't be matched with confidence is left empty and reported, never guessed.
 import { db } from '@/lib/db'
-import { getAuthenticatedClient } from '@/lib/google'
+import { getAuthenticatedClient, readToken } from '@/lib/google'
 import { getSiteList } from '@/lib/gsc'
 import { getLocationList } from '@/lib/gmb'
 import { getPropertyHosts, getPropertyList } from '@/lib/ga'
@@ -36,7 +36,7 @@ export async function autoSelectGoogle(userId: string): Promise<AutoSelectResult
     refreshToken: integration.refreshToken,
     expiresAt: integration.expiresAt,
   })
-  const token = (await client.getAccessToken()).token ?? integration.accessToken
+  const token = (await client.getAccessToken()).token ?? readToken(integration.accessToken)
   const [sites, locations, gaProps] = await Promise.allSettled([
     getSiteList(token),
     getLocationList(token),

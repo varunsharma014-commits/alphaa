@@ -15,7 +15,7 @@ import { hasStripePlan, shopifyBilledShop, shopifySubMarker } from "@/lib/billin
 import { isShopDomain, shopifyActiveSubscriptionsFor, type ShopifyAppSubscription } from "@/lib/connector/shopify"
 
 /** The app's handle in the Shopify admin URL (Partner Dashboard → app → handle). */
-export const shopifyAppHandle = () => process.env.SHOPIFY_APP_HANDLE?.trim() || "alphaa"
+export const shopifyAppHandle = () => process.env.SHOPIFY_APP_HANDLE?.trim() || "alphaa-ai-agent" // = handle in shopify-app/shopify.app.toml
 
 /** Shopify-hosted plan picker for this shop (Managed Pricing). Also where merchants change/cancel. */
 export function shopifyPricingUrl(shop: string): string {
@@ -31,8 +31,11 @@ export function shopifyPricingUrl(shop: string): string {
 export async function shopifyMerchantShop(user: { id: string; stripeSubscriptionId: string | null; websiteUrl: string | null }): Promise<string | null> {
   const billed = shopifyBilledShop(user)
   if (billed) return billed
-  const site = (await getAgentSettings(user.id)).site
+  const settings = await getAgentSettings(user.id)
+  const site = settings.site
   if (site?.platform === "shopify" && isShopDomain(site.config?.shop)) return site.config.shop
+  // Installed from a Shopify store and not moved to another website platform since (survives an uninstall).
+  if (!site && isShopDomain(settings.shopifyShop)) return settings.shopifyShop
   const host = user.websiteUrl?.replace(/^https?:\/\//, "").replace(/[/?#].*$/, "").toLowerCase()
   return isShopDomain(host) ? host : null
 }
@@ -58,7 +61,7 @@ export type ShopifyPlan = "starter" | "pro" | "growth"
 export function shopifyPlanFor(sub: Pick<ShopifyAppSubscription, "name" | "lineItems">): ShopifyPlan {
   const name = (sub.name ?? "").toLowerCase()
   if (/\bgrowth\b/.test(name)) return "growth"
-  if (/\bpro\b/.test(name)) return "pro"
+  if (/\bpro\b|\bfull/.test(name)) return "pro" // "Full Service" was the old name of the Pro-level plan
   if (/\bstarter\b/.test(name)) return "starter"
   for (const li of sub.lineItems ?? []) {
     const d = li.plan?.pricingDetails
@@ -76,6 +79,28 @@ export function shopifyPlanFor(sub: Pick<ShopifyAppSubscription, "name" | "lineI
   return "starter"
 }
 
+/** The subscription the merchant is on now: the newest one Shopify lists as active. */
+export function currentShopifySub<T extends Pick<ShopifyAppSubscription, "createdAt">>(subs: T[]): T | null {
+  if (!subs.length) return null
+  return [...subs].sort((a, b) => (Date.parse(b.createdAt ?? "") || 0) - (Date.parse(a.createdAt ?? "") || 0))[0]
+}
+
+/** What Shopify itself says the merchant is on, for the Plan & billing and Plans pages. */
+export type ShopifyPlanNow = { name: string; alphaaPlan: ShopifyPlan; amount: number | null; currency: string | null; interval: "month" | "year" | null; renewsAt: string | null }
+
+export function shopifyPlanNow(sub: ShopifyAppSubscription): ShopifyPlanNow {
+  const d = (sub.lineItems ?? []).map((li) => li.plan?.pricingDetails).find((x) => x?.price)
+  const amount = Number(d?.price?.amount)
+  return {
+    name: sub.name,
+    alphaaPlan: shopifyPlanFor(sub),
+    amount: Number.isFinite(amount) ? amount : null,
+    currency: d?.price?.currencyCode ?? null,
+    interval: d?.interval === "ANNUAL" ? "year" : d?.interval === "EVERY_30_DAYS" ? "month" : null,
+    renewsAt: sub.currentPeriodEnd ?? null,
+  }
+}
+
 type BillingUser = { id: string; email: string; stripeSubscriptionId: string | null; subscriptionStatus: string; plan?: string | null }
 
 /**
@@ -88,14 +113,13 @@ export async function applyShopifySubscriptions(user: BillingUser, shop: string,
   const markedHere = shopifyBilledShop(user) === shop
   if (paid) {
     if (hasStripePlan(user)) return false
-    // Several active subs can overlap during a plan change: the highest plan wins.
-    const rank: Record<ShopifyPlan, number> = { starter: 0, pro: 1, growth: 2 }
-    const active = subs.filter((s) => subscriptionCountsAsPaid(s, user.email))
-    const best = active.map((s) => ({ s, plan: shopifyPlanFor(s) })).sort((a, b) => rank[b.plan] - rank[a.plan])[0]
-    const plan = best?.plan ?? "starter"
+    // Two can be active for a moment during a plan change. The newest is what the merchant just
+    // chose (App Store rule 1.2.3: a downgrade must show too, so never "the highest plan wins").
+    const best = currentShopifySub(subs.filter((s) => subscriptionCountsAsPaid(s, user.email)))
+    const plan = best ? shopifyPlanFor(best) : "starter"
     // `plan` undefined = caller didn't load it; keep the old "already marked" short-circuit then.
     if (markedHere && user.subscriptionStatus === "active" && (user.plan === undefined || user.plan === plan)) return true
-    const name = best?.s.name ?? "Shopify plan"
+    const name = best?.name ?? "Shopify plan"
     await db.user.update({
       where: { id: user.id },
       data: { stripeSubscriptionId: shopifySubMarker(shop), subscriptionStatus: "active", plan, trialEndsAt: null },
@@ -170,4 +194,31 @@ export async function reconcileShopifyBilling(shop: string, payloadStatus: strin
     for (const u of marked) if (!seen.has(u.id)) await clearShopifyPaidUser(u.id, shop, `Shopify status ${payloadStatus}`)
   }
   if (unconfirmedActive) throw new Error(`couldn't confirm the ACTIVE subscription for ${shop}`)
+}
+
+/**
+ * Ask Shopify what this account's store is paying for RIGHT NOW and bring the account in step.
+ * The webhook and the install callback do the same, but a merchant who changes plan on Shopify's
+ * page and comes straight back must see the new plan at once (App Store rule 1.2.2 rejection,
+ * 2026-12: "the app failed to reflect the correct updated pricing plan"), so the pages that show
+ * the plan call this on every load and the dashboard layout calls it at most every 30 s.
+ * Returns the live plan, null when Shopify lists none, undefined when it couldn't be read
+ * (nothing is changed then).
+ */
+const lastSync = new Map<string, number>()
+export async function syncShopifyPlan(user: BillingUser & { websiteUrl: string | null }, o: { maxAgeMs?: number } = {}): Promise<ShopifyPlanNow | null | undefined> {
+  const site = (await getAgentSettings(user.id)).site
+  if (site?.platform !== "shopify" || !isShopDomain(site.config?.shop)) return undefined
+  const at = lastSync.get(user.id) ?? 0
+  if (o.maxAgeMs && Date.now() - at < o.maxAgeMs) return undefined
+  lastSync.set(user.id, Date.now())
+  try {
+    const subs = await shopifyActiveSubscriptionsFor(site)
+    await applyShopifySubscriptions(user, site.config.shop, subs)
+    const now = currentShopifySub(subs.filter((s) => subscriptionCountsAsPaid(s, user.email)))
+    return now ? shopifyPlanNow(now) : null
+  } catch (e) {
+    console.error("[shopify billing] live plan read failed", e instanceof Error ? e.message : e)
+    return undefined
+  }
 }

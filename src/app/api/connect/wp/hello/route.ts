@@ -4,16 +4,42 @@ import { apiError } from "@/lib/api-error"
 import { NextResponse } from "next/server"
 import { z } from "zod"
 import { db } from "@/lib/db"
-import { connectionKey, verifyConnectCode, verifyConnectionKey, indexNowKey } from "@/lib/connector/keys"
+import { CONNECT_CODE_MS, codeHash, connectionKey, verifyConnectCode, verifyConnectionKey, indexNowKey } from "@/lib/connector/keys"
+import { maskEmail } from "@/lib/connector/wp-links"
+import { realEmail } from "@/lib/sites"
 import { saveAgentSettings } from "@/lib/agent/settings"
 import { publicUrl, bareHost, assertPublicHost } from "@/lib/connector/user"
 import { startPayoff } from "@/lib/agent/payoff"
 import { track } from "@/lib/track"
 
 // Called by the WordPress plugin when the owner pastes their key (every plugin version), or when
-// they arrive with a connect link (plugin 1.7.0+: `code`, a 30 minute stand-in for the key; the
-// answer carries the key so nothing is pasted). Public route: the key or the code is the proof.
-const body = z.object({ key: z.string().min(10).max(200).optional(), code: z.string().min(10).max(200).optional(), siteUrl: z.string().max(500), restUrl: z.string().max(500), version: z.string().max(20) })
+// they arrive with a connect link (plugin 1.7.0+: `code`, a 10 minute, single-use stand-in for the
+// key; the answer carries the key so nothing is pasted). Public route: the key or the code is the proof.
+//
+// `peek: true` with a code (plugin 1.8.0+) connects nothing and uses nothing up: it answers with
+// WHOSE Alphaa account the link belongs to (masked email + business name), which the plugin shows
+// on its confirming screen. Without it, anyone could put a stranger's domain on their own account
+// and send that site's admin a link that binds the site to the sender on one click.
+// Plugin 1.7.0 sends no `peek` and connects as before.
+const body = z.object({ key: z.string().min(10).max(200).optional(), code: z.string().min(10).max(200).optional(), peek: z.boolean().optional(), siteUrl: z.string().max(500), restUrl: z.string().max(500), version: z.string().max(20) })
+
+const USED = "wp_code_used"
+const USED_MSG = "That connect link was already used. If Alphaa shows your site as connected, you’re done. If not, go back to Alphaa and tap Connect my site again."
+// Claimed in this process first (two requests can't both pass the database look-up), then on record.
+const claimed = new Map<string, number>()
+
+/** True when this call is the first to use the code. */
+async function claimCodeOnce(userId: string, code: string): Promise<boolean> {
+  const hash = codeHash(code)
+  const now = Date.now()
+  for (const [h, at] of claimed) if (now - at > CONNECT_CODE_MS * 2) claimed.delete(h)
+  if (claimed.has(hash)) return false
+  claimed.set(hash, now)
+  const seen = await db.mockActivity.findFirst({ where: { userId, type: USED, createdAt: { gte: new Date(now - CONNECT_CODE_MS * 2) }, metadata: { path: ["hash"], equals: hash } }, select: { id: true } })
+  if (seen) return false
+  await db.mockActivity.create({ data: { userId, type: USED, title: "WordPress connect link used", metadata: { hash } } })
+  return true
+}
 
 export async function POST(req: Request) {
   let input: z.infer<typeof body>
@@ -44,11 +70,17 @@ export async function POST(req: Request) {
     return NextResponse.json({ ok: false, error: `This ${byCode ? "Alphaa account" : "key"} is for ${bareHost(own.hostname)}, but this site is ${bareHost(site.hostname)}.` }, { status: 400 })
   }
 
+  const account = maskEmail(realEmail(user.email))
+  if (byCode && input.peek) {
+    return NextResponse.json({ ok: true, peek: true, account, business: (user.businessName ?? "").trim().slice(0, 80), site: bareHost(site.hostname) })
+  }
+  if (byCode && !(await claimCodeOnce(user.id, input.code!))) return NextResponse.json({ ok: false, error: USED_MSG }, { status: 401 })
+
   const now = new Date().toISOString()
   await saveAgentSettings(user.id, { site: undefined, wp: { siteUrl: site.toString(), restUrl: rest.toString(), version: input.version, connectedAt: now, lastSeenAt: now } })
   await db.mockActivity.create({ data: { userId: user.id, type: "site_connected", title: `Connected to ${bareHost(site.hostname)} (WordPress)`, metadata: { siteUrl: site.toString() } } })
   // Pays off right away: I check the site and line up the first fix (lib/agent/payoff.ts).
   await startPayoff(user.id, ["site"]).catch(() => null)
   void track(user.id, "connected", { what: ["site"], platform: "wordpress" })
-  return NextResponse.json({ ok: true, indexnow: indexNowKey(user.id), ...(byCode ? { key: connectionKey(user.id) } : {}) })
+  return NextResponse.json({ ok: true, indexnow: indexNowKey(user.id), account, ...(byCode ? { key: connectionKey(user.id) } : {}) })
 }

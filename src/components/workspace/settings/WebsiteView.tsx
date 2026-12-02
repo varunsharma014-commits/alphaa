@@ -5,6 +5,7 @@ import { Button, ChannelMark, ConnectionCard, Field, PageHeader, SectionHeader, 
 import { PlatformIcon } from "@/components/brand/PlatformIcon"
 import { PLATFORMS, PLATFORM_NAME, NONE_AVAILABLE, type Availability } from "@/lib/connector/platforms"
 import type { Platform } from "@/lib/connector/types"
+import { SHOPIFY_LISTING_URL } from "@/lib/connector/shopify-listing"
 import type { ScriptState } from "@/lib/connector/script"
 import { SettingsTabs } from "./SettingsTabs"
 import { ScriptInstall } from "./ScriptInstall"
@@ -51,7 +52,6 @@ export function WebsiteView() {
   const [disconnecting, setDisconnecting] = useState(false)
   const [picking, setPicking] = useState(false)
   const [shopFor, setShopFor] = useState(false)
-  const [shop, setShop] = useState("")
   // Sites not on the four platforms: the Alphaa script (lib/connector/script.ts).
   const [script, setScript] = useState<ScriptState | null>(null)
   const [custom, setCustom] = useState(false)
@@ -61,6 +61,7 @@ export function WebsiteView() {
   // Opened from somewhere else (the first-run screen, setup): the way back, and what came back with us.
   const [from, setFrom] = useState<string | null>(null)
   const [connectError, setConnectError] = useState<string | null>(null)
+  const [connectNote, setConnectNote] = useState<string | null>(null)
   const { confirm, node } = useConfirm()
   useEffect(() => {
     const q = new URLSearchParams(window.location.search)
@@ -68,6 +69,7 @@ export function WebsiteView() {
     if (q.get("connect") === "wordpress") setWp(true)
     setPaid(cleanPayoffKeys(q.get("payoff")))
     setConnectError(q.get("connect_error")?.slice(0, 240) || null)
+    setConnectNote(q.get("connect_note")?.slice(0, 240) || null)
   }, [])
 
   const load = useCallback(async () => {
@@ -122,14 +124,13 @@ export function WebsiteView() {
     <div className="xs-back"><Button variant="primary" href={paid.length ? `${from}${from.includes("?") ? "&" : "?"}payoff=${paid.join(",")}` : from}>Back to where I was</Button></div>
   ) : null
 
+  // App Store rule 2.3.1: never ask for a myshopify.com address. The install starts in Shopify.
   const shopForm = (
-        <form className="xs-invite" onSubmit={(e) => { e.preventDefault(); if (shop.trim()) window.location.href = startHref("shopify", shop.trim(), from) }}>
-          <Field label="Your Shopify store address" hint="It ends in .myshopify.com. Find it in Shopify under Settings, then Domains.">
-            <TextInput value={shop} onChange={(e) => setShop(e.target.value)} placeholder="yourstore.myshopify.com" autoFocus inputMode="url" />
-          </Field>
+        <div className="xs-invite">
+          <p className="xs-mute">Shopify connects from Shopify’s side. Add Alphaa to your store in the Shopify App Store and approve it there. Shopify brings you straight back here, connected.</p>
           <span aria-hidden="true" />
-          <Button type="submit" variant="primary" disabled={!shop.trim()}>Connect Shopify</Button>
-        </form>
+          <Button variant="primary" href={SHOPIFY_LISTING_URL} external>Open the Shopify App Store</Button>
+        </div>
   )
 
   const picker = (
@@ -166,6 +167,7 @@ export function WebsiteView() {
       <div className="xs-stack">
         {error && <div className="xs-banner bad" role="alert">{error}</div>}
         {connectError && <div className="xs-banner bad" role="alert">That didn’t connect: {connectError} Nothing changed.</div>}
+        {connectNote && !connectError && <div className="xs-banner" role="status">{connectNote}</div>}
         {loading && !status ? (
           <section className="ax-card xs-card"><Skeleton kind="row" rows={1} /></section>
         ) : connected ? (

@@ -3,7 +3,8 @@
 //       https://developers.webflow.com/data/reference/cms/collection-items/live-items/create-item-live
 //       https://developers.webflow.com/data/reference/cms/collection-items/live-items/delete-item-live
 //       https://developers.webflow.com/data/reference/pages-and-components/pages/update-page-settings
-import { decryptSecret } from "@/lib/checks/bing-webmaster"
+import { createHash, randomBytes } from "crypto"
+import { decryptSecret, encryptSecret } from "@/lib/checks/bing-webmaster"
 import type { ContentSnapshot, MetaInput, PublishInput, PublishResult, SiteConnection, SiteConnector, UpdateInput, UpdateResult } from "./types"
 
 const API = "https://api.webflow.com/v2"
@@ -75,6 +76,10 @@ async function wf<T>(token: string, path: string, init: { method?: string; body?
   }
 }
 
+/**
+ * The owner sentence for a failed Webflow call. What Webflow itself said goes to the server log
+ * only (lib/errors.ts rule: provider text never reaches the screen).
+ */
 export function webflowErrorMessage(status: number, data: unknown): string {
   const d = (data ?? {}) as { message?: string; msg?: string; details?: unknown[]; error_description?: string }
   const msg = d.message || d.msg || d.error_description || ""
@@ -84,16 +89,17 @@ export function webflowErrorMessage(status: number, data: unknown): string {
         .filter(Boolean)
         .join("; ")
     : ""
-  const said = [msg, details].filter(Boolean).join(" — ")
-  const lead =
-    status === 401 || status === 403
-      ? "Webflow refused the request. The connection may have been removed or is missing a permission. Reconnect Webflow."
-      : status === 404
-        ? "Webflow couldn’t find that item. It may have been deleted in Webflow."
-        : status === 429
-          ? "Webflow is rate-limiting us. Try again in a minute."
-          : `Webflow answered ${status}.`
-  return said ? `${lead} Webflow said: ${said}` : lead
+  const said = [msg, details].filter(Boolean).join(" | ")
+  if (said) console.error(`[Webflow] ${status}:`, said.slice(0, 500))
+  return status === 401 || status === 403
+    ? "Webflow refused the request. The connection may have been removed or is missing a permission. Reconnect Webflow."
+    : status === 404
+      ? "Webflow couldn’t find that item. It may have been deleted in Webflow."
+      : status === 429
+        ? "Webflow is busy right now. Nothing changed on your site. Try again in a minute."
+        : status === 400 || status === 409 || status === 422
+          ? "Webflow didn’t accept that change, so nothing changed on your site. Check that the blog collection’s required fields can be filled, then try again."
+          : "I couldn’t reach Webflow just now. Nothing changed on your site. Try again in a minute."
 }
 
 function accessToken(conn: SiteConnection): string {
@@ -135,8 +141,8 @@ export async function webflowExchange(code: string): Promise<{ accessToken: stri
   }
   const data = (await res.json().catch(() => ({}))) as { access_token?: string; error?: string; error_description?: string }
   if (!res.ok || !data.access_token) {
-    const said = data.error_description || data.error
-    throw new Error(`Webflow didn’t accept the sign-in${said ? ` (${said})` : ""}. Try connecting again.`)
+    console.error("[Webflow] code exchange refused:", res.status, String(data.error_description || data.error || "").slice(0, 300))
+    throw new Error("Webflow didn’t accept the sign-in, so nothing was connected. Try connecting again.")
   }
   return { accessToken: data.access_token }
 }
@@ -194,16 +200,128 @@ export function siteAddress(site: WfSite): { siteUrl: string; label: string } {
   return { siteUrl: `https://${clean}`, label: custom[0] ? norm(custom[0]) : clean }
 }
 
-export function pickSite(sites: WfSite[], preferredHost: string | null): WfSite | null {
+/** The site whose custom domain or webflow.io name is `preferredHost`, or null. */
+export function matchSite(sites: WfSite[], preferredHost: string | null): WfSite | null {
+  if (!preferredHost) return null
+  const want = norm(preferredHost)
+  const byDomain = sites.find((s) => (s.customDomains ?? []).some((d) => norm(d.url) === want))
+  if (byDomain) return byDomain
+  return sites.find((s) => s.shortName && (want === `${s.shortName}.webflow.io` || want.split(".")[0] === s.shortName)) ?? null
+}
+
+export type SiteChoice = {
+  site: WfSite
+  /** The site is the account's own website (domain or webflow.io name). */
+  matched: boolean
+  /** How many sites the authorization covers. */
+  count: number
+  /** Several sites were authorized and none is the account's website: the owner should confirm. */
+  needsSitePick: boolean
+}
+
+/**
+ * Which authorized site to connect. The account's own website wins. With no match the choice is
+ * deterministic (lowest webflow.io name, then id; never "whatever Webflow listed first") and is
+ * flagged, so the caller can tell the owner which site it took instead of guessing silently.
+ */
+export function chooseSite(sites: WfSite[], preferredHost: string | null): SiteChoice | null {
   if (!sites.length) return null
-  if (preferredHost) {
-    const want = norm(preferredHost)
-    const byDomain = sites.find((s) => (s.customDomains ?? []).some((d) => norm(d.url) === want))
-    if (byDomain) return byDomain
-    const byShort = sites.find((s) => s.shortName && (want === `${s.shortName}.webflow.io` || want.split(".")[0] === s.shortName))
-    if (byShort) return byShort
+  const hit = matchSite(sites, preferredHost)
+  if (hit) return { site: hit, matched: true, count: sites.length, needsSitePick: false }
+  const key = (s: WfSite) => `${s.shortName ?? "~"}\u0000${s.id}`
+  const site = [...sites].sort((a, b) => (key(a) < key(b) ? -1 : key(a) > key(b) ? 1 : 0))[0]
+  return { site, matched: false, count: sites.length, needsSitePick: sites.length > 1 }
+}
+
+export function pickSite(sites: WfSite[], preferredHost: string | null): WfSite | null {
+  return chooseSite(sites, preferredHost)?.site ?? null
+}
+
+/** "I connected <site>…" when the choice needs the owner's eye; null when it was their own site. */
+export function sitePickNote(label: string, needsSitePick: boolean): string | null {
+  return needsSitePick ? `I connected ${label}. If that’s the wrong site, disconnect and authorize only the site you want.` : null
+}
+
+// ---------------------------------------------------------------------------
+// OAuth state (pure)
+
+export type StateCheck = { ok: true; userId: string | null } | { ok: false; reason: "missing" | "invalid" | "mismatch" }
+
+/**
+ * The callback's gate, run before the code is touched. A state is REQUIRED: it must carry the
+ * nonce this browser was given at /api/connect/webflow/start (httpOnly cookie), and when it names
+ * an Alphaa account, that account must be the one signed in. "missing" = the arrival didn't start
+ * at our Install URL: the caller restarts there instead of exchanging the code.
+ */
+export function checkWebflowState(state: string | null | undefined, cookieNonce: string | null | undefined, signedInUserId: string | null): StateCheck {
+  if (!state) return { ok: false, reason: "missing" }
+  let userId: string | null = null
+  let nonce: string | null = null
+  try {
+    const parsed = JSON.parse(Buffer.from(state, "base64url").toString()) as { userId?: unknown; nonce?: unknown }
+    userId = typeof parsed.userId === "string" && parsed.userId ? parsed.userId : null
+    nonce = typeof parsed.nonce === "string" && parsed.nonce ? parsed.nonce : null
+  } catch {
+    return { ok: false, reason: "invalid" }
   }
-  return sites[0]
+  if (!nonce || !cookieNonce || nonce !== cookieNonce) return { ok: false, reason: "invalid" }
+  if (userId && signedInUserId && userId !== signedInUserId) return { ok: false, reason: "mismatch" }
+  return { ok: true, userId }
+}
+
+// ---------------------------------------------------------------------------
+// A token waiting for sign-up / sign-in (pure over a store; the real store is in webflow-attach.ts)
+
+export const WF_PENDING_MAX_AGE = 60 * 60 // seconds
+
+export type PendingRecord = { tokenEnc: string; exp: number }
+export type PendingStore = {
+  put(key: string, rec: PendingRecord): Promise<void>
+  /** Remove and return the record. MUST hand it to one caller only (single use). */
+  take(key: string): Promise<PendingRecord | null>
+}
+
+const pendingKey = (handle: string) => createHash("sha256").update(handle).digest("hex")
+
+/**
+ * Park a freshly exchanged token in `store` (encrypted) and return the cookie value: an encrypted
+ * random handle plus the expiry. The token itself never goes to the browser.
+ */
+export async function sealPendingWith(store: PendingStore, accessToken: string, now = Date.now()): Promise<string> {
+  const handle = randomBytes(24).toString("base64url")
+  const exp = now + WF_PENDING_MAX_AGE * 1000
+  await store.put(pendingKey(handle), { tokenEnc: encryptSecret(JSON.stringify({ accessToken })), exp })
+  return encryptSecret(JSON.stringify({ h: handle, e: exp }))
+}
+
+/** Swap the cookie's handle for the parked token: one use, null when unknown, used, garbled or expired. */
+export async function openPendingWith(store: PendingStore, value: string | undefined | null, now = Date.now()): Promise<string | null> {
+  if (!value) return null
+  try {
+    const { h, e } = JSON.parse(decryptSecret(value)) as { h?: unknown; e?: unknown }
+    if (typeof h !== "string" || !h) return null
+    const rec = await store.take(pendingKey(h)) // taken even when expired, so it can't be tried again
+    if (!rec) return null
+    if (typeof e !== "number" || now >= e || now >= rec.exp) return null
+    const { accessToken } = JSON.parse(decryptSecret(rec.tokenEnc)) as { accessToken?: unknown }
+    return typeof accessToken === "string" && accessToken ? accessToken : null
+  } catch {
+    return null
+  }
+}
+
+/** In-process store: tests, and local development without a house account. */
+export function memoryPendingStore(map = new Map<string, PendingRecord>()): PendingStore {
+  return {
+    async put(key, rec) {
+      map.set(key, rec)
+    },
+    async take(key) {
+      const rec = map.get(key) ?? null
+      map.delete(key)
+      return rec
+    },
+  }
 }
 
 const BLOG_RE = /\b(blog|blogs|post|posts|article|articles|news|journal|insights?|stories)\b/i
@@ -299,11 +417,15 @@ export function slugify(s: string): string {
 export async function webflowSetup(
   accessToken: string,
   preferredHost: string | null,
-): Promise<{ siteUrl: string; label: string; config: { siteId: string; collectionId: string; fields: string } } | { error: string }> {
+): Promise<
+  | { siteUrl: string; label: string; config: { siteId: string; collectionId: string; fields: string; needsSitePick?: string }; matched: boolean; siteCount: number; needsSitePick: boolean }
+  | { error: string }
+> {
   try {
     const { sites = [] } = await wf<{ sites?: WfSite[] }>(accessToken, "/sites")
-    const site = pickSite(sites, preferredHost)
-    if (!site) return { error: "We couldn’t find a Webflow site on that account. Make sure you picked a site when you approved Alphaa." }
+    const choice = chooseSite(sites, preferredHost)
+    if (!choice) return { error: "I couldn’t find a Webflow site on that account. Make sure you picked a site when you approved Alphaa." }
+    const site = choice.site
     const { collections = [] } = await wf<{ collections?: WfCollection[] }>(accessToken, `/sites/${site.id}/collections`)
     if (!collections.length) return { error: `Your Webflow site “${site.displayName ?? site.shortName}” has no CMS collections. Add a Blog collection in Webflow, then connect again.` }
     // Check blog-looking collections first to keep calls down.
@@ -318,9 +440,16 @@ export async function webflowSetup(
     const fields = picked && detectFields(picked.fields, picked.col.slug ?? "blog")
     if (!picked || !fields) return { error: "None of your Webflow collections has a rich-text body field, so there’s nowhere to publish posts. Add a Blog collection in Webflow, then connect again." }
     const { siteUrl, label } = siteAddress(site)
-    return { siteUrl, label, config: { siteId: site.id, collectionId: picked.col.id, fields: JSON.stringify(fields) } }
+    return {
+      siteUrl,
+      label,
+      config: { siteId: site.id, collectionId: picked.col.id, fields: JSON.stringify(fields), ...(choice.needsSitePick ? { needsSitePick: "1" } : {}) },
+      matched: choice.matched,
+      siteCount: choice.count,
+      needsSitePick: choice.needsSitePick,
+    }
   } catch (e) {
-    return { error: e instanceof Error ? e.message : "Couldn’t read your Webflow site." }
+    return { error: e instanceof Error ? e.message : "I couldn’t read your Webflow site. Nothing changed on it. Try connecting again." }
   }
 }
 

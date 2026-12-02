@@ -4,7 +4,8 @@ import { auth, resolveActive } from "@/lib/auth"
 import { membershipsFor } from "@/lib/team/store"
 import { redirect } from "next/navigation"
 import { db } from "@/lib/db"
-import { hasPaidPlan, isAdmin, isComped, isPausedPlan } from "@/lib/billing"
+import { hasPaidPlan, isAdmin, isComped, isPausedPlan, shopifyBilledShop } from "@/lib/billing"
+import { syncShopifyPlan } from "@/lib/connector/shopify-billing"
 import { PurchaseTracker } from "@/components/common/PurchaseTracker"
 import { untrackedPurchase } from "@/lib/plan-activation"
 import type { DashboardTheme } from "@/lib/theme"
@@ -34,6 +35,14 @@ export default async function DashboardLayout({ children }: { children: React.Re
     } catch {
       redirect("/login")
     }
+  }
+
+  // Shopify-billed (or a Shopify store that isn't paid yet): Shopify is the source of truth for
+  // the plan. Re-read it (at most every 30 s) so a plan picked or changed on Shopify's page shows
+  // the moment the merchant is back, without waiting for the webhook.
+  if (shopifyBilledShop(user) || (!hasPaidPlan(user) && !isPausedPlan(user))) {
+    const live = await syncShopifyPlan(user, { maxAgeMs: 30_000 }).catch(() => undefined)
+    if (live !== undefined) user = (await db.user.findUnique({ where: { id: user.id } })) ?? user
   }
 
   // Teams: who is signed in and their role on this brand (lib/team/resolve.ts).

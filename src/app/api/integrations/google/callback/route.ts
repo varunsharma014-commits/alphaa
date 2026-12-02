@@ -1,7 +1,9 @@
 import { NextRequest, NextResponse } from 'next/server'
 import { db } from '@/lib/db'
 import { autoSelectGoogle } from '@/lib/google-autoselect'
-import { exchangeCodeForTokens } from '@/lib/google'
+import { auth } from '@/lib/auth'
+import { ERRORS } from '@/lib/errors'
+import { exchangeCodeForTokens, peekReturnTo, readGoogleState, sealToken } from '@/lib/google'
 import { GA_SCOPE, LISTING_SCOPE, SEARCH_SCOPE, grantedScopes, parseWants } from '@/lib/google-scopes'
 import { getAgentSettings, saveAgentSettings } from '@/lib/agent/settings'
 import { landing, openReturn } from '@/lib/connect-return'
@@ -29,53 +31,44 @@ export async function GET(request: NextRequest) {
   const state = searchParams.get('state')
   const error = searchParams.get('error')
 
-  // Try to recover returnTo from state even on error paths so the user lands
-  // back where they started. Defaults to the settings integrations page.
-  let returnTo: ReturnTo = 'integrations'
-  let clerkId: string | null = null
-  // Signed return path (lib/connect-return.ts): opened once the brand is known, below.
-  let retToken: string | null = null
-  let wantRaw: string | null = null
-  if (state) {
-    try {
-      const parsed = JSON.parse(Buffer.from(state, 'base64url').toString()) as {
-        userId: string
-        nonce: string
-        returnTo?: string
-        ret?: string
-        want?: string
-      }
-      clerkId = parsed.userId
-      retToken = typeof parsed.ret === 'string' ? parsed.ret : null
-      wantRaw = typeof parsed.want === 'string' ? parsed.want : null
-      if (parsed.returnTo === 'onboarding') returnTo = 'onboarding'
-    } catch {
-      // invalid state — handled below
-    }
+  // The state must be signed by us, under 60 minutes old, and belong to the brand that is signed
+  // in right now (lib/google.ts). Anything else = start the connect again, nothing is stored.
+  const signed = readGoogleState(state)
+  const returnTo: ReturnTo = signed?.returnTo === 'onboarding' ? 'onboarding' : signed ? 'integrations' : peekReturnTo(state)
+  const { userId: sessionId } = await auth()
+  if (!sessionId) {
+    return NextResponse.redirect(new URL('/login', process.env.NEXT_PUBLIC_APP_URL ?? request.url))
   }
+  if (!signed || signed.u !== sessionId) {
+    console.error('[Google Callback] state refused:', !state ? 'missing' : !signed ? 'bad or expired' : 'another brand')
+    return NextResponse.redirect(buildRedirect(returnTo, { error: 'invalid_state' }))
+  }
+  const clerkId = signed.u
+  // Signed return path (lib/connect-return.ts): opened once the brand is known, below.
+  const retToken = signed.ret ?? null
+  const wantRaw = signed.want ?? null
 
   if (error) {
-    console.error('[Google Callback] OAuth error from Google:', error)
+    // Google's own words stay in the log; the owner gets a sentence.
+    console.error('[Google Callback] OAuth error from Google:', error, (searchParams.get('error_description') ?? '').slice(0, 200))
     // Cancelled on Google's screen: back to the page they started on, nothing connected.
-    const starter = clerkId && retToken ? await db.user.findUnique({ where: { clerkId }, select: { id: true } }) : null
+    const starter = retToken ? await db.user.findUnique({ where: { clerkId }, select: { id: true } }) : null
     const path = starter ? openReturn(retToken, starter.id) : null
     if (path) {
-      const msg = error === 'access_denied' ? 'You cancelled on Google’s screen, so nothing was connected.' : `Google said: ${error.slice(0, 120)}`
-      return NextResponse.redirect(new URL(landing(path, '/dashboard', { connect_error: msg}), process.env.NEXT_PUBLIC_APP_URL ?? request.url))
+      const msg = error === 'access_denied' ? 'You cancelled on Google’s screen, so nothing was connected.' : ERRORS.google
+      return NextResponse.redirect(new URL(landing(path, '/dashboard', { connect_error: msg }), process.env.NEXT_PUBLIC_APP_URL ?? request.url))
     }
     return NextResponse.redirect(
-      buildRedirect(returnTo, { error: encodeURIComponent(error) }),
+      buildRedirect(returnTo, { error: error === 'access_denied' ? 'access_denied' : 'google_error' }),
     )
   }
 
-  if (!code || !state) {
+  if (!code) {
     return NextResponse.redirect(buildRedirect(returnTo, { error: 'missing_params' }))
   }
 
-  if (!clerkId) {
-    return NextResponse.redirect(buildRedirect(returnTo, { error: 'invalid_state' }))
-  }
-
+  // Known once the brand row is read; used by the catch below to land beside the work.
+  let failPath: string | null = null
   try {
     const { accessToken, refreshToken, expiresAt, scopes } =
       await exchangeCodeForTokens(code)
@@ -87,6 +80,9 @@ export async function GET(request: NextRequest) {
       )
     }
 
+    failPath = openReturn(retToken, user.id)
+
+    // Tokens are stored encrypted (sealToken, lib/google.ts); every read goes through readToken.
     // Adding one permission to a connection that already works ("show me my searches" after the
     // listing) keeps the properties whose permission was there before and still is; a plain
     // reconnect resets them as before. autoSelectGoogle() fills whatever is empty or matches.
@@ -97,14 +93,14 @@ export async function GET(request: NextRequest) {
       where: { userId: user.id },
       create: {
         userId: user.id,
-        accessToken,
-        refreshToken,
+        accessToken: sealToken(accessToken),
+        refreshToken: refreshToken ? sealToken(refreshToken) : null,
         expiresAt,
         connectedAt: new Date(),
       },
       update: {
-        accessToken,
-        refreshToken: refreshToken ?? undefined,
+        accessToken: sealToken(accessToken),
+        refreshToken: refreshToken ? sealToken(refreshToken) : undefined,
         expiresAt,
         connectedAt: new Date(),
         ...(keeps(GA_SCOPE) ? {} : { gaPropertyId: null, gaPropertyName: null }),
@@ -149,7 +145,10 @@ export async function GET(request: NextRequest) {
       buildRedirect(returnTo, { connected: 'true', ...result }),
     )
   } catch (err) {
-    console.error('[Google Callback] Token exchange / DB error:', err)
+    console.error('[Google Callback] Token exchange / DB error:', err instanceof Error ? err.message : err)
+    if (failPath) {
+      return NextResponse.redirect(new URL(landing(failPath, '/dashboard', { connect_error: ERRORS.google }), process.env.NEXT_PUBLIC_APP_URL ?? request.url))
+    }
     return NextResponse.redirect(
       buildRedirect(returnTo, { error: 'token_exchange_failed' }),
     )

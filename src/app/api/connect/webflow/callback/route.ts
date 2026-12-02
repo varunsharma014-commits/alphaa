@@ -1,6 +1,8 @@
 import { NextRequest, NextResponse } from "next/server"
 import { currentUser } from "@/lib/connector/user"
-import { webflowExchange } from "@/lib/connector/webflow"
+import { realAuth } from "@/lib/auth"
+import { friendlyError } from "@/lib/errors"
+import { checkWebflowState, webflowExchange } from "@/lib/connector/webflow"
 import { attachWebflow, sealPending, WF_PENDING_COOKIE, WF_PENDING_MAX_AGE, WF_STATE_COOKIE } from "@/lib/connector/webflow-attach"
 import { platformAvailability } from "@/lib/connector/availability"
 import { forgetReturn, landing, recallReturn } from "@/lib/connect-return"
@@ -16,7 +18,7 @@ const clearState = (res: NextResponse) => {
   return res
 }
 // Back to the page that started it (lib/connect-return.ts), else the Briefing's website thread.
-const back = (params: Record<string, string>, ret: string | null = null) =>
+const back = (params: Record<string, string | null>, ret: string | null = null) =>
   forgetReturn(clearState(NextResponse.redirect(new URL(landing(ret, "/dashboard?ask=site", params), BASE).toString())))
 
 const esc = (s: string) => s.replace(/[&<>"']/g, (c) => ({ "&": "&amp;", "<": "&lt;", ">": "&gt;", '"': "&quot;", "'": "&#39;" })[c] as string)
@@ -45,57 +47,60 @@ export async function GET(request: NextRequest) {
   const fail = (msg: string) => (user ? back({ connect_error: msg }, ret) : page("Webflow isn’t connected", msg))
 
   if (oauthError) {
-    return oauthError === "access_denied"
-      ? fail("You cancelled the Webflow connection, so nothing was connected and Alphaa has no access to your site.")
-      : fail(`Webflow said: ${(sp.get("error_description") || oauthError).slice(0, 200)}`)
+    if (oauthError === "access_denied") return fail("You cancelled the Webflow connection, so nothing was connected and Alphaa has no access to your site.")
+    // What Webflow said stays in the server log (lib/errors.ts rule).
+    console.error("[Webflow Callback] authorization error:", oauthError.slice(0, 80), (sp.get("error_description") || "").slice(0, 300))
+    return fail("Webflow didn’t finish the connection, so nothing was connected. Try connecting again.")
   }
-  if (!code) return fail("Webflow didn’t send back a sign-in code. Try connecting again.")
+  if (!code) return fail("Webflow didn’t send back a sign-in code, so nothing was connected. Try connecting again.")
 
-  // Verify the state before touching the code: it must carry the nonce this browser was given when
-  // it started the authorization (cookie set by /api/connect/webflow/start), and, when it names an
-  // Alphaa account, that account must be the one signed in. Installs started from Webflow's own
-  // Install button come back with no state of ours: those are accepted for the browser's session.
-  let stateUserId: string | null = null
-  if (state) {
-    let nonce: string | null = null
-    try {
-      const parsed = JSON.parse(Buffer.from(state, "base64url").toString()) as { userId?: string; nonce?: string }
-      stateUserId = parsed.userId ?? null
-      nonce = parsed.nonce ?? null
-    } catch {
-      nonce = null
-    }
-    const expected = request.cookies.get(WF_STATE_COOKIE)?.value
-    if (!nonce || !expected || nonce !== expected) return fail("That Webflow sign-in link expired or didn’t start here. Connect Webflow again.")
-    if (stateUserId && user && stateUserId !== user.id) return fail("That Webflow sign-in didn’t match your account. Try connecting again.")
+  // Verify the state before touching the code. A state is required: it must carry the nonce this
+  // browser was given when it started the authorization (cookie set by /api/connect/webflow/start),
+  // and, when it names an Alphaa account, that account must be the one signed in. An arrival with
+  // no state didn't start at our Install URL: the code is NOT exchanged, and the install restarts
+  // at /api/connect/webflow/start, which issues a state and goes straight back to Webflow.
+  const checked = checkWebflowState(state, request.cookies.get(WF_STATE_COOKIE)?.value, user?.id ?? null)
+  if (!checked.ok) {
+    if (checked.reason === "missing") return clearState(NextResponse.redirect(app("/api/connect/webflow/start")))
+    return fail(
+      checked.reason === "mismatch"
+        ? "That Webflow sign-in didn’t match your account, so nothing was connected. Try connecting again."
+        : "That Webflow sign-in link expired or didn’t start here, so nothing was connected. Connect Webflow again.",
+    )
   }
 
   if (!user) {
-    // Signed out (typical for Marketplace installs): exchange the short-lived code now, hold the
-    // token encrypted until they sign up or sign in, then /finish attaches it — one authorization.
+    // No Alphaa account in this request (typical for Marketplace installs): exchange the short-lived
+    // code now, hold the token server-side until they sign up or sign in, then /finish attaches it.
+    // One authorization. Someone who IS signed in but whose account row hasn't landed yet (sign-up
+    // seconds ago) goes straight to /finish, which waits for the row: /signup would bounce a
+    // signed-in visitor to the dashboard and the connection would be lost.
     try {
       const { accessToken } = await webflowExchange(code)
-      const res = clearState(NextResponse.redirect(app(`/signup?redirect_url=${encodeURIComponent("/api/connect/webflow/finish")}`)))
-      res.cookies.set(WF_PENDING_COOKIE, sealPending(accessToken), {
+      const { userId: signedIn } = await realAuth()
+      const next = "/api/connect/webflow/finish"
+      const res = clearState(NextResponse.redirect(app(signedIn ? next : `/signup?redirect_url=${encodeURIComponent(next)}`)))
+      res.cookies.set(WF_PENDING_COOKIE, await sealPending(accessToken), {
         httpOnly: true, secure: true, sameSite: "lax", path: "/api/connect/webflow", maxAge: WF_PENDING_MAX_AGE,
       })
       return res
     } catch (e) {
       console.error("[Webflow Callback] exchange (signed out)", e instanceof Error ? e.message : "error")
-      return fail("Couldn’t finish connecting Webflow. Try again.")
+      return fail("I couldn’t finish connecting Webflow, so nothing was connected. Try again.")
     }
   }
 
   try {
     const { accessToken } = await webflowExchange(code)
-    const err = await attachWebflow(user, accessToken)
-    if (err) return fail(err)
+    const done = await attachWebflow(user, accessToken)
+    if (done.error !== undefined) return fail(done.error)
     // Pays off right away: I check the site and line up the first fix (lib/agent/payoff.ts).
     await startPayoff(user.id, ["site"]).catch(() => null)
     void track(user.id, "connected", { what: ["site"], platform: "webflow" })
-    return back({ connected: "webflow", payoff: "site" }, ret)
+    // connect_note = which site I took when it isn't plainly the account's own (owner sentence).
+    return back({ connected: "webflow", payoff: "site", connect_note: done.note, site_pick: done.needsSitePick ? "1" : null }, ret)
   } catch (e) {
     console.error("[Webflow Callback]", e instanceof Error ? e.message : "error")
-    return fail(e instanceof Error ? e.message.slice(0, 300) : "Couldn’t finish connecting Webflow.")
+    return fail(friendlyError(e, "I couldn’t finish connecting Webflow, so nothing was connected. Try again."))
   }
 }

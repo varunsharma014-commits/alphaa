@@ -1,5 +1,6 @@
 "use client"
 
+import { SHOPIFY_LISTING_URL } from "@/lib/connector/shopify-listing"
 import { friendlyError } from "@/lib/errors"
 import { hasPlaceholders, withoutPlaceholders } from "@/lib/brackets"
 import { useCallback, useEffect, useRef, useState } from "react"
@@ -55,7 +56,6 @@ type Pending =
   | { kind: "location" }
   | { kind: "bing" }
   | { kind: "questions" }
-  | { kind: "shopify" }
   | { kind: "tracking" }
   | { kind: "agent-op"; endpoint: AgentOpEndpoint; body: Record<string, string | number | boolean> }
 
@@ -478,11 +478,10 @@ export function DashboardAgent({
         }
         if (a.platform === "wordpress") return onChip({ label: chip.label, action: { type: "wp-connect", direct: true } }, messageId)
         if (a.platform === "shopify") {
-          const formId = mid("shopify")
-          pending.current[formId] = { kind: "shopify" }
+          // App Store rule 2.3.1: never ask for a myshopify.com address. The install starts in Shopify.
           push(userMsg(chip.label), agent([
-            { kind: "text", text: "What’s your Shopify store address? It ends in .myshopify.com. You’ll find it in Shopify under Settings, then Domains." },
-            { kind: "form", formId, fields: [{ name: "shop", label: "Store address", type: "text", placeholder: "yourstore.myshopify.com", required: true }], cta: "Connect Shopify", fine: "Shopify will ask you to approve access. I only get permission to publish blog posts and pages. I can’t see orders or customers." },
+            { kind: "text", text: "Shopify connects from Shopify’s side. Add Alphaa to your store from the Shopify App Store and approve it there. Shopify brings you straight back here, connected. I only get permission to publish blog posts and pages. I can’t see orders or customers." },
+            { kind: "chips", items: [{ label: "Open the Shopify App Store", primary: true, action: { type: "link", href: SHOPIFY_LISTING_URL } }] },
           ]))
           return
         }
@@ -805,13 +804,6 @@ export function DashboardAgent({
       if (!ok) return friendlyError(data.error, "It didn’t send. Try again.")
       prefs.current.webPersonEmail = email
       push(agent([{ kind: "text", text: `Sent to ${email}. Their reply comes straight to you, and I’ll confirm it’s live in my next weekly check.` }]))
-      return null
-    }
-    if (p.kind === "shopify") {
-      const shop = String(values.shop ?? "").trim().toLowerCase().replace(/^https?:\/\//, "").replace(/\/.*$/, "")
-      const full = shop.includes(".") ? shop : `${shop}.myshopify.com`
-      if (!/^[a-z0-9][a-z0-9-]*\.myshopify\.com$/.test(full)) return "That should look like yourstore.myshopify.com."
-      window.location.href = `/api/connect/shopify/start?shop=${encodeURIComponent(full)}`
       return null
     }
     if (p.kind === "profile") {

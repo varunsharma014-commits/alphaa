@@ -183,3 +183,39 @@ export async function setLiPromo(user: User, id: string, on: boolean): Promise<L
   await logLi(user.id, on ? `Turned on your LinkedIn promotion “${p.name}”` : `Paused your LinkedIn promotion “${p.name}”`, { by: "owner", op: on ? "enable" : "pause", accountId: p.adAccountId })
   return { ok: true, said: on ? `It’s on until ${new Date(now + p.days * 86_400_000).toLocaleDateString("en-US", { month: "short", day: "numeric" })}. LinkedIn reviews it first.` : "Paused. It stops spending right away." }
 }
+
+/**
+ * "Stop LinkedIn Ads access": pause what I turned on (same as Meta's "Stop ads access", so nothing
+ * spends unwatched), ask LinkedIn to revoke the token (best effort), then delete the stored
+ * connection and token. Promotion records stay as history. Never throws on a LinkedIn error.
+ */
+export async function disconnectLiAds(user: User): Promise<LiResult> {
+  const a = await getLiAds(user.id)
+  if (!a) return { ok: false, error: "LinkedIn Ads aren’t connected.", status: 409 }
+  let token: string | null = null
+  try { token = decryptSecret(a.tokenEnc) } catch { token = null }
+  let paused = 0, left = 0
+  for (const p of (await listPromos(user.id)).filter((x) => x.status === "active" && x.campaignUrn)) {
+    try {
+      if (!token) throw new Error("no token")
+      await liCall(token, `adAccounts/${p.adAccountId}/adCampaigns/${idOf(p.campaignUrn!)}`, { method: "POST", restliMethod: "PARTIAL_UPDATE", body: liStatusPatch(false, { startMs: Date.now(), days: p.days }) })
+      p.status = "paused"
+      await savePromo(user.id, p)
+      paused++
+    } catch (err) {
+      console.error("[linkedin-ads] pause before disconnect", err instanceof Error ? err.message.slice(0, 160) : err)
+      left++
+    }
+  }
+  if (token && CLIENT_ID() && CLIENT_SECRET()) {
+    await fetch("https://www.linkedin.com/oauth/v2/revoke", { method: "POST", headers: { "Content-Type": "application/x-www-form-urlencoded" }, body: new URLSearchParams({ client_id: CLIENT_ID(), client_secret: CLIENT_SECRET(), token }), signal: AbortSignal.timeout(10_000) })
+      .then((r) => { if (!r.ok) console.error(`[linkedin-ads] revoke answered ${r.status}`) })
+      .catch((err) => console.error("[linkedin-ads] revoke", err instanceof Error ? err.name : "failed"))
+  }
+  await db.mockActivity.deleteMany({ where: { userId: user.id, type: ACC } })
+  await logLi(user.id, "Disconnected LinkedIn Ads", { by: "owner", op: "disconnect" })
+  return {
+    ok: true,
+    said: `Done. I can’t see or change your LinkedIn ads any more.${paused ? ` I paused ${paused} running ${paused === 1 ? "promotion" : "promotions"} first.` : ""}${left ? ` ${left} couldn’t be paused: pause ${left === 1 ? "it" : "them"} in LinkedIn Campaign Manager.` : ""} Posting to LinkedIn is unchanged.`,
+  }
+}

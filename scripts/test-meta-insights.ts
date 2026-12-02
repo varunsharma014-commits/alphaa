@@ -139,7 +139,7 @@ async function main() {
       const full = await ms.metaPostStats(acc, "17900000000000001", true)
       assert.equal(full.stats?.reach, 1204)
       assert.equal(full.denied, false)
-      assert.match(calls[1], /\/v27\.0\/17900000000000001\/insights\?reach,views,likes,comments,shares,saved,total_interactions/)
+      assert.match(calls[1], /\/v\d+\.0\/17900000000000001\/insights\?reach,views,likes,comments,shares,saved,total_interactions/)
       calls.length = 0
       const basic = await ms.metaPostStats(acc, "17900000000000001", false)
       assert.equal(calls.length, 1, "no insights call without the permission")
