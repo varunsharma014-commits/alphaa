@@ -56,12 +56,9 @@ const usd = (n: number) => `$${n.toLocaleString("en-US")}`
 export function PlansView({ data }: { data: PlansData }) {
   const [yearly, setYearly] = useState(data.billedYearly === true)
   const { current, comped, shopifyUrl } = data
-<<<<<<< HEAD
-  // A Shopify store only sees plans it can really pick on Shopify's plan page.
-  const plans = shopifyUrl ? data.plans.filter((p) => SHOPIFY_PLAN_KEYS.includes(p.key) || p.key === current) : data.plans
-=======
   const store = data.store ?? "Shopify"
->>>>>>> worktree-agent-a4d3bf0ffd5765635
+  // A Shopify store only sees plans it can really pick on Shopify's plan page.
+  const plans = shopifyUrl && store === "Shopify" ? data.plans.filter((p) => SHOPIFY_PLAN_KEYS.includes(p.key) || p.key === current) : data.plans
 
   useEffect(() => {
     if (!data.asked) return
