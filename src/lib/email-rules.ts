@@ -232,7 +232,7 @@ export function didLine(w: Pick<BrandWeek, "brand" | "done" | "needsOk">): strin
   if (w.done && w.needsOk) return `I got ${things(w.done)} done for ${w.brand} this week, and ${w.needsOk === 1 ? "one more is" : `${w.needsOk} more are`} ready for your OK.`
   if (w.done) return `I got ${things(w.done)} done for ${w.brand} this week. Nothing needs you.`
   if (w.needsOk) return `${w.needsOk === 1 ? "One thing is" : `${things(w.needsOk)} are`} ready for your OK at ${w.brand}.`
-  return `A quiet week at ${w.brand}. Nothing needs you.`
+  return `Here’s the one step that moves ${w.brand} forward this week.`
 }
 
 export type LightLite = { name: string; light: "yes" | "no" | "unknown" }
@@ -259,7 +259,7 @@ export function previewLine(o: { firstDone?: string | null; done: number; needsO
   const parts: string[] = []
   if (o.firstDone) parts.push(`${o.firstDone.replace(/[.\s]+$/, "")}${o.done > 1 ? `, and ${o.done - 1} more` : ""}.`)
   if (o.needsOk) parts.push(`${o.needsOk === 1 ? "One thing is" : `${things(o.needsOk)} are`} ready for your OK.`)
-  if (!parts.length) parts.push("Nothing new this week and nothing needs you.")
+  if (!parts.length) parts.push("One step gets your next week of content moving.")
   if (o.standing && parts.join(" ").length < 90) parts.push(o.standing)
   return parts.join(" ")
 }

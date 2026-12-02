@@ -13,7 +13,7 @@ export function digestIntro(weeks: Pick<BrandWeek, "done" | "needsOk">[], quiet:
   const n = weeks.length
   const needs = weeks.reduce((t, w) => t + w.needsOk, 0)
   const done = weeks.reduce((t, w) => t + w.done, 0)
-  if (quiet) return `A quiet week across your ${n} brands. Nothing needs you.`
+  if (quiet) return `Here’s the one step that moves each of your ${n} brands forward this week.`
   if (needs && done) return `${needs === 1 ? "One thing needs" : `${things(needs)} need`} your OK, and I got ${things(done)} done across your ${n} brands this week.`
   if (needs) return `${needs === 1 ? "One thing is" : `${things(needs)} are`} ready for your OK across your ${n} brands.`
   return `I got ${things(done)} done across your ${n} brands this week. Nothing needs you.`
@@ -24,6 +24,7 @@ export function digestSection(b: Built): DigestSection {
   return {
     brand: b.week.brand,
     lead: b.lead ?? "",
+    next: b.quietNote ?? null,
     top: waiting[0] ?? null,
     moreWaiting: Math.max(0, waiting.length - 1),
     done: b.ledger.slice(0, 3).map((l) => l.text),
@@ -42,7 +43,7 @@ export function digestProps(o: { firstName: string | null; built: Built[]; quiet
   const top = o.built[0]
   const needsTop = top?.week.needsOk ?? 0
   const preview = o.quiet
-    ? `Nothing new at ${weeks.map((w) => w.brand).join(", ")} this week, and nothing needs you.`
+    ? `Your next step for ${weeks.map((w) => w.brand).join(", ")}.`
     : `${top.week.brand}: ${needsTop ? `${needsTop === 1 ? "one thing is" : `${things(needsTop)} are`} ready for your OK` : `${things(top.week.done)} done`}. ${intro}`
   return {
     firstName: o.firstName,

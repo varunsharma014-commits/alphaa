@@ -11,6 +11,8 @@ export type DigestSection = {
   brand: string
   /** "I got 6 things done for Alphaa this week…" */
   lead: string
+  /** Quiet week: the one next step for this brand (lib/agent/weekly-note.ts quietAction). */
+  next?: string | null
   /** The top finished thing waiting for a yes, if any. */
   top?: BriefingEmailItem | null
   /** How many more are waiting after `top`. */
@@ -51,16 +53,15 @@ export default function BriefingDigestEmail({ firstName, preview, intro, section
       <Body style={body}>
         <Container style={container}>
           <Section style={content}>
-            <Text style={eyebrow}>{quiet ? "A quiet week" : "Your week"} · {sections.length} brands</Text>
+            <Text style={eyebrow}>{quiet ? "Your next step" : "Your week"} · {sections.length} brands</Text>
             <Text style={muted}>{hi(firstName)}</Text>
             <Text style={headlineStyle}>{intro}</Text>
-            {quiet && <Text style={{ ...para, margin: "12px 0 0" }}>I’m still checking the four AIs and your sites every week. Your next week of content starts with one tap in Alphaa.</Text>}
-          </Section>
+                      </Section>
 
           {sections.map((s, i) => (
             <Section key={i} style={sec}>
               <Text style={brandName}>{s.brand}</Text>
-              {!quiet && <Text style={para}>{s.lead}</Text>}
+              <Text style={para}>{quiet ? (s.next ?? "Your next week of content starts with one tap. Open Alphaa and tap “Run my marketing for this week”.") : s.lead}</Text>
               {s.top && (
                 <Section style={card}>
                   <Text style={{ ...para, fontWeight: 600, margin: "0 0 8px" }}>{s.top.title}</Text>

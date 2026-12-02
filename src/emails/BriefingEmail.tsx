@@ -54,7 +54,7 @@ export default function BriefingEmail({ firstName, brand, lead: leadLine, standi
       <Body style={body}>
         <Container style={container}>
           <Section style={content}>
-            {brand && <Text style={eyebrow}>{quiet ? "A quiet week" : "Your week"} · {brand}</Text>}
+            {brand && <Text style={eyebrow}>{quiet ? "Your next step" : "Your week"} · {brand}</Text>}
             <Text style={muted}>{hi(firstName)}</Text>
             <Text style={headlineStyle}>{leadLine || headline}</Text>
             {quiet && <Text style={{ ...para, margin: "12px 0 0" }}>{quietNote ?? "I’m still checking the four AIs and your site every week. Your next week of content starts with one tap in Alphaa."}</Text>}

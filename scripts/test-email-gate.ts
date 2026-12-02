@@ -167,7 +167,7 @@ test("subject: business name first, what needs an OK and what I did, never a sco
 test("body lines: what I did first; honest AI standing with the change since last week", () => {
   assert.equal(didLine(week("Alphaa", 6, 1)), "I got 6 things done for Alphaa this week, and one more is ready for your OK.")
   assert.equal(didLine(week("Alphaa", 1, 0)), "I got 1 thing done for Alphaa this week. Nothing needs you.")
-  assert.equal(didLine(week("Alphaa", 0, 0)), "A quiet week at Alphaa. Nothing needs you.")
+  assert.equal(didLine(week("Alphaa", 0, 0)), "Here’s the one step that moves Alphaa forward this week.")
   const none = [{ name: "ChatGPT", light: "no" as const }, { name: "Gemini", light: "no" as const }, { name: "Claude", light: "no" as const }, { name: "Perplexity", light: "no" as const }]
   assert.equal(standingLine(none, { ChatGPT: 0, Gemini: 0, Claude: 0, Perplexity: 0 }), "None of the four AIs names you yet. Same as last week.")
   const mixed = [{ name: "ChatGPT", light: "yes" as const }, { name: "Gemini", light: "no" as const }, { name: "Claude", light: "yes" as const }, { name: "Perplexity", light: "unknown" as const }]
@@ -209,7 +209,7 @@ test("digest: one section per brand, the top item to approve, totals in the intr
   assert.match(d.preview!, /^Alphaa: 2 things are ready for your OK\./)
   assert.equal(digestIntro([week("A", 3, 0), week("B", 2, 0)], false), "I got 5 things done across your 2 brands this week. Nothing needs you.")
   assert.equal(digestIntro([week("A", 0, 1), week("B", 0, 0)], false), "One thing is ready for your OK across your 2 brands.")
-  assert.equal(digestIntro([week("A", 0, 0), week("B", 0, 0)], true), "A quiet week across your 2 brands. Nothing needs you.")
+  assert.equal(digestIntro([week("A", 0, 0), week("B", 0, 0)], true), "Here’s the one step that moves each of your 2 brands forward this week.")
 })
 
 // ── This morning, under the new rules ────────────────────────────────────────
