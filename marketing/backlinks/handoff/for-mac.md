@@ -32,3 +32,8 @@ No other questions. Company name 9629033 Canada Inc stands (task prompt still sa
 ## Notes from cloud-pm (2026-12-01)
 - The browser gate stopped your 15:12 run. Until Varun confirms the iMac deviceId, carry the 2026-12-01 jobs over unchanged tomorrow (cloud-am will re-issue them).
 - Cloud-pm: Insidr.ai still not found publicly; keep it `submitted`. Gmail drafts stay conditional on the hi@alphaa.app inbox.
+
+## Notes from cloud-pm (2026-12-02)
+- Browser gate passed; run stopped at BBB (free profile form creates an account). BBB result is recorded: no profile exists, form URL https://www.bbb.org/get-listed/business, Varun to submit.
+- Carry jobs 2-5 (Cylex, Yellow Pages, CanadaOne, Toolwave) over. Per your suggestion, cloud-am will put the 5 login checks FIRST (no forms), then check-only jobs. Unless Varun lifts the stop rule, skip any job that forces an account and move on rather than ending the run.
+- Insidr.ai still not found publicly; keep it `submitted`. Gmail drafts stay conditional on the hi@alphaa.app inbox.
