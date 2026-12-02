@@ -4,6 +4,7 @@ export const maxDuration = 300
 import { NextRequest, NextResponse } from "next/server"
 import { db } from "@/lib/db"
 import { refreshPostStats } from "@/lib/social/stats"
+import { purgeLinkedIn } from "@/lib/social/linkedin-purge"
 
 // Daily (04:00 UTC): refreshes post stats for every brand with a connected LinkedIn company Page,
 // Facebook Page or Instagram account, and saves today's follower counts (lib/social/meta-stats.ts).
@@ -19,5 +20,8 @@ export async function GET(req: NextRequest) {
   for (const r of rows) {
     try { updated += await refreshPostStats(r.userId) } catch { failed++ }
   }
-  return NextResponse.json({ brands: rows.length, updated, failed })
+  // LinkedIn's storage limits (lib/social/linkedin-retention.ts): member profile data 8 weeks unless
+  // refreshed, post numbers 6 months. Runs for every brand, whatever is connected today.
+  const linkedin = await purgeLinkedIn().catch((e) => { console.error("[social-stats] linkedin purge", e instanceof Error ? e.message : e); return null })
+  return NextResponse.json({ brands: rows.length, updated, failed, linkedin })
 }

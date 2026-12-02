@@ -9,7 +9,7 @@
 //      - Rivals' Instagram posts      Meta Business Discovery, same condition
 //      - YouTube videos for a phrase  DataForSEO YouTube results (standard mode, $0.0006), with
 //        YouTube's own view counts
-//      - Meta Ad Library (graph.facebook.com/v21.0/ads_archive), only with META_AD_LIBRARY_TOKEN:
+//      - Meta Ad Library (graph.facebook.com/<META_ADS_GRAPH_VERSION>/ads_archive), only with META_AD_LIBRARY_TOKEN:
 //        active ads that started more than 30 days ago (an ad that keeps running is paying off).
 //      TikTok and rivals' Facebook posts are not read (no source we can use).
 //   3. Rank by engagement against the same pull's median (per follower when the source gives
@@ -33,6 +33,7 @@ export type { ForumItem, NicheItem, NicheMetrics, NichePlatform, NicheSource, Ri
 import { businessDiscovery, hashtagTopMedia, igAccess, type IgMedia, type IgState } from "@/lib/social/meta-insights"
 import { buildAccountDossier, socialLinks } from "@/lib/personal/research"
 import { safeFetch } from "@/lib/safe-fetch"
+import { META_ADS_GRAPH } from "@/lib/social/graph-version"
 import { runAsUser } from "@/lib/usage"
 import { numbers } from "@/lib/insights"
 
@@ -147,7 +148,7 @@ async function metaAds(terms: string[], country: string): Promise<Raw[]> {
       limit: "15",
     })
     try {
-      const r = await fetch(`https://graph.facebook.com/v21.0/ads_archive?${qs}`, { signal: AbortSignal.timeout(20_000) })
+      const r = await fetch(`${META_ADS_GRAPH}/ads_archive?${qs}`, { signal: AbortSignal.timeout(20_000) })
       if (!r.ok) {
         console.error(`[niche] ads_archive ${r.status}`) // never log the URL: it carries the token
         continue

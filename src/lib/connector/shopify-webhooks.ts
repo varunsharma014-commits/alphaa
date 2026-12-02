@@ -6,6 +6,7 @@ import { NextResponse } from "next/server"
 import { verifyShopifyWebhook, isShopDomain } from "@/lib/connector/shopify"
 import { clearShopifyShop } from "@/lib/connector/connection"
 import { clearShopifyPaid, reconcileShopifyBilling } from "@/lib/connector/shopify-billing"
+import { redactShopifyShop } from "@/lib/connector/shopify-redact"
 
 export const SHOPIFY_TOPICS = ["app/uninstalled", "app_subscriptions/update", "customers/data_request", "customers/redact", "shop/redact"] as const
 export type ShopifyTopic = (typeof SHOPIFY_TOPICS)[number]
@@ -33,6 +34,9 @@ export async function handleShopifyWebhook(req: Request, expected: ShopifyTopic 
       const reason = topic === "app/uninstalled" ? "the Alphaa app was uninstalled in Shopify" : "Shopify asked us to erase the store's data"
       await clearShopifyPaid(shop, reason) // uninstalling cancels the Managed Pricing plan
       await clearShopifyShop(shop, reason)
+      // shop/redact also erases the store marker and what the install copied from the store
+      // onto the profile (lib/connector/shopify-redact-rules.ts). The account row stays.
+      if (topic === "shop/redact") await redactShopifyShop(shop)
     } catch (e) {
       console.error("[shopify webhook]", topic, e instanceof Error ? e.message : e)
       return new NextResponse("Error", { status: 500 }) // Shopify retries

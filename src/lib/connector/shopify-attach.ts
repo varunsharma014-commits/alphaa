@@ -12,6 +12,7 @@ import { saveAgentSettings, getAgentSettings } from "@/lib/agent/settings"
 import { encryptSecret, decryptSecret } from "@/lib/checks/bing-webmaster"
 import { isShopDomain, persistShopifyTokens, shopifyActiveSubscriptions, shopifyProfile, shopifySetup } from "@/lib/connector/shopify"
 import { applyShopifySubscriptions, shopifyPricingUrl } from "@/lib/connector/shopify-billing"
+import { noteCopied } from "@/lib/connector/shopify-redact-rules"
 import { hasPaidPlan } from "@/lib/billing"
 import { startPayoff } from "@/lib/agent/payoff"
 import { track } from "@/lib/track"
@@ -115,17 +116,21 @@ export async function attachShopify(user: AttachUser, shop: string, tokens: Toke
   // name from the store when the profile has none (stored without protocol).
   const storeHost = setup.siteUrl.replace(/^https?:\/\//, "").replace(/\/$/, "")
   const blankSite = !user.websiteUrl || user.websiteUrl === shop
+  // Everything copied from the store is noted, so shop/redact can erase exactly that later.
+  const copied: { websiteUrl?: string; businessName?: string; city?: string; businessType?: string } = {}
   if (blankSite || !user.businessName?.trim()) {
-    await db.user.update({
-      where: { id: user.id },
-      data: { ...(blankSite ? { websiteUrl: storeHost } : {}), ...(!user.businessName?.trim() && blankSite ? { businessName: setup.name } : {}) },
-    })
+    if (blankSite) copied.websiteUrl = storeHost
+    if (!user.businessName?.trim() && blankSite) copied.businessName = setup.name
+    await db.user.update({ where: { id: user.id }, data: copied })
   }
   if (!user.city || !user.businessType) {
     const p = await shopifyProfile(shop, tokens.accessToken)
     const data = { ...(!user.city && p.city ? { city: p.city } : {}), ...(!user.businessType && p.description ? { businessType: p.description.slice(0, 120) } : {}) }
     if (Object.keys(data).length) await db.user.update({ where: { id: user.id }, data })
+    Object.assign(copied, data)
   }
+  const note = noteCopied(shop, settings.shopifyCopied, copied)
+  if (note && Object.keys(copied).length) await saveAgentSettings(user.id, { shopifyCopied: note })
   // "Open app" from the Shopify admin runs this again: only a NEW connection is an event.
   if (!already) {
     await db.mockActivity.create({ data: { userId: user.id, type: "site_connected", title: `Connected to ${shop} (Shopify)`, metadata: { siteUrl: setup.siteUrl, platform: "shopify", shop } } })

@@ -88,7 +88,9 @@ Scopes asked: `account_read contact_data campaign_data offline_access` (`contact
 
 ## Env vars that are no longer used (safe to delete on Railway)
 
-`UNIPILE_API_KEY`, `UNIPILE_DSN`, `UNIPILE_WEBHOOK_SECRET`, `UNIPILE_ACCOUNT_SCOPE_ID`, `UNIPILE_AUTH_DOMAIN` (none were set on Railway on 2026-11-28) and `RESEND_WEBHOOK_SECRET` (only `/api/webhooks/resend`, the customer campaign bounce/complaint webhook, read it). Also delete that webhook endpoint in the Resend dashboard (alphaa.app/api/webhooks/resend), it now 404s. Keep `RESEND_API_KEY` and `RESEND_FROM_EMAIL` (our own email).
+`UNIPILE_API_KEY`, `UNIPILE_DSN`, `UNIPILE_WEBHOOK_SECRET`, `UNIPILE_ACCOUNT_SCOPE_ID`, `UNIPILE_AUTH_DOMAIN` (none were set on Railway on 2026-11-28). Keep `RESEND_API_KEY` and `RESEND_FROM_EMAIL` (our own email).
+
+**Do NOT delete `RESEND_WEBHOOK_SECRET` or the Resend webhook endpoint** (corrected 2026-12-02; an earlier version of this page said both could go). The customer campaign webhook was removed on 2026-11-28, but `/api/webhooks/resend` was rebuilt on 2026-11-30 for OUR OWN email and is live: it records delivered / opened / clicked / bounced / complained in `EmailLog` and stops email to an inbox after a permanent bounce or a spam complaint (`lib/email-gate.ts`). Without `RESEND_WEBHOOK_SECRET` the route refuses every event and the health page says opens and clicks are not recorded. The endpoint in the Resend dashboard must point at `https://alphaa.app/api/webhooks/resend`.
 
 No Resend domain was ever created for a customer (checked read-only 2026-11-28: the team holds alphaa.app, gigaboost.ai, mail.gigaboost.ai only; no brand has a stored `emailOutreach.sender`).
 

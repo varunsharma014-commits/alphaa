@@ -16,7 +16,7 @@ scopes = "read_content,write_content"
 redirect_urls = ["https://alphaa.app/api/connect/shopify/callback"]
 
 [webhooks]
-api_version = "2026-07"
+api_version = "2026-10"
 
   [[webhooks.subscriptions]]
   topics = ["app/uninstalled"]

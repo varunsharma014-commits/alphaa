@@ -24,9 +24,10 @@ export async function getAccount(userId: string, id: string): Promise<SocialAcco
 }
 
 /** Insert or refresh an account (same platform + external id = same account). */
-export async function upsertAccount(userId: string, a: Omit<SocialAccount, "id" | "connectedAt" | "status">): Promise<SocialAccount> {
+export async function upsertAccount(userId: string, a: Omit<SocialAccount, "id" | "connectedAt" | "status" | "profileAt">): Promise<SocialAccount> {
   const existing = (await listAccounts(userId)).find((x) => x.platform === a.platform && x.externalId === a.externalId)
-  const meta = { ...a, status: "active" as const, connectedAt: existing?.connectedAt ?? new Date().toISOString() }
+  const now = new Date().toISOString()
+  const meta = { ...a, status: "active" as const, connectedAt: existing?.connectedAt ?? now, profileAt: now }
   if (existing) {
     await db.mockActivity.update({ where: { id: existing.id }, data: { metadata: meta as object, title: `${a.platform}: ${a.name}` } })
     return { ...meta, id: existing.id }

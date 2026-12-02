@@ -10,6 +10,7 @@ import { hasPro } from "@/lib/billing"
 import { agent, type Message } from "@/lib/agent/types"
 import { CanvaError, canvaConfigured, designFromAsset, disconnectCanva, exportDesignJpeg, getDesign, listBrandTemplates, listDesigns, uploadAsset } from "@/lib/canva/client"
 import { getCanvaAccount, saveCanvaAccount } from "@/lib/canva/store"
+import { templateScopesGranted } from "@/lib/canva/scopes"
 import { canvaMessages, designsMessage, editingMessage, pickedMessage, templatesMessage } from "@/lib/canva/narration"
 import { imageSettings, saveImageSettings, storePostImage, styleSample } from "@/lib/post-images"
 import { imageInfo, normalizePhoto } from "@/lib/photo-render"
@@ -135,6 +136,8 @@ export async function POST(req: Request) {
       const drafts = await draftPosts(uid)
       return NextResponse.json({ messages: [pickedMessage(img, drafts, "Got it back from Canva. Where should it go?"), ...(await panel(uid))] })
     }
+    // Brand templates need the two brand template permissions on this Canva login (lib/canva/scopes.ts).
+    if (!templateScopesGranted((await getCanvaAccount(uid))?.scope)) return NextResponse.json({ error: "I can’t use brand templates with this Canva connection. Your Canva designs still work." }, { status: 409 })
     if (input.op === "templates") {
       const s = await imageSettings(uid)
       return NextResponse.json({ messages: [templatesMessage(await listBrandTemplates(uid), s.canvaTemplate?.id ?? null)] })

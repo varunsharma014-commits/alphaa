@@ -2,7 +2,7 @@
 // create/tune sequence can be tested with a mocked global fetch.
 //
 // Checked on developers.facebook.com, 2026-11-18:
-// - Graph/Marketing API v27.0 is current (introduced 2026-11-04).
+// - The version comes from lib/social/graph-version.ts (META_ADS_GRAPH_VERSION, default v26.0).
 // - Campaign: POST /act_{id}/campaigns  name, objective OUTCOME_LEADS|OUTCOME_TRAFFIC, status PAUSED,
 //   special_ad_categories (required array; NONE | HOUSING | EMPLOYMENT | FINANCIAL_PRODUCTS_SERVICES …),
 //   special_ad_category_country (required when a category is set). Budget lives on the ad set.
@@ -24,9 +24,10 @@
 //   pixel's website events against the ad (any objective), so the chosen pixel is always linked.
 import { api } from "@/lib/social/oauth"
 import { META_URL_TAGS, metaPurchase } from "@/lib/roas/rules"
+import { META_ADS_GRAPH, META_ADS_GRAPH_VERSION } from "@/lib/social/graph-version"
 
-export const GRAPH_VERSION = "v27.0"
-export const G = `https://graph.facebook.com/${GRAPH_VERSION}`
+export const GRAPH_VERSION = META_ADS_GRAPH_VERSION
+export const G = META_ADS_GRAPH
 
 /** One Graph call. The token never goes into an error or a log line. */
 export async function graph<T>(path: string, token: string, o: { method?: "GET" | "POST" | "DELETE"; params?: Record<string, unknown> } = {}): Promise<T> {
