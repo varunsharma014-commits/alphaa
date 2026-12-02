@@ -10,7 +10,7 @@ import { clerkClient } from "@clerk/nextjs/server"
 import { db } from "@/lib/db"
 import { saveAgentSettings, getAgentSettings } from "@/lib/agent/settings"
 import { encryptSecret, decryptSecret } from "@/lib/checks/bing-webmaster"
-import { isShopDomain, shopifyActiveSubscriptions, shopifyProfile, shopifySetup } from "@/lib/connector/shopify"
+import { isShopDomain, persistShopifyTokens, shopifyActiveSubscriptions, shopifyProfile, shopifySetup } from "@/lib/connector/shopify"
 import { applyShopifySubscriptions, shopifyPricingUrl } from "@/lib/connector/shopify-billing"
 import { hasPaidPlan } from "@/lib/billing"
 import { startPayoff } from "@/lib/agent/payoff"
@@ -107,6 +107,10 @@ export async function attachShopify(user: AttachUser, shop: string, tokens: Toke
     wp: undefined,
     site: { platform: "shopify", siteUrl: setup.siteUrl, label: shop, tokenEnc: encryptSecret(JSON.stringify(tokens)), config: setup.config, connectedAt: already ? settings.site?.connectedAt ?? new Date().toISOString() : new Date().toISOString() },
   })
+  // Shopify's new tokens replace the old ones: other accounts connected to this store (and the
+  // webhooks, which read whichever row they find) must not keep a dead refresh token.
+  const savedSite = (await getAgentSettings(user.id)).site
+  if (savedSite?.tokenEnc) await persistShopifyTokens(shop, savedSite.tokenEnc).catch((e) => console.error("[shopify attach] token share", e instanceof Error ? e.message : e))
   // Merchants arriving from the Shopify App Store skip the agent setup, so fill the website and
   // name from the store when the profile has none (stored without protocol).
   const storeHost = setup.siteUrl.replace(/^https?:\/\//, "").replace(/\/$/, "")

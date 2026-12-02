@@ -4,6 +4,7 @@ import { useEffect, useState, type ReactNode } from "react"
 import { Button, Glyph, PageHeader, Pill, PlanCard, PlanGrid, SectionHeader, Segmented } from "@/components/workspace/ui"
 import { UpgradeButton } from "@/app/(dashboard)/dashboard/upgrade/UpgradeButton"
 import { PortalButton } from "./PortalButton"
+import { SHOPIFY_PLAN_KEYS } from "@/lib/connector/shopify-listing"
 import { GrowthWaitlist } from "@/components/common/GrowthWaitlist"
 import "./settings.css"
 
@@ -53,6 +54,8 @@ const usd = (n: number) => `$${n.toLocaleString("en-US")}`
 export function PlansView({ data }: { data: PlansData }) {
   const [yearly, setYearly] = useState(data.billedYearly === true)
   const { current, comped, shopifyUrl } = data
+  // A Shopify store only sees plans it can really pick on Shopify's plan page.
+  const plans = shopifyUrl ? data.plans.filter((p) => SHOPIFY_PLAN_KEYS.includes(p.key) || p.key === current) : data.plans
 
   useEffect(() => {
     if (!data.asked) return
@@ -143,7 +146,7 @@ export function PlansView({ data }: { data: PlansData }) {
 
       <div className="xs-plans">
         <PlanGrid>
-          {data.plans.map((p) => {
+          {plans.map((p) => {
             const { node, fine } = cta(p)
             const isCur = !comped && current === p.key
             const rec = p.key === "pro"
@@ -180,14 +183,14 @@ export function PlansView({ data }: { data: PlansData }) {
           <thead>
             <tr>
               <th scope="col"><span className="sr-only">Feature</span></th>
-              {data.plans.map((p) => <th key={p.key} scope="col" className={p.key === "pro" ? "rec" : undefined}>{p.name}</th>)}
+              {plans.map((p) => <th key={p.key} scope="col" className={p.key === "pro" ? "rec" : undefined}>{p.name}</th>)}
             </tr>
           </thead>
           <tbody>
             {data.compare.map((r) => (
               <tr key={r.label}>
                 <th scope="row">{r.label}{r.sub && <span className="sub">{r.sub}</span>}</th>
-                {data.plans.map((p) => {
+                {plans.map((p) => {
                   const v = r.values[p.key]
                   return (
                     <td key={p.key} className={p.key === "pro" ? "rec" : undefined}>

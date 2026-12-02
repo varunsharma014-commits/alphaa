@@ -16,7 +16,7 @@ export async function GET(req: NextRequest) {
   const base = process.env.NEXT_PUBLIC_APP_URL || req.nextUrl.origin
   let ret: string | null = null
   const clear = (res: NextResponse) => { res.cookies.set(SHOPIFY_NONCE_COOKIE, "", cookieOpts(0)); return res }
-  const back = (params: Record<string, string>) => clear(forgetReturn(NextResponse.redirect(new URL(landing(ret, "/dashboard?ask=site", params), base))))
+  const back = (params: Record<string, string>, home = "/dashboard?ask=site") => clear(forgetReturn(NextResponse.redirect(new URL(landing(ret, home, params), base))))
   const fail = (msg: string) => back({ connect_error: msg })
 
   const q = req.nextUrl.searchParams
@@ -59,7 +59,9 @@ export async function GET(req: NextRequest) {
     const r = await attachShopify(user, shop, tokens)
     if (!r.ok) return fail(r.error)
     if (r.to === "pricing") return clear(forgetReturn(NextResponse.redirect(r.url)))
-    return back(r.first ? { connected: "shopify", payoff: "site" } : { connected: "shopify" })
+    // "Open app" on a store that is already connected (also where Shopify sends a merchant after a
+    // plan change): the plain Briefing, not the setup chat again.
+    return r.first ? back({ connected: "shopify", payoff: "site" }) : back({}, "/dashboard")
   } catch (e) {
     console.error("[shopify callback]", e instanceof Error ? e.message : e)
     return fail("I couldn’t finish connecting your Shopify store. Nothing changed. Open Alphaa from your Shopify admin to try again.")

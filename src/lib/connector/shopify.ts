@@ -133,7 +133,14 @@ async function accessToken(conn: SiteConnection): Promise<string> {
         await persistTokens(shop, conn.tokenEnc).catch((e) => console.error("[shopify] could not save refreshed token", e))
         return merged
       })
-      .catch(() => {
+      .catch(async () => {
+        // A newer sign-in (another account on the same store, or "Open app") rotated the tokens:
+        // use the newest saved copy before giving up.
+        const newest = await newestTokens(shop, tokens.refreshToken).catch(() => null)
+        if (newest) {
+          conn.tokenEnc = encryptSecret(JSON.stringify(newest))
+          return newest
+        }
         throw new Error("Your Shopify connection has expired. Please reconnect your store.")
       })
       .finally(() => refreshing.delete(shop))
@@ -143,6 +150,31 @@ async function accessToken(conn: SiteConnection): Promise<string> {
 }
 
 /** Refresh tokens rotate, so save the new one on every settings row connected to this shop. */
+async function newestTokens(shop: string, staleRefresh?: string): Promise<Tokens | null> {
+  const { db } = await import("@/lib/db")
+  const rows = await db.mockActivity.findMany({
+    where: { type: "agent_settings", metadata: { path: ["site", "config", "shop"], equals: shop } },
+  })
+  let best: Tokens | null = null
+  for (const row of rows) {
+    const site = ((row.metadata ?? {}) as { site?: SiteConnection }).site
+    if (!site || site.platform !== "shopify") continue
+    try {
+      const t = JSON.parse(decryptSecret(site.tokenEnc)) as Tokens
+      if (!t.expiresAt || t.refreshToken === staleRefresh) continue
+      if (Date.parse(t.expiresAt) - Date.now() < 60_000) continue
+      if (!best || Date.parse(t.expiresAt) > Date.parse(best.expiresAt ?? "")) best = t
+    } catch {
+      continue
+    }
+  }
+  if (best) await persistTokens(shop, encryptSecret(JSON.stringify(best))).catch(() => null)
+  return best
+}
+
+/** A fresh sign-in replaces the store's tokens: every account connected to that store gets them. */
+export const persistShopifyTokens = (shop: string, tokenEnc: string) => persistTokens(shop, tokenEnc)
+
 async function persistTokens(shop: string, tokenEnc: string) {
   const { db } = await import("@/lib/db")
   const rows = await db.mockActivity.findMany({
