@@ -193,6 +193,9 @@ import { meta as homeInspectorsMeta, Body as HomeInspectorsBody } from "./how-ho
 import { meta as vsNightwatchMeta, Body as VsNightwatchBody } from "./alphaa-vs-nightwatch"
 import { meta as claimChatgptMeta, Body as ClaimChatgptBody } from "./claim-your-business-in-chatgpt"
 import { meta as medicalPracticesMeta, Body as MedicalPracticesBody } from "./how-medical-practices-get-recommended-by-ai"
+import { meta as vsZiptieMeta, Body as VsZiptieBody } from "./alphaa-vs-ziptie"
+import { meta as crawlerLogsMeta, Body as CrawlerLogsBody } from "./ai-crawlers-in-server-logs"
+import { meta as flooringMeta, Body as FlooringBody } from "./how-flooring-companies-get-recommended-by-ai"
 
 // Registry of blog posts. To add a post: create a new module in this folder
 // exporting `meta` + `Body`, then add it here.
@@ -391,6 +394,9 @@ export const POSTS: Post[] = [
   { meta: vsNightwatchMeta, Body: VsNightwatchBody },
   { meta: claimChatgptMeta, Body: ClaimChatgptBody },
   { meta: medicalPracticesMeta, Body: MedicalPracticesBody },
+  { meta: vsZiptieMeta, Body: VsZiptieBody },
+  { meta: crawlerLogsMeta, Body: CrawlerLogsBody },
+  { meta: flooringMeta, Body: FlooringBody },
 ]
 
 // Every post's hero / og:image is its generated colour-system title cover
