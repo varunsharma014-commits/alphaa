@@ -3,7 +3,7 @@
 // or our own prices, and every plan button opens that store's own plan page.
 // Shopify's rules live in shopify-billing.ts, Wix's in wix-billing.ts; this only picks between them.
 import { shopifyBilledShop, wixBilledInstance } from "@/lib/billing"
-import { shopifyMerchantShop, shopifyPricingUrl, syncShopifyPlan } from "@/lib/connector/shopify-billing"
+import { shopifyInstalledOn, shopifyInstallUrl, shopifyMerchantShop, shopifyPricingUrl, syncShopifyPlan } from "@/lib/connector/shopify-billing"
 import { syncWixPlan, wixMerchantInstance } from "@/lib/connector/wix-billing"
 import { wixUpgradeUrl } from "@/lib/connector/wix-app"
 
@@ -35,7 +35,12 @@ export async function storeMerchant(user: U): Promise<StoreBilling | null> {
   const now = storeBilledNow(user)
   if (now) return now
   const shop = await shopifyMerchantShop(user)
-  if (shop) return shopify(shop)
+  if (shop) {
+    // The app was removed from the store: Shopify's plan page is gone until it is added back,
+    // so the door is Shopify's install step (found live 2026-12-02: the plan page was a dead end).
+    const install = (await shopifyInstalledOn(user.id, shop)) ? null : shopifyInstallUrl(shop)
+    return install ? { ...shopify(shop), url: install } : shopify(shop)
+  }
   const instanceId = await wixMerchantInstance(user)
   return instanceId ? wix(instanceId) : null
 }

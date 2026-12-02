@@ -24,6 +24,24 @@ export function shopifyPricingUrl(shop: string): string {
 }
 
 /**
+ * Where a store that removed the app adds it back: Shopify's own install step for that store.
+ * The plan page above answers "There's no page at this address" while the app is not installed.
+ * Null when the app's client id isn't set here.
+ */
+export function shopifyInstallUrl(shop: string): string | null {
+  const id = process.env.SHOPIFY_API_KEY?.trim()
+  if (!id) return null
+  const store = shop.replace(/\.myshopify\.com$/, "")
+  return `https://admin.shopify.com/store/${encodeURIComponent(store)}/oauth/install?client_id=${encodeURIComponent(id)}`
+}
+
+/** Is the app installed on this store right now, as far as this account's connection says? */
+export async function shopifyInstalledOn(userId: string, shop: string): Promise<boolean> {
+  const site = (await getAgentSettings(userId)).site
+  return site?.platform === "shopify" && site.config?.shop === shop
+}
+
+/**
  * The Shopify store an account belongs to: billed through it, connected to it, or set up from it
  * (website is a *.myshopify.com address, which survives an uninstall). Null for everyone else.
  * App Store rule 1.2.1: these accounts must never be offered Stripe — every charge goes through Shopify.

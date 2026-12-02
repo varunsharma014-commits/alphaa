@@ -130,16 +130,25 @@ Varun to do:
 - Mailchimp and Constant Contact app registration; Meta round 2; LinkedIn Ads API application.
 - Outreach domains: DNS for getalphaa.com / tryalphaa.com warm-up (Google Workspace limits to check).
 - App resubmissions (what is done and what is left: docs/app-review-audit-2026-12-02.md, "Done live"):
-  - Shopify (locked until 2026-12-15): signed-out install + reinstall test, `shopify app deploy`,
-    ask about non-embedded, new screencast, then submit. Listing text is saved.
-  - Google: review in progress, don't edit the console. Upload the new Ads video; send the Tool Change form.
-  - Meta: round 1 still in review. Upload new videos as unlisted; one legal name everywhere.
-  - LinkedIn: on app 264619709 press Request access (Community Management API), enter the business
-    email + code, send the form; then put the new client id and secret on Railway.
+  - Shopify (locked until 2026-12-15): Pro is $499 in Managed Pricing now (matches alphaa.app).
+    Uninstall and reinstall on alphaa-test passed 2026-12-02 (same website, Starter, no Stripe).
+    Left: signed-out new-account install, `shopify app deploy` (Shopify CLI is not on the second
+    Mac), ask about non-embedded, new screencast, then submit. Listing text is saved.
+  - Google: review in progress, don't edit the console. Upload the new Ads video. The Tool Change
+    form is filled in Chrome (design PDF: brand/apps/google-ads/); it needs the demo password, then Next.
+  - Meta: round 1 still in review. Upload new videos as unlisted. Legal name everywhere:
+    9629033 Canada Inc.
+  - LinkedIn: on app 264619709 press Request access (Community Management API), enter the
+    @alphaa.app business email + code, send the form; then put the new client id and secret on Railway.
   - Webflow: two signed-out new-account installs; new video; resubmit.
   - WordPress: real wordpress.org username, then submit plugin 1.8.1.
-  - Wix: pricing plans + payout account, finish-setup test with a fresh login on a site with a
-    blog, listing blockers, video (docs/wix-app-market-submission.md; Dev Center setup is done).
+  - Wix (docs/wix-app-market-submission.md): filled 2026-12-02: company info + logo, contact
+    emails, category Marketing, 5 keywords, Wix Blog required, 4 images
+    (brand/apps/listing/color/wix, served from /apps/wix/), plans Starter $99 / $84 yearly and
+    Pro $499 / $424 yearly on the Wix pricing page. Left for Varun: phone number, payout
+    account, the Security & Privacy answers + tick, Release Version, Update App Profile, video,
+    Submit. Until a version with the plans is released, an unpaid Wix-billed login lands on an
+    empty Wix plan page.
 - Claude may do dashboard work in Varun's signed-in Chrome (Varun, 2026-12-02: "its a lot faster
   this way"); Varun does final submissions, uploads, codes and secrets.
 
