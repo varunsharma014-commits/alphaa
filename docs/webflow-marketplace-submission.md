@@ -6,6 +6,8 @@ Prepared 2026-11-27, reviewer notes and video shot list rewritten 2026-12-02 aga
 
 Code was brought in line with the current Marketplace Guidelines on 2026-11-27 (commits `0badc73`, `ab24a73`, plus the privacy wording commit). Details are in "Code checks against the guidelines" at the end.
 
+**2026-12-02: the form is filled in Chrome (autosaved), as an App Update.** The form answered "Client ID taken, please submit an update", so Submission type = **App Update**, scope = App functionality. Its own checks forced these changes to the text below (the form has them, this doc's blocks are the older wording): no Growth / "early access" line in the description or notes ("Both plans publish to Webflow."); a last line "Alphaa is an independent product. It is not affiliated with or endorsed by Google, Meta, OpenAI, Anthropic or Perplexity."; credentials say "standing full access" (the words "expire" and "trial" block Submit); Website URL = `https://alphaa.app` (it must differ from the Documentation URL); Additional Notes cut to under 5,000 characters. Backend answers: Serverless / PaaS, Node.js 22, Railway (alphaa.app), Next.js, managed by hosting platform, no new bundle. Left for Varun in the same sitting as Submit: icon upload, 4 screenshots (number 4 shows Growth early access: swap or drop that wording), the review password, the demo video URL, the two tick boxes, Submit.
+
 ---
 
 ## 1. What only Varun can do (in order)
