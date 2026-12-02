@@ -79,3 +79,4 @@
 2026-12-01 09:50 ET | cloud-am | 5 check jobs + 5 login checks + 2 Gmail drafts for Mac (11-30 jobs carried over, mac did not report 11-30), 2 new targets, 0 pitches
 2026-12-01 15:12 ET | mac | 0 submitted, 0 blocked-at-site, 0 drafts (run stopped at the browser gate: no onThisComputer flag and neither connected deviceId matches the known iMac profiles; Gmail connector is vsharma@growthturbine.com, not hi@alphaa.app, so both drafts skipped)
 2026-12-01 18:10 ET | cloud-pm | 0 live, 0 sameAs, report written (mac reported 15:12, stopped at browser gate)
+2026-12-02 11:00 ET | cloud-am | 5 check jobs + 5 login checks + 2 Gmail drafts for Mac (12-01 jobs carried over, mac stopped at browser gate), 1 new target, 0 pitches
