@@ -144,6 +144,8 @@ export type BrandWeek = {
   needsOk: number
   /** Has any AI ever been checked for this brand. */
   everChecked: boolean
+  /** Quiet week only: the one next step for the subject (lib/agent/weekly-note.ts quietSubjectLine). */
+  next?: string | null
 }
 
 /** nothing = no real activity ever (skip); quiet = nothing new and nothing to approve; active = worth an email. */
@@ -202,12 +204,14 @@ export const brandLabel = (name: string | null | undefined, url?: string | null)
  * The briefing's subject: the business name first, then what needs an OK and what I did. Never a
  * score ("0 of 4 AIs…"): the honest numbers are in the body, next to what I'm doing about them.
  */
-export function briefingSubject(plan: { send: "single" | "digest" | "quiet"; sections: Pick<BrandWeek, "brand" | "done" | "needsOk">[] }): string {
+export function briefingSubject(plan: { send: "single" | "digest" | "quiet"; sections: Pick<BrandWeek, "brand" | "done" | "needsOk" | "next">[] }): string {
   const top = plan.sections[0]
   const name = clipName(top?.brand || "Your business")
   if (plan.send === "quiet") {
+    // The one next step, never "nothing needs you" (owner, 2026-12-02; docs/voice-guide.md).
     const others = plan.sections.length - 1
-    return others > 0 ? `${name} + ${others} other ${others === 1 ? "brand" : "brands"}: a quiet week, nothing needs you` : `${name}: a quiet week, nothing needs you`
+    if (others > 0) return `${name} + ${others} other ${others === 1 ? "brand" : "brands"}: your next step for each`
+    return `${name}: ${top?.next || "your next week of content is one tap away"}`
   }
   if (plan.send === "single") {
     if (top.needsOk && top.done) return `${name}: ${things(top.needsOk)} ${top.needsOk === 1 ? "needs" : "need"} your OK · ${top.done} done this week`

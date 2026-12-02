@@ -4,7 +4,7 @@
 //   npx tsx scripts/test-weekly-note.ts
 import assert from "node:assert/strict"
 import { readFileSync } from "node:fs"
-import { isDiscouragingNote, isQuietWeek, quietAction, quietWeekNote, type QuietFacts } from "../src/lib/agent/weekly-note"
+import { isDiscouragingNote, isQuietWeek, quietAction, quietSubjectLine, quietWeekNote, type QuietFacts } from "../src/lib/agent/weekly-note"
 
 let passed = 0
 const test = (name: string, fn: () => void) => { try { fn(); passed++; console.log(`  ok  ${name}`) } catch (e) { console.error(`FAIL  ${name}`); throw e } }
@@ -68,3 +68,15 @@ test("wired: the cron writes the quiet note in code, and Reports replaces the ne
 })
 
 console.log(`\n${passed} tests passed`)
+
+// 2026-12-02: the quiet email's subject names the same next step, never "nothing needs you".
+{
+  const base: QuietFacts = { out: 0, checked: true, named: [], posts: 0, pages: 0, held: 0, heldThing: null, site: false, posting: false }
+  assert.equal(quietSubjectLine({ ...base, pages: 5 }), "5 new pages are ready to publish")
+  assert.equal(quietSubjectLine({ ...base, pages: 1, site: true }), "1 page is ready for your OK")
+  assert.equal(quietSubjectLine({ ...base, posts: 2, posting: true }), "2 posts are ready for your OK")
+  assert.equal(quietSubjectLine({ ...base, held: 3, heldThing: "your website" }), "3 approved items go out once you connect your website")
+  assert.equal(quietSubjectLine(base), "your next week of content is one tap away")
+  for (const t of [quietSubjectLine(base), quietSubjectLine({ ...base, pages: 5 })]) assert.ok(!/nothing|[—–]/i.test(t), t)
+  console.log("quietSubjectLine OK")
+}

@@ -131,6 +131,5 @@ Varun to do:
 - Outreach domains: DNS for getalphaa.com / tryalphaa.com warm-up (Google Workspace limits to check).
 
 Code:
-- Quiet-week email subject still says "a quiet week, nothing needs you": waiting on Varun.
 - Not yet tested with a real paying account: first-run screen, cancel flow and offers, chat publish.
   Plan: one Starter signup on a real card, refunded after (needs Varun's yes).

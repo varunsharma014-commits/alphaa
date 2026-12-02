@@ -147,8 +147,9 @@ const SUBJECTS: [string, string][] = [
   [briefingSubject({ send: "single", sections: [week("Alphaa", 6, 1)] }), "Alphaa: 1 thing needs your OK · 6 done this week"],
   [briefingSubject({ send: "single", sections: [week("Alphaa", 0, 2)] }), "Alphaa: 2 things are ready for your OK"],
   [briefingSubject({ send: "single", sections: [week("Alphaa", 1, 0)] }), "Alphaa: 1 thing done for you this week"],
-  [briefingSubject({ send: "quiet", sections: [week("Alphaa", 0, 0)] }), "Alphaa: a quiet week, nothing needs you"],
-  [briefingSubject({ send: "quiet", sections: [week("Alphaa", 0, 0), week("B", 0, 0)] }), "Alphaa + 1 other brand: a quiet week, nothing needs you"],
+  [briefingSubject({ send: "quiet", sections: [week("Alphaa", 0, 0)] }), "Alphaa: your next week of content is one tap away"],
+  [briefingSubject({ send: "quiet", sections: [{ ...week("Alphaa", 0, 0), next: "5 new pages are ready to publish" }] }), "Alphaa: 5 new pages are ready to publish"],
+  [briefingSubject({ send: "quiet", sections: [week("Alphaa", 0, 0), week("B", 0, 0)] }), "Alphaa + 1 other brand: your next step for each"],
   [briefingSubject({ send: "digest", sections: [week("Alphaa", 4, 1), week("B", 2, 0), week("C", 1, 0)] }), "Alphaa: 1 thing needs your OK · 2 other brands"],
   [briefingSubject({ send: "digest", sections: [week("Alphaa", 4, 0), week("B", 2, 0)] }), "Alphaa + 1 other brand: 6 things done this week"],
 ]

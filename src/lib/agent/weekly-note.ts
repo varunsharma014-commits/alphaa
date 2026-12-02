@@ -48,6 +48,16 @@ export function quietAction(f: QuietFacts): string {
   return "Your next week of content starts with one tap. Tap “Run my marketing for this week” and I’ll plan and write it for your OK."
 }
 
+/** The quiet email's subject after the business name: the same one next step as quietAction, short.
+ *  Replaced "a quiet week, nothing needs you" (owner, 2026-12-02): never a dead end in the inbox either. */
+export function quietSubjectLine(f: QuietFacts): string {
+  if (f.held > 0 && f.heldThing) return `${f.held === 1 ? "1 approved item goes" : `${f.held} approved items go`} out once you connect ${f.heldThing}`
+  if (f.pages > 0 && !f.site) return f.pages === 1 ? "your new page is ready to publish" : `${f.pages} new pages are ready to publish`
+  if (f.posts > 0) return `${n(f.posts, "post is", "posts are")} ready for your OK`
+  if (f.pages > 0) return `${n(f.pages, "page is", "pages are")} ready for your OK`
+  return "your next week of content is one tap away"
+}
+
 /** The whole note: what I checked (only when I did), then the why and the one action. */
 export function quietWeekNote(f: QuietFacts): string {
   const checked = f.checked

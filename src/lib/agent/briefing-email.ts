@@ -52,7 +52,11 @@ export async function briefingEmailProps(userId: string, firstName: string | nul
   ])
   const isQuiet = week.done === 0 && needsOk === 0
   const quietNote = isQuiet
-    ? await Promise.all([import("@/lib/agent/weekly-note"), import("@/lib/agent/weekly-note-data")]).then(async ([w, d]) => { const f = await d.quietFacts(userId, { out: 0, checked: false, named: [] }); return f ? w.quietAction(f) : null }).catch(() => null)
+    ? await Promise.all([import("@/lib/agent/weekly-note"), import("@/lib/agent/weekly-note-data")]).then(async ([w, d]) => {
+        const f = await d.quietFacts(userId, { out: 0, checked: false, named: [] })
+        if (f) week.next = w.quietSubjectLine(f) // the subject says the same next step (lib/email-rules.ts briefingSubject)
+        return f ? w.quietAction(f) : null
+      }).catch(() => null)
     : null
   const result = [
     v && v.total > 0 ? `${v.total} ${v.total === 1 ? "person" : "people"} found you through AI in the last 30 days${v.prev !== null && v.total > v.prev ? `, up ${v.total - v.prev} from the month before` : ""}.` : null,
