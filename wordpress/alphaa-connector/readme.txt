@@ -2,9 +2,9 @@
 Contributors: alphaa
 Tags: ai search, llms.txt, schema, aeo, chatgpt
 Requires at least: 5.7
-Tested up to: 6.8
+Tested up to: 7.1
 Requires PHP: 7.4
-Stable tag: 1.8.0
+Stable tag: 1.8.1
 License: GPLv2 or later
 License URI: https://www.gnu.org/licenses/gpl-2.0.html
 
@@ -45,7 +45,8 @@ The interface is in English only for now.
 
 This plugin connects to the Alphaa service at https://alphaa.app, run by 9629033 Canada INC. It is needed for the plugin to work; nothing is sent until you click Connect (with a connect link from Alphaa, the Connect to Alphaa button, or a pasted connection key).
 
-* Connecting (https://alphaa.app/api/connect/wp/hello): when you click Connect, the plugin sends your connection key (or the connect code from the link you opened: good for 10 minutes and for one use), your site address, your site's REST API address and the plugin version, so Alphaa can link the site to your account. With a connect code, Alphaa answers with your connection key and the plugin saves it. When you open a connect link, the plugin first sends the same details once to ask which Alphaa account the link belongs to, and shows you that account (part of its email address and the business name) before you click Connect. Nothing is connected by that first request.
+* Connecting (https://alphaa.app/api/connect/wp/hello): when you click Connect, the plugin sends your connection key (or the connect code from the link you opened: good for 10 minutes and for one use), your site address, your site's REST API address and the plugin version, so Alphaa can link the site to your account. With a connect code, Alphaa answers with your connection key and the plugin saves it. When you open a connect link, the plugin first sends the same details once to ask which Alphaa account the link belongs to, and shows you that account (part of its email address and the business name) before you click Connect. Nothing is connected by that first request. If Alphaa answers a pasted key with a newer key for the same site, the plugin saves the newer one.
+* Resetting the key: if you reset the connection key in your Alphaa account, Alphaa's servers tell this plugin (in a request signed with the old key) to remove that key from your site. Settings → Alphaa then shows "Connect again". Nothing is sent from your site for this.
 * Connect to Alphaa button (https://alphaa.app/api/connect/wp/start): your browser opens Alphaa with the address of this settings screen. If you are signed in to the Alphaa account for this website, Alphaa sends you straight back with a connect code. Nothing else about your site is sent.
 * Changes you approve: Alphaa's servers call this plugin's own REST API on your site (signed with your connection key) to publish, update or undo pages, structured data, llms.txt, robots.txt rules, titles and meta descriptions. The plugin does not send your content anywhere else.
 * AI visitor count (https://alphaa.app/api/connect/visit): on by default once the site is connected (see "Visitor counting and consent"). When a visitor arrives from an AI assistant (ChatGPT, Perplexity, Claude, Gemini or Copilot), their browser sends Alphaa your site's ID, the assistant's name and the page path, once per browser session. No cookies are set and no other information about the visitor is included in the request.
@@ -86,6 +87,13 @@ Microsoft privacy statement: https://www.microsoft.com/privacy/privacystatement
 
 == Changelog ==
 
+= 1.8.1 =
+* New: you can reset your connection key in Alphaa. This site then drops the old key and Settings → Alphaa shows "Connect again".
+* The plugin keeps a newer key when Alphaa sends one back for a pasted key.
+* Fix: two approved changes arriving in the same second (for example robots.txt and the sitemap) are no longer mistaken for a repeated request.
+* Fix: reloading a used connect link no longer says "Connected" after the site was disconnected.
+* Tested with WordPress 7.1.
+
 = 1.8.0 =
 * Security: a connect link now shows which Alphaa account it belongs to before you click Connect, and warns you to continue only if you started it from your own account.
 * Security: connect links last 10 minutes and work once. A signed change request from Alphaa is accepted only once.
@@ -112,6 +120,9 @@ Microsoft privacy statement: https://www.microsoft.com/privacy/privacystatement
 * Lead tracking: Google Analytics 4, the Meta Pixel, and phone, email and form leads, set up from Alphaa.
 
 == Upgrade Notice ==
+
+= 1.8.1 =
+Lets you reset your connection key from Alphaa, and fixes two approved changes in the same second being refused.
 
 = 1.8.0 =
 Security release. Connect links now name the Alphaa account before you connect, and work once. Recommended for every site.

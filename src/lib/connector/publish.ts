@@ -49,8 +49,8 @@ export async function coverAlt(userId: string, imageId: string, fallback: string
 const faqLd = (faq: { q: string; a: string }[]) => ({ "@context": "https://schema.org", "@type": "FAQPage", mainEntity: faq.map((f) => ({ "@type": "Question", name: f.q, acceptedAnswer: { "@type": "Answer", text: f.a } })) })
 
 /** Tell search engines a URL changed: IndexNow via the WP plugin's key, or Bing Webmaster if connected. */
-async function announce(userId: string, siteUrl: string, url: string, viaWp: boolean): Promise<boolean> {
-  if (viaWp) return pingIndexNow(userId, siteUrl, [url])
+async function announce(userId: string, siteUrl: string, url: string, viaWp: boolean, legacyKey = false): Promise<boolean> {
+  if (viaWp) return pingIndexNow(userId, siteUrl, [url], legacyKey)
   const s = await getAgentSettings(userId)
   if (s.bingKeyEnc && s.bingSite) {
     const r = await bingSubmitUrls(decryptSecret(s.bingKeyEnc), s.bingSite, [url]).catch(() => ({ ok: false }))
@@ -79,7 +79,7 @@ async function publishUnmetered(userId: string, input: ContentInput, label: stri
   let out: Published
   if (s.wp) {
     const r = await wpCall<{ id: string; url: string }>(userId, s.wp, input.kind, { title: input.title, html, jsonld, excerpt: input.excerpt, ...(image ? { image } : {}) })
-    out = { url: r.url, changeId: r.id, platform: "wordpress", indexed: await announce(userId, s.wp.siteUrl, r.url, true) }
+    out = { url: r.url, changeId: r.id, platform: "wordpress", indexed: await announce(userId, s.wp.siteUrl, r.url, true, s.wp.legacy === true) }
   } else if (s.site) {
     const site = s.site
     // Each platform keeps what its rich text supports (tables/code/images, lib/connector/html-adapt.ts).
@@ -160,7 +160,7 @@ export async function updateContentOnSite(userId: string, input: UpdateContent, 
         if (e instanceof Error && /no published post or page/i.test(e.message)) throw new CantUpdateError(e.message)
         throw e
       }
-      out = { url: r.url || input.url, changeId: r.id, platform: "wordpress", indexed: await announce(userId, s.wp.siteUrl, r.url || input.url, true) }
+      out = { url: r.url || input.url, changeId: r.id, platform: "wordpress", indexed: await announce(userId, s.wp.siteUrl, r.url || input.url, true, s.wp.legacy === true) }
     } else {
       const site = s.site!
       const c = CONNECTORS[site.platform]

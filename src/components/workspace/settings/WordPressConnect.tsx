@@ -5,7 +5,7 @@
 //
 //   1  Download my plugin
 //   2  Add it in WordPress (the button opens their own Plugins → Upload screen)
-//   3  Connect my site (opens their own Settings → Alphaa with a 30 minute connect code; the
+//   3  Connect my site (opens their own Settings → Alphaa with a 10 minute connect code; the
 //      plugin, 1.7.0+, fetches the key itself). An older plugin, or a site with a moved admin
 //      address, uses the key: it is one tap to copy, under "Paste a key instead".
 //
@@ -21,7 +21,13 @@ const EVERY_MS = 3000
 const MAX_POLLS = 400
 const hostOf = (u?: string) => { try { return u ? new URL(u).hostname.replace(/^www\./, "") : null } catch { return null } }
 
-export function WordPressConnect({ onConnected }: { /** The plugin said hello: the page shows the connection (and what I did first). */ onConnected: () => void }) {
+export function WordPressConnect({ onConnected, onResetKey, resetting }: {
+  /** The plugin said hello: the page shows the connection (and what I did first). */
+  onConnected: () => void
+  /** "Reset the connection key" (the page asks first, then POST /api/connect/wp/key). */
+  onResetKey?: () => void
+  resetting?: boolean
+}) {
   const [st, setSt] = useState<St | null>(null)
   const [failed, setFailed] = useState(false)
   const [waiting, setWaiting] = useState(true)
@@ -117,6 +123,12 @@ export function WordPressConnect({ onConnected }: { /** The plugin said hello: t
           <>
             <CodeBlock code={st.key} title="Your connection key" where="In WordPress: Settings, then Alphaa. Paste it and tap Connect. It is private, and only works for your site." copyLabel="Copy my key" />
             <p className="xs-fine">Someone else runs your site? Send them the plugin and this key. Nothing else is needed.</p>
+            {onResetKey && (
+              <p className="xs-fine">
+                Think someone who shouldn’t have it has this key?{" "}
+                <button type="button" className="xs-wp__link" disabled={resetting} onClick={onResetKey}>{resetting ? "Resetting the key" : "Reset the connection key"}</button>
+              </p>
+            )}
           </>
         )}
       </div>

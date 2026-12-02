@@ -53,6 +53,16 @@ export function maskEmail(email: string | null | undefined): string {
 }
 
 /**
+ * What the owner reads after "Reset the connection key". `told` = the site answered and dropped
+ * the old key (plugin 1.8.1+). Otherwise the site still trusts the old key until it connects again.
+ */
+export function resetKeyMessage(r: { wasConnected: boolean; told: boolean }): string {
+  if (!r.wasConnected) return "I made a new key. Any key copied before today no longer works. Tap Connect my site when you’re ready."
+  if (r.told) return "I made a new key and your site has dropped the old one. Open Settings, then Alphaa in WordPress and tap Connect again, or tap Connect my site here. Until then I can’t publish to your site."
+  return "I made a new key and I no longer use the old one. I couldn’t get your site to drop it, so your site still trusts the old key until you tap Connect my site here, or Connect again in WordPress under Settings, then Alphaa. Do that now."
+}
+
+/**
  * The plugin's own "Connect to Alphaa" button sends the admin here with `back` = their settings
  * screen. It may only go back to a wp-admin page on the site this account is for. Returns the
  * address to send them to (with the code and their state), or null.

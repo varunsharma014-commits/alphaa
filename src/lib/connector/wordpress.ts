@@ -1,4 +1,4 @@
-import { connectionKey, indexNowKey, sign } from "./keys"
+import { indexNowKey, sign, signingKeys } from "./keys"
 import { safeFetch } from "@/lib/safe-fetch"
 import type { AgentSettings } from "@/lib/agent/settings"
 
@@ -14,27 +14,41 @@ export type WpStatus = {
   indexnow: string
 }
 
+/**
+ * One signed request to the plugin. Signed with the key the site holds (lib/connector/keys.ts
+ * signingKeys): the brand's key version, and, for a site connected before CONNECTOR_SECRET was
+ * set, the key from the earlier secret. When it isn't on record which of the two the site holds,
+ * the second is tried after a "bad signature" and the one that worked is remembered on `wp`.
+ */
 export async function wpCall<T>(userId: string, wp: NonNullable<AgentSettings["wp"]>, route: string, body: unknown = {}): Promise<T> {
-  const key = connectionKey(userId)
-  const ts = String(Math.floor(Date.now() / 1000))
   const raw = JSON.stringify(body)
   const base = wp.restUrl.endsWith("/") ? wp.restUrl : `${wp.restUrl}/`
-  const res = await safeFetch(`${base}${route}`, {
-    method: "POST",
-    headers: { "Content-Type": "application/json", "X-Alphaa-Timestamp": ts, "X-Alphaa-Signature": sign(key, ts, raw) },
-    body: raw,
-    signal: AbortSignal.timeout(20_000),
-  })
-  const data = (await res.json().catch(() => ({}))) as T & { message?: string }
-  if (!res.ok) throw new Error(data?.message || `WordPress answered ${res.status}`)
-  return data
+  const keys = signingKeys(userId, wp)
+  for (let i = 0; ; i++) {
+    const ts = String(Math.floor(Date.now() / 1000))
+    const res = await safeFetch(`${base}${route}`, {
+      method: "POST",
+      headers: { "Content-Type": "application/json", "X-Alphaa-Timestamp": ts, "X-Alphaa-Signature": sign(keys[i].key, ts, raw) },
+      body: raw,
+      signal: AbortSignal.timeout(20_000),
+    })
+    const data = (await res.json().catch(() => ({}))) as T & { message?: string; code?: string }
+    if (res.status === 401 && data?.code === "alphaa_sig" && i + 1 < keys.length) continue
+    if (!res.ok) throw new Error(data?.message || `WordPress answered ${res.status}`)
+    if (keys.length > 1 && wp.legacy !== keys[i].legacy) {
+      wp.legacy = keys[i].legacy
+      const { saveAgentSettings } = await import("@/lib/agent/settings")
+      await saveAgentSettings(userId, { wp }).catch(() => null)
+    }
+    return data
+  }
 }
 
-/** Tell Bing (and every IndexNow engine) a URL changed. Bing's index feeds ChatGPT search. */
-export async function pingIndexNow(userId: string, siteUrl: string, urls: string[]): Promise<boolean> {
+/** Tell Bing (and every IndexNow engine) a URL changed. Bing's index feeds ChatGPT search. `legacy` = the site's `wp.legacy`. */
+export async function pingIndexNow(userId: string, siteUrl: string, urls: string[], legacy = false): Promise<boolean> {
   try {
     const host = new URL(siteUrl).host
-    const key = indexNowKey(userId)
+    const key = indexNowKey(userId, legacy)
     const res = await fetch("https://api.indexnow.org/indexnow", {
       method: "POST",
       headers: { "Content-Type": "application/json; charset=utf-8" },

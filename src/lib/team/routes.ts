@@ -63,6 +63,7 @@ export const ROUTE_POLICY: Entry[] = [
   entry("POST", "/api/connect/script", "connect"), // "Check it's installed" for the custom-site script
   entry("POST", "/api/connect/visit", "create"), // visit beacon
   entry("POST", "/api/connect/wp/hello", "create"), // plugin handshake (key-signed)
+  entry("POST", "/api/connect/wp/key", "connect"), // "Reset the connection key": the site has to connect again
   entry("POST", "/api/connect/wp/push", "publish"),
   entry("POST", "/api/connect/wp/undo", "publish"),
   entry("POST", "/api/content-gaps", "create"),

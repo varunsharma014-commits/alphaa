@@ -7,7 +7,15 @@ export type AgentSettings = {
   weeklyEmail?: boolean
   webPersonEmail?: string
   /** WordPress connector, set when the plugin checks in with its key. */
-  wp?: { siteUrl: string; restUrl: string; version: string; connectedAt: string; lastSeenAt?: string }
+  wp?: {
+    siteUrl: string; restUrl: string; version: string; connectedAt: string; lastSeenAt?: string
+    /** The key version the site holds (= `wpKey.v` when it connected; none = 0). */
+    keyV?: number
+    /** true = the site still holds a key made from the earlier server secret (lib/connector/keys.ts); none = not on record yet. */
+    legacy?: boolean
+  }
+  /** WordPress connection key version: goes up by one each time the owner taps "Reset the connection key". None = 0, the key every site got before resets existed. */
+  wpKey?: { v: number; at: string }
   bingPlacesDone?: string // ISO date the owner said it's done
   appleConnectDone?: string
   reviewLink?: string // owner-supplied fallback when Google doesn't return one

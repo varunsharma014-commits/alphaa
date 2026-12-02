@@ -12,7 +12,7 @@ function alphaa_uninstall_site() {
   $options = array(
     'alphaa_key', 'alphaa_account', 'alphaa_schema', 'alphaa_schema_prev', 'alphaa_llms', 'alphaa_llms_prev',
     'alphaa_robots', 'alphaa_changes', 'alphaa_indexnow', 'alphaa_meta', 'alphaa_sitemap', 'alphaa_headers',
-    'alphaa_tracking', 'alphaa_tracking_prev', 'alphaa_visits',
+    'alphaa_tracking', 'alphaa_tracking_prev', 'alphaa_visits', 'alphaa_reset',
   );
   foreach ($options as $o) delete_option($o);
   delete_transient('alphaa_activated');

@@ -50,6 +50,8 @@ export function WebsiteView() {
   const [loading, setLoading] = useState(true)
   const [error, setError] = useState<string | null>(null)
   const [disconnecting, setDisconnecting] = useState(false)
+  const [resetting, setResetting] = useState(false)
+  const [wpRound, setWpRound] = useState(0) // a key reset starts the WordPress steps over with the new key
   const [picking, setPicking] = useState(false)
   const [shopFor, setShopFor] = useState(false)
   // Sites not on the four platforms: the Alphaa script (lib/connector/script.ts).
@@ -110,6 +112,36 @@ export function WebsiteView() {
     }
   }
 
+  // WordPress only: a new connection key (POST /api/connect/wp/key). The old key stops working
+  // and the site has to connect again, so the connect steps open right after.
+  async function resetKey() {
+    if (!(await confirm({
+      title: "Reset the connection key?",
+      text: "Do this if someone who shouldn’t have it may have copied your key. I make a new key and the old one stops working. Your site stays as it is, but I can’t publish to it until you tap Connect again in the plugin.",
+      confirmLabel: "Reset the key",
+      danger: true,
+    }))) return
+    setResetting(true)
+    setError(null)
+    try {
+      const r = await fetch("/api/connect/wp/key", { method: "POST" })
+      const d = (await r.json().catch(() => null)) as { message?: string; error?: string } | null
+      if (!r.ok) { setError(d?.error ?? "I couldn’t reset the key just now. Nothing changed. Try again in a minute."); return }
+      setConnectError(null)
+      setConnectNote(d?.message ?? "I made a new key. Tap Connect my site to connect again.")
+      setPaid([])
+      setCustom(false)
+      setShopFor(false)
+      setWp(true)
+      setWpRound((n) => n + 1)
+      await load()
+    } catch {
+      setError("I couldn’t reset the key just now. Nothing changed. Try again in a minute.")
+    } finally {
+      setResetting(false)
+    }
+  }
+
   const choose = (p: Platform) => {
     setCustom(false)
     setShopFor(false)
@@ -119,7 +151,7 @@ export function WebsiteView() {
     window.location.href = startHref(p, undefined, from)
   }
   // The plugin said hello: show the connection, and the first check I ran on the site.
-  const wpConnected = useCallback(() => { setPaid(["site"]); setPicking(false); void load() }, [load])
+  const wpConnected = useCallback(() => { setPaid(["site"]); setPicking(false); setConnectNote(null); void load() }, [load])
   const backBar = from && (connected || script?.live) ? (
     <div className="xs-back"><Button variant="primary" href={paid.length ? `${from}${from.includes("?") ? "&" : "?"}payoff=${paid.join(",")}` : from}>Back to where I was</Button></div>
   ) : null
@@ -156,7 +188,7 @@ export function WebsiteView() {
         )}
       </div>
       {shopFor && shopForm}
-      {wp && <WordPressConnect onConnected={wpConnected} />}
+      {wp && <WordPressConnect key={wpRound} onConnected={wpConnected} onResetKey={() => void resetKey()} resetting={resetting} />}
     </div>
   )
 
@@ -186,6 +218,7 @@ export function WebsiteView() {
               <div className="xs-row">
                 <Button size="sm" onClick={() => setPicking((v) => !v)}>{picking ? "Hide the options" : "Reconnect or switch"}</Button>
                 <Button size="sm" variant="ghost" loading={disconnecting} onClick={() => void disconnect()}>Disconnect</Button>
+                {connected.platform === "wordpress" && <Button size="sm" variant="ghost" loading={resetting} onClick={() => void resetKey()}>Reset the connection key</Button>}
               </div>
             </ConnectionCard>
             {picking && (
@@ -224,7 +257,7 @@ export function WebsiteView() {
                 ))}
               </div>
               {shopFor && shopForm}
-              {wp && <WordPressConnect onConnected={wpConnected} />}
+              {wp && <WordPressConnect key={wpRound} onConnected={wpConnected} onResetKey={() => void resetKey()} resetting={resetting} />}
             </div>
           </>
         ) : (
