@@ -165,5 +165,17 @@ test-wp-connect, test-meta-callbacks, test-meta-insights, test-team. The plugin 
   the signed `forget` route, key versions and "Reset the connection key". `CONNECTOR_SECRET` is set
   on Railway; keys made with the old secret stay accepted and 1.8.1 re-keys itself.
   Not run: WooCommerce installed, multisite uninstall, plugins before 1.8.0 against the new server.
+- **Wix**: code built and live (dashboard page, install with no dead end, Wix Billing, webhooks;
+  docs/wix-app-market-submission.md). In the Dev Center (app 35414b9a-4b0b-4441-aead-0b8dba40802b):
+  dashboard page extension "Alphaa dashboard" → `https://alphaa.app/wix/dashboard` (route `alphaa`),
+  permission "Manage Your App" added to the 5 already there (Manage Blog, Media Manager, Manage SEO
+  Settings, Read Members, Read site/business/email details), 7 webhooks → `/api/webhooks/wix`
+  (App Installed, App Removed, Paid Plan Purchased, Paid Plan Changed, Paid Plan Auto Renewal
+  Cancelled, Plan Reactivated, Plan Transferred). Railway `WIX_PUBLIC_KEY` set (a public key).
+  Tested on "Dev site 1 (Blank)": the page renders inside the Wix dashboard ("You've added Alphaa.
+  One step left.") and App Installed was delivered with SUCCESS. NOT done: "Finish setting up"
+  with a fresh Alphaa login, a site with a blog, pricing plans (Starter/Pro) and payout account,
+  the 7 listing blockers (release a version, images, company info, 3 contact emails + phone,
+  category, keywords), reviewer login, video.
 - **Legal name**: Shopify and the site say "9629033 Canada INC"; older Meta/LinkedIn docs say
   "18355355 Canada Inc.". Varun picks one.

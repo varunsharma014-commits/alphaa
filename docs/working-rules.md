@@ -138,7 +138,8 @@ Varun to do:
     email + code, send the form; then put the new client id and secret on Railway.
   - Webflow: two signed-out new-account installs; new video; resubmit.
   - WordPress: real wordpress.org username, then submit plugin 1.8.1.
-  - Wix: see docs/wix-app-market-submission.md.
+  - Wix: pricing plans + payout account, finish-setup test with a fresh login on a site with a
+    blog, listing blockers, video (docs/wix-app-market-submission.md; Dev Center setup is done).
 - Claude may do dashboard work in Varun's signed-in Chrome (Varun, 2026-12-02: "its a lot faster
   this way"); Varun does final submissions, uploads, codes and secrets.
 
