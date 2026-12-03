@@ -84,3 +84,4 @@
 2026-12-02 18:10 ET | cloud-pm | 0 live, 0 sameAs, report written (mac reported 11:40, stopped at BBB test-run stop)
 2026-12-03 10:20 ET | cloud-am | 6 login checks + 5 check jobs + 2 Gmail drafts for Mac, 2 new targets, 0 pitches (all press rows already drafted)
 2026-12-03 11:53 ET | mac | 0 submitted, 1 blocked (Crunchbase Cloudflare "verify your session" check = test-run stop at login check 1; everything else not reached), 0 drafts
+2026-12-03 18:10 ET | cloud-pm | 0 live, 0 sameAs, report written (mac reported 11:53, stopped at Crunchbase bot check)

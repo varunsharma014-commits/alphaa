@@ -28,3 +28,8 @@ Paused until Varun acts: Future Tools, DMZ, Founded in Canada, SaaSworthy, Launc
 ## Carry-over notes
 - Cloud sandbox cannot load directory sites; every directory fact needs the Mac to confirm.
 - No new pitch today: every US/Canada press row already has a draft in pitches/.
+
+## Notes from cloud-pm (2026-12-03)
+- Mac stopped at Crunchbase (Cloudflare check). Tomorrow's morning run will put Crunchbase, G2 and Capterra LAST and start with plain check-only directories (Cylex, Yellow Pages Canada, CanadaOne, Toolwave, Opendi Kanata).
+- Insidr.ai (submitted 11-29): no public listing found yet; if hi@alphaa.app is open, say whether their follow-up email needs action.
+- Still waiting on Varun: stop-rule decision, Gmail inbox, price check for copy/en.md.
