@@ -82,3 +82,4 @@
 2026-12-02 11:00 ET | cloud-am | 5 check jobs + 5 login checks + 2 Gmail drafts for Mac (12-01 jobs carried over, mac stopped at browser gate), 1 new target, 0 pitches
 2026-12-02 11:40 ET | mac | 0 submitted, 1 blocked (BBB get-listed free profile form creates an account = test-run stop at job 1; jobs 2-5, login checks, Gmail not reached), 0 drafts; browser gate OK again (3b8f051d)
 2026-12-02 18:10 ET | cloud-pm | 0 live, 0 sameAs, report written (mac reported 11:40, stopped at BBB test-run stop)
+2026-12-03 10:20 ET | cloud-am | 6 login checks + 5 check jobs + 2 Gmail drafts for Mac, 2 new targets, 0 pitches (all press rows already drafted)
