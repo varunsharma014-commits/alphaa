@@ -197,6 +197,7 @@ import { meta as vsZiptieMeta, Body as VsZiptieBody } from "./alphaa-vs-ziptie"
 import { meta as crawlerLogsMeta, Body as CrawlerLogsBody } from "./ai-crawlers-in-server-logs"
 import { meta as aiSearchOptGuideMeta, Body as AiSearchOptGuideBody } from "./ai-search-optimization-guide"
 import { meta as flooringMeta, Body as FlooringBody } from "./how-flooring-companies-get-recommended-by-ai"
+import { meta as localSeoAiMeta, Body as LocalSeoAiBody } from "./local-seo-for-ai-search"
 
 // Registry of blog posts. To add a post: create a new module in this folder
 // exporting `meta` + `Body`, then add it here.
@@ -399,6 +400,7 @@ export const POSTS: Post[] = [
   { meta: crawlerLogsMeta, Body: CrawlerLogsBody },
   { meta: aiSearchOptGuideMeta, Body: AiSearchOptGuideBody },
   { meta: flooringMeta, Body: FlooringBody },
+  { meta: localSeoAiMeta, Body: LocalSeoAiBody },
 ]
 
 // Every post's hero / og:image is its generated colour-system title cover
