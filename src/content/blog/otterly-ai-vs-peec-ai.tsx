@@ -10,7 +10,7 @@ export const meta: PostMeta = {
     "Otterly AI is the cheaper way to start and bundles page audits, Peec AI goes deeper on analytics for teams, and neither one writes or publishes the fix.",
   date: "2026-10-05",
   updated: "2026-11-18",
-  readMins: 9,
+  readMins: 7,
   tag: "Comparison",
   kind: "comparison",
   keyphrase: "otterly ai vs peec ai",

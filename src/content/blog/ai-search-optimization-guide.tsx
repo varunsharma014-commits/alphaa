@@ -996,7 +996,7 @@ Sitemap: https://www.example.com/sitemap.xml`}</code>
         across many questions and weeks instead of reacting to a single reply.
       </p>
 
-      <h3>Do Google reviews affect AI recommendations?</h3>
+      <h2>Do Google reviews affect AI recommendations?</h2>
       <p>
         Reviews are public text about your business that assistants can read when they search, and for local
         questions they often reflect what reviewers say. None of the four companies publishes how much weight
@@ -1004,21 +1004,21 @@ Sitemap: https://www.example.com/sitemap.xml`}</code>
         replies.
       </p>
 
-      <h3>What if an AI assistant says something wrong about my business?</h3>
+      <h2>What if an AI assistant says something wrong about my business?</h2>
       <p>
         Find where the wrong fact comes from, usually an old directory, an outdated page or an inconsistent listing,
         and correct the source. Then make the right fact clear on your own website and in structured data. Changes
         show up only after the corrected sources are recrawled.
       </p>
 
-      <h3>Does AI search optimization work for businesses without a website?</h3>
+      <h2>Does AI search optimization work for businesses without a website?</h2>
       <p>
         Partly. Your Google listing, Bing Places, directories and reviews can all get you named. But a website is
         where you control the full, detailed answers, and it is what assistants link to as a source, so a simple,
         accurate site with clear service pages makes a large difference.
       </p>
 
-      <h3>Can I do AI search optimization in a few hours a month?</h3>
+      <h2>Can I do AI search optimization in a few hours a month?</h2>
       <p>
         The one-time fixes, such as robots.txt, listings and structured data, can be done in a few focused
         sessions. The ongoing parts, weekly checks across four AIs and new answer-first content, take steady time

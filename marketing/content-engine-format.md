@@ -62,7 +62,7 @@ thorough post that runs long is fine.
 - Every statistic must come from the **"Verified stats bank"** in `marketing/content-engine.md`, quoted with its source and year. Never invent, round up or "estimate" numbers. If a stat is not in the bank, leave it out or describe it qualitatively.
 - Competitor details only from the competitor's own site, with "as of <Month YYYY>".
 - Never claim Alphaa is "#1", "the best", or that anything guarantees rankings, recommendations or timelines. Alphaa improves public signals; it cannot edit an AI model.
-- Alphaa facts: Starter $99/mo, Pro $199/mo, Full Service $299/mo, month to month, no free trial (the free 60-second check at `/start` instead), 23-point check, asks ChatGPT, Gemini, Claude and Perplexity weekly. Brand is always spelled **Alphaa**.
+- Alphaa facts: Starter $99/mo (AI search only), Pro $499/mo (everything except ads), Growth $799/mo (adds ads; early access waitlist, no checkout), annual billing 15% off, month to month, no free trial (the free 60-second check at `/start` instead), 23-point check, asks ChatGPT, Gemini, Claude and Perplexity weekly. Brand is always spelled **Alphaa**.
 
 ## 5. File template (copy, then fill every field)
 
