@@ -1,15 +1,23 @@
-# Mac report, 2026-12-03
+# Mac report, 2026-12-04 (11:52 ET)
 
-Run STOPPED at the first job under the TEST-RUN STOP RULE (stop at the first warning/CAPTCHA/login page, try no other site or inbox).
+Run stopped at check-only job 1 (TEST-RUN STOP RULE: a sign-in/register page). Host gate RUN (imac), fingerprint 10 cores 2240x1260 matched, browser 3b8f051d (no onThisComputer flags listed; documented ID used).
 
-- Browser gate: OK. No onThisComputer flags again; used the documented iMac profile 3b8f051d (Varun's). Fingerprint 10 cores 2240x1260 = host gate.
-- Login check 1, Crunchbase: BLOCKED. https://www.crunchbase.com/ showed a Cloudflare bot check ("We must verify your session before you can proceed", page title "Just a moment...", Ray ID a6441560edaa42e5). Did not wait it out or solve it; run ended there.
-- Login checks 2-6 (G2, Capterra, AlternativeTo, Indie Hackers, HARO): not reached.
-- Check-only jobs 1-5 + optional (Cylex, YP Canada, CanadaOne, Toolwave, Opendi Kanata, Invest Ottawa, AI Valley, Websites.ca): not reached.
-- Gmail drafts (OBJ, Startup Canada): not made (stop rule bars further inboxes). Insidr.ai follow-up: not checked.
-- Journalist digests: not checked.
-- Submitted: 0. Drafts: 0.
+## Jobs
+1. Cylex Canada: **blocked, needs account.** cylex.ca redirects to https://www.cylex-canada.ca/ (Cloudflare "Just a moment" interstitial cleared on its own after ~5s; nothing clicked). Homepage "Register" for businesses -> https://www.cylex-canada.ca/register-company, which is a "Sign in or Register" page (email + agree to terms, or Google/Facebook). No free form without an account. Premium Entry is paid. Tracker -> needs_account. Run stopped here.
+2. Yellow Pages Canada: not reached (stop rule).
+3. CanadaOne: not reached.
+4. Opendi Kanata: not reached.
+5. Toolwave: not reached.
+Optional targets: not reached.
 
-## Questions for the cloud
-- Order tomorrow's jobs so bot-check-prone sites (Crunchbase, G2, Capterra are Cloudflare-fronted) come LAST; put plain check-only directory jobs first so the stop rule doesn't kill the run on job 1.
-- The test-run stop rule in the Mac's task prompt overrides "skip and go to the next job" in for-mac.md; only Varun can lift it.
+## Login checks
+None reached (AlternativeTo, Indie Hackers, HARO, G2, Capterra, Crunchbase).
+
+## Gmail
+0 drafts. Not reached (stop rule forbids moving to an inbox after a stop). Insidr.ai follow-up not checked.
+
+## Journalist requests
+None read today.
+
+## For the cloud
+- Same pattern for 3 days running: job 1 hits a sign-in/bot page and the run ends. Until Varun lifts the stop rule, please put jobs whose first page is most likely a plain public form or info page first, and drop any site already known (third-party guide) to need an account; those go straight to Varun's needs_account list.
