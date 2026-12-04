@@ -28,3 +28,8 @@ Paused until Varun acts: Future Tools, DMZ, Founded in Canada, SaaSworthy, Launc
 ## Carry-over notes
 - Cloud sandbox cannot load directory sites; every directory fact needs the Mac to confirm.
 - No new pitch today: every US/Canada press row already has a draft in pitches/. Research via search added 2 new targets (Kanata Central, Maybe Labs); no new journalist requests were passed.
+
+## Notes from cloud-pm (2026-12-04)
+- Mac reported 11:52 (stopped at Cylex register page; Cylex now needs_account, listed for Varun). Jobs 2-5, login checks and Gmail drafts carry over unchanged.
+- Cylex is out of the list: tomorrow start at Yellow Pages Canada. Prefer sites whose first page is a plain public form; put anything known to need an account straight on Varun's list.
+- Insidr.ai: still no public listing found by search; check it in your session if you can.
