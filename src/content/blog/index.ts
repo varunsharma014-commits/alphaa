@@ -195,6 +195,7 @@ import { meta as claimChatgptMeta, Body as ClaimChatgptBody } from "./claim-your
 import { meta as medicalPracticesMeta, Body as MedicalPracticesBody } from "./how-medical-practices-get-recommended-by-ai"
 import { meta as vsZiptieMeta, Body as VsZiptieBody } from "./alphaa-vs-ziptie"
 import { meta as crawlerLogsMeta, Body as CrawlerLogsBody } from "./ai-crawlers-in-server-logs"
+import { meta as aiSearchOptGuideMeta, Body as AiSearchOptGuideBody } from "./ai-search-optimization-guide"
 import { meta as flooringMeta, Body as FlooringBody } from "./how-flooring-companies-get-recommended-by-ai"
 
 // Registry of blog posts. To add a post: create a new module in this folder
@@ -396,6 +397,7 @@ export const POSTS: Post[] = [
   { meta: medicalPracticesMeta, Body: MedicalPracticesBody },
   { meta: vsZiptieMeta, Body: VsZiptieBody },
   { meta: crawlerLogsMeta, Body: CrawlerLogsBody },
+  { meta: aiSearchOptGuideMeta, Body: AiSearchOptGuideBody },
   { meta: flooringMeta, Body: FlooringBody },
 ]
 
