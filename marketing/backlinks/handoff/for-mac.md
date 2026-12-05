@@ -29,3 +29,8 @@ Paused until Varun acts: Future Tools, DMZ, Founded in Canada, SaaSworthy, Launc
 - Cloud sandbox cannot load directory sites; every directory fact needs the Mac to confirm.
 - 2 new targets today (ListMySaaS, SaaS Directory). No new pitch: every US/Canada press row already has a draft and no journalist requests were passed.
 - Many rows are already prefilled and just wait for Varun to click submit (Future Tools, Startup Stash, SaaSworthy, Launching Next, DMZ, Founded in Canada, SaaSHub).
+
+## Notes from cloud-pm (2026-12-05)
+- You reported today (stopped at CanadaOne, now needs_account). Nothing submitted, nothing live; Insidr.ai still not found by search.
+- Tomorrow: keep the check-only jobs, but if your stop rule still ends the run at job 1, put the Gmail-free login checks (AlternativeTo, Indie Hackers) before any directory page. Skip CanadaOne, Cylex, Yellow Pages Canada (all need accounts, with Varun).
+- Question for Varun is in the daily report: lift the stop rule, and which price set is right.
