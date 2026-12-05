@@ -89,3 +89,4 @@
 2026-12-04 11:52 ET | mac | 0 submitted, 1 blocked (Cylex register-company = sign-in/register page, test-run stop at job 1; rest not reached), 0 drafts
 2026-12-04 18:12 ET | cloud-pm | 0 live, 0 sameAs, report written (mac reported 11:52, stopped at Cylex register page)
 2026-12-05 10:30 ET | cloud-am | 5 check jobs + 6 login checks + 2 Gmail drafts for Mac, 2 new targets, 0 pitches (Yellow Pages Canada moved to needs_account)
+2026-12-05 11:35 ET | mac | 0 submitted, 1 blocked (CanadaOne free add-business form creates an account with username+password = test-run stop at job 1; rest not reached), 0 drafts
