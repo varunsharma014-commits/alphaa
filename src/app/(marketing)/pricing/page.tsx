@@ -50,10 +50,10 @@ export default function PricingPage() {
         <Section center>
           <ServicePills />
           <p className="v3-muted" style={{ fontSize: 15, margin: "0 auto 18px" }}>
-            Search marketing agencies often charge $1,000+ a month. Your marketing agent starts at <b style={{ color: "var(--v-fg)" }}>$99</b>.
+            Search marketing agencies often charge $1,000+ a month. Your marketing agent starts at <b style={{ color: "var(--v-fg)" }}>$299</b>.
           </p>
           <h1 className="v3-h1">
-            All your marketing.<br /><span className="v3-blue">AI search from $99/month.</span>
+            All your marketing.<br /><span className="v3-blue">AI search from $299/month.</span>
           </h1>
           <p className="v3-lede">Starter gets you named by ChatGPT, Gemini, Claude and Perplexity. Pro is everything except ads: social media, Google listing posts, review replies, email and lead tracking. Growth adds Google and Meta ads (early access). Month to month, or 15% off billed yearly. No contracts, no technical skills needed.</p>
           <p style={{ fontSize: 15, margin: "14px auto 0", maxWidth: "60ch" }}><b>90-day AI Visibility Guarantee:</b> {GUARANTEE_LINE}</p>

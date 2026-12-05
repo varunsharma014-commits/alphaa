@@ -7,7 +7,7 @@ export const meta: PostMeta = {
   description:
     "Alphaa vs Trakkr compared from each company's own pages: prices, AI models, how fixes ship, and which one fits a brand team or a local business owner.",
   subtitle:
-    "Trakkr is a $100-a-month AI visibility platform that tracks eight AI models daily and ships approved fixes for brands and agencies, while Alphaa is a $99-a-month agent that runs AI search for one local business, with Google posts and review replies on Pro.",
+    "Trakkr is a $100-a-month AI visibility platform that tracks eight AI models daily and ships approved fixes for brands and agencies, while Alphaa is a $299-a-month agent that runs AI search for one local business, with Google posts and review replies on Pro.",
   date: "2026-11-22",
   updated: "2026-11-22",
   readMins: 8,
@@ -18,7 +18,7 @@ export const meta: PostMeta = {
     "Trakkr lists Growth at $100 a month, Scale at $500 and a done-for-you Managed service at $2,500, as of November 2026.",
     "Trakkr checks ChatGPT, Claude, Gemini, Perplexity, Grok, DeepSeek, Meta AI and Google AI Overviews daily on every plan.",
     "Both products draft site fixes and ship them to WordPress, Shopify or Webflow only after you approve them.",
-    "Alphaa costs $99, $499 or $799 a month and adds blog posts for one business, plus Google Business Profile posts and review replies from Pro.",
+    "Alphaa costs $299, $599 or $999 a month and adds blog posts for one business, plus Google Business Profile posts and review replies from Pro.",
     "Trakkr fits brand, ecommerce and agency teams; Alphaa fits local business owners who want their marketing run for them.",
   ],
   sources: [
@@ -53,7 +53,7 @@ export function Body() {
       <p>
         <strong>Short answer:</strong> Alphaa vs Trakkr is closer than most comparisons, because both draft fixes and
         ship them after approval. Trakkr tracks eight AI models daily for brands and agencies from $100 a month. Alphaa
-        asks ChatGPT, Gemini, Claude and Perplexity weekly about one local business from $99, and also handles Google posts
+        asks ChatGPT, Gemini, Claude and Perplexity weekly about one local business from $299, and also handles Google posts
         and review replies on Pro.
       </p>
 
@@ -119,12 +119,12 @@ export function Body() {
             <tr>
               <td>Entry price</td>
               <td>Growth $100/mo, or $83/mo billed yearly</td>
-              <td>Starter $99/mo, month to month</td>
+              <td>Starter $299/mo, month to month</td>
             </tr>
             <tr>
               <td>Higher plans</td>
               <td>Scale $500/mo (10 brands), Enterprise custom, Managed $2,500/mo</td>
-              <td>Pro $499/mo, Growth $799/mo (early access)</td>
+              <td>Pro $599/mo, Growth $999/mo (early access)</td>
             </tr>
             <tr>
               <td>AI models</td>
@@ -168,8 +168,8 @@ export function Body() {
 
       <h2>How much does Trakkr cost compared with Alphaa?</h2>
       <p>
-        The entry prices are almost identical, $100 a month for Trakkr Growth against $99 for Alphaa Starter, so the
-        decision rests on what each price includes rather than on the number. They diverge sharply above the entry
+        Trakkr starts lower, $100 a month for Trakkr Growth against $299 for Alphaa Starter, so the
+        decision rests on what each price includes. They diverge further above the entry
         tier.
       </p>
       <p>
@@ -181,10 +181,10 @@ export function Body() {
         free 90-day plan, and the page says larger brands start from $6,000.
       </p>
       <p>
-        Alphaa Starter is $99 a month for one location: weekly checks on four assistants, website fixes and two
-        AI-optimized blog posts a month. Pro at $499 adds social media posts, Google Business Profile posts, review
+        Alphaa Starter is $299 a month for one location: weekly checks on four assistants, website fixes and four
+        AI-optimized blog posts a month. Pro at $599 adds social media posts, Google Business Profile posts, review
         replies, email and lead tracking, more blog posts, up to three locations and competitor benchmarking. Growth at
-        $799, in early access, adds Google and Meta ads for one ad account when ads open. The full list is on the{" "}
+        $999, in early access, adds Google and Meta ads for one ad account when ads open. The full list is on the{" "}
         <Link href="/pricing">pricing page</Link>, and our guide to{" "}
         <Link href="/blog/how-much-does-aeo-cost">how much AEO costs</Link> puts both against agencies.
       </p>

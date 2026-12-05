@@ -81,7 +81,7 @@ export function Body() {
             <tr>
               <td><strong>Typical cost</strong></td>
               <td>$1,000–$3,000 / month</td>
-              <td>$99 / month</td>
+              <td>$299 / month</td>
             </tr>
             <tr>
               <td><strong>What you get</strong></td>
@@ -120,7 +120,7 @@ export function Body() {
         <li>
           <strong>It&apos;s a different playbook.</strong> Schema markup, an llms.txt, a consistent Google
           Business Profile, FAQ content, and not blocking AI crawlers — these move AI visibility, and most
-          agencies aren&apos;t set up to do them at $99-scale, automatically.
+          agencies aren&apos;t set up to do them at $299-scale, automatically.
         </li>
       </ul>
 

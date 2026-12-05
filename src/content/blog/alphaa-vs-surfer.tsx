@@ -5,7 +5,7 @@ export const meta: PostMeta = {
   slug: "alphaa-vs-surfer",
   title: "Alphaa vs Surfer: Which AI Visibility Tool Fits? (2026)",
   description:
-    "Surfer is a content and AI visibility platform from $49 a month billed yearly; Alphaa is a $99 AI agent for one business. Price, engines and fit, compared.",
+    "Surfer is a content and AI visibility platform from $49 a month billed yearly; Alphaa is a $299 AI agent for one business. Price, engines and fit, compared.",
   subtitle:
     "Surfer suits a content team that wants an SEO writing editor and AI visibility tracking in one platform, while Alphaa suits an owner who wants four assistants checked weekly and approved fixes published for them.",
   date: "2026-10-27",
@@ -18,7 +18,7 @@ export const meta: PostMeta = {
     "Surfer's plans cost $49, $82, $99, $182 and $299 a month billed yearly, as listed on its pricing page in October 2026.",
     "Surfer's Standard plan tracks 25 prompts weekly in ChatGPT only; its AI Search Analytics, Pro and Peace of Mind plans track five engines daily.",
     "Claude is not listed as a tracked engine on any Surfer plan in its pricing table.",
-    "Alphaa costs $99, $499 or $799 a month, asks ChatGPT, Gemini, Claude and Perplexity weekly, and publishes fixes the owner approves.",
+    "Alphaa costs $299, $599 or $999 a month, asks ChatGPT, Gemini, Claude and Perplexity weekly, and publishes fixes the owner approves.",
     "Surfer fits a team that writes and optimizes content itself; Alphaa fits a business owner with no marketer.",
   ],
   sources: [
@@ -45,7 +45,7 @@ export function Body() {
         <strong>Short answer:</strong> In Alphaa vs Surfer, Surfer is the content team&apos;s platform: an SEO
         writing editor, page audits and AI visibility tracking across up to five AI engines, from $49 a month billed
         yearly. Alphaa is an AI agent for one business that checks ChatGPT, Gemini, Claude and Perplexity weekly and
-        publishes the fixes the owner approves, from $99 a month.
+        publishes the fixes the owner approves, from $299 a month.
       </p>
       <p>
         Both products respond to the same shift: buyers now ask AI assistants which company to choose, and a business
@@ -92,7 +92,7 @@ export function Body() {
 
       <h2>How much do Alphaa and Surfer cost?</h2>
       <p>
-        Surfer&apos;s plans cost $49 to $299 a month billed yearly, and Alphaa costs $99, $499 or $799 a month, month
+        Surfer&apos;s plans cost $49 to $299 a month billed yearly, and Alphaa costs $299, $599 or $999 a month, month
         to month. Surfer prices by documents, tracked prompts and features; Alphaa prices by business and location.
         Here is what each publishes, as of 27 October 2026.
       </p>
@@ -133,17 +133,17 @@ export function Body() {
             </tr>
             <tr>
               <td>Alphaa Starter</td>
-              <td>$99/mo, month to month</td>
-              <td>1 location, weekly checks on four assistants, 2 AI-optimized blog posts a month, website fixes</td>
+              <td>$299/mo, month to month</td>
+              <td>1 location, weekly checks on four assistants, 4 AI-optimized blog posts a month, website fixes</td>
             </tr>
             <tr>
               <td>Alphaa Pro</td>
-              <td>$499/mo, month to month</td>
-              <td>Up to 3 locations, 4 blog posts a month, 4 profile posts a week, social posts, review replies, email and lead tracking, competitor benchmarking</td>
+              <td>$599/mo, month to month</td>
+              <td>Up to 3 locations, 8 blog posts a month, 4 profile posts a week, social posts, review replies, email and lead tracking, competitor benchmarking</td>
             </tr>
             <tr>
               <td>Alphaa Growth</td>
-              <td>$799/mo, early access</td>
+              <td>$999/mo, early access</td>
               <td>Everything in Pro, plus Google and Meta ads for 1 ad account when ads open</td>
             </tr>
           </tbody>
@@ -209,7 +209,7 @@ export function Body() {
             <tr>
               <td>Entry price with AI tracking</td>
               <td>$82/mo billed yearly</td>
-              <td>$99/mo, month to month</td>
+              <td>$299/mo, month to month</td>
             </tr>
             <tr>
               <td>Assistants tracked</td>
@@ -314,7 +314,7 @@ export function Body() {
       <h3>Is Surfer cheaper than Alphaa?</h3>
       <p>
         Surfer&apos;s cheapest plan with AI tracking, AI Search Analytics, is $82 a month billed yearly, which is less
-        than Alphaa&apos;s $99. That plan does not include Surfer&apos;s content documents, and Alphaa bills month to
+        than Alphaa&apos;s $299. That plan does not include Surfer&apos;s content documents, and Alphaa bills month to
         month and includes the drafting and publishing.
       </p>
 

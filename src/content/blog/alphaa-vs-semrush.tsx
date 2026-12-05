@@ -5,7 +5,7 @@ export const meta: PostMeta = {
   slug: "alphaa-vs-semrush",
   title: "Alphaa vs Semrush: AI Agent vs SEO Suite (2026)",
   description:
-    "Semrush is an SEO suite that tracks AI visibility from $139 a month. Alphaa is a $99 AI agent that publishes the fixes. Prices, engines and who does the work.",
+    "Semrush is an SEO suite that tracks AI visibility from $139 a month. Alphaa is a $299 AI agent that publishes the fixes. Prices, engines and who does the work.",
   subtitle:
     "Semrush shows a marketer what AI search says and leaves the fixing to them, while Alphaa checks the same answers for one business and drafts and publishes the fixes itself.",
   date: "2026-10-06",
@@ -16,7 +16,7 @@ export const meta: PostMeta = {
   keyphrase: "alphaa vs semrush",
   takeaways: [
     "Semrush bundles AI visibility into its SEO plans from $139 a month billed monthly, and sells a standalone AI Visibility Toolkit at $99 a month per domain billed annually.",
-    "Alphaa is $99 a month for Starter, $499 for Pro and $799 for Growth (early access), month to month, for one business.",
+    "Alphaa is $299 a month for Starter, $599 for Pro and $999 for Growth (early access), month to month, for one business.",
     "Semrush tracks Google AI Mode and AI Overviews, which Alphaa does not; Alphaa tracks Claude, which Semrush does not list.",
     "Semrush reports and recommends; the publishing is still your team's job. Alphaa drafts the fix and publishes it once you approve.",
     "A marketing team with an SEO on staff gets more from Semrush; an owner with no marketer gets more from Alphaa.",
@@ -45,7 +45,7 @@ export function Body() {
       <p>
         <strong>Short answer:</strong> Semrush is a research and reporting suite for marketers that now tracks how
         your brand appears in AI search, from $139 a month. Alphaa is an AI agent for one business that checks the
-        same AI answers weekly and then writes and publishes the fixes with your approval, from $99 a month. Pick
+        same AI answers weekly and then writes and publishes the fixes with your approval, from $299 a month. Pick
         Semrush if someone on your team will act on reports; pick Alphaa if nobody will.
       </p>
       <p>
@@ -100,7 +100,7 @@ export function Body() {
 
       <h2>How much do Alphaa and Semrush cost?</h2>
       <p>
-        Semrush starts at $139 a month billed monthly and Alphaa starts at $99 a month, but the plans are shaped
+        Semrush starts at $139 a month billed monthly and Alphaa starts at $299 a month, but the plans are shaped
         so differently that the entry prices mislead. Here is what each company publishes, as of 6 October 2026.
       </p>
       <div className="table-wrap">
@@ -140,17 +140,17 @@ export function Body() {
             </tr>
             <tr>
               <td>Alphaa Starter</td>
-              <td>$99/mo, month to month</td>
+              <td>$299/mo, month to month</td>
               <td>1 business: weekly checks on 4 engines, 23-point site check, drafted fixes you approve</td>
             </tr>
             <tr>
               <td>Alphaa Pro</td>
-              <td>$499/mo, month to month</td>
+              <td>$599/mo, month to month</td>
               <td>Multiple locations, competitor comparison, auto-publish for blog posts, social posts, Google posts, review replies, email and lead tracking</td>
             </tr>
             <tr>
               <td>Alphaa Growth</td>
-              <td>$799/mo, early access</td>
+              <td>$999/mo, early access</td>
               <td>Everything in Pro, plus Google and Meta ads for 1 ad account when ads open</td>
             </tr>
           </tbody>
@@ -348,7 +348,7 @@ export function Body() {
 
       <h3>Is Alphaa cheaper than Semrush?</h3>
       <p>
-        On entry price, yes: Alphaa starts at $99 a month, month to month, while Semrush&apos;s cheapest plan is
+        On entry price, no: Alphaa starts at $299 a month, month to month, while Semrush&apos;s cheapest plan is
         $139 a month billed monthly and its $99 AI Visibility Toolkit is billed annually. The products include very
         different things, so compare what you would actually use.
       </p>

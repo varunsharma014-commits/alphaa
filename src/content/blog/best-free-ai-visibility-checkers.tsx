@@ -273,7 +273,7 @@ export function Body() {
         local and small-business customers ask, so it does not depend on your brand already having search demand.
       </p>
       <p>
-        It is a starting point, not a dashboard. The paid plans, from $99 a month, repeat the questions weekly, run a
+        It is a starting point, not a dashboard. The paid plans, from $299 a month, repeat the questions weekly, run a
         23-point check of what the assistants can read on your site, and draft the fixes, such as FAQ pages,
         structured data and Google Business Profile posts, for you to approve before anything goes live. There is no
         free trial of the paid plan. You can{" "}

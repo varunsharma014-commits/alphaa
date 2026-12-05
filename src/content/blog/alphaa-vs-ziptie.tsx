@@ -7,7 +7,7 @@ export const meta: PostMeta = {
   description:
     "Alphaa vs ZipTie compared from each company's own pages: pay-per-prompt pricing, the 7 engines tracked, Claude coverage, content drafts and who publishes them.",
   subtitle:
-    "ZipTie is a pay-per-prompt AI search tracker covering seven Google, Bing and AI engines for brands and agencies, while Alphaa is a $99-a-month agent that writes and publishes AI search fixes for one business.",
+    "ZipTie is a pay-per-prompt AI search tracker covering seven Google, Bing and AI engines for brands and agencies, while Alphaa is a $299-a-month agent that writes and publishes AI search fixes for one business.",
   date: "2026-12-02",
   updated: "2026-12-02",
   readMins: 8,
@@ -18,7 +18,7 @@ export const meta: PostMeta = {
     "ZipTie has no fixed tiers: you pay per prompt, per cadence and per engine, at about a cent a check, as of December 2026.",
     "ZipTie tracks ChatGPT, Gemini, Perplexity, Google AI Overviews, Google AI Mode, Bing AI Mode and Bing AI Overview, but not Claude.",
     "ZipTie's Content Generation add-on drafts pieces, and its product page says it never publishes to your site.",
-    "Alphaa costs $99, $499 or $799 a month and asks ChatGPT, Gemini, Claude and Perplexity about one business every week.",
+    "Alphaa costs $299, $599 or $999 a month and asks ChatGPT, Gemini, Claude and Perplexity about one business every week.",
     "Pick ZipTie for flexible, cheap tracking across many brands; pick Alphaa when nobody has time to make the changes.",
   ],
   sources: [
@@ -55,7 +55,7 @@ export function Body() {
         <strong>Short answer:</strong> Alphaa vs ZipTie is a choice between a tracker you build to measure and an agent
         that does the work. ZipTie charges per prompt and per engine to show how seven AI search surfaces describe a
         brand, for teams and agencies. Alphaa asks ChatGPT, Gemini, Claude and Perplexity about one business weekly and
-        publishes approved fixes, from $99.
+        publishes approved fixes, from $299.
       </p>
 
       <p>
@@ -116,7 +116,7 @@ export function Body() {
             <tr>
               <td>Starting point</td>
               <td>Presets from $25.65, $340.20 and $1,647.00 a month</td>
-              <td>Starter $99, Pro $499, Growth $799 (early access) a month</td>
+              <td>Starter $299, Pro $599, Growth $999 (early access) a month</td>
             </tr>
             <tr>
               <td>AI engines</td>
@@ -175,9 +175,9 @@ export function Body() {
         are not refunded.
       </p>
       <p>
-        Alphaa is $99 a month for Starter, $499 for Pro and $799 for Growth (early access), month to month, with
+        Alphaa is $299 a month for Starter, $599 for Pro and $999 for Growth (early access), month to month, with
         ChatGPT, Gemini, Claude and Perplexity included in each. Starter covers AI search: the weekly checks, website
-        fixes and two blog posts a month. Pro adds Google Business Profile posts, review replies and social posts. The
+        fixes and four blog posts a month. Pro adds Google Business Profile posts, review replies and social posts. The
         full breakdown is on the <Link href="/pricing">pricing page</Link>, and our guide to{" "}
         <Link href="/blog/how-much-does-aeo-cost">how much AEO costs</Link> sets tools, agents and agencies side by
         side. If all you need is cheap, flexible tracking, ZipTie will usually cost less. The Alphaa price buys the work

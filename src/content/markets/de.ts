@@ -60,7 +60,7 @@ export const market: Market = {
       "Pro, {pro} im Monat: alles aus Starter, dazu Social-Media-Beiträge, mit einem Tippen bereit, Beiträge fürs Google Unternehmensprofil, Antworten auf Bewertungen, E-Mails an frühere Kunden und Lead-Tracking, für bis zu 3 Standorte",
       "Growth, {growth} im Monat (Early Access): alles aus Pro, dazu Google- und Meta-Anzeigen für 1 Werbekonto, sobald Anzeigen starten, und {adaccount} im Monat je weiteres Werbekonto. Early Access beitreten: Berechnet wird noch nichts.",
       "Ein kurzes Wochenbriefing, jede Änderung mit einem Tipp freigegeben",
-      "Monatlich kündbar, online in einer Minute. 7 Tage Geld zurück auf die erste Abbuchung.",
+      "Monatlich kündbar, online in einer Minute. 30 Tage Geld zurück auf die erste Abbuchung.",
       "Nennt Sie in den ersten 90 Tagen keine KI, ist der nächste Monat kostenlos.",
     ],
     priceCta: "Jetzt starten: {starter}/Monat",
@@ -73,7 +73,7 @@ export const market: Market = {
       },
       {
         q: "Was kostet das?",
-        a: "Starter kostet {starter} im Monat (KI-Suche). Pro kostet {pro} im Monat, mit Google-Beiträgen, Antworten auf Bewertungen, Social Media, E-Mail und Lead-Tracking für bis zu 3 Standorte. Growth kostet {growth} im Monat (Early Access): alles aus Pro, dazu Google- und Meta-Anzeigen für 1 Werbekonto, sobald Anzeigen starten; jedes weitere Werbekonto kostet {adaccount} im Monat. Monatlich online in einer Minute kündbar, 7 Tage Geld zurück auf die erste Abbuchung. Der Check auf dieser Seite ist kostenlos.",
+        a: "Starter kostet {starter} im Monat (KI-Suche). Pro kostet {pro} im Monat, mit Google-Beiträgen, Antworten auf Bewertungen, Social Media, E-Mail und Lead-Tracking für bis zu 3 Standorte. Growth kostet {growth} im Monat (Early Access): alles aus Pro, dazu Google- und Meta-Anzeigen für 1 Werbekonto, sobald Anzeigen starten; jedes weitere Werbekonto kostet {adaccount} im Monat. Monatlich online in einer Minute kündbar, 30 Tage Geld zurück auf die erste Abbuchung. Der Check auf dieser Seite ist kostenlos.",
       },
       {
         q: "Muss ich mich mit Marketing auskennen?",

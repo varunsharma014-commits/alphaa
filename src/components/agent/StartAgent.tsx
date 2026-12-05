@@ -16,7 +16,7 @@ import type { IdentifyResult } from "@/app/api/scan/identify/route"
 import { BRAND } from "@/lib/brand"
 import { localPrice } from "@/lib/local-price"
 import { PLAN_PRICES } from "@/lib/constants"
-import { GUARANTEE_LINE } from "@/lib/offer-copy"
+import { GUARANTEE_LINE, REFUND_LINE } from "@/lib/offer-copy"
 import { GROWTH_ON_SALE } from "@/lib/growth"
 import type { Snapshot } from "@/lib/scan-snapshot"
 import { NURTURE_DE_FINE, NURTURE_EU_FINE, NURTURE_NOTICE, NURTURE_OPTIN_LABEL, visitorConsentRegion } from "@/lib/nurture-consent"
@@ -77,6 +77,7 @@ const CHECKOUT = "#checkout"
 
 // Same promise as the homepage hero (lib/... cron/guarantee enforces it). Shown wherever the price is.
 const GUARANTEE = GUARANTEE_LINE
+const REFUND = REFUND_LINE
 
 /** Opening lines for a local market page (/de, /fr…): the rest of the
  *  conversation is still English. */
@@ -85,12 +86,12 @@ export type StartGreet = { lines: string[]; ask: string; hint: string; idleHint:
 /** Plans the agent conversation can sell (/onboarding?plan=…). */
 export type AgentPlan = "starter" | "pro" | "growth"
 const PLAN_LINE: Record<AgentPlan, string> = {
-  starter: "Starter plan: I get you named by ChatGPT, Gemini, Claude and Perplexity. I check what they say every week, fix your website and write 2 blog posts a month, so more customers find you and you get your time back.",
+  starter: "Starter plan: I get you named by ChatGPT, Gemini, Claude and Perplexity. I check what they say every week, fix your website and write 4 blog posts a month, so more customers find you and you get your time back.",
   pro: "Pro plan: everything except ads. I write your social media too, 3 branded posts a week, post to your Google listing, reply to your reviews, write your customer emails and put them in your email platform (Klaviyo, Mailchimp, Brevo…) ready to send, and show which calls and forms your marketing brought in, for up to 3 locations. With Autopilot on, work goes out on its own after a stop window of up to 3 days; with it off, each item waits for your OK.",
   growth: "Growth plan (early access): everything in Pro, plus I build and tune your Google or Meta ads for 1 ad account when ads open. Nothing spends until you approve it.",
 }
 
-/** "$499 a month. Month to month." or, billed yearly (USD only), "$424 a month, billed yearly ($5,090 a year)." */
+/** "$599 a month. Month to month." or, billed yearly (USD only), "$509 a month, billed yearly ($6,110 a year)." */
 function priceText(plan: AgentPlan, annual: boolean): string {
   if (!annual) return `${localPrice(plan)} a month. Month to month.`
   const p = PLAN_PRICES[plan]
@@ -113,6 +114,7 @@ function greeting(mode: StartMode, name?: string, greet?: StartGreet, embedded =
           ...(PLAN_LINE[plan] ? [{ kind: "text" as const, text: PLAN_LINE[plan] }] : []),
           { kind: "text", text: priceText(plan, annual), big: true },
           { kind: "text", text: `${GUARANTEE} Cancel online in a minute, no contract. I start the day you say go.` },
+          { kind: "text", text: REFUND },
           { kind: "cta", chip: { label: "Get started →", action: { type: "link", href: CHECKOUT }, primary: true } },
         ],
         "greet"
@@ -432,6 +434,7 @@ export function StartAgent({
       ...(plan.length ? [{ kind: "receipt", title: "What I’d fix first", sub: `${plan.length} things`, items: plan } as Block] : []),
       ...(PLAN_LINE[buyPlan] ? [{ kind: "text", text: PLAN_LINE[buyPlan] } as Block] : []),
       { kind: "text", text: `${PLAN_NAME[buyPlan]}: ${priceText(buyPlan, annual)} ${GUARANTEE} Cancel online in a minute, no contract.` },
+      { kind: "text", text: REFUND },
       { kind: "cta", chip: { label: "Get started →", action: { type: "link", href: hireHref(scanId) }, primary: true } },
     ], "ask")
   }
@@ -467,6 +470,7 @@ export function StartAgent({
       { kind: "receipt", title: "What I’d do this week", sub: "on Pro", items },
       { kind: "text", text: "You choose how it goes out. With Autopilot on, finished work goes out on its own, with up to 3 days to stop anything first. With it off, each item waits for your OK." },
       { kind: "text", text: `Pro is ${localPrice("pro")} a month, month to month, or 15% off billed yearly. ${GUARANTEE} Cancel online in a minute.` },
+      { kind: "text", text: REFUND },
       { kind: "cta", chip: { label: "Hire your agent →", action: { type: "link", href: proHref(scanId) }, primary: true } },
       { kind: "text", text: `Only want AI search? Starter is ${localPrice()} a month.` },
       { kind: "chips", items: [{ label: `Starter, AI search only: ${localPrice()}/mo`, action: { type: "link", href: `/signup?plan=starter_monthly&scan=${scanId}` } }, growth] },
@@ -793,6 +797,7 @@ export function StartAgent({
         agent([
           { kind: "text", text: `Done. The full report is on its way to ${email}.` },
           { kind: "text", text: `${priceText(buyPlan, annual)} ${GUARANTEE} Cancel online in a minute.` },
+          { kind: "text", text: REFUND },
           { kind: "cta", chip: { label: "Get started →", action: { type: "link", href: hireHref(scan.id) }, primary: true } },
           {
             kind: "chips",

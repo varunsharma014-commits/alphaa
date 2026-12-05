@@ -90,7 +90,7 @@ export const playbooks: Playbook[] = [
     owner: OWNER_BASE,
     timeline: [
       { when: "Week 1", items: ["Puts the 20 questions to ChatGPT, Gemini, Claude and Perplexity and lists who gets named instead", "Checks the firm's name, address, phone and hours on the directories AI reads", "Drafts structured data (schema) for the firm and each attorney, and an llms.txt file"] },
-      { when: "Month 1", items: ["Publishes the first case-type pages and 4 blog posts, each answering one question people ask AI", "Drafts 4 Google posts a week and replies to every new review", "Turns on lead tracking so calls and form sends from the website are counted"] },
+      { when: "Month 1", items: ["Publishes the first case-type pages and 8 blog posts, each answering one question people ask AI", "Drafts 4 Google posts a week and replies to every new review", "Turns on lead tracking so calls and form sends from the website are counted"] },
       { when: "Month 3", items: ["Adds a page for each city or neighbourhood the firm serves", "Rewrites the pages AI still skips, based on what the named firms publish", "Shows which questions moved from \"names someone else\" to \"names you\""] },
     ],
     plan: { name: "Pro", price: P.pro, why: "Injury clients search locally and read reviews, so the firm needs the Google posts, review replies and lead tracking that start on Pro, not only the AI-search work on Starter.", alt: `Growth (${P.growth}, early access) adds Google or Meta ads once ads open; nothing spends until the firm approves a budget.` },
@@ -185,7 +185,7 @@ export const playbooks: Playbook[] = [
       { when: "Month 1", items: ["Publishes 2 buying-guide posts that answer what shoppers ask AI", "Rewrites ingredient and skin-type details as readable text", "Adds a plain shipping and returns page"] },
       { when: "Month 3", items: ["Covers the next questions AI answers without the brand", "Updates pages where AI still names other brands", "Moves to Pro if social posts and emails to past customers are next"] },
     ],
-    plan: { name: "Starter", price: P.starter, why: "The first job is getting named in AI answers, which is what Starter covers: weekly checks, website fixes and 2 posts a month.", alt: `Pro (${P.pro}) adds 3 social posts a week and emails that bring past customers back.` },
+    plan: { name: "Starter", price: P.starter, why: "The first job is getting named in AI answers, which is what Starter covers: weekly checks, website fixes and 4 posts a month.", alt: `Pro (${P.pro}) adds 3 social posts a week and emails that bring past customers back.` },
     measure: ["Which AIs name the brand for each shopper question", "Traffic from AI assistants and Search Console clicks to the new guides, once connected", "Orders the brand sees in Shopify (Alphaa doesn't claim them)"],
   },
   {
@@ -229,7 +229,7 @@ export const playbooks: Playbook[] = [
     owner: [...OWNER_BASE, "Supplies listing photos for open-house posts; the agent never uses photos from other sites."],
     timeline: [
       { when: "Week 1", items: ["Asks the four AIs the town-by-town questions buyers ask", "Checks the team's details on the profiles and directories AI reads", "Drafts schema for the team and each agent"] },
-      { when: "Month 1", items: ["Publishes the first town guides and 4 blog posts", "4 Google posts and 3 social posts a week", "A monthly email to past clients who agreed to hear from the team"] },
+      { when: "Month 1", items: ["Publishes the first town guides and 8 blog posts", "4 Google posts and 3 social posts a week", "A monthly email to past clients who agreed to hear from the team"] },
       { when: "Month 3", items: ["A page for every town the team covers", "Updates guides where AI still names portals only", "Lead tracking shows which pages bring calls and form sends"] },
     ],
     plan: { name: "Pro", price: P.pro, why: "Up to 3 locations, Google posts, social and past-client emails are all on Pro, and referrals from past clients are the team's biggest source.", alt: `Growth (${P.growth}, early access) adds Google or Meta ads when ads open.` },
@@ -321,7 +321,7 @@ export const playbooks: Playbook[] = [
     owner: [...OWNER_BASE, "Snaps a job photo now and then; the agent uses only the owner's own photos."],
     timeline: [
       { when: "Week 1", items: ["Asks the four AIs the emergency and cost questions", "Finds every place the hours or phone number differ", "Drafts schema with the real service area and hours"] },
-      { when: "Month 1", items: ["Town pages for the service area and 4 blog posts", "4 Google posts a week, review replies every night", "Lead tracking counts calls from the listing and the website"] },
+      { when: "Month 1", items: ["Town pages for the service area and 8 blog posts", "4 Google posts a week, review replies every night", "Lead tracking counts calls from the listing and the website"] },
       { when: "Month 3", items: ["Seasonal pages before winter and summer rushes", "Updates pages where AI still names directories", "Shows which towns and questions bring calls"] },
     ],
     plan: { name: "Pro", price: P.pro, why: "For a call-driven business, Google posts, review replies and call tracking on Pro do the heavy lifting.", alt: `Growth (${P.growth}, early access) adds Google or Meta ads once ads open; budgets never spend without approval.` },
@@ -413,10 +413,10 @@ export const playbooks: Playbook[] = [
     owner: ["Answers the few facts only the team knows (pricing tiers, integrations) the first time the agent asks.", ...OWNER_BASE.slice(0, 2)],
     timeline: [
       { when: "Week 1", items: ["Asks the four AIs 10 buyer questions and lists the tools they name", "Finds facts AI can't read (pricing behind a demo form, integrations in images)", "Drafts software structured data and an llms.txt file"] },
-      { when: "Month 1", items: ["2 posts a month: a comparison page and a buyer's guide", "Plain-text pricing and integrations pages", "Website fixes so AI crawlers can read the site"] },
+      { when: "Month 1", items: ["4 posts a month, starting with a comparison page and a buyer's guide", "Plain-text pricing and integrations pages", "Website fixes so AI crawlers can read the site"] },
       { when: "Month 3", items: ["Covers the next questions AI answers without the product", "Updates comparisons as competitors change their pages", "Moves to Pro if LinkedIn posts and nurture emails are next"] },
     ],
-    plan: { name: "Starter", price: P.starter, why: "Getting named in AI answers to buyer questions is Starter's job: weekly checks, website fixes and 2 posts a month.", alt: `Pro (${P.pro}) adds 3 social posts a week (LinkedIn included), 4 posts a month and emails to past leads.` },
+    plan: { name: "Starter", price: P.starter, why: "Getting named in AI answers to buyer questions is Starter's job: weekly checks, website fixes and 4 posts a month.", alt: `Pro (${P.pro}) adds 3 social posts a week (LinkedIn included), 8 posts a month and emails to past leads.` },
     measure: ["Which AIs name the product for each buyer question", "Trial or demo sign-ups the team sees from AI and search traffic (Alphaa doesn't claim them)", "Search Console clicks to comparison and pricing pages, once connected"],
   },
 ]

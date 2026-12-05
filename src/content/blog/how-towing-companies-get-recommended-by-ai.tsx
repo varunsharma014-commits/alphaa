@@ -274,7 +274,7 @@ export function Body() {
         FAQ answers, LocalBusiness structured data, Google Business Profile posts and replies to reviews.
       </p>
       <p>
-        Plans start at $99 a month, month to month, and approved changes publish to WordPress, Shopify or Webflow
+        Plans start at $299 a month, month to month, and approved changes publish to WordPress, Shopify or Webflow
         through <Link href="/integrations">Alphaa&apos;s integrations</Link>, or go to your web person as written
         changes. Alphaa cannot make an assistant recommend you, and nobody honest can promise that, but it shows where
         your public information is missing or inconsistent. Start with the{" "}

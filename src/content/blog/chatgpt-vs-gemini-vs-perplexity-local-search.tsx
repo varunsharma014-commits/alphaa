@@ -315,7 +315,7 @@ export function Body() {
       </ul>
       <p>
         If you&apos;d rather have it handled, Alphaa is an AI agent that keeps working to get local businesses
-        recommended by all four engines. It starts at $99/month, month to month. There&apos;s no free trial,
+        recommended by all four engines. It starts at $299/month, month to month. There&apos;s no free trial,
         and no honest provider can promise rankings. You&apos;ll see what changes, engine by engine.
       </p>
     </div>

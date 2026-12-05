@@ -64,8 +64,8 @@ function offerView(key: OfferKey, reason: ReasonKey, o: { plan: string | null; i
     key,
     title: "Move down to Starter",
     text: o.shopifyUrl
-      ? `Starter is $${PLAN_PRICES.starter.monthly} a month: the weekly AI checks, website fixes and 2 blog posts a month. You switch plans in ${o.store ?? "Shopify"}.`
-      : `Starter is $${PLAN_PRICES.starter.monthly} a month: the weekly AI checks, website fixes and 2 blog posts a month. Social posts, Google posts, review replies and customer emails stop. The unused part of what you paid comes off your next bills.`,
+      ? `Starter is $${PLAN_PRICES.starter.monthly} a month: the weekly AI checks, website fixes and 4 blog posts a month. You switch plans in ${o.store ?? "Shopify"}.`
+      : `Starter is $${PLAN_PRICES.starter.monthly} a month: the weekly AI checks, website fixes and 4 blog posts a month. Social posts, Google posts, review replies and customer emails stop. The unused part of what you paid comes off your next bills.`,
     cta: o.shopifyUrl ? `Change plan in ${o.store ?? "Shopify"}` : "Move to Starter",
     price: PLAN_PRICES.starter.monthly,
     url: o.shopifyUrl,

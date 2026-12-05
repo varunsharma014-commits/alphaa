@@ -7,7 +7,7 @@ export const meta: PostMeta = {
   description:
     "HubSpot AEO Grader vs Alphaa, compared from each company's own pages: what the free score measures, HubSpot AEO's $50 plan, and who writes the fixes for you.",
   subtitle:
-    "HubSpot's AEO Grader is a free one-time score of how three AI engines describe a brand, while Alphaa is a $99-a-month agent that checks four assistants weekly and writes the fixes.",
+    "HubSpot's AEO Grader is a free one-time score of how three AI engines describe a brand, while Alphaa is a $299-a-month agent that checks four assistants weekly and writes the fixes.",
   date: "2026-11-02",
   updated: "2026-11-18",
   readMins: 6,
@@ -18,7 +18,7 @@ export const meta: PostMeta = {
     "HubSpot's AEO Grader is a free, one-time brand check that needs no account and scores a brand out of 100.",
     "The Grader checks ChatGPT, Perplexity and Gemini, and weights sentiment most heavily at up to 40 of the 100 points.",
     "HubSpot AEO, the paid tracker, costs $50 a month for 25 prompts across the same three engines, as of November 2026.",
-    "Alphaa costs from $99 a month, asks ChatGPT, Gemini, Claude and Perplexity weekly, and drafts fixes the owner approves.",
+    "Alphaa costs from $299 a month, asks ChatGPT, Gemini, Claude and Perplexity weekly, and drafts fixes the owner approves.",
     "Use the Grader for a free baseline; choose a tracker or an agent depending on who will make the website changes.",
   ],
   sources: [
@@ -47,7 +47,7 @@ export function Body() {
     <div className="article-prose">
       <p>
         <strong>Short answer:</strong> The HubSpot AEO Grader is a free, one-time score of how ChatGPT, Perplexity
-        and Gemini describe a brand, with no account needed. Alphaa is a paid AI agent, from $99 a month, that asks
+        and Gemini describe a brand, with no account needed. Alphaa is a paid AI agent, from $299 a month, that asks
         four assistants about one business every week and drafts the website fixes for the owner to approve. One
         diagnoses; the other does the work.
       </p>
@@ -143,7 +143,7 @@ export function Body() {
               <td>Price</td>
               <td>Free</td>
               <td>$50/mo, or $45/mo billed annually</td>
-              <td>$99, $499 or $799/mo, month to month</td>
+              <td>$299, $599 or $999/mo, month to month</td>
             </tr>
             <tr>
               <td>Account needed</td>
@@ -188,14 +188,14 @@ export function Body() {
 
       <h2>How much does HubSpot AEO cost compared with Alphaa?</h2>
       <p>
-        HubSpot AEO costs $50 a month, or $45 a month paid annually, which is about half the price of Alphaa
-        Starter at $99. The HubSpot plan includes 25 prompts tracked across ChatGPT, Perplexity and Gemini, with
+        HubSpot AEO costs $50 a month, or $45 a month paid annually, which is about a sixth of the price of Alphaa
+        Starter at $299. The HubSpot plan includes 25 prompts tracked across ChatGPT, Perplexity and Gemini, with
         more prompts available to buy and no stated cap. HubSpot says you can start tracking those 25 prompts free
         without a credit card; the page does not say how long the free period lasts. AEO is also included in
         Marketing Hub Pro and Enterprise, which is where HubSpot says content creation tools are built in.
       </p>
       <p>
-        Alphaa costs $99 (Starter), $499 (Pro) or $799 (Growth, early access) a month, month to month, with no free trial.
+        Alphaa costs $299 (Starter), $599 (Pro) or $999 (Growth, early access) a month, month to month, with no free trial.
         Instead there is a <Link href="/start">free 60-second AI check</Link> that shows what ChatGPT, Gemini,
         Claude and Perplexity say about your business today. Full plan details are on the{" "}
         <Link href="/pricing">pricing page</Link>.

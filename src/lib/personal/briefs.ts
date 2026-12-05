@@ -39,8 +39,8 @@ export function leadBrief(day: number, d: Dossier): Brief {
     case 4:
       return {
         day, prefer: ["gap:", "rival:", "google:", "fresh:"],
-        required: ["That is $99 a month."],
-        allowNumbers: [99],
+        required: ["That is $299 a month."],
+        allowNumbers: [299],
         goal: `What I'd do for ${d.business.name} THIS week if they start on Starter, as 2 to 4 bullets of AI-search work (AI checks, website fixes, wrong facts, blog posts) built from their own gaps and rivals (not generic features). Then the price via the required sentence, month to month, cancel any time. Ask them to start.`,
       }
     case 11:
@@ -124,8 +124,8 @@ export function convertBrief(day: ConvertDay, d: Dossier): Brief {
     case 8:
       return {
         day, prefer: ["rival:", "scan:", "fresh:"],
-        required: [guaranteeSentence(d), "That is $99 a month."],
-        allowNumbers: [99],
+        required: [guaranteeSentence(d), "That is $299 a month."],
+        allowNumbers: [299],
         goal: `${start} One concrete fact about a competitor AI names, then the guarantee and the price using the required sentences. Month to month.`,
       }
     case 12:
@@ -172,7 +172,7 @@ export function buildConvertFallback(day: ConvertDay, d: Dossier, cta: NurtureCo
       blocks: [
         p("Nobody controls what ChatGPT says. Anyone who promises you a top spot is guessing."),
         p("What I can do is fix the facts AI reads about you, then check every week to see if it worked."),
-        p(`${guaranteeSentence(d)} That is $99 a month. Month to month.`),
+        p(`${guaranteeSentence(d)} That is $299 a month. Month to month.`),
       ],
     }
   }

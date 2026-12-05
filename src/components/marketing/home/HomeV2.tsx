@@ -11,7 +11,7 @@ import Link from "next/link"
 import "./home-v2.css"
 import { AiAnswers, Autopilot, BrandStudio, CostTable } from "./HomeV2Client"
 import { StartAgent, type StartGreet } from "@/components/agent/StartAgent"
-import { GUARANTEE_LINE } from "@/lib/offer-copy"
+import { GUARANTEE_LINE, REFUND_LINE } from "@/lib/offer-copy"
 import { plans, planHref } from "@/app/(marketing)/pricing/pricing-data"
 import { GROWTH_ON_SALE } from "@/lib/growth"
 import { AUTHOR } from "@/lib/author"
@@ -142,6 +142,7 @@ export function HomeV2() {
         <h2 className="v3-h2">Pick how much I take off your plate.</h2>
         <HomePlans growthMark={<NoteRef n={N.growth} />} />
         <p className="hv-guar">{GUARANTEE_LINE}</p>
+        <p className="v3-fine">{REFUND_LINE}</p>
         <p className="v3-fine"><Link className="v3-link" href="/pricing">Compare all plans ›</Link></p>
       </Section>
     </Frame>

@@ -6,6 +6,7 @@ import { UpgradeButton } from "@/app/(dashboard)/dashboard/upgrade/UpgradeButton
 import { PortalButton } from "./PortalButton"
 import { SHOPIFY_PLAN_KEYS } from "@/lib/connector/shopify-listing"
 import { GrowthWaitlist } from "@/components/common/GrowthWaitlist"
+import { REFUND_LINE } from "@/lib/offer-copy"
 import "./settings.css"
 
 // The Plans page (/dashboard/upgrade): the same three plans as the marketing pricing page,
@@ -176,6 +177,8 @@ export function PlansView({ data }: { data: PlansData }) {
             )
           })}
         </PlanGrid>
+        {/* Our own (Stripe) billing only: a store-billed plan is refunded by the store, not by us. */}
+        {!shopifyUrl && !comped && <p className="xs-fine">{REFUND_LINE}</p>}
       </div>
 
       <SectionHeader title="Compare plans" sub="Everything each plan does for you, side by side." />

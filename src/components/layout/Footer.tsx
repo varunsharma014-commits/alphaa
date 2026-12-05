@@ -68,7 +68,7 @@ export function Footer() {
               alphaa
             </Link>
             <p style={{ maxWidth: 340 }}>
-              Your AI marketing agent. AI search from $99 a month: I work to get you named by ChatGPT, Claude, Gemini and Perplexity. Social media, Google posts, review replies and email come with Pro.
+              Your AI marketing agent. AI search from $299 a month: I work to get you named by ChatGPT, Claude, Gemini and Perplexity. Social media, Google posts, review replies and email come with Pro.
             </p>
             <p style={{ marginTop: 8 }}>{engines.join(" · ")}</p>
             <div className="v3-foot__social">

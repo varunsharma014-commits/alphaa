@@ -184,7 +184,7 @@ async function main() {
     const B = "https://alphaa.app/dashboard/settings/billing"
     const notice = (n: { preview: string; paragraphs: string[]; button?: { label: string; url: string } | null; after?: string | null }) => r(NoticeEmail, { preview: n.preview, firstName: "James", paragraphs: n.paragraphs, button: n.button, after: n.after })
     for (const step of [3, 7]) {
-      const n = rc.dunningCopy(step, { business: "CoolAir Pro", amount: "$499.00", updateUrl: B })
+      const n = rc.dunningCopy(step, { business: "CoolAir Pro", amount: "$599.00", updateUrl: B })
       out.push({ group: "Billing and keeping customers", name: `Payment reminder: day ${step}`, when: `${step} days after a failed payment that is still unpaid (hourly retention cron). Day 0 is the "Payment failed" email above`, to: "The account owner", cadence: "Once per failed payment", kind: "payment", unsub: "None (billing)", subject: n.subject, source: "api/cron/retention → lib/retention/run.ts → emails/NoticeEmail.tsx", html: await notice(n) })
     }
     {
@@ -274,7 +274,7 @@ async function main() {
   internal("Growth early access request", "Someone joins the Growth early-access list (once per new address)", "Once per new address", "Growth early access: CoolAir Pro", "lib/growth-waitlist.ts", "james@coolairpro.com asked to join Growth early access (CoolAir Pro).\nFrom: pricing page, yearly billing\nAccount: sample\n\nNobody is charged until ads open. Reply to this email to answer them.")
   internal("First paying customer in a new market", "The first paid plan through a country page (e.g. alphaa.app/fr)", "Once per market", "First paying customer in France: time to translate", "webhooks/stripe", "CoolAir Pro (james@coolairpro.com) just became the first paying customer through alphaa.app/fr.\n\nReminder you asked for (2026-10-30): now translate the scan report, the weekly briefing and the customer emails for France. Until then this customer gets them in English.")
   internal("Setup fee paid (retired product)", "The old $149 setup fee is paid. Not on sale any more; the code path remains", "Per payment", "Setup PAID — CoolAir Pro", "webhooks/stripe", "CoolAir Pro (james@coolairpro.com) paid the setup fee.\n\nSLA: Install and verify within 2 business days.\nWebsite: coolairpro.com")
-  internal("Guarantee credit to issue (Shopify)", "A Shopify-billed store qualifies for the 90-day guarantee", "Once per store", "Action: issue a $499 Shopify app credit to coolair.myshopify.com", "lib/guarantee.ts", "james@coolairpro.com (coolair.myshopify.com) qualified for the 90-day AI Visibility Guarantee. Issue a one-month app credit of $499 in the Shopify Partner Dashboard within 5 business days.")
+  internal("Guarantee credit to issue (Shopify)", "A Shopify-billed store qualifies for the 90-day guarantee", "Once per store", "Action: issue a $599 Shopify app credit to coolair.myshopify.com", "lib/guarantee.ts", "james@coolairpro.com (coolair.myshopify.com) qualified for the 90-day AI Visibility Guarantee. Issue a one-month app credit of $599 in the Shopify Partner Dashboard within 5 business days.")
 
   // ── Write the gallery ──────────────────────────────────────────────────────
   const capShort = (k: Kind) => (rules.isTransactional(k) ? (k === "internal" ? "Internal: not capped" : "Transactional: always sent") : k === "briefing" ? "1 per person per 5 days + shared 20h cap" : "Shared cap: 1 per inbox per 20h, 1 of this kind per day")

@@ -307,7 +307,7 @@ export function Body() {
       <p>
         Alphaa can check what ChatGPT, Gemini, Claude and Perplexity say about your centre every week and draft fixes
         such as program pages and FAQ answers for you to approve. It works with WordPress, Shopify and Webflow, and
-        plans start at $99 a month; see the <Link href="/pricing">pricing page</Link>.
+        plans start at $299 a month; see the <Link href="/pricing">pricing page</Link>.
       </p>
     </div>
   )

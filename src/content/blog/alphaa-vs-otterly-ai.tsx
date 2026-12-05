@@ -7,7 +7,7 @@ export const meta: PostMeta = {
   description:
     "Alphaa vs Otterly AI compared from each company's own pages: price, prompts, engines, page audits, and who writes the fixes for a small business or a team.",
   subtitle:
-    "Otterly AI is a monitoring and audit platform from $29 a month that tells a marketer what to fix, while Alphaa is a $99-a-month agent that drafts and publishes the fixes for one business.",
+    "Otterly AI is a monitoring and audit platform from $29 a month that tells a marketer what to fix, while Alphaa is a $299-a-month agent that drafts and publishes the fixes for one business.",
   date: "2026-11-01",
   updated: "2026-11-18",
   readMins: 7,
@@ -18,7 +18,7 @@ export const meta: PostMeta = {
     "Otterly AI lists Lite at $29 a month for 15 prompts, Standard at $189 for 100 and Premium at $489 for 400, as of November 2026.",
     "Otterly AI's core plans track ChatGPT, Google AI Overviews, Perplexity and Microsoft Copilot; Gemini, AI Mode and Claude are paid add-ons.",
     "Otterly AI audits pages and suggests fixes, but its pages do not say it writes or publishes them to your site.",
-    "Alphaa costs $99, $499 or $799 a month and asks ChatGPT, Gemini, Claude and Perplexity about one business every week.",
+    "Alphaa costs $299, $599 or $999 a month and asks ChatGPT, Gemini, Claude and Perplexity about one business every week.",
     "Pick Otterly AI to monitor many prompts or brands yourself; pick Alphaa when nobody has time to make the changes.",
   ],
   sources: [
@@ -45,7 +45,7 @@ export function Body() {
         <strong>Short answer:</strong> Alphaa vs Otterly AI is a choice between a monitoring platform and an agent
         that does the work. Otterly AI tracks prompts across AI search engines and audits pages from $29 a month,
         leaving the fixes to you. Alphaa asks ChatGPT, Gemini, Claude and Perplexity about one business each week
-        and drafts the fixes for the owner to approve, from $99.
+        and drafts the fixes for the owner to approve, from $299.
       </p>
 
       <p>
@@ -106,12 +106,12 @@ export function Body() {
             <tr>
               <td>Entry price</td>
               <td>Lite $29/mo for 15 prompts</td>
-              <td>Starter $99/mo, month to month</td>
+              <td>Starter $299/mo, month to month</td>
             </tr>
             <tr>
               <td>Higher plans</td>
               <td>Standard $189 (100 prompts), Premium $489 (400), Enterprise custom from 1,000</td>
-              <td>Pro $499, Growth $799 (early access) a month</td>
+              <td>Pro $599, Growth $999 (early access) a month</td>
             </tr>
             <tr>
               <td>Engines included</td>
@@ -150,7 +150,7 @@ export function Body() {
 
       <h2>How much does Otterly AI cost compared with Alphaa?</h2>
       <p>
-        Otterly AI starts lower, at $29 a month for 15 prompts, against Alphaa&apos;s $99, but the two prices buy
+        Otterly AI starts lower, at $29 a month for 15 prompts, against Alphaa&apos;s $299, but the two prices buy
         different things. The Otterly AI price buys measurement and diagnosis. The Alphaa price buys measurement
         plus the drafted changes, which is the part that usually costs the most when you pay a person to do it.
       </p>
@@ -166,7 +166,7 @@ export function Body() {
         all seven engines would pay $29 plus $47 in add-ons, or $76 a month, for 15 prompts.
       </p>
       <p>
-        Alphaa is $99 a month for Starter, $499 for Pro and $799 for Growth (early access), month to month, with ChatGPT,
+        Alphaa is $299 a month for Starter, $599 for Pro and $999 for Growth (early access), month to month, with ChatGPT,
         Gemini, Claude and Perplexity included in each. The full breakdown is on the{" "}
         <Link href="/pricing">pricing page</Link>. If you want to see how these prices sit against the rest of the
         market, our guide to <Link href="/blog/how-much-does-aeo-cost">how much AEO costs</Link> lays out tools,

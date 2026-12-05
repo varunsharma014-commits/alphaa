@@ -98,7 +98,7 @@ export function hasPro(u: { plan: string; email?: string | null }): boolean {
 }
 
 /**
- * Growth plan ($799/mo, early access until ads open): Pro + Google and Meta ads management (ad
+ * Growth plan ($999/mo, early access until ads open): Pro + Google and Meta ads management (ad
  * accounts, campaigns, tuning, ad budget). Email and lead tracking moved down to Pro on
  * 2026-11-26. Comped accounts get it too, so the founder and app reviewers can see every feature.
  */

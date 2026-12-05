@@ -7,7 +7,7 @@ export const meta: PostMeta = {
   description:
     "Alphaa vs Search Atlas compared from each company's own pages: price, AI engines tracked, how OTTO and Alphaa change your site, and who each one suits best.",
   subtitle:
-    "Search Atlas is a full SEO suite whose OTTO agent deploys technical fixes on autopilot from $99 a month, while Alphaa is a $99-a-month agent focused on AI answers that publishes only what the owner approves.",
+    "Search Atlas is a full SEO suite whose OTTO agent deploys technical fixes on autopilot from $99 a month, while Alphaa is a $299-a-month agent focused on AI answers that publishes only what the owner approves.",
   date: "2026-11-03",
   updated: "2026-11-18",
   readMins: 8,
@@ -18,7 +18,7 @@ export const meta: PostMeta = {
     "Search Atlas lists Starter at $99, Growth at $199, Pro at $399 and Agency from $999 a month, as of November 2026.",
     "Search Atlas tracks one unnamed AI provider on Starter and six engines, including Claude and Perplexity, only from the $399 Pro plan.",
     "OTTO runs on autopilot by default and deploys changes itself unless you turn on approval mode.",
-    "Alphaa costs $99, $499 or $799 a month and asks ChatGPT, Gemini, Claude and Perplexity about one business every week.",
+    "Alphaa costs $299, $599 or $999 a month and asks ChatGPT, Gemini, Claude and Perplexity about one business every week.",
     "Pick Search Atlas for a full classic SEO suite or many client sites; pick Alphaa to fix AI answers with owner sign-off.",
   ],
   sources: [
@@ -103,12 +103,12 @@ export function Body() {
             <tr>
               <td>Entry price</td>
               <td>Starter $99/mo, 7-day trial</td>
-              <td>Starter $99/mo, month to month, no trial</td>
+              <td>Starter $299/mo, month to month, no trial</td>
             </tr>
             <tr>
               <td>Higher plans</td>
               <td>Growth $199, Pro $399, Agency from $999 a month</td>
-              <td>Pro $499, Growth $799 (early access) a month</td>
+              <td>Pro $599, Growth $999 (early access) a month</td>
             </tr>
             <tr>
               <td>AI engines tracked</td>
@@ -146,7 +146,7 @@ export function Body() {
 
       <h2>How much does Search Atlas cost compared with Alphaa?</h2>
       <p>
-        Both start at $99 a month, but they buy different things: Search Atlas Starter buys an SEO suite for one
+        Search Atlas starts at $99 a month and Alphaa at $299, and they buy different things: Search Atlas Starter buys an SEO suite for one
         site with one AI provider tracked, while Alphaa Starter buys weekly checks across four AI assistants for one
         business. Search Atlas lists four plans on its pricing page, and only Starter and Growth show a 7-day trial.
         Annual prices are not listed.
@@ -170,14 +170,14 @@ export function Body() {
         </li>
       </ul>
       <p>
-        Alphaa&apos;s plans are Starter at $99, Pro at $499 and Growth at $799 (early access) a month, billed month to month,
+        Alphaa&apos;s plans are Starter at $299, Pro at $599 and Growth at $999 (early access) a month, billed month to month,
         with all four assistants on every plan. There is no free trial; instead, the{" "}
         <Link href="/start">free 60-second AI check</Link> shows what the assistants say about you before you pay.
         Full details are on the <Link href="/pricing">pricing page</Link>.
       </p>
       <p>
         The practical comparison: if you need Claude and Perplexity tracked on Search Atlas, you are on the $399 Pro
-        plan. If you only need those engines watched and acted on for one business, Alphaa covers them from $99. If
+        plan. If you only need those engines watched and acted on for one business, Alphaa covers them from $299. If
         you need keyword research, rank tracking and site audits too, Search Atlas includes them and Alphaa does not.
       </p>
 
@@ -249,7 +249,7 @@ export function Body() {
           cautious.
         </li>
         <li>
-          <strong>You want all four major assistants watched on a $99 budget:</strong> Alphaa.
+          <strong>You want all four major assistants watched on a $299 budget:</strong> Alphaa.
         </li>
         <li>
           <strong>You are a local owner with no marketer:</strong> Alphaa, because it explains each fix in plain

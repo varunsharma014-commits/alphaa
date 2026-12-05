@@ -263,7 +263,7 @@ export function Body() {
       </p>
       <p>
         Alphaa&apos;s <Link href="/start">free 60-second AI check</Link> asks ChatGPT, Gemini, Claude and Perplexity
-        those questions for you. On a paid plan, from $99 a month, the agent repeats the check weekly and drafts fixes
+        those questions for you. On a paid plan, from $299 a month, the agent repeats the check weekly and drafts fixes
         for your website and Google Business Profile, which you approve before anything goes live.
       </p>
 

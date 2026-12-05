@@ -295,7 +295,7 @@ export function Body() {
         Assistants recommend businesses whose services, areas, prices and reviews they can read and confirm. Those
         facts live mostly on your website and on review sites. Alphaa checks what ChatGPT, Gemini, Claude and Perplexity
         say about your business each week, runs a 23-point check of your site, and drafts the fixes, from FAQ pages to
-        structured data, for you to approve before anything is published, from $99 a month. The{" "}
+        structured data, for you to approve before anything is published, from $299 a month. The{" "}
         <Link href="/start">free 60-second AI check</Link> shows where you stand today.
       </p>
 

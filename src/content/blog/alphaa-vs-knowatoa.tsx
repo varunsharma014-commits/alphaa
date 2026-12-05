@@ -5,9 +5,9 @@ export const meta: PostMeta = {
   slug: "alphaa-vs-knowatoa",
   title: "Alphaa vs Knowatoa (2026): AI Visibility Tools Compared",
   description:
-    "Alphaa vs Knowatoa from their own pages: AI engines tracked, plans from $59 and $99, content agents, publishing and which kind of business each one fits best.",
+    "Alphaa vs Knowatoa from their own pages: AI engines tracked, plans from $59 and $299, content agents, publishing and which kind of business each one fits best.",
   subtitle:
-    "Knowatoa is an AI search monitoring platform from $59 a month that tracks up to seven AI services for brands and agencies, while Alphaa is a $99-a-month agent that checks four AI assistants weekly for one business and drafts the fixes for approval.",
+    "Knowatoa is an AI search monitoring platform from $59 a month that tracks up to seven AI services for brands and agencies, while Alphaa is a $299-a-month agent that checks four AI assistants weekly for one business and drafts the fixes for approval.",
   date: "2026-11-20",
   updated: "2026-11-20",
   readMins: 7,
@@ -18,7 +18,7 @@ export const meta: PostMeta = {
     "Knowatoa lists Starter at $59 a month, Growth at $199 a month and custom Enterprise pricing, with a free trial, as of November 2026.",
     "Knowatoa Starter covers ChatGPT, AI Overviews and AI Mode; Growth and Enterprise cover all seven services it monitors.",
     "Knowatoa shares one question limit across unlimited sites on an account, which suits agencies and multi-brand teams.",
-    "Alphaa costs $99, $499 or $799 a month and asks ChatGPT, Gemini, Claude and Perplexity weekly about one business.",
+    "Alphaa costs $299, $599 or $999 a month and asks ChatGPT, Gemini, Claude and Perplexity weekly about one business.",
     "Knowatoa suits marketers who want broad monitoring data; Alphaa suits owners who want the fixes written and approved.",
   ],
   sources: [
@@ -41,7 +41,7 @@ export function Body() {
       <p>
         <strong>Short answer:</strong> Alphaa vs Knowatoa comes down to monitoring breadth versus done-for-you fixes.
         Knowatoa is an AI search monitoring platform from $59 a month that tracks up to seven AI services across
-        unlimited sites. Alphaa is a $99-a-month agent that checks ChatGPT, Gemini, Claude and Perplexity weekly for one
+        unlimited sites. Alphaa is a $299-a-month agent that checks ChatGPT, Gemini, Claude and Perplexity weekly for one
         business and drafts fixes for the owner to approve.
       </p>
 
@@ -101,7 +101,7 @@ export function Body() {
             <tr>
               <td>Starting price</td>
               <td>$59/mo Starter; $199/mo Growth; Enterprise custom</td>
-              <td>$99/mo Starter, month to month</td>
+              <td>$299/mo Starter, month to month</td>
             </tr>
             <tr>
               <td>Trial</td>
@@ -126,7 +126,7 @@ export function Body() {
             <tr>
               <td>Content</td>
               <td>AI article drafts, LinkedIn and Bluesky post drafts</td>
-              <td>2 blog posts a month on Starter, 4 on Pro, plus page fixes</td>
+              <td>4 blog posts a month on Starter, 8 on Pro, plus page fixes</td>
             </tr>
             <tr>
               <td>Approval</td>
@@ -171,7 +171,7 @@ export function Body() {
         calculator.
       </p>
       <p>
-        Alphaa is $99 a month for Starter, $499 for Pro and $799 for Growth (early access), month to month, with all
+        Alphaa is $299 a month for Starter, $599 for Pro and $999 for Growth (early access), month to month, with all
         four assistants checked weekly on every plan. There is no free trial; the{" "}
         <Link href="/start">free 60-second AI check</Link> shows what the assistants say about you before you pay. Full
         plan details are on the <Link href="/pricing">pricing page</Link>.
@@ -240,7 +240,7 @@ export function Body() {
 
       <h3>Is Knowatoa cheaper than Alphaa?</h3>
       <p>
-        Yes, at the entry level: Knowatoa Starter is $59 a month and Alphaa Starter is $99 a month, as of November 2026.
+        Yes, at the entry level: Knowatoa Starter is $59 a month and Alphaa Starter is $299 a month, as of November 2026.
         Knowatoa Starter covers three AI services and monitoring tools, while Alphaa Starter includes four assistants
         plus drafted fixes and publishing for one business.
       </p>

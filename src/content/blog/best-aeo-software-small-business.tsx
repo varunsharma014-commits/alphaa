@@ -17,7 +17,7 @@ export const meta: PostMeta = {
   takeaways: [
     "Listed entry prices for six AEO tools ran from $29 to $139 a month in November 2026.",
     "Most AEO software measures and recommends, so someone on your team still has to make the changes.",
-    "Alphaa drafts fixes and publishes them after owner approval, from $99 a month, for ChatGPT, Gemini, Claude and Perplexity.",
+    "Alphaa drafts fixes and publishes them after owner approval, from $299 a month, for ChatGPT, Gemini, Claude and Perplexity.",
     "Engine coverage varies by plan, so check that the engines your customers use are included at your price.",
     "No AEO tool can guarantee a recommendation, because none of them can edit what an AI model says.",
   ],
@@ -47,7 +47,7 @@ export function Body() {
       <p>
         <strong>Short answer:</strong> The best AEO software for a small business is the tool you will actually act
         on. If nobody on your team can edit the website, look at an agent that writes the fixes, such as Alphaa from
-        $99 a month. If you have a marketer, Otterly.AI or LLMrefs start cheaper and leave the fixes to you.
+        $299 a month. If you have a marketer, Otterly.AI or LLMrefs start cheaper and leave the fixes to you.
       </p>
 
       <p>
@@ -107,8 +107,8 @@ export function Body() {
           <tbody>
             <tr>
               <td>Alphaa</td>
-              <td>Starter $99/mo</td>
-              <td>One location, weekly checks, 2 blog posts a month, 2 Google Business Profile posts a week</td>
+              <td>Starter $299/mo</td>
+              <td>One location, weekly checks, 4 blog posts a month, 2 Google Business Profile posts a week</td>
               <td>ChatGPT, Gemini, Claude, Perplexity</td>
               <td>Alphaa drafts; you approve; it publishes to WordPress, Shopify or Webflow</td>
             </tr>
@@ -166,8 +166,8 @@ export function Body() {
       </p>
       <p>
         Nothing goes live until you approve it. Approved changes publish through the{" "}
-        <Link href="/integrations">WordPress, Shopify and Webflow connections</Link>. It runs month to month at $99,
-        $499 or $799, the last of which (Growth) is in early access.
+        <Link href="/integrations">WordPress, Shopify and Webflow connections</Link>. It runs month to month at $299,
+        $599 or $999, the last of which (Growth) is in early access.
       </p>
       <p>
         The limits matter too. Alphaa does not report on Google AI Overviews, AI Mode or Copilot, so a business that

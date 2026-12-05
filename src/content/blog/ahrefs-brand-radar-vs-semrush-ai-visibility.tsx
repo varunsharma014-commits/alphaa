@@ -307,7 +307,7 @@ export function Body() {
         Alphaa is narrower than both and does the production step. It runs a 23-point check, asks ChatGPT, Gemini,
         Claude and Perplexity about your business weekly, and then drafts and publishes the fixes — pages, FAQ
         content, schema and listing corrections — for you to approve before anything goes live. It publishes into
-        WordPress, Shopify and Webflow. Plans start at $99 a month, month to month, with a free 60-second check at{" "}
+        WordPress, Shopify and Webflow. Plans start at $299 a month, month to month, with a free 60-second check at{" "}
         <Link href="/start">the scan page</Link> instead of a trial.
       </p>
       <p>

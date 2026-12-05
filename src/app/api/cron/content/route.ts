@@ -12,10 +12,10 @@ import { getAgentSettings } from "@/lib/agent/settings"
 import { publishContent } from "@/lib/connector/publish"
 import { originalityGate } from "@/lib/originality"
 
-// Fresh content on the plan's schedule: Starter 2 posts a month (1st, 15th),
-// Pro / Growth 4 (1st, 8th, 15th, 22nd). Each is a draft waiting for the
-// owner's approval in "Posts & Pages" — nothing publishes on its own.
-const DAYS: Record<string, number[]> = { starter: [1, 15], pro: [1, 8, 15, 22] }
+// Fresh content on the plan's schedule (promises changed 2026-12-04): Starter 4 posts a month
+// (1st, 8th, 15th, 22nd), Pro / Growth 8 (1st, 4th, 8th, 11th, 15th, 18th, 22nd, 25th). Each is a
+// draft waiting for the owner's approval in "Posts & Pages" — nothing publishes on its own.
+const DAYS: Record<string, number[]> = { starter: [1, 8, 15, 22], pro: [1, 4, 8, 11, 15, 18, 22, 25] }
 
 export async function GET(req: Request) {
   if (!authorized(req)) return NextResponse.json({ error: "Unauthorized" }, { status: 401 })
@@ -26,7 +26,7 @@ export async function GET(req: Request) {
   void (async () => {
     for (const u of users) {
       asUser(u.id)
-      const already = await db.mockActivity.findFirst({ where: { userId: u.id, type: "post_draft", createdAt: { gte: new Date(Date.now() - 3 * 86_400_000) } } })
+      const already = await db.mockActivity.findFirst({ where: { userId: u.id, type: "post_draft", createdAt: { gte: new Date(Date.now() - 2 * 86_400_000) } } }) // 2 days: Pro's slots are 3 days apart
       if (already) continue
       const user = await db.user.findUnique({ where: { id: u.id } })
       if (!user) continue

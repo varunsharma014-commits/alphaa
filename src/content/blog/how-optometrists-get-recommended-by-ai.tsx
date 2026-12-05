@@ -263,7 +263,7 @@ export function Body() {
       </p>
       <p>
         It works with WordPress, Shopify and Webflow through{" "}
-        <Link href="/integrations">its integrations</Link> and costs from $99 a month. It cannot edit an AI model or
+        <Link href="/integrations">its integrations</Link> and costs from $299 a month. It cannot edit an AI model or
         guarantee a recommendation; it improves the public facts the assistants read.
       </p>
 

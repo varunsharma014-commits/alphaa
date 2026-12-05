@@ -30,9 +30,9 @@ const STUB: Record<string, (empty: boolean) => unknown> = {
 const RETENTION: Record<string, unknown> = {
   start: { ok: true, source: "stripe", plan: "pro", lines: ["14 posts written for you"], kept: ["How your business sounds, learned from your own words", "Your brand colours, logo and rules", "Every week of AI check history"], endsAt: "2026-12-26T00:00:00Z" },
   reason: { ok: true, offers: [
-    { key: "discount", title: "Results take time. Give it a fair run at half price.", text: "AI answers and search change slowly, and I can't promise a date. What I can do is keep working and take 50% off your next 3 months, so you can judge me on a fair run.", cta: "Take 50% off for 3 months", trend: "In my first check AI named you in 2 of 40 answers. In the newest one it was 5 of 40, after 12 weekly checks.", was: 499, now: 250 },
+    { key: "discount", title: "Results take time. Give it a fair run at half price.", text: "AI answers and search change slowly, and I can't promise a date. What I can do is keep working and take 50% off your next 3 months, so you can judge me on a fair run.", cta: "Take 50% off for 3 months", trend: "In my first check AI named you in 2 of 40 answers. In the newest one it was 5 of 40, after 12 weekly checks.", was: 599, now: 300 },
     { key: "pause", title: "Pause for 1 or 2 months", text: "I stop the work and you skip those charges. Your voice, drafts and AI check history stay saved. I start again by myself and email you 3 days before.", cta: "Pause my plan", months: [1, 2] },
-    { key: "downgrade", title: "Move down to Starter", text: "Starter is $99 a month: the weekly AI checks, website fixes and 2 blog posts a month. Social posts, Google posts, review replies and customer emails stop. The unused part of what you paid comes off your next bills.", cta: "Move to Starter", price: 99, url: null },
+    { key: "downgrade", title: "Move down to Starter", text: "Starter is $299 a month: the weekly AI checks, website fixes and 4 blog posts a month. Social posts, Google posts, review replies and customer emails stop. The unused part of what you paid comes off your next bills.", cta: "Move to Starter", price: 299, url: null },
   ] },
   accept: { ok: true, offer: "discount", message: "Done. Your next 3 monthly charges are 50% off. I keep working as usual." },
   cancel: { ok: true, endsAt: "2026-12-26T00:00:00Z", keptDays: 90 },
@@ -59,7 +59,7 @@ function stubFetch(empty: boolean) {
 const plan = (key: "starter" | "pro" | "growth", name: string, m: number, a: number, inc: string | null, f: string[]) => ({ key, name, tagline: `Sample tagline for ${name}.`, monthly: m, annual: a, annualTotal: a * 12, includes: inc, features: f })
 function plansSample(empty: boolean, asked: string | null): PlansData {
   return {
-    plans: [plan("growth", "Growth", 799, 679, "Everything in Pro", ["Sample ads feature", "Sample feature"]), plan("pro", "Pro", 499, 424, "Everything in Starter", ["Sample social feature", "Sample Google feature", "Sample email feature"]), plan("starter", "Starter", 99, 84, null, ["Sample AI search feature", "Sample blog feature", "Sample support"])],
+    plans: [plan("growth", "Growth", 999, 849, "Everything in Pro", ["Sample ads feature", "Sample feature"]), plan("pro", "Pro", 599, 509, "Everything in Starter", ["Sample social feature", "Sample Google feature", "Sample email feature"]), plan("starter", "Starter", 299, 254, null, ["Sample AI search feature", "Sample blog feature", "Sample support"])],
     current: empty ? null : "starter", comped: empty, billedYearly: empty ? null : false, shopifyUrl: null, growthOnSale: false, growthJoined: false, growthCta: "Join early access",
     extraAd: { monthly: 200, annual: 170 }, extraAdsNow: 0, discount: 15, asked: asked === "pro" || asked === "growth" || asked === "starter" ? asked : null,
     compare: [

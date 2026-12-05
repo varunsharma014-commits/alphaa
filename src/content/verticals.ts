@@ -77,7 +77,7 @@ export const VERTICALS: Vertical[] = [
       },
       {
         q: "I already pay a dental marketing agency. Why switch?",
-        a: "Dental agencies typically charge $1,500–$2,500/month. Alphaa starts at $99/month with no contract. Many practices run both for a month, compare what actually got done, then keep whichever is working.",
+        a: "Dental agencies typically charge $1,500–$2,500/month. Alphaa starts at $299/month with no contract. Many practices run both for a month, compare what actually got done, then keep whichever is working.",
       },
       {
         q: "Can you guarantee I show up on ChatGPT?",
@@ -132,7 +132,7 @@ export const VERTICALS: Vertical[] = [
       },
       {
         q: "How is this different from my med spa marketing agency?",
-        a: "Agencies typically charge $1,500–$2,500/month and lock you into a contract. Alphaa starts at $99/month, no contract, and does the work every week. Many med spas run both for a month and compare.",
+        a: "Agencies typically charge $1,500–$2,500/month and lock you into a contract. Alphaa starts at $299/month, no contract, and does the work every week. Many med spas run both for a month and compare.",
       },
       {
         q: "Can you promise I'll be the top recommendation?",
@@ -187,7 +187,7 @@ export const VERTICALS: Vertical[] = [
       },
       {
         q: "I pay a marketing company $1,200/month. Is this the same thing?",
-        a: "Local HVAC retainers typically run $1,000–$1,500/month. Alphaa starts at $99/month with no contract. Run both for a month and keep whichever gets more done.",
+        a: "Local HVAC retainers typically run $1,000–$1,500/month. Alphaa starts at $299/month with no contract. Run both for a month and keep whichever gets more done.",
       },
       {
         q: "Will this get me more emergency calls?",
@@ -242,7 +242,7 @@ export const VERTICALS: Vertical[] = [
       },
       {
         q: "What does this cost compared to my current marketing?",
-        a: "Local marketing retainers for plumbers typically run $1,000–$1,500/month. Alphaa starts at $99/month, no contract, cancel anytime.",
+        a: "Local marketing retainers for plumbers typically run $1,000–$1,500/month. Alphaa starts at $299/month, no contract, cancel anytime.",
       },
       {
         q: "Can you guarantee I'll get recommended?",
@@ -301,7 +301,7 @@ export const VERTICALS: Vertical[] = [
       },
       {
         q: "We already pay a legal marketing agency $2,000+/month. Why switch?",
-        a: "Legal agencies typically charge $1,500–$2,500/month. Alphaa starts at $99/month with no contract. Many firms run both for 60 days and compare what actually got done.",
+        a: "Legal agencies typically charge $1,500–$2,500/month. Alphaa starts at $299/month with no contract. Many firms run both for 60 days and compare what actually got done.",
       },
       {
         q: "Can you guarantee my firm gets recommended by ChatGPT?",
@@ -407,7 +407,7 @@ export const VERTICALS: Vertical[] = [
       },
       {
         q: "Our agency charges $3,000+/month. Does Alphaa replace them?",
-        a: "Alphaa starts at $99/month with no contract. Some teams keep their agency for brand work and use Alphaa for the weekly content and search grind. Testing it is cheap.",
+        a: "Alphaa starts at $299/month with no contract. Some teams keep their agency for brand work and use Alphaa for the weekly content and search grind. Testing it is cheap.",
       },
       {
         q: "Can you guarantee ChatGPT recommends our product?",

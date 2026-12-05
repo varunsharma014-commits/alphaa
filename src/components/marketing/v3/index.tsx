@@ -150,7 +150,7 @@ export function ServiceChapter({ slug, growthNote, flip, visual, as, home, marks
     <Chapter
       tone={v.key}
       eyebrow={v.pill}
-      eyebrowNote={sv.plan === "growth" ? (growthNote ?? "Growth plan · early access") : sv.plan === "pro" ? "Pro and Growth plans" : "Every plan, from $99/month"}
+      eyebrowNote={sv.plan === "growth" ? (growthNote ?? "Growth plan · early access") : sv.plan === "pro" ? "Pro and Growth plans" : "Every plan, from $299/month"}
       a={home ? v.home.a : v.a}
       b={home ? v.home.b : v.b}
       as={as}

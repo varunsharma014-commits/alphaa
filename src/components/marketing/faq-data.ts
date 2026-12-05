@@ -13,7 +13,7 @@ export const faqs: { q: string; a: string; group: FaqGroup }[] = [
   },
   {
     q: "How is this different from a marketing agency?",
-    a: "Search marketing agencies often charge $1,000+ a month, for example $12,000+ a year, and you still wait on them for every post. Alphaa starts at $99 a month ($1,188 a year) for AI search. I do the work myself every week and tell you in plain English what I did. Social media, Google posts, review replies and email come with Pro at $499 a month. Month to month, no contract.",
+    a: "Search marketing agencies often charge $1,000+ a month, for example $12,000+ a year, and you still wait on them for every post. Alphaa starts at $299 a month ($3,588 a year) for AI search. I do the work myself every week and tell you in plain English what I did. Social media, Google posts, review replies and email come with Pro at $599 a month. Month to month, no contract.",
     group: "Agencies and other tools",
   },
   {
@@ -28,7 +28,7 @@ export const faqs: { q: string; a: string; group: FaqGroup }[] = [
   },
   {
     q: "Is there a guarantee?",
-    a: "Yes. If AI names you in fewer than 1 in 10 answers after your first 90 days on a paid plan, your next month is free. I ask ChatGPT, Gemini, Claude and Perplexity your customers' questions every week, automatically, and count every answer. The credit is applied for you if your plan is still active at day 90, and you get a 90-day report either way. There's also a 7-day refund on your first charge. Nobody controls what an AI says, so no one can honestly promise a ranking.",
+    a: "Yes. If AI names you in fewer than 1 in 10 answers after your first 90 days on a paid plan, your next month is free. I ask ChatGPT, Gemini, Claude and Perplexity your customers' questions every week, automatically, and count every answer. The credit is applied for you if your plan is still active at day 90, and you get a 90-day report either way. There's also a 30-day money-back promise on your first payment. Nobody controls what an AI says, so no one can honestly promise a ranking.",
     group: "Results",
   },
   {
@@ -68,7 +68,7 @@ export const faqs: { q: string; a: string; group: FaqGroup }[] = [
   },
   {
     q: "How much does it cost?",
-    a: "Starter is $99 a month for AI search: getting named by ChatGPT, Gemini, Claude and Perplexity. Pro is $499 a month and adds everything except ads: social media, Google posts, review replies, email, lead tracking and up to 3 locations. Growth adds Google or Meta ads for 1 ad account at $799 a month, in early access, plus $200 a month for each additional ad account (Google or Meta). Paying yearly takes 15% off: Starter $84, Pro $424 and Growth $679 a month. You can try it free first at alphaa.app/start: give me your website and I show what AI says about you and plan your first week of marketing.",
+    a: "Starter is $299 a month for AI search: getting named by ChatGPT, Gemini, Claude and Perplexity. Pro is $599 a month and adds everything except ads: social media, Google posts, review replies, email, lead tracking and up to 3 locations. Growth adds Google or Meta ads for 1 ad account at $999 a month, in early access, plus $200 a month for each additional ad account (Google or Meta). Paying yearly takes 15% off: Starter $254, Pro $509 and Growth $849 a month. You can try it free first at alphaa.app/start: give me your website and I show what AI says about you and plan your first week of marketing.",
     group: "Pricing and cancelling",
   },
 ]

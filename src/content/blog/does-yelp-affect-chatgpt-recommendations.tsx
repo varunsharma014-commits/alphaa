@@ -274,7 +274,7 @@ export function Body() {
         answers and your listings disagree.
       </p>
       <p>
-        Plans start at $99 a month, month to month, and approved changes publish to WordPress, Shopify or Webflow
+        Plans start at $299 a month, month to month, and approved changes publish to WordPress, Shopify or Webflow
         through <Link href="/integrations">Alphaa&apos;s integrations</Link>. To see where you stand first, run the{" "}
         <Link href="/start">free 60-second AI check</Link>. It cannot change what an AI model decides, and nobody can
         promise a recommendation, but it shows you which public signals are missing.

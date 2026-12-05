@@ -9,7 +9,7 @@ import { getIntent } from "@/lib/plan-intent-store"
 import { GUARANTEE_LINE } from "@/lib/offer-copy"
 
 // One email when a subscription checkout expires unpaid (Stripe
-// checkout.session.expired). The guarantee + 7-day refund + a link back.
+// checkout.session.expired). The guarantee + 30-day money-back + a link back.
 // Once per account ever (deduped via the activity ledger), never to someone
 // who is already subscribed, unsubscribed, or when there's no mailing address.
 
@@ -25,7 +25,7 @@ export function abandonedCheckoutCopy(o: { plan: string; business: string | null
       {
         kind: "bullets" as const,
         items: [
-          "A full refund if you ask within 7 days of your first charge.",
+          "Your first payment back in full if you ask within your first 30 days.",
           GUARANTEE_LINE,
           "No contract. Cancel online in a minute.",
         ],

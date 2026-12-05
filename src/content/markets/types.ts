@@ -2,7 +2,7 @@
 // Each market lives in its own file in this folder; LocalHome and
 // LocalIndustry render them. Prices are never written here: use the tokens
 // {starter} {pro} {growth} {adaccount} (Growth's extra ad account) and they are filled by fillPrices (see prices.ts),
-// already formatted for the market (e.g. "99 €", "£79", "AED 369").
+// already formatted for the market (e.g. "299 €", "£239", "AED 1,109").
 import type { LocaleCopy } from "@/content/locales"
 
 export interface MarketIndustry {

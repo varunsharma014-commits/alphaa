@@ -7,7 +7,7 @@ export const meta: PostMeta = {
   description:
     "Alphaa vs Promptmonitor compared from each company's own pages: price, prompts, AI models, outreach data and who writes the fixes for a small business.",
   subtitle:
-    "Promptmonitor is an AI visibility tracker from $39 a month that shows where you are missing and who to contact, while Alphaa is a $99-a-month agent that drafts and publishes the fixes for one business.",
+    "Promptmonitor is an AI visibility tracker from $39 a month that shows where you are missing and who to contact, while Alphaa is a $299-a-month agent that drafts and publishes the fixes for one business.",
   date: "2026-11-21",
   updated: "2026-11-21",
   readMins: 8,
@@ -18,7 +18,7 @@ export const meta: PostMeta = {
     "Promptmonitor lists Starter at $39 a month, Growth at $79 and Pro at $149 when billed monthly, as of November 2026.",
     "Promptmonitor's Starter plan tracks ChatGPT, Gemini and Perplexity; Claude, DeepSeek and the other models start on Growth.",
     "Promptmonitor adds AI crawler logging, cited-source tracking and publisher contact data for outreach.",
-    "Alphaa costs $99, $499 or $799 a month and asks ChatGPT, Gemini, Claude and Perplexity about one business every week.",
+    "Alphaa costs $299, $599 or $999 a month and asks ChatGPT, Gemini, Claude and Perplexity about one business every week.",
     "Pick Promptmonitor to track many prompts and run outreach yourself; pick Alphaa when nobody has time to make the changes.",
   ],
   sources: [
@@ -54,7 +54,7 @@ export function Body() {
         <strong>Short answer:</strong> Alphaa vs Promptmonitor is a choice between a tracking platform and an agent
         that does the work. Promptmonitor tracks prompts across up to eight AI models, logs AI crawlers and finds
         publishers to contact, from $39 a month. Alphaa asks ChatGPT, Gemini, Claude and Perplexity about one business
-        weekly and drafts the fixes for the owner to approve, from $99.
+        weekly and drafts the fixes for the owner to approve, from $299.
       </p>
 
       <p>
@@ -117,12 +117,12 @@ export function Body() {
             <tr>
               <td>Entry price</td>
               <td>Starter $39/mo billed monthly (1 website, 25 prompts)</td>
-              <td>Starter $99/mo, month to month</td>
+              <td>Starter $299/mo, month to month</td>
             </tr>
             <tr>
               <td>Higher plans</td>
               <td>Growth $79 (2 sites, 50 prompts), Pro $149 (5 sites, 150 prompts), Enterprise custom</td>
-              <td>Pro $499, Growth $799 (early access) a month</td>
+              <td>Pro $599, Growth $999 (early access) a month</td>
             </tr>
             <tr>
               <td>AI models</td>
@@ -161,7 +161,7 @@ export function Body() {
 
       <h2>How much does Promptmonitor cost compared with Alphaa?</h2>
       <p>
-        Promptmonitor starts lower, at $39 a month billed monthly against Alphaa&apos;s $99, but the two prices buy
+        Promptmonitor starts lower, at $39 a month billed monthly against Alphaa&apos;s $299, but the two prices buy
         different things. The Promptmonitor price buys tracking, citation data and contact lists. The Alphaa price
         buys tracking plus the drafted changes, which is usually the expensive part when you pay a person to do it.
       </p>
@@ -178,7 +178,7 @@ export function Body() {
         matters to you, Growth at $79 is the real starting price.
       </p>
       <p>
-        Alphaa is $99 a month for Starter, $499 for Pro and $799 for Growth (early access), month to month, with
+        Alphaa is $299 a month for Starter, $599 for Pro and $999 for Growth (early access), month to month, with
         ChatGPT, Gemini, Claude and Perplexity included in each. The full breakdown is on the{" "}
         <Link href="/pricing">pricing page</Link>. To see where these prices sit against tools, agents and agencies
         across the market, read our guide to <Link href="/blog/how-much-does-aeo-cost">how much AEO costs</Link>.

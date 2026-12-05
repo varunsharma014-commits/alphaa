@@ -294,7 +294,7 @@ export function Body() {
         they say about your business every week and runs a 23-point check of your site. When the gap is missing proof
         for a service, it can draft the page structure and questions for you to fill with your real client details.
         It never invents clients or results, and nothing publishes until you approve it, on WordPress, Shopify or
-        Webflow, from $99 a month.
+        Webflow, from $299 a month.
       </p>
       <p>
         To see which of your services lack proof that AI can read, start with the{" "}

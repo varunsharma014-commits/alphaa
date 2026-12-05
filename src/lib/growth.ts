@@ -1,4 +1,4 @@
-// The Growth plan ($799/mo, $679/mo billed yearly; plans set 2026-11-26): everything in Pro, plus
+// The Growth plan ($999/mo, $849/mo billed yearly; plans set 2026-11-26): everything in Pro, plus
 // Google or Meta ads management for 1 ad account. Each additional ad account (Google or Meta) is +$200/mo ($170/mo
 // billed yearly): EXTRA_AD_ACCOUNT_PRICE in lib/constants.ts. Email and lead tracking moved down
 // to Pro on 2026-11-26.

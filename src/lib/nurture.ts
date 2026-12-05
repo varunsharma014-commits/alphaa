@@ -251,7 +251,7 @@ export function buildNurtureCopy(day: NurtureDay, f: LeadFacts, links: CopyLinks
 
     case 4:
       return {
-        subject: `What $99 a month does for ${you}.`,
+        subject: `What $299 a month does for ${you}.`,
         preview: "I work on getting you named by AI every week, so you can run the business.",
         blocks: [
           { kind: "p", text: "You didn’t start a business to keep track of what AI says about you. Here’s what I do every week, so you don’t have to:" },
@@ -261,11 +261,11 @@ export function buildNurtureCopy(day: NurtureDay, f: LeadFacts, links: CopyLinks
               "Ask ChatGPT, Gemini, Claude and Perplexity about you, and tell you what changed.",
               "Fix your website so Google and AI can read it.",
               "Catch wrong facts AI states about you.",
-              "Write 2 blog posts a month that answer what your customers ask AI.",
+              "Write 4 blog posts a month that answer what your customers ask AI.",
             ],
           },
-          { kind: "p", text: "That is $99 a month. Month to month. Cancel online in a minute." },
-          { kind: "p", text: "Pro, at $499 a month, adds your Google posts, review replies, social media and emails to past customers." },
+          { kind: "p", text: "That is $299 a month. Month to month. Cancel online in a minute." },
+          { kind: "p", text: "Pro, at $599 a month, adds your Google posts, review replies, social media and emails to past customers." },
           { kind: "p", text: "You approve everything I do with one tap." },
         ],
         cta: start,

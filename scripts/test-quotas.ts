@@ -66,8 +66,8 @@ async function main() {
   })
 
   await test("limits follow the pricing page (+ regenerations)", () => {
-    assert.deepEqual(limitsFor("starter", "content_piece:blog"), { month: 4 }) // 2 promised + 2
-    assert.deepEqual(limitsFor("pro", "content_piece:blog"), { month: 8 }) // 4 promised + 4
+    assert.deepEqual(limitsFor("starter", "content_piece:blog"), { month: 8 }) // 4 promised + 4 (2026-12-04)
+    assert.deepEqual(limitsFor("pro", "content_piece:blog"), { month: 12 }) // 8 promised + 4 (2026-12-04)
     assert.equal(limitsFor("pro", "content_piece:gbp").week, 6) // 4 a week promised
     assert.equal(limitsFor("pro", "content_piece:social").month, 30)
     assert.equal(limitsFor("starter", "sandbox_question").day, 20)
@@ -117,8 +117,8 @@ async function main() {
 
   await test("messages are first person, friendly, and only suggest a real upgrade", () => {
     const now = new Date("2026-11-25T12:00:00Z")
-    const starter = quotaMessage("content_piece:blog", "month", 4, "starter", now)
-    assert.match(starter, /^I've made your 4 blog posts for this month\. More opens on December 1, or move to Pro for more\.$/)
+    const starter = quotaMessage("content_piece:blog", "month", 8, "starter", now)
+    assert.match(starter, /^I've made your 8 blog posts for this month\. More opens on December 1, or move to Pro for more\.$/)
     const growth = quotaMessage("content_piece:gbp", "week", 6, "growth", now)
     assert.equal(growth, "I've made your 6 Google posts for this week. More opens on Monday.")
     const ai = quotaMessage("ai_cost_usd", "day", 4, "pro", now)
@@ -134,10 +134,10 @@ async function main() {
     assert.equal(limitsFor("pro", "content_piece:blog", raw).month, 12)
     assert.equal(limitsFor("pro", "content_piece:gbp", raw).week, undefined)
     assert.equal(limitsFor("pro", "content_piece:gbp", raw).month, 26)
-    assert.equal(limitsFor("starter", "content_piece:blog", raw).month, 4) // other plans untouched
+    assert.equal(limitsFor("starter", "content_piece:blog", raw).month, 8) // other plans untouched
     // Bad JSON or bad values fall back to the built-in numbers.
-    assert.equal(limitsFor("pro", "content_piece:blog", "{nope").month, 8)
-    assert.equal(limitsFor("pro", "content_piece:blog", JSON.stringify({ pro: { "content_piece:blog": { month: -3 } } })).month, 8)
+    assert.equal(limitsFor("pro", "content_piece:blog", "{nope").month, 12)
+    assert.equal(limitsFor("pro", "content_piece:blog", JSON.stringify({ pro: { "content_piece:blog": { month: -3 } } })).month, 12)
     // Read from the env by default.
     process.env.QUOTAS_JSON = JSON.stringify({ growth: { ad_plan: { month: 9 } } })
     assert.equal(limitsFor("growth", "ad_plan").month, 9)
@@ -145,14 +145,14 @@ async function main() {
     assert.equal(limitsFor("growth", "ad_plan").month, 4)
   })
 
-  await test("burst: 20 parallel checks against a limit of 4 let exactly 4 through", async () => {
+  await test("burst: 20 parallel checks against a limit of 8 let exactly 8 through", async () => {
     let clock = new Date("2026-11-25T10:00:00Z")
     const store = memStore(() => clock)
     const lim = createLimiter(store)
     const s = { userId: "b1", plan: "starter" }
     const out = await Promise.all(Array.from({ length: 20 }, () => lim.check(s, "content_piece:blog")))
-    assert.equal(out.filter((d) => d.allowed).length, 4)
-    assert.equal(store.rows.length, 4)
+    assert.equal(out.filter((d) => d.allowed).length, 8)
+    assert.equal(store.rows.length, 8)
     // Another brand has its own room.
     assert.equal((await lim.check({ userId: "b2", plan: "starter" }, "content_piece:blog")).allowed, true)
     // Next month it opens again.
@@ -280,16 +280,16 @@ async function main() {
     const store = memStore(() => new Date())
     const credits = memCredits([buyAt(50, new Date(Date.now() - 86_400_000).toISOString())])
     const lim = createLimiter(store, credits, (k) => creditCost(k, ""))
-    const s = { userId: "c1", plan: "starter" } // 4 blogs a month
-    for (let i = 0; i < 4; i++) {
+    const s = { userId: "c1", plan: "starter" } // 8 blogs a month
+    for (let i = 0; i < 8; i++) {
       const d = await lim.check(s, "content_piece:blog")
       assert.equal(d.allowed, true)
       assert.equal(d.credits, undefined) // inside the plan: free
     }
     assert.equal(credits.entries.filter((e) => e.t === "spend").length, 0)
-    const fifth = await lim.check(s, "content_piece:blog")
-    assert.equal(fifth.allowed, true)
-    assert.equal(fifth.credits, 5)
+    const ninth = await lim.check(s, "content_piece:blog")
+    assert.equal(ninth.allowed, true)
+    assert.equal(ninth.credits, 5)
     assert.equal(replay(credits.entries).balance, 45)
   })
 
@@ -299,7 +299,7 @@ async function main() {
     const low = memCredits([buyAt(50, recent), { t: "spend", credits: 47, at: new Date(Date.now() - 1_800_000).toISOString(), action: "x" }])
     const lim = createLimiter(store, low, (k) => creditCost(k, ""))
     const s = { userId: "c2", plan: "starter" }
-    for (let i = 0; i < 4; i++) await lim.check(s, "content_piece:blog")
+    for (let i = 0; i < 8; i++) await lim.check(s, "content_piece:blog")
     const d = await lim.check(s, "content_piece:blog") // needs 5, has 3
     assert.equal(d.allowed, false)
     assert.deepEqual(d.buy, { need: 5, balance: 3, autoUse: true })
@@ -307,13 +307,13 @@ async function main() {
     assert.equal(replay(low.entries).balance, 3) // nothing taken
     // Enough credits, but the owner turned auto-use off.
     const off = createLimiter(memStore(() => new Date()), memCredits([buyAt(50, recent)], false), (k) => creditCost(k, ""))
-    for (let i = 0; i < 4; i++) await off.check({ userId: "c3", plan: "starter" }, "content_piece:blog")
+    for (let i = 0; i < 8; i++) await off.check({ userId: "c3", plan: "starter" }, "content_piece:blog")
     const o = await off.check({ userId: "c3", plan: "starter" }, "content_piece:blog")
     assert.equal(o.allowed, false)
     assert.match(o.message ?? "", /switch on "Use credits when I run out"/)
     // Background work (useCredits: false) never spends.
     const bg = createLimiter(memStore(() => new Date()), memCredits([buyAt(50, recent)]), (k) => creditCost(k, ""))
-    for (let i = 0; i < 4; i++) await bg.check({ userId: "c4", plan: "starter" }, "content_piece:blog")
+    for (let i = 0; i < 8; i++) await bg.check({ userId: "c4", plan: "starter" }, "content_piece:blog")
     assert.equal((await bg.check({ userId: "c4", plan: "starter" }, "content_piece:blog", { useCredits: false })).allowed, false)
   })
 

@@ -5,7 +5,7 @@ export const meta: PostMeta = {
   slug: "alphaa-vs-scrunch",
   title: "Alphaa vs Scrunch: Which AI Search Tool Fits? (2026)",
   description:
-    "Scrunch is a $250-a-month AI search platform for brand teams, now part of Sitecore; Alphaa is a $99 AI agent for one business. Price, engines and fit compared.",
+    "Scrunch is a $250-a-month AI search platform for brand teams, now part of Sitecore; Alphaa is a $299 AI agent for one business. Price, engines and fit compared.",
   subtitle:
     "Scrunch gives brand and agency teams prompt-level AI search monitoring, page audits and an agent-ready version of their site, while Alphaa checks four assistants weekly for one business and publishes the fixes the owner approves.",
   date: "2026-10-08",
@@ -18,7 +18,7 @@ export const meta: PostMeta = {
     "Scrunch Starter costs $250 a month billed annually or $300 month to month, with a 7-day trial and no card, as of October 2026.",
     "Scrunch tracks ChatGPT, Claude, Gemini, Perplexity, Google AI Mode, AI Overviews and Meta, according to its pricing page.",
     "Sitecore announced it had acquired Scrunch on 3 June 2026 and is combining it with its content management tools.",
-    "Alphaa costs $99, $499 or $799 a month, asks ChatGPT, Gemini, Claude and Perplexity weekly, and publishes approved fixes.",
+    "Alphaa costs $299, $599 or $999 a month, asks ChatGPT, Gemini, Claude and Perplexity weekly, and publishes approved fixes.",
     "Scrunch suits a brand or agency team that will run the platform; Alphaa suits an owner with no marketer.",
   ],
   sources: [
@@ -54,7 +54,7 @@ export function Body() {
         <strong>Short answer:</strong> In Alphaa vs Scrunch, Scrunch is the bigger platform: prompt-level AI search
         monitoring, page audits and an agent-ready copy of your site for brand and agency teams, from $250 a month
         billed annually. Alphaa is an AI agent for one business that checks four assistants weekly and publishes
-        approved fixes, from $99 a month.
+        approved fixes, from $299 a month.
       </p>
       <p>
         Both products start from the same observation: customers now ask AI assistants which business or product
@@ -123,7 +123,7 @@ export function Body() {
 
       <h2>How much do Alphaa and Scrunch cost?</h2>
       <p>
-        Scrunch starts at $250 a month billed annually or $300 month to month, and Alphaa starts at $99 a month,
+        Scrunch starts at $250 a month billed annually or $300 month to month, and Alphaa starts at $299 a month,
         month to month. Scrunch prices by seats, prompts, personas and page audits; Alphaa prices by business. Here is
         what each publishes, as of 8 October 2026.
       </p>
@@ -154,17 +154,17 @@ export function Body() {
             </tr>
             <tr>
               <td>Alphaa Starter</td>
-              <td>$99/mo, month to month</td>
+              <td>$299/mo, month to month</td>
               <td>1 business, 10 customer questions checked weekly on 4 engines, 23-point site check, drafted fixes you approve</td>
             </tr>
             <tr>
               <td>Alphaa Pro</td>
-              <td>$499/mo, month to month</td>
+              <td>$599/mo, month to month</td>
               <td>20 questions, up to 3 locations, competitor comparison, auto-publish for blog posts, social posts, Google posts, review replies, email and lead tracking</td>
             </tr>
             <tr>
               <td>Alphaa Growth</td>
-              <td>$799/mo, early access</td>
+              <td>$999/mo, early access</td>
               <td>Everything in Pro, plus Google and Meta ads for 1 ad account when ads open</td>
             </tr>
           </tbody>
@@ -295,7 +295,7 @@ export function Body() {
           insight that needs a marketer.
         </li>
         <li>
-          <strong>Budget is under $250 a month.</strong> Alphaa Starter is $99, month to month.
+          <strong>You want to pay month to month.</strong> Alphaa Starter is $299 a month; Scrunch is $300 month to month.
         </li>
         <li>
           <strong>You want month to month without a discount for committing.</strong> Alphaa costs the same monthly
@@ -329,8 +329,8 @@ export function Body() {
 
       <h3>Is Scrunch more expensive than Alphaa?</h3>
       <p>
-        Yes: Scrunch Starter is $250 a month billed annually or $300 month to month, and Alphaa Starter is $99 a
-        month, as of October 2026. Scrunch includes three seats and far more prompts at that price.
+        Month to month they cost about the same: Scrunch Starter is $300 and Alphaa Starter is $299 a month. Billed
+        annually, Scrunch is $250 a month (checked October 2026). Scrunch includes three seats and far more prompts at that price.
       </p>
 
       <h3>Does Scrunch have a free trial?</h3>

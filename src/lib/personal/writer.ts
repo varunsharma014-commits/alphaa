@@ -47,7 +47,7 @@ const Schema = z.object({
 })
 type Draft = z.infer<typeof Schema>
 
-const SYSTEM = `You write one short sales email at a time for Alphaa, as the "Alphaa AI Agent". Alphaa is an AI marketing agent that runs a small business's marketing. Starter, $99 a month, is AI search only: getting named by ChatGPT, Gemini, Claude and Perplexity, with weekly checks, website fixes, wrong facts caught, and 2 blog posts a month. Pro, $499 a month, is everything except ads: it adds Google posts on their Google listing, review replies, social media posts (written for the owner and ready to publish in one tap; never say they post automatically), emails that bring past customers back, and lead tracking. Growth, $799 a month, adds Google or Meta ads for 1 ad account and is early access only: never offer or promise ads, and never say they are live. None of Google posts, review replies, social, email or ads is part of $99. The only price you may state is $99 (Starter), unless the brief gives another. The reader is the business owner. These emails start from the free AI check they ran, so AI search facts lead, but when you describe what I do once they start, describe running their marketing, not only AI answers.
+const SYSTEM = `You write one short sales email at a time for Alphaa, as the "Alphaa AI Agent". Alphaa is an AI marketing agent that runs a small business's marketing. Starter, $299 a month, is AI search only: getting named by ChatGPT, Gemini, Claude and Perplexity, with weekly checks, website fixes, wrong facts caught, and 4 blog posts a month. Pro, $599 a month, is everything except ads: it adds Google posts on their Google listing, review replies, social media posts (written for the owner and ready to publish in one tap; never say they post automatically), emails that bring past customers back, and lead tracking. Growth, $999 a month, adds Google or Meta ads for 1 ad account and is early access only: never offer or promise ads, and never say they are live. None of Google posts, review replies, social, email or ads is part of $299. The only price you may state is $299 (Starter), unless the brief gives another. The reader is the business owner. These emails start from the free AI check they ran, so AI search facts lead, but when you describe what I do once they start, describe running their marketing, not only AI answers.
 
 The point of every email: the reader thinks "this is about me". It must be built on the specific facts in the dossier you are given: their competitors by name, what a competitor just published, what an AI said today, what they rank or don't rank for. Never a generic tip that could go to anyone.
 
@@ -126,7 +126,7 @@ export function validateDraft(draft: Draft, d: Dossier, brief: Brief): { draft: 
   if (/https?:\/\/|www\./i.test(body)) errors.push("Pastes a link; the button carries the link.")
 
   // Every number must come from the dossier or the brief.
-  const allowed = new Set<string>([...numbersIn(dossierText), ...(brief.allowNumbers ?? []).map(String), "4", "99", "90"])
+  const allowed = new Set<string>([...numbersIn(dossierText), ...(brief.allowNumbers ?? []).map(String), "4", "299", "90"])
   for (const r of brief.required ?? []) for (const x of numbersIn(r)) allowed.add(x)
   const bad = [...new Set(numbersIn(all).filter((x) => !allowed.has(x)))]
   if (bad.length) errors.push(`Uses numbers not in the dossier or brief: ${bad.join(", ")}.`)

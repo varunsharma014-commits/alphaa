@@ -1,10 +1,14 @@
 // v3 copy of apple/Sections AgencyToggle (used on /compare/[slug] with a priceBlock).
-// Same words and figures, verbatim; v3 tokens so it follows dark mode.
+// v3 tokens so it follows dark mode. Alphaa's figures come from PLAN_PRICES (Starter).
 import { BRAND } from "@/lib/brand"
+import { PLAN_PRICES } from "@/lib/constants"
 import { Section } from "@/components/marketing/v3"
 import "./compare.css"
 
 const A = BRAND.agentName
+const MONTH = PLAN_PRICES.starter.monthly
+const YEAR = MONTH * 12
+const usd = (n: number) => `$${n.toLocaleString("en-US")}`
 
 const ROWS: [string, string, string][] = [
   ["The report", "A monthly PDF full of jargon and vanity metrics. You have no idea if it worked.", "One line: what I did today, what changed, what I need from you."],
@@ -25,8 +29,8 @@ export function AgencyVs() {
         </div>
         <div className="vs3__col vs3__col--us">
           <div className="vs3__name">{A}</div>
-          <div className="vs3__price"><b>$99</b><span>/mo</span></div>
-          <div className="vs3__year">$1,188 a year</div>
+          <div className="vs3__price"><b>{usd(MONTH)}</b><span>/mo</span></div>
+          <div className="vs3__year">{usd(YEAR)} a year</div>
         </div>
         {ROWS.map(([k, them, us]) => (
           <div key={k} className="vs3__row">
@@ -37,7 +41,7 @@ export function AgencyVs() {
         ))}
         <div className="vs3__save">
           <span>For example, against a $1,000 a month agency, save</span>
-          <b>$10,812 a year</b>
+          <b>{usd(12000 - YEAR)} a year</b>
           <em>…and your marketing still gets done every week.</em>
         </div>
       </div>

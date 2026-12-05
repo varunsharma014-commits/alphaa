@@ -18,7 +18,7 @@ interface PaymentFailureEmailProps {
   footer?: LegalFooterProps
 }
 
-/** "$499.00", "€459.00", "AED 1,839.00": the amount in the currency Stripe charged, never a bare "$". */
+/** "$599.00", "€459.00", "AED 1,839.00": the amount in the currency Stripe charged, never a bare "$". */
 export function formatCharge(amountMinor: number, currency: string | null | undefined): string {
   const code = (currency || "usd").toUpperCase()
   try {
@@ -69,7 +69,7 @@ export default function PaymentFailureEmail({
 PaymentFailureEmail.PreviewProps = {
   firstName: "Sarah",
   businessName: "Bright Smile Dental",
-  amount: "$99.00",
+  amount: "$299.00",
   retryDate: "May 27, 2026",
   updateUrl: "https://alphaa.app/briefing/billing",
 } satisfies PaymentFailureEmailProps

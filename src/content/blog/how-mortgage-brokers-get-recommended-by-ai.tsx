@@ -274,7 +274,7 @@ export function Body() {
         questions every week, runs a 23-point check of what they can read on your site, and drafts fixes such as
         loan pages, FAQ sections and structured data. Nothing is published until you approve it, so your
         compliance review stays in the loop. It works with WordPress, Shopify and Webflow through{" "}
-        <Link href="/integrations">its integrations</Link>, from $99 a month.
+        <Link href="/integrations">its integrations</Link>, from $299 a month.
       </p>
 
       <h2>What should a mortgage broker do first?</h2>

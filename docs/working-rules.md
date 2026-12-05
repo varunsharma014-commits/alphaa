@@ -50,9 +50,14 @@ No secrets in this file, ever. Keys live on Railway only.
 ## 2. Product decisions (don't reopen)
 
 - **Name** stays "Alphaa". **Markets:** US + Canada first; UK/DE/FR/IT/UAE = paid ads only.
-- **Plans** (2026-11-27): Starter $99 = AI search only. Pro $499 = everything except ads. Growth
-  $799 = Pro + ads for 1 ad account, +$200 per extra ad account, early-access waitlist until Google
-  and Meta ads access is approved. Yearly = 15% off. No free trial: the free check is the trial.
+- **Plans** (prices changed 2026-12-04; were $99 / $499 / $799): Starter $299 = AI search only, with
+  4 blog posts a month. Pro $599 = everything except ads, 8 blog posts a month. Growth $999 = Pro +
+  ads for 1 ad account, +$200 per extra ad account, early-access waitlist until Google and Meta ads
+  access is approved. Yearly = 15% off ($3,050 / $6,110 / $10,190 a year). 30-day money-back on the
+  first payment (`REFUND_LINE`; replaced the 7-day refund). Still no free trial: the free check is
+  the trial. Existing subscribers stay on the Stripe price they bought (old prices are not archived
+  by the script). The code refuses to sell a Stripe price whose amount is not in `PLAN_PRICES`, so
+  the new price ids must be on Railway before this code deploys.
 - **Guarantee:** "If AI names you in fewer than 1 in 10 answers after 90 days, your next month is
   free." Keep it that short.
 - **Cancel flow:** ask the reason, then offer 50% off the next 3 months, a 1 or 2 month pause, or a
@@ -114,8 +119,9 @@ Light only. Colourful orb logo + pastel blocks (pink, blue, yellow, green, purpl
   search (docs/meta-app-review-submission.md). System user for partner access: "alphaaads".
 - Reviewer login for app stores: meta-review@alphaa.app (comped). Never connect real client accounts
   or GT's Canva client designs to it.
-- Shopify app and Webflow app: see docs; Shopify prices get updated to $99/$499/$799 only after
-  Shopify approves (listing is locked during review).
+- Shopify app and Webflow app: see docs; Shopify prices get updated to $299/$599/$999 only after
+  Shopify approves (listing is locked during review). Until then the stores keep the old amounts;
+  `shopifyPlanFor()` still maps them (`LEGACY_PLAN_PRICES` in constants.ts).
 - alphaa.app mail = Cloudflare catch-all to Varun. DNS changes = Varun does them.
 
 ## 6. Open items (update as they close)
@@ -130,7 +136,8 @@ Varun to do:
 - Mailchimp and Constant Contact app registration; Meta round 2; LinkedIn Ads API application.
 - Outreach domains: DNS for getalphaa.com / tryalphaa.com warm-up (Google Workspace limits to check).
 - App resubmissions (what is done and what is left: docs/app-review-audit-2026-12-02.md, "Done live"):
-  - Shopify (locked until 2026-12-15): Pro is $499 in Managed Pricing now (matches alphaa.app).
+  - Shopify (locked until 2026-12-15): Pro is $499 in Managed Pricing now (alphaa.app moved to
+    $599 on 2026-12-04; change Shopify to $299 / $599 once the listing unlocks).
     Uninstall and reinstall on alphaa-test passed 2026-12-02 (same website, Starter, no Stripe).
     `shopify app deploy` done 2026-12-02 (version alphaa-ai-agent-4, webhooks on API 2026-10;
     Shopify CLI is on the second Mac now). Left: signed-out new-account install, ask about
@@ -148,7 +155,8 @@ Varun to do:
   - Wix (docs/wix-app-market-submission.md): filled 2026-12-02: company info + logo, contact
     emails, category Marketing, 5 keywords, Wix Blog required, 4 images
     (brand/apps/listing/color/wix, served from /apps/wix/), plans Starter $99 / $84 yearly and
-    Pro $499 / $424 yearly on the Wix pricing page. Version 2.0 (with the plans) released and
+    Pro $499 / $424 yearly on the Wix pricing page (to change to $299 / $254 and $599 / $509: prices
+    moved on 2026-12-04). Version 2.0 (with the plans) released and
     the app profile updated 2026-12-02. 3 blockers left, all Varun's: payout account, phone
     number in Contact Info, the Security & Privacy answers + tick. Then Distribute > App
     distribution > "Submit to App Market". Video still to record.

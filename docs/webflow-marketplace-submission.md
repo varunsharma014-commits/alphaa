@@ -89,9 +89,9 @@ Alphaa adds no custom code or scripts to your site, doesn't change your designs,
 
 ## Plans
 Billed monthly on alphaa.app (15% off yearly), cancel online any time. There is no free plan or trial; the free AI check on alphaa.app shows what AI says about your business before you pay.
-- **Starter, $99/month:** AI search. Weekly checks on ChatGPT, Gemini, Claude and Perplexity, wrong facts corrected, website fixes, 2 blog posts a month.
-- **Pro, $499/month:** everything except ads. Starter plus social media posts, Google Business posts and review replies, email to your customers, 4 blog posts a month, auto-publish.
-- **Growth, $799/month (early access):** Pro plus Google or Meta ads.
+- **Starter, $299/month:** AI search. Weekly checks on ChatGPT, Gemini, Claude and Perplexity, wrong facts corrected, website fixes, 4 blog posts a month.
+- **Pro, $599/month:** everything except ads. Starter plus social media posts, Google Business posts and review replies, email to your customers, 8 blog posts a month, auto-publish.
+- **Growth, $999/month (early access):** Pro plus Google or Meta ads.
 
 All three plans publish to Webflow.
 
@@ -110,7 +110,7 @@ Alphaa works in English. Support: hi@alphaa.app.
 | 1 | `brand/apps/listing/color/webflow/alphaa-webflow-1.png` | Alphaa dashboard briefing showing what ChatGPT, Claude, Perplexity and Gemini tell customers about an example dental practice, next to the headline "Your AI marketing agent". |
 | 2 | `brand/apps/listing/color/webflow/alphaa-webflow-2.png` | Alphaa Social Studio with branded social posts ready to publish in one tap, using example data. |
 | 3 | `brand/apps/listing/color/webflow/alphaa-webflow-3.png` | Alphaa Research and Ideas page suggesting a "Family dentist FAQ" page to publish to the Webflow CMS, using example data. |
-| 4 | `brand/apps/listing/color/webflow/alphaa-webflow-4.png` | Alphaa plans: Starter $99 per month, Pro $499 per month, Growth $799 per month in early access. |
+| 4 | `brand/apps/listing/color/webflow/alphaa-webflow-4.png` | Alphaa plans: Starter $299 per month, Pro $599 per month, Growth $999 per month in early access. |
 
 **Source map artifact:** leave empty (Data Client only; no bundle).
 
@@ -160,7 +160,7 @@ KNOWN LIMIT
 Webflow workspaces hosted in the EU data region are not supported yet (they use separate OAuth hosts). Please test with a site in a standard workspace.
 
 PRICING
-Billed on alphaa.app through Stripe: Starter $99, Pro $499, Growth $799 (early access) per month, 15% off yearly. A plan is chosen during account setup, before the first publish. No in-app purchases inside Webflow. All plans can publish to Webflow. The review login is comped with every feature unlocked and never expires.
+Billed on alphaa.app through Stripe: Starter $299, Pro $599, Growth $999 (early access) per month, 15% off yearly. A plan is chosen during account setup, before the first publish. No in-app purchases inside Webflow. All plans can publish to Webflow. The review login is comped with every feature unlocked and never expires.
 
 DATA HANDLING
 Stored per connection: site ID and address, the target CMS collection ID and field slugs, and the OAuth access token. Attestations:

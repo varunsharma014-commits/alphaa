@@ -7,7 +7,7 @@ export const meta: PostMeta = {
   description:
     "Alphaa vs Yoast AI Brand Insights, compared from each company's own pages: price, AI engines, questions tracked, how often it runs, and who writes the fixes.",
   subtitle:
-    "Yoast AI Brand Insights is a weekly brand monitor bundled into the $358.80-a-year Yoast SEO AI+ plan, while Alphaa is a $99-a-month agent that drafts and publishes fixes for one business.",
+    "Yoast AI Brand Insights is a weekly brand monitor bundled into the $358.80-a-year Yoast SEO AI+ plan, while Alphaa is a $299-a-month agent that drafts and publishes fixes for one business.",
   date: "2026-11-17",
   updated: "2026-11-18",
   readMins: 8,
@@ -18,7 +18,7 @@ export const meta: PostMeta = {
     "Yoast AI Brand Insights comes inside Yoast SEO AI+, listed at $358.80 a year excluding VAT as of November 2026.",
     "Yoast runs one scheduled analysis per brand each week, for up to five brand questions, across ChatGPT, Gemini, Claude and Perplexity.",
     "Yoast AI Brand Insights reports mentions, sentiment, competitors and cited sources; its pages do not say it writes fixes to your site.",
-    "Alphaa costs $99, $499 or $799 a month and drafts fixes that publish to WordPress, Shopify or Webflow after owner approval.",
+    "Alphaa costs $299, $599 or $999 a month and drafts fixes that publish to WordPress, Shopify or Webflow after owner approval.",
     "Pick Yoast for a low-cost weekly read on a WordPress site you maintain; pick Alphaa when nobody has time to make the changes.",
   ],
   sources: [
@@ -49,7 +49,7 @@ export function Body() {
         <strong>Short answer:</strong> Alphaa vs Yoast AI Brand Insights is a choice between a weekly brand monitor
         and an agent that does the follow-up work. Yoast AI Brand Insights reports how ChatGPT, Gemini, Claude and
         Perplexity talk about your brand, inside a $358.80-a-year bundle. Alphaa checks the same four assistants and
-        drafts the fixes for owner approval, from $99 a month.
+        drafts the fixes for owner approval, from $299 a month.
       </p>
 
       <p>
@@ -109,7 +109,7 @@ export function Body() {
             <tr>
               <td>Price</td>
               <td>$358.80/year excluding VAT, billed annually</td>
-              <td>Starter $99/mo, Pro $499/mo, Growth $799/mo (early access), month to month</td>
+              <td>Starter $299/mo, Pro $599/mo, Growth $999/mo (early access), month to month</td>
             </tr>
             <tr>
               <td>AI engines</td>
@@ -154,8 +154,8 @@ export function Body() {
       <h2>How much does Yoast AI Brand Insights cost compared with Alphaa?</h2>
       <p>
         Yoast is the cheaper option: its product page lists Yoast SEO AI+ at $358.80 a year excluding VAT, which
-        Yoast&apos;s launch post expressed as $29.90 a month billed annually. Alphaa is $99 a month for Starter,
-        month to month. Over a year, Alphaa Starter costs more than three times as much as Yoast SEO AI+.
+        Yoast&apos;s launch post expressed as $29.90 a month billed annually. Alphaa is $299 a month for Starter,
+        month to month. Over a year, Alphaa Starter costs about ten times as much as Yoast SEO AI+.
       </p>
       <p>
         The two prices buy different things. The Yoast price buys a weekly report on one brand plus the Yoast

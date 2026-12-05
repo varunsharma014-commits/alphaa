@@ -283,7 +283,7 @@ export function Body() {
         Alphaa&apos;s <Link href="/start">free 60-second AI check</Link> shows what ChatGPT, Gemini, Claude and
         Perplexity say about your business today, which is a quick baseline before you add languages. Alphaa itself
         is an AI agent that monitors those answers weekly and drafts fixes such as FAQ pages and structured data for
-        the owner to approve, from $99 a month. It does not guarantee any recommendation in any language.
+        the owner to approve, from $299 a month. It does not guarantee any recommendation in any language.
       </p>
 
       <h2>What else do businesses ask about multilingual AI search?</h2>

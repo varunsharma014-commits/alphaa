@@ -112,12 +112,12 @@ Plans (names are also how the code tells them apart, so keep the words Starter, 
 
 | Plan name | Monthly | Yearly | Benefits (max 4, paste as written) |
 |---|---|---|---|
-| `Starter` | $99 | $1,010 a year ($84 a month) | Weekly checks of what ChatGPT, Gemini, Claude and Perplexity say about you · 10 customer questions put to AI every week · 2 blog posts a month, published to your Wix Blog after your OK · Monday report by email |
-| `Pro` | $499 | $5,090 a year ($424 a month) | Everything in Starter · Social posts and Google posts written and scheduled for you · Replies to your Google reviews, in your voice · 4 blog posts a month and 20 customer questions a week |
-| `Growth` | $799 | $8,150 a year ($679 a month) | Everything in Pro · Google or Meta ads for 1 ad account |
+| `Starter` | $299 | $3,050 a year ($254 a month) | Weekly checks of what ChatGPT, Gemini, Claude and Perplexity say about you · 10 customer questions put to AI every week · 4 blog posts a month, published to your Wix Blog after your OK · Monday report by email |
+| `Pro` | $599 | $6,110 a year ($509 a month) | Everything in Starter · Social posts and Google posts written and scheduled for you · Replies to your Google reviews, in your voice · 8 blog posts a month and 20 customer questions a week |
+| `Growth` | $999 | $10,190 a year ($849 a month) | Everything in Pro · Google or Meta ads for 1 ad account |
 
 - **Owner decision needed on Growth.** Growth is early access on alphaa.app (no checkout until ads are approved). Recommended: create only **Starter** and **Pro** in Wix now and add Growth when it goes on sale. The code already maps a "Growth" plan if you add one.
-- **UNCONFIRMED:** whether Wix's yearly price field takes the yearly total or the per-month figure. Enter it so the buyer pays $1,010 / $5,090 a year.
+- **UNCONFIRMED:** whether Wix's yearly price field takes the yearly total or the per-month figure. Enter it so the buyer pays $3,050 / $6,110 a year.
 - **UNCONFIRMED:** what Wix returns as the plan id (`billing.packageName` / `vendorProductId`). If it is the plan name, nothing more is needed. If it is an opaque id, set on Railway: `WIX_PLAN_IDS={"<starter id>":"starter","<pro id>":"pro","<growth id>":"growth"}`. An id nobody mapped is treated as Starter, so a mistake never gives away a bigger plan.
 - **UNCONFIRMED:** whether the Premium model makes the owner pick a plan during install. Either way works: with no plan the dashboard page says "Pick a plan to start" with a "See plans" button, and Alphaa's own pages send the owner to Wix's plan page.
 - Wix's plan page handles upgrades. A Wix owner cancels under **Subscriptions** in their Wix account; Alphaa's cancel screen says so and links to `https://manage.wix.com/account/subscriptions` (**UNCONFIRMED** address: open it once while signed in to Wix).

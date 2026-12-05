@@ -1,6 +1,7 @@
 // Shopify install + billing rules (App Store 1.2.2 / 1.2.3 / 2.3.x). Pure: no database, no Shopify.
 //   CONNECTOR_SECRET=test-only-key npx tsx scripts/test-shopify-install.ts
 import assert from "node:assert/strict"
+import { LEGACY_PLAN_PRICES, PLAN_PRICES } from "@/lib/constants"
 import { readShopifyState, signShopifyState, sealShopifyPending, openShopifyPending } from "@/lib/connector/shopify-attach"
 import { readFileSync } from "node:fs"
 import { NEW_BLOG, pickBlog, SHOPIFY_API_VERSION } from "@/lib/connector/shopify"
@@ -49,8 +50,28 @@ assert.equal(shopifyPlanFor(sub("Pro", 0)), "pro")
 assert.equal(shopifyPlanFor(sub("Alphaa Pro (yearly)", 0, "ANNUAL")), "pro")
 assert.equal(shopifyPlanFor(sub("Growth", 0)), "growth")
 assert.equal(shopifyPlanFor(sub("Full Service", 0)), "pro", "the old name of the Pro-level plan")
-assert.equal(shopifyPlanFor(sub("Plan B", 499)), "pro", "price when the name says nothing")
-assert.equal(shopifyPlanFor(sub("Plan C", 799)), "growth")
+// Today's prices (2026-12-04), monthly and yearly (the yearly total, or the per-month rate).
+assert.equal(shopifyPlanFor(sub("Plan A", 299)), "starter", "price when the name says nothing")
+assert.equal(shopifyPlanFor(sub("Plan B", 599)), "pro")
+assert.equal(shopifyPlanFor(sub("Plan C", 999)), "growth")
+assert.equal(shopifyPlanFor(sub("Plan A", 3050, "ANNUAL")), "starter")
+assert.equal(shopifyPlanFor(sub("Plan B", 6110, "ANNUAL")), "pro")
+assert.equal(shopifyPlanFor(sub("Plan B", 509, "ANNUAL")), "pro")
+assert.equal(shopifyPlanFor(sub("Plan C", 10190, "ANNUAL")), "growth")
+// The prices from before 2026-12-04: a store listing charges them until the owner changes it.
+assert.equal(shopifyPlanFor(sub("Plan A", 99)), "starter", "old Starter price")
+assert.equal(shopifyPlanFor(sub("Plan B", 499)), "pro", "old Pro price still reads as Pro")
+assert.equal(shopifyPlanFor(sub("Plan C", 799)), "growth", "old Growth price still reads as Growth")
+assert.equal(shopifyPlanFor(sub("Plan B", 5090, "ANNUAL")), "pro", "old Pro yearly total")
+assert.equal(shopifyPlanFor(sub("Plan B", 424, "ANNUAL")), "pro", "old Pro yearly, per month")
+assert.equal(shopifyPlanFor(sub("Plan C", 8150, "ANNUAL")), "growth", "old Growth yearly total")
+assert.equal(shopifyPlanFor(sub("Plan A", 1010, "ANNUAL")), "starter", "old Starter yearly total")
+// No amount is in both tables for the same interval, so an old price can never read as another plan.
+{
+  const amounts = (t: Record<string, { monthly: number; annual: number; annualTotal: number }>) => (["starter", "pro", "growth"] as const).flatMap((k) => [`m${t[k].monthly}`, `y${t[k].annualTotal}`, `y${t[k].annual * 12}`, `y${t[k].annual}`])
+  const all = [...new Set(amounts(PLAN_PRICES))].concat([...new Set(amounts(LEGACY_PLAN_PRICES))])
+  assert.equal(new Set(all).size, all.length, "a current and an old price collide")
+}
 assert.equal(shopifyPlanFor(sub("Mystery", 0)), "starter", "unknown never grants more than the cheapest")
 
 // --- a plan change: the NEWEST subscription is the merchant's choice (a downgrade shows too) ---

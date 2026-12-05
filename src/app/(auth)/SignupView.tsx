@@ -5,7 +5,7 @@ import Link from "next/link"
 import { SignUp } from "@clerk/nextjs"
 import { clerkAppearance } from "@/lib/clerk-appearance"
 import { PLAN_PRICES } from "@/lib/constants"
-import { GUARANTEE_LINE, PATIENCE_LINE, RENEWAL_LINE } from "@/lib/offer-copy"
+import { GUARANTEE_LINE, PATIENCE_LINE, REFUND_LINE, RENEWAL_LINE } from "@/lib/offer-copy"
 import { GROWTH_FEATURES, PRO_FEATURES, STARTER_FEATURES } from "@/lib/plan-features"
 import { GROWTH_ON_SALE } from "@/lib/growth"
 import { localPrice } from "@/lib/local-price"
@@ -33,7 +33,7 @@ const KEY = "alphaa_signup_pick"
 // the default plan mid sign-up and send the new account to the wrong checkout.
 export function SignupView({ pick: fromUrl, explicit }: { pick: SignupPick; explicit: boolean }) {
   const [pick, setPick] = useState(fromUrl)
-  // The server shows "$499"; a visitor from a local market page sees their currency after load.
+  // The server shows "$599"; a visitor from a local market page sees their currency after load.
   const [local, setLocal] = useState(false)
   const [showInc, setShowInc] = useState(false)
   useEffect(() => {
@@ -83,6 +83,7 @@ export function SignupView({ pick: fromUrl, explicit }: { pick: SignupPick; expl
           </div>
           <ul>{features.map((f) => <li key={f}>{f}</li>)}</ul>
         </div>
+        <p className="su__fine">{REFUND_LINE}</p>
         <p className="su__fine">{PATIENCE_LINE}</p>
         <p className="su__fine">{RENEWAL_LINE} <Link href="/pricing">Compare plans</Link></p>
       </aside>

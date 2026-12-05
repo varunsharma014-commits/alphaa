@@ -277,7 +277,7 @@ export function Body() {
         recommended by ChatGPT, Gemini, Claude and Perplexity. Every week it asks those four AIs your
         customers&apos; questions and reports who got named, checks 23 things AI reads on your site, and
         drafts the fixes, such as FAQ pages, structured facts and an llms.txt file, for you to approve with one
-        tap. It starts from $99 a month, month to month. There is no free trial, and no guaranteed rankings,
+        tap. It starts from $299 a month, month to month. There is no free trial, and no guaranteed rankings,
         but the <Link href="/start">free check</Link> will show you where you stand first.
       </p>
     </div>

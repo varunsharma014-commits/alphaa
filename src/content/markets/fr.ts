@@ -60,7 +60,7 @@ export const market: Market = {
       "Pro, {pro}/mois : tout Starter, plus les posts pour les réseaux sociaux prêts à publier d’un geste, les publications sur votre fiche Google, les réponses aux avis, les e-mails qui font revenir vos anciens clients et le suivi des demandes, jusqu’à 3 établissements",
       "Growth, {growth}/mois (accès anticipé) : tout Pro, plus les pubs Google et Meta pour 1 compte publicitaire dès leur ouverture, et {adaccount}/mois par compte publicitaire supplémentaire. Rejoignez l’accès anticipé : rien n’est facturé pour l’instant.",
       "Rien n’est publié sans votre accord, et chaque modification peut être annulée",
-      "Sans engagement, résiliable en ligne en une minute, remboursement possible sous 7 jours après le premier prélèvement",
+      "Sans engagement, résiliable en ligne en une minute, remboursement possible sous 30 jours après le premier prélèvement",
       "Si aucune IA ne vous cite dans vos 90 premiers jours, le mois suivant vous est offert.",
     ],
     priceCta: "Commencer, {starter}/mois",

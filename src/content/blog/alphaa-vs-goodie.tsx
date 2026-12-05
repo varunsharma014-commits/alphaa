@@ -5,9 +5,9 @@ export const meta: PostMeta = {
   slug: "alphaa-vs-goodie",
   title: "Alphaa vs Goodie (2026): AEO Platform Compared",
   description:
-    "Alphaa vs Goodie compared from each company's own pages: AI engines per plan, prompts, agents, publishing, pricing from $99 vs $295, and which one fits you.",
+    "Alphaa vs Goodie compared from each company's own pages: AI engines per plan, prompts, agents, publishing, pricing from $299 vs $295, and which one fits you.",
   subtitle:
-    "Goodie is a full AEO platform for brand and marketing teams starting at $295 a month, while Alphaa is a $99-a-month agent that checks four AI assistants weekly and drafts fixes for one business.",
+    "Goodie is a full AEO platform for brand and marketing teams starting at $295 a month, while Alphaa is a $299-a-month agent that checks four AI assistants weekly and drafts fixes for one business.",
   date: "2026-11-12",
   updated: "2026-11-18",
   readMins: 8,
@@ -18,7 +18,7 @@ export const meta: PostMeta = {
     "Goodie's pricing page lists Core at $295 a month, Pro at $999 a month and a quote-based Enterprise plan, as of November 2026.",
     "Goodie's Core plan tracks five answer engines; its pricing table shows Gemini from Pro and Claude only on Enterprise.",
     "Goodie offers a 7-day free trial on Core, unlimited seats and daily data collection on every plan.",
-    "Alphaa costs $99, $499 or $799 a month, month to month, and asks ChatGPT, Gemini, Claude and Perplexity weekly on every plan.",
+    "Alphaa costs $299, $599 or $999 a month, month to month, and asks ChatGPT, Gemini, Claude and Perplexity weekly on every plan.",
     "Goodie suits marketing teams that want prompt research, daily tracking and attribution; Alphaa suits one business that wants fixes written and approved.",
   ],
   sources: [
@@ -58,7 +58,7 @@ export function Body() {
       <p>
         <strong>Short answer:</strong> Alphaa vs Goodie comes down to team size and budget. Goodie is a full answer
         engine optimization platform for marketing teams, from $295 a month, with daily tracking, prompt research and
-        revenue attribution. Alphaa is a $99-a-month agent for one business: it asks ChatGPT, Gemini, Claude and
+        revenue attribution. Alphaa is a $299-a-month agent for one business: it asks ChatGPT, Gemini, Claude and
         Perplexity weekly and drafts fixes the owner approves.
       </p>
 
@@ -128,7 +128,7 @@ export function Body() {
             <tr>
               <td>Entry price</td>
               <td>$295 a month (Core)</td>
-              <td>$99 a month (Starter)</td>
+              <td>$299 a month (Starter)</td>
             </tr>
             <tr>
               <td>Engines on entry plan</td>
@@ -199,7 +199,7 @@ export function Body() {
       <h2>How much does Goodie cost compared with Alphaa?</h2>
       <p>
         Goodie publishes Core at $295 a month and Pro at $999 a month, with Enterprise by quote, while Alphaa publishes
-        $99, $499 and $799 a month. Goodie&apos;s page also offers annual billing with &quot;2 months free&quot; and
+        $299, $599 and $999 a month. Goodie&apos;s page also offers annual billing with &quot;2 months free&quot; and
         says plainly that &quot;some AEO platforms start lower than our Core plan&quot;, which is fair: it is priced for
         teams that will use the research and reporting.
       </p>
@@ -230,25 +230,25 @@ export function Body() {
             </tr>
             <tr>
               <td>Alphaa Starter</td>
-              <td>$99</td>
-              <td>1 location, weekly checks of ChatGPT, Gemini, Claude and Perplexity, 2 blog posts a month</td>
+              <td>$299</td>
+              <td>1 location, weekly checks of ChatGPT, Gemini, Claude and Perplexity, 4 blog posts a month</td>
             </tr>
             <tr>
               <td>Alphaa Pro</td>
-              <td>$499</td>
-              <td>Up to 3 locations, 4 blog posts a month, competitor benchmarking, auto-approval rules, social, Google posts, review replies, email and lead tracking</td>
+              <td>$599</td>
+              <td>Up to 3 locations, 8 blog posts a month, competitor benchmarking, auto-approval rules, social, Google posts, review replies, email and lead tracking</td>
             </tr>
             <tr>
               <td>Alphaa Growth</td>
-              <td>$799 (early access)</td>
+              <td>$999 (early access)</td>
               <td>Everything in Pro, plus Google and Meta ads for 1 ad account when ads open</td>
             </tr>
           </tbody>
         </table>
       </div>
       <p>
-        Over a year at monthly rates, Goodie Core is $3,540 and Alphaa Starter is $1,188; both offer cheaper annual
-        billing, and Alphaa&apos;s Starter is $84 a month billed annually. The full Alphaa breakdown
+        Over a year at monthly rates, Goodie Core is $3,540 and Alphaa Starter is $3,588; both offer cheaper annual
+        billing, and Alphaa&apos;s Starter is $254 a month billed annually. The full Alphaa breakdown
         is on the <Link href="/pricing">pricing page</Link>, and our guide to{" "}
         <Link href="/blog/how-much-does-aeo-cost">how much AEO costs</Link> puts tools, agents and agencies side by
         side.
@@ -297,7 +297,7 @@ export function Body() {
       </p>
       <ul>
         <li>
-          <strong>Gemini and Claude from the first plan.</strong> All four assistants are checked on the $99 plan.
+          <strong>Gemini and Claude from the first plan.</strong> All four assistants are checked on the $299 plan.
         </li>
         <li>
           <strong>Local business work.</strong> Google Business Profile posts and review replies are drafted alongside
@@ -378,7 +378,7 @@ export function Body() {
 
       <h3>Is Alphaa a cheaper Goodie alternative?</h3>
       <p>
-        Alphaa is cheaper at entry level, $99 against $295 a month, but it is not a like-for-like replacement. It skips
+        Entry prices are about the same, $299 against $295 a month, and Alphaa is not a like-for-like replacement. It skips
         Goodie&apos;s prompt research, daily data, attribution and shopping tracking and focuses on drafting fixes for
         one business.
       </p>

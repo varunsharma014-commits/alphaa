@@ -50,7 +50,9 @@ export async function guaranteeVerdict(userId: string): Promise<GuaranteeVerdict
     })
     if (!began) return { eligible: false, reason: "no Shopify start date", stage: "none" }
     start = began.createdAt
-    amountCents = 9900 // the Shopify plan is Starter, $99/mo
+    // One month of the plan Shopify bills. A store still on a pre-2026-12-04 price pays less than this:
+    // the credit is issued by hand (the to-do email below), so check the store's real charge there.
+    amountCents = PLAN_PRICES[planKeyOf(user.plan) ?? "starter"].monthly * 100
   } else if (wix) {
     // Wix Billing: the plan started when Wix first reported it paid for this account (lib/connector/wix-billing.ts).
     if (user.subscriptionStatus !== "active") return { eligible: false, reason: `subscription ${user.subscriptionStatus}`, stage: "none" }

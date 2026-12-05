@@ -10,11 +10,11 @@ export function PlanCard({ name, status, price, per, was, text, includes, featur
   name: ReactNode
   /** e.g. <Pill tone="info">Recommended</Pill> or "Your plan". */
   status?: ReactNode
-  /** "$499" */
+  /** "$599" */
   price: ReactNode
   /** "/month", "billed yearly" */
   per?: ReactNode
-  /** Small line under the price, e.g. "$5,090 billed yearly". */
+  /** Small line under the price, e.g. "$6,110 billed yearly". */
   was?: ReactNode
   text?: ReactNode
   /** "Everything in Starter, plus:" */

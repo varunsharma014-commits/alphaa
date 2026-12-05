@@ -929,7 +929,7 @@ Sitemap: https://www.example.com/sitemap.xml`}</code>
         Alphaa is in the last group. It is an AI agent that checks ChatGPT, Claude, Gemini and Perplexity every
         week with your customers&apos; questions, finds wrong facts and missing answers, and writes the fixes:
         website changes, structured data and answer-first blog posts. Nothing is published without your OK unless you
-        choose to turn on Autopilot. It works with WordPress, Shopify and Webflow, and plans start at $99/month (see{" "}
+        choose to turn on Autopilot. It works with WordPress, Shopify and Webflow, and plans start at $299/month (see{" "}
         <Link href="/pricing">pricing</Link> and <Link href="/integrations">integrations</Link>). For a wider view
         of the market, read our <Link href="/blog/best-aeo-tools-2026">comparison of AEO tools</Link> and{" "}
         <Link href="/blog/how-much-does-aeo-cost">how much AEO costs</Link>. If your site runs on a specific

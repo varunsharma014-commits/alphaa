@@ -9,7 +9,7 @@
 //
 // Test charges (`test: true`) count as paid: Shopify only issues them on development stores.
 import { db } from "@/lib/db"
-import { PLAN_PRICES } from "@/lib/constants"
+import { LEGACY_PLAN_PRICES, PLAN_PRICES } from "@/lib/constants"
 import { getAgentSettings, type AgentSettings } from "@/lib/agent/settings"
 import { hasStripePlan, shopifyBilledShop, shopifySubMarker } from "@/lib/billing"
 import { isShopDomain, shopifyActiveSubscriptionsFor, type ShopifyAppSubscription } from "@/lib/connector/shopify"
@@ -87,11 +87,15 @@ export function shopifyPlanFor(sub: Pick<ShopifyAppSubscription, "name" | "lineI
     if (!d?.price || !Number.isFinite(amount) || amount <= 0) continue
     const annual = d.interval === "ANNUAL"
     const order: ShopifyPlan[] = ["growth", "pro", "starter"]
-    for (const plan of order) {
-      const p = PLAN_PRICES[plan]
-      // Exact interval only: one plan's monthly price can equal another's yearly per-month rate.
-      const candidates = annual ? [p.annualTotal, p.annual * 12, p.annual] : [p.monthly]
-      if (candidates.some((c) => Math.abs(c - amount) < 0.5)) return plan
+    // Today's prices first, then the ones from before 2026-12-04: a store listing keeps charging the
+    // old amount until the owner changes it in the Partner Dashboard.
+    for (const table of [PLAN_PRICES, LEGACY_PLAN_PRICES]) {
+      for (const plan of order) {
+        const p = table[plan]
+        // Exact interval only: one plan's monthly price can equal another's yearly per-month rate.
+        const candidates = annual ? [p.annualTotal, p.annual * 12, p.annual] : [p.monthly]
+        if (candidates.some((c) => Math.abs(c - amount) < 0.5)) return plan
+      }
     }
   }
   return "starter"

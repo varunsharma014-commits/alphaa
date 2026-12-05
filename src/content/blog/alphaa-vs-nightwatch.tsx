@@ -7,7 +7,7 @@ export const meta: PostMeta = {
   description:
     "Alphaa vs Nightwatch compared from each company's own pages: price, AI engines, prompts, the NightOwl SEO agent, and who publishes the fixes to your site.",
   subtitle:
-    "Nightwatch is a rank tracker with daily AI visibility tracking from €79 a month for SEO teams, while Alphaa is a $99-a-month agent that writes and publishes AI search fixes for one business.",
+    "Nightwatch is a rank tracker with daily AI visibility tracking from €79 a month for SEO teams, while Alphaa is a $299-a-month agent that writes and publishes AI search fixes for one business.",
   date: "2026-12-01",
   updated: "2026-12-01",
   readMins: 8,
@@ -18,7 +18,7 @@ export const meta: PostMeta = {
     "Nightwatch lists Starter at €79 a month, Professional at €159 and Agency at €399, each with a 14-day free trial, as of December 2026.",
     "Nightwatch tracks ChatGPT, Gemini, Perplexity, AI Mode and AI Overviews on self-serve plans; its pricing page lists Claude on Enterprise.",
     "The NightOwl SEO agent drafts fixes for review, but the pages we read do not say it publishes them to your website.",
-    "Alphaa costs $99, $499 or $799 a month and asks ChatGPT, Gemini, Claude and Perplexity about one business every week.",
+    "Alphaa costs $299, $599 or $999 a month and asks ChatGPT, Gemini, Claude and Perplexity about one business every week.",
     "Pick Nightwatch for keyword rank tracking plus AI tracking across many sites; pick Alphaa when nobody has time to make the changes.",
   ],
   sources: [
@@ -50,7 +50,7 @@ export function Body() {
         <strong>Short answer:</strong> Alphaa vs Nightwatch is a choice between a rank tracker that also measures AI
         answers and an agent that acts on them. Nightwatch tracks Google keywords and AI prompts daily for SEO teams
         and agencies, from €79 a month. Alphaa asks ChatGPT, Gemini, Claude and Perplexity about one business each
-        week and drafts the fixes for the owner to approve, from $99.
+        week and drafts the fixes for the owner to approve, from $299.
       </p>
 
       <p>
@@ -107,12 +107,12 @@ export function Body() {
             <tr>
               <td>Entry price</td>
               <td>Starter €79/mo: 500 keywords, 50 AI prompts</td>
-              <td>Starter $99/mo, month to month</td>
+              <td>Starter $299/mo, month to month</td>
             </tr>
             <tr>
               <td>Higher plans</td>
               <td>Professional €159 (150 prompts), Agency €399 (500 prompts), Enterprise custom</td>
-              <td>Pro $499, Growth $799 (early access) a month</td>
+              <td>Pro $599, Growth $999 (early access) a month</td>
             </tr>
             <tr>
               <td>AI engines</td>
@@ -156,7 +156,7 @@ export function Body() {
 
       <h2>How much does Nightwatch cost compared with Alphaa?</h2>
       <p>
-        Nightwatch starts at €79 a month and Alphaa at $99, but the two prices buy different things. The Nightwatch
+        Nightwatch starts at €79 a month and Alphaa at $299, but the two prices buy different things. The Nightwatch
         price buys tracking volume: 500 keywords, 50 AI prompts checked daily, five websites, five competitors per
         site, 1,500 AI answers a month, 100 keyword research runs, 100 SEO agent credits and a 1,000-page site audit.
         The Alphaa price buys weekly checks across four assistants for one business, plus the written changes and two
@@ -170,7 +170,7 @@ export function Body() {
         currency may differ.
       </p>
       <p>
-        Alphaa is $99 a month for Starter, $499 for Pro and $799 for Growth (early access), month to month, with
+        Alphaa is $299 a month for Starter, $599 for Pro and $999 for Growth (early access), month to month, with
         ChatGPT, Gemini, Claude and Perplexity included in each. Pro adds Google Business Profile posts, review
         replies and social posts. The full breakdown is on the <Link href="/pricing">pricing page</Link>, and our
         guide to <Link href="/blog/how-much-does-aeo-cost">how much AEO costs</Link> sets tools, agents and agencies

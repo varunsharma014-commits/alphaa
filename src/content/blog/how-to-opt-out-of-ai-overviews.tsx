@@ -169,7 +169,7 @@ export function Body() {
         Our guide to{" "}
         <Link href="/blog/google-ai-overviews-local-business">Google AI Overviews for local businesses</Link> shows how,
         and Alphaa checks what ChatGPT, Gemini, Claude and Perplexity say about you each week and drafts fixes you
-        approve, from $99 a month. The <Link href="/start">free 60-second check</Link> is a quick baseline.
+        approve, from $299 a month. The <Link href="/start">free 60-second check</Link> is a quick baseline.
       </p>
 
       <h2>What else do site owners ask about the AI Overviews opt-out?</h2>

@@ -243,7 +243,7 @@ test("emails: win-back is capped marketing mail, billing notices are transaction
 test("copy: first person, no dashes, real numbers only", () => {
   const all: string[] = []
   const push = (n: { subject: string; preview: string; paragraphs?: string[]; lines?: string[] }) => all.push(n.subject, n.preview ?? "", ...(n.paragraphs ?? []))
-  for (const step of [3, 7]) push(dunningCopy(step, { business: "CoolAir Pro", amount: "$499.00", updateUrl: "https://alphaa.app/dashboard/settings/billing" }))
+  for (const step of [3, 7]) push(dunningCopy(step, { business: "CoolAir Pro", amount: "$599.00", updateUrl: "https://alphaa.app/dashboard/settings/billing" }))
   push(cardCopy({ business: "CoolAir Pro", brand: "visa", last4: "4242", expMonth: 12, expYear: 2026, updateUrl: "u" }))
   push(pauseReminderCopy({ business: "CoolAir Pro", resumesAt: END, billingUrl: "u" }))
   push(cancelConfirmCopy({ business: "CoolAir Pro", endsAt: END, billingUrl: "u" }))

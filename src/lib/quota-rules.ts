@@ -51,7 +51,7 @@ const STARTER: Record<QuotaKind, Limits> = {
   scan: { day: 3, month: 15 },
   engine_check: { day: 150, month: 1000 },
   sandbox_question: { day: 20 },
-  "content_piece:blog": { month: 4 }, // 2 a month promised + 2 regenerations
+  "content_piece:blog": { month: 8 }, // 4 a month promised + 4 regenerations
   "content_piece:gbp": { week: 2, month: 4 }, // not in Starter (Pro feature); small cap only
   "content_piece:social": { week: 2, month: 4 }, // not in Starter
   "content_piece:email": { month: 2 }, // not in Starter
@@ -74,7 +74,7 @@ const PRO: Record<QuotaKind, Limits> = {
   scan: { day: 5, month: 30 },
   engine_check: { day: 320, month: 2500 },
   sandbox_question: { day: 50 },
-  "content_piece:blog": { month: 8 }, // 4 a month + 4 regenerations
+  "content_piece:blog": { month: 12 }, // 8 a month promised + 4 regenerations
   "content_piece:gbp": { week: 6, month: 26 }, // 4 a week + 2 regenerations
   "content_piece:social": { week: 10, month: 30 }, // 3 a week + drafts/regenerations
   "content_piece:email": { month: 8 }, // about one a month + regenerations

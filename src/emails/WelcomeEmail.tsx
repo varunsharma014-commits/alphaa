@@ -43,11 +43,11 @@ export function welcomeJob(plan: WelcomePlan, biz: string): string {
 export function welcomeSteps(plan: WelcomePlan): [string, string][] {
   const ai: [string, string] = ["AI search:", "every week I ask the four AIs the questions your customers ask, and tell you what they say about you."]
   const site: [string, string] = ["Your website:", "I fix what stops AI from reading it, and correct wrong facts once you confirm them."]
-  if (plan === "starter") return [ai, site, ["Your blog:", "I write 2 posts a month that answer what customers ask AI."]]
+  if (plan === "starter") return [ai, site, ["Your blog:", "I write 4 posts a month that answer what customers ask AI."]]
   const steps: [string, string][] = [
     ai,
     site,
-    ["Your blog:", "I write 4 posts a month that answer what customers ask AI."],
+    ["Your blog:", "I write 8 posts a month that answer what customers ask AI."],
     ["Social media:", "I write 3 posts a week for Facebook, Instagram and LinkedIn."],
     ["Your Google listing:", "I write 4 posts a week and reply to your reviews, once you connect it."],
     ["Customer emails:", "I write them and put them in your email platform, ready for you to send."],

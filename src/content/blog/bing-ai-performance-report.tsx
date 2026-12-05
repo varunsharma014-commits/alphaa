@@ -304,7 +304,7 @@ export function Body() {
       <p>
         Alphaa covers the part the Bing report does not. It asks ChatGPT, Gemini, Claude and Perplexity about your
         business every week, then drafts the fixes, such as clearer service pages, FAQs and structured data, for you
-        to approve and publish to WordPress, Shopify or Webflow, from $99 a month. It does not track Copilot, so the
+        to approve and publish to WordPress, Shopify or Webflow, from $299 a month. It does not track Copilot, so the
         Bing report is a good free companion. You can see what the four assistants say today with the{" "}
         <Link href="/start">free 60-second AI check</Link>.
       </p>

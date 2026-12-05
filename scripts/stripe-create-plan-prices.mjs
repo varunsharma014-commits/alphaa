@@ -1,6 +1,8 @@
-// Creates the Stripe prices for the plans set 2026-11-26 (Starter $99, Pro $499, Growth $799;
-// yearly = 15% off: $1,010 / $5,090 / $8,150). Idempotent: each price has a lookup_key, and a
-// price that already exists with that key is reused, never duplicated. Monthly prices carry the
+// Creates the Stripe prices for the plans. Prices changed 2026-12-04 (owner decision): Starter $299,
+// Pro $599, Growth $999; yearly = 15% off: $3,050 / $6,110 / $10,190. These are NEW prices under new
+// lookup keys alphaa_<plan>_<monthly|yearly>_2026_12; the 2026-11 prices ($99 / $499 / $799) are left
+// as they are in Stripe, so existing subscribers keep what they pay. Idempotent: each price has a
+// lookup_key, and a price that already exists with that key is reused, never duplicated. Monthly prices carry the
 // local currencies from src/content/markets/prices.ts (EUR / GBP / AED); yearly stays USD.
 // Every price gets metadata { alphaa_plan, interval } (lib/stripe.ts planFromPrice).
 //
@@ -21,10 +23,14 @@ const dry = process.argv.includes("--dry")
 const stripe = new Stripe(process.env.STRIPE_SECRET_KEY)
 
 // Keep in sync with PLAN_PRICES (src/lib/constants.ts) and AMOUNTS (src/content/markets/prices.ts).
+// Local amounts keep the ratios of the 2026-11 prices: EUR = the USD number, GBP = 0.8 x USD,
+// AED = about 3.7 x USD, each ending in 9.
+const PLAN_STAMP = "2026_12" // lookup key suffix + nickname of the plan prices
+const OLD_STAMP = "2026_11" // the add-on and the credit packs did not change: their 2026-11 prices are reused
 const PLANS = {
-  starter: { product: "Alphaa Starter", monthly: 99, yearly: 1010, local: { eur: 99, gbp: 79, aed: 369 } },
-  pro: { product: "Alphaa Pro", monthly: 499, yearly: 5090, local: { eur: 499, gbp: 399, aed: 1849 } },
-  growth: { product: "Alphaa Growth", monthly: 799, yearly: 8150, local: { eur: 799, gbp: 639, aed: 2939 } },
+  starter: { product: "Alphaa Starter", monthly: 299, yearly: 3050, local: { eur: 299, gbp: 239, aed: 1109 } },
+  pro: { product: "Alphaa Pro", monthly: 599, yearly: 6110, local: { eur: 599, gbp: 479, aed: 2219 } },
+  growth: { product: "Alphaa Growth", monthly: 999, yearly: 10190, local: { eur: 999, gbp: 799, aed: 3699 } },
 }
 
 // Keep in sync with EXTRA_AD_ACCOUNT_PRICE (src/lib/constants.ts) and EXTRA_AD_ACCOUNT_AMOUNTS (prices.ts).
@@ -49,7 +55,8 @@ async function productId(name, metadata) {
 }
 
 async function ensurePrice({ plan, interval, amount, local, product, addon }) {
-  const lookup_key = `alphaa_${plan}_${interval === "month" ? "monthly" : "yearly"}_2026_11`
+  const stamp = addon ? OLD_STAMP : PLAN_STAMP
+  const lookup_key = `alphaa_${plan}_${interval === "month" ? "monthly" : "yearly"}_${stamp}`
   const existing = await stripe.prices.list({ lookup_keys: [lookup_key], limit: 1, expand: ["data.currency_options"] })
   const p = existing.data[0]
   if (p) {
@@ -63,7 +70,7 @@ async function ensurePrice({ plan, interval, amount, local, product, addon }) {
     unit_amount: amount * 100,
     recurring: { interval },
     lookup_key,
-    nickname: `${(addon ? ADDONS[plan] : PLANS[plan]).product} ${interval === "month" ? "monthly" : "yearly"} (2026-11)`,
+    nickname: `${(addon ? ADDONS[plan] : PLANS[plan]).product} ${interval === "month" ? "monthly" : "yearly"} (${stamp.replace("_", "-")})`,
     metadata: addon ? { alphaa_addon: plan, interval: interval === "month" ? "monthly" : "annual" } : { alphaa_plan: plan, interval: interval === "month" ? "monthly" : "annual" },
     ...(local ? { currency_options: Object.fromEntries(Object.entries(local).map(([c, n]) => [c, { unit_amount: n * 100 }])) } : {}),
   }

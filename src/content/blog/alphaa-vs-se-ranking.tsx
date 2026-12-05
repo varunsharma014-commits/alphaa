@@ -7,7 +7,7 @@ export const meta: PostMeta = {
   description:
     "Alphaa vs SE Ranking and SE Visible compared from their own pages: AI engines tracked, prompts, prices, who writes the fixes, and which suits your business.",
   subtitle:
-    "SE Ranking is a full SEO platform whose SE Visible add-on tracks prompts across Google AI and ChatGPT, while Alphaa is a $99-a-month agent that checks four AI assistants weekly and drafts the fixes for approval.",
+    "SE Ranking is a full SEO platform whose SE Visible add-on tracks prompts across Google AI and ChatGPT, while Alphaa is a $299-a-month agent that checks four AI assistants weekly and drafts the fixes for approval.",
   date: "2026-11-14",
   updated: "2026-11-18",
   readMins: 7,
@@ -18,7 +18,7 @@ export const meta: PostMeta = {
     "SE Ranking is an all-in-one SEO platform with rank tracking, site audits, backlinks, content and local tools, plus AI visibility tracking.",
     "SE Ranking's Core and Growth plans include 25 AI prompts tracked daily; SE Visible adds 75 to 1,000 daily prompts from $71 a month billed annually.",
     "SE Visible's plans list ChatGPT, Google AI Overviews, AI Mode, Gemini and Copilot, with Claude via API on Agency; Perplexity is not listed.",
-    "Alphaa costs $99, $499 or $799 a month and asks ChatGPT, Gemini, Claude and Perplexity weekly about one business.",
+    "Alphaa costs $299, $599 or $999 a month and asks ChatGPT, Gemini, Claude and Perplexity weekly about one business.",
     "SE Ranking suits SEO teams and agencies who do their own fixes; Alphaa suits owners who want the fixes drafted and published on approval.",
   ],
   sources: [
@@ -55,7 +55,7 @@ export function Body() {
         <strong>Short answer:</strong> Alphaa vs SE Ranking is a choice between a full SEO toolkit and a done-for-you
         AI visibility agent. SE Ranking tracks Google rankings, audits sites and, through SE Visible, monitors prompts
         in ChatGPT and Google AI. Alphaa checks ChatGPT, Gemini, Claude and Perplexity weekly and drafts the fixes for
-        your approval, from $99 a month.
+        your approval, from $299 a month.
       </p>
 
       <p>
@@ -154,7 +154,7 @@ export function Body() {
             <tr>
               <td>Entry price</td>
               <td>SE Visible $71/mo billed annually or $89 monthly; SE Ranking Core $129 monthly</td>
-              <td>$99/mo, month to month</td>
+              <td>$299/mo, month to month</td>
             </tr>
             <tr>
               <td>Trial</td>
@@ -257,7 +257,7 @@ export function Body() {
             </tr>
             <tr>
               <td>Alphaa Starter / Pro / Growth (early access)</td>
-              <td>$99 / $499 / $799</td>
+              <td>$299 / $599 / $999</td>
               <td>Weekly checks on four assistants, drafted fixes, approval before publishing</td>
             </tr>
           </tbody>

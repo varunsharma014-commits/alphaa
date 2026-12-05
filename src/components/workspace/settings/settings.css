@@ -177,3 +177,4 @@
 /* Cancel screen: what I have done so far, one line each (BillingView). */
 .ax .xs-loss { display: block; margin: 0 0 10px; }
 .ax .xs-loss:last-child { margin-bottom: 0; }
+.ax .xs-plans > .xs-fine { margin-top: 14px; text-align: center; }

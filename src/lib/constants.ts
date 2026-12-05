@@ -17,17 +17,28 @@ export const PLAN_NAMES = {
   fullservice: "Pro",
 } as const
 
-// Plans set 2026-11-26 (owner decision): Starter $99 = AI search (AEO) only, Pro $499 = everything
-// except ads, Growth $799 = Pro + ads for 1 ad account (early access until ads open).
+// Plans set 2026-11-26, prices changed 2026-12-04 (owner decision): Starter $299 = AI search (AEO)
+// only, Pro $599 = everything except ads, Growth $999 = Pro + ads for 1 ad account (early access
+// until ads open).
 // USD. `monthly` = billed monthly; `annualTotal` = what one year costs billed yearly (15% off,
-// rounded to $10); `annual` = that yearly total shown per month (rounded down to the dollar).
+// rounded to $10); `annual` = that yearly total shown per month (rounded to the dollar).
 // Checkout (api/stripe/checkout verifiedPrice) charges `annualTotal` on the yearly Stripe price.
 export const PLAN_PRICES = {
+  starter: { monthly: 299, annual: 254, annualTotal: 3050 },
+  pro: { monthly: 599, annual: 509, annualTotal: 6110 },
+  growth: { monthly: 999, annual: 849, annualTotal: 10190 },
+  // Retired, not sold: what a legacy row paid (monthly only).
+  fullservice: { monthly: 299, annual: 299, annualTotal: 3588 },
+} as const
+
+/**
+ * What the plans cost before 2026-12-04. Only for recognising a plan from an amount a store still
+ * charges (Shopify Managed Pricing, Wix) until the owner updates those listings. Never shown, never sold.
+ */
+export const LEGACY_PLAN_PRICES = {
   starter: { monthly: 99, annual: 84, annualTotal: 1010 },
   pro: { monthly: 499, annual: 424, annualTotal: 5090 },
   growth: { monthly: 799, annual: 679, annualTotal: 8150 },
-  // Retired, not sold: what a legacy row paid (monthly only).
-  fullservice: { monthly: 299, annual: 299, annualTotal: 3588 },
 } as const
 
 /** Annual billing discount, in percent, on every plan. */

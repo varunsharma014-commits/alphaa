@@ -60,7 +60,7 @@ export const market: Market = {
       "Pro, {pro} a month: everything in Starter, plus social posts ready in one tap, Google posts, review replies, emails that bring past customers back and lead tracking, for up to 3 locations",
       "Growth, {growth} a month (early access): everything in Pro, plus Google and Meta ads for 1 ad account once ads open, and {adaccount} a month for each extra ad account. Join early access; nobody is charged yet.",
       "A short Monday report, and every change approved with one tap",
-      "Month to month. Cancel online in a minute. 7-day refund on your first charge.",
+      "Month to month. Cancel online in a minute. 30-day money-back on your first payment.",
       "If AI names you in fewer than 1 in 10 answers after 90 days, your next month is free.",
     ],
     priceCta: "Get started: {starter}/month",

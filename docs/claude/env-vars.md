@@ -19,12 +19,12 @@ All must be set in `.env.local`. Variables not in `.env.local` but required at r
 | `NEXT_PUBLIC_CLERK_AFTER_SIGN_UP_URL` | Post-signup redirect |
 | `STRIPE_SECRET_KEY` | Stripe server-side billing |
 | `STRIPE_WEBHOOK_SECRET` | Stripe webhook signature verification |
-| `STRIPE_STARTER_MONTHLY_PRICE_ID` | Stripe price ID for Starter monthly ($99, + EUR/GBP/AED options) |
-| `STRIPE_STARTER_ANNUAL_PRICE_ID` | Stripe price ID for Starter annual ($1,010/yr = $84/mo) |
-| `STRIPE_PRO_MONTHLY_PRICE_ID` | Stripe price ID for Pro monthly ($499, + EUR/GBP/AED options) |
-| `STRIPE_PRO_ANNUAL_PRICE_ID` | Stripe price ID for Pro annual ($5,090/yr = $424/mo) |
-| `STRIPE_GROWTH_MONTHLY_PRICE_ID` | Stripe price ID for Growth monthly ($799; not sold while early access) |
-| `STRIPE_GROWTH_ANNUAL_PRICE_ID` | Stripe price ID for Growth annual ($8,150/yr = $679/mo) |
+| `STRIPE_STARTER_MONTHLY_PRICE_ID` | Stripe price ID for Starter monthly ($299, + EUR/GBP/AED options) |
+| `STRIPE_STARTER_ANNUAL_PRICE_ID` | Stripe price ID for Starter annual ($3,050/yr = $254/mo) |
+| `STRIPE_PRO_MONTHLY_PRICE_ID` | Stripe price ID for Pro monthly ($599, + EUR/GBP/AED options) |
+| `STRIPE_PRO_ANNUAL_PRICE_ID` | Stripe price ID for Pro annual ($6,110/yr = $509/mo) |
+| `STRIPE_GROWTH_MONTHLY_PRICE_ID` | Stripe price ID for Growth monthly ($999; not sold while early access) |
+| `STRIPE_GROWTH_ANNUAL_PRICE_ID` | Stripe price ID for Growth annual ($10,190/yr = $849/mo) |
 | `STRIPE_EXTRA_AD_ACCOUNT_MONTHLY_PRICE_ID` | Growth add-on "Extra ad account", $200/mo (+ EUR 199 / GBP 159 / AED 739 currency options) |
 | `STRIPE_EXTRA_AD_ACCOUNT_ANNUAL_PRICE_ID` | Same add-on yearly, $2,040/yr ($170/mo) |
 | `STRIPE_CREDITS_50_PRICE_ID` / `_120_` / `_300_` | Usage credit packs, one-time: 50 credits $25, 120 $50, 300 $100 (+ EUR/GBP/AED currency options) |
@@ -32,7 +32,7 @@ All must be set in `.env.local`. Variables not in `.env.local` but required at r
 | `ORIGINALITY_PROVIDER` | Optional. Originality check provider (lib/originality.ts). Unset/`self` = the self-built check; `copyleaks` / `originality_ai` are reserved for a paid API (not built yet; falls back to self) |
 | `AI_DAILY_BUDGET_USD` | Optional (default 20). Platform-wide AI spend per UTC day; at 100% non-essential crons skip, at 80% the founders get one email |
 
-Prices created 2026-11-26 by `scripts/stripe-create-plan-prices.mjs` (idempotent via lookup keys `alphaa_<plan>_<monthly|yearly>_2026_11`, metadata `alphaa_plan` + `interval`). The same script created the add-on on 2026-11-27: product "Extra ad account" (product metadata `alphaa_addon: extra_ad_account`), lookup keys `alphaa_extra_ad_account_<monthly|yearly>_2026_11`, price metadata `alphaa_addon` + `interval`. Credit packs too (2026-11-27): product "Alphaa credits" (metadata `alphaa_credits_product: 1`), one-time prices, lookup keys `alphaa_credits_<50|120|300>_2026_11`, metadata `alphaa_credits`. The webhook maps a price to its plan with `planFromPrice()` in `lib/stripe.ts` (env ids, then metadata, then product name). Railway's `STRIPE_SECRET_KEY` is a LIVE restricted key; there is no Stripe test key anywhere (`.env.local` has a placeholder).
+Plan prices changed 2026-12-04 (Starter $299, Pro $599, Growth $999): `scripts/stripe-create-plan-prices.mjs` creates them under lookup keys `alphaa_<plan>_<monthly|yearly>_2026_12` (idempotent, metadata `alphaa_plan` + `interval`; the 2026-11-26 prices `…_2026_11` at $99 / $499 / $799 stay in Stripe for existing subscribers and still map to their plan through that metadata). The six plan env ids above must point at the 2026_12 prices BEFORE the code with the new `PLAN_PRICES` deploys: `verifiedPrice()` refuses a price whose amount does not match. The same script created the add-on on 2026-11-27: product "Extra ad account" (product metadata `alphaa_addon: extra_ad_account`), lookup keys `alphaa_extra_ad_account_<monthly|yearly>_2026_11`, price metadata `alphaa_addon` + `interval`. Credit packs too (2026-11-27): product "Alphaa credits" (metadata `alphaa_credits_product: 1`), one-time prices, lookup keys `alphaa_credits_<50|120|300>_2026_11`, metadata `alphaa_credits`. The webhook maps a price to its plan with `planFromPrice()` in `lib/stripe.ts` (env ids, then metadata, then product name). Railway's `STRIPE_SECRET_KEY` is a LIVE restricted key; there is no Stripe test key anywhere (`.env.local` has a placeholder).
 | `NEXT_PUBLIC_STRIPE_PUBLISHABLE_KEY` | Stripe client-side key |
 | `RESEND_API_KEY` | Resend: our own email to our users (welcome, briefing, nurture, invites, alerts). Never customer campaigns: those are handed to the business’s email platform (2026-11-28) |
 | `RESEND_FROM_EMAIL` | Sender address (default: hello@alphaa.app) |

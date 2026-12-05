@@ -19,7 +19,7 @@ import { sendPlanWelcome } from "@/lib/welcome"
 
 
 // Never charge a price that doesn't match what the site shows (plans changed 2026-11-26; an old
-// $399 Pro price left in env must not be sold as the $499 plan). Checks the USD amount and
+// $399 Pro price left in env must not be sold as the $599 plan). Checks the USD amount and
 // interval of the price id against PLAN_PRICES (monthly, or the yearly `annualTotal`) once per process.
 const verified = new Map<string, boolean>()
 async function verifiedPrice(plan: SellPlan, annual: boolean): Promise<string | null> {

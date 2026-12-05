@@ -241,9 +241,9 @@ async function main() {
       const steps = W.welcomeSteps(plan).map(([l, t]) => `${l} ${t}`).join(" ") + " " + W.welcomeJob(plan, "X")
       if (plan === "starter") {
         assert.ok(!/google listing|business profile|review|social|customer emails|lead tracking|\bads\b|autopilot/i.test(steps + W.welcomeApproval(plan)), "Starter is AI search only")
-        assert.ok(/2 posts a month/.test(steps))
+        assert.ok(/4 posts a month/.test(steps))
       } else {
-        assert.ok(/Google listing/.test(steps) && /Social media/.test(steps) && /4 posts a month/.test(steps))
+        assert.ok(/Google listing/.test(steps) && /Social media/.test(steps) && /8 posts a month/.test(steps))
       }
       assert.equal(/\bads\b/i.test(W.welcomeSteps(plan).map(([l]) => l).join(" ")), plan === "growth", `${plan}: ads only on Growth`)
     }

@@ -303,7 +303,7 @@ export function Body() {
       <p>
         Alphaa helps with the repeatable part. It asks ChatGPT, Gemini, Claude and Perplexity what they say about your
         business each week, flags facts that are wrong or missing, and drafts the About page copy, Organization markup
-        and FAQ changes for you to approve before anything goes live, from $99 a month. Start with the{" "}
+        and FAQ changes for you to approve before anything goes live, from $299 a month. Start with the{" "}
         <Link href="/start">free 60-second AI check</Link>.
       </p>
 

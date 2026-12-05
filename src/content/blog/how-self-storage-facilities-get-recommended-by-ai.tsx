@@ -296,7 +296,7 @@ export function Body() {
         replies. Nothing is published until you approve it.
       </p>
       <p>
-        Plans start at $99 a month, month to month, and approved changes publish to WordPress, Shopify or Webflow. It
+        Plans start at $299 a month, month to month, and approved changes publish to WordPress, Shopify or Webflow. It
         cannot control what any AI model says, and it does not promise a ranking; it makes your facts clear in the
         places the models read. You can see where you stand first with the{" "}
         <Link href="/start">free 60-second AI check</Link>.

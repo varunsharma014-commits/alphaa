@@ -2,7 +2,7 @@
 
 > **Updated 2026-12-02 (Meta + LinkedIn review findings).** The sections below are a dated log;
 > where they disagree with this box, this box is right.
-> - **Plans:** social posting is on Pro ($499/mo) and up; ads are Growth ($799/mo). The "$499
+> - **Plans:** social posting is on Pro ($599/mo) and up; ads are Growth ($999/mo). The "$499
 >   Growth plan" wording below is from 2026-11-17.
 > - **Legal entity:** use ONE name on every application. The docs use **9629033 Canada INC** (as on
 >   alphaa.app/privacy). Confirmed by Varun 2026-12-02: 9629033 Canada Inc. everywhere

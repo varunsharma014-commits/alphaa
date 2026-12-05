@@ -51,7 +51,7 @@ async function main() {
   const facts = (o: Partial<import("../src/lib/nurture").LeadFacts> = {}) => ({ leadId: "x", name: "CoolAir Pro", nameIsGeneric: false, city: "Austin", checked: 4, named: ["ChatGPT"], rivals: ["Smith Heating", "Austin Air"], gaps: ["a page of customer questions with answers", "prices for common jobs"], draft: { question: "How much does a new furnace cost in Austin?", answer: "It depends on [your price range]." }, ...o })
   const variants = [facts(), facts({ named: [], rivals: [], gaps: [], draft: null }), facts({ name: "your business", nameIsGeneric: true, city: null, checked: 0, named: [], rivals: [], gaps: [], draft: null })]
 
-  await test("nurture templates: house rules, short, one CTA, plan-accurate at $99", () => {
+  await test("nurture templates: house rules, short, one CTA, plan-accurate at $299", () => {
     for (const f of variants) for (const day of NURTURE_DAYS) {
       const c = buildNurtureCopy(day, f, links)
       const text = copyToText(c)
@@ -59,11 +59,11 @@ async function main() {
       assert.ok(bodyWords(c) <= 135, `nurture day ${day}: ${bodyWords(c)} words`)
       assert.ok(c.subject.length <= 60, `nurture day ${day}: subject is ${c.subject.length} characters`)
       assert.ok(c.cta.label.split(/\s+/).length <= 6, `nurture day ${day}: CTA label too long`)
-      // A sentence that carries $99 never carries a Pro feature; a Pro feature is always named as Pro.
+      // A sentence that carries $299 never carries a Pro feature; a Pro feature is always named as Pro.
       for (const b of c.blocks) {
         const lines = "items" in b ? b.items : [b.text]
         for (const l of lines) {
-          if (/\$99/.test(l)) assert.ok(!PRO_ONLY.test(l), `nurture day ${day}: a Pro feature beside $99: ${l}`)
+          if (/\$299/.test(l)) assert.ok(!PRO_ONLY.test(l), `nurture day ${day}: a Pro feature beside $299: ${l}`)
           if (PRO_ONLY.test(l)) assert.ok(/\bPro\b/.test(l), `nurture day ${day}: a Pro feature not named as Pro: ${l}`)
         }
       }
@@ -91,7 +91,7 @@ async function main() {
     const draft = { subject: "What I put in writing for CoolAir Pro", preview: "Nobody controls what ChatGPT says.", paragraphs: [filler, `${GUARANTEE_LINE} Once per customer.`], bullets: [], factKeys: ["scan:chatgpt"] }
     assert.deepEqual(validateDraft(draft, dossier(), brief).errors, [])
     const sys = readFileSync("src/lib/personal/writer.ts", "utf8")
-    for (const rule of ["never \"recommends\"", "never \"rivals\"", "Never mention TikTok or X", "their own email platform sends them", "None of Google posts, review replies, social, email or ads is part of $99"]) assert.ok(sys.includes(rule), `writer rule missing: ${rule}`)
+    for (const rule of ["never \"recommends\"", "never \"rivals\"", "Never mention TikTok or X", "their own email platform sends them", "None of Google posts, review replies, social, email or ads is part of $299"]) assert.ok(sys.includes(rule), `writer rule missing: ${rule}`)
   })
 
   await test("no email retypes the guarantee: only lib/offer-copy.ts holds the sentence", () => {

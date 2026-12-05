@@ -20,7 +20,7 @@ export const stripe = new Proxy({} as Stripe, {
   },
 })
 
-// Plans set 2026-11-26: Starter $99 ($1,010/yr), Pro $499 ($5,090/yr), Growth $799 ($8,150/yr,
+// Plans set 2026-11-26: Starter $299 ($3,050/yr), Pro $599 ($6,110/yr), Growth $999 ($10,190/yr,
 // early access, not sold until ads open). Yearly = 15% off. Checkout checks each price's amount
 // against PLAN_PRICES before using it (api/stripe/checkout verifiedPrice), so an old price id left
 // in env is never charged. Each Alphaa price also carries metadata { alphaa_plan, interval } so the

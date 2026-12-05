@@ -60,7 +60,7 @@ export const market: Market = {
       "Pro, {pro} a month: everything in Starter, plus social posts ready in one tap, Google posts, review replies, emails that bring past customers back and lead tracking, for up to 3 locations",
       "Growth, {growth} a month (early access): everything in Pro, plus Google and Meta ads for 1 ad account once ads open, and {adaccount} a month for each extra ad account. Join early access; nobody is charged yet.",
       "A short Monday report, and every change approved with one tap",
-      "Month to month. Cancel online in a minute. 7-day refund on your first charge.",
+      "Month to month. Cancel online in a minute. 30-day money-back on your first payment.",
       "If AI names you in fewer than 1 in 10 answers after 90 days, your next month is free.",
     ],
     priceCta: "Get started: {starter}/month",
@@ -220,7 +220,7 @@ export const market: Market = {
         faq: [
           { q: "Do you need access to my website?", a: "No passwords needed. I connect with one secure approval, or I email your web person the exact change." },
           { q: "Can you handle a detailing studio, not a full garage?", a: "Yes. I work on whatever you do, from servicing to tinting, PPF and detailing, and the area you serve." },
-          { q: "What if it doesn't work?", a: "If AI names you in fewer than 1 in 10 answers after 90 days, your next month is free, and there's a 7-day refund on your first charge." },
+          { q: "What if it doesn't work?", a: "If AI names you in fewer than 1 in 10 answers after 90 days, your next month is free, and there's a 30-day money-back promise on your first payment." },
         ],
       },
     ],

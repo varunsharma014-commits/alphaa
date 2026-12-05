@@ -18,7 +18,7 @@ export const meta: PostMeta = {
     "Peec AI publishes self-serve prices: $95, $245 and $495 a month as of October 2026.",
     "Profound publishes no monthly price at all — a free 7-day trial, then custom Enterprise quotes.",
     "Both are analytics platforms: they measure AI visibility and recommend actions, but your team does the work.",
-    "Alphaa is narrower and cheaper, from $99 a month, and writes the fixes for you to approve.",
+    "Alphaa is narrower, from $299 a month, and writes the fixes for you to approve.",
     "Pick by who does the work, not by dashboard depth.",
   ],
   sources: [
@@ -43,7 +43,7 @@ export function Body() {
       <p>
         <strong>Short answer:</strong> Profound and Peec AI are AI-search analytics platforms built for marketing
         teams, and Alphaa is an agent built for one business that writes the fixes. Peec AI publishes prices from
-        $95 a month; Profound publishes none and quotes Enterprise deals; Alphaa starts at $99. Choose on who does
+        $95 a month; Profound publishes none and quotes Enterprise deals; Alphaa starts at $299. Choose on who does
         the work afterwards.
       </p>
 
@@ -86,7 +86,7 @@ export function Body() {
               <td>Published price (Oct 2026)</td>
               <td>None. Free 7-day trial, then custom Enterprise quotes</td>
               <td>$95, $245 and $495 a month; Enterprise custom, annual</td>
-              <td>$99, $499 and $799 a month, month to month</td>
+              <td>$299, $599 and $999 a month, month to month</td>
             </tr>
             <tr>
               <td>Built for</td>
@@ -213,7 +213,7 @@ export function Body() {
       </p>
       <p>
         It is deliberately narrower. Ten or twenty tracked questions, not 350. Weekly, not daily. No log-file
-        analysis, no share-of-voice chart, no seat management. Starter is $99 a month, Pro $499, Growth $799 (early access),
+        analysis, no share-of-voice chart, no seat management. Starter is $299 a month, Pro $599, Growth $999 (early access),
         month to month, and there is no free trial — the{" "}
         <Link href="/start">free 60-second check</Link> is how you see what the engines say before paying
         anything. We cannot edit a model&apos;s weights, and nothing here guarantees a recommendation; what the

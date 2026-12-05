@@ -5,9 +5,9 @@ export const meta: PostMeta = {
   slug: "alphaa-vs-moz",
   title: "Alphaa vs Moz Pro (2026): AI Visibility Tools Compared",
   description:
-    "Alphaa vs Moz Pro from their own pages: AI engines tracked, prompts per plan, SEO data, Moz Local, pricing from $99 for both, and which owner each one fits.",
+    "Alphaa vs Moz Pro from their own pages: AI engines tracked, prompts per plan, SEO data, Moz Local, pricing from $99 and $299, and which owner each one fits.",
   subtitle:
-    "Moz Pro is an SEO toolkit from $99 a month that now tracks 150 to 600 prompts weekly in GPT, Gemini and Google AI Mode, while Alphaa is a $99-a-month agent that checks four AI assistants weekly for one business and drafts the fixes for approval.",
+    "Moz Pro is an SEO toolkit from $99 a month that now tracks 150 to 600 prompts weekly in GPT, Gemini and Google AI Mode, while Alphaa is a $299-a-month agent that checks four AI assistants weekly for one business and drafts the fixes for approval.",
   date: "2026-11-19",
   updated: "2026-11-19",
   readMins: 6,
@@ -18,7 +18,7 @@ export const meta: PostMeta = {
     "Moz Pro Standard costs $99 a month, or $79 a month billed yearly, and includes 150 tracked AI prompts, as of November 2026.",
     "Every Moz Pro plan tracks prompts weekly in three AI models: GPT, Gemini and Google AI Mode.",
     "Moz Pro adds keyword research, rank tracking, site crawls and backlink data that Alphaa does not try to replace.",
-    "Alphaa costs $99, $499 or $799 a month and asks ChatGPT, Gemini, Claude and Perplexity weekly about one business.",
+    "Alphaa costs $299, $599 or $999 a month and asks ChatGPT, Gemini, Claude and Perplexity weekly about one business.",
     "Moz suits marketers who want data and do the work; Alphaa suits owners who want the fixes written and approved.",
   ],
   sources: [
@@ -41,7 +41,7 @@ export function Body() {
       <p>
         <strong>Short answer:</strong> Alphaa vs Moz comes down to data versus done-for-you. Moz Pro is an SEO toolkit
         from $99 a month that also tracks 150 to 600 prompts weekly in GPT, Gemini and Google AI Mode. Alphaa is a
-        $99-a-month agent that checks ChatGPT, Gemini, Claude and Perplexity weekly for one business and drafts fixes
+        $299-a-month agent that checks ChatGPT, Gemini, Claude and Perplexity weekly for one business and drafts fixes
         for approval.
       </p>
 
@@ -96,7 +96,7 @@ export function Body() {
             <tr>
               <td>Starting price</td>
               <td>$99/mo Standard ($79/mo billed yearly); $49/mo entry plan for one site</td>
-              <td>$99/mo Starter, month to month</td>
+              <td>$299/mo Starter, month to month</td>
             </tr>
             <tr>
               <td>AI engines</td>
@@ -121,7 +121,7 @@ export function Body() {
             <tr>
               <td>Content</td>
               <td>2, 10 or 50 AI content briefs a month</td>
-              <td>2 blog posts a month on Starter, 4 on Pro, written for approval</td>
+              <td>4 blog posts a month on Starter, 8 on Pro, written for approval</td>
             </tr>
             <tr>
               <td>Publishing</td>
@@ -193,7 +193,7 @@ export function Body() {
         also notes that overages are not included. Moz offers a free trial of Moz Pro.
       </p>
       <p>
-        Alphaa is $99 a month for Starter, $499 for Pro and $799 for Growth (early access), month to month, with all
+        Alphaa is $299 a month for Starter, $599 for Pro and $999 for Growth (early access), month to month, with all
         four assistants checked weekly on every plan. There is no free trial; the{" "}
         <Link href="/start">free 60-second AI check</Link> shows what the assistants say about you before you pay. Full
         plan details are on the <Link href="/pricing">pricing page</Link>.
@@ -321,8 +321,8 @@ export function Body() {
 
       <h3>Is Moz Pro cheaper than Alphaa?</h3>
       <p>
-        At the entry level they cost the same on monthly billing: $99 a month for Moz Pro Standard and for Alphaa
-        Starter. Moz is cheaper billed yearly at $79 a month, and its higher plans add prompts and sites rather than
+        At the entry level, yes: Moz Pro Standard is $99 a month and Alphaa Starter is $299. Moz is cheaper still
+        billed yearly at $79 a month, and its higher plans add prompts and sites rather than
         done-for-you work.
       </p>
 

@@ -65,12 +65,12 @@ export default function CaseStudiesPage() {
             <span className="v3-blue">Industry by industry.</span>
           </h1>
           <p className="v3-lede">
-            These are illustrative examples, not real customers. Each one shows what Alphaa's AI agent does, week by week, on the $99 Starter plan: weekly AI checks, website fixes and blog posts, so ChatGPT, Gemini, Claude and Perplexity have a reason to name you. Google posts and review replies are part of Pro, and each example says so.
+            These are illustrative examples, not real customers. Each one shows what Alphaa's AI agent does, week by week, on the $299 Starter plan: weekly AI checks, website fixes and blog posts, so ChatGPT, Gemini, Claude and Perplexity have a reason to name you. Google posts and review replies are part of Pro, and each example says so.
           </p>
           <div style={{ maxWidth: 720, margin: "0 auto" }}>
             <ProofMosaic tiles={[
               { big: "4 AIs", small: "checked every week" },
-              { big: "$99/mo", small: "month to month" },
+              { big: "$299/mo", small: "month to month" },
               { big: "90 days", small: "named by AI, or next month free", wide: true },
             ]} />
           </div>
@@ -103,7 +103,7 @@ export default function CaseStudiesPage() {
           sub="Get your time back. Start with a free check of what Google and the AIs say about you, then I take it from there."
         >
           <p className="v3-kicker" style={{ color: "inherit", marginBottom: 8 }}>Ready to start?</p>
-          <p>AI search from $99/mo · Month to month · Cancel online in a minute. If AI names you in fewer than 1 in 10 answers after 90 days, your next month is free.</p>
+          <p>AI search from $299/mo · Month to month · Cancel online in a minute. If AI names you in fewer than 1 in 10 answers after 90 days, your next month is free.</p>
         </FinalCta>
 
         {/* The page's small print: the marker on each example links here. */}
