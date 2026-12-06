@@ -41,7 +41,7 @@ Businesses Only (B2B): The Service is offered only to businesses, organizations 
     title: "4. Free Scan; No Free Trial",
     body: `Alphaa does not offer a free trial. Anyone may run the free AI visibility scan at alphaa.app/start without providing a payment method. The scan shows what AI assistants say about a business at the time it is run and is provided for information only; results can change and are not a guarantee of future visibility.
 
-Paid plans begin when you subscribe and are billed from the first day, month to month, or annually if you choose annual billing. You may cancel at any time, and the 7-day refund on your first paid charge applies, both as described in Section 5.
+Paid plans begin when you subscribe and are billed from the first day, month to month, or annually if you choose annual billing. You may cancel at any time, and the 30-day refund on your first paid charge applies, both as described in Section 5.
 
 If you signed up under an earlier free-trial offer, the trial terms presented to you at sign-up continue to apply to that trial.`,
   },
@@ -55,11 +55,11 @@ Automatic Renewal: Your subscription will automatically renew at the end of each
 
 Cancellation: You may cancel your subscription at any time through your account dashboard or by emailing hi@alphaa.app. Cancellations take effect at the end of the current billing period; you will retain access to the Service until that date. Alphaa does not issue prorated refunds for unused time within a billing period.
 
-Refund Policy: If you are not satisfied with the Service, you may request a full refund of your first paid charge within 7 calendar days of that charge. Send the request to hi@alphaa.app from your account email; you do not need to justify it, though we welcome a reason. Refunds are not available for charges after the initial 7-day window, for annual plan renewals (after the initial period), or for any account found to be in violation of these Terms.
+Refund Policy: If you are not satisfied with the Service, you may request a full refund of your first paid charge within 30 calendar days of that charge. Send the request to hi@alphaa.app from your account email; you do not need to justify it, though we welcome a reason. Refunds are not available for charges after the initial 30-day window, for annual plan renewals (after the initial period), or for any account found to be in violation of these Terms.
 
 AI Visibility Guarantee: If, over the first 90 days of your paid subscription, your business is named in fewer than 1 in 10 of the tracked answers for your account, Alphaa will credit your account with one month of your plan's price (for annual plans, one twelfth of the annual price), applied automatically to your next invoice. "Tracked answers" means every answer that ChatGPT, Gemini, Claude or Perplexity returned in Alphaa's weekly customer-question checks and AI visibility checks for your account during those 90 days; a check that returned no answer is not counted. An answer names your business when it mentions the business by name. Being named in exactly 1 in 10 tracked answers, or more, does not qualify. If no tracked answers were recorded for your account in those 90 days, the guarantee applies. Alphaa sends you a 90-day report showing the count either way. The guarantee applies once per customer and business, requires an active subscription at day 90, and is not redeemable for cash. If you are billed through Shopify, the guarantee applies in the same way and the credit is issued through your Shopify billing. The weekly checks run automatically for your account; you don't need to switch anything on. Alphaa's weekly check records are the basis for determining eligibility.
 
-Usage Credits: Credits are a one-time purchase that extend your plan's included usage. Credits are non-refundable, have no cash value, are not transferable between accounts, and expire 12 months after purchase. The 7-day first-charge refund above does not apply to credit purchases. Nothing in this section limits any refund right that applicable law gives you and that cannot be waived.
+Usage Credits: Credits are a one-time purchase that extend your plan's included usage. Credits are non-refundable, have no cash value, are not transferable between accounts, and expire 12 months after purchase. The 30-day first-charge refund above does not apply to credit purchases. Nothing in this section limits any refund right that applicable law gives you and that cannot be waived.
 
 Price Changes: Alphaa reserves the right to modify subscription pricing upon 30 days' written notice to your registered email address. Your continued use of the Service after the price change takes effect constitutes your acceptance of the new pricing.
 
@@ -242,7 +242,7 @@ export default function TermsPage() {
       <Section flush>
       <div className="rd3">
         <h1 className="v3-h1 v3-h1--md">Terms of Service</h1>
-        <p className="lgl3-updated" style={{ marginBottom: 32 }}>Last updated: November 29, 2026</p>
+        <p className="lgl3-updated" style={{ marginBottom: 32 }}>Last updated: December 6, 2026</p>
 
         <p className="lgl3-note">
           These Terms of Service govern your access to and use of the Alphaa platform. By creating an account or using the Service, you agree to be bound by these Terms. Please read them carefully.

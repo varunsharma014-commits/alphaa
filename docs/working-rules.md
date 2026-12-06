@@ -129,10 +129,11 @@ Light only. Colourful orb logo + pastel blocks (pink, blue, yellow, green, purpl
 Varun to do:
 - Generate the Meta system user token for "alphaaads"; set `META_SYSTEM_USER_TOKEN` and
   `META_PARTNER_BUSINESS_ID=574311160209067` on Railway.
-- Rename the Google MCC "JGJ - Manager Account" to Alphaa.
 - ScrapeCreators: sign up, set `SCRAPECREATORS_API_KEY` on Railway.
-- Stripe webhook events + coupon permissions for the cancel flow; Resend webhook
-  (`RESEND_WEBHOOK_SECRET`); `ADMIN_EMAILS`.
+- Done 2026-12-06: Stripe webhook now gets `charge.refunded`; coupon `STAY_50_3MO` exists; Google
+  manager account renamed to Alphaa. `ADMIN_EMAILS` is optional (Varun's address is built in).
+- Varun (2026-12-06): Claude may create Stripe prices, change Stripe webhook events and set Railway
+  variables for Alphaa. Still ask before a real charge or refund. Terms now say 30 days.
 - Mailchimp and Constant Contact app registration; Meta round 2; LinkedIn Ads API application.
 - Outreach domains: DNS for getalphaa.com / tryalphaa.com warm-up (Google Workspace limits to check).
 - App resubmissions (what is done and what is left: docs/app-review-audit-2026-12-02.md, "Done live"):
