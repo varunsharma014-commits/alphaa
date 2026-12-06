@@ -91,3 +91,4 @@
 2026-12-05 10:30 ET | cloud-am | 5 check jobs + 6 login checks + 2 Gmail drafts for Mac, 2 new targets, 0 pitches (Yellow Pages Canada moved to needs_account)
 2026-12-05 11:35 ET | mac | 0 submitted, 1 blocked (CanadaOne free add-business form creates an account with username+password = test-run stop at job 1; rest not reached), 0 drafts
 2026-12-05 18:20 ET | cloud-pm | 0 live, 0 sameAs, report written (mac reported 11:35, stopped at CanadaOne account form)
+2026-12-06 10:04 ET | cloud-am | 6 login checks + 2 Gmail drafts + 5 check jobs for Mac, 2 new targets, 0 pitches
