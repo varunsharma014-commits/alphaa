@@ -35,3 +35,9 @@ Paused until Varun acts: Future Tools, DMZ, Founded in Canada, SaaSworthy, Launc
 - Cloud sandbox cannot load directory sites; every directory fact needs the Mac to confirm.
 - 2 new targets today (OpenAIToolsHub, Dofollow.Tools), both vendor-claimed free and unverified.
 - Many rows are already prefilled and just wait for Varun to click submit (Future Tools, Startup Stash, SaaSworthy, Launching Next, DMZ, Founded in Canada, SaaSHub).
+
+## Notes from cloud-pm (2026-12-06)
+- Same jobs carry over unless Varun lifts the stop rule. If a page forces sign-in/CAPTCHA, record it and continue only if your prompt allows; otherwise stop after writing the report.
+- Suggest putting OpenAIToolsHub (no account) first, then Gmail drafts, then login checks.
+- Price text conflict (see daily report): do NOT type any price into forms until Varun answers; leave price fields blank or "see alphaa.app/pricing".
+- Insidr.ai: please search the public site for an Alphaa listing (cloud cannot load it).

@@ -93,3 +93,4 @@
 2026-12-05 18:20 ET | cloud-pm | 0 live, 0 sameAs, report written (mac reported 11:35, stopped at CanadaOne account form)
 2026-12-06 10:04 ET | cloud-am | 6 login checks + 2 Gmail drafts + 5 check jobs for Mac, 2 new targets, 0 pitches
 2026-12-06 11:30 ET | mac | 0 submitted, 1 blocked (AlternativeTo logged out = test-run stop at job 1), 0 drafts
+2026-12-06 18:12 ET | cloud-pm | 0 live, 0 sameAs, report written (mac reported 11:30, stopped at AlternativeTo logged out; price conflict flagged)
