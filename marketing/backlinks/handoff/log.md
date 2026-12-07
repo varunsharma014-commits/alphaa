@@ -95,3 +95,4 @@
 2026-12-06 11:30 ET | mac | 0 submitted, 1 blocked (AlternativeTo logged out = test-run stop at job 1), 0 drafts
 2026-12-06 18:12 ET | cloud-pm | 0 live, 0 sameAs, report written (mac reported 11:30, stopped at AlternativeTo logged out; price conflict flagged)
 2026-12-07 10:04 ET | cloud-am | 5 check jobs + 2 Gmail drafts + 6 login checks (last) for Mac, 1 new target, 0 pitches (OBJ address verified)
+2026-12-07 11:52 ET | mac | 0 submitted, 1 blocked (OpenAIToolsHub redirected to a gambling ad with Cloudflare check = test-run stop at job 2.1), 0 drafts
