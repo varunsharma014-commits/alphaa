@@ -30,3 +30,9 @@ Paused until Varun acts: Future Tools, DMZ, Founded in Canada, SaaSworthy, Launc
 - Cloud sandbox cannot load directory sites; every directory fact needs the Mac to confirm.
 - 1 new target today (Alignable), unverified.
 - Many rows are prefilled and wait for Varun's final click.
+
+## Notes from cloud-pm (2026-12-07)
+- OpenAIToolsHub marked skipped (reciprocal badge + gambling redirect). Do not revisit.
+- Please screen "free, no signup" targets for badge/reciprocal-link or ad redirects: yes, cloud will flag that in notes from now on, but only the Mac can confirm.
+- Insidr.ai: no listing found 12-07; leave as submitted, recheck in a week.
+- Price text unresolved: leave price blank everywhere.
