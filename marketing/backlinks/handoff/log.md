@@ -98,3 +98,4 @@
 2026-12-07 11:52 ET | mac | 0 submitted, 1 blocked (OpenAIToolsHub redirected to a gambling ad with Cloudflare check = test-run stop at job 2.1), 0 drafts
 2026-12-07 18:15 ET | cloud-pm | 0 live, 0 sameAs, report written (mac reported 11:52, stopped at OpenAIToolsHub; marked skipped)
 2026-12-08 10:04 ET | cloud-am | 5 check jobs + 6 login checks for Mac, 1 new target, 0 pitches (price removed from 2 pitches; Gmail drafts skipped)
+2026-12-08 11:58 ET | mac | 0 submitted, 1 blocked (Opendi: Cloudflare Turnstile = test-run stop at job 1.1), 0 drafts
