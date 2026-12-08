@@ -9,7 +9,7 @@ Customers in Ottawa now ask ChatGPT which dentist, plumber or law firm to call, 
 
 We can run the check live for OBJ readers on any Ottawa business you pick, and send you the raw answers from each engine so you can verify them yourself.
 
-The check is at alphaa.app/start and costs nothing to run. Plans are paid, from $99/month (USD).
+The check is at alphaa.app/start and costs nothing to run. Plans are paid; pricing is at alphaa.app/pricing.
 
 Happy to answer questions.
 
