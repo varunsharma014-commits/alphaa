@@ -25,5 +25,5 @@ Paused until Varun acts: Future Tools, DMZ, Founded in Canada, SaaSworthy, Launc
 ## Carry-over notes
 - Insidr.ai: no listing found 12-07; recheck 12-14.
 - 1 new target (AiExpert.tools), unverified. TopAI.tools reported paid-only/walled: left todo for Varun's yes/no.
-- Open for Varun: the price. The brief says $99/$199/$299 but the site's CLAUDE.md says Starter $299/Pro $599/Growth $999; no price is used in any copy until resolved.
+- Resolved 2026-12-08: price is $299/$599/$999 (alphaa.app/pricing). Use it.
 - No journalist requests passed; no new pitch today (all US/Canada press rows already drafted).

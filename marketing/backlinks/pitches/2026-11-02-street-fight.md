@@ -9,7 +9,7 @@ Customers in Dallas now ask ChatGPT which dentist or HVAC company to call, and m
 
 We can run the check live for Street Fight readers on any US business and city you pick, and send you the raw answers from each engine so you can verify them yourself.
 
-The check is at alphaa.app/start. Plans are paid, from $99/month (USD).
+The check is at alphaa.app/start. Plans are paid, from $299/month (USD).
 
 Happy to answer questions.
 
