@@ -103,10 +103,10 @@ ONE-LINER
 Alphaa is an AI agent that gets your business recommended by ChatGPT, Gemini, Claude and Perplexity.
 
 50-WORD DESCRIPTION
-Alphaa is an AI agent that gets local businesses recommended by ChatGPT, Gemini, Claude and Perplexity. It checks what each AI says about you every week, then writes and publishes the pages, fixes and code those engines read. You approve anything public with one tap. $99/month, month to month.
+Alphaa is an AI agent that gets local businesses recommended by ChatGPT, Gemini, Claude and Perplexity. It checks what each AI says about you every week, then writes and publishes the pages, fixes and code those engines read. You approve anything public with one tap. $299/month, month to month.
 
 100-WORD DESCRIPTION
-When customers ask ChatGPT who to call, they get one answer with a few names. Alphaa is an AI agent that works to put your business in that answer. It asks ChatGPT, Gemini, Claude and Perplexity the questions your customers ask, shows you the real answers and who got named instead, and re-checks weekly. Then it does the work: it writes FAQ pages and blog posts, fixes facts AI gets wrong, adds structured data and llms.txt, and keeps your Google Business Profile active. You approve anything public with one tap, and every change can be undone. Plans start at $99/month.
+When customers ask ChatGPT who to call, they get one answer with a few names. Alphaa is an AI agent that works to put your business in that answer. It asks ChatGPT, Gemini, Claude and Perplexity the questions your customers ask, shows you the real answers and who got named instead, and re-checks weekly. Then it does the work: it writes FAQ pages and blog posts, fixes facts AI gets wrong, adds structured data and llms.txt, and keeps your Google Business Profile active. You approve anything public with one tap, and every change can be undone. Plans start at $299/month.
 
 250-WORD DESCRIPTION
 Customers used to Google a business and get ten links. Now many ask ChatGPT, Gemini, Claude or Perplexity and get one answer with a few names. If you're not one of them, that customer never knew you existed.
@@ -119,7 +119,7 @@ Then it does the work. It writes and publishes FAQ pages and blog posts that AI 
 
 It talks to you in plain English, not a dashboard. Anything public needs your one-tap approval, and every change can be undone. A short weekly email is all you have to read. It publishes straight to WordPress, Shopify and Webflow, or emails your web person the exact change.
 
-Plans start at $99/month, month to month, with no contract. If none of the four AIs names you in your first 90 days, your next month is free. You can see what AI says about your business with a free check at alphaa.app/start.
+Plans start at $299/month, month to month, with no contract. If AI names you in fewer than 1 in 10 answers after 90 days, your next month is free. You can see what AI says about your business with a free check at alphaa.app/start.
 
 PRIMARY CATEGORY
 AI Search Optimization / Generative Engine Optimization (GEO)
@@ -134,12 +134,12 @@ AI search, AI visibility, GEO, AEO, ChatGPT, Gemini, Claude, Perplexity, local S
 WHO IT'S FOR
 Local businesses in the US and Canada (dental, medical spa, chiropractic, home services, legal, accounting, restaurants, salons, real estate, auto repair) and small online/SaaS businesses.
 
-PRICING (exact; don't change)
-- Starter: $99/month (1 location)
-- Pro: $399/month (up to 3 locations; $319/mo billed yearly)
-- Growth: $499/month (adds ads, email, lead tracking; $399/mo billed yearly)
-- Annual billing: save 20%
-- Month to month, cancel anytime. 7-day refund on the first charge.
+PRICING (exact, matches alphaa.app/pricing on 2026-12-08)
+- Starter: $299/month (AI search, 1 location; $254/mo billed yearly)
+- Pro: $599/month (adds social media, Google posts, review replies, email, lead tracking, up to 3 locations; $509/mo billed yearly)
+- Growth: $999/month (adds ads for 1 ad account, early access; $849/mo billed yearly)
+- Annual billing: save 15%
+- Month to month, cancel anytime. First payment refunded if you ask in the first 30 days.
 - Free AI check at alphaa.app/start (asks for an email to send the full report).
 - Pricing model to pick on forms: "Paid" / "Subscription". If asked "Free trial?": No. If asked "Free plan?": No. If there's a "free tool" field: "Free AI check".
 
@@ -227,7 +227,7 @@ Check first whether Alphaa already launched (see section 0). If it hasn't:
 ### There's An AI For That / Toolify / TopAI.tools
 - All three are paid and editor-reviewed. Use the 100-word description, the 512 icon and s1 as the hero.
 - Category: "SEO" / "Marketing" / "AI agents". On TAAFT, set the task as "AI search optimization" or "Local SEO".
-- Pricing field: "Paid, from $99/mo". Not "Freemium".
+- Pricing field: "Paid, from $299/mo". Not "Freemium".
 
 ### BetaList
 - Its FAQ says every submission is now paid. Expedited review is about $129 per third-party reports, and you see the exact price on the form.

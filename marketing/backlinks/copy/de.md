@@ -11,10 +11,10 @@
 Von ChatGPT, Gemini, Claude und Perplexity empfohlen werden
 
 ## 50 Wörter
-Alphaa ist ein KI-Agent, der dafür sorgt, dass lokale Betriebe von ChatGPT, Gemini, Claude und Perplexity empfohlen werden. Er prüft jede Woche, was die KI über Sie sagt, und erstellt und veröffentlicht die Seiten, Korrekturen und den Code, den diese Systeme lesen. Öffentliches geben Sie mit einem Tipp frei. Ab 99 €/Monat, monatlich kündbar.
+Alphaa ist ein KI-Agent, der dafür sorgt, dass lokale Betriebe von ChatGPT, Gemini, Claude und Perplexity empfohlen werden. Er prüft jede Woche, was die KI über Sie sagt, und erstellt und veröffentlicht die Seiten, Korrekturen und den Code, den diese Systeme lesen. Öffentliches geben Sie mit einem Tipp frei. Ab 299 US-Dollar/Monat, monatlich kündbar.
 
 ## 100 Wörter
-Wenn Kunden ChatGPT fragen, wen sie anrufen sollen, erhalten sie eine Antwort mit wenigen Namen. Alphaa ist ein KI-Agent, der Ihren Betrieb in diese Antwort bringen soll. Er stellt ChatGPT, Gemini, Claude und Perplexity die Fragen Ihrer Kunden, zeigt Ihnen die echten Antworten und wer stattdessen genannt wurde, und prüft jede Woche neu. Dann erledigt er die Arbeit: Er schreibt FAQ-Seiten und Blogbeiträge, korrigiert falsche Angaben, ergänzt den Hintergrundcode, den KI liest, sowie llms.txt und hält Ihr Google Unternehmensprofil aktuell. Öffentliches geben Sie mit einem Tipp frei, jede Änderung lässt sich rückgängig machen. Pläne ab 99 €/Monat.
+Wenn Kunden ChatGPT fragen, wen sie anrufen sollen, erhalten sie eine Antwort mit wenigen Namen. Alphaa ist ein KI-Agent, der Ihren Betrieb in diese Antwort bringen soll. Er stellt ChatGPT, Gemini, Claude und Perplexity die Fragen Ihrer Kunden, zeigt Ihnen die echten Antworten und wer stattdessen genannt wurde, und prüft jede Woche neu. Dann erledigt er die Arbeit: Er schreibt FAQ-Seiten und Blogbeiträge, korrigiert falsche Angaben, ergänzt den Hintergrundcode, den KI liest, sowie llms.txt und hält Ihr Google Unternehmensprofil aktuell. Öffentliches geben Sie mit einem Tipp frei, jede Änderung lässt sich rückgängig machen. Pläne ab 299 US-Dollar/Monat.
 
 ## 250 Wörter
 Kunden googelten früher einen Betrieb und bekamen zehn Links. Heute fragen viele ChatGPT, Gemini, Claude oder Perplexity und erhalten eine Antwort mit wenigen Namen. Wer dort fehlt, wird nicht gefunden.
@@ -27,7 +27,7 @@ Dann erledigt Alphaa die Arbeit. Es schreibt und veröffentlicht FAQ-Seiten und 
 
 Alphaa spricht mit Ihnen in einfachen Worten, nicht über ein kompliziertes Dashboard. Alles Öffentliche braucht Ihre Freigabe mit einem Tipp, und jede Änderung lässt sich rückgängig machen. Lesen müssen Sie nur eine kurze Wochen-E-Mail. Alphaa veröffentlicht direkt in WordPress, Shopify und Webflow oder schickt Ihrer Webagentur die genaue Änderung per E-Mail.
 
-Pläne ab 99 €/Monat, monatlich kündbar, ohne Vertragsbindung. Was KI über Ihren Betrieb sagt, zeigt Ihnen der kostenlose Check unter alphaa.app/start.
+Pläne ab 299 US-Dollar/Monat, monatlich kündbar, ohne Vertragsbindung. Was KI über Ihren Betrieb sagt, zeigt Ihnen der kostenlose Check unter alphaa.app/start.
 
 ## Fünf Funktionen
 - Wöchentliche Prüfung, was ChatGPT, Gemini, Claude und Perplexity über Ihren Betrieb sagen
@@ -40,8 +40,8 @@ Pläne ab 99 €/Monat, monatlich kündbar, ohne Vertragsbindung. Was KI über I
 Kategorie: SEO-Software / Local SEO; Marketing-Automatisierung; KI-Agenten.
 Stichwörter: KI-Suche, KI-Sichtbarkeit, GEO, AEO, ChatGPT, Gemini, Claude, Perplexity, lokales SEO, Google Unternehmensprofil, llms.txt, kleine Unternehmen.
 
-## Preise (EUR)
-Starter 99 €/Monat (1 Standort), Pro 199 €/Monat (bis 3 Standorte), Full Service 299 €/Monat. Jahreszahlung spart 20 %. Monatlich kündbar. Preismodell: Abo. Kostenlose Testphase: Nein. Kostenloser Check: alphaa.app/start.
+## Preise (USD)
+Starter 299 US-Dollar/Monat (1 Standort), Pro 599 US-Dollar/Monat (bis 3 Standorte), Growth 999 US-Dollar/Monat (mit Anzeigen, früher Zugang). Jahreszahlung spart 15 %. Monatlich kündbar. Preismodell: Abo. Kostenlose Testphase: Nein. Kostenloser Check: alphaa.app/start.
 
 ## Dateien
 Icon: brand/mono/alphaa-mono-icon-512.png | Screenshots: brand/apps/listing/mono/s1.png, s2.png, s3.png | Feature: brand/apps/listing/mono/feature.png
