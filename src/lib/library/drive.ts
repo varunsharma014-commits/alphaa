@@ -1,3 +1,4 @@
+import { oauthBase } from "@/lib/oauth-base"
 // Google Drive for the brand library. Scope drive.file ONLY (non-sensitive): we can read just
 // the files the owner picks in the Google Picker (the Picker's appId = our Cloud project number
 // grants them to our app). A separate Google grant from the Search Console / Business Profile
@@ -10,7 +11,7 @@ import { decryptSecret, encryptSecret } from "@/lib/checks/bing-webmaster"
 export const DRIVE_SCOPE = "https://www.googleapis.com/auth/drive.file"
 const TYPE = "drive_account"
 const APP = () => process.env.NEXT_PUBLIC_APP_URL || "https://agentwinnie.ai"
-export const driveRedirectUri = () => `${APP()}/api/library/drive/callback`
+export const driveRedirectUri = () => `${oauthBase()}/api/library/drive/callback`
 const secret = () => process.env.CONNECTOR_SECRET || process.env.CLERK_SECRET_KEY || "dev"
 
 /** Hidden until the Picker's browser key exists (and the Google OAuth client, which we already have). */

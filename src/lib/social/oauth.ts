@@ -1,3 +1,4 @@
+import { oauthBase } from "@/lib/oauth-base"
 // Signed OAuth state (who is connecting, which provider, when) and PKCE for X.
 import { createHash, createHmac, randomBytes, timingSafeEqual } from "crypto"
 import type { ConnectProvider } from "./types"
@@ -5,7 +6,7 @@ import { ProviderError, platformOfUrl } from "./errors"
 
 const secret = () => process.env.CONNECTOR_SECRET || process.env.CLERK_SECRET_KEY || "dev"
 const APP = () => process.env.NEXT_PUBLIC_APP_URL || "https://agentwinnie.ai"
-export const redirectUri = (p: ConnectProvider) => `${APP()}/api/social/callback/${p}`
+export const redirectUri = (p: ConnectProvider) => `${oauthBase()}/api/social/callback/${p}`
 export const PKCE_COOKIE = "alphaa_pkce"
 
 type State = { u: string; p: ConnectProvider; n: string; t: number }

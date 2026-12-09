@@ -1,3 +1,4 @@
+import { oauthBase } from "@/lib/oauth-base"
 import { createHmac, timingSafeEqual } from "crypto"
 import { decryptSecret, encryptSecret } from "@/lib/checks/bing-webmaster"
 import type { ContentSnapshot, MetaInput, PublishInput, PublishResult, SiteConnection, SiteConnector, UpdateInput, UpdateResult } from "./types"
@@ -24,7 +25,7 @@ const SHOP_RE = /^[a-z0-9][a-z0-9-]*\.myshopify\.com$/
 
 type Tokens = { accessToken: string; refreshToken?: string; expiresAt?: string }
 
-const redirectUri = () => `${process.env.NEXT_PUBLIC_APP_URL ?? ""}/api/connect/shopify/callback`
+const redirectUri = () => `${oauthBase()}/api/connect/shopify/callback`
 
 /** "brightsmile", "BrightSmile.myshopify.com", "https://brightsmile.myshopify.com/admin" → "brightsmile.myshopify.com" (or null). */
 export function normalizeShop(raw: string | null | undefined): string | null {

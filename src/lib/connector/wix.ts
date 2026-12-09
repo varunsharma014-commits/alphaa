@@ -1,3 +1,4 @@
+import { oauthBase } from "@/lib/oauth-base"
 // Wix connector (self-managed Wix app, REST APIs).
 //
 // Auth (2026): new Wix apps use OAuth client credentials + the app instance ID. The legacy
@@ -25,7 +26,7 @@ import type { ContentSnapshot, MetaInput, PublishInput, PublishResult, SiteConne
 
 const API = "https://www.wixapis.com"
 
-export const wixRedirectUri = () => `${process.env.NEXT_PUBLIC_APP_URL ?? ""}/api/connect/wix/callback`
+export const wixRedirectUri = () => `${oauthBase()}/api/connect/wix/callback`
 
 const PAGE_NOTE = "Wix can’t create standalone pages through its API, so this went into your blog."
 

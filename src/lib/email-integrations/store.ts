@@ -1,3 +1,4 @@
+import { oauthBase } from "@/lib/oauth-base"
 // The owner's email platform connection: one MockActivity "email_integration" row per brand per
 // provider (one platform per brand is enforced in client.ts). Tokens/keys are encrypted (AES-256-GCM,
 // encryptSecret) and never logged or sent to the browser.
@@ -52,7 +53,7 @@ export function providerConfigured(p: Provider): boolean {
 export const oauthProvider = (p: Provider) => PLATFORMS[p].auth === "oauth"
 
 const APP = () => process.env.NEXT_PUBLIC_APP_URL || "https://agentwinnie.ai"
-export const redirectUri = (p: Provider) => `${APP()}/api/email/connect/${p}/callback`
+export const redirectUri = (p: Provider) => `${oauthBase()}/api/email/connect/${p}/callback`
 
 export async function getIntegration(userId: string, provider: Provider): Promise<EmailIntegration | null> {
   const r = await db.mockActivity.findFirst({ where: { userId, type: TYPE, metadata: { path: ["provider"], equals: provider } }, orderBy: { createdAt: "desc" } })

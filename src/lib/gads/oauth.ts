@@ -1,3 +1,4 @@
+import { oauthBase } from "@/lib/oauth-base"
 // "Connect Google Ads": a separate Google sign-in that asks only for the Google Ads scope
 // alone (include_granted_scopes is off). The adwords scope is on the consent screen but not verified by Google
 // yet, so it's offered only when GOOGLE_ADS_ENABLED=1 or to founders: normal customers never
@@ -9,7 +10,7 @@ import { ERRORS } from "@/lib/errors"
 export const ADWORDS_SCOPE = "https://www.googleapis.com/auth/adwords"
 const APP = () => process.env.NEXT_PUBLIC_APP_URL || "https://agentwinnie.ai"
 // Never built from req.url: on Railway that's localhost:8080.
-export const gadsRedirectUri = () => `${APP()}/api/gads/callback`
+export const gadsRedirectUri = () => `${oauthBase()}/api/gads/callback`
 
 /** The Google OAuth client exists (same client as the main Google connect). */
 export const gadsConfigured = () => !!(process.env.GOOGLE_CLIENT_ID && process.env.GOOGLE_CLIENT_SECRET)

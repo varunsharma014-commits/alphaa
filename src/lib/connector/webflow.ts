@@ -1,3 +1,4 @@
+import { oauthBase } from "@/lib/oauth-base"
 // Webflow connector (Data API v2, OAuth app).
 // Docs: https://developers.webflow.com/data/reference/oauth-app
 //       https://developers.webflow.com/data/reference/cms/collection-items/live-items/create-item-live
@@ -10,7 +11,7 @@ import type { ContentSnapshot, MetaInput, PublishInput, PublishResult, SiteConne
 const API = "https://api.webflow.com/v2"
 export const WEBFLOW_SCOPES = ["sites:read", "cms:read", "cms:write", "pages:read", "pages:write"]
 
-export const webflowRedirectUri = () => `${process.env.NEXT_PUBLIC_APP_URL ?? ""}/api/connect/webflow/callback`
+export const webflowRedirectUri = () => `${oauthBase()}/api/connect/webflow/callback`
 
 // ---------------------------------------------------------------------------
 // HTTP

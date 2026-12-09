@@ -1,3 +1,4 @@
+import { oauthBase } from "@/lib/oauth-base"
 // LinkedIn Ads for one brand: the connection (MockActivity `li_ads_account`, token AES-GCM
 // encrypted, scopes, ad accounts), promoted company Page posts (`li_ads_campaign`) and the owner's
 // taps. Everything is built PAUSED; only the owner's "Turn it on" goes live, inside the monthly
@@ -21,7 +22,7 @@ const CAMP = "li_ads_campaign"
 const APP = () => process.env.NEXT_PUBLIC_APP_URL || "https://agentwinnie.ai"
 const CLIENT_ID = () => process.env.LINKEDIN_ADS_CLIENT_ID || process.env.LINKEDIN_CLIENT_ID || ""
 const CLIENT_SECRET = () => process.env.LINKEDIN_ADS_CLIENT_SECRET || process.env.LINKEDIN_CLIENT_SECRET || ""
-export const liAdsRedirect = () => `${APP()}/api/linkedin-ads/callback`
+export const liAdsRedirect = () => `${oauthBase()}/api/linkedin-ads/callback`
 
 export type LiAdAccount = { id: string; name: string; currency: string; status: string; reference?: string | null }
 export type LiAdsAccess = { id: string; tokenEnc: string; scope: string; expiresAt: string | null; accounts: LiAdAccount[]; pick?: string | null; connectedAt: string }

@@ -1,3 +1,4 @@
+import { oauthBase } from "@/lib/oauth-base"
 import { google } from 'googleapis'
 import { OAuth2Client } from 'google-auth-library'
 import { createHmac, randomBytes, timingSafeEqual } from 'crypto'
@@ -21,7 +22,7 @@ function createOAuth2Client(): OAuth2Client {
   return new google.auth.OAuth2(
     process.env.GOOGLE_CLIENT_ID!,
     process.env.GOOGLE_CLIENT_SECRET!,
-    `${process.env.NEXT_PUBLIC_APP_URL}/api/integrations/google/callback`,
+    `${oauthBase()}/api/integrations/google/callback`,
   )
 }
 
