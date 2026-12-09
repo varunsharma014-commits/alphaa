@@ -10,7 +10,7 @@ import type { CSSProperties } from "react"
 import { V3Page, Frame, Section } from "@/components/marketing/v3"
 import "@/components/marketing/v3/pages/local.css"
 import "@/components/marketing/v3/pages/article.css"
-const SITE = "https://alphaa.app"
+const SITE = "https://agentwinnie.ai"
 
 const TONES = ["se", "ad", "ct", "mk", "em"] as const
 

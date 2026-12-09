@@ -11,7 +11,7 @@ import { emailExtras, emailPlan } from "@/lib/approve-links"
 // One email per PERSON per week: lib/agent/briefing-send.ts groups brands by inbox and uses
 // `week` (what was done, what needs an OK) to pick single / digest / quiet week / nothing.
 
-const base = () => process.env.NEXT_PUBLIC_APP_URL || "https://alphaa.app"
+const base = () => process.env.NEXT_PUBLIC_APP_URL || "https://agentwinnie.ai"
 const weekday = (iso: string) => new Date(iso).toLocaleDateString("en-US", { weekday: "long", timeZone: "UTC" })
 
 export type BriefingBuilt = Omit<BriefingEmailProps, "footer"> & { week: BrandWeek }

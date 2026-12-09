@@ -14,7 +14,7 @@ export type OpResult = { ok: true; said: string; campaign?: MetaCampaign } | { o
 
 async function imageB64(userId: string, imageId: string | null | undefined): Promise<string | null> {
   if (!imageId) return null
-  // alphaa.app's own ads: a retired black & white house card is built in the colour house style.
+  // agentwinnie.ai's own ads: a retired black & white house card is built in the colour house style.
   const id = await houseImageFor(userId, imageId).catch(() => imageId)
   const r = await db.mockActivity.findFirst({ where: { id, userId, type: "post_image" }, select: { metadata: true } })
   return (r?.metadata as { b64?: string } | null)?.b64 ?? null

@@ -6,7 +6,7 @@ export function safeNext(raw: string | undefined | null, fallback: string): stri
   if (!raw) return fallback
   let path = raw
   try {
-    // Accept absolute alphaa.app URLs too, reduced to their path.
+    // Accept absolute agentwinnie.ai URLs too, reduced to their path.
     if (/^https?:\/\//i.test(raw)) {
       const u = new URL(raw)
       const app = new URL(process.env.NEXT_PUBLIC_APP_URL || "http://localhost:3000")

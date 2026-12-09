@@ -61,7 +61,7 @@ export async function imageKind(userId: string, imageId: string): Promise<{ redr
 const houseInFlight = new Map<string, Promise<string>>()
 
 /**
- * alphaa.app's own waiting posts: a house card drawn before 2026-11-26 is the retired black & white
+ * agentwinnie.ai's own waiting posts: a house card drawn before 2026-11-26 is the retired black & white
  * one (no recipe). Redraw it once in the colour house style and return the new picture's id (kept
  * on the old row as `houseRedraw`). Anything else returns the same id. Callers only pass pictures
  * of posts/ads that haven't gone out; published posts are never touched.

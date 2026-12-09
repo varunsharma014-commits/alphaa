@@ -54,14 +54,14 @@ export async function requestLink(user: Pick<User, "id" | "email">, rawId: strin
   if (!mid) return done(user, false, "Linking through my manager account isn’t set up yet.")
   if (id === mid) return done(user, false, "That’s my own manager account ID. Give me the ID of your ad account.")
   // An ad account another business already linked or asked for is never handed to a second one.
-  if (!isComped(user.email) && (await linkedElsewhere(user.id, id))) return done(user, false, "That ad account is already linked under another business. Write to hi@alphaa.app and I’ll sort it out.")
+  if (!isComped(user.email) && (await linkedElsewhere(user.id, id))) return done(user, false, "That ad account is already linked under another business. Write to hi@agentwinnie.ai and I’ll sort it out.")
   try {
     const o = await managerOpts()
     const link = await findLink(mid, id, o)
     if (link?.status === "ACTIVE") {
       // Already under my manager account. Only the brand that asked for it (or a founder) picks it up.
       const mine = (await getLinkRequest(user.id))?.customerId === id
-      if (!mine && !isComped(user.email)) return done(user, false, "That ad account is already linked to my manager account. Write to hi@alphaa.app so I can confirm it’s yours.")
+      if (!mine && !isComped(user.email)) return done(user, false, "That ad account is already linked to my manager account. Write to hi@agentwinnie.ai so I can confirm it’s yours.")
       await saveLinkRequest(user.id, { customerId: id, managerId: mid, resourceName: link.resourceName, requestedAt: new Date().toISOString() })
       return checkLink(user)
     }

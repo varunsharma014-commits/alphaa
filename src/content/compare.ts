@@ -269,7 +269,7 @@ export const COMPARES: Compare[] = [
       { q: "What is AEO?", a: "AEO, or answer engine optimization, is making your business easy for AI assistants such as ChatGPT, Gemini, Claude and Perplexity to understand, trust and name in their answers." },
       { q: "What is the difference between SEO and AEO?", a: "SEO aims to rank a page in a list of links. AEO aims to get your business named in the answer an AI assistant gives. AEO leans more on clear facts, structured data and direct answers." },
       { q: "Do I still need SEO if I do AEO?", a: "Yes. AI assistants read the web, so crawlable, fast, well-structured pages help both. AEO adds the work that gets you picked as the answer." },
-      { q: "How do I check my AEO?", a: "Ask ChatGPT, Gemini, Claude and Perplexity the questions your customers ask and see who gets named. Agent Winnie’s free AI check at alphaa.app/start does this for you." },
+      { q: "How do I check my AEO?", a: "Ask ChatGPT, Gemini, Claude and Perplexity the questions your customers ask and see who gets named. Agent Winnie’s free AI check at agentwinnie.ai/start does this for you." },
     ],
     sources: [
       { label: "Google: AI features and your website", url: "https://developers.google.com/search/docs/appearance/ai-features" },

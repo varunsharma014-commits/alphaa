@@ -37,7 +37,7 @@ export function verifyScanToken(
 }
 
 export function scanResultsUrl(scanId: string, email: string): string {
-  const base = process.env.NEXT_PUBLIC_APP_URL || "https://alphaa.app"
+  const base = process.env.NEXT_PUBLIC_APP_URL || "https://agentwinnie.ai"
   const t = makeScanToken(scanId, email)
   return t
     ? `${base}/scan/results?id=${scanId}&t=${t}`

@@ -51,7 +51,7 @@ export function providerConfigured(p: Provider): boolean {
 }
 export const oauthProvider = (p: Provider) => PLATFORMS[p].auth === "oauth"
 
-const APP = () => process.env.NEXT_PUBLIC_APP_URL || "https://alphaa.app"
+const APP = () => process.env.NEXT_PUBLIC_APP_URL || "https://agentwinnie.ai"
 export const redirectUri = (p: Provider) => `${APP()}/api/email/connect/${p}/callback`
 
 export async function getIntegration(userId: string, provider: Provider): Promise<EmailIntegration | null> {

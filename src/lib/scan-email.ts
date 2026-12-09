@@ -15,7 +15,7 @@ export async function sendScanReadyEmail(leadId: string) {
   const lead = await db.scanLead.findUnique({ where: { id: leadId } })
   if (!lead || !lead.visibilityScore || !lead.email) return
 
-  const base = process.env.NEXT_PUBLIC_APP_URL || "https://alphaa.app"
+  const base = process.env.NEXT_PUBLIC_APP_URL || "https://agentwinnie.ai"
   await sendAuditResultsEmail(lead.email, {
     businessName: leadName(lead.businessName, lead.businessUrl),
     city: lead.city,

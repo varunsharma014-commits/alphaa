@@ -111,7 +111,7 @@ export const guides: MarketGuides = {
           paragraphs: [
             "Un plan réaliste, à côté du travail quotidien. Jours 1 à 3 : noter dix questions de clients, faire le test de l’étape 1 et consigner les résultats dans un simple tableau. Jours 4 à 10 : compléter la fiche d’établissement Google et aligner tous les annuaires sur la même orthographe. Jours 11 à 20 : réécrire vos deux pages de prestations les plus importantes avec une réponse directe et une FAQ, puis faire installer les données structurées par une extension ou par votre prestataire. Jours 21 à 30 : demander un avis à dix clients satisfaits, répondre à chaque nouvel avis et reposer les mêmes questions aux IA.",
             "N’attendez pas de miracle au bout de 30 jours. Certains assistants réagissent vite, d’autres mettent des mois. Mais vous aurez une base propre, un tableau de comparaison et une liste à reprendre chaque mois.",
-            "Si ce suivi vous prend trop de temps : sur alphaa.app/fr, vous pouvez voir gratuitement, en une minute environ, ce que ChatGPT, Gemini, Claude et Perplexity répondent aujourd’hui en français à propos de votre entreprise. Agent Winnie est un agent IA qui refait ce contrôle chaque semaine et prépare les corrections ; vous validez chaque changement.",
+            "Si ce suivi vous prend trop de temps : sur agentwinnie.ai/fr, vous pouvez voir gratuitement, en une minute environ, ce que ChatGPT, Gemini, Claude et Perplexity répondent aujourd’hui en français à propos de votre entreprise. Agent Winnie est un agent IA qui refait ce contrôle chaque semaine et prépare les corrections ; vous validez chaque changement.",
           ],
         },
       ],
@@ -246,7 +246,7 @@ export const guides: MarketGuides = {
           paragraphs: [
             "Semaine 1 : rédiger la fiche de référence, compléter la fiche d’établissement Google. Semaine 2 : corriger PagesJaunes, Bing Places, Apple Business Connect et vérifier l’Annuaire des Entreprises. Semaine 3 : mettre à jour la plateforme clé de votre métier et l’annuaire de votre ordre ou de votre label, puis demander un avis à dix clients satisfaits. Semaine 4 : compléter les pages de prestations et la FAQ, puis reposer vos questions aux IA.",
             "Après ces quatre semaines, un rendez-vous fixe par mois suffit, par exemple le premier lundi. Vérifiez les modifications suggérées sur votre fiche Google, répondez aux nouveaux avis, reposez vos trois questions aux IA et comparez les sources citées avec le mois précédent. En cas de déménagement, de nouveau numéro ou de changement d’horaires, reprenez la liste de contrôle tout de suite, sans attendre le rendez-vous suivant.",
-            "Pour savoir quelles sources l’IA utilise réellement pour votre entreprise, vous pouvez lancer la vérification gratuite sur alphaa.app/fr : elle interroge ChatGPT, Gemini, Claude et Perplexity en français et montre qui est cité à votre place.",
+            "Pour savoir quelles sources l’IA utilise réellement pour votre entreprise, vous pouvez lancer la vérification gratuite sur agentwinnie.ai/fr : elle interroge ChatGPT, Gemini, Claude et Perplexity en français et montre qui est cité à votre place.",
           ],
         },
       ],

@@ -118,7 +118,7 @@ MonthlyRecapEmail.PreviewProps = {
     next: ["3 posts are scheduled to go out.", "2 drafts are waiting for your OK. Approving them is the fastest way to move these numbers.", "I ask the four AIs your customers’ questions again on Wednesday."],
     milestones: ["10 review replies posted"],
   },
-  dashboardUrl: "https://alphaa.app/dashboard/reports",
+  dashboardUrl: "https://agentwinnie.ai/dashboard/reports",
 } satisfies MonthlyRecapEmailProps
 
 const body = { backgroundColor: "#f5f5f7", fontFamily: "-apple-system, BlinkMacSystemFont, 'SF Pro Text', 'Helvetica Neue', Helvetica, Arial, sans-serif" }

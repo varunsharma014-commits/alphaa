@@ -131,11 +131,11 @@ BriefingDigestEmail.PreviewProps = {
     {
       brand: "Bright Smile Dental",
       lead: "I got 3 things done for Bright Smile Dental this week, and one more is ready for your OK.",
-      top: { needsOk: true, title: "Dan left you a 5-star review. Here’s my reply:", quote: "Fast and friendly, fixed my tooth the same day.", text: "Thank you, Dan! We’re glad we could see you the same day.", approveUrl: "https://alphaa.app/approve?t=x", openUrl: "https://alphaa.app/briefing", openLabel: "Open Agent Winnie" },
+      top: { needsOk: true, title: "Dan left you a 5-star review. Here’s my reply:", quote: "Fast and friendly, fixed my tooth the same day.", text: "Thank you, Dan! We’re glad we could see you the same day.", approveUrl: "https://agentwinnie.ai/approve?t=x", openUrl: "https://agentwinnie.ai/briefing", openLabel: "Open Agent Winnie" },
       moreWaiting: 0,
       done: ["Posted an update to your Google listing", "Wrote a page that answers “How much does a dental implant cost?”", "Checked the links on your site: all working"],
       standing: "ChatGPT and Claude name you today; Gemini and Perplexity don’t yet. Claude started this week.",
-      openUrl: "https://alphaa.app/briefing",
+      openUrl: "https://agentwinnie.ai/briefing",
     },
     {
       brand: "Bright Smile Kids",
@@ -143,11 +143,11 @@ BriefingDigestEmail.PreviewProps = {
       done: ["Published 2 social posts", "Replied to 1 Google review", "Asked the four AIs your customers’ questions"],
       moreDone: 1,
       standing: "None of the four AIs names you yet. Same as last week.",
-      openUrl: "https://alphaa.app/briefing",
+      openUrl: "https://agentwinnie.ai/briefing",
     },
   ],
   quietBrands: ["Bright Smile Ortho"],
-  dashboardUrl: "https://alphaa.app/briefing",
+  dashboardUrl: "https://agentwinnie.ai/briefing",
 } satisfies BriefingDigestEmailProps
 
 const body = { backgroundColor: "#f5f5f7", fontFamily: "-apple-system, BlinkMacSystemFont, 'SF Pro Text', 'Helvetica Neue', Helvetica, Arial, sans-serif" }

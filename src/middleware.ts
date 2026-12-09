@@ -68,10 +68,18 @@ const isPublicRoute = createRouteMatcher([
 const isAuthRoute = createRouteMatcher(["/login(.*)", "/signup(.*)"])
 
 export default clerkMiddleware(async (auth, req) => {
-  // One canonical host: www.alphaa.app → alphaa.app, path and query kept.
+  // One canonical host, path and query kept: www.* → bare host, and once CANONICAL_HOST is set
+  // (agentwinnie.ai, 2026-12-09 rename) every page GET on the old alphaa.app goes there too.
+  // The old host keeps serving /api (webhooks, OAuth callbacks already registered there),
+  // /tag.js and /llms (installed on customers' sites) and /wix (framed inside Wix).
   const host = req.headers.get("host") ?? ""
-  if (host.startsWith("www.")) {
-    const url = new URL(req.nextUrl.pathname + req.nextUrl.search, `https://${host.slice(4)}`)
+  const bare = host.replace(/^www\./, "")
+  const canonical = process.env.CANONICAL_HOST?.trim()
+  const moveHost =
+    canonical && bare !== canonical && bare === "alphaa.app" && req.method === "GET" &&
+    !/^\/(api|tag\.js|llms|wix|_next)(\/|$)/.test(req.nextUrl.pathname)
+  if (host.startsWith("www.") || moveHost) {
+    const url = new URL(req.nextUrl.pathname + req.nextUrl.search, `https://${moveHost ? canonical : bare}`)
     return NextResponse.redirect(url, 301)
   }
 

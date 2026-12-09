@@ -4,7 +4,7 @@
 // (lib/safe-fetch.ts). Best effort: a page we may not or cannot read is skipped, never guessed.
 import { safeFetch } from "@/lib/safe-fetch"
 
-export const READER_UA = "AlphaaBot/1.0 (SEO audit; +https://alphaa.app)"
+export const READER_UA = "AlphaaBot/1.0 (SEO audit; +https://agentwinnie.ai)"
 const AGENT = "alphaabot"
 const PAGE_BYTES = 800_000
 const SITEMAP_BYTES = 3_000_000

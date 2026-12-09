@@ -104,7 +104,7 @@ Day90Email.PreviewProps = {
     next: ["3 posts are scheduled to go out.", "I ask the four AIs your customers’ questions again on Wednesday."],
     emailed: false,
   },
-  reportUrl: "https://alphaa.app/dashboard/reports#day90",
+  reportUrl: "https://agentwinnie.ai/dashboard/reports#day90",
 } satisfies Day90EmailProps
 
 const body = { backgroundColor: "#f5f5f7", fontFamily: "-apple-system, BlinkMacSystemFont, 'SF Pro Text', 'Helvetica Neue', Helvetica, Arial, sans-serif" }

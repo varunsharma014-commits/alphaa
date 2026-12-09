@@ -18,7 +18,7 @@ import { hasAdsScopes, idOf, liCall, linkedinAdsOn, liPromoRequests, liStatusPat
 
 const ACC = "li_ads_account"
 const CAMP = "li_ads_campaign"
-const APP = () => process.env.NEXT_PUBLIC_APP_URL || "https://alphaa.app"
+const APP = () => process.env.NEXT_PUBLIC_APP_URL || "https://agentwinnie.ai"
 const CLIENT_ID = () => process.env.LINKEDIN_ADS_CLIENT_ID || process.env.LINKEDIN_CLIENT_ID || ""
 const CLIENT_SECRET = () => process.env.LINKEDIN_ADS_CLIENT_SECRET || process.env.LINKEDIN_CLIENT_SECRET || ""
 export const liAdsRedirect = () => `${APP()}/api/linkedin-ads/callback`

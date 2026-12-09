@@ -45,7 +45,7 @@ export async function POST(req: NextRequest) {
       data: { ogData: { ...ogData, sentEmail: true } as Prisma.InputJsonValue },
     })
 
-    const base = process.env.NEXT_PUBLIC_APP_URL || "https://alphaa.app"
+    const base = process.env.NEXT_PUBLIC_APP_URL || "https://agentwinnie.ai"
     try {
       await sendAuditResultsEmail(lead.email, {
         businessName: leadName(lead.businessName, lead.businessUrl),

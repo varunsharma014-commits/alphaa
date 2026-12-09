@@ -138,7 +138,7 @@ export async function GET(req: NextRequest) {
     }
   }
 
-  const base = process.env.NEXT_PUBLIC_APP_URL || "https://alphaa.app"
+  const base = process.env.NEXT_PUBLIC_APP_URL || "https://agentwinnie.ai"
   const send = spacedQueue(SEND_GAP_MS)
   await mapPool(jobs, CONCURRENCY, async ({ user, day, used, unsub }, i) => {
     try {

@@ -78,7 +78,7 @@ export function linkErrorText(codes: string[], message = ""): string | null {
   if (has("CANNOT_HAVE_MANAGER_OR_CLIENT_AS_DESCENDANT", "CANNOT_LINK_TO_SELF", "MANAGER_CANNOT_LINK_TO_ITSELF")) return "That ID is a manager account. Give me the ID of the ad account your ads run in."
   if (has("CUSTOMER_NOT_ENABLED", "CUSTOMER_NOT_ACTIVE")) return "That ad account isn’t active in Google Ads yet. Finish its setup (billing) on ads.google.com, then try again."
   if (has("CANNOT_UNLINK_ACCOUNT_WITHOUT_ACTIVE_USER")) return "Google won’t remove my access because nobody else can sign in to that account. Add yourself as an admin in Google Ads first."
-  if (has("USER_PERMISSION_DENIED", "ACTION_NOT_PERMITTED", "NOT_AUTHORIZED_AS_MANAGER")) return "I couldn’t send the request from my manager account just now. Nothing was changed. Write to hi@alphaa.app and I’ll sort it out."
+  if (has("USER_PERMISSION_DENIED", "ACTION_NOT_PERMITTED", "NOT_AUTHORIZED_AS_MANAGER")) return "I couldn’t send the request from my manager account just now. Nothing was changed. Write to hi@agentwinnie.ai and I’ll sort it out."
   return null
 }
 

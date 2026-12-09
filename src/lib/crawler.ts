@@ -43,7 +43,7 @@ export type CrawlOutput = {
 }
 
 const STANDARD_SCHEMA_TYPES = ["LocalBusiness", "WebSite", "BreadcrumbList", "FAQPage", "Article"]
-const USER_AGENT = "AlphaaBot/1.0 (SEO audit; +https://alphaa.app)"
+const USER_AGENT = "AlphaaBot/1.0 (SEO audit; +https://agentwinnie.ai)"
 const FETCH_TIMEOUT_MS = 5000
 
 interface PageData {

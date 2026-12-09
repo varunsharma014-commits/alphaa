@@ -59,7 +59,7 @@ export async function managerOpts(): Promise<{ token: string; loginCustomerId: s
   if (!id) throw new NotConnected("Linking through my manager account isn’t set up yet.")
   const owner = await managerOwner()
   const acc = owner ? await getGadsAccount(owner) : null
-  if (!owner || !acc || acc.kind === "manager") throw new NotConnected("My manager account isn’t signed in to Google right now. Write to hi@alphaa.app.")
+  if (!owner || !acc || acc.kind === "manager") throw new NotConnected("My manager account isn’t signed in to Google right now. Write to hi@agentwinnie.ai.")
   return { token: await accessToken(owner, acc), loginCustomerId: id }
 }
 

@@ -11,7 +11,7 @@ import { AUTHOR, AUTHOR_SCHEMA } from "@/lib/author"
 import { V3Page, Frame } from "@/components/marketing/v3"
 import "@/components/marketing/v3/pages/article.css"
 
-const SITE = "https://alphaa.app"
+const SITE = "https://agentwinnie.ai"
 const abs = (src: string) => (src.startsWith("http") ? src : `${SITE}${src.startsWith("/") ? "" : "/"}${src}`)
 const ORG = {
   "@type": "Organization",
@@ -136,9 +136,9 @@ export default async function BlogPostPage({
     "@context": "https://schema.org",
     "@type": "BreadcrumbList",
     itemListElement: [
-      { "@type": "ListItem", position: 1, name: "Home", item: "https://alphaa.app" },
-      { "@type": "ListItem", position: 2, name: "Blog", item: "https://alphaa.app/blog" },
-      { "@type": "ListItem", position: 3, name: meta.title, item: `https://alphaa.app/blog/${meta.slug}` },
+      { "@type": "ListItem", position: 1, name: "Home", item: "https://agentwinnie.ai" },
+      { "@type": "ListItem", position: 2, name: "Blog", item: "https://agentwinnie.ai/blog" },
+      { "@type": "ListItem", position: 3, name: meta.title, item: `https://agentwinnie.ai/blog/${meta.slug}` },
     ],
   }
 

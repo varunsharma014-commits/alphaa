@@ -52,6 +52,6 @@ export function digestProps(o: { firstName: string | null; built: Built[]; quiet
     sections: o.built.map(digestSection),
     quietBrands: o.quietBrands ?? [],
     quiet: !!o.quiet,
-    dashboardUrl: top?.dashboardUrl ?? "https://alphaa.app/briefing",
+    dashboardUrl: top?.dashboardUrl ?? "https://agentwinnie.ai/briefing",
   }
 }

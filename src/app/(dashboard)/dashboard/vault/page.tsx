@@ -103,7 +103,7 @@ export default async function VaultPage() {
   ]
   const missing = ask.filter((m): m is MissingFact => !!m)
 
-  const appBase = (process.env.NEXT_PUBLIC_APP_URL || "https://alphaa.app").replace(/\/$/, "")
+  const appBase = (process.env.NEXT_PUBLIC_APP_URL || "https://agentwinnie.ai").replace(/\/$/, "")
   const blocks = schemas.map((sch) => ({
     title: blockTitle(sch.type),
     where: !sch.pageUrl || sch.pageUrl === "/" ? "Goes in the header of every page" : `Goes only on ${sch.pageUrl}`,

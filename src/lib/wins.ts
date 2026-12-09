@@ -185,7 +185,7 @@ async function maybeSendWinEmail(user: WinUser, wins: DetectedWin[], auditId: st
     if (!win) return
     const scoreWin = wins.find((w) => w.kind === "score_jump")
 
-    const appUrl = process.env.NEXT_PUBLIC_APP_URL ?? "https://alphaa.app"
+    const appUrl = process.env.NEXT_PUBLIC_APP_URL ?? "https://agentwinnie.ai"
     const winUrl = `${appUrl}/w/${win.id}`
     const headline = win.title.replace(/^🎉\s*/u, "")
     const engine = win.kind === "engine_appeared" ? ENGINE_LABELS[win.engine ?? ""] ?? null : null
@@ -331,7 +331,7 @@ export async function processMilestones(userId: string): Promise<MilestoneCard[]
   }
 }
 
-const shareBase = () => process.env.NEXT_PUBLIC_APP_URL ?? "https://alphaa.app"
+const shareBase = () => process.env.NEXT_PUBLIC_APP_URL ?? "https://agentwinnie.ai"
 function milestoneCard(row: { id: string; title: string; description: string | null; metadata: unknown; createdAt: Date }): MilestoneCard {
   return { id: row.id, kind: (row.metadata as { kind?: string } | null)?.kind ?? "win", title: row.title.replace(/^🎉\s*/u, ""), text: (row.description ?? "").replace(/\s+[—–]\s+/g, ", "), at: row.createdAt.toISOString(), shareUrl: `${shareBase()}/w/${row.id}` }
 }

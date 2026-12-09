@@ -34,7 +34,7 @@ export async function POST() {
   const owner = await db.user.findUnique({ where: { clerkId: userId }, select: { clerkId: true, email: true, fullName: true } })
   if (!owner) return NextResponse.json({ error: "Finish setting up your first website first." }, { status: 409 })
   const count = await db.user.count({ where: { clerkId: { startsWith: sitePrefix(userId) } } })
-  if (count + 1 >= MAX_SITES) return NextResponse.json({ error: `You can have up to ${MAX_SITES} websites. Write to hi@alphaa.app for more.` }, { status: 409 })
+  if (count + 1 >= MAX_SITES) return NextResponse.json({ error: `You can have up to ${MAX_SITES} websites. Write to hi@agentwinnie.ai for more.` }, { status: 409 })
 
   const id = newSiteIdentity(owner)
   const site = await db.user.create({

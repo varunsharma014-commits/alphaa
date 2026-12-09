@@ -67,7 +67,7 @@ export async function sendAbandonedCheckoutEmail(session: {
   const unsub = unsubscribeLinks(`u_${user.id}`, user.email)
   if (!unsub) return
 
-  const base = process.env.NEXT_PUBLIC_APP_URL || "https://alphaa.app"
+  const base = process.env.NEXT_PUBLIC_APP_URL || "https://agentwinnie.ai"
   const name = user.businessName?.trim()
   // The plan they were buying: on the session (set at checkout), else what the account saved, else Pro monthly.
   const onSession = parsePlanKey(session.metadata?.alphaa_plan)
@@ -91,7 +91,7 @@ export async function sendAbandonedCheckoutEmail(session: {
         preview: copy.preview,
         blocks: copy.blocks,
         cta: copy.cta,
-        footer: { reason: "You’re getting this because you started checkout at alphaa.app.", address, unsubscribeUrl: unsub.pageUrl },
+        footer: { reason: "You’re getting this because you started checkout at agentwinnie.ai.", address, unsubscribeUrl: unsub.pageUrl },
       }),
     })
   } catch (err) {

@@ -11,7 +11,7 @@ import { isMemberRole, ROLE_HINT, ROLE_LABEL, type MemberRole } from "./permissi
 
 const TTL_MS = 14 * 86_400_000
 const EMAIL = /^[^@\s]+@[^@\s]+\.[^@\s]+$/
-const base = () => process.env.NEXT_PUBLIC_APP_URL || "https://alphaa.app"
+const base = () => process.env.NEXT_PUBLIC_APP_URL || "https://agentwinnie.ai"
 export const cleanEmail = (e: string) => e.trim().toLowerCase()
 
 /** Seats this brand's plan includes (people besides the owner). Starter and no plan: 0. */
@@ -80,7 +80,7 @@ export async function inviteMember(brand: User, by: { clerkId: string; name: str
   const existing = await db.teamMember.findUnique({ where: { brandId_email: { brandId: brand.id, email } } })
   if (existing && existing.status !== "removed") return { ok: false, error: existing.status === "active" ? "They’re already on your team. Change their role instead." : "They’re already invited. Send the invite again instead.", status: 409 }
   const used = await db.teamMember.count({ where: { brandId: brand.id, status: { in: ["invited", "active"] } } })
-  if (used >= cap) return { ok: false, error: `Your plan includes ${cap} team ${cap === 1 ? "seat" : "seats"} and ${cap === 1 ? "it’s" : "they’re all"} taken. Remove someone first, or write to hi@alphaa.app.`, status: 402 }
+  if (used >= cap) return { ok: false, error: `Your plan includes ${cap} team ${cap === 1 ? "seat" : "seats"} and ${cap === 1 ? "it’s" : "they’re all"} taken. Remove someone first, or write to hi@agentwinnie.ai.`, status: 402 }
   const now = new Date()
   const m = existing
     ? await db.teamMember.update({ where: { id: existing.id }, data: { role, status: "invited", clerkId: null, invitedBy: by.clerkId, invitedAt: now, acceptedAt: null, briefing: false } })

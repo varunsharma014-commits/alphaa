@@ -59,6 +59,6 @@ export function adAccountLimitMessage(allowance: number, onSale: boolean): strin
   const covers = allowance === 1 ? "1 ad account" : `${allowance} ad accounts`
   const add = onSale
     ? `Add one for $${EXTRA_AD_ACCOUNT_PRICE.monthly} a month per additional ad account (Google or Meta) in Settings → Billing, or pause the ads in the other account first.`
-    : `Each additional ad account (Google or Meta) is $${EXTRA_AD_ACCOUNT_PRICE.monthly} a month: email hi@alphaa.app and we'll add one, or pause the ads in the other account first.`
+    : `Each additional ad account (Google or Meta) is $${EXTRA_AD_ACCOUNT_PRICE.monthly} a month: email hi@agentwinnie.ai and we'll add one, or pause the ads in the other account first.`
   return `Your plan covers ${covers} in total, Google or Meta, and ${allowance === 1 ? "it's" : "they're all"} in use already. ${add}`
 }

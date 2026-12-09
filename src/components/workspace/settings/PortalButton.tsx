@@ -29,7 +29,7 @@ export function PortalButton({ flow, children, variant = "secondary", size, fall
         window.location.href = data.url
         return
       }
-      setError(res.status === 404 ? "I can’t find a paid plan to open yet. Email hi@alphaa.app and a real person will sort it out today." : "That didn’t open. Try again in a minute.")
+      setError(res.status === 404 ? "I can’t find a paid plan to open yet. Email hi@agentwinnie.ai and a real person will sort it out today." : "That didn’t open. Try again in a minute.")
     } catch {
       setError("That didn’t open. Try again in a minute.")
     }

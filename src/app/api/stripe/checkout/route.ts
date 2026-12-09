@@ -151,7 +151,7 @@ export async function POST(req: NextRequest) {
   if (!user) return apiError("no_account")
   // Full Service and the one-time setup were retired from sale on 2026-11-18.
   if (purchase === "fullservice" || purchase === "setup") {
-    return NextResponse.json({ error: "That service is no longer offered. See the plans at alphaa.app/pricing." }, { status: 410 })
+    return NextResponse.json({ error: "That service is no longer offered. See the plans at agentwinnie.ai/pricing." }, { status: 410 })
   }
   if (!named) return NextResponse.json({ error: "Pick a plan first." }, { status: 400 })
   // Growth only: extra ad accounts beyond the 1 included (the "Extra ad account" add-on).
@@ -185,7 +185,7 @@ export async function POST(req: NextRequest) {
   const shop = await storeMerchant(user)
   if (shop) {
     if (purchase === "growth") {
-      return NextResponse.json({ error: `This isn’t available for ${shop.key === "wix" ? "Wix sites" : "Shopify stores"}. Email hi@alphaa.app and I’ll sort it out with you.` }, { status: 403 })
+      return NextResponse.json({ error: `This isn’t available for ${shop.key === "wix" ? "Wix sites" : "Shopify stores"}. Email hi@agentwinnie.ai and I’ll sort it out with you.` }, { status: 403 })
     }
     return NextResponse.json({ url: shop.url })
   }
@@ -223,7 +223,7 @@ export async function POST(req: NextRequest) {
     const onYearly = item?.price.recurring?.interval === "year"
     const yearly = onYearly || annual
     const target = await verifiedPrice(purchase, yearly)
-    if (!target) return NextResponse.json({ error: "This plan isn't available right now. Email hi@alphaa.app." }, { status: 500 })
+    if (!target) return NextResponse.json({ error: "This plan isn't available right now. Email hi@agentwinnie.ai." }, { status: 500 })
     const items: Stripe.SubscriptionUpdateParams.Item[] = []
     if (item && item.price.id !== target) items.push({ id: item.id, price: target })
     // The add-on follows the plan: set to the asked quantity on Growth, removed on any other plan.
@@ -231,7 +231,7 @@ export async function POST(req: NextRequest) {
     const want = purchase === "growth" ? extraAds : 0
     if (want > 0) {
       const addon = await verifiedAddonPrice(yearly)
-      if (!addon) return NextResponse.json({ error: "Extra ad accounts aren't available right now. Email hi@alphaa.app." }, { status: 500 })
+      if (!addon) return NextResponse.json({ error: "Extra ad accounts aren't available right now. Email hi@agentwinnie.ai." }, { status: 500 })
       const [first, ...rest] = addonItems
       if (first) {
         if (first.price.id !== addon || first.quantity !== want) items.push({ id: first.id, price: addon, quantity: want })
@@ -253,11 +253,11 @@ export async function POST(req: NextRequest) {
   // The agent conversation (/onboarding) names the plan; it never handles price ids itself.
   const fromAgent = SELL_PLANS.includes(named.plan)
   const price = await verifiedPrice(named.plan, annual)
-  if (!price) return NextResponse.json({ error: "This plan isn't available right now. Email hi@alphaa.app." }, { status: 500 })
+  if (!price) return NextResponse.json({ error: "This plan isn't available right now. Email hi@agentwinnie.ai." }, { status: 500 })
   const line_items: NonNullable<Stripe.Checkout.SessionCreateParams["line_items"]> = [{ price, quantity: 1 }]
   if (extraAds > 0) {
     const addon = await verifiedAddonPrice(annual)
-    if (!addon) return NextResponse.json({ error: "Extra ad accounts aren't available right now. Email hi@alphaa.app." }, { status: 500 })
+    if (!addon) return NextResponse.json({ error: "Extra ad accounts aren't available right now. Email hi@agentwinnie.ai." }, { status: 500 })
     line_items.push({ price: addon, quantity: extraAds })
   }
   // Local currencies exist on the monthly prices only; annual stays in USD.

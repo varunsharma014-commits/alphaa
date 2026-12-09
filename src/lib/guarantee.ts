@@ -8,7 +8,7 @@
 // pure: lib/proof/rules.ts guaranteeRule (tests: scripts/test-proof.ts).
 // The credit is automatic: a Stripe customer credit of one month at their plan's price, once per
 // customer. Merchants billed through Shopify get the same guarantee: Shopify bills them, so the
-// month is credited through Shopify (a Partner Dashboard app credit); hi@alphaa.app gets the to-do.
+// month is credited through Shopify (a Partner Dashboard app credit); hi@agentwinnie.ai gets the to-do.
 // The customer is told in the day-90 report (lib/proof/day90.ts), which every customer gets either way.
 // (The old rule, until 2026-11-30: named in ANY one answer voided it, so it almost never paid.)
 import { db } from "@/lib/db"

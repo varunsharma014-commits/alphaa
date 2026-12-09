@@ -14,7 +14,7 @@ interface ShareWinButtonProps {
   align?: "left" | "center"
 }
 
-const APP_URL = process.env.NEXT_PUBLIC_APP_URL ?? "https://alphaa.app"
+const APP_URL = process.env.NEXT_PUBLIC_APP_URL ?? "https://agentwinnie.ai"
 
 const pillClass =
   "inline-flex items-center gap-1.5 rounded-full border border-line/15 px-3 py-1.5 text-xs font-medium text-fg/60 transition-all duration-200 hover:border-brand-orange/50 hover:text-brand-orange"

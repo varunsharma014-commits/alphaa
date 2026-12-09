@@ -33,7 +33,7 @@ const day90 = {
   guarantee: { applies: false, credited: null, via: null, text: "That’s 1 in 10 or more, so the guarantee does not apply. You are being named, and I keep working to raise it." },
   next: ["3 posts are scheduled to go out."], emailed: true,
 }
-const milestones = [{ id: "sample", kind: "replies", title: "10 review replies posted", text: "I’ve now posted 10 replies to your Google reviews.", at: "2026-11-28T10:00:00.000Z", shareUrl: "https://alphaa.app/w/sample" }]
+const milestones = [{ id: "sample", kind: "replies", title: "10 review replies posted", text: "I’ve now posted 10 replies to your Google reviews.", at: "2026-11-28T10:00:00.000Z", shareUrl: "https://agentwinnie.ai/w/sample" }]
 
 export const PROOF_BRIEF: ProofBrief = { since: { startedAt: "2026-09-01T15:00:00.000Z", days: 90, rows }, milestones, recap, day90 }
 export const PROOF_REPORT: ProofReport = { since: { startedAt: "2026-09-01T15:00:00.000Z", days: 90, rows: day90.rows }, hours: { ...hours, line: "About 13.5 hours of work in the last 30 days" }, recap, day90, milestones }

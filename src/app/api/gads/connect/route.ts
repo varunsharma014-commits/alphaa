@@ -5,7 +5,7 @@ import { currentUser } from "@/lib/connector/user"
 import { hasGrowth } from "@/lib/billing"
 import { gadsAuthUrl, gadsOAuthAvailable, signGadsState } from "@/lib/gads/oauth"
 
-const APP = () => process.env.NEXT_PUBLIC_APP_URL || "https://alphaa.app"
+const APP = () => process.env.NEXT_PUBLIC_APP_URL || "https://agentwinnie.ai"
 
 // "Connect Google Ads": Google's own sign-in, asking only for the Google Ads scope (incremental
 // auth). Growth only, and only while gated (GOOGLE_ADS_ENABLED=1 or a founder), because the

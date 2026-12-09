@@ -4,7 +4,7 @@ import type { ConnectProvider } from "./types"
 import { ProviderError, platformOfUrl } from "./errors"
 
 const secret = () => process.env.CONNECTOR_SECRET || process.env.CLERK_SECRET_KEY || "dev"
-const APP = () => process.env.NEXT_PUBLIC_APP_URL || "https://alphaa.app"
+const APP = () => process.env.NEXT_PUBLIC_APP_URL || "https://agentwinnie.ai"
 export const redirectUri = (p: ConnectProvider) => `${APP()}/api/social/callback/${p}`
 export const PKCE_COOKIE = "alphaa_pkce"
 

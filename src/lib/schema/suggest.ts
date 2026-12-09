@@ -1,5 +1,5 @@
 // Which structured data blocks to offer ("What I'd add" on Tracking & Setup). Pure, tested in
-// scripts/test-schema-validate.ts. Rules (2026-11-28, after alphaa.app was offered LocalBusiness,
+// scripts/test-schema-validate.ts. Rules (2026-11-28, after agentwinnie.ai was offered LocalBusiness,
 // SoftwareApplication for /product and FAQPage for /faq, pages it doesn't have):
 //   - only pages that exist (read from the site at generation time, or seen in the sitemap/audit),
 //   - never a type the page already has,

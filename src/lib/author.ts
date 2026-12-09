@@ -14,8 +14,8 @@ export const AUTHOR = {
 export const AUTHOR_SCHEMA = {
   "@type": "Person",
   name: AUTHOR.name,
-  url: `https://alphaa.app${AUTHOR.path}`,
+  url: `https://agentwinnie.ai${AUTHOR.path}`,
   jobTitle: AUTHOR.jobTitle,
-  worksFor: { "@type": "Organization", name: "Agent Winnie", url: "https://alphaa.app" },
+  worksFor: { "@type": "Organization", name: "Agent Winnie", url: "https://agentwinnie.ai" },
   sameAs: [AUTHOR.linkedin, "https://growthturbine.com/author/varun-sharma"],
 }

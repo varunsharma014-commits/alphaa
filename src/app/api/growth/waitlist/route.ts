@@ -25,10 +25,10 @@ export async function POST(req: NextRequest) {
   }
   const email = cleanWaitlistEmail(body.email) ?? (user ? cleanWaitlistEmail(realEmail(user.email)) : null)
   if (!email) return NextResponse.json({ error: "Type your email and I’ll add you to the list." }, { status: 400 })
-  if (!user && !waitlistRoom(ipOf(req))) return NextResponse.json({ error: "That’s a lot of requests from here today. Email hi@alphaa.app and I’ll add you by hand." }, { status: 429 })
+  if (!user && !waitlistRoom(ipOf(req))) return NextResponse.json({ error: "That’s a lot of requests from here today. Email hi@agentwinnie.ai and I’ll add you by hand." }, { status: 429 })
 
   const source = typeof body.source === "string" && /^[a-z0-9_-]{1,24}$/i.test(body.source) ? body.source : "pricing"
   const r = await joinGrowthWaitlist({ email, userId: user?.id ?? null, source, annual: body.annual === true, business: cleanBusiness(body.business) ?? user?.businessName })
-  if (!r.ok) return NextResponse.json({ error: "I couldn’t save that just now. Email hi@alphaa.app and I’ll add you by hand." }, { status: 500 })
+  if (!r.ok) return NextResponse.json({ error: "I couldn’t save that just now. Email hi@agentwinnie.ai and I’ll add you by hand." }, { status: 500 })
   return NextResponse.json({ ok: true, already: !r.added })
 }

@@ -11,7 +11,7 @@ export const metadata = pageMeta({
   path: "/services",
 })
 
-const SITE = "https://alphaa.app"
+const SITE = "https://agentwinnie.ai"
 
 export default function ServicesIndex() {
   const ld = {

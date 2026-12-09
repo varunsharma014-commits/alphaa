@@ -56,12 +56,12 @@ export default async function UnsubscribePage({
             <h1 className="text-2xl font-semibold text-fg mb-3">That link didn’t work.</h1>
             <p className="text-muted text-base">
               It may be incomplete. Email{" "}
-              <a href="mailto:hi@alphaa.app" className="underline">hi@alphaa.app</a> and I’ll take you off the list by hand.
+              <a href="mailto:hi@agentwinnie.ai" className="underline">hi@agentwinnie.ai</a> and I’ll take you off the list by hand.
             </p>
           </>
         )}
         <p className="mt-8 text-sm">
-          <Link href="/" className="text-muted underline">alphaa.app</Link>
+          <Link href="/" className="text-muted underline">agentwinnie.ai</Link>
         </p>
       </div>
     </main>

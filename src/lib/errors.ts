@@ -4,7 +4,7 @@
 // the client shows `friendlyError(data.error ?? data.code)`, which lets a real owner sentence
 // through and turns anything that looks like a developer or provider string into one of these.
 
-export const SUPPORT = "hi@alphaa.app"
+export const SUPPORT = "hi@agentwinnie.ai"
 
 export const ERRORS = {
   signed_out: "You’ve been signed out. Sign in and you’re right back here.",

@@ -176,7 +176,7 @@ export const INTEGRATIONS: Integration[] = [
       "Until the Wix app is live, Agent Winnie can’t publish to Wix by itself. Use “Email it to my web person” on any fix.",
     ],
     steps: [
-      "Start with the free check at alphaa.app/start and see what the AIs say about you.",
+      "Start with the free check at agentwinnie.ai/start and see what the AIs say about you.",
       "Approve the fixes Agent Winnie writes for your site.",
       "Tap “Email it to my web person”. When the Wix app is live, you connect it with one click.",
     ],

@@ -105,7 +105,7 @@ export function TeamCard() {
               <Button type="submit" variant="primary" loading={busy === "invite"} disabled={!email.trim()}>Invite</Button>
             </form>
           ) : (
-            <p className="xs-mute">Your team is full. Remove someone to invite someone new, or write to <a href="mailto:hi@alphaa.app">hi@alphaa.app</a>.</p>
+            <p className="xs-mute">Your team is full. Remove someone to invite someone new, or write to <a href="mailto:hi@agentwinnie.ai">hi@agentwinnie.ai</a>.</p>
           )}
 
           <ul className="xs-roles">

@@ -11,7 +11,7 @@ import { SERVICES, SERVICES_UPDATED } from "@/content/services"
 import { caseStudies } from "@/app/(marketing)/case-studies/data"
 import { playbooks } from "@/app/(marketing)/case-studies/playbooks"
 
-const BASE_URL = "https://alphaa.app"
+const BASE_URL = "https://agentwinnie.ai"
 
 // Real last-edit dates (from git) for pages without their own content date.
 // lastModified used to be the build time, which tells Google every page

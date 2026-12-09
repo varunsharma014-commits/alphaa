@@ -1,7 +1,7 @@
 // Which public scans (ScanLead) belong to a brand.
 // A scan linked by userId is always this brand's. A scan matched only by email must ALSO be for
 // this brand's website: one owner runs several brands (lib/sites.ts) and runs free checks for all
-// of them from the same email, so email alone pulled GIGABOOST scans into the alphaa.app brand
+// of them from the same email, so email alone pulled GIGABOOST scans into the agentwinnie.ai brand
 // (2026-11-18: "What's working" proposed GIGABOOST posts for Agent Winnie).
 import type { Prisma } from "@prisma/client"
 import { db } from "@/lib/db"

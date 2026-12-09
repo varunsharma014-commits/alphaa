@@ -9,7 +9,7 @@ import { SignupView } from "../../SignupView"
 // already has an account, Clerk turns the sign-up into a sign-in — and without
 // signInForceRedirectUrl it dropped them on the homepage instead of the path
 // to payment. path/signInUrl keep every step (email code, etc.) on
-// alphaa.app: the Clerk instance's own defaults point at the accounts.alphaa.app
+// agentwinnie.ai: the Clerk instance's own defaults point at the accounts.agentwinnie.ai
 // portal, whose after-sign-up URL is the homepage — new users landed there
 // signed in but stranded. /onboarding is the agent conversation that ends in checkout.
 // `redirect_url` (a connector flow such as a Webflow install) wins over the default.

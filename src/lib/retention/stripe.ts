@@ -80,7 +80,7 @@ async function ensureStayCoupon(): Promise<boolean> {
 }
 
 export type Done<T = object> = ({ ok: true } & T) | { ok: false; error: string }
-const FAILED = "That didn't go through, and nothing changed. Try again in a minute, or email hi@alphaa.app."
+const FAILED = "That didn't go through, and nothing changed. Try again in a minute, or email hi@agentwinnie.ai."
 
 /** 50% off the next 3 monthly charges. */
 export async function applyStayDiscount(subId: string): Promise<Done> {

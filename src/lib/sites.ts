@@ -41,7 +41,7 @@ export function newSiteIdentity(owner: { clerkId: string; email: string }) {
   const at = base.lastIndexOf("@")
   return {
     clerkId: `${sitePrefix(owner.clerkId)}${tag}`,
-    email: at > 0 ? `${base.slice(0, at)}+as-${tag}${base.slice(at)}` : `${base}+as-${tag}@sites.alphaa.app`,
+    email: at > 0 ? `${base.slice(0, at)}+as-${tag}${base.slice(at)}` : `${base}+as-${tag}@sites.agentwinnie.ai`,
   }
 }
 

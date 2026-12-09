@@ -707,7 +707,7 @@ export function StartAgent({
       window.location.href = data.url
     } catch {
       setBusy(false)
-      push(agent([{ kind: "text", text: "I couldn’t open checkout just now. Tap “Get started” again, or email hi@alphaa.app and I’ll set you up." }]))
+      push(agent([{ kind: "text", text: "I couldn’t open checkout just now. Tap “Get started” again, or email hi@agentwinnie.ai and I’ll set you up." }]))
     }
   }
 
@@ -736,7 +736,7 @@ export function StartAgent({
     ], "growth-waitlist"))
   }
   async function joinGrowth(values: Record<string, string | boolean>): Promise<string | null> {
-    const fallback = "I couldn’t add you just now. Email hi@alphaa.app and I’ll add you by hand."
+    const fallback = "I couldn’t add you just now. Email hi@agentwinnie.ai and I’ll add you by hand."
     const email = String(values.email ?? "").trim()
     if (!/^\S+@\S+\.\S+$/.test(email)) return "Type your email and I’ll add you to the list."
     try {

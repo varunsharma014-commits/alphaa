@@ -10,7 +10,7 @@ import { liAdsAuthUrl, liAdsState } from "@/lib/linkedin-ads/ops"
 export async function GET() {
   if (!linkedinAdsOn()) return NextResponse.json({ error: "LinkedIn Ads are opening soon." }, { status: 404 })
   const user = await currentUser()
-  if (!user) return NextResponse.redirect(new URL("/login", process.env.NEXT_PUBLIC_APP_URL || "https://alphaa.app"))
+  if (!user) return NextResponse.redirect(new URL("/login", process.env.NEXT_PUBLIC_APP_URL || "https://agentwinnie.ai"))
   if (!hasGrowth(user)) return NextResponse.json({ error: "LinkedIn Ads come with the Growth plan." }, { status: 403 })
   return NextResponse.redirect(liAdsAuthUrl(liAdsState(user.id)))
 }

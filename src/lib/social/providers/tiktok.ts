@@ -1,6 +1,6 @@
 // TikTok: photo posts through the Content Posting API (Direct Post). Until TikTok audits the
 // app, posts can only be private ("SELF_ONLY"); set TIKTOK_AUDITED=1 once approved.
-// The image URL's domain (alphaa.app) must be verified in the TikTok developer portal.
+// The image URL's domain (agentwinnie.ai) must be verified in the TikTok developer portal.
 import { api } from "../oauth"
 import type { Provider, SocialAccount } from "../types"
 import { dec, enc } from "../store"

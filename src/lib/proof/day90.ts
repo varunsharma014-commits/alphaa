@@ -118,7 +118,7 @@ async function sendDay90(user: { id: string; email: string; fullName: string | n
   if (!credit && (await isEmailSuppressed(user.email))) return { ok: false, reason: "unsubscribed" }
   const unsub = unsubscribeLinks(`u_${user.id}`, user.email)
   if (!unsub) return { ok: false, reason: "no signing key" }
-  const base = process.env.NEXT_PUBLIC_APP_URL || "https://alphaa.app"
+  const base = process.env.NEXT_PUBLIC_APP_URL || "https://agentwinnie.ai"
   const react = React.createElement(Day90Email, {
     firstName: user.fullName?.trim().split(/\s+/)[0] || null,
     brand: brandLabel(user.businessName, user.websiteUrl),

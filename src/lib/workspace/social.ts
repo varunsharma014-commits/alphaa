@@ -68,7 +68,7 @@ export type SocialData = {
 
 export async function getSocialData(user: User): Promise<SocialData> {
   const [accounts, posts, settings] = await Promise.all([listAccounts(user.id).catch(() => []), listPosts(user.id, 40).catch(() => []), getAgentSettings(user.id)])
-  // alphaa.app's own waiting posts: retired black & white house cards are redrawn in the colour
+  // agentwinnie.ai's own waiting posts: retired black & white house cards are redrawn in the colour
   // house style when the owner looks at them (once each; published posts keep their picture).
   if (isHouse(user.websiteUrl)) {
     const waiting = posts.filter((p) => p.imageId && !["published", "partial", "publishing"].includes(p.status)).slice(0, 8)

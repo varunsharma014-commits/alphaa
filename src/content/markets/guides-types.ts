@@ -1,4 +1,4 @@
-// A long-form local guide for one market, e.g. alphaa.app/de/ratgeber/<slug>.
+// A long-form local guide for one market, e.g. agentwinnie.ai/de/ratgeber/<slug>.
 // Written in the market's language by a native writer, human voice (Varun
 // Sharma is the author), not the agent "I". SEO terms are fine here.
 export interface MarketGuide {

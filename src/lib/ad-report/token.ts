@@ -62,7 +62,7 @@ export function liveLink(links: ReportLink[] | undefined, claim: Claim, now = Da
   return l
 }
 
-export const reportUrl = (token: string) => `${process.env.NEXT_PUBLIC_APP_URL || "https://alphaa.app"}/w/ads/${token}`
+export const reportUrl = (token: string) => `${process.env.NEXT_PUBLIC_APP_URL || "https://agentwinnie.ai"}/w/ads/${token}`
 
 const iso = (d: Date) => d.toISOString().slice(0, 10)
 

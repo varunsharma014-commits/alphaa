@@ -9,7 +9,7 @@ import { decryptSecret, encryptSecret } from "@/lib/checks/bing-webmaster"
 
 export const DRIVE_SCOPE = "https://www.googleapis.com/auth/drive.file"
 const TYPE = "drive_account"
-const APP = () => process.env.NEXT_PUBLIC_APP_URL || "https://alphaa.app"
+const APP = () => process.env.NEXT_PUBLIC_APP_URL || "https://agentwinnie.ai"
 export const driveRedirectUri = () => `${APP()}/api/library/drive/callback`
 const secret = () => process.env.CONNECTOR_SECRET || process.env.CLERK_SECRET_KEY || "dev"
 

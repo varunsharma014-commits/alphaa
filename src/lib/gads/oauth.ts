@@ -7,7 +7,7 @@ import { isComped } from "@/lib/billing"
 import { ERRORS } from "@/lib/errors"
 
 export const ADWORDS_SCOPE = "https://www.googleapis.com/auth/adwords"
-const APP = () => process.env.NEXT_PUBLIC_APP_URL || "https://alphaa.app"
+const APP = () => process.env.NEXT_PUBLIC_APP_URL || "https://agentwinnie.ai"
 // Never built from req.url: on Railway that's localhost:8080.
 export const gadsRedirectUri = () => `${APP()}/api/gads/callback`
 

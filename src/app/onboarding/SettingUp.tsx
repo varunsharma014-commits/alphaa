@@ -19,7 +19,7 @@ export function SettingUp({ next, stuck }: { next: string; stuck: boolean }) {
         <h1 style={{ fontSize: 24, fontWeight: 600, margin: "0 0 10px", letterSpacing: "-0.01em" }}>{stuck ? "Your payment is being confirmed" : "Setting up your account"}</h1>
         <p style={{ fontSize: 16, lineHeight: 1.5, margin: 0, color: "#424245" }}>
           {stuck
-            ? "Stripe is taking longer than usual to confirm it. You don’t need to pay again. Check again in a minute, or email hi@alphaa.app and a person will sort it out."
+            ? "Stripe is taking longer than usual to confirm it. You don’t need to pay again. Check again in a minute, or email hi@agentwinnie.ai and a person will sort it out."
             : "Thank you. I’m confirming your payment with Stripe and opening your briefing. This takes a few seconds."}
         </p>
         {stuck ? (

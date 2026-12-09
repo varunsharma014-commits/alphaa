@@ -113,8 +113,8 @@ export type Claim = { userId: string; adAccountId?: string | null; pageId?: stri
 export function claimBlocker(claims: Claim[], userId: string, asset: { adAccountId?: string | null; pageId?: string | null }): string | null {
   for (const c of claims) {
     if (c.userId === userId) continue
-    if (asset.adAccountId && c.adAccountId === asset.adAccountId) return "That ad account is already connected to another Agent Winnie business. Disconnect it there first, or write to hi@alphaa.app."
-    if (asset.pageId && c.pageId === asset.pageId) return "That Facebook Page is already connected to another Agent Winnie business. Disconnect it there first, or write to hi@alphaa.app."
+    if (asset.adAccountId && c.adAccountId === asset.adAccountId) return "That ad account is already connected to another Agent Winnie business. Disconnect it there first, or write to hi@agentwinnie.ai."
+    if (asset.pageId && c.pageId === asset.pageId) return "That Facebook Page is already connected to another Agent Winnie business. Disconnect it there first, or write to hi@agentwinnie.ai."
   }
   return null
 }

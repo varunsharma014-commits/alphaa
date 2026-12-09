@@ -7,7 +7,7 @@ export default function SettingsLayout({ children }: { children: React.ReactNode
     <div className="xs-page">
       {children}
       <p className="xs-foot">
-        Stuck or have a question? Email <a href="mailto:hi@alphaa.app">hi@alphaa.app</a> and a real person reads it.
+        Stuck or have a question? Email <a href="mailto:hi@agentwinnie.ai">hi@agentwinnie.ai</a> and a real person reads it.
       </p>
     </div>
   )

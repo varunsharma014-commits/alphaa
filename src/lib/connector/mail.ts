@@ -14,7 +14,7 @@ export async function sendAs(opts: { fromName: string; to: string; replyTo?: str
   await gated(opts.to, opts.kind ?? "handoff", { subject: opts.subject }, async () => {
    const { error } = await resend.emails.send({
     // Display name per email ("Bright Smile via Agent Winnie", "Agent Winnie");
-    // the address is always RESEND_FROM_EMAIL, falling back to hi@alphaa.app.
+    // the address is always RESEND_FROM_EMAIL, falling back to hi@agentwinnie.ai.
     from: fromAs(opts.fromName),
     to: realEmail(opts.to),
     replyTo: opts.replyTo ?? undefined,

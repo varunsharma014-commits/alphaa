@@ -93,9 +93,9 @@ export const P5_PAGES: Record<string, (empty: boolean, asked?: string | null) =>
       writtenAt: empty ? null : ago(1), hadOld: empty, hasSite: true,
       missing: empty ? [{ key: "businessType", label: "What you do", hint: "A few words, like “dentist” or “bike shop”.", placeholder: "Your kind of business" }] : [],
       install: { auto: false, platform: "Webflow", how: "Paste it in Site settings, Custom code, Head code, or send it to your web person." },
-      tag: '<script async src="https://alphaa.app/tag.js?id=sample"></script>',
+      tag: '<script async src="https://agentwinnie.ai/tag.js?id=sample"></script>',
       llms: generateLlmsTxt({ businessName: "Sample Dental", businessType: "Dentist", city: "Sampleton", state: "ON", websiteUrl: "sampledental.example" }),
-      llmsUrl: "https://alphaa.app/llms/sample",
+      llmsUrl: "https://agentwinnie.ai/llms/sample",
     }} />
   },
 }

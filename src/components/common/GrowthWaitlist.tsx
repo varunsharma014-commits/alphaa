@@ -10,7 +10,7 @@ import { useId, useState, type FormEvent } from "react"
 import "./growth-waitlist.css"
 
 type State = "idle" | "open" | "busy" | "joined" | "error"
-const FALLBACK = "I couldn’t add you just now. Email hi@alphaa.app and I’ll add you by hand."
+const FALLBACK = "I couldn’t add you just now. Email hi@agentwinnie.ai and I’ll add you by hand."
 
 export function GrowthWaitlist({ mode = "form", source, annual = false, label = "Join early access", buttonClass = "", fine = true }: {
   mode?: "form" | "tap"

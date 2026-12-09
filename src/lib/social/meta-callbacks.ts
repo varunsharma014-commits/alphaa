@@ -1,13 +1,13 @@
 // The two callbacks Meta requires of an app (App Dashboard → Facebook Login for Business → Settings):
-//   Deauthorize callback URL          https://alphaa.app/api/webhooks/meta/deauthorize
-//   Data deletion request URL         https://alphaa.app/api/webhooks/meta/data-deletion
+//   Deauthorize callback URL          https://agentwinnie.ai/api/webhooks/meta/deauthorize
+//   Data deletion request URL         https://agentwinnie.ai/api/webhooks/meta/data-deletion
 // Meta POSTs `signed_request` (form-encoded). Verified with the app secret before anything is read.
 import { NextResponse } from "next/server"
 import { parseSignedRequest, deletionCode, readDeletionCode, type SignedRequest } from "./meta-signed-request"
 import { forgetMetaUser } from "./meta-disconnect"
 
 const secret = () => process.env.META_APP_SECRET || ""
-const APP = () => process.env.NEXT_PUBLIC_APP_URL || "https://alphaa.app"
+const APP = () => process.env.NEXT_PUBLIC_APP_URL || "https://agentwinnie.ai"
 
 /** The `signed_request` field of a form-encoded (Meta's own) or JSON body. */
 export async function signedRequestOf(req: Request): Promise<string | null> {
@@ -74,6 +74,6 @@ export function deletionStatus(req: Request): NextResponse {
     : `<p>That confirmation code isn’t one of mine. Check the link Facebook gave you and open it again.</p>`
   const html = `<!doctype html><html lang="en"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1"><meta name="robots" content="noindex"><title>${esc(title)} · Agent Winnie</title>
 <style>body{font:16px/1.55 system-ui,-apple-system,Segoe UI,sans-serif;color:#111114;background:#fff;margin:0}main{max-width:560px;margin:0 auto;padding:56px 20px}h1{font-size:24px;line-height:1.25;margin:0 0 16px}code{font:13px ui-monospace,Menlo,monospace;background:#f3f3f5;padding:2px 6px;border-radius:6px;word-break:break-all}p{margin:0 0 14px}a{color:#1d4ed8}</style></head>
-<body><main><h1>${esc(title)}</h1>${body}<p>Questions: <a href="mailto:privacy@alphaa.app">privacy@alphaa.app</a>. More: <a href="${esc(APP())}/privacy#meta-data-deletion">how Agent Winnie handles Facebook and Instagram data</a>.</p></main></body></html>`
+<body><main><h1>${esc(title)}</h1>${body}<p>Questions: <a href="mailto:privacy@agentwinnie.ai">privacy@agentwinnie.ai</a>. More: <a href="${esc(APP())}/privacy#meta-data-deletion">how Agent Winnie handles Facebook and Instagram data</a>.</p></main></body></html>`
   return new NextResponse(html, { status: hit ? 200 : 404, headers: { "Content-Type": "text/html; charset=utf-8", "Cache-Control": "no-store", "X-Robots-Tag": "noindex" } })
 }

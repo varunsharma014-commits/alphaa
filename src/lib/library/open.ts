@@ -45,7 +45,7 @@ const sig = (id: string, exp: number) => createHmac("sha256", secret()).update(`
 export function signedAssetUrl(a: Pick<BrandAsset, "id" | "mime">, ttlSec = 3 * 3600): string {
   const exp = Math.floor(Date.now() / 1000) + ttlSec
   const ext = a.mime === "video/quicktime" ? "mov" : a.mime === "video/mp4" ? "mp4" : a.mime === "image/png" ? "png" : "jpg"
-  return `${process.env.NEXT_PUBLIC_APP_URL || "https://alphaa.app"}/api/asset/${a.id}.${ext}?e=${exp}&s=${sig(a.id, exp)}`
+  return `${process.env.NEXT_PUBLIC_APP_URL || "https://agentwinnie.ai"}/api/asset/${a.id}.${ext}?e=${exp}&s=${sig(a.id, exp)}`
 }
 
 export function checkAssetSig(id: string, e: string | null, s: string | null): boolean {

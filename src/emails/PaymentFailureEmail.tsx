@@ -71,7 +71,7 @@ PaymentFailureEmail.PreviewProps = {
   businessName: "Bright Smile Dental",
   amount: "$299.00",
   retryDate: "May 27, 2026",
-  updateUrl: "https://alphaa.app/briefing/billing",
+  updateUrl: "https://agentwinnie.ai/briefing/billing",
 } satisfies PaymentFailureEmailProps
 
 const body = { backgroundColor: "#f5f5f7", fontFamily: "-apple-system, BlinkMacSystemFont, 'SF Pro Text', 'Helvetica Neue', Helvetica, Arial, sans-serif" }

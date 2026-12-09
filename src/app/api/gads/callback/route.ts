@@ -9,7 +9,7 @@ import { gadsOAuthAvailable, readGadsState } from "@/lib/gads/oauth"
 import { connectGads } from "@/lib/gads/connect"
 import { setNote } from "@/lib/gads/store"
 
-const APP = () => process.env.NEXT_PUBLIC_APP_URL || "https://alphaa.app"
+const APP = () => process.env.NEXT_PUBLIC_APP_URL || "https://agentwinnie.ai"
 
 // Google sends the owner back here with a code: exchange it, save the refresh token
 // (encrypted) and the ad accounts they can reach, then back to the Ads thread.

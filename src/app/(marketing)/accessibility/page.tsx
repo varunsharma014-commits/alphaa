@@ -11,7 +11,7 @@ export const metadata = pageMeta({
 const sections = [
   {
     title: "Our goal",
-    body: `We want alphaa.app and the Agent Winnie app to be usable by everyone, including people who use screen readers, keyboard navigation, zoom or high-contrast settings. We aim to meet the Web Content Accessibility Guidelines (WCAG) 2.1, level AA.`,
+    body: `We want agentwinnie.ai and the Agent Winnie app to be usable by everyone, including people who use screen readers, keyboard navigation, zoom or high-contrast settings. We aim to meet the Web Content Accessibility Guidelines (WCAG) 2.1, level AA.`,
   },
   {
     title: "Where we are",
@@ -29,7 +29,7 @@ const sections = [
   },
   {
     title: "Tell us about a barrier",
-    body: `If something on alphaa.app is hard to use, email hi@alphaa.app with the page address and what happened. We reply within 5 business days and, where we can, provide the information in another format.
+    body: `If something on agentwinnie.ai is hard to use, email hi@agentwinnie.ai with the page address and what happened. We reply within 5 business days and, where we can, provide the information in another format.
 
 Mailing address:
 9629033 Canada INC (Agent Winnie)

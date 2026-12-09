@@ -98,7 +98,7 @@ export async function pagesToCheck(userId: string, websiteUrl: string): Promise<
 
 async function homepageViewport(url: string): Promise<boolean | null> {
   try {
-    const res = await safeFetch(url, { headers: { "User-Agent": "AlphaaBot/1.0 (SEO audit; +https://alphaa.app)" }, signal: AbortSignal.timeout(10_000), redirect: "follow" })
+    const res = await safeFetch(url, { headers: { "User-Agent": "AlphaaBot/1.0 (SEO audit; +https://agentwinnie.ai)" }, signal: AbortSignal.timeout(10_000), redirect: "follow" })
     if (!res.ok) return null
     return viewportOk((await res.text()).slice(0, 300_000))
   } catch {

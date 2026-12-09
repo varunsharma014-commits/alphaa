@@ -13,7 +13,7 @@ import { canvaScopes, templateScopesGranted } from "./scopes"
 
 const API = "https://api.canva.com/rest/v1"
 const AUTH = "https://www.canva.com/api/oauth/authorize"
-const APP = () => process.env.NEXT_PUBLIC_APP_URL || "https://alphaa.app"
+const APP = () => process.env.NEXT_PUBLIC_APP_URL || "https://agentwinnie.ai"
 export const CANVA_REDIRECT = () => `${APP()}/api/canva/callback`
 export const CANVA_PKCE_COOKIE = "alphaa_canva_pkce"
 // The scope list lives in ./scopes.ts (brand template scopes are opt-in through CANVA_SCOPES).

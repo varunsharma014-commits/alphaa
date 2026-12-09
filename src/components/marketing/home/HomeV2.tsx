@@ -156,7 +156,7 @@ export function HomeV2Final() {
         title={<>Running a business is hard.<br /><span>Agent Winnie can help!</span></>}
         sub="Set up in minutes. Your first week of marketing can be ready today. Month to month, cancel online in a minute."
       >
-        <p>Built by <Link href={AUTHOR.path}>{AUTHOR.name}</Link>, who spent over a decade in performance marketing and founded Growth Turbine, a marketing agency in Ottawa. Questions? Email <a href="mailto:hi@alphaa.app">hi@alphaa.app</a> and a person answers.</p>
+        <p>Built by <Link href={AUTHOR.path}>{AUTHOR.name}</Link>, who spent over a decade in performance marketing and founded Growth Turbine, a marketing agency in Ottawa. Questions? Email <a href="mailto:hi@agentwinnie.ai">hi@agentwinnie.ai</a> and a person answers.</p>
       </FinalCta>
     </Frame>
   )

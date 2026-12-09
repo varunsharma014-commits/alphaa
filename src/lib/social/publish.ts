@@ -25,7 +25,7 @@ export async function publishPost(userId: string, postId: string): Promise<Socia
   // stays as it was (a scheduled one goes out when room opens again).
   const firstTry = !(post.results ?? []).some((r) => r.ok)
   if (firstTry) await requireQuota(userId, "publish:social")
-  // alphaa.app's own posts: a retired black & white house card goes out in the colour house style.
+  // agentwinnie.ai's own posts: a retired black & white house card goes out in the colour house style.
   await refreshHousePost(userId, post, (x) => savePost(userId, x)).catch(() => null)
   post.status = "publishing"
   await savePost(userId, post)

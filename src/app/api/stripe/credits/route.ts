@@ -49,7 +49,7 @@ export async function POST(req: NextRequest) {
   if (shop) return NextResponse.json({ error: `Your plan is billed through ${shop.store}. Upgrade your plan in ${shop.store} for more.` }, { status: 409 })
 
   const price = await verifiedCreditPrice(credits)
-  if (!price) return NextResponse.json({ error: "Credits aren't available right now. Email hi@alphaa.app." }, { status: 500 })
+  if (!price) return NextResponse.json({ error: "Credits aren't available right now. Email hi@agentwinnie.ai." }, { status: 500 })
 
   let customer = user.stripeCustomerId
   if (!customer) {
@@ -57,7 +57,7 @@ export async function POST(req: NextRequest) {
     customer = c.id
     await db.user.update({ where: { id: user.id }, data: { stripeCustomerId: customer } })
   }
-  const appUrl = process.env.NEXT_PUBLIC_APP_URL || "https://alphaa.app"
+  const appUrl = process.env.NEXT_PUBLIC_APP_URL || "https://agentwinnie.ai"
   const params: Stripe.Checkout.SessionCreateParams = {
     mode: "payment",
     customer,

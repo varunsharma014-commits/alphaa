@@ -95,7 +95,7 @@ export type CardStyle = (typeof CARD_STYLES)[number]
 export const CARD_STYLE_NAME: Record<CardStyle, string> = { minimal: "Minimal light", editorial: "Editorial dark", gradient: "Bold gradient", warm: "Warm" }
 
 /**
- * Agent Winnie's own style (alphaa.app's posts only, never offered to customers): the site's pastel
+ * Agent Winnie's own style (agentwinnie.ai's posts only, never offered to customers): the site's pastel
  * service blocks (v3.css tones), ink type, the orb + "Agent Winnie" footer. Replaced black & white
  * `mono` on 2026-11-26. The tone is picked from the headline, so a post keeps its colour.
  */
@@ -112,7 +112,7 @@ const isHouse = (websiteUrl: string | null | undefined) => /(^|\.)alphaa\.app$/i
 
 /** Draws the card and saves it. Null when the headline uses letters the font can't draw. */
 export async function renderSocialCard(userId: string, input: CardInput): Promise<{ id: string; url: string } | null> {
-  // The owner's saved style; alphaa.app's own posts always use Agent Winnie's house style (brand rule).
+  // The owner's saved style; agentwinnie.ai's own posts always use Agent Winnie's house style (brand rule).
   const [u, st] = await Promise.all([
     db.user.findUnique({ where: { id: userId }, select: { websiteUrl: true } }),
     db.mockActivity.findFirst({ where: { userId, type: "agent_settings" }, orderBy: { createdAt: "desc" }, select: { metadata: true } }),
@@ -143,7 +143,7 @@ export type CardInput = {
   /** Optional second line under the headline (short). */
   subline?: string | null
   style?: CardStyle
-  /** Agent Winnie's own house style (alphaa.app's posts): overrides `style`. */
+  /** Agent Winnie's own house style (agentwinnie.ai's posts): overrides `style`. */
   house?: boolean
 }
 

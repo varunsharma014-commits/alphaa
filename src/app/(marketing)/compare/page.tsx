@@ -5,7 +5,7 @@ import { V3Page, Frame, Section, HeroShapes, FinalCta, type SvcKey } from "@/com
 
 const TONES: SvcKey[] = ["ad", "se", "em", "ct", "mk"]
 
-const BASE = "https://alphaa.app"
+const BASE = "https://agentwinnie.ai"
 
 export const metadata = pageMeta({
   title: "Compare Agent Winnie: vs. Peec AI, Otterly, Semrush, Yext & Agencies",

@@ -20,7 +20,7 @@ function key(): string | null {
   return s && s.length >= 16 ? s : null
 }
 
-const base = () => process.env.NEXT_PUBLIC_APP_URL || "https://alphaa.app"
+const base = () => process.env.NEXT_PUBLIC_APP_URL || "https://agentwinnie.ai"
 
 export function makeUnsubToken(subject: string, email: string): string | null {
   const k = key()

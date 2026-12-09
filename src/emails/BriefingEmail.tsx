@@ -158,9 +158,9 @@ BriefingEmail.PreviewProps = {
   plan: "When they don’t name you, they name Smith Dental instead. I’m writing pages that answer the questions your customers ask them.",
   result: "6 people found you through AI in the last 30 days.",
   asOf: "As of Wednesday’s check. I check all four again Wednesday.",
-  inbox: [{ needsOk: true, title: "Dan left you a 5-star review. Here’s my reply:", quote: "Fast and friendly, fixed my tooth the same day.", text: "Thank you, Dan! We’re glad we could see you the same day.", approveUrl: "https://alphaa.app/approve?t=x", openUrl: "https://alphaa.app/briefing", openLabel: "Open Agent Winnie" }],
+  inbox: [{ needsOk: true, title: "Dan left you a 5-star review. Here’s my reply:", quote: "Fast and friendly, fixed my tooth the same day.", text: "Thank you, Dan! We’re glad we could see you the same day.", approveUrl: "https://agentwinnie.ai/approve?t=x", openUrl: "https://agentwinnie.ai/briefing", openLabel: "Open Agent Winnie" }],
   ledger: [{ day: "Tuesday", text: "Posted an update to your Google listing" }, { day: "Monday", text: "Wrote the background file AI assistants read about you and added it to your site" }],
-  dashboardUrl: "https://alphaa.app/briefing",
+  dashboardUrl: "https://agentwinnie.ai/briefing",
 } satisfies BriefingEmailProps
 
 const body = { backgroundColor: "#f5f5f7", fontFamily: "-apple-system, BlinkMacSystemFont, 'SF Pro Text', 'Helvetica Neue', Helvetica, Arial, sans-serif" }

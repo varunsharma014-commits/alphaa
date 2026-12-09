@@ -6,7 +6,7 @@ import { driveAuthUrl, driveConfigured, signDriveState } from "@/lib/library/dri
 
 // "Add from Google Drive", first time: Google's own consent screen for drive.file only
 // (we see just the files the owner picks). Redirects use NEXT_PUBLIC_APP_URL, never req.url.
-const APP = () => process.env.NEXT_PUBLIC_APP_URL || "https://alphaa.app"
+const APP = () => process.env.NEXT_PUBLIC_APP_URL || "https://agentwinnie.ai"
 
 export async function GET() {
   const user = await currentUser()

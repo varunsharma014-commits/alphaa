@@ -13,7 +13,7 @@ export const isConnectStep = (v: unknown): v is ConnectStep => typeof v === "str
 export const HANDOFF_WHO: Record<ConnectStep, string> = { site: "web person", tracking: "web person", search: "web person", gads: "ads person" }
 
 export type ConnectMail = { subject: string; intro: string; lines: string[]; outro: string; code: string | null; text: string }
-export const PLUGIN_URL = "https://alphaa.app/downloads/alphaa-connector.zip"
+export const PLUGIN_URL = "https://agentwinnie.ai/downloads/alphaa-connector.zip"
 
 export function connectEmail(o: {
   step: ConnectStep

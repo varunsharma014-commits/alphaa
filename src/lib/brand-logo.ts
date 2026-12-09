@@ -3,7 +3,7 @@ import { load } from "cheerio"
 
 // ── Logo ──────────────────────────────────────────────────────────────────────
 // Picking "any <img> that says logo" once chose a client's logo from a case-study strip on
-// alphaa.app ("Issuance Express"). Every candidate is now scored: the header/nav image linked to
+// agentwinnie.ai ("Issuance Express"). Every candidate is now scored: the header/nav image linked to
 // the home page, schema.org Organization.logo / og:logo on the same site and images named after
 // the brand score up; logo strips (clients, partners, "as seen in"), off-site images and alt
 // text naming another company score down. Icons are the fallback.
@@ -17,7 +17,7 @@ const words = (s: string) => s.toLowerCase().normalize("NFKD").replace(/[^a-z0-9
 const flat = (s: string) => s.toLowerCase().normalize("NFKD").replace(/[^a-z0-9]+/g, "")
 const rootDomain = (host: string) => host.replace(/^www\./, "").split(".").slice(-2).join(".")
 
-/** Brand tokens: the business name's distinctive words + the domain's name ("Agent Winnie" from alphaa.app). */
+/** Brand tokens: the business name's distinctive words + the domain's name ("Agent Winnie" from agentwinnie.ai). */
 export function brandTokens(siteUrl: string, name?: string | null): string[] {
   let host = ""
   try { host = new URL(siteUrl.startsWith("http") ? siteUrl : `https://${siteUrl}`).hostname } catch { /* ignore */ }

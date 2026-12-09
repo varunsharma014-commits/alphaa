@@ -41,7 +41,7 @@ export async function GET(req: NextRequest) {
       },
       select: { id: true, email: true, fullName: true, businessName: true, websiteUrl: true },
     })
-    const base = process.env.NEXT_PUBLIC_APP_URL || "https://alphaa.app"
+    const base = process.env.NEXT_PUBLIC_APP_URL || "https://agentwinnie.ai"
     const out: { userId: string; sent: boolean; reason?: string; subject?: string }[] = []
     for (const u of users) {
       try {

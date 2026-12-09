@@ -9,7 +9,7 @@ import { gaScopeAllowed } from "@/lib/google"
 import { WP_BEACON_VERSION } from "@/lib/tracking"
 import type { User } from "@prisma/client"
 
-const APP = () => process.env.NEXT_PUBLIC_APP_URL || "https://alphaa.app"
+const APP = () => process.env.NEXT_PUBLIC_APP_URL || "https://agentwinnie.ai"
 
 export function upgradeMessages(): Message[] {
   return [

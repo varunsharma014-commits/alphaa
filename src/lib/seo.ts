@@ -1,6 +1,6 @@
 // Search-result hygiene shared by every marketing page's metadata.
 
-export const SITE = "https://alphaa.app"
+export const SITE = "https://agentwinnie.ai"
 
 // Meta descriptions over ~160 characters get cut off mid-word in Google. Keep
 // whole sentences while they fit; fall back to a word cut when that leaves too

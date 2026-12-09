@@ -186,7 +186,7 @@ Limited Use Commitments:
 
 How to disconnect: in the dashboard, open Settings → Google and choose Disconnect. We delete the stored access and refresh tokens at once, stop reading your Business Profile, Search Console and Analytics, stop posting to your profile, and ask Google to revoke the permission you gave Agent Winnie. The one exception: if another Google connection of yours with Agent Winnie (Google Ads, Google Drive, or another business under the same login) may still use the same permission, we delete the tokens but leave the permission in place so that connection keeps working; it is revoked when you disconnect the last one. Google Ads and Google Drive each have their own Disconnect, which works the same way. If you connected Google Ads through the manager link, "Remove Agent Winnie's access" ends the link; your campaigns stay as they are.
 
-You can also remove Agent Winnie's access from Google's side at any time at https://myaccount.google.com/permissions. Disconnecting or revoking turns off the features that depend on Google but does not affect your Agent Winnie account otherwise. Posts and replies already published stay on your Business Profile until you remove them. To have the Google data we already read deleted, email privacy@alphaa.app from your account email.`,
+You can also remove Agent Winnie's access from Google's side at any time at https://myaccount.google.com/permissions. Disconnecting or revoking turns off the features that depend on Google but does not affect your Agent Winnie account otherwise. Posts and replies already published stay on your Business Profile until you remove them. To have the Google data we already read deleted, email privacy@agentwinnie.ai from your account email.`,
   },
   {
     title: "6. Website Connections (WordPress, Shopify, Webflow)",
@@ -221,7 +221,7 @@ We use this to show your results, suggest the best time to post, and give you id
 
 Facebook and Instagram ads (Growth plan): the main way to connect is partner access. In Meta Business Settings you add Agent Winnie's Business portfolio as a partner and share your ad account, Page, dataset (pixel) and Instagram account with it. We then work on those assets with a system user of our own business, so we hold no login token of yours for ads. Through this access (or, if you connect with Facebook Login instead, through the ad permissions you grant) we read your ad account's details, your pixels, and the campaigns, ad sets, ads and their results (spend, impressions, frequency, clicks, leads, purchases and purchase value), and we create, pause and adjust the campaigns you approve.
 
-Lead ads: if you run a Facebook or Instagram lead form campaign through Agent Winnie, we read the leads it collects for you and store only the name, email address and phone number the form asked for, encrypted, so you can see and contact them in your dashboard. We act for you as your processor for these leads: we do not use them for anything else, never add them to our own marketing, and delete them when you ask (email privacy@alphaa.app) or when you close your account.
+Lead ads: if you run a Facebook or Instagram lead form campaign through Agent Winnie, we read the leads it collects for you and store only the name, email address and phone number the form asked for, encrypted, so you can see and contact them in your dashboard. We act for you as your processor for these leads: we do not use them for anything else, never add them to our own marketing, and delete them when you ask (email privacy@agentwinnie.ai) or when you close your account.
 
 LinkedIn: we store the name, profile picture and ID of the profile or company Page you connect and an access token, and we publish the posts you approve. For company Pages we also read the results of the posts Agent Winnie published (views, likes, comments, reposts and clicks). We read no results for posts on a personal profile.
 
@@ -231,7 +231,7 @@ Disconnecting: in the dashboard, open Social Studio, choose "Manage accounts", t
 
 What we keep after you disconnect: the posts and ads Agent Winnie created for you and the results already read for them, the leads from your lead forms, and the research numbers described above stay in your Agent Winnie account as your history. We keep them until you ask us to delete them or you delete your account, and then delete them within 30 days. Posts already published stay on your own Pages and accounts until you remove them.
 
-Deleting your data: you can ask for deletion in two ways. (1) From Facebook: open Settings → Business Integrations (or Apps and Websites), remove Agent Winnie and ask for your data to be deleted. Facebook sends that request to our data deletion address (https://alphaa.app/api/webhooks/meta/data-deletion). We then delete the Facebook Pages and Instagram accounts you connected, their access tokens, the saved follower counts and the post results we read from Meta for those accounts, and give Facebook a confirmation code and a link to a page where you can check the request. (2) By email: write to privacy@alphaa.app from your account email to have all data Agent Winnie received from Facebook, Instagram or LinkedIn deleted, including leads and research numbers; we delete it within 30 days and confirm by email.`,
+Deleting your data: you can ask for deletion in two ways. (1) From Facebook: open Settings → Business Integrations (or Apps and Websites), remove Agent Winnie and ask for your data to be deleted. Facebook sends that request to our data deletion address (https://agentwinnie.ai/api/webhooks/meta/data-deletion). We then delete the Facebook Pages and Instagram accounts you connected, their access tokens, the saved follower counts and the post results we read from Meta for those accounts, and give Facebook a confirmation code and a link to a page where you can check the request. (2) By email: write to privacy@agentwinnie.ai from your account email to have all data Agent Winnie received from Facebook, Instagram or LinkedIn deleted, including leads and research numbers; we delete it within 30 days and confirm by email.`,
   },
   {
     title: "6b. Google Drive and Dropbox (your brand library)",
@@ -289,7 +289,7 @@ GDPR Rights (EEA and UK Residents):
 • Right to Restrict Processing: Request that we limit our processing of your data in certain circumstances.
 • Right to Object: Object to our processing of your personal data for certain purposes.
 • Right to Withdraw Consent: Where processing is based on consent, withdraw that consent at any time.
-• Right to Complain: You may lodge a complaint with a data protection supervisory authority, in particular in the country where you live or work or where you believe your rights were infringed (for example the ICO in the UK, or your national authority in the EU). In Canada you may contact the Office of the Privacy Commissioner of Canada. We would appreciate the chance to resolve your concern first at privacy@alphaa.app.
+• Right to Complain: You may lodge a complaint with a data protection supervisory authority, in particular in the country where you live or work or where you believe your rights were infringed (for example the ICO in the UK, or your national authority in the EU). In Canada you may contact the Office of the Privacy Commissioner of Canada. We would appreciate the chance to resolve your concern first at privacy@agentwinnie.ai.
 
 CCPA Rights (California Residents):
 • Right to Know: Request disclosure of the categories and specific pieces of personal information we have collected about you.
@@ -297,11 +297,11 @@ CCPA Rights (California Residents):
 • Right to Opt-Out of Sale or Sharing: We do not sell personal information. To opt out of "sharing" for cross-context behavioural advertising (the Meta Pixel and Google ad cookies on our website), use the "Your privacy choices" link in the website footer or turn on Global Privacy Control in your browser; we honour both.
 • Right to Non-Discrimination: We will not discriminate against you for exercising your CCPA rights.
 
-To exercise any of these rights, please email privacy@alphaa.app with your name, email address, and a description of your request. We will respond within 30 days (or within the timeframe required by applicable law).`,
+To exercise any of these rights, please email privacy@agentwinnie.ai with your name, email address, and a description of your request. We will respond within 30 days (or within the timeframe required by applicable law).`,
   },
   {
     title: "10. Children's Privacy",
-    body: `The Service is not directed to individuals under the age of 18. We do not knowingly collect personal information from anyone under 18. If you are a parent or guardian and believe your child has provided us with personal information without your consent, please contact us at privacy@alphaa.app and we will promptly delete such information.
+    body: `The Service is not directed to individuals under the age of 18. We do not knowingly collect personal information from anyone under 18. If you are a parent or guardian and believe your child has provided us with personal information without your consent, please contact us at privacy@agentwinnie.ai and we will promptly delete such information.
 
 If we become aware that we have inadvertently collected personal information from a person under 18, we will take steps to delete that information as quickly as possible.`,
   },
@@ -331,9 +331,9 @@ Your continued use of the Service after the effective date of any changes consti
     title: "14. Contact Us",
     body: `If you have any questions, concerns, or requests regarding this Privacy Policy or our data practices, please contact our Privacy team:
 
-Email: hi@alphaa.app
+Email: hi@agentwinnie.ai
 Subject line: Privacy Request — [your request type]
-Website: https://alphaa.app
+Website: https://agentwinnie.ai
 
 Mailing address:
 9629033 Canada INC (Agent Winnie)

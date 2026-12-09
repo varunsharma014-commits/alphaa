@@ -44,7 +44,7 @@ TeamInviteEmail.PreviewProps = {
   brand: "Bright Smile Dental",
   role: "Reviewer",
   roleHint: "Writes and approves. A publisher puts it live.",
-  acceptUrl: "https://alphaa.app/team/accept?t=example",
+  acceptUrl: "https://agentwinnie.ai/team/accept?t=example",
 } satisfies TeamInviteEmailProps
 
 const body = { backgroundColor: "#f5f5f7", fontFamily: "-apple-system, BlinkMacSystemFont, 'SF Pro Text', 'Helvetica Neue', Helvetica, Arial, sans-serif" }

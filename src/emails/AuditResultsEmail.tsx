@@ -120,7 +120,7 @@ export default function AuditResultsEmail({
           </Section>
 
           <Section style={footer}>
-            <Text style={footerText}>You’re getting this because you ran a free AI check at alphaa.app.</Text>
+            <Text style={footerText}>You’re getting this because you ran a free AI check at agentwinnie.ai.</Text>
             <Text style={footerText}>Agent Winnie · {address || postalAddress()}</Text>
             <Text style={footerText}>
               <Link href={`${base}/privacy`} style={footerLink}>Privacy</Link>
@@ -155,8 +155,8 @@ AuditResultsEmail.PreviewProps = {
     { name: "Claude", status: "unknown" },
     { name: "Perplexity", status: "found", snippet: "For HVAC in Phoenix, CoolAir Pro offers..." },
   ],
-  resultsUrl: "https://alphaa.app/scan/results?id=abc&t=123",
-  hireUrl: "https://alphaa.app/signup?scan=abc",
+  resultsUrl: "https://agentwinnie.ai/scan/results?id=abc&t=123",
+  hireUrl: "https://agentwinnie.ai/signup?scan=abc",
 } satisfies AuditResultsEmailProps
 
 const body = { backgroundColor: "#f5f5f7", fontFamily: "-apple-system, BlinkMacSystemFont, 'SF Pro Text', 'Helvetica Neue', Helvetica, Arial, sans-serif" }

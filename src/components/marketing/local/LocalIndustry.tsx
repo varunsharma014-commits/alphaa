@@ -11,7 +11,7 @@ import type { Market } from "@/content/markets/types"
 import { MARKETS } from "@/content/locales"
 import { tradeAlternates } from "@/content/markets/equivalents"
 import { GUIDES } from "@/content/markets/guides"
-const SITE = "https://alphaa.app"
+const SITE = "https://agentwinnie.ai"
 
 function find(m: Market, slug: string) {
   return m.extra.industries.find((i) => i.slug === slug)
@@ -42,7 +42,7 @@ export function industryMeta(m: Market, slug: string): Metadata {
   }
 }
 
-// One trade in one market, e.g. alphaa.app/de/zahnarzt.
+// One trade in one market, e.g. agentwinnie.ai/de/zahnarzt.
 export function LocalIndustry({ m, slug }: { m: Market; slug: string }) {
   const ind = find(m, slug)
   if (!ind) notFound()

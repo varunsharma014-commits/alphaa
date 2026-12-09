@@ -100,7 +100,7 @@ export function HealthView({ data }: { data: HealthData }) {
         )}
         {tab === "emails" && (
           <>
-            {!data.webhookOn && <div className="xs-banner warn"><div><b>Opens, clicks and bounces are not being recorded yet.</b> Add the webhook in Resend (alphaa.app/api/webhooks/resend) and set RESEND_WEBHOOK_SECRET on Railway. Sends and holds below are already real.</div></div>}
+            {!data.webhookOn && <div className="xs-banner warn"><div><b>Opens, clicks and bounces are not being recorded yet.</b> Add the webhook in Resend (agentwinnie.ai/api/webhooks/resend) and set RESEND_WEBHOOK_SECRET on Railway. Sends and holds below are already real.</div></div>}
             <StatRow>
               <StatTile label="Addresses I no longer email" value={String(data.suppressed)} hint="Hard bounce or spam report" />
             </StatRow>

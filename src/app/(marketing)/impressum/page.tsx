@@ -30,7 +30,7 @@ export default function ImpressumPage() {
         <p>Varun Sharma, Director</p>
 
         <h2>Kontakt</h2>
-        <p>E-Mail: <a href="mailto:hi@alphaa.app">hi@alphaa.app</a></p>
+        <p>E-Mail: <a href="mailto:hi@agentwinnie.ai">hi@agentwinnie.ai</a></p>
 
         <h2>Registereintrag</h2>
         <p>Kanadische Bundeskapitalgesellschaft, eingetragen bei Corporations Canada (Innovation, Science and Economic Development Canada), Unternehmensnummer 962903-3.</p>
@@ -47,7 +47,7 @@ export default function ImpressumPage() {
         <p lang="en">
           Agent Winnie is operated by 9629033 Canada INC, 1000 Innovation Drive, Suite 500, Kanata, ON K2K 3E7, Canada, a federal
           corporation registered with Corporations Canada (corporation number 962903-3), represented by Varun Sharma, Director.
-          Contact: hi@alphaa.app. See also our <Link href="/privacy">privacy policy</Link> and{" "}
+          Contact: hi@agentwinnie.ai. See also our <Link href="/privacy">privacy policy</Link> and{" "}
           <Link href="/terms">terms</Link>.
         </p>
       </div>

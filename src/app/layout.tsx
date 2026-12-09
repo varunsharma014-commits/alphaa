@@ -22,7 +22,7 @@ export const metadata: Metadata = {
   },
   description:
     "Agent Winnie is an AI agent that runs your marketing: getting recommended by ChatGPT and Google, social posts, Google posts, reviews and email, with Google and Meta ads in early access. It does the work; you approve. From $299/month, month to month.",
-  metadataBase: new URL(process.env.NEXT_PUBLIC_APP_URL || "https://alphaa.app"),
+  metadataBase: new URL(process.env.NEXT_PUBLIC_APP_URL || "https://agentwinnie.ai"),
   // Defaults for pages that don't declare their own card. No og:url here: a
   // root og:url made every inheriting page claim to be the homepage.
   openGraph: {
@@ -52,11 +52,11 @@ const orgSchema = {
   name: "Agent Winnie",
   legalName: "9629033 Canada INC",
   alternateName: ["Winnie", "agentwinnie.ai"],
-  url: "https://alphaa.app",
-  email: "hi@alphaa.app",
+  url: "https://agentwinnie.ai",
+  email: "hi@agentwinnie.ai",
   description:
     "Agent Winnie is an AI marketing agent for small businesses. It does SEO and AI search optimization (AEO), blog posts, Google posts on the Google Business Profile listing, review replies, social media posts and email marketing, with Google and Meta ads management in early access, and checks what ChatGPT, Gemini, Claude and Perplexity say about the business every week.",
-  logo: "https://alphaa.app/logo.png",
+  logo: "https://agentwinnie.ai/logo.png",
   address: { "@type": "PostalAddress", streetAddress: "1000 Innovation Drive, Suite 500", addressLocality: "Kanata", addressRegion: "ON", postalCode: "K2K 3E7", addressCountry: "CA" },
   areaServed: ["US", "CA", "GB", "DE", "FR", "IT", "AE"],
   sameAs: ["https://www.linkedin.com/company/135966599/", "https://www.facebook.com/61592044887737", "https://www.instagram.com/alphaa.ai.agent/", "https://medium.com/@alphaaaiagent"],
@@ -67,7 +67,7 @@ const websiteSchema = {
   "@type": "WebSite",
   name: "Agent Winnie",
   alternateName: "agentwinnie.ai",
-  url: "https://alphaa.app",
+  url: "https://agentwinnie.ai",
   publisher: { "@type": "Organization", name: "Agent Winnie" },
 }
 

@@ -189,7 +189,7 @@ async function flagFirstMarketCustomer(customerId: string, market: string | unde
       to: SUPPORT_EMAIL,
       subject: `🌍 First paying customer in ${MARKET_NAMES[market]}: time to translate`,
       text:
-        `${user.businessName || user.email} (${user.email}) just became the first paying customer through alphaa.app/${market === "ar" ? "ae/ar" : market}.\n\n` +
+        `${user.businessName || user.email} (${user.email}) just became the first paying customer through agentwinnie.ai/${market === "ar" ? "ae/ar" : market}.\n\n` +
         `Reminder you asked for (2026-10-30): now translate the scan report, the weekly briefing and the customer emails for ${MARKET_NAMES[market]}. ` +
         `Until then this customer gets them in English.\n\nAsk Claude: "translate Agent Winnie's report, briefing and emails for ${MARKET_NAMES[market]}".`,
     })

@@ -43,7 +43,7 @@ export function planOffer(k: OfferPlan, extra: Record<string, unknown> = {}) {
       spec(p.annualTotal, "YEAR", `Billed yearly ($${p.annual}/month)`),
     ],
     availability: growth && !GROWTH_ON_SALE ? "https://schema.org/PreOrder" : "https://schema.org/InStock",
-    url: "https://alphaa.app/pricing",
+    url: "https://agentwinnie.ai/pricing",
     ...(growth ? { addOn: EXTRA_AD_ACCOUNT_OFFER } : {}),
     ...extra,
   }

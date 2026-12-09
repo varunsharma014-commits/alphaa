@@ -4,7 +4,7 @@ import { SERVICES, SERVICE_BY_SLUG, type ServiceSlug } from "@/content/services"
 import { pageMeta } from "@/lib/seo"
 import { planOffer } from "@/lib/seo-offers"
 
-const SITE = "https://alphaa.app"
+const SITE = "https://agentwinnie.ai"
 
 export function generateStaticParams() {
   return SERVICES.map((s) => ({ slug: s.slug }))

@@ -53,5 +53,5 @@ export function readApproveToken(token: string): Claim | null {
 
 export function approveUrl(userId: string, kind: LinkKind, id: string, memberId?: string): string | null {
   const t = makeApproveToken(userId, kind, id, memberId)
-  return t ? `${process.env.NEXT_PUBLIC_APP_URL || "https://alphaa.app"}/approve?t=${t}` : null
+  return t ? `${process.env.NEXT_PUBLIC_APP_URL || "https://agentwinnie.ai"}/approve?t=${t}` : null
 }

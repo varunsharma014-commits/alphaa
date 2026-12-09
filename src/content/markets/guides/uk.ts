@@ -117,7 +117,7 @@ export const guides: MarketGuides = {
           h2: "Step 7: Re-check every month",
           paragraphs: [
             "This isn’t a one-off job. AI answers shift, competitors publish, reviews age. Rerun your Step 1 questions every month and compare: have you appeared? In which AI? For what reason? Assistants that search live, like Perplexity, tend to pick up changes sooner; those answering from memory can take much longer.",
-            "If you want to see what ChatGPT says about your business today without doing it all by hand, the free check at alphaa.app/uk asks the four AIs your customers’ questions and shows you, in about 60 seconds, who they name and what you’re missing. Agent Winnie is an AI agent that can then do the work in this guide for you, with your approval on every change. But every step above is something you can do yourself, an afternoon at a time.",
+            "If you want to see what ChatGPT says about your business today without doing it all by hand, the free check at agentwinnie.ai/uk asks the four AIs your customers’ questions and shows you, in about 60 seconds, who they name and what you’re missing. Agent Winnie is an AI agent that can then do the work in this guide for you, with your approval on every change. But every step above is something you can do yourself, an afternoon at a time.",
           ],
         },
       ],
@@ -271,7 +271,7 @@ export const guides: MarketGuides = {
           h2: "How to do this without losing weeks",
           paragraphs: [
             "Make a simple spreadsheet with three columns: site, link to your listing, details to fix. Start with Google, then Yell, then the two or three platforms for your trade. Give it an hour a week and you’ll have most of it sorted within a month. Whenever your hours, phone number or address change, update every row the same day.",
-            "To see which of these sites the AIs are actually leaning on for your type of business in your town, the free check at alphaa.app/uk asks all four assistants who they recommend and shows you where you appear and where you don’t. From there you can fix things yourself, or let Agent Winnie’s AI agent do it, with your approval on each change.",
+            "To see which of these sites the AIs are actually leaning on for your type of business in your town, the free check at agentwinnie.ai/uk asks all four assistants who they recommend and shows you where you appear and where you don’t. From there you can fix things yourself, or let Agent Winnie’s AI agent do it, with your approval on each change.",
           ],
           bullets: [
             "Week 1: run the sources test with Perplexity and fix your Google Business Profile",

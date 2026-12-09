@@ -16,7 +16,7 @@ const TONES: SvcKey[] = ["mk", "ad", "ct", "se", "em"]
 
 const PER_MONTH: Record<string, string> = { en: "/mo", de: "/Monat", fr: "/mois", it: "/mese", ar: "/شهريًا" }
 
-const SITE = "https://alphaa.app"
+const SITE = "https://agentwinnie.ai"
 
 export function localMeta(l: LocaleCopy) {
   const base = pageMeta({ title: l.title, absolute: true, description: l.description, path: l.path, eyebrow: l.country })
@@ -33,7 +33,7 @@ export function localMeta(l: LocaleCopy) {
   }
 }
 
-// One market page (alphaa.app/uk, /de, /fr, /it, /ae): the homepage hero
+// One market page (agentwinnie.ai/uk, /de, /fr, /it, /ae): the homepage hero
 // ("run your entire marketing using an AI agent", localised) with the live
 // check, in the market's language, plus where customers and AI look you up there.
 export function LocalHome({ m }: { m: Market }) {

@@ -9,7 +9,7 @@ import { saveLibrarySettings } from "@/lib/library/store"
 
 // Google sends the owner back here: exchange the code, keep the refresh token encrypted, and
 // return to the brand thread, where "Add from Google Drive" now opens the Picker.
-const APP = () => process.env.NEXT_PUBLIC_APP_URL || "https://alphaa.app"
+const APP = () => process.env.NEXT_PUBLIC_APP_URL || "https://agentwinnie.ai"
 
 export async function GET(req: NextRequest) {
   const user = await currentUser()

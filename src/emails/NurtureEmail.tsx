@@ -20,7 +20,7 @@ export interface NurtureEmailProps {
   /** Optional line after the CTA (e.g. a P.S.). */
   after?: string
   footer: {
-    /** Why they're getting this, e.g. "You ran a free AI check at alphaa.app." */
+    /** Why they're getting this, e.g. "You ran a free AI check at agentwinnie.ai." */
     reason: string
     address: string
     unsubscribeUrl: string
@@ -83,8 +83,8 @@ NurtureEmail.PreviewProps = {
     { kind: "p", text: "When I checked Example Dental, 1 of the 4 AIs named you." },
     { kind: "bullets", items: ["no FAQ", "no reviews AI can read on your site"] },
   ],
-  cta: { label: "See the full comparison", href: "https://alphaa.app/start" },
-  footer: { reason: "You ran a free AI check at alphaa.app.", address: "123 Example St, City", unsubscribeUrl: "https://alphaa.app/unsubscribe" },
+  cta: { label: "See the full comparison", href: "https://agentwinnie.ai/start" },
+  footer: { reason: "You ran a free AI check at agentwinnie.ai.", address: "123 Example St, City", unsubscribeUrl: "https://agentwinnie.ai/unsubscribe" },
 } satisfies NurtureEmailProps
 
 const body = { backgroundColor: "#ffffff", fontFamily: "-apple-system, BlinkMacSystemFont, 'Helvetica Neue', Helvetica, Arial, sans-serif" }

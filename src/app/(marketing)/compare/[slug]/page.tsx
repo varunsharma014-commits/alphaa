@@ -7,7 +7,7 @@ import { AgencyVs } from "@/components/marketing/v3/pages/AgencyVs"
 import "@/components/marketing/v3/pages/compare.css"
 import { clipDescription, ogImage } from "@/lib/seo"
 
-const BASE = "https://alphaa.app"
+const BASE = "https://agentwinnie.ai"
 const CHECKED_LABEL = new Date(COMPARE_CHECKED + "T12:00:00Z").toLocaleDateString("en-US", { month: "long", day: "numeric", year: "numeric" })
 
 export function generateStaticParams() {

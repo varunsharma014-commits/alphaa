@@ -17,7 +17,7 @@ const productSchema = {
   name: "Agent Winnie",
   description: "An AI agent that runs a small business’s marketing: AI search (ChatGPT, Gemini, Claude, Perplexity) on every plan; social media, Google posts on your Google Business Profile listing, review replies, email and lead tracking on the Pro plan; Google and Meta ads on the Growth plan (early access). Month to month, no contract, or 15% off billed yearly.",
   brand: { "@type": "Brand", name: "Agent Winnie" },
-  url: "https://alphaa.app/pricing",
+  url: "https://agentwinnie.ai/pricing",
   offers: plans.map((p) => planOffer(p.key, { description: p.description })),
 }
 

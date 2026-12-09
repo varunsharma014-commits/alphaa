@@ -10,7 +10,7 @@ import { db } from "@/lib/db"
 import { getAgentSettings, saveAgentSettings, type AgentSettings } from "@/lib/agent/settings"
 import { inspectSite } from "@/lib/tracking"
 
-const APP = () => process.env.NEXT_PUBLIC_APP_URL || "https://alphaa.app"
+const APP = () => process.env.NEXT_PUBLIC_APP_URL || "https://agentwinnie.ai"
 
 export const tagSnippet = (userId: string) => `<script async src="${APP()}/tag.js?id=${userId}"></script>`
 

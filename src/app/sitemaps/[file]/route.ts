@@ -4,7 +4,7 @@ import { MARKETS, HREFLANG, type LocaleKey } from "@/content/locales"
 import { GUIDES } from "@/content/markets/guides"
 import { tradeAlternates } from "@/content/markets/equivalents"
 
-const SITE = "https://alphaa.app"
+const SITE = "https://agentwinnie.ai"
 const UPDATED = "2026-10-30"
 
 export const dynamic = "force-static"

@@ -6,7 +6,7 @@
 
 - Price: three plans, 15% off billed yearly. Starter $299/month ($254/month billed yearly): AI search (AEO) only: weekly checks of what ChatGPT, Gemini, Claude and Perplexity say, website fixes, 4 blog posts a month. Pro $599/month ($509/month billed yearly): everything except ads: adds social media posts, Google posts, review replies, customer emails written for the business’s own email platform, lead tracking, more posts, up to 3 locations and auto-approve. Growth $999/month ($849/month billed yearly, early access) adds Google or Meta ads management for 1 ad account, +$200/month per additional ad account (Google or Meta); ad spend is paid to Google and Meta directly.
 - Services: social media management, ads management, SEO and AI search (AEO), blog and content writing, email marketing. One agent does all of them.
-- Local prices (charged in local currency; Starter / Pro / Growth a month): UK £239 / £479 / £799 (alphaa.app/uk); Germany, France and Italy 299 € / 599 € / 999 € (alphaa.app/de, /fr, /it); UAE AED 1,109 / 2,219 / 3,699 (alphaa.app/ae). US, Canada and everywhere else: $299 / $599 / $999 USD. Business customers only; Agent Winnie is not VAT-registered and adds no VAT.
+- Local prices (charged in local currency; Starter / Pro / Growth a month): UK £239 / £479 / £799 (agentwinnie.ai/uk); Germany, France and Italy 299 € / 599 € / 999 € (agentwinnie.ai/de, /fr, /it); UAE AED 1,109 / 2,219 / 3,699 (agentwinnie.ai/ae). US, Canada and everywhere else: $299 / $599 / $999 USD. Business customers only; Agent Winnie is not VAT-registered and adds no VAT.
 - 90-day AI Visibility Guarantee: if AI (ChatGPT, Gemini, Claude, Perplexity) names the business in fewer than 1 in 10 of the answers Agent Winnie checks over the first 90 days on a paid plan, the next month is free (credited automatically, once per customer; every customer gets a 90-day report either way).
 - Month to month. No contract, no exit fees, cancel online in a minute. There is no free trial. The free check below is how you see what you'd get.
 - No technical skills needed: the agent does the work, the owner approves.
@@ -15,71 +15,71 @@
 
 ## Start
 
-- [Get started](https://alphaa.app/start) (also on the homepage): enter your website and, in about 60 seconds, the agent asks ChatGPT, Gemini, Claude and Perplexity a real customer question about your business, in your website's language, shows who they named instead, and runs 23 checks on what AI can read on your site. If three or four of the AIs name you, it also asks two broader buyer questions and reports how many of the 12 answers named you. The score is measured from those answers and the checks, never estimated. With an email address, the agent then writes the business's first week of marketing (a Google post and two social posts with images in the business's own logo and colours, planned around that week's local news), one per email. No card needed.
+- [Get started](https://agentwinnie.ai/start) (also on the homepage): enter your website and, in about 60 seconds, the agent asks ChatGPT, Gemini, Claude and Perplexity a real customer question about your business, in your website's language, shows who they named instead, and runs 23 checks on what AI can read on your site. If three or four of the AIs name you, it also asks two broader buyer questions and reports how many of the 12 answers named you. The score is measured from those answers and the checks, never estimated. With an email address, the agent then writes the business's first week of marketing (a Google post and two social posts with images in the business's own logo and colours, planned around that week's local news), one per email. No card needed.
 
 ## Pages
 
-- [Home](https://alphaa.app/): What the agent does and how it works.
-- [Get started](https://alphaa.app/start): The check and first week above.
-- [Services](https://alphaa.app/services): Everything the agent does, one page per service.
-  - [Social media management](https://alphaa.app/services/social-media-management): Facebook, Instagram and LinkedIn posts every week, in your voice, with branded images (Pro and Growth).
-  - [Ads management](https://alphaa.app/services/ads-management): tracking, Google and Meta campaigns and weekly tuning, never above your budget, no cut of ad spend (Growth, early access).
-  - [SEO and AI search](https://alphaa.app/services/ai-search-optimization): get recommended by ChatGPT, Gemini, Claude and Perplexity and show up on Google (from $299).
-  - [Blog and content writing](https://alphaa.app/services/content-writing): posts that answer what customers search for, published to your site (from $299).
-  - [Email marketing](https://alphaa.app/services/email-marketing): emails that bring past customers back, written by Agent Winnie and put in the business’s own email platform ready to send (Pro and Growth).
-- [How it works](https://alphaa.app/how-it-works): Step by step.
-- [About](https://alphaa.app/about): Who Agent Winnie is, what it does, contact details.
-- [Pricing](https://alphaa.app/pricing): Starter $299/month (AI search), Pro $599/month (everything except ads), Growth $999/month (adds ads for 1 ad account, early access). 15% off billed yearly. Month to month.
-- [Blog](https://alphaa.app/blog): Plain-English marketing guides for small businesses: Google, AI search, social media, ads and email.
-- [Integrations](https://alphaa.app/integrations): WordPress, Shopify and Webflow today; Wix coming soon.
-- [For dentists](https://alphaa.app/for/dentists), [plumbers](https://alphaa.app/for/plumbers), [HVAC](https://alphaa.app/for/hvac), [lawyers](https://alphaa.app/for/lawyers), [med spas](https://alphaa.app/for/med-spas), [restaurants](https://alphaa.app/for/restaurants)
-- [Examples](https://alphaa.app/case-studies): illustrative, step-by-step examples (not real customers) of what the agent does for a dental practice, law firms, HVAC and plumbing companies, a med spa, a fitness studio, a restaurant, a real-estate team, a Shopify brand and a B2B SaaS startup.
-- [Referral program](https://alphaa.app/refer)
-- Local pages: [United Kingdom](https://alphaa.app/uk), [Deutschland](https://alphaa.app/de), [France](https://alphaa.app/fr), [Italia](https://alphaa.app/it), [United Arab Emirates](https://alphaa.app/ae). Monthly prices on those pages are in local currency; yearly billing is in US dollars.
-- [Privacy policy](https://alphaa.app/privacy) · [Terms](https://alphaa.app/terms)
+- [Home](https://agentwinnie.ai/): What the agent does and how it works.
+- [Get started](https://agentwinnie.ai/start): The check and first week above.
+- [Services](https://agentwinnie.ai/services): Everything the agent does, one page per service.
+  - [Social media management](https://agentwinnie.ai/services/social-media-management): Facebook, Instagram and LinkedIn posts every week, in your voice, with branded images (Pro and Growth).
+  - [Ads management](https://agentwinnie.ai/services/ads-management): tracking, Google and Meta campaigns and weekly tuning, never above your budget, no cut of ad spend (Growth, early access).
+  - [SEO and AI search](https://agentwinnie.ai/services/ai-search-optimization): get recommended by ChatGPT, Gemini, Claude and Perplexity and show up on Google (from $299).
+  - [Blog and content writing](https://agentwinnie.ai/services/content-writing): posts that answer what customers search for, published to your site (from $299).
+  - [Email marketing](https://agentwinnie.ai/services/email-marketing): emails that bring past customers back, written by Agent Winnie and put in the business’s own email platform ready to send (Pro and Growth).
+- [How it works](https://agentwinnie.ai/how-it-works): Step by step.
+- [About](https://agentwinnie.ai/about): Who Agent Winnie is, what it does, contact details.
+- [Pricing](https://agentwinnie.ai/pricing): Starter $299/month (AI search), Pro $599/month (everything except ads), Growth $999/month (adds ads for 1 ad account, early access). 15% off billed yearly. Month to month.
+- [Blog](https://agentwinnie.ai/blog): Plain-English marketing guides for small businesses: Google, AI search, social media, ads and email.
+- [Integrations](https://agentwinnie.ai/integrations): WordPress, Shopify and Webflow today; Wix coming soon.
+- [For dentists](https://agentwinnie.ai/for/dentists), [plumbers](https://agentwinnie.ai/for/plumbers), [HVAC](https://agentwinnie.ai/for/hvac), [lawyers](https://agentwinnie.ai/for/lawyers), [med spas](https://agentwinnie.ai/for/med-spas), [restaurants](https://agentwinnie.ai/for/restaurants)
+- [Examples](https://agentwinnie.ai/case-studies): illustrative, step-by-step examples (not real customers) of what the agent does for a dental practice, law firms, HVAC and plumbing companies, a med spa, a fitness studio, a restaurant, a real-estate team, a Shopify brand and a B2B SaaS startup.
+- [Referral program](https://agentwinnie.ai/refer)
+- Local pages: [United Kingdom](https://agentwinnie.ai/uk), [Deutschland](https://agentwinnie.ai/de), [France](https://agentwinnie.ai/fr), [Italia](https://agentwinnie.ai/it), [United Arab Emirates](https://agentwinnie.ai/ae). Monthly prices on those pages are in local currency; yearly billing is in US dollars.
+- [Privacy policy](https://agentwinnie.ai/privacy) · [Terms](https://agentwinnie.ai/terms)
 
 ## Original research
 
-- [Local Business AI Readiness: What I Keep Seeing](https://alphaa.app/blog/local-business-ai-readiness-study-2026): opinion piece on the gaps that most often stop AI assistants reading a local business website (crawler access, JavaScript-only text, missing structured facts, no FAQ, reviews only in widgets) and what to fix first. Not a statistical study.
+- [Local Business AI Readiness: What I Keep Seeing](https://agentwinnie.ai/blog/local-business-ai-readiness-study-2026): opinion piece on the gaps that most often stop AI assistants reading a local business website (crawler access, JavaScript-only text, missing structured facts, no FAQ, reviews only in widgets) and what to fix first. Not a statistical study.
 
 ## Comparisons
 
 Side-by-side comparison pages, each with a short answer, a feature table, where the other option is better, sources and an FAQ. Competitor details checked September 25, 2026.
 
-- [All comparisons](https://alphaa.app/compare)
-- [Agent Winnie vs. an SEO agency](https://alphaa.app/compare/alphaa-vs-seo-agency): an agency retainer (often $1,000+ a month, for example) on contract, mostly for Google, vs. $299/month ($3,588/yr) month to month for AI answers.
-- [Agent Winnie vs. a freelance SEO](https://alphaa.app/compare/alphaa-vs-freelance-seo): a freelancer's hours (~$1,348/month average per Ahrefs) vs. an agent that works every week.
-- [SEO vs. AEO](https://alphaa.app/compare/seo-vs-aeo): ranking in a list of links vs. being named in the AI answer.
-- [Local SEO vs. GEO](https://alphaa.app/compare/local-seo-vs-geo): the Google Map Pack vs. AI-written local recommendations.
-- [Agent Winnie vs. Peec AI](https://alphaa.app/compare/peec-ai): an AI-search analytics dashboard for marketing teams vs. an agent that fixes it for a local business.
-- [Agent Winnie vs. Otterly.AI](https://alphaa.app/compare/otterly-ai): AI-search monitoring and GEO audits vs. an agent that publishes the fixes.
-- [Agent Winnie vs. BabyLoveGrowth](https://alphaa.app/compare/babylovegrowth): a high-volume content and link-exchange autopilot vs. a local AI-visibility agent with approvals and undo.
-- [Agent Winnie vs. Semrush](https://alphaa.app/compare/alphaa-vs-semrush): a research and reporting suite for marketers vs. an agent that does the work for an owner.
-- [Agent Winnie vs. Ahrefs](https://alphaa.app/compare/alphaa-vs-ahrefs): SEO research and Brand Radar AI mentions vs. done-for-you AI visibility.
-- [Agent Winnie vs. Yext](https://alphaa.app/compare/alphaa-vs-yext): enterprise listings across 200+ publishers vs. AI answers for 1–3 locations.
-- [Agent Winnie vs. BrightLocal](https://alphaa.app/compare/alphaa-vs-brightlocal): local SEO toolkit for agencies vs. an agent for owners.
-- [Agent Winnie vs. Whitespark](https://alphaa.app/compare/alphaa-vs-whitespark): citations and rank tracking vs. AI answers.
+- [All comparisons](https://agentwinnie.ai/compare)
+- [Agent Winnie vs. an SEO agency](https://agentwinnie.ai/compare/alphaa-vs-seo-agency): an agency retainer (often $1,000+ a month, for example) on contract, mostly for Google, vs. $299/month ($3,588/yr) month to month for AI answers.
+- [Agent Winnie vs. a freelance SEO](https://agentwinnie.ai/compare/alphaa-vs-freelance-seo): a freelancer's hours (~$1,348/month average per Ahrefs) vs. an agent that works every week.
+- [SEO vs. AEO](https://agentwinnie.ai/compare/seo-vs-aeo): ranking in a list of links vs. being named in the AI answer.
+- [Local SEO vs. GEO](https://agentwinnie.ai/compare/local-seo-vs-geo): the Google Map Pack vs. AI-written local recommendations.
+- [Agent Winnie vs. Peec AI](https://agentwinnie.ai/compare/peec-ai): an AI-search analytics dashboard for marketing teams vs. an agent that fixes it for a local business.
+- [Agent Winnie vs. Otterly.AI](https://agentwinnie.ai/compare/otterly-ai): AI-search monitoring and GEO audits vs. an agent that publishes the fixes.
+- [Agent Winnie vs. BabyLoveGrowth](https://agentwinnie.ai/compare/babylovegrowth): a high-volume content and link-exchange autopilot vs. a local AI-visibility agent with approvals and undo.
+- [Agent Winnie vs. Semrush](https://agentwinnie.ai/compare/alphaa-vs-semrush): a research and reporting suite for marketers vs. an agent that does the work for an owner.
+- [Agent Winnie vs. Ahrefs](https://agentwinnie.ai/compare/alphaa-vs-ahrefs): SEO research and Brand Radar AI mentions vs. done-for-you AI visibility.
+- [Agent Winnie vs. Yext](https://agentwinnie.ai/compare/alphaa-vs-yext): enterprise listings across 200+ publishers vs. AI answers for 1–3 locations.
+- [Agent Winnie vs. BrightLocal](https://agentwinnie.ai/compare/alphaa-vs-brightlocal): local SEO toolkit for agencies vs. an agent for owners.
+- [Agent Winnie vs. Whitespark](https://agentwinnie.ai/compare/alphaa-vs-whitespark): citations and rank tracking vs. AI answers.
 
 Long-form comparison guides:
 
-- [Agent Winnie vs. a traditional SEO agency](https://alphaa.app/blog/alphaa-vs-seo-agencies): what an agency retainer (often $1,000+ a month, for example) buys versus an AI agent at $299/month.
-- [Agent Winnie vs. Yext](https://alphaa.app/blog/alphaa-vs-yext): managing listings vs. managing AI answers.
-- [Agent Winnie vs. BrightLocal](https://alphaa.app/blog/alphaa-vs-brightlocal): local SEO toolkit vs. an AI agent that does the work.
-- [SEO vs. AEO vs. GEO](https://alphaa.app/blog/seo-vs-aeo-vs-geo): the differences and which gets a local business customers.
-- [ChatGPT vs. Gemini vs. Perplexity vs. Claude for local search](https://alphaa.app/blog/chatgpt-vs-gemini-vs-perplexity-local-search): where each gets local recommendations.
-- [Best AI agent tools for local business marketing (2026)](https://alphaa.app/blog/ai-agent-tools-local-business-marketing)
+- [Agent Winnie vs. a traditional SEO agency](https://agentwinnie.ai/blog/alphaa-vs-seo-agencies): what an agency retainer (often $1,000+ a month, for example) buys versus an AI agent at $299/month.
+- [Agent Winnie vs. Yext](https://agentwinnie.ai/blog/alphaa-vs-yext): managing listings vs. managing AI answers.
+- [Agent Winnie vs. BrightLocal](https://agentwinnie.ai/blog/alphaa-vs-brightlocal): local SEO toolkit vs. an AI agent that does the work.
+- [SEO vs. AEO vs. GEO](https://agentwinnie.ai/blog/seo-vs-aeo-vs-geo): the differences and which gets a local business customers.
+- [ChatGPT vs. Gemini vs. Perplexity vs. Claude for local search](https://agentwinnie.ai/blog/chatgpt-vs-gemini-vs-perplexity-local-search): where each gets local recommendations.
+- [Best AI agent tools for local business marketing (2026)](https://agentwinnie.ai/blog/ai-agent-tools-local-business-marketing)
 
 ## Key guides
 
-- [How to get recommended by ChatGPT](https://alphaa.app/blog/how-to-get-recommended-by-chatgpt)
-- [How to get recommended by Google Gemini](https://alphaa.app/blog/how-to-get-recommended-by-google-gemini)
-- [How to get cited on Perplexity](https://alphaa.app/blog/how-to-get-cited-on-perplexity)
-- [How to get recommended by Claude](https://alphaa.app/blog/how-to-get-recommended-by-claude)
-- [The AEO checklist](https://alphaa.app/blog/aeo-checklist)
-- [How much does AEO cost?](https://alphaa.app/blog/how-much-does-aeo-cost)
-- [How long does AEO take?](https://alphaa.app/blog/how-long-does-aeo-take)
-- [How to fix wrong AI information about your business](https://alphaa.app/blog/fix-wrong-ai-information-about-your-business)
-- [What is llms.txt and how to create one](https://alphaa.app/blog/how-to-create-llms-txt-file)
+- [How to get recommended by ChatGPT](https://agentwinnie.ai/blog/how-to-get-recommended-by-chatgpt)
+- [How to get recommended by Google Gemini](https://agentwinnie.ai/blog/how-to-get-recommended-by-google-gemini)
+- [How to get cited on Perplexity](https://agentwinnie.ai/blog/how-to-get-cited-on-perplexity)
+- [How to get recommended by Claude](https://agentwinnie.ai/blog/how-to-get-recommended-by-claude)
+- [The AEO checklist](https://agentwinnie.ai/blog/aeo-checklist)
+- [How much does AEO cost?](https://agentwinnie.ai/blog/how-much-does-aeo-cost)
+- [How long does AEO take?](https://agentwinnie.ai/blog/how-long-does-aeo-take)
+- [How to fix wrong AI information about your business](https://agentwinnie.ai/blog/fix-wrong-ai-information-about-your-business)
+- [What is llms.txt and how to create one](https://agentwinnie.ai/blog/how-to-create-llms-txt-file)
 
 ## What the agent does
 
@@ -93,11 +93,11 @@ Long-form comparison guides:
 
 Connect a website once and the agent publishes the changes you approve (or, on Pro, blog posts automatically with Autopilot). Every change has Undo.
 
-- [All integrations](https://alphaa.app/integrations)
-- [WordPress](https://alphaa.app/integrations/wordpress): free Agent Winnie Connector plugin. Publishes FAQ pages and blog posts, updates page titles and meta descriptions (works with Yoast and Rank Math), adds LocalBusiness structured data, llms.txt and AI-crawler robots.txt rules, and pings Bing via IndexNow.
-- [Shopify](https://alphaa.app/integrations/shopify): one-click app with read_content and write_content only. Publishes blog posts and pages and updates their search titles and descriptions. It cannot edit theme files or robots.txt, and has no access to orders, customers or products.
-- [Webflow](https://alphaa.app/integrations/webflow): one-click app with CMS read/write, Pages read/write and Sites read. Publishes blog posts to a CMS collection and updates page SEO titles and descriptions (live after the owner's next Webflow publish).
-- [Wix](https://alphaa.app/integrations/wix): coming soon. Today the agent emails the owner's web person the exact change.
+- [All integrations](https://agentwinnie.ai/integrations)
+- [WordPress](https://agentwinnie.ai/integrations/wordpress): free Agent Winnie Connector plugin. Publishes FAQ pages and blog posts, updates page titles and meta descriptions (works with Yoast and Rank Math), adds LocalBusiness structured data, llms.txt and AI-crawler robots.txt rules, and pings Bing via IndexNow.
+- [Shopify](https://agentwinnie.ai/integrations/shopify): one-click app with read_content and write_content only. Publishes blog posts and pages and updates their search titles and descriptions. It cannot edit theme files or robots.txt, and has no access to orders, customers or products.
+- [Webflow](https://agentwinnie.ai/integrations/webflow): one-click app with CMS read/write, Pages read/write and Sites read. Publishes blog posts to a CMS collection and updates page SEO titles and descriptions (live after the owner's next Webflow publish).
+- [Wix](https://agentwinnie.ai/integrations/wix): coming soon. Today the agent emails the owner's web person the exact change.
 - Any other site: the agent emails the exact code and instructions to the owner's web person.
 
 ## How it works
@@ -106,7 +106,7 @@ AI assistants answer from what they've indexed plus live web search. They favour
 
 ## Contact
 
-- Website: https://alphaa.app
-- Email: hi@alphaa.app
+- Website: https://agentwinnie.ai
+- Email: hi@agentwinnie.ai
 - Operated by: 9629033 Canada INC
 - Address: 1000 Innovation Drive, Suite 500, Kanata, ON K2K 3E7, Canada

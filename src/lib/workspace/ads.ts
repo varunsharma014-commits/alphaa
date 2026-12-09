@@ -181,7 +181,7 @@ export async function getAdsData(user: User): Promise<AdsData> {
   }
   const audience = plan?.business ? (plan.business.local ? `People near ${plan.business.markets}` : `People in ${plan.business.markets}`) : ""
   const firstAds: FirstAd[] = []
-  // alphaa.app's own plan: a retired black & white house card is shown (and later built) in colour.
+  // agentwinnie.ai's own plan: a retired black & white house card is shown (and later built) in colour.
   const house = isHouse(user.websiteUrl)
   for (const [i, m] of (plan?.statics?.meta ?? []).slice(0, 2).entries()) {
     const img = m.imageId && house ? await houseImageFor(user.id, m.imageId).catch(() => m.imageId!) : m.imageId

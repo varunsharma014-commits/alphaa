@@ -143,7 +143,7 @@ export function BillingView({ data }: { data: BillingData }) {
                 <Button variant="ghost" onClick={() => setAsking(true)}>Cancel my plan</Button>
               )}
             </div>
-            <p className="xs-fine">Something not working for you? Email <a href="mailto:hi@alphaa.app">hi@alphaa.app</a> first. A real person reads every message.</p>
+            <p className="xs-fine">Something not working for you? Email <a href="mailto:hi@agentwinnie.ai">hi@agentwinnie.ai</a> first. A real person reads every message.</p>
           </SettingsSection>
         )}
       </div>

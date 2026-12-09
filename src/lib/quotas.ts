@@ -196,7 +196,7 @@ export async function publicHit(name: "scan" | "identify" | "quickfix" | "teaser
     ok: false,
     error: r.reason === "ip"
       ? "You've run a lot of free checks today. Come back tomorrow, or sign up and I'll keep checking for you every week."
-      : "I'm checking a lot of businesses today. Try again tomorrow, or email hi@alphaa.app and I'll run yours by hand.",
+      : "I'm checking a lot of businesses today. Try again tomorrow, or email hi@agentwinnie.ai and I'll run yours by hand.",
   }
 }
 

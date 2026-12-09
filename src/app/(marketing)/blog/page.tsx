@@ -12,7 +12,7 @@ export const metadata = {
       "Practical marketing guides for small businesses: getting more customers from Google, AI assistants like ChatGPT, social media, ads and email.",
     path: "/blog",
   }),
-  alternates: { canonical: "/blog", types: { "application/rss+xml": "https://alphaa.app/blog/rss.xml" } },
+  alternates: { canonical: "/blog", types: { "application/rss+xml": "https://agentwinnie.ai/blog/rss.xml" } },
 }
 
 function formatDate(iso: string): string {

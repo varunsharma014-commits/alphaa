@@ -171,7 +171,7 @@ export async function GET(req: NextRequest) {
   }
 
   // Phase 2: research + write (3 at a time), send (spaced), record.
-  const base = process.env.NEXT_PUBLIC_APP_URL || "https://alphaa.app"
+  const base = process.env.NEXT_PUBLIC_APP_URL || "https://agentwinnie.ai"
   const send = spacedQueue(SEND_GAP_MS)
   await mapPool(jobs, CONCURRENCY, async ({ anchor, day, used, unsub }, i) => {
     try {
@@ -213,7 +213,7 @@ export async function GET(req: NextRequest) {
           blocks: copy.blocks,
           cta: copy.cta,
           after: copy.after,
-          footer: { reason: "You’re getting this because you ran a free AI check at alphaa.app.", address, unsubscribeUrl: unsub.pageUrl },
+          footer: { reason: "You’re getting this because you ran a free AI check at agentwinnie.ai.", address, unsubscribeUrl: unsub.pageUrl },
         }),
       }))
 

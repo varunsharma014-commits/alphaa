@@ -6,7 +6,7 @@ import { PlatformIcon } from "@/components/brand/PlatformIcon"
 import { clipDescription, ogImage } from "@/lib/seo"
 import { V3Page, Frame, Section, FinalCta } from "@/components/marketing/v3"
 
-const BASE = "https://alphaa.app"
+const BASE = "https://agentwinnie.ai"
 
 export function generateStaticParams() {
   return INTEGRATIONS.map((i) => ({ slug: i.slug }))

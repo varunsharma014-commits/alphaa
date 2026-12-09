@@ -23,7 +23,7 @@ export async function POST(req: Request) {
   try { input = body.parse(await req.json()) } catch { return NextResponse.json({ error: "That doesn’t look right." }, { status: 400 }) }
   const found = await getPost(user.id, input.id)
   if (!found?.imageId) return NextResponse.json({ error: "This post has no picture." }, { status: 404 })
-  // alphaa.app's own waiting posts: a retired black & white house card is redrawn in colour first.
+  // agentwinnie.ai's own waiting posts: a retired black & white house card is redrawn in colour first.
   const p = await refreshHousePost(user.id, found, (x) => savePost(user.id, x)).catch(() => found)
   const imageId = p.imageId!
   const v = await variantFor(user.id, imageId, input.format).catch(() => null)

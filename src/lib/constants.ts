@@ -47,7 +47,7 @@ export const ANNUAL_DISCOUNT_PERCENT = 15
 /** Growth includes ads for 1 ad account; each extra ad account costs this (USD a month). */
 export const EXTRA_AD_ACCOUNT_PRICE = { monthly: 200, annual: 170, annualTotal: 2040 } as const
 
-export const SUPPORT_EMAIL = "hi@alphaa.app"
+export const SUPPORT_EMAIL = "hi@agentwinnie.ai"
 
 export const ROUTES = {
   HOME: "/",

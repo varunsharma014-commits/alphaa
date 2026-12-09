@@ -56,7 +56,7 @@ export async function GET(req: Request) {
     `Platform: $${platform.toFixed(2)} of the $${budget} daily budget (AI_DAILY_BUDGET_USD)${platform >= budget ? ". Non-essential crons are paused until tomorrow." : "."}`,
     ...(hot.length ? ["", "Brands at 80%+ of their daily AI ceiling:", ...hot.map((h) => `- ${h}`)] : []),
     "",
-    `Details: ${process.env.NEXT_PUBLIC_APP_URL || "https://alphaa.app"}/dashboard/admin/usage`,
+    `Details: ${process.env.NEXT_PUBLIC_APP_URL || "https://agentwinnie.ai"}/dashboard/admin/usage`,
     "Raise a limit without a deploy: QUOTAS_JSON or AI_DAILY_BUDGET_USD on Railway.",
   ].join("\n")
   if (new URL(req.url).searchParams.get("dryRun") === "1") return NextResponse.json({ alert: true, alreadySent: !!sent, text })

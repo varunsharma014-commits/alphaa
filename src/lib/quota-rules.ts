@@ -323,7 +323,7 @@ export function quotaMessage(kind: QuotaKind, period: Period, limit: number, pla
   const [one, many] = NOUN[kind]
   const n = limit === 1 ? `1 ${one}` : `${limit.toLocaleString("en-US")} ${many}`
   if (limit === 0 && kind === "team_seat") return "Adding team members comes with Pro. See the Pro plan."
-  if (limit === 0) return `Your plan doesn't include ${many} yet${hint || ". Email hi@alphaa.app and I'll help"}.`
+  if (limit === 0) return `Your plan doesn't include ${many} yet${hint || ". Email hi@agentwinnie.ai and I'll help"}.`
   const verb = kind.startsWith("publish:") ? "sent out" : kind.startsWith("content_piece") || kind === "image_gen" ? "made" : kind === "ad_change" ? "made" : "run"
   return `I've ${verb} your ${n} for ${PERIOD_WORD[period]}. More opens ${when}${hint}.`
 }

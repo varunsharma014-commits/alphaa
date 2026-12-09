@@ -67,7 +67,7 @@ export default function HowItWorksPage() {
     "@type": "HowTo",
     name: `How ${A} runs your marketing`,
     description: "From your website to a week of marketing written in your voice, then your marketing run every week.",
-    step: STEPS.map((s, i) => ({ "@type": "HowToStep", position: i + 1, name: s.title, text: s.body, url: `https://alphaa.app/how-it-works#step-${i + 1}` })),
+    step: STEPS.map((s, i) => ({ "@type": "HowToStep", position: i + 1, name: s.title, text: s.body, url: `https://agentwinnie.ai/how-it-works#step-${i + 1}` })),
   }
   return (
     <V3Page>

@@ -43,7 +43,7 @@ export async function generateMetadata({
     title,
     description,
     alternates: { canonical: `/for/${v.slug}`, ...(tradeAlternates("us", v.slug) ? { languages: tradeAlternates("us", v.slug) } : {}) },
-    openGraph: { title, description, type: "website", url: `https://alphaa.app/for/${v.slug}`, images: ogImage(title, "For " + displayPlural(v.plural)) },
+    openGraph: { title, description, type: "website", url: `https://agentwinnie.ai/for/${v.slug}`, images: ogImage(title, "For " + displayPlural(v.plural)) },
     twitter: { card: "summary_large_image", images: ogImage(title).map((x) => x.url) },
   }
 }
@@ -75,12 +75,12 @@ export default async function VerticalPage({
     "@context": "https://schema.org",
     "@type": "BreadcrumbList",
     itemListElement: [
-      { "@type": "ListItem", position: 1, name: "Home", item: "https://alphaa.app" },
+      { "@type": "ListItem", position: 1, name: "Home", item: "https://agentwinnie.ai" },
       {
         "@type": "ListItem",
         position: 2,
         name: `AI Marketing for ${displayPlural(v.plural)}`,
-        item: `https://alphaa.app/for/${v.slug}`,
+        item: `https://agentwinnie.ai/for/${v.slug}`,
       },
     ],
   }

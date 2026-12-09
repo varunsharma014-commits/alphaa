@@ -152,7 +152,7 @@ function ApplyForm() {
 
   function handleSubmit(e: React.FormEvent) {
     e.preventDefault()
-    window.location.href = `mailto:hi@alphaa.app?subject=Partner application: ${encodeURIComponent(name)}&body=Name: ${encodeURIComponent(name)}%0AEmail: ${encodeURIComponent(email)}`
+    window.location.href = `mailto:hi@agentwinnie.ai?subject=Partner application: ${encodeURIComponent(name)}&body=Name: ${encodeURIComponent(name)}%0AEmail: ${encodeURIComponent(email)}`
     setSubmitted(true)
   }
 
@@ -161,7 +161,7 @@ function ApplyForm() {
       <div className="bg-brand-orange/10 border border-brand-orange/30 rounded-2xl p-8 text-center">
         <div className="text-4xl mb-3">🎉</div>
         <h3 className="text-fg font-semibold text-xl mb-2">Your email app should be open.</h3>
-        <p className="text-muted text-sm">Send that email and I reply with your partner link within a day. Nothing opened? Write to hi@alphaa.app.</p>
+        <p className="text-muted text-sm">Send that email and I reply with your partner link within a day. Nothing opened? Write to hi@agentwinnie.ai.</p>
       </div>
     )
   }

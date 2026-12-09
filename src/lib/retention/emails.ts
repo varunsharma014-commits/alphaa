@@ -20,7 +20,7 @@ import { DAY, type Churn } from "./rules"
 
 type Owner = { id: string; email: string; fullName: string | null }
 const firstName = (u: Owner) => u.fullName?.trim().split(/\s+/)[0] || null
-export const appBase = () => process.env.NEXT_PUBLIC_APP_URL || "https://alphaa.app"
+export const appBase = () => process.env.NEXT_PUBLIC_APP_URL || "https://agentwinnie.ai"
 export const billingUrl = () => `${appBase()}/dashboard/settings/billing`
 
 /** A billing notice to the owner. True when it was handed to Resend. */

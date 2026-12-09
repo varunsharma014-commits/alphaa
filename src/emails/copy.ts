@@ -48,7 +48,7 @@ export function leadName(businessName: string | null | undefined, businessUrl: s
   }
 }
 
-export const appUrl = () => process.env.NEXT_PUBLIC_APP_URL || "https://alphaa.app"
+export const appUrl = () => process.env.NEXT_PUBLIC_APP_URL || "https://agentwinnie.ai"
 
 /** The company postal address every email footer carries (CASL / CAN-SPAM). COMPANY_MAILING_ADDRESS wins when set. */
 export const COMPANY_POSTAL = "9629033 Canada INC, 1000 Innovation Drive, Suite 500, Kanata, ON K2K 3E7, Canada"

@@ -28,7 +28,7 @@ export function GrowthEarlyAccessBar({ joined: start, annual }: { joined: boolea
         <div style={{ display: "flex", gap: 12, alignItems: "center", justifyContent: "space-between", flexWrap: "wrap" }}>
           <span style={{ flex: "1 1 260px" }}><strong>Growth is in early access.</strong> It adds Google and Meta ads to Pro, and nobody is charged for it until ads open. Pro, below, is everything except ads.</span>
           <button type="button" onClick={join} disabled={state === "busy"} style={btn}>{state === "busy" ? "Adding you…" : "Join early access"}</button>
-          {state === "error" ? <span style={{ flexBasis: "100%", color: "#b3261e" }}>I couldn’t add you just now. Email hi@alphaa.app and I’ll add you by hand.</span> : null}
+          {state === "error" ? <span style={{ flexBasis: "100%", color: "#b3261e" }}>I couldn’t add you just now. Email hi@agentwinnie.ai and I’ll add you by hand.</span> : null}
         </div>
       )}
     </div>

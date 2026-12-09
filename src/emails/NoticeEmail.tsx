@@ -51,7 +51,7 @@ NoticeEmail.PreviewProps = {
   preview: "Your card ends next month.",
   firstName: "Sarah",
   paragraphs: ["The Visa ending 4242 that pays for Bright Smile Dental stops working at the end of December.", "Add the new card now and nothing is interrupted."],
-  button: { label: "Update the card", url: "https://alphaa.app/dashboard/settings/billing" },
+  button: { label: "Update the card", url: "https://agentwinnie.ai/dashboard/settings/billing" },
 } satisfies NoticeEmailProps
 
 const body = { backgroundColor: "#f5f5f7", fontFamily: "-apple-system, BlinkMacSystemFont, 'SF Pro Text', 'Helvetica Neue', Helvetica, Arial, sans-serif" }

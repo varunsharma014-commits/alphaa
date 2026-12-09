@@ -4,7 +4,7 @@ import { PlatformIcon } from "@/components/brand/PlatformIcon"
 import { pageMeta } from "@/lib/seo"
 import { V3Page, Frame, Section, FinalCta } from "@/components/marketing/v3"
 
-const BASE = "https://alphaa.app"
+const BASE = "https://agentwinnie.ai"
 
 export const metadata = pageMeta({
   title: "Integrations: Agent Winnie for WordPress, Shopify, Webflow and Wix",

@@ -6,7 +6,7 @@ import "@/components/marketing/v3/pages/pages.css"
 export const metadata = pageMeta({
   title: "About Agent Winnie: the AI marketing agent for small businesses",
   description:
-    "Agent Winnie (alphaa.app) is an AI agent that runs a small business's marketing: SEO and AI search, content, social media and email, with ads in early access. What it does, pricing and contact.",
+    "Agent Winnie (agentwinnie.ai) is an AI agent that runs a small business's marketing: SEO and AI search, content, social media and email, with ads in early access. What it does, pricing and contact.",
   path: "/about",
 })
 
@@ -15,12 +15,12 @@ const org = {
   "@type": "Organization",
   name: "Agent Winnie",
   legalName: "9629033 Canada INC",
-  url: "https://alphaa.app",
-  logo: "https://alphaa.app/logo.png",
-  email: "hi@alphaa.app",
+  url: "https://agentwinnie.ai",
+  logo: "https://agentwinnie.ai/logo.png",
+  email: "hi@agentwinnie.ai",
   description: "Agent Winnie is an AI agent that runs marketing for small businesses: SEO and AI search, blog and Google posts, review replies, social media and email, with Google and Meta ads management in early access.",
   address: { "@type": "PostalAddress", streetAddress: "1000 Innovation Drive, Suite 500", addressLocality: "Kanata", addressRegion: "ON", postalCode: "K2K 3E7", addressCountry: "CA" },
-  contactPoint: { "@type": "ContactPoint", contactType: "customer support", email: "hi@alphaa.app" },
+  contactPoint: { "@type": "ContactPoint", contactType: "customer support", email: "hi@agentwinnie.ai" },
 }
 
 export default function AboutPage() {
@@ -34,7 +34,7 @@ export default function AboutPage() {
           About Agent Winnie.
         </h1>
         <p className="v3-lede">
-          Agent Winnie (alphaa.app) is an AI agent that runs your entire marketing, so small business owners get customers without hiring an agency.
+          Agent Winnie (agentwinnie.ai) is an AI agent that runs your entire marketing, so small business owners get customers without hiring an agency.
         </p>
       </Section>
       <Section>
@@ -78,7 +78,7 @@ export default function AboutPage() {
           </p>
           <h2>How do I contact Agent Winnie?</h2>
           <p>
-            Email <a href="mailto:hi@alphaa.app">hi@alphaa.app</a>. Agent Winnie, 1000 Innovation Dr, Kanata, ON K2K 3E7, Canada.
+            Email <a href="mailto:hi@agentwinnie.ai">hi@agentwinnie.ai</a>. Agent Winnie, 1000 Innovation Dr, Kanata, ON K2K 3E7, Canada.
           </p>
           <p>Agent Winnie is not affiliated with OpenAI, Anthropic, Google or Perplexity.</p>
         </div>

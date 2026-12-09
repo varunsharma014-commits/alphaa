@@ -4,7 +4,7 @@ import { getAllPosts } from "@/content/blog"
 
 export const dynamic = "force-static"
 
-const SITE = "https://alphaa.app"
+const SITE = "https://agentwinnie.ai"
 
 const esc = (s: string) =>
   s.replace(/&/g, "&amp;").replace(/</g, "&lt;").replace(/>/g, "&gt;").replace(/"/g, "&quot;").replace(/'/g, "&apos;")
