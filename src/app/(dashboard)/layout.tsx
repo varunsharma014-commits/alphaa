@@ -15,8 +15,8 @@ import { WorkspaceShell } from "@/components/workspace/WorkspaceShell"
 import { getShellData } from "@/lib/workspace/shell"
 import "./workspace.css"
 
-// Signed-in app tab titles read "Page · Alphaa" (lib/page-title.ts pageTitle() sets the same, absolute).
-export const metadata = { title: { template: "%s · Alphaa", default: "Alphaa" } }
+// Signed-in app tab titles read "Page · Agent Winnie" (lib/page-title.ts pageTitle() sets the same, absolute).
+export const metadata = { title: { template: "%s · Agent Winnie", default: "Agent Winnie" } }
 
 export default async function DashboardLayout({ children }: { children: React.ReactNode }) {
   const { userId } = await auth()

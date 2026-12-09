@@ -94,7 +94,7 @@ export async function POST(
     await logActivity(
       user.id,
       "content_draft",
-      "alphaa wrote content to win a competitor gap",
+      "Agent Winnie wrote content to win a competitor gap",
       draft.title
     )
 

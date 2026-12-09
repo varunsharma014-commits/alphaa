@@ -112,7 +112,7 @@ export const guides: MarketGuides = {
           paragraphs: [
             "Ein realistischer Plan neben dem Tagesgeschäft. Tag 1 bis 3: zehn Kundenfragen notieren, den KI-Test aus Schritt 1 machen und die Ergebnisse in einer einfachen Tabelle festhalten. Tag 4 bis 10: Google Unternehmensprofil vervollständigen und alle Verzeichnisse auf dieselbe Schreibweise bringen. Tag 11 bis 20: die zwei wichtigsten Leistungsseiten mit direkter Antwort und FAQ umschreiben, strukturierte Daten per Plugin oder über Ihre Agentur einrichten. Tag 21 bis 30: zehn zufriedene Kunden um eine Bewertung bitten, jede neue Bewertung beantworten und am Ende dieselben Fragen erneut an die KI stellen.",
             "Erwarten Sie nach 30 Tagen keine Wunder. Manche Assistenten reagieren schnell, andere brauchen Monate. Aber Sie haben dann eine saubere Grundlage, eine Vergleichstabelle und eine Liste, die Sie jeden Monat weiter abarbeiten können.",
-            "Wenn Ihnen die regelmäßige Prüfung zu aufwendig ist: Unter alphaa.app/de können Sie kostenlos in etwa 60 Sekunden sehen, was ChatGPT, Gemini, Claude und Perplexity heute auf Deutsch über Ihren Betrieb antworten. Alphaa ist ein KI-Agent, der diese Prüfung jede Woche wiederholt und die Korrekturen vorbereitet; Sie geben jede Änderung frei.",
+            "Wenn Ihnen die regelmäßige Prüfung zu aufwendig ist: Unter alphaa.app/de können Sie kostenlos in etwa 60 Sekunden sehen, was ChatGPT, Gemini, Claude und Perplexity heute auf Deutsch über Ihren Betrieb antworten. Agent Winnie ist ein KI-Agent, der diese Prüfung jede Woche wiederholt und die Korrekturen vorbereitet; Sie geben jede Änderung frei.",
           ],
         },
       ],

@@ -5,8 +5,8 @@ import { Bot } from "lucide-react"
 import { pageMeta } from "@/lib/seo"
 
 export const metadata = pageMeta({
-  title: "Free AI check | Alphaa AI marketing agent",
-  description: "See what ChatGPT, Gemini, Claude and Perplexity say about your business, and who they name instead of you. Free, in about 60 seconds. Then let Alphaa's AI agent run your marketing.",
+  title: "Free AI check | Agent Winnie marketing agent",
+  description: "See what ChatGPT, Gemini, Claude and Perplexity say about your business, and who they name instead of you. Free, in about 60 seconds. Then let Agent Winnie's AI agent run your marketing.",
   path: "/scan",
 })
 

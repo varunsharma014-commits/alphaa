@@ -169,8 +169,8 @@ export function Body() {
         <Link href="/blog/ai-visibility-audit">AI visibility audit</Link>.
       </p>
       <p>
-        Alphaa&apos;s <Link href="/start">free 60-second AI check</Link> asks those four assistants about your
-        business and shows the result in one place. On a paid plan from $299 a month, Alphaa checks weekly and drafts
+        Agent Winnie&apos;s <Link href="/start">free 60-second AI check</Link> asks those four assistants about your
+        business and shows the result in one place. On a paid plan from $299 a month, Agent Winnie checks weekly and drafts
         fixes for the owner to approve. Nobody can guarantee what an AI model says; what you can change is the public
         information it reads.
       </p>

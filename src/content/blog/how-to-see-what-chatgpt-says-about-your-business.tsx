@@ -163,7 +163,7 @@ export function Body() {
       <p>
         Yes, a scan automates the manual test. Doing the manual test well — two prompts, several runs, four engines — takes real time, and it&apos;s easy
         to fool yourself by running a prompt once and calling it a day. That&apos;s the exact job a scan
-        automates. Alphaa runs your recognition and recommendation prompts across ChatGPT, Claude, Gemini, and
+        automates. Agent Winnie runs your recognition and recommendation prompts across ChatGPT, Claude, Gemini, and
         Perplexity, repeats them, and reports where you appear, where you don&apos;t, and who gets named instead
         — in about a minute, with no login required. It&apos;s the manual method above, done consistently and
         without the guesswork.

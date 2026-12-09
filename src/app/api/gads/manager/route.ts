@@ -13,7 +13,7 @@ import { checkAdAccount } from "@/lib/ad-accounts"
 import { requireCan } from "@/lib/team/actor"
 
 // "Connect your ads" on Google, agency-style (docs/ads-agency-access.md): the owner links their ad
-// account to Alphaa's manager account. GET = where the link stands (stored data only).
+// account to Agent Winnie's manager account. GET = where the link stands (stored data only).
 // POST ops: request (send the link request), check (did they accept?), cancel, remove.
 const body = z.discriminatedUnion("op", [
   z.object({ op: z.literal("request"), customerId: z.string().min(1).max(40) }),

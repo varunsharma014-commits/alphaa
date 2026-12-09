@@ -234,7 +234,7 @@ export function Body() {
         so give it time before judging.
       </p>
       <p>
-        A faster first signal is Alphaa&apos;s <Link href="/start">free 60-second AI check</Link>, which requests your
+        A faster first signal is Agent Winnie&apos;s <Link href="/start">free 60-second AI check</Link>, which requests your
         homepage with the user agents ChatGPT, Claude and Perplexity send, reads your robots.txt and flags
         Cloudflare&apos;s content signal lines. Because those requests come from our server rather than the real bots,
         Cloudflare may treat them differently, so use the check as a pointer and Cloudflare&apos;s own logs as proof.

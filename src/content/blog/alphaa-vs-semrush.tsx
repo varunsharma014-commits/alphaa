@@ -3,23 +3,23 @@ import type { PostMeta } from "./types"
 
 export const meta: PostMeta = {
   slug: "alphaa-vs-semrush",
-  title: "Alphaa vs Semrush: AI Agent vs SEO Suite (2026)",
+  title: "Agent Winnie vs Semrush: AI Agent vs SEO Suite (2026)",
   description:
-    "Semrush is an SEO suite that tracks AI visibility from $139 a month. Alphaa is a $299 AI agent that publishes the fixes. Prices, engines and who does the work.",
+    "Semrush is an SEO suite that tracks AI visibility from $139 a month. Agent Winnie is a $299 AI agent that publishes the fixes. Prices, engines and who does the work.",
   subtitle:
-    "Semrush shows a marketer what AI search says and leaves the fixing to them, while Alphaa checks the same answers for one business and drafts and publishes the fixes itself.",
+    "Semrush shows a marketer what AI search says and leaves the fixing to them, while Agent Winnie checks the same answers for one business and drafts and publishes the fixes itself.",
   date: "2026-10-06",
   updated: "2026-11-18",
   readMins: 7,
   tag: "Comparison",
   kind: "comparison",
-  keyphrase: "alphaa vs semrush",
+  keyphrase: "Agent Winnie vs semrush",
   takeaways: [
     "Semrush bundles AI visibility into its SEO plans from $139 a month billed monthly, and sells a standalone AI Visibility Toolkit at $99 a month per domain billed annually.",
-    "Alphaa is $299 a month for Starter, $599 for Pro and $999 for Growth (early access), month to month, for one business.",
-    "Semrush tracks Google AI Mode and AI Overviews, which Alphaa does not; Alphaa tracks Claude, which Semrush does not list.",
-    "Semrush reports and recommends; the publishing is still your team's job. Alphaa drafts the fix and publishes it once you approve.",
-    "A marketing team with an SEO on staff gets more from Semrush; an owner with no marketer gets more from Alphaa.",
+    "Agent Winnie is $299 a month for Starter, $599 for Pro and $999 for Growth (early access), month to month, for one business.",
+    "Semrush tracks Google AI Mode and AI Overviews, which Agent Winnie does not; Agent Winnie tracks Claude, which Semrush does not list.",
+    "Semrush reports and recommends; the publishing is still your team's job. Agent Winnie drafts the fix and publishes it once you approve.",
+    "A marketing team with an SEO on staff gets more from Semrush; an owner with no marketer gets more from Agent Winnie.",
   ],
   sources: [
     { title: "SEO & AI Search Plans and Pricing | Semrush", publisher: "Semrush", url: "https://www.semrush.com/pricing/" },
@@ -37,16 +37,16 @@ export function Body() {
     <div className="article-prose">
       <p>
         <em>
-          By the Alphaa team — we build an AI agent that checks what ChatGPT, Gemini, Claude and Perplexity say
+          By the Agent Winnie team — we build an AI agent that checks what ChatGPT, Gemini, Claude and Perplexity say
           about local businesses, so read this as one side&apos;s view. Every Semrush figure below was read from
           Semrush&apos;s own pricing and help pages on 6 October 2026, and prices change.
         </em>
       </p>
       <p>
         <strong>Short answer:</strong> Semrush is a research and reporting suite for marketers that now tracks how
-        your brand appears in AI search, from $139 a month. Alphaa is an AI agent for one business that checks the
+        your brand appears in AI search, from $139 a month. Agent Winnie is an AI agent for one business that checks the
         same AI answers weekly and then writes and publishes the fixes with your approval, from $299 a month. Pick
-        Semrush if someone on your team will act on reports; pick Alphaa if nobody will.
+        Semrush if someone on your team will act on reports; pick Agent Winnie if nobody will.
       </p>
       <p>
         The two products are not really substitutes, which is why the comparison is worth making carefully. One is
@@ -80,11 +80,11 @@ export function Body() {
         the part that never happens.
       </p>
 
-      <h2>What does Alphaa actually do?</h2>
+      <h2>What does Agent Winnie actually do?</h2>
       <p>
-        Alphaa is an AI agent that asks ChatGPT, Gemini, Claude and Perplexity a real customer question about your
+        Agent Winnie is an AI agent that asks ChatGPT, Gemini, Claude and Perplexity a real customer question about your
         business every week, records who they recommend instead, runs a 23-point check on what those engines can
-        read on your website, and then drafts the fixes. You approve each public change with one tap, and Alphaa
+        read on your website, and then drafts the fixes. You approve each public change with one tap, and Agent Winnie
         publishes it: through its WordPress plugin, its Shopify and Webflow apps, or by emailing the exact change
         to your web person.
       </p>
@@ -92,15 +92,15 @@ export function Body() {
         The fixes are the ordinary ones that decide AI recommendations: structured business facts in the HTML,
         service pages that answer the questions customers ask an assistant, FAQ content, reviews readable as text,
         consistent details across your listings, and a Google Business Profile that is kept active. There is no
-        keyword database, no backlink index and no multi-client reporting, because Alphaa is built for one
+        keyword database, no backlink index and no multi-client reporting, because Agent Winnie is built for one
         business at a time. See{" "}
         <Link href="/blog/how-to-get-recommended-by-chatgpt">how to get recommended by ChatGPT</Link> for the
         mechanism it works on.
       </p>
 
-      <h2>How much do Alphaa and Semrush cost?</h2>
+      <h2>How much do Agent Winnie and Semrush cost?</h2>
       <p>
-        Semrush starts at $139 a month billed monthly and Alphaa starts at $299 a month, but the plans are shaped
+        Semrush starts at $139 a month billed monthly and Agent Winnie starts at $299 a month, but the plans are shaped
         so differently that the entry prices mislead. Here is what each company publishes, as of 6 October 2026.
       </p>
       <div className="table-wrap">
@@ -139,17 +139,17 @@ export function Body() {
               <td>1 domain, 25 custom prompts tracked daily, AI readiness audit</td>
             </tr>
             <tr>
-              <td>Alphaa Starter</td>
+              <td>Agent Winnie Starter</td>
               <td>$299/mo, month to month</td>
               <td>1 business: weekly checks on 4 engines, 23-point site check, drafted fixes you approve</td>
             </tr>
             <tr>
-              <td>Alphaa Pro</td>
+              <td>Agent Winnie Pro</td>
               <td>$599/mo, month to month</td>
               <td>Multiple locations, competitor comparison, auto-publish for blog posts, social posts, Google posts, review replies, email and lead tracking</td>
             </tr>
             <tr>
-              <td>Alphaa Growth</td>
+              <td>Agent Winnie Growth</td>
               <td>$999/mo, early access</td>
               <td>Everything in Pro, plus Google and Meta ads for 1 ad account when ads open</td>
             </tr>
@@ -160,19 +160,19 @@ export function Body() {
         Two details matter. Semrush&apos;s $99 AI Visibility Toolkit is billed annually, so the real commitment is
         $1,188 up front for one domain, and it is a measurement product with no publishing. Semrush&apos;s core
         plans count websites and keywords because they are built for people managing several properties; a
-        single-location business will use a fraction of the allowance. Alphaa&apos;s plans count businesses, and
+        single-location business will use a fraction of the allowance. Agent Winnie&apos;s plans count businesses, and
         the price includes the labour. Read the full pricing pages at{" "}
         <a href="https://www.semrush.com/pricing/" {...ext}>
           Semrush
         </a>{" "}
-        and <Link href="/pricing">Alphaa</Link> before deciding; both change.
+        and <Link href="/pricing">Agent Winnie</Link> before deciding; both change.
       </p>
 
       <h2>Which AI engines does each one cover?</h2>
       <p>
-        Semrush covers Google&apos;s AI surfaces and Alphaa covers Claude, and the overlap is ChatGPT, Gemini and
+        Semrush covers Google&apos;s AI surfaces and Agent Winnie covers Claude, and the overlap is ChatGPT, Gemini and
         Perplexity. Semrush&apos;s AI pricing page names &quot;ChatGPT, Google AI, Gemini, and Perplexity&quot;,
-        and its knowledge base adds Google AI Mode and AI Overviews explicitly. Alphaa asks ChatGPT, Gemini,
+        and its knowledge base adds Google AI Mode and AI Overviews explicitly. Agent Winnie asks ChatGPT, Gemini,
         Claude and Perplexity, and does not track Google AI Overviews or AI Mode.
       </p>
       <div className="table-wrap">
@@ -181,7 +181,7 @@ export function Body() {
             <tr>
               <th>Engine</th>
               <th>Semrush</th>
-              <th>Alphaa</th>
+              <th>Agent Winnie</th>
             </tr>
           </thead>
           <tbody>
@@ -214,7 +214,7 @@ export function Body() {
         </table>
       </div>
       <p>
-        If Google&apos;s AI results are your main concern, Semrush has the coverage and Alphaa does not. Note that
+        If Google&apos;s AI results are your main concern, Semrush has the coverage and Agent Winnie does not. Note that
         Google&apos;s own{" "}
         <a href="https://support.google.com/webmasters/answer/16984139" {...ext}>
           generative AI performance report
@@ -224,9 +224,9 @@ export function Body() {
         is in <Link href="/blog/chatgpt-vs-gemini-vs-perplexity-local-search">ChatGPT vs Gemini vs Perplexity</Link>.
       </p>
 
-      <h2>How do Semrush and Alphaa measure AI visibility differently?</h2>
+      <h2>How do Semrush and Agent Winnie measure AI visibility differently?</h2>
       <p>
-        Semrush tracks a fixed list of prompts every day and scores your share of the answers; Alphaa asks each
+        Semrush tracks a fixed list of prompts every day and scores your share of the answers; Agent Winnie asks each
         engine a real customer question every week and records who was named instead of you. Both are legitimate,
         and they answer different questions. Daily tracking on 25 to 200 prompts gives a marketer a trend line and
         a competitor share to report on. A weekly check on the question a customer would actually type gives an
@@ -243,30 +243,30 @@ export function Body() {
 
       <h2>Who does the work after the report?</h2>
       <p>
-        With Semrush you do, and with Alphaa the agent does, pending your approval. That is the whole difference,
+        With Semrush you do, and with Agent Winnie the agent does, pending your approval. That is the whole difference,
         and it is worth being concrete about what &quot;the work&quot; is for a typical local business that an AI
         assistant currently skips.
       </p>
       <ol>
         <li>
           <strong>Find out what the engines say.</strong> Semrush: set up a project, choose prompts, read the
-          Visibility Overview. Alphaa: the weekly check runs and tells you who was named.
+          Visibility Overview. Agent Winnie: the weekly check runs and tells you who was named.
         </li>
         <li>
-          <strong>Diagnose why.</strong> Semrush: run the AI-Readiness audit and read the recommendations. Alphaa:
+          <strong>Diagnose why.</strong> Semrush: run the AI-Readiness audit and read the recommendations. Agent Winnie:
           the 23-point check lists what the engines could not read on your site.
         </li>
         <li>
           <strong>Write the fix.</strong> Semrush: your writer drafts a page, and the Content Toolkit scores it.
-          Alphaa: the agent drafts the page, the FAQ or the structured data itself.
+          Agent Winnie: the agent drafts the page, the FAQ or the structured data itself.
         </li>
         <li>
-          <strong>Publish it.</strong> Semrush: your developer or web person uploads the change. Alphaa: you tap
+          <strong>Publish it.</strong> Semrush: your developer or web person uploads the change. Agent Winnie: you tap
           approve and it goes live through the <Link href="/integrations">WordPress, Shopify or Webflow integration</Link>,
           or your web person receives the exact change by email.
         </li>
         <li>
-          <strong>Repeat.</strong> Semrush: whenever your team has time. Alphaa: every week, with an undo on
+          <strong>Repeat.</strong> Semrush: whenever your team has time. Agent Winnie: every week, with an undo on
           every change.
         </li>
       </ol>
@@ -289,11 +289,11 @@ export function Body() {
           sites, with shared projects and client reporting.
         </li>
         <li>
-          <strong>You need keyword, backlink and competitor research at depth.</strong> Alphaa has none of this and
+          <strong>You need keyword, backlink and competitor research at depth.</strong> Agent Winnie has none of this and
           does not plan to.
         </li>
         <li>
-          <strong>Google AI Overviews and AI Mode matter to you.</strong> Semrush tracks them; Alphaa does not.
+          <strong>Google AI Overviews and AI Mode matter to you.</strong> Semrush tracks them; Agent Winnie does not.
         </li>
         <li>
           <strong>You want prompt-level data.</strong> Semrush tracks 50 to 200 named prompts daily on its core
@@ -305,9 +305,9 @@ export function Body() {
         </li>
       </ul>
 
-      <h2>Where is Alphaa the better choice?</h2>
+      <h2>Where is Agent Winnie the better choice?</h2>
       <p>
-        Alphaa is the better choice when you are the owner, there is no marketer, and the goal is simply to be the
+        Agent Winnie is the better choice when you are the owner, there is no marketer, and the goal is simply to be the
         business an assistant names. Specifically:
       </p>
       <ul>
@@ -320,23 +320,23 @@ export function Body() {
           allowances built for forty sites.
         </li>
         <li>
-          <strong>Claude matters to your customers.</strong> Alphaa is the one of the two that checks it.
+          <strong>Claude matters to your customers.</strong> Agent Winnie is the one of the two that checks it.
         </li>
         <li>
-          <strong>You want month to month.</strong> Semrush&apos;s cheapest AI entry is billed annually; Alphaa
+          <strong>You want month to month.</strong> Semrush&apos;s cheapest AI entry is billed annually; Agent Winnie
           has no contract.
         </li>
       </ul>
       <p>
-        If you are weighing Alphaa against the agency you currently pay, the sharper comparison is{" "}
-        <Link href="/blog/alphaa-vs-seo-agencies">Alphaa vs SEO agencies</Link>. The short side-by-side lives at{" "}
-        <Link href="/compare/alphaa-vs-semrush">our Alphaa vs Semrush compare page</Link>.
+        If you are weighing Agent Winnie against the agency you currently pay, the sharper comparison is{" "}
+        <Link href="/blog/alphaa-vs-seo-agencies">Agent Winnie vs SEO agencies</Link>. The short side-by-side lives at{" "}
+        <Link href="/compare/alphaa-vs-semrush">our Agent Winnie vs Semrush compare page</Link>.
       </p>
 
-      <h2>Can you use Semrush and Alphaa together?</h2>
+      <h2>Can you use Semrush and Agent Winnie together?</h2>
       <p>
         Yes, and marketers who look after a local business often do. Semrush stays the research and reporting
-        layer: keyword volumes, backlink gaps, Google AI Overview tracking across the portfolio. Alphaa runs the
+        layer: keyword volumes, backlink gaps, Google AI Overview tracking across the portfolio. Agent Winnie runs the
         weekly AI checks and the publishing for the one business that needs its answers fixed. There is no
         integration between them and none is needed; the overlap is only in the tracking of ChatGPT, Gemini and
         Perplexity, and the two measure differently enough that the numbers should not be compared with each other.
@@ -344,11 +344,11 @@ export function Body() {
         <Link href="/start">free 60-second check</Link> to see what the four assistants say about you today.
       </p>
 
-      <h2>What else do people ask about Alphaa vs Semrush?</h2>
+      <h2>What else do people ask about Agent Winnie vs Semrush?</h2>
 
-      <h3>Is Alphaa cheaper than Semrush?</h3>
+      <h3>Is Agent Winnie cheaper than Semrush?</h3>
       <p>
-        On entry price, no: Alphaa starts at $299 a month, month to month, while Semrush&apos;s cheapest plan is
+        On entry price, no: Agent Winnie starts at $299 a month, month to month, while Semrush&apos;s cheapest plan is
         $139 a month billed monthly and its $99 AI Visibility Toolkit is billed annually. The products include very
         different things, so compare what you would actually use.
       </p>
@@ -360,21 +360,21 @@ export function Body() {
         changes are yours to make.
       </p>
 
-      <h3>Does Alphaa track Google AI Overviews?</h3>
+      <h3>Does Agent Winnie track Google AI Overviews?</h3>
       <p>
-        No. Alphaa asks ChatGPT, Gemini, Claude and Perplexity. For Google&apos;s AI surfaces, Search
+        No. Agent Winnie asks ChatGPT, Gemini, Claude and Perplexity. For Google&apos;s AI surfaces, Search
         Console&apos;s generative AI performance report shows impressions for free, and Semrush tracks them in
         more detail.
       </p>
 
-      <h3>Is Alphaa a Semrush alternative?</h3>
+      <h3>Is Agent Winnie a Semrush alternative?</h3>
       <p>
         For a local business that wants AI visibility done rather than reported, yes. For keyword research,
         backlink analysis and multi-site audits it is not an alternative at all, because it does not do those
         things.
       </p>
 
-      <h3>Can Alphaa publish to my website?</h3>
+      <h3>Can Agent Winnie publish to my website?</h3>
       <p>
         Yes, once you approve the change. It publishes through its WordPress plugin and its Shopify and Webflow
         apps, and for any other platform it emails your web person the exact change.

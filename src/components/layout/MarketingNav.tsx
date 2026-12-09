@@ -42,9 +42,9 @@ export function MarketingNav() {
     <div className="v3">
       <header className="v3-nav">
         <div className="v3-nav__in">
-          <Link href="/" className="v3-logo" aria-label="Alphaa home">
+          <Link href="/" className="v3-logo" aria-label="Agent Winnie home">
             <span className="v3-orb v3-orb--live" aria-hidden="true" />
-            alphaa
+            agent winnie
           </Link>
           <nav className="v3-nav__links" aria-label="Main">
             {navLinks.map((link) => (

@@ -1,6 +1,6 @@
-// Generates a title cover for every blog post in Alphaa's colour system (2026-11-26, was
+// Generates a title cover for every blog post in Agent Winnie's colour system (2026-11-26, was
 // black & white): a pastel block in one of the site's five service tones, ink headline,
-// the orb + "alphaa" mark (brand/color/README.md).
+// the orb + "agent winnie" mark (brand/color/README.md).
 //   public/blog-covers/<slug>.jpg      hero, card, og:image, sitemap, RSS
 //   public/blog-covers/_backdrop.jpg   text-free, for hero backgrounds
 // No stock photos, AI images or third-party graphics, so there is nothing for
@@ -143,12 +143,12 @@ export async function renderCover({ title = "", tag, slug = "", bare = false }) 
     parts.push(`<circle cx="${cx + dx}" cy="${cy + dy}" r="${5 - i}" fill="${bare ? "#7a4fd6" : T.c}" fill-opacity="0.55"/>`))
 
   if (!bare) {
-    // brand: orb + "alphaa" (as in the site header and the /og card), then the tag pill
+    // brand: orb + "agent winnie" (as in the site header and the /og card), then the tag pill
     const by = 92
     parts.push(orb(PAD + 13, by - 11, 13))
-    parts.push(pathFor(f.bold, "alphaa", PAD + 36, by, 30, INK, -0.03))
+    parts.push(pathFor(f.bold, "agent winnie", PAD + 36, by, 30, INK, -0.03))
     if (tag) {
-      const tx = PAD + 36 + widthOf(f.bold, "alphaa", 30, -0.03) + 26
+      const tx = PAD + 36 + widthOf(f.bold, "agent winnie", 30, -0.03) + 26
       const t = tag.toUpperCase(), ts = 16
       const tw = widthOf(f.bold, t, ts, 0.08)
       parts.push(`<rect x="${tx}" y="${by - 27}" width="${tw + 30}" height="34" rx="17" fill="${T.soft}"/>`)
@@ -168,7 +168,7 @@ export async function renderCover({ title = "", tag, slug = "", bare = false }) 
 
     // footer
     parts.push(`<rect x="${PAD}" y="${H - 88}" width="560" height="1.5" fill="${LINE}"/>`)
-    parts.push(pathFor(f.regular, "alphaa.app", PAD, H - 50, 22, MUTED, 0))
+    parts.push(pathFor(f.regular, "agentwinnie.ai", PAD, H - 50, 22, MUTED, 0))
   }
 
   const svg = `<svg xmlns="http://www.w3.org/2000/svg" width="${W}" height="${H}" viewBox="0 0 ${W} ${H}">

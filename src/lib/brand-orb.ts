@@ -1,4 +1,4 @@
-// Alphaa's mark, the orb, as plain SVG for resvg (social cards). Same conic gradient as the
+// Agent Winnie's mark, the orb, as plain SVG for resvg (social cards). Same conic gradient as the
 // dashboard's .ax-orb and the site header (.v3-orb): drawn as thin wedges from 12 o'clock,
 // clockwise, because SVG has no conic gradient. Twin of brand/color/orb.mjs (brand kit).
 const STOPS = ["#5ac8fa", "#0071e3", "#af52de", "#ff2d55", "#ff9500", "#5ac8fa"]

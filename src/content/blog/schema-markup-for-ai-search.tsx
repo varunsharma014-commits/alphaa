@@ -177,7 +177,7 @@ export function Body() {
       <pre><code>{`{
   "@context": "https://schema.org",
   "@type": "Organization",
-  "name": "Alphaa",
+  "name": "Agent Winnie",
   "url": "https://www.alphaa.ai",
   "logo": "https://www.alphaa.ai/logo.png",
   "description": "An answer engine optimization platform that helps businesses get found and recommended by AI assistants.",
@@ -298,7 +298,7 @@ export function Body() {
 
       <hr />
       <p>
-        <strong>Not sure how AI engines currently see your business?</strong> Alphaa checks your schema, your
+        <strong>Not sure how AI engines currently see your business?</strong> Agent Winnie checks your schema, your
         profiles, and the other signals AI assistants read — then shows you exactly what to fix.{" "}
         <Link href="/start">Run the free AI check →</Link>
       </p>

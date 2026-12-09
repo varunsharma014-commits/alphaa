@@ -4,14 +4,14 @@ import "@/components/marketing/v3/pages/article.css"
 
 export const metadata = pageMeta({
   title: "Accessibility Statement",
-  description: "How Alphaa works to make its website and app usable for everyone, what we know still needs work, and how to tell us about a barrier.",
+  description: "How Agent Winnie works to make its website and app usable for everyone, what we know still needs work, and how to tell us about a barrier.",
   path: "/accessibility",
 })
 
 const sections = [
   {
     title: "Our goal",
-    body: `We want alphaa.app and the Alphaa app to be usable by everyone, including people who use screen readers, keyboard navigation, zoom or high-contrast settings. We aim to meet the Web Content Accessibility Guidelines (WCAG) 2.1, level AA.`,
+    body: `We want alphaa.app and the Agent Winnie app to be usable by everyone, including people who use screen readers, keyboard navigation, zoom or high-contrast settings. We aim to meet the Web Content Accessibility Guidelines (WCAG) 2.1, level AA.`,
   },
   {
     title: "Where we are",
@@ -32,7 +32,7 @@ const sections = [
     body: `If something on alphaa.app is hard to use, email hi@alphaa.app with the page address and what happened. We reply within 5 business days and, where we can, provide the information in another format.
 
 Mailing address:
-9629033 Canada INC (Alphaa)
+9629033 Canada INC (Agent Winnie)
 1000 Innovation Drive, Suite 500
 Kanata, ON K2K 3E7
 Canada`,

@@ -21,7 +21,7 @@ export default function DashboardError({ error, reset }: { error: Error & { dige
       actions={<>
         <Button variant="primary" onClick={() => reset()}>Try again</Button>
         <Button href="/dashboard">Back to my Briefing</Button>
-        <Button variant="undo" onClick={() => askAlphaa()}>Tell Alphaa</Button>
+        <Button variant="undo" onClick={() => askAlphaa()}>Tell Winnie</Button>
       </>}
     />
   )

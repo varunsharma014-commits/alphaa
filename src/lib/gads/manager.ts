@@ -1,5 +1,5 @@
 // Agency-style Google Ads access, the main "Connect your ads" path (docs/ads-agency-access.md).
-// The owner gives their Google Ads account ID, I send a manager link request from Alphaa's manager
+// The owner gives their Google Ads account ID, I send a manager link request from Agent Winnie's manager
 // account, they accept it in Google Ads, and from then on every Google Ads call for the brand
 // goes through the manager's login with login-customer-id = the manager (lib/gads/client.ts).
 // No Google sign-in by the owner, and no token of theirs is stored.
@@ -143,7 +143,7 @@ export async function cancelRequest(user: Pick<User, "id" | "email">): Promise<M
   return done(user, true, "Request withdrawn. Nothing was linked.")
 }
 
-/** "Remove Alphaa's access": the link goes INACTIVE in Google Ads and the brand's connection is cleared. */
+/** "Remove Agent Winnie's access": the link goes INACTIVE in Google Ads and the brand's connection is cleared. */
 export async function removeAccess(user: Pick<User, "id" | "email">): Promise<ManagerResult> {
   const acc = await getGadsAccount(user.id)
   if (!acc || acc.kind !== "manager" || !acc.customerId) return done(user, false, "This account isn’t linked through my manager account.")

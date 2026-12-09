@@ -33,7 +33,7 @@ export function Body() {
   return (
     <div className="article-prose">
       <p>
-        <strong>By the Alphaa team — we build an AI agent that checks what ChatGPT, Gemini, Claude and Perplexity say about local businesses.</strong> Last updated 23 July 2026.
+        <strong>By the Agent Winnie team — we build an AI agent that checks what ChatGPT, Gemini, Claude and Perplexity say about local businesses.</strong> Last updated 23 July 2026.
       </p>
 
       <p>

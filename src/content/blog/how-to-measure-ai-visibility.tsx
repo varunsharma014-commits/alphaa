@@ -38,7 +38,7 @@ export function Body() {
     <div className="article-prose">
       <p>
         <em>
-          By the Alphaa team — we build an AI agent that checks what ChatGPT, Gemini, Claude and Perplexity say
+          By the Agent Winnie team — we build an AI agent that checks what ChatGPT, Gemini, Claude and Perplexity say
           about local businesses, so these are the metrics we run on our own customers every week.
         </em>
       </p>

@@ -328,7 +328,7 @@ export function Body() {
         any links they cite, and check whether each one is the page you want to represent you.
       </p>
       <p>
-        Alphaa&apos;s <Link href="/start">free 60-second AI check</Link> asks the four assistants about your business
+        Agent Winnie&apos;s <Link href="/start">free 60-second AI check</Link> asks the four assistants about your business
         and shows what they say, which makes stale or conflicting details easy to spot. Running several locations? See{" "}
         <Link href="/blog/multi-location-business-ai-visibility">AI visibility for multi-location businesses</Link> for
         keeping each location page distinct.

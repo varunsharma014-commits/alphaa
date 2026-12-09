@@ -16,7 +16,7 @@ export default function AuthLayout({ children }: { children: React.ReactNode }) 
       <div data-theme="light" data-brand="blue" className="au">
         <Link href="/" className="au__brand">
           <span className="ag-orb" aria-hidden="true" />
-          alphaa
+          agent winnie
         </Link>
         {children}
       </div>

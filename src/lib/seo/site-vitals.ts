@@ -41,7 +41,7 @@ export type InstallOption = { auto: boolean; platform: string; how: string; post
  * (plugin) and Wix (the post's SEO tags).
  */
 export function installOption(s: Pick<AgentSettings, "wp" | "site">): InstallOption {
-  if (s.wp) return { auto: true, platform: "WordPress", how: "I add it to your site through the Alphaa plugin, and you can undo it.", posts: "Posts I publish carry their own article and FAQ markup." }
+  if (s.wp) return { auto: true, platform: "WordPress", how: "I add it to your site through the Agent Winnie plugin, and you can undo it.", posts: "Posts I publish carry their own article and FAQ markup." }
   const p = s.site?.platform
   if (p === "webflow") {
     const can = WEBFLOW_SCOPES.includes("custom_code:write")

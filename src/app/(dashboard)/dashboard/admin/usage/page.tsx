@@ -15,7 +15,7 @@ import { AdminUsageView, type UsageData } from "@/components/workspace/settings/
 
 export const metadata = { title: pageTitle("Admin usage") }
 
-// Admins only (isAdmin, not the comp list): what Alphaa did for each brand in the last 30 days, the AI it used, and what
+// Admins only (isAdmin, not the comp list): what Agent Winnie did for each brand in the last 30 days, the AI it used, and what
 // that cost by feature, plus usage vs plan quota today / this month (lib/quota-rules.ts; 80%+ highlighted).
 // Cost is an estimate from list prices (lib/ai-prices.ts; AI_PRICES_JSON overrides without a deploy).
 // Calls with no brand (public scans) come from "usage_house" rows and show as their own line.

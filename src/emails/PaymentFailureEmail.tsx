@@ -56,10 +56,10 @@ export default function PaymentFailureEmail({
             </Button>
 
             <Text style={paragraph}>If something looks wrong, reply to this email. A person reads it.</Text>
-            <Text style={paragraph}>Alphaa, your AI agent</Text>
+            <Text style={paragraph}>Agent Winnie, your AI agent</Text>
           </Section>
 
-          <LegalFooter reason="You’re getting this because you have an Alphaa plan. It’s about your billing, so it isn’t a marketing email." address={foot?.address} billing />
+          <LegalFooter reason="You’re getting this because you have an Agent Winnie plan. It’s about your billing, so it isn’t a marketing email." address={foot?.address} billing />
         </Container>
       </Body>
     </Html>

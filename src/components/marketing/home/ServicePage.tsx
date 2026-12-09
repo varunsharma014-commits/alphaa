@@ -14,10 +14,10 @@ export function ServicePage({ s }: { s: Service }) {
   const growth = s.plan === "growth"
   const v = SVC[s.slug]
   const pro = s.plan === "pro"
-  // Not live yet (ads): Growth plan, early access until Google and Meta approve Alphaa.
+  // Not live yet (ads): Growth plan, early access until Google and Meta approve Agent Winnie.
   const soon = !!v.soon
   const priceLine = soon
-    ? `Part of the Growth plan (early access): $${PLAN_PRICES.growth.monthly} a month for 1 ad account, +$${EXTRA_AD_ACCOUNT_PRICE.monthly} a month per additional ad account (Google or Meta). Ads open as Google and Meta approve Alphaa.`
+    ? `Part of the Growth plan (early access): $${PLAN_PRICES.growth.monthly} a month for 1 ad account, +$${EXTRA_AD_ACCOUNT_PRICE.monthly} a month per additional ad account (Google or Meta). Ads open as Google and Meta approve Agent Winnie.`
     : growth
     ? `Part of the Growth plan, $${PLAN_PRICES.growth.monthly} a month${GROWTH_ON_SALE ? "" : " (early access)"}.`
     : pro ? `Part of the Pro plan, $${PLAN_PRICES.pro.monthly} a month, and Growth.` : `From $${PLAN_PRICES.starter.monthly} a month.`
@@ -116,7 +116,7 @@ export function ServicePage({ s }: { s: Service }) {
           </div>
         </Section>
 
-        <FinalCta title={<>Running a business is hard.<br /><span>Alphaa can help!</span></>} sub="Month to month. Cancel online in a minute." />
+        <FinalCta title={<>Running a business is hard.<br /><span>Agent Winnie can help!</span></>} sub="Month to month. Cancel online in a minute." />
       </Frame>
     </V3Page>
   )

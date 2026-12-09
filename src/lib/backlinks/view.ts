@@ -1,6 +1,6 @@
 // Research → "Who links to you vs competitors": the newest snapshot (lib/backlinks/run.ts) shaped
 // for the page, plus suggested actions from the link gap. Actions are suggestions only: "Help me
-// ask" opens the chat with the facts; Alphaa never emails anyone.
+// ask" opens the chat with the facts; Agent Winnie never emails anyone.
 import type { User } from "@prisma/client"
 import { latestBacklinks, backlinksFor, type BacklinkSnapshot } from "./run"
 

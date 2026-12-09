@@ -1,9 +1,9 @@
-# Alphaa brand kit: colour system (2026-11-26)
+# Agent Winnie brand kit: colour system (2026-11-26)
 
 Replaces the black & white kit in `brand/mono/` (retired; kept only for images that were already posted).
 Source of truth is the live site and dashboard:
 - **Mark:** the orb, a conic gradient `#5ac8fa → #0071e3 → #af52de → #ff2d55 → #ff9500 → #5ac8fa` from 12 o'clock, clockwise (`.ax-orb` in `src/app/(dashboard)/workspace.css`, `.v3-orb` in `src/components/marketing/v3/v3.css`). It turns slowly in the site header; everywhere else it is static.
-- **Wordmark:** lowercase `alphaa`, heavy weight (800 on the site, Inter Bold in the SVG lockup), tracking -0.03em, ink `#111114`.
+- **Wordmark:** lowercase `agent winnie`, heavy weight (800 on the site, Inter Bold in the SVG lockup), tracking -0.03em, ink `#111114`.
 - **Tones** (the homepage service pills, `v3.css`): Social media pink `#e8457a` (tint `#fff0f4`, soft `#ffd6e2`), Ads blue `#2f6fde` (`#eef4ff`, `#d4e3ff`), Content yellow `#b07a00` (`#fffaeb`, `#ffedb3`), SEO & AI search green `#1f9d55` (`#effaf3`, `#c9efd8`), Email purple `#7a4fd6` (`#f5f0ff`, `#e1d4ff`). Ink `#111114`, white, and the final-CTA / savings gradients (pastel corner blobs over a pink → purple → blue tint; pink → purple → blue → green text gradient).
 - **Type:** the system sans (SF Pro on Apple, Inter elsewhere), big tight headlines (800, -0.045em).
 

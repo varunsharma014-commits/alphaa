@@ -85,10 +85,10 @@ export default function WeekOneRecapEmail({ firstName, footer: foot, ...rest }: 
 
             <Button style={button} href={`${base}/briefing`}>See what I’m doing</Button>
 
-            <Text style={paragraph}>Alphaa, your AI agent</Text>
+            <Text style={paragraph}>Agent Winnie, your AI agent</Text>
           </Section>
 
-          <LegalFooter reason="You’re getting this because you have an Alphaa plan." address={foot?.address} unsubscribeUrl={foot?.unsubscribeUrl} />
+          <LegalFooter reason="You’re getting this because you have an Agent Winnie plan." address={foot?.address} unsubscribeUrl={foot?.unsubscribeUrl} />
         </Container>
       </Body>
     </Html>

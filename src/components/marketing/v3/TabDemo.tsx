@@ -9,7 +9,7 @@ import type { SvcKey } from "./services-v3"
 
 export type DemoItem = { key: SvcKey; tab: string; ask: string; steps: string[]; res: string[] }
 
-export function TabDemo({ items, label = "Example screens", agent = "Alphaa · AI agent" }: { items: DemoItem[]; label?: string; agent?: string }) {
+export function TabDemo({ items, label = "Example screens", agent = "Agent Winnie · AI agent" }: { items: DemoItem[]; label?: string; agent?: string }) {
   const [cur, setCur] = useState(0)
   const [run, setRun] = useState(0)
   const [picked, setPicked] = useState(false)

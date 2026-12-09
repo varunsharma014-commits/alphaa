@@ -1,5 +1,5 @@
 #!/usr/bin/env python3
-"""Build the Alphaa social post images.
+"""Build the Agent Winnie social post images.
 
 Colour system (default since 2026-11-26): pastel service blocks + the orb, CSS in
 brand/social/posts/color/src/post.css (extends brand/social/base-color.css). Writes HTML to
@@ -69,7 +69,7 @@ def agent(paras, time="8:02 AM", buttons=("Post it", "Edit", "Skip")):
     ps = "".join(f"<p>{p}</p>" for p in paras)
     bs = "".join(f"<span class={'ok' if i == 0 else ''}>{e(b)}</span>" for i, b in enumerate(buttons))
     btn = f"<div class=btns>{bs}</div>" if buttons else ""
-    return (f"<div class=agent><div class=ag-h>{MARK}<b>Alphaa</b> · your AI Agent · {e(time)}</div>"
+    return (f"<div class=agent><div class=ag-h>{MARK}<b>Agent Winnie</b> · your AI Agent · {e(time)}</div>"
             f"<div class=ag-b>{ps}</div>{btn}</div>")
 
 
@@ -95,7 +95,7 @@ def versus(lt, litems, rt, ritems):
             f"<div class='col new'><h3>{e(rt)}</h3><ul>{r}</ul></div></div>")
 
 
-def quote(text, by="Varun Sharma, founder of Alphaa"):
+def quote(text, by="Varun Sharma, founder of Agent Winnie"):
     return f"<div class=quote>{e(text)}<span class=by>{e(by)}</span></div>"
 
 
@@ -110,7 +110,7 @@ def grid(rows):
     return f"<div class=grid>{head}{body}</div>"
 
 
-def browser(title, sub, url="alphaa.app/start"):
+def browser(title, sub, url="agentwinnie.ai/start"):
     chips = "".join(f"<span>{a}</span>" for a in AIS)
     return (f"<div class=browser><div class=br-top><i></i><i></i><i></i><span class=url>{e(url)}</span></div>"
             f"<div class=br-body><div style='font-size:36px;font-weight:600'>{e(title)}</div>"
@@ -145,9 +145,9 @@ IMAGES = {
         vis=agent(["I asked ChatGPT, Gemini, Claude and Perplexity about you this morning.",
                    "<span class=g>Two named you. Two didn't. The two that didn't named businesses with a clear FAQ page.</span>",
                    "I drafted one for you."]), example=True),
-    "w1_founder_why": dict(tag="Building Alphaa", h1="Your customers ask ChatGPT now",
+    "w1_founder_why": dict(tag="Building Agent Winnie", h1="Your customers ask ChatGPT now",
         vis=quote("If you're not in the answer, you didn't lose a ranking. You just never came up.")),
-    "w1_dogfood": dict(tag="Building Alphaa · Week 1", h1="Does ChatGPT recommend Alphaa yet?",
+    "w1_dogfood": dict(tag="Building Agent Winnie · Week 1", h1="Does ChatGPT recommend Agent Winnie yet?",
         vis=score("Asked: \"What's a good AI visibility tool for a small business?\"", "????")),
     "w1_offer_check": dict(tag="Free AI check", h1="See what ChatGPT says, free",
         vis=browser("What does AI say about you?", "Live answers from 4 AIs in about 60 seconds.")),
@@ -176,9 +176,9 @@ IMAGES = {
         vis=agent(["I wrote a short FAQ page answering the 5 questions people ask AI about plumbers in your area.",
                    "<span class=g>Nothing goes live until you say so. You can undo it anytime.</span>"], time="9:14 AM"),
         example=True),
-    "w2_founder_honest": dict(tag="Building Alphaa", h1="Nobody can guarantee AI rankings",
+    "w2_founder_honest": dict(tag="Building Agent Winnie", h1="Nobody can guarantee AI rankings",
         vis=quote("Anyone who promises you a spot in ChatGPT is guessing. We fix what AI reads, then show you what changed.")),
-    "w2_offer_month": dict(tag="Alphaa AI Agent", h1="AI agent. No contract.",
+    "w2_offer_month": dict(tag="Agent Winnie AI Agent", h1="AI agent. No contract.",
         sub="Your agent checks 4 AIs every week and does the work to get you named.",
         vis=factboxes([("$99/mo", "Starter. 1 location."), ("2 clicks", "To cancel. Month to month."),
                        ("7 days", "Refund on your first charge.")])),
@@ -203,8 +203,8 @@ IMAGES = {
         vis=chat("Perplexity", "Good family dentist in Toronto taking new patients?",
                  "Based on reviews and local listings:", ["Clinic A", "Clinic B", "Clinic C"],
                  "Your website: <b>not one of the sources</b>", sources=True), example=True),
-    "w3_founder_dashboard": dict(tag="Building Alphaa", h1="Owners don't want AI dashboards",
-        vis=quote("So we deleted ours. Alphaa talks to you like a person: here's what AI said, here's my fix, tap approve.")),
+    "w3_founder_dashboard": dict(tag="Building Agent Winnie", h1="Owners don't want AI dashboards",
+        vis=quote("So we deleted ours. Agent Winnie talks to you like a person: here's what AI said, here's my fix, tap approve.")),
     "w3_reviews": dict(tag="60-second fix", h1="Reviews AI can actually verify",
         vis=steps([("On public sites", "Google, Yelp, industry directories."),
                    ("Recent", "A steady trickle beats an old pile."),
@@ -238,7 +238,7 @@ IMAGES = {
         vis=agent(["Two new Google reviews came in overnight. I drafted replies to both.",
                    "<span class=g>\"Thanks, Maria. Glad the same-day repair helped. See you at the spring tune-up.\"</span>"],
                   time="7:40 AM", buttons=("Post both", "Edit", "Skip")), example=True),
-    "w4_founder_weeks": dict(tag="Building Alphaa", h1="Some weeks AI doesn't change",
+    "w4_founder_weeks": dict(tag="Building Agent Winnie", h1="Some weeks AI doesn't change",
         vis=quote("We'll show you those weeks too. An honest report beats a pretty one.")),
     # ---- week 5 (2026-11-02..08) ----
     "w5_niche_gap": dict(tag="Our own test", h1="ChatGPT named it. Then didn't.",
@@ -248,7 +248,7 @@ IMAGES = {
         note="Real check · name withheld"),
     "w5_word_for_word": dict(tag="Free AI check", h1="ChatGPT's answer, word for word",
         vis=browser("What does AI say about you?", "Real answers from 4 AIs, word for word, in about 60 seconds.",
-                    url="alphaa.app")),
+                    url="agentwinnie.ai")),
     "w5_broad_question": dict(tag="Try this today", h1="Ask ChatGPT the broad question",
         vis=steps([("Your exact question", "\"Who does Invisalign in Plano?\""),
                    ("Your wider category", "\"Good family dentist in Plano?\""),
@@ -268,7 +268,7 @@ IMAGES = {
         vis=agent(["I drafted an FAQ answer from your check while you waited.",
                    "<span class=g>Your web person can paste it in a few minutes. No passwords to share.</span>"],
                   time="just now", buttons=("Email it to my web person", "Copy")), example=True),
-    "w5_measured": dict(tag="Building Alphaa", h1="Your AI score isn't guessed",
+    "w5_measured": dict(tag="Building Agent Winnie", h1="Your AI score isn't guessed",
         vis=quote("Every score in the report comes from real AI answers and 23 site checks. "
                   "If we didn't measure it, we don't show it.")),
     # ---- week 6 (2026-11-09..15) ----
@@ -296,7 +296,7 @@ IMAGES = {
         vis=chat("Claude", "I was hurt at work in Cleveland. Which lawyer should I call?",
                  "Here are a few workers' compensation firms to consider:", ["Firm A", "Firm B", "Firm C"],
                  "Your firm: <b>not mentioned</b>"), example=True),
-    "w6_ads_stop": dict(tag="Building Alphaa", h1="Ads stop. AI answers don't.",
+    "w6_ads_stop": dict(tag="Building Agent Winnie", h1="Ads stop. AI answers don't.",
         vis=quote("Ads stop the day you stop paying. Being the answer ChatGPT gives keeps working.")),
     # ---- week 7 (2026-11-16..22) ----
     "w7_zero_of_four": dict(tag="Our own test", h1="Broad question: 0 of 4",
@@ -317,14 +317,14 @@ IMAGES = {
                  "Yours: <b>not mentioned</b>", sources=True), example=True),
     "w7_sixty": dict(tag="Free AI check", h1="4 AIs. 60 seconds. Free.",
         vis=browser("Type your website.", "See what ChatGPT, Gemini, Claude and Perplexity say about you.",
-                    url="alphaa.app")),
+                    url="agentwinnie.ai")),
     "w7_inside_check": dict(tag="Free AI check", h1="Inside your free AI check",
         vis=steps([("The question your customers ask", "Asked live to 4 AIs."),
                    ("Each AI's answer, word for word", "Not a summary. What it actually said."),
                    ("Who got named instead", "The businesses AI picked over you."),
                    ("A measured score", "Real answers plus 23 site checks."),
                    ("A fix, drafted while you wait", "Email it straight to your web person.")])),
-    "w7_new_markets": dict(tag="Building Alphaa · Coming soon", h1="London asks ChatGPT too",
+    "w7_new_markets": dict(tag="Building Agent Winnie · Coming soon", h1="London asks ChatGPT too",
         sub="Local pages for the UK, Germany, France, Italy and the UAE are coming.",
         vis=steps([("UK", "\"Who's a good emergency plumber in Leeds?\""),
                    ("Germany", "\"Welcher Zahnarzt in München nimmt neue Patienten?\""),
@@ -354,7 +354,7 @@ IMAGES = {
         sub="Your AI Agent works to get you named by ChatGPT. You approve every change.",
         vis=factboxes([("Approve", "Nothing public without your OK."), ("Undo", "Every site change is logged."),
                        ("2 clicks", "To cancel. Month to month.")])),
-    "w8_strong_gap": dict(tag="Building Alphaa", h1="Named by ChatGPT? Ask broader.",
+    "w8_strong_gap": dict(tag="Building Agent Winnie", h1="Named by ChatGPT? Ask broader.",
         vis=quote("Being named for your exact niche isn't the same as being named when buyers ask broadly. "
                   "That's where strong businesses usually find their gap.")),
     "w8_ai_visitors": dict(tag="Agent diary", h1="Count customers ChatGPT sends you",
@@ -391,7 +391,7 @@ CAROUSELS = {
         ("item", "Fix it at the source", "Update every listing so the facts match your website exactly."),
         ("item", "Say it on your site", "Hours, services and areas in plain text on your site. Not only in an image."),
         ("item", "Ask again next week", "AI updates on its own schedule. Re-check weekly."),
-        ("end", "Let your agent watch it", "Alphaa re-asks 4 AIs every week and flags wrong facts."),
+        ("end", "Let your agent watch it", "Agent Winnie re-asks 4 AIs every week and flags wrong facts."),
     ],
     "w2_car_trades": [
         ("cover", "Trades: get recommended by ChatGPT", "The question each trade's customers ask AI. Try yours."),
@@ -430,7 +430,7 @@ CAROUSELS = {
         ("end", "See who AI names instead", "And what they have that you don't. Free check."),
     ],
     "w4_car_agent": [
-        ("cover", "Your AI agent, explained", "What Alphaa does every week, in plain English."),
+        ("cover", "Your AI agent, explained", "What Agent Winnie does every week, in plain English."),
         ("item", "It asks the 4 AIs", "ChatGPT, Gemini, Claude and Perplexity get your customers' questions, live."),
         ("item", "It tells you what they said", "Who got named, who didn't, and why. In a short message."),
         ("item", "It drafts the fix", "FAQ pages, blog posts, corrected facts, Google posts, review replies."),
@@ -481,7 +481,7 @@ def m_agent(lg, paras, time):
     L = ML[lg]
     ps = "".join(f"<p>{p}</p>" for p in paras)
     bs = "".join(f"<span class={'ok' if i == 0 else ''}>{e(b)}</span>" for i, b in enumerate(L["btns"]))
-    return (f"<div class=agent><div class=ag-h>{MARK}<b>Alphaa</b> · {e(L['agent'])} · {e(time)}"
+    return (f"<div class=agent><div class=ag-h>{MARK}<b>Agent Winnie</b> · {e(L['agent'])} · {e(time)}"
             f"<span class=ag-ex>{e(L['ex'])}</span></div>"
             f"<div class=ag-b>{ps}</div><div class=btns>{bs}</div></div>")
 
@@ -611,9 +611,9 @@ IMAGES.update(MARKET_IMAGES)
 
 # Colour: each post sits on one service tone, picked from its tag (stable per post).
 TONE_BY_TAG = [
-    ("ct", ("building alphaa", "our own test")),
+    ("ct", ("building agent winnie", "our own test")),
     ("em", ("agent", "how it works", "journal", "diario", "tagebuch", "يوميات")),
-    ("mk", ("free ai check", "risk off", "guarantee", "alphaa ai agent", "new in the free check")),
+    ("mk", ("free ai check", "risk off", "guarantee", "agent winnie ai agent", "new in the free check")),
     ("se", ("seo said", "save this", "try this", "60-second", "why them", "zum merken", "à garder", "da salvare", "احفظ")),
 ]
 
@@ -633,7 +633,7 @@ def page(body_cls, w, h, inner, lang="en", dir="ltr"):
 
 def foot(example, right=None):
     r = (f"<span class=ex>{e(right)}</span>" if right else "") or ("<span class=ex>Example scenario</span>" if example else "")
-    return f"<div class=foot><div class=brand>{MARK}alphaa.app</div>{r}</div>"
+    return f"<div class=foot><div class=brand>{MARK}agentwinnie.ai</div>{r}</div>"
 
 
 def single_html(spec, land):
@@ -656,7 +656,7 @@ def slide_html(kind, title, body, i, n, deck=""):
                  f"<div class=s-t>{e(title)}</div><div class=s-d>{body}</div></div>{foot(False)}</div>")
     else:
         inner = (f"<div class=bg>{cnt}<div class=tag>Free AI check</div><div class=mid><h1 class=lg>{e(title)}</h1>"
-                 f"<p class=sub>{e(body)}</p><div><span class=urlpill>alphaa.app/start</span></div></div>{foot(False)}</div>")
+                 f"<p class=sub>{e(body)}</p><div><span class=urlpill>agentwinnie.ai/start</span></div></div>{foot(False)}</div>")
     return page("p slide" + ("" if MONO else " t-" + tone_for(deck)), 1080, 1350, inner)
 
 

@@ -74,8 +74,8 @@ export default function Day90Email({ firstName, brand, report: r, reportUrl, foo
             <Button style={button} href={reportUrl}>See the full report</Button>
           </Section>
           <Section style={footer}>
-            <Text style={footerText}>You’re receiving this because {brand ? `${brand} has` : "you have"} been with Alphaa for 90 days. Alphaa, your AI agent</Text>
-            <Text style={footerText}>Alphaa{foot?.address ? ` · ${foot.address}` : ""}</Text>
+            <Text style={footerText}>You’re receiving this because {brand ? `${brand} has` : "you have"} been with Agent Winnie for 90 days. Agent Winnie, your AI agent</Text>
+            <Text style={footerText}>Agent Winnie{foot?.address ? ` · ${foot.address}` : ""}</Text>
             {foot?.unsubscribeUrl && <Text style={footerText}><Link href={foot.unsubscribeUrl} style={{ color: "#86868b", textDecoration: "underline" }}>Unsubscribe</Link></Text>}
           </Section>
         </Container>

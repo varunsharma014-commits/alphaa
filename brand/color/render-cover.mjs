@@ -1,6 +1,6 @@
 // Renders a 1920x1080 article / LinkedIn newsletter cover from src/newsletter-cover.html.
 //   node brand/color/render-cover.mjs --title "How dentists get recommended by AI" \
-//     [--kicker "The Answer · Issue 4"] [--sub "One line"] [--note "Alphaa AI Agent"] [--tone se] --out brand/social/newsletter/2026-12-01-dentists.png
+//     [--kicker "The Answer · Issue 4"] [--sub "One line"] [--note "Agent Winnie AI Agent"] [--tone se] --out brand/social/newsletter/2026-12-01-dentists.png
 // Text only (no photos). Tone: mk (pink) ad (blue, default) ct (yellow) se (green) em (purple).
 import path from "path"
 import { fileURLToPath } from "url"

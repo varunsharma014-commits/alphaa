@@ -7,9 +7,9 @@ export const market: Market = {
     lang: "de-DE",
     hreflang: "de-DE",
     country: "Deutschland",
-    title: "KI-Agent für Ihr gesamtes Marketing | Alphaa",
+    title: "KI-Agent für Ihr gesamtes Marketing | Agent Winnie",
     description:
-      "Alphaa ist ein KI-Agent, der Ihr Marketing übernimmt: Google-Beiträge, Blog, Bewertungen, SEO und Empfehlungen durch ChatGPT. Social Media und E-Mail mit Pro, Anzeigen mit Growth (Early Access).",
+      "Agent Winnie ist ein KI-Agent, der Ihr Marketing übernimmt: Google-Beiträge, Blog, Bewertungen, SEO und Empfehlungen durch ChatGPT. Social Media und E-Mail mit Pro, Anzeigen mit Growth (Early Access).",
     h1a: "Ihr gesamtes Marketing,",
     h1b: "erledigt von einem KI-Agenten.",
     sub: "Keine Agenturrechnung, keine Abende mit Beiträgen. Ich schreibe Ihre Inhalte, beantworte Bewertungen, mache Ihre Website fit für Google und ChatGPT und schicke Ihnen eine kurze Liste zur Freigabe. Sie gewinnen Zeit für die Arbeit, die Geld bringt.",
@@ -21,7 +21,7 @@ export const market: Market = {
       work: { title: "Was ich jede Woche für Sie erledige", steps: ["Beiträge für Ihr Google Unternehmensprofil und Blogartikel schreiben, in Ihrem Ton", "Antworten auf Ihre Bewertungen entwerfen", "Ihre Website so verbessern, dass Google und KI sie verstehen", "Prüfen, was ChatGPT, Gemini, Claude und Perplexity über Sie sagen", "Ihnen ein kurzes Wochenbriefing schicken: was erledigt ist, was auf Ihr OK wartet"] },
       startHere: "Hier starten",
       lines: [
-        "Guten Tag. Ich bin Alphaa, ein KI-Agent.",
+        "Guten Tag. Ich bin Agent Winnie, ein KI-Agent.",
         "Ich übernehme das Marketing für kleine Betriebe, damit Sie es nicht müssen.",
       ],
       ask: "Wie lautet Ihre Website?",
@@ -68,7 +68,7 @@ export const market: Market = {
     faqTitle: "Fragen von Betrieben in Deutschland",
     faq: [
       {
-        q: "Was genau macht Alphaa für einen Betrieb in Deutschland?",
+        q: "Was genau macht Agent Winnie für einen Betrieb in Deutschland?",
         a: "Ich übernehme Ihr Marketing Woche für Woche: Beiträge für Ihr Google Unternehmensprofil, Blogartikel, Antworten auf Bewertungen und Verbesserungen an Ihrer Website. Dazu prüfe ich auf Deutsch, was ChatGPT, Gemini, Claude und Perplexity über Sie sagen und was auf Gelbe Seiten oder Jameda steht. Starter deckt die KI-Suche ab; Google-Beiträge, Antworten auf Bewertungen, Social Media und E-Mail gibt es ab dem Pro-Tarif; Google- und Meta-Anzeigen im Growth-Tarif, derzeit im Early Access.",
       },
       {
@@ -77,14 +77,14 @@ export const market: Market = {
       },
       {
         q: "Muss ich mich mit Marketing auskennen?",
-        a: "Nein. Genau dafür gibt es mich. Ich mache das Marketing und erkläre Ihnen in klaren Worten, was ich getan habe. Wenn Sie auf „Freigeben“ tippen können, können Sie Alphaa nutzen.",
+        a: "Nein. Genau dafür gibt es mich. Ich mache das Marketing und erkläre Ihnen in klaren Worten, was ich getan habe. Wenn Sie auf „Freigeben“ tippen können, können Sie Agent Winnie nutzen.",
       },
       {
-        q: "Ist Alphaa DSGVO-konform?",
+        q: "Ist Agent Winnie DSGVO-konform?",
         a: "Ich nutze nur Ihre Website und öffentliche Informationen, um zu prüfen, was die KI über Sie sagt. Cookies für Statistik und Werbung setzen wir erst nach Ihrer Einwilligung, und Sie können jederzeit die Löschung Ihrer Daten verlangen.",
       },
       {
-        q: "Gibt es Alphaa auf Deutsch?",
+        q: "Gibt es Agent Winnie auf Deutsch?",
         a: "Der Check fragt die KIs auf Deutsch, und die Texte für Ihre Website und Ihr Google-Profil schreibe ich auf Deutsch. Bericht und wöchentliches Briefing schreibe ich vorerst auf Englisch; die deutsche Fassung folgt.",
       },
     ],
@@ -237,7 +237,7 @@ export const market: Market = {
           },
           {
             q: "Wir sind eine kleine Kanzlei mit zwei Anwälten. Lohnt sich das?",
-            a: "Gerade dann. Die KI nennt bei solchen Fragen nur wenige Kanzleien, und ein einziges neues Mandat ist oft mehr wert als ein Jahr Alphaa.",
+            a: "Gerade dann. Die KI nennt bei solchen Fragen nur wenige Kanzleien, und ein einziges neues Mandat ist oft mehr wert als ein Jahr Agent Winnie.",
           },
         ],
       },

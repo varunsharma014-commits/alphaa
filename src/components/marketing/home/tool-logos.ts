@@ -1,4 +1,4 @@
-// Tools Alphaa connects to, for the homepage logo strip (2026-11-28). Every entry is a real
+// Tools Agent Winnie connects to, for the homepage logo strip (2026-11-28). Every entry is a real
 // integration in lib code (connector/, email-integrations/, social/providers/, gads/, gmb.ts,
 // gsc.ts, ga.ts, canva/, ai-engines.ts). Marks are simple-icons 16.38.1 path data (CC0-1.0,
 // https://simpleicons.org), drawn in ink/grey and used only to name the tool (nominative use).

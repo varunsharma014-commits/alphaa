@@ -46,7 +46,7 @@ export function Body() {
       </p>
 
       <p>
-        By the Alphaa team — we build an AI agent that checks what ChatGPT, Gemini, Claude and Perplexity say about local businesses. This is part
+        By the Agent Winnie team — we build an AI agent that checks what ChatGPT, Gemini, Claude and Perplexity say about local businesses. This is part
         of our{" "}
         <Link href="/blog/death-of-the-blue-link">Death of the Blue Link</Link> series on the shift from ranked
         links to AI answers. Last updated July 22, 2026.

@@ -286,7 +286,7 @@ export function Body() {
         profiles around it are where to start.
       </p>
       <p>
-        Alphaa&apos;s <Link href="/start">free 60-second AI check</Link> asks ChatGPT, Gemini, Claude and Perplexity
+        Agent Winnie&apos;s <Link href="/start">free 60-second AI check</Link> asks ChatGPT, Gemini, Claude and Perplexity
         about your business and runs a 23-point check of what they can read on your site, including the homepage
         title, text and structured data. On a paid plan, from $299 a month, the agent drafts the fixes, and nothing is
         published to your WordPress, Shopify or Webflow site until you approve it. It cannot control what any model

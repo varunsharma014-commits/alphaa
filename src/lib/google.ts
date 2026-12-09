@@ -41,7 +41,7 @@ export function getGoogleAuthUrl(state: string, opts: { analytics?: boolean; /**
     access_type: 'offline',
     scope,
     prompt: 'consent',
-    // Off on purpose: incremental auth folds in every scope this account ever granted Alphaa
+    // Off on purpose: incremental auth folds in every scope this account ever granted Agent Winnie
     // (e.g. the old analytics.readonly), and an unapproved one triggers Google's
     // "Google hasn't verified this app" screen. Ask for exactly the approved scopes.
     include_granted_scopes: false,

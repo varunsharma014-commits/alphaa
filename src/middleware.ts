@@ -54,7 +54,7 @@ const isPublicRoute = createRouteMatcher([
   "/api/connect/shopify/start",
   "/api/connect/shopify/finish",
   "/api/connect/wix/start",
-  "/api/connect/wp/start", // the WordPress plugin's "Connect to Alphaa" button (checks the session and the site itself)
+  "/api/connect/wp/start", // the WordPress plugin's "Connect to Agent Winnie" button (checks the session and the site itself)
   "/api/connect/wix/callback",
   // Wix App Market install (lib/connector/wix-attach.ts). The dashboard page is framed inside Wix
   // and trusts only Wix's signed `instance`; link/finish/connect check the session themselves and

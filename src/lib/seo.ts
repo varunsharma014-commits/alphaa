@@ -48,7 +48,7 @@ export function pageMeta(o: {
     title: o.absolute ? { absolute: o.title } : o.title,
     description,
     alternates: { canonical: o.path, ...((o.extra?.alternates as object) ?? {}) },
-    openGraph: { title: o.title, description, url, siteName: "Alphaa", type: o.type ?? "website", images },
+    openGraph: { title: o.title, description, url, siteName: "Agent Winnie", type: o.type ?? "website", images },
     twitter: { card: "summary_large_image" as const, title: o.title, description, images: images.map((i) => i.url) },
   }
 }

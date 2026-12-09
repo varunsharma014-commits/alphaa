@@ -19,7 +19,7 @@ export const meta: PostMeta = {
     "Search Atlas OTTO deploys changes on autopilot by default through a JavaScript pixel, with an optional approval mode.",
     "Alli AI installs through a WordPress plugin, JavaScript snippet or tag manager and lists a 10-day free trial on all plans.",
     "Profound's documentation says its Agents can publish drafts directly to a CMS and are available on all plans.",
-    "Alphaa costs $299, $599 or $999 a month, checks ChatGPT, Gemini, Claude and Perplexity weekly, and publishes only what the owner approves.",
+    "Agent Winnie costs $299, $599 or $999 a month, checks ChatGPT, Gemini, Claude and Perplexity weekly, and publishes only what the owner approves.",
   ],
   sources: [
     { title: "Search Atlas Pricing & Subscription Plans | Search Atlas", publisher: "Search Atlas", url: "https://searchatlas.com/pricing/" },
@@ -37,7 +37,7 @@ export function Body() {
   return (
     <div className="article-prose">
       <p>
-        <strong>Short answer:</strong> The best AI SEO agents in 2026 are Alphaa for owners who want fixes drafted
+        <strong>Short answer:</strong> The best AI SEO agents in 2026 are Agent Winnie for owners who want fixes drafted
         and approved, Search Atlas OTTO for hands-off technical SEO, Alli AI for agencies running many sites, AirOps
         and Profound for content teams, and Writesonic for marketers who write at volume. Pick by how changes reach
         your site and who approves them.
@@ -46,7 +46,7 @@ export function Body() {
       <p>
         This roundup is for business owners, marketers and agencies deciding which agent to hand their website to.
         Every price and feature below comes from each vendor&apos;s own public pages as of October 2026, and prices
-        change, so check the linked page before you buy. Alphaa is our product; we say where the others are the
+        change, so check the linked page before you buy. Agent Winnie is our product; we say where the others are the
         better fit.
       </p>
 
@@ -95,7 +95,7 @@ export function Body() {
       <h2>How do the six AI SEO agents compare side by side?</h2>
       <p>
         They differ most in delivery and approval: OTTO and Alli AI change your live site through code you install,
-        while Alphaa, AirOps, Profound and Writesonic produce content and fixes that go through a CMS or a review
+        while Agent Winnie, AirOps, Profound and Writesonic produce content and fixes that go through a CMS or a review
         step. The table summarises what each vendor publishes as of October 2026.
       </p>
       <div className="table-wrap">
@@ -111,7 +111,7 @@ export function Body() {
           </thead>
           <tbody>
             <tr>
-              <td>Alphaa</td>
+              <td>Agent Winnie</td>
               <td>$299/mo, month to month</td>
               <td>ChatGPT, Gemini, Claude, Perplexity (weekly)</td>
               <td>Drafts fixes; publishes to WordPress, Shopify or Webflow after owner approval</td>
@@ -158,7 +158,7 @@ export function Body() {
 
       <h2>Which AI SEO agent fits a business owner with no marketer?</h2>
       <p>
-        Alphaa fits that owner, because it was built to run without a marketer: it checks what AI engines say about
+        Agent Winnie fits that owner, because it was built to run without a marketer: it checks what AI engines say about
         one business every week, drafts the fixes, and publishes only what the owner approves. It asks ChatGPT,
         Gemini, Claude and Perplexity the questions a customer would ask, runs a 23-point check of the website, and
         turns gaps into specific pages, FAQ answers and structured data.
@@ -227,7 +227,7 @@ export function Body() {
         <a href="https://docs.tryprofound.com/agents/about" {...ext}>Profound&apos;s Agents documentation</a>, Agents
         run on demand, on a schedule or on triggers, can draft content and publish it directly to a CMS, and are
         available on all plans. We compare it in more depth in{" "}
-        <Link href="/blog/alphaa-vs-profound">Alphaa vs Profound</Link>.
+        <Link href="/blog/alphaa-vs-profound">Agent Winnie vs Profound</Link>.
       </p>
 
       <h2>Where does Writesonic fit among AI SEO agents?</h2>
@@ -242,7 +242,7 @@ export function Body() {
         The self-serve plans track ChatGPT, Gemini and Google AI Overviews; Claude, Perplexity and the other engines
         are listed on Enterprise. Agentic features are listed as limited trial runs on the self-serve tiers and full
         access on Enterprise. It suits someone who writes and edits regularly. Our{" "}
-        <Link href="/blog/alphaa-vs-writesonic">Alphaa vs Writesonic comparison</Link> goes plan by plan.
+        <Link href="/blog/alphaa-vs-writesonic">Agent Winnie vs Writesonic comparison</Link> goes plan by plan.
       </p>
 
       <h2>How do you choose the right AI SEO agent?</h2>
@@ -334,7 +334,7 @@ export function Body() {
 
       <h3>Which AI SEO agent checks Claude and Perplexity?</h3>
       <p>
-        Alphaa checks Claude and Perplexity on every plan, while Search Atlas adds them on Pro and Writesonic and
+        Agent Winnie checks Claude and Perplexity on every plan, while Search Atlas adds them on Pro and Writesonic and
         Profound list them on Enterprise. AirOps lists more than ten answer engines on its Pro plan, so check the
         plan you would actually buy.
       </p>

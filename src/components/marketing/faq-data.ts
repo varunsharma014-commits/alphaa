@@ -7,18 +7,18 @@ export const FAQ_GROUPS: FaqGroup[] = ["Getting started", "Results", "Agencies a
 
 export const faqs: { q: string; a: string; group: FaqGroup }[] = [
   {
-    q: "What does Alphaa actually do?",
-    a: "I’m Alphaa, an AI agent that runs your marketing, so you can run your business. Every week I check who ChatGPT, Gemini, Claude and Perplexity name, fix your website for Google and AI search, and write your blog posts. On Pro I also write posts for your Google listing (your Google Business Profile), reply to reviews, write 3 social posts a week with branded images, ready to publish in one tap, write emails that bring customers back and put them in your email platform, and show which calls and forms your marketing brought in. On Growth (early access) I add Google and Meta ads, when ads open. Everything is in your voice, and you approve with one tap.",
+    q: "What does Agent Winnie actually do?",
+    a: "I’m Agent Winnie, an AI agent that runs your marketing, so you can run your business. Every week I check who ChatGPT, Gemini, Claude and Perplexity name, fix your website for Google and AI search, and write your blog posts. On Pro I also write posts for your Google listing (your Google Business Profile), reply to reviews, write 3 social posts a week with branded images, ready to publish in one tap, write emails that bring customers back and put them in your email platform, and show which calls and forms your marketing brought in. On Growth (early access) I add Google and Meta ads, when ads open. Everything is in your voice, and you approve with one tap.",
     group: "Getting started",
   },
   {
     q: "How is this different from a marketing agency?",
-    a: "Search marketing agencies often charge $1,000+ a month, for example $12,000+ a year, and you still wait on them for every post. Alphaa starts at $299 a month ($3,588 a year) for AI search. I do the work myself every week and tell you in plain English what I did. Social media, Google posts, review replies and email come with Pro at $599 a month. Month to month, no contract.",
+    a: "Search marketing agencies often charge $1,000+ a month, for example $12,000+ a year, and you still wait on them for every post. Agent Winnie starts at $299 a month ($3,588 a year) for AI search. I do the work myself every week and tell you in plain English what I did. Social media, Google posts, review replies and email come with Pro at $599 a month. Month to month, no contract.",
     group: "Agencies and other tools",
   },
   {
     q: "Do I need to know anything about marketing or websites?",
-    a: "No. I’m built for business owners, not marketers. I do the work, then tell you what I did. If you can tap \"Approve\", you can use Alphaa.",
+    a: "No. I’m built for business owners, not marketers. I do the work, then tell you what I did. If you can tap \"Approve\", you can use Agent Winnie.",
     group: "Getting started",
   },
   {
@@ -58,7 +58,7 @@ export const faqs: { q: string; a: string; group: FaqGroup }[] = [
   },
   {
     q: "Do I need to give you my website login or hosting passwords?",
-    a: "No. You connect Google with one secure approval that you can revoke anytime. For your website, I work through the Alphaa WordPress plugin or the Shopify and Webflow apps, or I email your web person the exact change. I never need your passwords.",
+    a: "No. You connect Google with one secure approval that you can revoke anytime. For your website, I work through the Agent Winnie WordPress plugin or the Shopify and Webflow apps, or I email your web person the exact change. I never need your passwords.",
     group: "Access and safety",
   },
   {

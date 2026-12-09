@@ -3,23 +3,23 @@ import type { PostMeta } from "./types"
 
 export const meta: PostMeta = {
   slug: "alphaa-vs-peec-ai",
-  title: "Alphaa vs Peec AI (2026): Analytics vs an AI Agent",
+  title: "Agent Winnie vs Peec AI (2026): Analytics vs an AI Agent",
   description:
-    "Alphaa vs Peec AI compared from each company's own pages: price, prompts, AI engines, the Peec agent, and who makes the fixes on your website.",
+    "Agent Winnie vs Peec AI compared from each company's own pages: price, prompts, AI engines, the Peec agent, and who makes the fixes on your website.",
   subtitle:
-    "Peec AI is an AI search analytics platform from $95 a month built for marketing teams, while Alphaa is a $299-a-month agent that drafts and publishes the fixes for one business.",
+    "Peec AI is an AI search analytics platform from $95 a month built for marketing teams, while Agent Winnie is a $299-a-month agent that drafts and publishes the fixes for one business.",
   date: "2026-11-08",
   updated: "2026-11-18",
   readMins: 8,
   tag: "Comparison",
   kind: "comparison",
-  keyphrase: "alphaa vs peec ai",
+  keyphrase: "Agent Winnie vs peec ai",
   takeaways: [
     "Peec AI lists Starter at $95 a month for 50 prompts, Pro at $245 for 150 and Advanced at $495 for 350, as of November 2026.",
     "Each Peec AI self-serve plan tracks three models chosen from ChatGPT, AI Mode, AI Overviews, Copilot, Gemini and Naver AI.",
     "Peec AI includes a credit-based agent and recommended actions, but its pages do not say it publishes changes to your website.",
-    "Alphaa costs $299, $599 or $999 a month and asks ChatGPT, Gemini, Claude and Perplexity about one business every week.",
-    "Pick Peec AI for daily analytics across many prompts and brands; pick Alphaa when nobody has time to make the changes.",
+    "Agent Winnie costs $299, $599 or $999 a month and asks ChatGPT, Gemini, Claude and Perplexity about one business every week.",
+    "Pick Peec AI for daily analytics across many prompts and brands; pick Agent Winnie when nobody has time to make the changes.",
   ],
   sources: [
     {
@@ -42,14 +42,14 @@ export function Body() {
   return (
     <div className="article-prose">
       <p>
-        <strong>Short answer:</strong> Alphaa vs Peec AI is a choice between an analytics platform and an agent that
+        <strong>Short answer:</strong> Agent Winnie vs Peec AI is a choice between an analytics platform and an agent that
         does the work. Peec AI tracks prompts daily across AI search engines for marketing teams, from $95 a month,
-        and recommends actions. Alphaa asks ChatGPT, Gemini, Claude and Perplexity about one business each week and
+        and recommends actions. Agent Winnie asks ChatGPT, Gemini, Claude and Perplexity about one business each week and
         drafts the fixes for the owner to approve, from $299.
       </p>
 
       <p>
-        We make Alphaa, so read this with that in mind. Everything said about Peec AI comes from its own{" "}
+        We make Agent Winnie, so read this with that in mind. Everything said about Peec AI comes from its own{" "}
         <a href="https://peec.ai/pricing" {...ext}>
           pricing page
         </a>{" "}
@@ -61,10 +61,10 @@ export function Body() {
         so rather than filling the gap with a guess.
       </p>
 
-      <h2>What is the difference between Alphaa and Peec AI?</h2>
+      <h2>What is the difference between Agent Winnie and Peec AI?</h2>
       <p>
         The core difference is that Peec AI measures AI visibility in depth for a marketing team to act on, while
-        Alphaa acts on what it finds and asks the owner to approve each change. Peec AI describes itself as an AI
+        Agent Winnie acts on what it finds and asks the owner to approve each change. Peec AI describes itself as an AI
         search platform for marketing teams. Its homepage says it shows how assistants such as ChatGPT, Perplexity
         and Gemini discover, represent and recommend a brand, and it lists visibility, position and sentiment as its
         headline metrics.
@@ -77,17 +77,17 @@ export function Body() {
         a serious analytics product, and the pricing page says it is trusted by more than 4,000 brands and agencies.
       </p>
       <p>
-        Alphaa does a narrower job end to end. It asks the four assistants the questions your customers ask, runs a
+        Agent Winnie does a narrower job end to end. It asks the four assistants the questions your customers ask, runs a
         23-point check of what those assistants can read on your site, and then writes the fixes: FAQ pages,
         structured data, an llms.txt file, Google Business Profile posts and review replies. Nothing goes live until
         the owner approves it, and approved changes publish to WordPress, Shopify or Webflow through{" "}
         <Link href="/integrations">its integrations</Link>, or go to your web person as a written change.
       </p>
 
-      <h2>How do Alphaa and Peec AI compare side by side?</h2>
+      <h2>How do Agent Winnie and Peec AI compare side by side?</h2>
       <p>
         Side by side, Peec AI wins on analytics depth, tracking frequency, prompt volume and team features, while
-        Alphaa wins on doing the work for an owner who is not a marketer. This table uses only what each company
+        Agent Winnie wins on doing the work for an owner who is not a marketer. This table uses only what each company
         publishes.
       </p>
       <div className="table-wrap">
@@ -96,7 +96,7 @@ export function Body() {
             <tr>
               <th>Feature</th>
               <th>Peec AI</th>
-              <th>Alphaa</th>
+              <th>Agent Winnie</th>
             </tr>
           </thead>
           <tbody>
@@ -155,11 +155,11 @@ export function Body() {
       </div>
       <p>Peec AI figures are from its own pages as of November 2026 and may change.</p>
 
-      <h2>How much does Peec AI cost compared with Alphaa?</h2>
+      <h2>How much does Peec AI cost compared with Agent Winnie?</h2>
       <p>
-        Peec AI starts lower, at $95 a month against Alphaa&apos;s $299, but the two prices buy different
+        Peec AI starts lower, at $95 a month against Agent Winnie&apos;s $299, but the two prices buy different
         things. The Peec AI price buys 50 prompts tracked daily across three models, with analytics and recommended
-        actions. The Alphaa price buys weekly checks across four assistants plus the drafted changes, which is the
+        actions. The Agent Winnie price buys weekly checks across four assistants plus the drafted changes, which is the
         part that usually costs the most when you pay a person to do it.
       </p>
       <p>
@@ -175,7 +175,7 @@ export function Body() {
         plan; the per-model prices were not in the page text we could read, so check them in the dashboard.
       </p>
       <p>
-        Alphaa is $299 a month for Starter, $599 for Pro and $999 for Growth (early access), month to month, with ChatGPT,
+        Agent Winnie is $299 a month for Starter, $599 for Pro and $999 for Growth (early access), month to month, with ChatGPT,
         Gemini, Claude and Perplexity included in each. The full breakdown is on the{" "}
         <Link href="/pricing">pricing page</Link>, and our guide to{" "}
         <Link href="/blog/how-much-does-aeo-cost">how much AEO costs</Link> sets tools, agents and agencies side by
@@ -184,14 +184,14 @@ export function Body() {
 
       <h2>Which AI engines does each tool check?</h2>
       <p>
-        Peec AI offers more engines overall but lets each self-serve plan track three at a time, while Alphaa checks
+        Peec AI offers more engines overall but lets each self-serve plan track three at a time, while Agent Winnie checks
         four assistants and includes all of them. On Starter, Pro and Advanced, Peec AI lets you choose three models
         from ChatGPT, Google AI Mode, Google AI Overviews, Microsoft Copilot, Gemini and Naver AI. Its Enterprise
         column adds Perplexity and API-based tracking of Claude Sonnet 4, GPT 5 Search, Grok, DeepSeek, Qwen, Mistral
         and Meta, and says up to 13 models can be tracked.
       </p>
       <p>
-        Alphaa asks ChatGPT, Gemini, Claude and Perplexity. It does not report on Google AI Overviews, AI Mode or
+        Agent Winnie asks ChatGPT, Gemini, Claude and Perplexity. It does not report on Google AI Overviews, AI Mode or
         Copilot as separate engines. If Google&apos;s AI features matter most to you, Google documents how they draw
         on its normal search index in{" "}
         <a href="https://developers.google.com/search/docs/appearance/ai-features" {...ext}>
@@ -200,7 +200,7 @@ export function Body() {
         , and the fixes that help there overlap heavily with the ones that help the chat assistants. Our explainer on{" "}
         <Link href="/blog/how-google-ai-overviews-choose-sources">how AI Overviews choose sources</Link> covers that
         overlap. Still, if you need a daily chart of AI Overview, AI Mode or Copilot visibility, Peec AI gives you one
-        and Alphaa does not. The reverse is also true: Claude is in every Alphaa plan, while Peec AI lists it only on
+        and Agent Winnie does not. The reverse is also true: Claude is in every Agent Winnie plan, while Peec AI lists it only on
         Enterprise.
       </p>
 
@@ -222,16 +222,16 @@ export function Body() {
       </p>
       <p>
         That makes Peec AI a strong engine for deciding what to do. Someone on your side still does it: writes the
-        page, edits the schema, fixes the directory listing, replies to the reviews. Alphaa is built for the case
+        page, edits the schema, fixes the directory listing, replies to the reviews. Agent Winnie is built for the case
         where that someone does not exist. It drafts the change, shows it to the owner in plain English, and
         publishes it once approved. It cannot edit an AI model, and it does not promise any particular result. It
         changes the public facts the engines read.
       </p>
 
-      <h2>Who should choose Peec AI, and who should choose Alphaa?</h2>
+      <h2>Who should choose Peec AI, and who should choose Agent Winnie?</h2>
       <p>
         Choose Peec AI if you are a marketing team or agency that wants daily, detailed AI search analytics and will
-        act on them yourself; choose Alphaa if you are one business with no time to turn findings into changes.
+        act on them yourself; choose Agent Winnie if you are one business with no time to turn findings into changes.
         These are the situations where each fits.
       </p>
       <ul>
@@ -248,11 +248,11 @@ export function Body() {
           Looker Studio connector.
         </li>
         <li>
-          <strong>Alphaa fits</strong> owners of dental practices, trades, clinics, shops and other local or small
+          <strong>Agent Winnie fits</strong> owners of dental practices, trades, clinics, shops and other local or small
           businesses who want the fixes written and published, not listed.
         </li>
         <li>
-          <strong>Alphaa fits</strong> businesses that want reviews, Google Business Profile posts and directory
+          <strong>Agent Winnie fits</strong> businesses that want reviews, Google Business Profile posts and directory
           consistency handled in the same place as the website work.
         </li>
       </ul>
@@ -260,9 +260,9 @@ export function Body() {
         Some teams use both: an analytics platform for broad reporting and an agent for one priority location. If
         you are still mapping the category, our roundup of the{" "}
         <Link href="/blog/best-aeo-tools-2026">best AEO tools in 2026</Link> compares more options.{" "}
-        <Link href="/blog/profound-vs-peec-ai-vs-alphaa">Profound vs Peec AI vs Alphaa</Link> and{" "}
+        <Link href="/blog/profound-vs-peec-ai-vs-alphaa">Profound vs Peec AI vs Agent Winnie</Link> and{" "}
         <Link href="/blog/otterly-ai-vs-peec-ai">Otterly AI vs Peec AI</Link> set Peec AI against its closest
-        analytics rivals, and the <Link href="/compare/peec-ai">Alphaa vs Peec AI comparison page</Link> has a shorter
+        analytics rivals, and the <Link href="/compare/peec-ai">Agent Winnie vs Peec AI comparison page</Link> has a shorter
         summary.
       </p>
 
@@ -290,18 +290,18 @@ export function Body() {
         </li>
       </ol>
       <p>
-        You can do the first step in about a minute with Alphaa&apos;s{" "}
+        You can do the first step in about a minute with Agent Winnie&apos;s{" "}
         <Link href="/start">free 60-second AI check</Link>, which shows what the four assistants say about your
         business before you pay for anything. Our guide on{" "}
         <Link href="/blog/how-to-measure-ai-visibility">how to measure AI visibility</Link> explains which numbers
         are worth tracking either way.
       </p>
 
-      <h2>What else do people ask about Alphaa and Peec AI?</h2>
+      <h2>What else do people ask about Agent Winnie and Peec AI?</h2>
 
-      <h3>Is Alphaa a Peec AI alternative?</h3>
+      <h3>Is Agent Winnie a Peec AI alternative?</h3>
       <p>
-        Alphaa is an alternative for businesses that want AI visibility work done rather than measured. For marketing
+        Agent Winnie is an alternative for businesses that want AI visibility work done rather than measured. For marketing
         teams that mainly want deep daily analytics across many prompts, brands and countries, Peec AI remains the
         more direct fit.
       </p>
@@ -320,16 +320,16 @@ export function Body() {
         and Naver AI.
       </p>
 
-      <h3>Does Alphaa track Google AI Overviews or Copilot?</h3>
+      <h3>Does Agent Winnie track Google AI Overviews or Copilot?</h3>
       <p>
-        No, Alphaa asks ChatGPT, Gemini, Claude and Perplexity and does not report on AI Overviews, AI Mode or Copilot
+        No, Agent Winnie asks ChatGPT, Gemini, Claude and Perplexity and does not report on AI Overviews, AI Mode or Copilot
         as separate engines. If those are your priority, Peec AI covers them on its self-serve plans.
       </p>
 
       <h3>Can either tool guarantee that ChatGPT will recommend me?</h3>
       <p>
         No, neither tool can guarantee a recommendation, because nobody outside the AI companies controls what a
-        model says. What both can do is show you the gap, and Alphaa also writes the public changes most likely to
+        model says. What both can do is show you the gap, and Agent Winnie also writes the public changes most likely to
         close it.
       </p>
     </div>

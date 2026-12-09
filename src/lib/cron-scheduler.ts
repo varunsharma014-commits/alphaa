@@ -3,7 +3,7 @@
 // It pings the existing /api/cron/* endpoints on localhost with the CRON_SECRET
 // (so the same routes also stay usable by an external pinger if ever needed).
 //
-// Times are UTC. Assumes a single replica (alphaa runs 1) — multiple replicas
+// Times are UTC. Assumes a single replica (Agent Winnie runs 1) — multiple replicas
 // would each fire, which we'd revisit if we scale out.
 
 import { recapDue } from "@/lib/proof/rules"

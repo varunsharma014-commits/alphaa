@@ -8,7 +8,7 @@ const PRO_CUT_YEAR = Math.floor(PLAN_PRICES.pro.monthly * 0.3 * 12).toLocaleStri
 export const metadata = pageMeta({
   title: "Refer & earn: 30% recurring commission",
   description:
-    `Refer a business to Alphaa and earn 30% recurring commission for as long as they stay a customer, up to $${PRO_CUT_YEAR} a year per Pro referral. Apply to the partner program.`,
+    `Refer a business to Agent Winnie and earn 30% recurring commission for as long as they stay a customer, up to $${PRO_CUT_YEAR} a year per Pro referral. Apply to the partner program.`,
   path: "/refer",
 })
 

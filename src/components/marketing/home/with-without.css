@@ -1,4 +1,4 @@
-/* With Alphaa / Without Alphaa (homepage). Reads the v3 tokens, so it follows light and dark. */
+/* With Agent Winnie / Without Agent Winnie (homepage). Reads the v3 tokens, so it follows light and dark. */
 .ww { display: grid; grid-template-columns: repeat(2, minmax(0, 1fr)); gap: 16px; margin-top: 36px; text-align: left; }
 .ww-col { border-radius: 24px; padding: 24px; border: 1px solid var(--v-line); background: var(--v-card); min-width: 0; }
 .ww-col--with { border: 2px solid var(--v-blue); }

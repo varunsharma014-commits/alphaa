@@ -3,23 +3,23 @@ import type { PostMeta } from "./types"
 
 export const meta: PostMeta = {
   slug: "alphaa-vs-writesonic",
-  title: "Alphaa vs Writesonic: Which AI Search Tool Fits? (2026)",
+  title: "Agent Winnie vs Writesonic: Which AI Search Tool Fits? (2026)",
   description:
-    "Writesonic is an AI search and content platform for marketing teams from $79 a month; Alphaa is a $299 AI agent for one business. Price, engines, fit compared.",
+    "Writesonic is an AI search and content platform for marketing teams from $79 a month; Agent Winnie is a $299 AI agent for one business. Price, engines, fit compared.",
   subtitle:
-    "Writesonic suits a marketing team that wants AI visibility tracking, an AI article writer and site audits in one platform, while Alphaa suits an owner who wants four assistants checked weekly and approved fixes published for them.",
+    "Writesonic suits a marketing team that wants AI visibility tracking, an AI article writer and site audits in one platform, while Agent Winnie suits an owner who wants four assistants checked weekly and approved fixes published for them.",
   date: "2026-10-27",
   updated: "2026-11-18",
   readMins: 6,
   tag: "Comparison",
   kind: "comparison",
-  keyphrase: "alphaa vs writesonic",
+  keyphrase: "Agent Winnie vs writesonic",
   takeaways: [
     "Writesonic's self-serve plans cost $79, $199 and $399 a month billed annually, as listed on its pricing page in October 2026.",
     "Writesonic's Starter, Basic and Growth plans track ChatGPT, Gemini and Google AI Overviews; Claude and Perplexity are listed on Enterprise.",
     "Every self-serve Writesonic plan includes an AI article writer, site audits and a WordPress integration.",
-    "Alphaa costs $299, $599 or $999 a month, asks ChatGPT, Gemini, Claude and Perplexity weekly, and publishes fixes the owner approves.",
-    "Writesonic fits a marketing team that will run the platform; Alphaa fits a business owner with no marketer.",
+    "Agent Winnie costs $299, $599 or $999 a month, asks ChatGPT, Gemini, Claude and Perplexity weekly, and publishes fixes the owner approves.",
+    "Writesonic fits a marketing team that will run the platform; Agent Winnie fits a business owner with no marketer.",
   ],
   sources: [
     { title: "Pricing | Writesonic AI Search Visibility Platform", publisher: "Writesonic", url: "https://writesonic.com/pricing" },
@@ -36,15 +36,15 @@ export function Body() {
     <div className="article-prose">
       <p>
         <em>
-          By the Alphaa team. We build an AI agent that checks what ChatGPT, Gemini, Claude and Perplexity say about
+          By the Agent Winnie team. We build an AI agent that checks what ChatGPT, Gemini, Claude and Perplexity say about
           businesses, so read this as one side&apos;s view. Every Writesonic figure below was read from
           Writesonic&apos;s own pricing and home pages on 27 October 2026, and prices change.
         </em>
       </p>
       <p>
-        <strong>Short answer:</strong> In Alphaa vs Writesonic, Writesonic is the broader platform: AI visibility
+        <strong>Short answer:</strong> In Agent Winnie vs Writesonic, Writesonic is the broader platform: AI visibility
         tracking, an AI article writer, site audits and agent workflows for marketing teams, from $79 a month billed
-        annually. Alphaa is an AI agent for one business that checks four assistants weekly and publishes the fixes
+        annually. Agent Winnie is an AI agent for one business that checks four assistants weekly and publishes the fixes
         the owner approves, from $299 a month.
       </p>
       <p>
@@ -76,11 +76,11 @@ export function Body() {
         says Writesonic is trusted by more than 10,000 marketing teams.
       </p>
 
-      <h2>What does Alphaa do?</h2>
+      <h2>What does Agent Winnie do?</h2>
       <p>
-        Alphaa is an AI agent that asks ChatGPT, Gemini, Claude and Perplexity real customer questions about your
+        Agent Winnie is an AI agent that asks ChatGPT, Gemini, Claude and Perplexity real customer questions about your
         business every week, records who they recommend, checks 23 things those engines read on your site, and
-        drafts the fixes. You approve each public change, and Alphaa publishes it through its WordPress plugin, its
+        drafts the fixes. You approve each public change, and Agent Winnie publishes it through its WordPress plugin, its
         Shopify and Webflow apps, or by emailing the exact change to your web person. Every change has an undo.
       </p>
       <p>
@@ -92,10 +92,10 @@ export function Body() {
         <Link href="/blog/how-to-get-recommended-by-chatgpt">how to get recommended by ChatGPT</Link>.
       </p>
 
-      <h2>How much do Alphaa and Writesonic cost?</h2>
+      <h2>How much do Agent Winnie and Writesonic cost?</h2>
       <p>
-        Writesonic&apos;s self-serve plans cost $79, $199 and $399 a month billed annually, and Alphaa costs $299, $599
-        or $999 a month, month to month. Writesonic prices by prompts, articles, audits, users and projects; Alphaa
+        Writesonic&apos;s self-serve plans cost $79, $199 and $399 a month billed annually, and Agent Winnie costs $299, $599
+        or $999 a month, month to month. Writesonic prices by prompts, articles, audits, users and projects; Agent Winnie
         prices by business. Here is what each publishes, as of 27 October 2026.
       </p>
       <div className="table-wrap">
@@ -131,17 +131,17 @@ export function Body() {
               <td>All 9 AI platforms, full Action Center, custom prompts and markets, strategist</td>
             </tr>
             <tr>
-              <td>Alphaa Starter</td>
+              <td>Agent Winnie Starter</td>
               <td>$299/mo, month to month</td>
               <td>1 location, weekly checks on four assistants, 4 AI-optimized blog posts a month, website fixes</td>
             </tr>
             <tr>
-              <td>Alphaa Pro</td>
+              <td>Agent Winnie Pro</td>
               <td>$599/mo, month to month</td>
               <td>Up to 3 locations, 8 blog posts a month, 4 profile posts a week, social posts, review replies, email and lead tracking, competitor benchmarking</td>
             </tr>
             <tr>
-              <td>Alphaa Growth</td>
+              <td>Agent Winnie Growth</td>
               <td>$999/mo, early access</td>
               <td>Everything in Pro, plus Google and Meta ads for 1 ad account when ads open</td>
             </tr>
@@ -151,14 +151,14 @@ export function Body() {
       <p>
         The Writesonic page has a monthly-billing toggle and says annual billing saves 20%, so paying month to month
         costs more than the figures above. It offers a free trial with no credit card on the self-serve plans and
-        mentions a 7-day refund. Alphaa has no free trial; the{" "}
+        mentions a 7-day refund. Agent Winnie has no free trial; the{" "}
         <Link href="/start">free 60-second AI check</Link> shows what the four assistants say first. For the wider
         market, see <Link href="/blog/how-much-does-aeo-cost">how much AEO costs</Link>.
       </p>
 
       <h2>Which AI assistants does each tool check?</h2>
       <p>
-        Writesonic&apos;s Starter, Basic and Growth plans track ChatGPT, Gemini and Google AI Overviews, while Alphaa
+        Writesonic&apos;s Starter, Basic and Growth plans track ChatGPT, Gemini and Google AI Overviews, while Agent Winnie
         checks ChatGPT, Gemini, Claude and Perplexity on every plan. Writesonic&apos;s pricing page lists all nine of
         its tracked platforms, including Claude, Perplexity, Microsoft Copilot, Grok and Google AI Mode, on
         Enterprise. One FAQ answer on the same page words the Starter coverage differently, so confirm the list for
@@ -168,7 +168,7 @@ export function Body() {
         This matters more than it looks. Claude and Perplexity answer real buying questions, and each can recommend a
         different business from ChatGPT for the same query. If your customers use them, a tracker that leaves them out
         on your plan will miss part of the picture. On the other hand, Writesonic tracks Google AI Overviews on every
-        plan and Alphaa does not scan it directly. Google says AI Overviews draw on pages that are indexed and
+        plan and Agent Winnie does not scan it directly. Google says AI Overviews draw on pages that are indexed and
         eligible for a snippet, with no special markup needed, according to its{" "}
         <a href="https://developers.google.com/search/docs/appearance/ai-features" {...ext}>
           AI features documentation
@@ -177,9 +177,9 @@ export function Body() {
         <Link href="/blog/chatgpt-vs-gemini-vs-perplexity-local-search">ChatGPT vs Gemini vs Perplexity for local search</Link>.
       </p>
 
-      <h2>How do Alphaa and Writesonic compare feature by feature?</h2>
+      <h2>How do Agent Winnie and Writesonic compare feature by feature?</h2>
       <p>
-        Writesonic gives a team more measurement and more content volume; Alphaa does less but finishes the work for
+        Writesonic gives a team more measurement and more content volume; Agent Winnie does less but finishes the work for
         one business. The table summarises what each publishes about itself.
       </p>
       <div className="table-wrap">
@@ -188,7 +188,7 @@ export function Body() {
             <tr>
               <th>Feature</th>
               <th>Writesonic</th>
-              <th>Alphaa</th>
+              <th>Agent Winnie</th>
             </tr>
           </thead>
           <tbody>
@@ -259,10 +259,10 @@ export function Body() {
         <li>Someone on your team will review audits and act on the Action Center each week.</li>
       </ul>
 
-      <h2>When is Alphaa the better choice?</h2>
+      <h2>When is Agent Winnie the better choice?</h2>
       <p>
-        Alphaa is the better choice when the business has no marketer and the owner wants the fixes made, not a
-        dashboard to read. Pick Alphaa if:
+        Agent Winnie is the better choice when the business has no marketer and the owner wants the fixes made, not a
+        dashboard to read. Pick Agent Winnie if:
       </p>
       <ul>
         <li>You are one business, or a handful of locations, and want Claude and Perplexity checked from the start.</li>
@@ -303,11 +303,11 @@ export function Body() {
         </li>
       </ol>
 
-      <h2>What else do people ask about Alphaa and Writesonic?</h2>
+      <h2>What else do people ask about Agent Winnie and Writesonic?</h2>
 
-      <h3>Is Writesonic cheaper than Alphaa?</h3>
+      <h3>Is Writesonic cheaper than Agent Winnie?</h3>
       <p>
-        Writesonic&apos;s Starter plan is cheaper at $79 a month, but only when billed annually. Alphaa&apos;s Starter
+        Writesonic&apos;s Starter plan is cheaper at $79 a month, but only when billed annually. Agent Winnie&apos;s Starter
         is $299 a month with no annual commitment, and it covers Claude and Perplexity, which Writesonic&apos;s pricing
         page lists on Enterprise.
       </p>
@@ -315,14 +315,14 @@ export function Body() {
       <h3>Does Writesonic publish content to my website?</h3>
       <p>
         Writesonic lists a WordPress integration on every plan and an AI article writer that produces 15 to 50
-        articles a month, depending on the plan. Alphaa publishes approved changes to WordPress, Shopify and Webflow,
+        articles a month, depending on the plan. Agent Winnie publishes approved changes to WordPress, Shopify and Webflow,
         or emails them to your web person.
       </p>
 
-      <h3>Can I use Writesonic and Alphaa together?</h3>
+      <h3>Can I use Writesonic and Agent Winnie together?</h3>
       <p>
         Yes, nothing stops a team from running both, though most small businesses will not need to. A marketing team
-        might use Writesonic for prompt analytics and content volume while Alphaa handles reviews, listings and the
+        might use Writesonic for prompt analytics and content volume while Agent Winnie handles reviews, listings and the
         weekly four-assistant check.
       </p>
 
@@ -334,7 +334,7 @@ export function Body() {
 
       <h3>Which tool is better for a local business?</h3>
       <p>
-        For a single local business without a marketer, Alphaa is built for that case: it handles review replies,
+        For a single local business without a marketer, Agent Winnie is built for that case: it handles review replies,
         Business Profile posts and listings as well as the website. Writesonic is designed around marketing teams and
         content production, as described on its home page.
       </p>

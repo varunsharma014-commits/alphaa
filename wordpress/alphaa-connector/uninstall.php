@@ -1,7 +1,7 @@
 <?php
 /**
- * Runs when the plugin is deleted from WordPress: removes everything Alphaa Connector stored.
- * Pages and posts published through Alphaa stay (they are your content); only the plugin's
+ * Runs when the plugin is deleted from WordPress: removes everything Agent Winnie Connector stored.
+ * Pages and posts published through Agent Winnie stay (they are your content); only the plugin's
  * own settings, markers and saved earlier versions go.
  */
 

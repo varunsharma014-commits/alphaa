@@ -7,7 +7,7 @@ import { pageMeta } from "@/lib/seo"
 export const metadata = pageMeta({
   title: "How it works: an AI agent that runs your marketing",
   description:
-    "Give Alphaa your website. It learns your voice and brand, checks where customers find you (including ChatGPT and Google), writes your first week free, then runs your marketing every week: AI search and blog posts on every plan, social media, Google posts and email on Pro.",
+    "Give Agent Winnie your website. It learns your voice and brand, checks where customers find you (including ChatGPT and Google), writes your first week free, then runs your marketing every week: AI search and blog posts on every plan, social media, Google posts and email on Pro.",
   path: "/how-it-works",
 })
 
@@ -97,7 +97,7 @@ export default function HowItWorksPage() {
             ))}
           </div>
         </Section>
-        <FinalCta title={<>Running a business is hard.<br /><span>Alphaa can help!</span></>} sub="Give me your website and see your first week." secondary={{ href: "/services", label: "See every service ›" }}>
+        <FinalCta title={<>Running a business is hard.<br /><span>Agent Winnie can help!</span></>} sub="Give me your website and see your first week." secondary={{ href: "/services", label: "See every service ›" }}>
           <p>Month to month. Cancel online in a minute.</p>
         </FinalCta>
       </Frame>

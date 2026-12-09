@@ -3,23 +3,23 @@ import type { PostMeta } from "./types"
 
 export const meta: PostMeta = {
   slug: "alphaa-vs-trakkr",
-  title: "Alphaa vs Trakkr (2026): Two AI Visibility Agents",
+  title: "Agent Winnie vs Trakkr (2026): Two AI Visibility Agents",
   description:
-    "Alphaa vs Trakkr compared from each company's own pages: prices, AI models, how fixes ship, and which one fits a brand team or a local business owner.",
+    "Agent Winnie vs Trakkr compared from each company's own pages: prices, AI models, how fixes ship, and which one fits a brand team or a local business owner.",
   subtitle:
-    "Trakkr is a $100-a-month AI visibility platform that tracks eight AI models daily and ships approved fixes for brands and agencies, while Alphaa is a $299-a-month agent that runs AI search for one local business, with Google posts and review replies on Pro.",
+    "Trakkr is a $100-a-month AI visibility platform that tracks eight AI models daily and ships approved fixes for brands and agencies, while Agent Winnie is a $299-a-month agent that runs AI search for one local business, with Google posts and review replies on Pro.",
   date: "2026-11-22",
   updated: "2026-11-22",
   readMins: 8,
   tag: "Comparison",
   kind: "comparison",
-  keyphrase: "alphaa vs trakkr",
+  keyphrase: "Agent Winnie vs trakkr",
   takeaways: [
     "Trakkr lists Growth at $100 a month, Scale at $500 and a done-for-you Managed service at $2,500, as of November 2026.",
     "Trakkr checks ChatGPT, Claude, Gemini, Perplexity, Grok, DeepSeek, Meta AI and Google AI Overviews daily on every plan.",
     "Both products draft site fixes and ship them to WordPress, Shopify or Webflow only after you approve them.",
-    "Alphaa costs $299, $599 or $999 a month and adds blog posts for one business, plus Google Business Profile posts and review replies from Pro.",
-    "Trakkr fits brand, ecommerce and agency teams; Alphaa fits local business owners who want their marketing run for them.",
+    "Agent Winnie costs $299, $599 or $999 a month and adds blog posts for one business, plus Google Business Profile posts and review replies from Pro.",
+    "Trakkr fits brand, ecommerce and agency teams; Agent Winnie fits local business owners who want their marketing run for them.",
   ],
   sources: [
     {
@@ -51,14 +51,14 @@ export function Body() {
   return (
     <div className="article-prose">
       <p>
-        <strong>Short answer:</strong> Alphaa vs Trakkr is closer than most comparisons, because both draft fixes and
-        ship them after approval. Trakkr tracks eight AI models daily for brands and agencies from $100 a month. Alphaa
+        <strong>Short answer:</strong> Agent Winnie vs Trakkr is closer than most comparisons, because both draft fixes and
+        ship them after approval. Trakkr tracks eight AI models daily for brands and agencies from $100 a month. Agent Winnie
         asks ChatGPT, Gemini, Claude and Perplexity weekly about one local business from $299, and also handles Google posts
         and review replies on Pro.
       </p>
 
       <p>
-        We make Alphaa, so weigh this page with that in mind. Everything said about Trakkr comes from its own{" "}
+        We make Agent Winnie, so weigh this page with that in mind. Everything said about Trakkr comes from its own{" "}
         <a href="https://trakkr.ai/pricing" {...ext}>
           pricing page
         </a>
@@ -74,10 +74,10 @@ export function Body() {
         choice we say so.
       </p>
 
-      <h2>What is the difference between Alphaa and Trakkr?</h2>
+      <h2>What is the difference between Agent Winnie and Trakkr?</h2>
       <p>
         The main difference is the customer each one is built around: Trakkr is an AI visibility platform for brand,
-        ecommerce and agency teams, while Alphaa is an AI marketing agent for a single local or small business. Both
+        ecommerce and agency teams, while Agent Winnie is an AI marketing agent for a single local or small business. Both
         go past tracking. Trakkr describes itself as showing where you rank in ChatGPT and seven other AI models,
         shipping the fixes that grow your share, and reporting the visits and revenue that follow.
       </p>
@@ -88,17 +88,17 @@ export function Body() {
         can be read from other tools.
       </p>
       <p>
-        Alphaa does a narrower job for a different buyer. It asks the four assistants a local customer is most likely
+        Agent Winnie does a narrower job for a different buyer. It asks the four assistants a local customer is most likely
         to use the questions those customers ask, runs a 23-point check of what the assistants can read on your site,
         and drafts the fixes: FAQ content, structured data, an llms.txt file and page edits. On the same plan it writes
         Google Business Profile posts, blog posts and replies to reviews in your voice. Nothing publishes until the
         owner approves it, through <Link href="/integrations">integrations</Link> for WordPress, Shopify and Webflow.
       </p>
 
-      <h2>How do Alphaa and Trakkr compare side by side?</h2>
+      <h2>How do Agent Winnie and Trakkr compare side by side?</h2>
       <p>
         Side by side, Trakkr leads on model coverage, check frequency, multi-brand reporting and revenue attribution,
-        while Alphaa leads on local marketing work such as Google posts and review replies. This table uses only what
+        while Agent Winnie leads on local marketing work such as Google posts and review replies. This table uses only what
         each company publishes.
       </p>
       <div className="table-wrap">
@@ -107,7 +107,7 @@ export function Body() {
             <tr>
               <th>Feature</th>
               <th>Trakkr</th>
-              <th>Alphaa</th>
+              <th>Agent Winnie</th>
             </tr>
           </thead>
           <tbody>
@@ -166,9 +166,9 @@ export function Body() {
       </div>
       <p>Trakkr figures are from its own pages as of November 2026 and may change.</p>
 
-      <h2>How much does Trakkr cost compared with Alphaa?</h2>
+      <h2>How much does Trakkr cost compared with Agent Winnie?</h2>
       <p>
-        Trakkr starts lower, $100 a month for Trakkr Growth against $299 for Alphaa Starter, so the
+        Trakkr starts lower, $100 a month for Trakkr Growth against $299 for Agent Winnie Starter, so the
         decision rests on what each price includes. They diverge further above the entry
         tier.
       </p>
@@ -181,7 +181,7 @@ export function Body() {
         free 90-day plan, and the page says larger brands start from $6,000.
       </p>
       <p>
-        Alphaa Starter is $299 a month for one location: weekly checks on four assistants, website fixes and four
+        Agent Winnie Starter is $299 a month for one location: weekly checks on four assistants, website fixes and four
         AI-optimized blog posts a month. Pro at $599 adds social media posts, Google Business Profile posts, review
         replies, email and lead tracking, more blog posts, up to three locations and competitor benchmarking. Growth at
         $999, in early access, adds Google and Meta ads for one ad account when ads open. The full list is on the{" "}
@@ -191,12 +191,12 @@ export function Body() {
 
       <h2>Which AI engines does each tool check?</h2>
       <p>
-        Trakkr checks more engines, more often: eight models daily on every plan, against Alphaa&apos;s four
+        Trakkr checks more engines, more often: eight models daily on every plan, against Agent Winnie&apos;s four
         assistants weekly. Trakkr names ChatGPT, Claude, Gemini, Perplexity, Grok, DeepSeek, Meta AI and Google AI
         Overviews, with no per-model fees.
       </p>
       <p>
-        Alphaa asks ChatGPT, Gemini, Claude and Perplexity, and does not report on Grok, DeepSeek, Meta AI or AI
+        Agent Winnie asks ChatGPT, Gemini, Claude and Perplexity, and does not report on Grok, DeepSeek, Meta AI or AI
         Overviews as separate engines. For a national brand tracking share of voice against 40 competitors, daily
         data across eight models is a real advantage, because answers vary from run to run. Our explainer on{" "}
         <Link href="/blog/why-ai-answers-change-every-time">why AI answers change every time</Link> covers why
@@ -207,7 +207,7 @@ export function Body() {
       <h2>How do fixes reach your website in each product?</h2>
       <p>
         In both products, fixes are drafted for you and go live only after someone approves them. This is the part
-        where Trakkr and Alphaa are most alike, and it is what separates both from a tracker that only produces a
+        where Trakkr and Agent Winnie are most alike, and it is what separates both from a tracker that only produces a
         report.
       </p>
       <p>
@@ -218,7 +218,7 @@ export function Body() {
         delivery, content, freshness and trust, including robots.txt rules that turn AI crawlers away.
       </p>
       <p>
-        Alphaa works the same way for site changes, written in plain English for an owner rather than a developer, and
+        Agent Winnie works the same way for site changes, written in plain English for an owner rather than a developer, and
         it does not offer a GitHub route. The difference is what else sits in the approval queue: Google posts,
         review replies and blog posts arrive alongside the website fixes, so one person can clear a week of local
         marketing in a few taps.
@@ -244,10 +244,10 @@ export function Body() {
         review replies.
       </p>
 
-      <h2>Who should choose Trakkr, and who should choose Alphaa?</h2>
+      <h2>Who should choose Trakkr, and who should choose Agent Winnie?</h2>
       <p>
         Choose Trakkr if you run marketing for an online brand, several brands or agency clients and want daily data
-        across eight models with fixes you can approve; choose Alphaa if you own one local business and want AI
+        across eight models with fixes you can approve; choose Agent Winnie if you own one local business and want AI
         search, Google posts and reviews handled together. These are the cases where each fits best.
       </p>
       <ul>
@@ -262,17 +262,17 @@ export function Body() {
           <strong>Trakkr fits</strong> teams with a developer who will review fixes as GitHub pull requests.
         </li>
         <li>
-          <strong>Alphaa fits</strong> clinics, trades, salons, restaurants and other local businesses where the owner
+          <strong>Agent Winnie fits</strong> clinics, trades, salons, restaurants and other local businesses where the owner
           is also the marketer.
         </li>
         <li>
-          <strong>Alphaa fits</strong> businesses that want blog posts and, on Pro, Google posts, review replies and
+          <strong>Agent Winnie fits</strong> businesses that want blog posts and, on Pro, Google posts, review replies and
           social media in the same weekly approval queue.
         </li>
       </ul>
       <p>
         For the wider field, see our roundup of the <Link href="/blog/best-aeo-tools-2026">best AEO tools in 2026</Link>{" "}
-        and <Link href="/blog/alphaa-vs-profound">Alphaa vs Profound</Link>, another platform aimed at brand teams.
+        and <Link href="/blog/alphaa-vs-profound">Agent Winnie vs Profound</Link>, another platform aimed at brand teams.
       </p>
 
       <h2>What should you check before choosing either one?</h2>
@@ -286,7 +286,7 @@ export function Body() {
           Claude and Perplexity, and note who is named and which pages are cited.
         </li>
         <li>
-          <strong>Count brands and locations.</strong> One location points to Alphaa Starter or Trakkr Growth; nine or
+          <strong>Count brands and locations.</strong> One location points to Agent Winnie Starter or Trakkr Growth; nine or
           more brands is where Trakkr says Scale costs no more than adding brands.
         </li>
         <li>
@@ -299,16 +299,16 @@ export function Body() {
         </li>
       </ol>
       <p>
-        You can do the first step in about a minute with Alphaa&apos;s{" "}
+        You can do the first step in about a minute with Agent Winnie&apos;s{" "}
         <Link href="/start">free 60-second AI check</Link>, which shows what the four assistants say about your
         business before you pay for anything.
       </p>
 
-      <h2>What else do people ask about Alphaa and Trakkr?</h2>
+      <h2>What else do people ask about Agent Winnie and Trakkr?</h2>
 
-      <h3>Is Alphaa a Trakkr alternative?</h3>
+      <h3>Is Agent Winnie a Trakkr alternative?</h3>
       <p>
-        Alphaa is an alternative for local and small businesses that want AI search and everyday marketing handled
+        Agent Winnie is an alternative for local and small businesses that want AI search and everyday marketing handled
         together. For brand teams and agencies that need eight models, daily data and revenue attribution, Trakkr is
         the more direct fit.
       </p>
@@ -316,18 +316,18 @@ export function Body() {
       <h3>Does Trakkr publish changes to my website automatically?</h3>
       <p>
         No, Trakkr says you approve every change before supported fixes ship to WordPress, Shopify, Webflow or a
-        GitHub pull request. Alphaa follows the same rule: nothing goes live on your site without your approval.
+        GitHub pull request. Agent Winnie follows the same rule: nothing goes live on your site without your approval.
       </p>
 
       <h3>Does Trakkr have a free trial?</h3>
       <p>
         Yes, Trakkr&apos;s pricing page offers a 14-day free trial that starts on the Growth plan, as of November
-        2026. Alphaa has no trial and offers a free 60-second AI check at /start instead.
+        2026. Agent Winnie has no trial and offers a free 60-second AI check at /start instead.
       </p>
 
-      <h3>Does Alphaa track Grok, DeepSeek or Google AI Overviews?</h3>
+      <h3>Does Agent Winnie track Grok, DeepSeek or Google AI Overviews?</h3>
       <p>
-        No, Alphaa asks ChatGPT, Gemini, Claude and Perplexity and does not report on Grok, DeepSeek, Meta AI or AI
+        No, Agent Winnie asks ChatGPT, Gemini, Claude and Perplexity and does not report on Grok, DeepSeek, Meta AI or AI
         Overviews as separate engines. If those matter to you, Trakkr covers all of them on every plan.
       </p>
 

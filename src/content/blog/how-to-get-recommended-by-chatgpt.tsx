@@ -151,7 +151,7 @@ export function Body() {
 
       <hr />
       <p>
-        <strong>Not sure how ChatGPT sees you today?</strong> Alphaa checks whether the major AI
+        <strong>Not sure how ChatGPT sees you today?</strong> Agent Winnie checks whether the major AI
         engines surface your business, finds the gaps in your signals, and shows you what to fix
         first.{" "}
         <Link href="/start">Run the free AI check →</Link>

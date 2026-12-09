@@ -3,23 +3,23 @@ import type { PostMeta } from "./types"
 
 export const meta: PostMeta = {
   slug: "alphaa-vs-promptmonitor",
-  title: "Alphaa vs Promptmonitor (2026): Tracker vs AI Agent",
+  title: "Agent Winnie vs Promptmonitor (2026): Tracker vs AI Agent",
   description:
-    "Alphaa vs Promptmonitor compared from each company's own pages: price, prompts, AI models, outreach data and who writes the fixes for a small business.",
+    "Agent Winnie vs Promptmonitor compared from each company's own pages: price, prompts, AI models, outreach data and who writes the fixes for a small business.",
   subtitle:
-    "Promptmonitor is an AI visibility tracker from $39 a month that shows where you are missing and who to contact, while Alphaa is a $299-a-month agent that drafts and publishes the fixes for one business.",
+    "Promptmonitor is an AI visibility tracker from $39 a month that shows where you are missing and who to contact, while Agent Winnie is a $299-a-month agent that drafts and publishes the fixes for one business.",
   date: "2026-11-21",
   updated: "2026-11-21",
   readMins: 8,
   tag: "Comparison",
   kind: "comparison",
-  keyphrase: "alphaa vs promptmonitor",
+  keyphrase: "Agent Winnie vs promptmonitor",
   takeaways: [
     "Promptmonitor lists Starter at $39 a month, Growth at $79 and Pro at $149 when billed monthly, as of November 2026.",
     "Promptmonitor's Starter plan tracks ChatGPT, Gemini and Perplexity; Claude, DeepSeek and the other models start on Growth.",
     "Promptmonitor adds AI crawler logging, cited-source tracking and publisher contact data for outreach.",
-    "Alphaa costs $299, $599 or $999 a month and asks ChatGPT, Gemini, Claude and Perplexity about one business every week.",
-    "Pick Promptmonitor to track many prompts and run outreach yourself; pick Alphaa when nobody has time to make the changes.",
+    "Agent Winnie costs $299, $599 or $999 a month and asks ChatGPT, Gemini, Claude and Perplexity about one business every week.",
+    "Pick Promptmonitor to track many prompts and run outreach yourself; pick Agent Winnie when nobody has time to make the changes.",
   ],
   sources: [
     {
@@ -51,14 +51,14 @@ export function Body() {
   return (
     <div className="article-prose">
       <p>
-        <strong>Short answer:</strong> Alphaa vs Promptmonitor is a choice between a tracking platform and an agent
+        <strong>Short answer:</strong> Agent Winnie vs Promptmonitor is a choice between a tracking platform and an agent
         that does the work. Promptmonitor tracks prompts across up to eight AI models, logs AI crawlers and finds
-        publishers to contact, from $39 a month. Alphaa asks ChatGPT, Gemini, Claude and Perplexity about one business
+        publishers to contact, from $39 a month. Agent Winnie asks ChatGPT, Gemini, Claude and Perplexity about one business
         weekly and drafts the fixes for the owner to approve, from $299.
       </p>
 
       <p>
-        We make Alphaa, so read this with that in mind. Everything said about Promptmonitor comes from its own{" "}
+        We make Agent Winnie, so read this with that in mind. Everything said about Promptmonitor comes from its own{" "}
         <a href="https://promptmonitor.io/pricing" {...ext}>
           pricing page
         </a>{" "}
@@ -70,10 +70,10 @@ export function Body() {
         rather than picking the version that suits us.
       </p>
 
-      <h2>What is the difference between Alphaa and Promptmonitor?</h2>
+      <h2>What is the difference between Agent Winnie and Promptmonitor?</h2>
       <p>
         The core difference is that Promptmonitor measures AI visibility and points you at the sources and people to
-        work on, while Alphaa acts on what it finds and asks the owner to approve each change. Promptmonitor describes
+        work on, while Agent Winnie acts on what it finds and asks the owner to approve each change. Promptmonitor describes
         itself as an AI search monitoring and generative engine optimization platform. Its homepage lists visibility
         tracking, prompt research, AEO content optimization, an AI citation tracker, AI source outreach and AI search
         bot analytics.
@@ -86,17 +86,17 @@ export function Body() {
         changes and conversations.
       </p>
       <p>
-        Alphaa does a narrower job end to end. It asks the four assistants the questions your customers ask, runs a
+        Agent Winnie does a narrower job end to end. It asks the four assistants the questions your customers ask, runs a
         23-point check of what those assistants can read on your site, and then writes the fixes: FAQ pages,
         structured data, an llms.txt file, Google Business Profile posts and review replies. Nothing goes live until
         the owner approves it, and approved changes publish to WordPress, Shopify or Webflow through{" "}
         <Link href="/integrations">its integrations</Link>, or go to your web person as a written change.
       </p>
 
-      <h2>How do Alphaa and Promptmonitor compare side by side?</h2>
+      <h2>How do Agent Winnie and Promptmonitor compare side by side?</h2>
       <p>
         Side by side, Promptmonitor wins on model coverage, prompt volume, multi-site tracking and outreach data, while
-        Alphaa wins on doing the work for an owner who is not a marketer. This table uses only what each company
+        Agent Winnie wins on doing the work for an owner who is not a marketer. This table uses only what each company
         publishes.
       </p>
       <div className="table-wrap">
@@ -105,7 +105,7 @@ export function Body() {
             <tr>
               <th>Feature</th>
               <th>Promptmonitor</th>
-              <th>Alphaa</th>
+              <th>Agent Winnie</th>
             </tr>
           </thead>
           <tbody>
@@ -159,10 +159,10 @@ export function Body() {
       </div>
       <p>Promptmonitor figures are from its own pages as of November 2026 and may change.</p>
 
-      <h2>How much does Promptmonitor cost compared with Alphaa?</h2>
+      <h2>How much does Promptmonitor cost compared with Agent Winnie?</h2>
       <p>
-        Promptmonitor starts lower, at $39 a month billed monthly against Alphaa&apos;s $299, but the two prices buy
-        different things. The Promptmonitor price buys tracking, citation data and contact lists. The Alphaa price
+        Promptmonitor starts lower, at $39 a month billed monthly against Agent Winnie&apos;s $299, but the two prices buy
+        different things. The Promptmonitor price buys tracking, citation data and contact lists. The Agent Winnie price
         buys tracking plus the drafted changes, which is usually the expensive part when you pay a person to do it.
       </p>
       <p>
@@ -178,7 +178,7 @@ export function Body() {
         matters to you, Growth at $79 is the real starting price.
       </p>
       <p>
-        Alphaa is $299 a month for Starter, $599 for Pro and $999 for Growth (early access), month to month, with
+        Agent Winnie is $299 a month for Starter, $599 for Pro and $999 for Growth (early access), month to month, with
         ChatGPT, Gemini, Claude and Perplexity included in each. The full breakdown is on the{" "}
         <Link href="/pricing">pricing page</Link>. To see where these prices sit against tools, agents and agencies
         across the market, read our guide to <Link href="/blog/how-much-does-aeo-cost">how much AEO costs</Link>.
@@ -186,19 +186,19 @@ export function Body() {
 
       <h2>Which AI engines does each tool check?</h2>
       <p>
-        Promptmonitor covers more AI models than Alphaa, while Alphaa checks four assistants and includes all of them
+        Promptmonitor covers more AI models than Agent Winnie, while Agent Winnie checks four assistants and includes all of them
         on every plan. Promptmonitor&apos;s homepage names ChatGPT, Gemini, Claude, Perplexity, DeepSeek and Grok, and
         it also describes tracking in Google AI Overviews and AI Mode. Its pricing page counts eight models in total.
       </p>
       <p>
-        Alphaa asks ChatGPT, Gemini, Claude and Perplexity, the assistants a local customer is most likely to type a
+        Agent Winnie asks ChatGPT, Gemini, Claude and Perplexity, the assistants a local customer is most likely to type a
         question into. It does not report on Google AI Overviews, DeepSeek or Grok as separate engines. Google says in{" "}
         <a href="https://developers.google.com/search/docs/appearance/ai-features" {...ext}>
           AI Features and Your Website
         </a>{" "}
         that there are no additional requirements to appear in AI Overviews or AI Mode beyond normal SEO best
         practice, so the fixes that help the chat assistants overlap heavily with what helps there. Still, if you need
-        a chart for DeepSeek or Grok specifically, Promptmonitor gives you one and Alphaa does not.
+        a chart for DeepSeek or Grok specifically, Promptmonitor gives you one and Agent Winnie does not.
       </p>
 
       <h2>What does AI crawler tracking tell you?</h2>
@@ -214,7 +214,7 @@ export function Body() {
         </a>{" "}
         explains that OAI-SearchBot and GPTBot are controlled separately: a site can allow OAI-SearchBot to appear in
         ChatGPT search results while blocking GPTBot from training use. A crawler log helps you confirm the settings
-        you chose are working. Alphaa reads your robots.txt rules as part of its 23-point check and flags it when an AI
+        you chose are working. Agent Winnie reads your robots.txt rules as part of its 23-point check and flags it when an AI
         bot is blocked, but it does not keep a visit-by-visit log. Our{" "}
         <Link href="/blog/ai-crawlers-robots-txt-guide">guide to AI crawlers and robots.txt</Link> covers the rules
         either way.
@@ -222,7 +222,7 @@ export function Body() {
 
       <h2>Who does the work after the report?</h2>
       <p>
-        With Promptmonitor, your team does the work after the report; with Alphaa, the agent drafts it and you approve
+        With Promptmonitor, your team does the work after the report; with Agent Winnie, the agent drafts it and you approve
         it. This is the question that should decide the purchase, because data alone does not change what an AI
         assistant says about you.
       </p>
@@ -235,16 +235,16 @@ export function Body() {
       </p>
       <p>
         If you have that someone, a content marketer, an SEO or an agency, Promptmonitor is an affordable way to feed
-        them, and the outreach data saves real research time. If you do not, the findings tend to pile up. Alphaa
+        them, and the outreach data saves real research time. If you do not, the findings tend to pile up. Agent Winnie
         exists for the second situation. It drafts the change, shows it to the owner in plain English, and publishes
         it once approved. It cannot edit an AI model, and it does not promise any particular result. It changes the
         public facts the engines read.
       </p>
 
-      <h2>Who should choose Promptmonitor, and who should choose Alphaa?</h2>
+      <h2>Who should choose Promptmonitor, and who should choose Agent Winnie?</h2>
       <p>
         Choose Promptmonitor if you are a marketer or agency who wants to track many prompts, models and sites and act
-        on the findings yourself; choose Alphaa if you are one business with no time to turn findings into changes.
+        on the findings yourself; choose Agent Winnie if you are one business with no time to turn findings into changes.
         These are the situations where each fits.
       </p>
       <ul>
@@ -256,18 +256,18 @@ export function Body() {
           <strong>Promptmonitor fits</strong> teams that want a visit log of AI crawlers on their own site.
         </li>
         <li>
-          <strong>Alphaa fits</strong> owners of clinics, trades, shops and other local or small businesses who want
+          <strong>Agent Winnie fits</strong> owners of clinics, trades, shops and other local or small businesses who want
           the fixes written and published, not listed.
         </li>
         <li>
-          <strong>Alphaa fits</strong> businesses that want review replies, Google Business Profile posts and website
+          <strong>Agent Winnie fits</strong> businesses that want review replies, Google Business Profile posts and website
           fixes handled in one place.
         </li>
       </ul>
       <p>
         Some teams use both: a tracker for broad reporting and an agent for one priority location. For more options,
         our roundup of the <Link href="/blog/best-aeo-tools-2026">best AEO tools in 2026</Link> compares the wider
-        field, and <Link href="/blog/alphaa-vs-otterly-ai">Alphaa vs Otterly AI</Link> covers another low-cost
+        field, and <Link href="/blog/alphaa-vs-otterly-ai">Agent Winnie vs Otterly AI</Link> covers another low-cost
         tracker.
       </p>
 
@@ -295,16 +295,16 @@ export function Body() {
         </li>
       </ol>
       <p>
-        You can do the first step in about a minute with Alphaa&apos;s{" "}
+        You can do the first step in about a minute with Agent Winnie&apos;s{" "}
         <Link href="/start">free 60-second AI check</Link>, which shows what the four assistants say about your
         business before you pay for anything.
       </p>
 
-      <h2>What else do people ask about Alphaa and Promptmonitor?</h2>
+      <h2>What else do people ask about Agent Winnie and Promptmonitor?</h2>
 
-      <h3>Is Alphaa a Promptmonitor alternative?</h3>
+      <h3>Is Agent Winnie a Promptmonitor alternative?</h3>
       <p>
-        Alphaa is an alternative for businesses that want AI visibility work done rather than measured. For marketers
+        Agent Winnie is an alternative for businesses that want AI visibility work done rather than measured. For marketers
         who mainly want affordable tracking across many models, sites and prompts, Promptmonitor remains the more
         direct fit.
       </p>
@@ -322,16 +322,16 @@ export function Body() {
         Claude, DeepSeek and the other models come with Growth at $79 a month.
       </p>
 
-      <h3>Does Alphaa track DeepSeek, Grok or Google AI Overviews?</h3>
+      <h3>Does Agent Winnie track DeepSeek, Grok or Google AI Overviews?</h3>
       <p>
-        No, Alphaa asks ChatGPT, Gemini, Claude and Perplexity and does not report on DeepSeek, Grok or AI Overviews as
+        No, Agent Winnie asks ChatGPT, Gemini, Claude and Perplexity and does not report on DeepSeek, Grok or AI Overviews as
         separate engines. If those are your priority, a tracker such as Promptmonitor covers them.
       </p>
 
       <h3>Can either tool guarantee that ChatGPT will recommend me?</h3>
       <p>
         No, neither tool can guarantee a recommendation, because nobody outside the AI companies controls what a model
-        says. Both can show you the gap, and Alphaa also writes the public changes most likely to close it.
+        says. Both can show you the gap, and Agent Winnie also writes the public changes most likely to close it.
       </p>
     </div>
   )

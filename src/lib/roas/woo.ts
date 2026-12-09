@@ -1,4 +1,4 @@
-// WooCommerce orders through the Alphaa WordPress plugin (1.6.0+ "orders" route): order totals,
+// WooCommerce orders through the Agent Winnie WordPress plugin (1.6.0+ "orders" route): order totals,
 // dates and ad attribution only (click ids / UTM the plugin saved at checkout, or WooCommerce's own
 // order attribution). Never names, emails, addresses or line items.
 import type { AgentSettings } from "@/lib/agent/settings"

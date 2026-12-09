@@ -59,7 +59,7 @@ async function steps(user: User, s: AgentSettings): Promise<Step[]> {
     growth ? adsConnected(user.id) : Promise.resolve(false),
   ])
   const st = s.setup ?? {}
-  // A custom site with the Alphaa script live counts too (lib/connector/script.ts).
+  // A custom site with the Agent Winnie script live counts too (lib/connector/script.ts).
   const site = !!(s.wp || s.site?.platform || s.tagSeen || s.tagCheck?.inHtml)
   const anyApp = PROVIDERS.some(providerConfigured)
   const t = s.tracking

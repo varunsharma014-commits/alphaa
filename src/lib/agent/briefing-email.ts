@@ -60,7 +60,7 @@ export async function briefingEmailProps(userId: string, firstName: string | nul
     : null
   const result = [
     v && v.total > 0 ? `${v.total} ${v.total === 1 ? "person" : "people"} found you through AI in the last 30 days${v.prev !== null && v.total > v.prev ? `, up ${v.total - v.prev} from the month before` : ""}.` : null,
-    hero?.value && hero.paysFor && hero.paysFor >= 1 ? `One new customer is worth about $${hero.value.amount.toLocaleString("en-US")} to you, so just one pays for ${hero.paysFor > 24 ? "Alphaa for years" : hero.paysFor === 1 ? "a month of Alphaa" : `${hero.paysFor} months of Alphaa`}.` : null,
+    hero?.value && hero.paysFor && hero.paysFor >= 1 ? `One new customer is worth about $${hero.value.amount.toLocaleString("en-US")} to you, so just one pays for ${hero.paysFor > 24 ? "Agent Winnie for years" : hero.paysFor === 1 ? "a month of Agent Winnie" : `${hero.paysFor} months of Agent Winnie`}.` : null,
     roas,
   ].filter(Boolean).join(" ") || null
   return {
@@ -87,7 +87,7 @@ export async function briefingEmailProps(userId: string, firstName: string | nul
           text: it.text,
           approveUrl: it.text && (!member || member.canApprove) ? approveUrl(userId, it.kind, it.id, member?.id) : null,
           openUrl: dashboardUrl,
-          openLabel: "Open Alphaa",
+          openLabel: "Open Agent Winnie",
         }
       }
       if (it.kind === "connect") return { title: it.title, text: it.text, openUrl: `${base()}${it.href}`, openLabel: it.cta }
@@ -99,7 +99,7 @@ export async function briefingEmailProps(userId: string, firstName: string | nul
       approveUrl: mayApprove ? approveUrl(userId, x.kind, x.id, member?.id) : null,
       approveLabel: x.kind === "email" ? "Put it in my email platform" : "Approve it",
       openUrl: `${base()}/dashboard/${x.kind === "email" ? "email" : "social"}`,
-      openLabel: "Open Alphaa",
+      openLabel: "Open Agent Winnie",
     }))],
     ledger: b.ledger.map((l) => ({ day: weekday(l.at), text: l.text })),
     dashboardUrl,

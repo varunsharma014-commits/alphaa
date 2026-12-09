@@ -1,4 +1,4 @@
-// Social accounts the agent posts to, through Alphaa's own app on each platform.
+// Social accounts the agent posts to, through Agent Winnie's own app on each platform.
 // Each platform needs its app credentials in env; without them the connect button says
 // "coming soon". Meta (Facebook Pages + Instagram), LinkedIn, TikTok and X.
 export type SocialPlatform = "facebook" | "instagram" | "linkedin" | "tiktok" | "x"

@@ -37,7 +37,7 @@ export function Body() {
     <div className="article-prose">
       <p>
         <em>
-          By the Alphaa team — we build an AI agent that checks what ChatGPT, Gemini, Claude and Perplexity say
+          By the Agent Winnie team — we build an AI agent that checks what ChatGPT, Gemini, Claude and Perplexity say
           about local businesses. Last updated 6 October 2026.
         </em>
       </p>
@@ -287,7 +287,7 @@ export function Body() {
         </li>
       </ol>
       <p>
-        If you would rather have this checked and written for you, Alphaa runs a 23-point check on what the
+        If you would rather have this checked and written for you, Agent Winnie runs a 23-point check on what the
         assistants can read on your site, asks the four engines about you weekly, drafts the pages and structured
         data, and publishes once you approve, through <Link href="/integrations">WordPress, Shopify or Webflow</Link>{" "}
         or by sending the change to your web person. Start with the{" "}

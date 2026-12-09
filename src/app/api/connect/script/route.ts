@@ -10,7 +10,7 @@ import { requireCan } from "@/lib/team/actor"
 import { latestPayoffs, startPayoff } from "@/lib/agent/payoff"
 import { track } from "@/lib/track"
 
-// The Alphaa script for custom sites (lib/connector/script.ts).
+// The Agent Winnie script for custom sites (lib/connector/script.ts).
 // GET = the one line to paste + whether it has been seen. POST = "Check it's installed"; the
 // first time it is found, I check the site and line up the first fix (the site payoff,
 // lib/agent/payoff.ts), and `payoff: true` tells the page to show that result.

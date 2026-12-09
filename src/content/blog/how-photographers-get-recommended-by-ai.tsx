@@ -241,9 +241,9 @@ export function Body() {
         a complete profile and specific reviews make you easier to find, but nobody can guarantee when.
       </p>
 
-      <h3>Can Alphaa do this work for a photography business?</h3>
+      <h3>Can Agent Winnie do this work for a photography business?</h3>
       <p>
-        Yes, Alphaa checks what ChatGPT, Gemini, Claude and Perplexity say about you weekly and drafts page fixes,
+        Yes, Agent Winnie checks what ChatGPT, Gemini, Claude and Perplexity say about you weekly and drafts page fixes,
         Google posts and review replies for your approval, from $299 a month (Google posts and review replies on Pro). It works with WordPress, Shopify and
         Webflow.
       </p>

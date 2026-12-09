@@ -1,17 +1,17 @@
-# Alphaa
+# Agent Winnie
 
-> Alphaa is an AI marketing agent for small businesses. It runs the marketing every week, in the owner's own voice and brand colours: website fixes so AI assistants (ChatGPT, Gemini, Claude, Perplexity) and Google can recommend the business and blog posts that answer what customers ask on every plan; on the Pro plan also Google posts, review replies, social media posts with branded images, ready to publish in one tap, customer emails (Alphaa writes them and puts them in the business’s own email platform, such as Klaviyo, Mailchimp or Brevo, ready to send; it does not send email itself) and lead tracking. Google and Meta ads management is on the Growth plan, in early access until Google and Meta approve Alphaa's access. The owner can say "run my marketing for this week" by typing or out loud, approves anything public with one tap, or lets the agent run on its own. From $299 a month.
+> Agent Winnie is an AI marketing agent for small businesses. It runs the marketing every week, in the owner's own voice and brand colours: website fixes so AI assistants (ChatGPT, Gemini, Claude, Perplexity) and Google can recommend the business and blog posts that answer what customers ask on every plan; on the Pro plan also Google posts, review replies, social media posts with branded images, ready to publish in one tap, customer emails (Agent Winnie writes them and puts them in the business’s own email platform, such as Klaviyo, Mailchimp or Brevo, ready to send; it does not send email itself) and lead tracking. Google and Meta ads management is on the Growth plan, in early access until Google and Meta approve Agent Winnie's access. The owner can say "run my marketing for this week" by typing or out loud, approves anything public with one tap, or lets the agent run on its own. From $299 a month.
 
 ## Key facts
 
 - Price: three plans, 15% off billed yearly. Starter $299/month ($254/month billed yearly): AI search (AEO) only: weekly checks of what ChatGPT, Gemini, Claude and Perplexity say, website fixes, 4 blog posts a month. Pro $599/month ($509/month billed yearly): everything except ads: adds social media posts, Google posts, review replies, customer emails written for the business’s own email platform, lead tracking, more posts, up to 3 locations and auto-approve. Growth $999/month ($849/month billed yearly, early access) adds Google or Meta ads management for 1 ad account, +$200/month per additional ad account (Google or Meta); ad spend is paid to Google and Meta directly.
 - Services: social media management, ads management, SEO and AI search (AEO), blog and content writing, email marketing. One agent does all of them.
-- Local prices (charged in local currency; Starter / Pro / Growth a month): UK £239 / £479 / £799 (alphaa.app/uk); Germany, France and Italy 299 € / 599 € / 999 € (alphaa.app/de, /fr, /it); UAE AED 1,109 / 2,219 / 3,699 (alphaa.app/ae). US, Canada and everywhere else: $299 / $599 / $999 USD. Business customers only; Alphaa is not VAT-registered and adds no VAT.
-- 90-day AI Visibility Guarantee: if AI (ChatGPT, Gemini, Claude, Perplexity) names the business in fewer than 1 in 10 of the answers Alphaa checks over the first 90 days on a paid plan, the next month is free (credited automatically, once per customer; every customer gets a 90-day report either way).
+- Local prices (charged in local currency; Starter / Pro / Growth a month): UK £239 / £479 / £799 (alphaa.app/uk); Germany, France and Italy 299 € / 599 € / 999 € (alphaa.app/de, /fr, /it); UAE AED 1,109 / 2,219 / 3,699 (alphaa.app/ae). US, Canada and everywhere else: $299 / $599 / $999 USD. Business customers only; Agent Winnie is not VAT-registered and adds no VAT.
+- 90-day AI Visibility Guarantee: if AI (ChatGPT, Gemini, Claude, Perplexity) names the business in fewer than 1 in 10 of the answers Agent Winnie checks over the first 90 days on a paid plan, the next month is free (credited automatically, once per customer; every customer gets a 90-day report either way).
 - Month to month. No contract, no exit fees, cancel online in a minute. There is no free trial. The free check below is how you see what you'd get.
 - No technical skills needed: the agent does the work, the owner approves.
 - Built for local businesses (dentists, plumbers, restaurants, lawyers, clinics) in the US, Canada, the UK, Germany, France, Italy and the UAE, and also works for online businesses.
-- Agencies usually quote small businesses $500 to $3,000 a month per service (social media, local SEO, email) and $500 to $2,500 a month for ads management on top of ad spend, according to 2026 pricing guides. Alphaa does all of them from one plan.
+- Agencies usually quote small businesses $500 to $3,000 a month per service (social media, local SEO, email) and $500 to $2,500 a month for ads management on top of ad spend, according to 2026 pricing guides. Agent Winnie does all of them from one plan.
 
 ## Start
 
@@ -26,9 +26,9 @@
   - [Ads management](https://alphaa.app/services/ads-management): tracking, Google and Meta campaigns and weekly tuning, never above your budget, no cut of ad spend (Growth, early access).
   - [SEO and AI search](https://alphaa.app/services/ai-search-optimization): get recommended by ChatGPT, Gemini, Claude and Perplexity and show up on Google (from $299).
   - [Blog and content writing](https://alphaa.app/services/content-writing): posts that answer what customers search for, published to your site (from $299).
-  - [Email marketing](https://alphaa.app/services/email-marketing): emails that bring past customers back, written by Alphaa and put in the business’s own email platform ready to send (Pro and Growth).
+  - [Email marketing](https://alphaa.app/services/email-marketing): emails that bring past customers back, written by Agent Winnie and put in the business’s own email platform ready to send (Pro and Growth).
 - [How it works](https://alphaa.app/how-it-works): Step by step.
-- [About](https://alphaa.app/about): Who Alphaa is, what it does, contact details.
+- [About](https://alphaa.app/about): Who Agent Winnie is, what it does, contact details.
 - [Pricing](https://alphaa.app/pricing): Starter $299/month (AI search), Pro $599/month (everything except ads), Growth $999/month (adds ads for 1 ad account, early access). 15% off billed yearly. Month to month.
 - [Blog](https://alphaa.app/blog): Plain-English marketing guides for small businesses: Google, AI search, social media, ads and email.
 - [Integrations](https://alphaa.app/integrations): WordPress, Shopify and Webflow today; Wix coming soon.
@@ -47,24 +47,24 @@
 Side-by-side comparison pages, each with a short answer, a feature table, where the other option is better, sources and an FAQ. Competitor details checked September 25, 2026.
 
 - [All comparisons](https://alphaa.app/compare)
-- [Alphaa vs. an SEO agency](https://alphaa.app/compare/alphaa-vs-seo-agency): an agency retainer (often $1,000+ a month, for example) on contract, mostly for Google, vs. $299/month ($3,588/yr) month to month for AI answers.
-- [Alphaa vs. a freelance SEO](https://alphaa.app/compare/alphaa-vs-freelance-seo): a freelancer's hours (~$1,348/month average per Ahrefs) vs. an agent that works every week.
+- [Agent Winnie vs. an SEO agency](https://alphaa.app/compare/alphaa-vs-seo-agency): an agency retainer (often $1,000+ a month, for example) on contract, mostly for Google, vs. $299/month ($3,588/yr) month to month for AI answers.
+- [Agent Winnie vs. a freelance SEO](https://alphaa.app/compare/alphaa-vs-freelance-seo): a freelancer's hours (~$1,348/month average per Ahrefs) vs. an agent that works every week.
 - [SEO vs. AEO](https://alphaa.app/compare/seo-vs-aeo): ranking in a list of links vs. being named in the AI answer.
 - [Local SEO vs. GEO](https://alphaa.app/compare/local-seo-vs-geo): the Google Map Pack vs. AI-written local recommendations.
-- [Alphaa vs. Peec AI](https://alphaa.app/compare/peec-ai): an AI-search analytics dashboard for marketing teams vs. an agent that fixes it for a local business.
-- [Alphaa vs. Otterly.AI](https://alphaa.app/compare/otterly-ai): AI-search monitoring and GEO audits vs. an agent that publishes the fixes.
-- [Alphaa vs. BabyLoveGrowth](https://alphaa.app/compare/babylovegrowth): a high-volume content and link-exchange autopilot vs. a local AI-visibility agent with approvals and undo.
-- [Alphaa vs. Semrush](https://alphaa.app/compare/alphaa-vs-semrush): a research and reporting suite for marketers vs. an agent that does the work for an owner.
-- [Alphaa vs. Ahrefs](https://alphaa.app/compare/alphaa-vs-ahrefs): SEO research and Brand Radar AI mentions vs. done-for-you AI visibility.
-- [Alphaa vs. Yext](https://alphaa.app/compare/alphaa-vs-yext): enterprise listings across 200+ publishers vs. AI answers for 1–3 locations.
-- [Alphaa vs. BrightLocal](https://alphaa.app/compare/alphaa-vs-brightlocal): local SEO toolkit for agencies vs. an agent for owners.
-- [Alphaa vs. Whitespark](https://alphaa.app/compare/alphaa-vs-whitespark): citations and rank tracking vs. AI answers.
+- [Agent Winnie vs. Peec AI](https://alphaa.app/compare/peec-ai): an AI-search analytics dashboard for marketing teams vs. an agent that fixes it for a local business.
+- [Agent Winnie vs. Otterly.AI](https://alphaa.app/compare/otterly-ai): AI-search monitoring and GEO audits vs. an agent that publishes the fixes.
+- [Agent Winnie vs. BabyLoveGrowth](https://alphaa.app/compare/babylovegrowth): a high-volume content and link-exchange autopilot vs. a local AI-visibility agent with approvals and undo.
+- [Agent Winnie vs. Semrush](https://alphaa.app/compare/alphaa-vs-semrush): a research and reporting suite for marketers vs. an agent that does the work for an owner.
+- [Agent Winnie vs. Ahrefs](https://alphaa.app/compare/alphaa-vs-ahrefs): SEO research and Brand Radar AI mentions vs. done-for-you AI visibility.
+- [Agent Winnie vs. Yext](https://alphaa.app/compare/alphaa-vs-yext): enterprise listings across 200+ publishers vs. AI answers for 1–3 locations.
+- [Agent Winnie vs. BrightLocal](https://alphaa.app/compare/alphaa-vs-brightlocal): local SEO toolkit for agencies vs. an agent for owners.
+- [Agent Winnie vs. Whitespark](https://alphaa.app/compare/alphaa-vs-whitespark): citations and rank tracking vs. AI answers.
 
 Long-form comparison guides:
 
-- [Alphaa vs. a traditional SEO agency](https://alphaa.app/blog/alphaa-vs-seo-agencies): what an agency retainer (often $1,000+ a month, for example) buys versus an AI agent at $299/month.
-- [Alphaa vs. Yext](https://alphaa.app/blog/alphaa-vs-yext): managing listings vs. managing AI answers.
-- [Alphaa vs. BrightLocal](https://alphaa.app/blog/alphaa-vs-brightlocal): local SEO toolkit vs. an AI agent that does the work.
+- [Agent Winnie vs. a traditional SEO agency](https://alphaa.app/blog/alphaa-vs-seo-agencies): what an agency retainer (often $1,000+ a month, for example) buys versus an AI agent at $299/month.
+- [Agent Winnie vs. Yext](https://alphaa.app/blog/alphaa-vs-yext): managing listings vs. managing AI answers.
+- [Agent Winnie vs. BrightLocal](https://alphaa.app/blog/alphaa-vs-brightlocal): local SEO toolkit vs. an AI agent that does the work.
 - [SEO vs. AEO vs. GEO](https://alphaa.app/blog/seo-vs-aeo-vs-geo): the differences and which gets a local business customers.
 - [ChatGPT vs. Gemini vs. Perplexity vs. Claude for local search](https://alphaa.app/blog/chatgpt-vs-gemini-vs-perplexity-local-search): where each gets local recommendations.
 - [Best AI agent tools for local business marketing (2026)](https://alphaa.app/blog/ai-agent-tools-local-business-marketing)
@@ -94,7 +94,7 @@ Long-form comparison guides:
 Connect a website once and the agent publishes the changes you approve (or, on Pro, blog posts automatically with Autopilot). Every change has Undo.
 
 - [All integrations](https://alphaa.app/integrations)
-- [WordPress](https://alphaa.app/integrations/wordpress): free Alphaa Connector plugin. Publishes FAQ pages and blog posts, updates page titles and meta descriptions (works with Yoast and Rank Math), adds LocalBusiness structured data, llms.txt and AI-crawler robots.txt rules, and pings Bing via IndexNow.
+- [WordPress](https://alphaa.app/integrations/wordpress): free Agent Winnie Connector plugin. Publishes FAQ pages and blog posts, updates page titles and meta descriptions (works with Yoast and Rank Math), adds LocalBusiness structured data, llms.txt and AI-crawler robots.txt rules, and pings Bing via IndexNow.
 - [Shopify](https://alphaa.app/integrations/shopify): one-click app with read_content and write_content only. Publishes blog posts and pages and updates their search titles and descriptions. It cannot edit theme files or robots.txt, and has no access to orders, customers or products.
 - [Webflow](https://alphaa.app/integrations/webflow): one-click app with CMS read/write, Pages read/write and Sites read. Publishes blog posts to a CMS collection and updates page SEO titles and descriptions (live after the owner's next Webflow publish).
 - [Wix](https://alphaa.app/integrations/wix): coming soon. Today the agent emails the owner's web person the exact change.
@@ -102,7 +102,7 @@ Connect a website once and the agent publishes the changes you approve (or, on P
 
 ## How it works
 
-AI assistants answer from what they've indexed plus live web search. They favour businesses whose facts are clear, consistent and easy to cite across the web. Alphaa improves those public signals. It cannot edit an AI model directly, and it does not guarantee rankings or timelines.
+AI assistants answer from what they've indexed plus live web search. They favour businesses whose facts are clear, consistent and easy to cite across the web. Agent Winnie improves those public signals. It cannot edit an AI model directly, and it does not guarantee rankings or timelines.
 
 ## Contact
 

@@ -2,7 +2,7 @@ import { auth } from "@/lib/auth"
 import { db } from "@/lib/db"
 import { usageCtx } from "@/lib/usage"
 
-/** Signed-in Alphaa user for an API route, or null. */
+/** Signed-in Agent Winnie user for an API route, or null. */
 export async function currentUser() {
   const usage = usageCtx() // before any await, so the caller sees it (lib/usage.ts)
   const { userId: clerkId } = await auth()

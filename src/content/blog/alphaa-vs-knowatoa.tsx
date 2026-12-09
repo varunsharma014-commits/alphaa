@@ -3,23 +3,23 @@ import type { PostMeta } from "./types"
 
 export const meta: PostMeta = {
   slug: "alphaa-vs-knowatoa",
-  title: "Alphaa vs Knowatoa (2026): AI Visibility Tools Compared",
+  title: "Agent Winnie vs Knowatoa (2026): AI Visibility Tools Compared",
   description:
-    "Alphaa vs Knowatoa from their own pages: AI engines tracked, plans from $59 and $299, content agents, publishing and which kind of business each one fits best.",
+    "Agent Winnie vs Knowatoa from their own pages: AI engines tracked, plans from $59 and $299, content agents, publishing and which kind of business each one fits best.",
   subtitle:
-    "Knowatoa is an AI search monitoring platform from $59 a month that tracks up to seven AI services for brands and agencies, while Alphaa is a $299-a-month agent that checks four AI assistants weekly for one business and drafts the fixes for approval.",
+    "Knowatoa is an AI search monitoring platform from $59 a month that tracks up to seven AI services for brands and agencies, while Agent Winnie is a $299-a-month agent that checks four AI assistants weekly for one business and drafts the fixes for approval.",
   date: "2026-11-20",
   updated: "2026-11-20",
   readMins: 7,
   tag: "Comparison",
   kind: "comparison",
-  keyphrase: "alphaa vs knowatoa",
+  keyphrase: "Agent Winnie vs knowatoa",
   takeaways: [
     "Knowatoa lists Starter at $59 a month, Growth at $199 a month and custom Enterprise pricing, with a free trial, as of November 2026.",
     "Knowatoa Starter covers ChatGPT, AI Overviews and AI Mode; Growth and Enterprise cover all seven services it monitors.",
     "Knowatoa shares one question limit across unlimited sites on an account, which suits agencies and multi-brand teams.",
-    "Alphaa costs $299, $599 or $999 a month and asks ChatGPT, Gemini, Claude and Perplexity weekly about one business.",
-    "Knowatoa suits marketers who want broad monitoring data; Alphaa suits owners who want the fixes written and approved.",
+    "Agent Winnie costs $299, $599 or $999 a month and asks ChatGPT, Gemini, Claude and Perplexity weekly about one business.",
+    "Knowatoa suits marketers who want broad monitoring data; Agent Winnie suits owners who want the fixes written and approved.",
   ],
   sources: [
     { title: "Pricing - Knowatoa", publisher: "Knowatoa", url: "https://knowatoa.com/pricing" },
@@ -39,14 +39,14 @@ export function Body() {
   return (
     <div className="article-prose">
       <p>
-        <strong>Short answer:</strong> Alphaa vs Knowatoa comes down to monitoring breadth versus done-for-you fixes.
+        <strong>Short answer:</strong> Agent Winnie vs Knowatoa comes down to monitoring breadth versus done-for-you fixes.
         Knowatoa is an AI search monitoring platform from $59 a month that tracks up to seven AI services across
-        unlimited sites. Alphaa is a $299-a-month agent that checks ChatGPT, Gemini, Claude and Perplexity weekly for one
+        unlimited sites. Agent Winnie is a $299-a-month agent that checks ChatGPT, Gemini, Claude and Perplexity weekly for one
         business and drafts fixes for the owner to approve.
       </p>
 
       <p>
-        We make Alphaa, so read this with that in mind. Everything said about Knowatoa comes from its own{" "}
+        We make Agent Winnie, so read this with that in mind. Everything said about Knowatoa comes from its own{" "}
         <a href="https://knowatoa.com/pricing" {...ext}>
           pricing page
         </a>
@@ -61,10 +61,10 @@ export function Body() {
         , as of November 2026. Prices and plans change, so check those pages before you buy.
       </p>
 
-      <h2>What is the difference between Alphaa and Knowatoa?</h2>
+      <h2>What is the difference between Agent Winnie and Knowatoa?</h2>
       <p>
         The main difference is that Knowatoa is built to monitor how AI search talks about a brand across many
-        services and sites, while Alphaa is built to turn what four assistants say about one business into specific
+        services and sites, while Agent Winnie is built to turn what four assistants say about one business into specific
         changes and draft them. Knowatoa describes itself as AI search visibility monitoring and optimization. Its
         features page lists visibility and share-of-voice tracking, competitor analysis, citation tracking, sentiment
         and accuracy monitoring, location targeting, suggested questions and recommendations.
@@ -75,14 +75,14 @@ export function Body() {
         features page lists AI article generation with CMS publishing, plus draft posts for LinkedIn and Bluesky.
       </p>
       <p>
-        Alphaa starts from one business&apos;s point of view, usually a local or small business. Each week it asks the
+        Agent Winnie starts from one business&apos;s point of view, usually a local or small business. Each week it asks the
         four assistants the questions your customers ask, runs a 23-point check of what they can read on your site, and
         writes the changes most likely to help: FAQ answers, structured data, an llms.txt file, service pages, Google
         Business Profile posts and review replies. Nothing goes live until the owner approves it. Approved changes
-        publish to WordPress, Shopify or Webflow through <Link href="/integrations">Alphaa&apos;s integrations</Link>.
+        publish to WordPress, Shopify or Webflow through <Link href="/integrations">Agent Winnie&apos;s integrations</Link>.
       </p>
 
-      <h2>How do Alphaa and Knowatoa compare side by side?</h2>
+      <h2>How do Agent Winnie and Knowatoa compare side by side?</h2>
       <p>
         Side by side, the two overlap on tracking AI answers and drafting content, and differ on engines covered, how
         many sites they handle and who the product is designed for. The table uses Knowatoa&apos;s published plans as of
@@ -94,7 +94,7 @@ export function Body() {
             <tr>
               <th>Feature</th>
               <th>Knowatoa</th>
-              <th>Alphaa</th>
+              <th>Agent Winnie</th>
             </tr>
           </thead>
           <tbody>
@@ -149,20 +149,20 @@ export function Body() {
 
       <h2>Which AI engines does each tool track?</h2>
       <p>
-        Knowatoa tracks up to seven AI services, and Alphaa tracks four. Knowatoa&apos;s features page lists Google AI
+        Knowatoa tracks up to seven AI services, and Agent Winnie tracks four. Knowatoa&apos;s features page lists Google AI
         Overviews, Google AI Mode, ChatGPT, Claude, Gemini, Meta AI and Perplexity. Its pricing page puts ChatGPT, AI
         Overviews and AI Mode on Starter, and all seven on Growth and Enterprise. Knowatoa says it queries the default,
         most popular model each service offers, because that is what most people use.
       </p>
       <p>
-        Alphaa asks ChatGPT, Gemini, Claude and Perplexity on every plan. It does not track Google AI Overviews, AI Mode
+        Agent Winnie asks ChatGPT, Gemini, Claude and Perplexity on every plan. It does not track Google AI Overviews, AI Mode
         or Meta AI, so if Google&apos;s AI features are your main concern, Knowatoa covers more of that surface. Our
         guides on <Link href="/blog/how-google-ai-overviews-choose-sources">how AI Overviews choose sources</Link> and{" "}
         <Link href="/blog/how-to-show-up-in-google-ai-mode">showing up in Google AI Mode</Link> cover what you can do
         there either way.
       </p>
 
-      <h2>How much does Knowatoa cost compared with Alphaa?</h2>
+      <h2>How much does Knowatoa cost compared with Agent Winnie?</h2>
       <p>
         Knowatoa costs $59 a month for Starter and $199 a month for Growth, with Enterprise priced on request, as of
         November 2026. Its pricing page says prices are in US dollars, you can cancel anytime and annual pricing is
@@ -171,14 +171,14 @@ export function Body() {
         calculator.
       </p>
       <p>
-        Alphaa is $299 a month for Starter, $599 for Pro and $999 for Growth (early access), month to month, with all
+        Agent Winnie is $299 a month for Starter, $599 for Pro and $999 for Growth (early access), month to month, with all
         four assistants checked weekly on every plan. There is no free trial; the{" "}
         <Link href="/start">free 60-second AI check</Link> shows what the assistants say about you before you pay. Full
         plan details are on the <Link href="/pricing">pricing page</Link>.
       </p>
       <p>
-        On price alone, Knowatoa Starter is cheaper than Alphaa Starter. The comparison that matters is what you get
-        for the money: Knowatoa&apos;s lower tiers buy monitoring data and drafts, while Alphaa&apos;s price includes the
+        On price alone, Knowatoa Starter is cheaper than Agent Winnie Starter. The comparison that matters is what you get
+        for the money: Knowatoa&apos;s lower tiers buy monitoring data and drafts, while Agent Winnie&apos;s price includes the
         site fixes, local profile work and publishing for one business.
       </p>
 
@@ -194,16 +194,16 @@ export function Body() {
         onboarding.
       </p>
       <p>
-        Alphaa is priced per business: Starter covers one location and Pro covers up to three. That keeps it simple for
+        Agent Winnie is priced per business: Starter covers one location and Pro covers up to three. That keeps it simple for
         an owner, but an agency running dozens of client brands would likely find Knowatoa&apos;s account model easier to
         manage. Our roundup of <Link href="/blog/best-aeo-software-small-business">AEO software for small businesses</Link>{" "}
         lists other options in both camps.
       </p>
 
-      <h2>Who should choose Knowatoa and who should choose Alphaa?</h2>
+      <h2>Who should choose Knowatoa and who should choose Agent Winnie?</h2>
       <p>
         Choose Knowatoa if you are a marketer, SaaS team or agency that wants broad AI search monitoring data and is
-        happy to act on it yourself. Choose Alphaa if you own or run a small or local business and want an agent to find
+        happy to act on it yourself. Choose Agent Winnie if you own or run a small or local business and want an agent to find
         the gaps, write the fixes and publish them once you approve.
       </p>
       <ul>
@@ -212,7 +212,7 @@ export function Body() {
           brands on one account, multiple languages and locations, or data piped into Looker Studio, an API or MCP.
         </li>
         <li>
-          <strong>Alphaa fits</strong> owners who want ChatGPT, Gemini, Claude and Perplexity checked weekly for one
+          <strong>Agent Winnie fits</strong> owners who want ChatGPT, Gemini, Claude and Perplexity checked weekly for one
           business, with service pages, FAQ answers, structured data, Google Business Profile posts and review replies
           drafted and published after approval.
         </li>
@@ -236,12 +236,12 @@ export function Body() {
         visibility</Link> covers what to track over time.
       </p>
 
-      <h2>What else do people ask about Alphaa and Knowatoa?</h2>
+      <h2>What else do people ask about Agent Winnie and Knowatoa?</h2>
 
-      <h3>Is Knowatoa cheaper than Alphaa?</h3>
+      <h3>Is Knowatoa cheaper than Agent Winnie?</h3>
       <p>
-        Yes, at the entry level: Knowatoa Starter is $59 a month and Alphaa Starter is $299 a month, as of November 2026.
-        Knowatoa Starter covers three AI services and monitoring tools, while Alphaa Starter includes four assistants
+        Yes, at the entry level: Knowatoa Starter is $59 a month and Agent Winnie Starter is $299 a month, as of November 2026.
+        Knowatoa Starter covers three AI services and monitoring tools, while Agent Winnie Starter includes four assistants
         plus drafted fixes and publishing for one business.
       </p>
 
@@ -251,9 +251,9 @@ export function Body() {
         Perplexity. The Starter plan covers ChatGPT, Google AI Overviews and Google AI Mode.
       </p>
 
-      <h3>Does Alphaa track Google AI Overviews?</h3>
+      <h3>Does Agent Winnie track Google AI Overviews?</h3>
       <p>
-        No, Alphaa asks ChatGPT, Gemini, Claude and Perplexity and does not track Google AI Overviews or AI Mode. Many of
+        No, Agent Winnie asks ChatGPT, Gemini, Claude and Perplexity and does not track Google AI Overviews or AI Mode. Many of
         the fixes it drafts, such as clear service pages and structured data, are the same ones Google&apos;s AI features
         rely on.
       </p>
@@ -261,7 +261,7 @@ export function Body() {
       <h3>Can Knowatoa publish content to my website?</h3>
       <p>
         Yes, Knowatoa&apos;s features page lists AI article generation with CMS publishing, and its homepage shows drafts
-        you can review and approve or set to auto-approve. Alphaa publishes approved changes to WordPress, Shopify or
+        you can review and approve or set to auto-approve. Agent Winnie publishes approved changes to WordPress, Shopify or
         Webflow, and every change waits for the owner.
       </p>
 

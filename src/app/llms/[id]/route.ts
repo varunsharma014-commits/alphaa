@@ -4,7 +4,7 @@ import { generateLlmsTxt } from "@/lib/llms-txt"
 export const dynamic = "force-dynamic"
 
 // Public route — no auth, like robots.txt. Serves the generated llms.txt for a
-// given user id as plain text. alphaa hosts this; users can optionally point
+// given user id as plain text. Agent Winnie hosts this; users can optionally point
 // their own domain's /llms.txt at it.
 export async function GET(
   _request: Request,

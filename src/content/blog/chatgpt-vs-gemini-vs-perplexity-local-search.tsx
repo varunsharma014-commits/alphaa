@@ -309,12 +309,12 @@ export function Body() {
         for whichever engine leaves you out.
       </p>
       <ul>
-        <li><strong>Day 1:</strong> Run the <Link href="/start">free 60-second Alphaa check</Link>. It asks ChatGPT, Gemini, Claude and Perplexity the same customer question, shows who each one named, and runs 23 checks on what AI can read on your site.</li>
+        <li><strong>Day 1:</strong> Run the <Link href="/start">free 60-second Agent Winnie check</Link>. It asks ChatGPT, Gemini, Claude and Perplexity the same customer question, shows who each one named, and runs 23 checks on what AI can read on your site.</li>
         <li><strong>Day 2:</strong> Fix any blocked crawlers and mismatched listing details it finds.</li>
         <li><strong>Days 3–5:</strong> Claim or complete Bing Places, Yelp and your Google Business Profile, then ask recent happy customers for reviews.</li>
       </ul>
       <p>
-        If you&apos;d rather have it handled, Alphaa is an AI agent that keeps working to get local businesses
+        If you&apos;d rather have it handled, Agent Winnie is an AI agent that keeps working to get local businesses
         recommended by all four engines. It starts at $299/month, month to month. There&apos;s no free trial,
         and no honest provider can promise rankings. You&apos;ll see what changes, engine by engine.
       </p>

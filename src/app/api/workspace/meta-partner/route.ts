@@ -106,10 +106,10 @@ export async function POST(req: Request) {
     const outro = rest[rest.length - 1]
     const html = shell(
       `<p style="margin:0 0 16px">${esc(intro)}</p><ol style="margin:0 0 16px;padding-left:20px">${mail.lines.map((l) => `<li style="margin:0 0 8px">${esc(l)}</li>`).join("")}</ol><p style="margin:0">${esc(outro)}</p>`,
-      `Sent by ${esc(biz)} through Alphaa. Replies go to ${esc(biz)}.`,
+      `Sent by ${esc(biz)} through Agent Winnie. Replies go to ${esc(biz)}.`,
     )
     try {
-      await sendAs({ fromName: `${biz} via Alphaa`, to: input.email, replyTo: user.email, subject: mail.subject, html, text: mail.text })
+      await sendAs({ fromName: `${biz} via Agent Winnie`, to: input.email, replyTo: user.email, subject: mail.subject, html, text: mail.text })
     } catch (err) {
       console.error("[meta-partner] send", err instanceof Error ? err.message : err)
       return fail("The email didn’t send. Try again in a minute.", 502)

@@ -220,7 +220,7 @@ export function CancelFlow({ open, onClose, work }: { open: boolean; onClose: ()
       {step === "done" && ended && (
         ended.url ? (
           storeName === "Wix"
-            ? <p>Your plan is billed by Wix, so the last step happens there. Open Subscriptions in your Wix account and cancel the Alphaa plan. I’ve noted your reason.</p>
+            ? <p>Your plan is billed by Wix, so the last step happens there. Open Subscriptions in your Wix account and cancel the Agent Winnie plan. I’ve noted your reason.</p>
             : <p>Your plan is billed by Shopify, so the last step happens there. Open Shopify and cancel the plan on its page. I’ve noted your reason.</p>
         ) : (
           <>

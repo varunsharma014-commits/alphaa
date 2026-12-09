@@ -7,10 +7,10 @@ import { V3Page, Frame, Section, FinalCta } from "@/components/marketing/v3"
 const BASE = "https://alphaa.app"
 
 export const metadata = pageMeta({
-  title: "Integrations: Alphaa for WordPress, Shopify, Webflow and Wix",
+  title: "Integrations: Agent Winnie for WordPress, Shopify, Webflow and Wix",
   absolute: true,
   description:
-    "Alphaa publishes the blog posts and website fixes you approve straight to your website: WordPress (free plugin), Shopify and Webflow (one-click apps). Wix is coming soon. Any other site: Alphaa emails your web person the exact change.",
+    "Agent Winnie publishes the blog posts and website fixes you approve straight to your website: WordPress (free plugin), Shopify and Webflow (one-click apps). Wix is coming soon. Any other site: Agent Winnie emails your web person the exact change.",
   path: "/integrations",
 })
 
@@ -19,8 +19,8 @@ export default function IntegrationsHub() {
     {
       "@context": "https://schema.org",
       "@type": "ItemList",
-      name: "Alphaa integrations",
-      itemListElement: INTEGRATIONS.map((i, n) => ({ "@type": "ListItem", position: n + 1, name: `Alphaa for ${i.name}`, url: `${BASE}/integrations/${i.slug}` })),
+      name: "Agent Winnie integrations",
+      itemListElement: INTEGRATIONS.map((i, n) => ({ "@type": "ListItem", position: n + 1, name: `Agent Winnie for ${i.name}`, url: `${BASE}/integrations/${i.slug}` })),
     },
     {
       "@context": "https://schema.org",
@@ -41,7 +41,7 @@ export default function IntegrationsHub() {
             Connections.<br /><span className="v3-blue">Your AI agent fixes your site for you.</span>
           </h1>
           <p className="v3-lede">
-            Connect your website once. Alphaa publishes the FAQ pages, blog posts and page titles you approve, and every change has Undo.
+            Connect your website once. Agent Winnie publishes the FAQ pages, blog posts and page titles you approve, and every change has Undo.
           </p>
         </Section>
         <Section>
@@ -64,7 +64,7 @@ export default function IntegrationsHub() {
             <div className="v3-card">
               <h2 className="v3-h3">On something else?</h2>
               <p>
-                Squarespace, GoDaddy, a custom site: Alphaa still writes every fix. Tap “Email it to my web person” and it sends them the exact change,
+                Squarespace, GoDaddy, a custom site: Agent Winnie still writes every fix. Tap “Email it to my web person” and it sends them the exact change,
                 where it goes and how to check it. Their replies come to you.
               </p>
             </div>
@@ -72,7 +72,7 @@ export default function IntegrationsHub() {
               <h2 className="v3-h3">What every connection has in common</h2>
               <p>
                 Nothing goes live until you approve it, unless you turn on auto-publish for blog posts on Pro. Every change has Undo.
-                Alphaa never asks for your website password, and it only requests the access it needs to publish content.
+                Agent Winnie never asks for your website password, and it only requests the access it needs to publish content.
               </p>
             </div>
           </div>

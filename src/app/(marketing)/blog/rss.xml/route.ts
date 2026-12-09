@@ -31,7 +31,7 @@ export function GET() {
   const xml = `<?xml version="1.0" encoding="UTF-8"?>
 <rss version="2.0" xmlns:atom="http://www.w3.org/2005/Atom">
   <channel>
-    <title>Alphaa blog</title>
+    <title>Agent Winnie blog</title>
     <link>${SITE}/blog</link>
     <description>Plain-English marketing guides for small businesses: Google, AI search, social media, ads and email.</description>
     <language>en</language>

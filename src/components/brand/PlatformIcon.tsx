@@ -1,6 +1,6 @@
 import type { Platform } from "@/lib/connector/types"
 
-// Simple "works with" marks for the website platforms Alphaa connects to.
+// Simple "works with" marks for the website platforms Agent Winnie connects to.
 // Deliberately plain: a recognisable shape + brand colour, not the official artwork.
 export function PlatformIcon({ platform, size = 28 }: { platform: Platform; size?: number }) {
   const common = { width: size, height: size, viewBox: "0 0 32 32", "aria-hidden": true as const, focusable: false as const }

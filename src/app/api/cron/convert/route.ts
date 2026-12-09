@@ -189,7 +189,7 @@ export async function GET(req: NextRequest) {
           blocks: copy.blocks,
           cta: copy.cta,
           after: copy.after,
-          footer: { reason: "You’re getting this because you created an Alphaa account.", address, unsubscribeUrl: unsub.pageUrl },
+          footer: { reason: "You’re getting this because you created an Agent Winnie account.", address, unsubscribeUrl: unsub.pageUrl },
         }),
       }))
       await logActivity(user.id, "email_sent", "I emailed you what I found", copy.subject, {

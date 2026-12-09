@@ -24,7 +24,7 @@ const handle = (i: NicheItem) => (i.handle ? (i.platform === "facebook" || i.pla
 /** The honest Instagram line: what I need before I can show Instagram posts. */
 export function instagramNote(s: InstagramState | undefined): Block | null {
   if (s === "connect") return { kind: "text", text: "I’ll show what’s working on Instagram once you connect it." }
-  if (s === "pending") return { kind: "text", text: "I’ll show what’s working on Instagram as soon as Meta approves Alphaa to read post stats. I’ve asked." }
+  if (s === "pending") return { kind: "text", text: "I’ll show what’s working on Instagram as soon as Meta approves Agent Winnie to read post stats. I’ve asked." }
   return null
 }
 const connectChip: Chip = { label: "Connect Instagram", action: { type: "thread", topic: "social" } }

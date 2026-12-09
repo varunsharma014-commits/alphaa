@@ -79,10 +79,10 @@ export default function ConnectGoogleNudgeEmail({
               <Text key={l} style={paragraph}>{l}</Text>
             ))}
             <Button style={button} href={`${base}/briefing/connections`}>{copy.button}</Button>
-            <Text style={paragraph}>Alphaa, your AI agent</Text>
+            <Text style={paragraph}>Agent Winnie, your AI agent</Text>
           </Section>
 
-          <LegalFooter reason="You’re getting this because you have an Alphaa plan." address={foot?.address} unsubscribeUrl={foot?.unsubscribeUrl} />
+          <LegalFooter reason="You’re getting this because you have an Agent Winnie plan." address={foot?.address} unsubscribeUrl={foot?.unsubscribeUrl} />
         </Container>
       </Body>
     </Html>

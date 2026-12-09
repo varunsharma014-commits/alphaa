@@ -3,23 +3,23 @@ import type { PostMeta } from "./types"
 
 export const meta: PostMeta = {
   slug: "alphaa-vs-nightwatch",
-  title: "Alphaa vs Nightwatch (2026): Rank Tracker vs AI Agent",
+  title: "Agent Winnie vs Nightwatch (2026): Rank Tracker vs AI Agent",
   description:
-    "Alphaa vs Nightwatch compared from each company's own pages: price, AI engines, prompts, the NightOwl SEO agent, and who publishes the fixes to your site.",
+    "Agent Winnie vs Nightwatch compared from each company's own pages: price, AI engines, prompts, the NightOwl SEO agent, and who publishes the fixes to your site.",
   subtitle:
-    "Nightwatch is a rank tracker with daily AI visibility tracking from €79 a month for SEO teams, while Alphaa is a $299-a-month agent that writes and publishes AI search fixes for one business.",
+    "Nightwatch is a rank tracker with daily AI visibility tracking from €79 a month for SEO teams, while Agent Winnie is a $299-a-month agent that writes and publishes AI search fixes for one business.",
   date: "2026-12-01",
   updated: "2026-12-01",
   readMins: 8,
   tag: "Comparison",
   kind: "comparison",
-  keyphrase: "alphaa vs nightwatch",
+  keyphrase: "Agent Winnie vs nightwatch",
   takeaways: [
     "Nightwatch lists Starter at €79 a month, Professional at €159 and Agency at €399, each with a 14-day free trial, as of December 2026.",
     "Nightwatch tracks ChatGPT, Gemini, Perplexity, AI Mode and AI Overviews on self-serve plans; its pricing page lists Claude on Enterprise.",
     "The NightOwl SEO agent drafts fixes for review, but the pages we read do not say it publishes them to your website.",
-    "Alphaa costs $299, $599 or $999 a month and asks ChatGPT, Gemini, Claude and Perplexity about one business every week.",
-    "Pick Nightwatch for keyword rank tracking plus AI tracking across many sites; pick Alphaa when nobody has time to make the changes.",
+    "Agent Winnie costs $299, $599 or $999 a month and asks ChatGPT, Gemini, Claude and Perplexity about one business every week.",
+    "Pick Nightwatch for keyword rank tracking plus AI tracking across many sites; pick Agent Winnie when nobody has time to make the changes.",
   ],
   sources: [
     {
@@ -47,22 +47,22 @@ export function Body() {
   return (
     <div className="article-prose">
       <p>
-        <strong>Short answer:</strong> Alphaa vs Nightwatch is a choice between a rank tracker that also measures AI
+        <strong>Short answer:</strong> Agent Winnie vs Nightwatch is a choice between a rank tracker that also measures AI
         answers and an agent that acts on them. Nightwatch tracks Google keywords and AI prompts daily for SEO teams
-        and agencies, from €79 a month. Alphaa asks ChatGPT, Gemini, Claude and Perplexity about one business each
+        and agencies, from €79 a month. Agent Winnie asks ChatGPT, Gemini, Claude and Perplexity about one business each
         week and drafts the fixes for the owner to approve, from $299.
       </p>
 
       <p>
-        We make Alphaa, so read this with that in mind. Everything said about Nightwatch comes from its own pricing,
+        We make Agent Winnie, so read this with that in mind. Everything said about Nightwatch comes from its own pricing,
         AI tracking and SEO agent pages, read on 1 December 2026 and listed at the end of this article. We have not
         used its paid plans. Where its pages leave something unclear, we say so instead of guessing.
       </p>
 
-      <h2>What is the difference between Alphaa and Nightwatch?</h2>
+      <h2>What is the difference between Agent Winnie and Nightwatch?</h2>
       <p>
         The core difference is that Nightwatch is a search tracking platform that measures rankings and AI visibility
-        for a team to act on, while Alphaa is an agent that writes and publishes the changes for an owner to approve.
+        for a team to act on, while Agent Winnie is an agent that writes and publishes the changes for an owner to approve.
         Nightwatch began as a rank tracker and still prices by keywords tracked. Its pricing page lists rank tracking
         on Google, YouTube, Bing, Yahoo, DuckDuckGo and Google Maps, plus AI prompts checked daily, sentiment
         analysis, citation analysis, keyword research, a site audit, a content writer, an MCP server and a
@@ -75,7 +75,7 @@ export function Body() {
         lives in rank data.
       </p>
       <p>
-        Alphaa does a narrower job end to end. It asks the four assistants the questions your customers ask, runs a
+        Agent Winnie does a narrower job end to end. It asks the four assistants the questions your customers ask, runs a
         23-point check of what those assistants can read on your site and the profiles around it, and then writes the
         fixes: FAQ answers, structured data, an llms.txt file, corrected business facts and blog posts that answer
         what customers ask. Nothing goes live until the owner approves it, and approved changes publish to WordPress,
@@ -83,10 +83,10 @@ export function Body() {
         written change.
       </p>
 
-      <h2>How do Alphaa and Nightwatch compare side by side?</h2>
+      <h2>How do Agent Winnie and Nightwatch compare side by side?</h2>
       <p>
         Side by side, Nightwatch wins on tracking volume, classic rank data, multi-site reporting and team features,
-        while Alphaa wins on doing the AI search work for an owner who is not a marketer. This table uses only what
+        while Agent Winnie wins on doing the AI search work for an owner who is not a marketer. This table uses only what
         each company publishes.
       </p>
       <div className="table-wrap">
@@ -95,7 +95,7 @@ export function Body() {
             <tr>
               <th>Feature</th>
               <th>Nightwatch</th>
-              <th>Alphaa</th>
+              <th>Agent Winnie</th>
             </tr>
           </thead>
           <tbody>
@@ -154,12 +154,12 @@ export function Body() {
       </div>
       <p>Nightwatch figures are from its own pages as of December 2026 and may change.</p>
 
-      <h2>How much does Nightwatch cost compared with Alphaa?</h2>
+      <h2>How much does Nightwatch cost compared with Agent Winnie?</h2>
       <p>
-        Nightwatch starts at €79 a month and Alphaa at $299, but the two prices buy different things. The Nightwatch
+        Nightwatch starts at €79 a month and Agent Winnie at $299, but the two prices buy different things. The Nightwatch
         price buys tracking volume: 500 keywords, 50 AI prompts checked daily, five websites, five competitors per
         site, 1,500 AI answers a month, 100 keyword research runs, 100 SEO agent credits and a 1,000-page site audit.
-        The Alphaa price buys weekly checks across four assistants for one business, plus the written changes and two
+        The Agent Winnie price buys weekly checks across four assistants for one business, plus the written changes and two
         blog posts a month, which is the part that usually costs the most when you pay a person to do it.
       </p>
       <p>
@@ -170,7 +170,7 @@ export function Body() {
         currency may differ.
       </p>
       <p>
-        Alphaa is $299 a month for Starter, $599 for Pro and $999 for Growth (early access), month to month, with
+        Agent Winnie is $299 a month for Starter, $599 for Pro and $999 for Growth (early access), month to month, with
         ChatGPT, Gemini, Claude and Perplexity included in each. Pro adds Google Business Profile posts, review
         replies and social posts. The full breakdown is on the <Link href="/pricing">pricing page</Link>, and our
         guide to <Link href="/blog/how-much-does-aeo-cost">how much AEO costs</Link> sets tools, agents and agencies
@@ -179,13 +179,13 @@ export function Body() {
 
       <h2>Which AI engines does each tool check?</h2>
       <p>
-        Nightwatch covers more Google AI surfaces, while Alphaa includes Claude on every plan. On Starter,
+        Nightwatch covers more Google AI surfaces, while Agent Winnie includes Claude on every plan. On Starter,
         Professional and Agency, the Nightwatch pricing table lists ChatGPT, Gemini, Perplexity, Google AI Mode and
         Google AI Overviews, and its Enterprise column adds Claude. Its AI tracking page describes monitoring
         ChatGPT, Claude, Gemini and Perplexity, so check the plan you are buying.
       </p>
       <p>
-        Alphaa asks ChatGPT, Gemini, Claude and Perplexity. It does not report on Google AI Overviews or AI Mode as
+        Agent Winnie asks ChatGPT, Gemini, Claude and Perplexity. It does not report on Google AI Overviews or AI Mode as
         separate engines. Google says the same foundational SEO practices apply to its AI features, and that a page
         must be indexed and eligible for a snippet to appear as a supporting link, in{" "}
         <a href="https://developers.google.com/search/docs/appearance/ai-features" {...ext}>
@@ -194,7 +194,7 @@ export function Body() {
         , so the fixes that help there overlap with the ones that help the chat assistants. Our explainer on{" "}
         <Link href="/blog/how-google-ai-overviews-choose-sources">how AI Overviews choose sources</Link> covers that
         overlap. If you need a daily chart of AI Overview positions next to your Google rankings, Nightwatch gives you
-        one and Alphaa does not.
+        one and Agent Winnie does not.
       </p>
       <p>
         Free first-party data is worth adding to either tool. Bing Webmaster Tools now reports where your pages are
@@ -225,16 +225,16 @@ export function Body() {
       </p>
       <p>
         The agent&apos;s focus is also classic SEO first: titles, descriptions, internal links, broken links and
-        keyword gaps, with AI citations as one input. Alphaa&apos;s focus is the reverse. It starts from what the AI
+        keyword gaps, with AI citations as one input. Agent Winnie&apos;s focus is the reverse. It starts from what the AI
         assistants say about your business, then fixes the facts, pages and profiles they read. It cannot edit an AI
         model, and it does not promise any particular result. It changes the public facts the engines read, and
         publishes once you approve.
       </p>
 
-      <h2>Who should choose Nightwatch, and who should choose Alphaa?</h2>
+      <h2>Who should choose Nightwatch, and who should choose Agent Winnie?</h2>
       <p>
         Choose Nightwatch if you are an SEO team or agency that tracks Google rankings across many sites and wants AI
-        visibility in the same dashboard; choose Alphaa if you are one business with no time to turn findings into
+        visibility in the same dashboard; choose Agent Winnie if you are one business with no time to turn findings into
         changes. These are the situations where each fits.
       </p>
       <ul>
@@ -251,11 +251,11 @@ export function Body() {
           they can query from Claude or ChatGPT.
         </li>
         <li>
-          <strong>Alphaa fits</strong> owners of clinics, trades, shops and other small businesses who want the AI
+          <strong>Agent Winnie fits</strong> owners of clinics, trades, shops and other small businesses who want the AI
           search fixes written and published, not listed.
         </li>
         <li>
-          <strong>Alphaa fits</strong> businesses that want wrong facts in AI answers caught, directory details
+          <strong>Agent Winnie fits</strong> businesses that want wrong facts in AI answers caught, directory details
           checked and Google reviews answered in the same place as the website work.
         </li>
       </ul>
@@ -263,7 +263,7 @@ export function Body() {
         Some teams use both: a rank tracker for broad reporting and an agent for one priority business. If you are
         still mapping the category, our roundup of the{" "}
         <Link href="/blog/best-aeo-tools-2026">best AEO tools in 2026</Link> compares more options, and{" "}
-        <Link href="/blog/alphaa-vs-semrush">Alphaa vs Semrush</Link> sets Alphaa against another SEO suite that added
+        <Link href="/blog/alphaa-vs-semrush">Agent Winnie vs Semrush</Link> sets Agent Winnie against another SEO suite that added
         AI tracking.
       </p>
 
@@ -291,7 +291,7 @@ export function Body() {
         </li>
       </ol>
       <p>
-        You can do the first step in about a minute with Alphaa&apos;s{" "}
+        You can do the first step in about a minute with Agent Winnie&apos;s{" "}
         <Link href="/start">free 60-second AI check</Link>, which shows what the four assistants say about your
         business before you pay for anything. Our guide on{" "}
         <Link href="/blog/how-to-measure-ai-visibility">how to measure AI visibility</Link> explains which numbers
@@ -309,11 +309,11 @@ export function Body() {
         changed since we checked.
       </p>
 
-      <h2>What else do people ask about Alphaa and Nightwatch?</h2>
+      <h2>What else do people ask about Agent Winnie and Nightwatch?</h2>
 
-      <h3>Is Alphaa a Nightwatch alternative?</h3>
+      <h3>Is Agent Winnie a Nightwatch alternative?</h3>
       <p>
-        Alphaa is an alternative for businesses that want AI search work done rather than tracked. For SEO teams and
+        Agent Winnie is an alternative for businesses that want AI search work done rather than tracked. For SEO teams and
         agencies that mainly need daily rank tracking across many keywords and sites, Nightwatch remains the more
         direct fit.
       </p>
@@ -325,9 +325,9 @@ export function Body() {
         generally, so confirm coverage for your plan before you buy.
       </p>
 
-      <h3>Does Alphaa track Google keyword rankings?</h3>
+      <h3>Does Agent Winnie track Google keyword rankings?</h3>
       <p>
-        No, Alphaa is not a rank tracker and does not chart daily Google positions. It checks what ChatGPT, Gemini,
+        No, Agent Winnie is not a rank tracker and does not chart daily Google positions. It checks what ChatGPT, Gemini,
         Claude and Perplexity say about your business each week and writes the changes that help them describe you
         accurately.
       </p>
@@ -335,14 +335,14 @@ export function Body() {
       <h3>Does Nightwatch have a free trial?</h3>
       <p>
         Yes, Nightwatch offers a 14-day trial on every plan with no credit card required, according to its pricing
-        page. Alphaa has no trial; instead, the free 60-second check shows what the four assistants say about you
+        page. Agent Winnie has no trial; instead, the free 60-second check shows what the four assistants say about you
         before you pay.
       </p>
 
-      <h3>Can I use Nightwatch and Alphaa together?</h3>
+      <h3>Can I use Nightwatch and Agent Winnie together?</h3>
       <p>
         Yes, the two do different jobs, so they can sit side by side. Nightwatch can report rankings and AI citations
-        across your sites, while Alphaa writes and publishes the fixes for the business you care about most.
+        across your sites, while Agent Winnie writes and publishes the fixes for the business you care about most.
       </p>
     </div>
   )

@@ -54,7 +54,7 @@ export function WebsiteView() {
   const [wpRound, setWpRound] = useState(0) // a key reset starts the WordPress steps over with the new key
   const [picking, setPicking] = useState(false)
   const [shopFor, setShopFor] = useState(false)
-  // Sites not on the four platforms: the Alphaa script (lib/connector/script.ts).
+  // Sites not on the four platforms: the Agent Winnie script (lib/connector/script.ts).
   const [script, setScript] = useState<ScriptState | null>(null)
   const [custom, setCustom] = useState(false)
   // WordPress: the steps, and what I did the moment it connected (lib/agent/payoff.ts).
@@ -159,7 +159,7 @@ export function WebsiteView() {
   // App Store rule 2.3.1: never ask for a myshopify.com address. The install starts in Shopify.
   const shopForm = (
         <div className="xs-invite">
-          <p className="xs-mute">Shopify connects from Shopify’s side. Add Alphaa to your store in the Shopify App Store and approve it there. Shopify brings you straight back here, connected.</p>
+          <p className="xs-mute">Shopify connects from Shopify’s side. Add Agent Winnie to your store in the Shopify App Store and approve it there. Shopify brings you straight back here, connected.</p>
           <span aria-hidden="true" />
           <Button variant="primary" href={SHOPIFY_LISTING_URL} external>Open the Shopify App Store</Button>
         </div>

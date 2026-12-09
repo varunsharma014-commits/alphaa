@@ -6,7 +6,7 @@ import { db } from "@/lib/db"
 import { inboxKey } from "@/lib/email-rules"
 import { parseResendEvent } from "@/lib/retention/resend-events"
 
-// Resend → us, for OUR email only (welcome, briefing, nurture, billing notices…; Alphaa never
+// Resend → us, for OUR email only (welcome, briefing, nurture, billing notices…; Agent Winnie never
 // sends customer campaigns). Signed with Svix (RESEND_WEBHOOK_SECRET, "whsec_…" from the Resend
 // dashboard → Webhooks). Each delivered / opened / clicked / bounced / complained event becomes
 // one EmailLog row (once per email + status), which gives per-email stats on

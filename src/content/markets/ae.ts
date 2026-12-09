@@ -7,9 +7,9 @@ export const market: Market = {
     lang: "en-AE",
     hreflang: "en-AE",
     country: "United Arab Emirates",
-    title: "AI Marketing Agent for Dubai & UAE Businesses | Alphaa",
+    title: "AI Marketing Agent for Dubai & UAE Businesses | Agent Winnie",
     description:
-      "Alphaa is an AI agent that runs your UAE marketing: Google posts, blogs, review replies, SEO and getting named by ChatGPT. Social and email on Pro, ads on Growth (early access).",
+      "Agent Winnie is an AI agent that runs your UAE marketing: Google posts, blogs, review replies, SEO and getting named by ChatGPT. Social and email on Pro, ads on Growth (early access).",
     h1a: "Run your entire marketing",
     h1b: "using an AI agent.",
     sub: "No agency retainer, no late nights posting. I write your content, answer your reviews, fix your website for Google and ChatGPT, and send you one short list to approve. From Dubai Marina to Abu Dhabi, you get your time back to run the business.",
@@ -21,7 +21,7 @@ export const market: Market = {
       work: { title: "What I do for you, every week", steps: ["Write your blog posts, in your voice", "On Pro: write your Google posts and draft replies to your reviews", "Fix your website so Google and AI can read it", "Check what ChatGPT, Gemini, Claude and Perplexity say about you", "Send you a short Monday report: what I did, what's waiting for your OK"] },
       startHere: "Start here",
       lines: [
-        "Hi. I'm Alphaa, an AI agent.",
+        "Hi. I'm Winnie, an AI agent.",
         "I run marketing for small businesses across the Emirates, so you don't have to.",
       ],
       ask: "What's your website?",
@@ -68,7 +68,7 @@ export const market: Market = {
     faqTitle: "Questions from UAE business owners",
     faq: [
       {
-        q: "Does Alphaa work for businesses in Dubai, Abu Dhabi and the northern emirates?",
+        q: "Does Agent Winnie work for businesses in Dubai, Abu Dhabi and the northern emirates?",
         a: "Yes. I run your marketing week to week: Google posts, blog posts, review replies and website fixes. I also check what ChatGPT, Gemini, Claude and Perplexity tell customers in your emirate and area, and fix what's missing. Starter covers the AI search work; Google posts, review replies, social media and email come with Pro; Google and Meta ads are on the Growth plan, in early access.",
       },
       {
@@ -84,7 +84,7 @@ export const market: Market = {
         a: "Pro covers up to 3 locations, each with its own pages, so AI can name the right branch for the right area.",
       },
     ],
-    english: "Go to the main Alphaa site",
+    english: "Go to the main Agent Winnie site",
   },
 
   extra: {
@@ -100,7 +100,7 @@ export const market: Market = {
     ],
     industriesTitle: "Built for the trades the UAE runs on",
     industriesIntro:
-      "One new patient, tenant or regular client can be worth more than a year of Alphaa. Here's how I run the marketing for each:",
+      "One new patient, tenant or regular client can be worth more than a year of Agent Winnie. Here's how I run the marketing for each:",
     industryLinkPrefix: "More for",
     industries: [
       {
@@ -224,7 +224,7 @@ export const market: Market = {
         ],
       },
     ],
-    backToMarket: "Back to Alphaa UAE",
+    backToMarket: "Back to Agent Winnie UAE",
     industryCta: "Get started",
   },
 }

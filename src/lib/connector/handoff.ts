@@ -42,7 +42,7 @@ function why(what: HandoffWhat, biz: string, user: U): string {
     case "meta": return "The page title and description are the first thing Google and AI assistants read about a page. Saying clearly what we do and where helps them name us for the right things."
     case "headers": return "Browsers and security scanners check for these standard headers. They take minutes to add and don’t change how the site looks."
     case "sitemap": return "A sitemap lets search engines and AI crawlers find every page, so new pages get picked up sooner."
-    case "tag": return `One line that adds ${esc(biz)}’s business details for Google (structured data) to every page, and keeps them up to date from Alphaa without anyone editing the site again.`
+    case "tag": return `One line that adds ${esc(biz)}’s business details for Google (structured data) to every page, and keeps them up to date from Agent Winnie without anyone editing the site again.`
     case "refresh": return "This page has been losing visits from Google (or has links that no longer work). An up-to-date page that answers what people search for today is what Google and AI assistants keep showing."
     case "post":
     case "page": return `AI assistants quote pages that answer customers’ questions directly. This one answers a question customers ask, in a form AI can quote.`
@@ -64,9 +64,9 @@ export async function buildHandoffEmail(user: U, input: HandoffInput): Promise<{
     check = "Run the homepage through https://validator.schema.org. It should show the blocks with no errors."
   } else if (input.what === "tag") {
     code = tagSnippet(user.id)
-    what = "The Alphaa script: one line that adds our business details (structured data) to every page and runs the lead tracking we set up. It doesn’t change how the site looks."
+    what = "The Agent Winnie script: one line that adds our business details (structured data) to every page and runs the lead tracking we set up. It doesn’t change how the site looks."
     where = "Paste it once into the &lt;head&gt; of every page (the site-wide header, before &lt;/head&gt;). Squarespace: Settings, Developer tools, Code injection, Header. Framer: Site settings, General, Custom code, End of &lt;head&gt;. Next.js: in the root layout’s &lt;head&gt;, or with next/script. Google Tag Manager: a Custom HTML tag on All Pages, then Publish."
-    check = "Open any page and view the source (or the browser’s Elements panel): the script line should be in the head. Alphaa shows it as connected once a page loads with it."
+    check = "Open any page and view the source (or the browser’s Elements panel): the script line should be in the head. Agent Winnie shows it as connected once a page loads with it."
   } else if (input.what === "llms") {
     code = generateLlmsTxt(user)
     what = "An llms.txt file: a short plain-text summary of the business that AI assistants can read."
@@ -150,14 +150,14 @@ Referrer-Policy: strict-origin-when-cross-origin`
 ${codeBox(code)}
 <p style="margin:0 0 16px"><b>To check it:</b> ${check}</p>
 <p style="margin:0">Any questions? Reply to this email. Your reply goes straight to ${esc(replyTo)}.</p>
-<p style="margin:16px 0 0;color:#6e6e73">Thank you,<br>Alphaa (on behalf of ${esc(biz)})</p>`
+<p style="margin:16px 0 0;color:#6e6e73">Thank you,<br>Agent Winnie (on behalf of ${esc(biz)})</p>`
   const plain = (h: string) => h.replace(/&lt;/g, "<").replace(/&gt;/g, ">").replace(/&amp;/g, "&").replace(/&quot;/g, '"')
   const text = `Hi,\n\n${opener} It is ready to paste and should only take a few minutes.\n\nWHAT IT IS\n${plain(what)}\n\nWHY IT MATTERS\n${plain(reason)}\n\nWHERE IT GOES\n${plain(where)}\n\n${code}\n\nTO CHECK IT\n${plain(check)}\n\nAny questions? Reply to this email. Your reply goes straight to ${replyTo}.\n\nThank you,\nAlphaa (on behalf of ${biz})`
   // One subject for every update type (owner's 2026-10 copy).
   const subject = `${bizKnown || "Our business"}: Website update request.`
   return {
     subject,
-    html: shell(inner, `Sent by Alphaa on behalf of ${esc(biz)}. Alphaa is the AI agent ${esc(biz)} uses to get named by AI assistants like ChatGPT.`),
+    html: shell(inner, `Sent by Agent Winnie on behalf of ${esc(biz)}. Agent Winnie is the AI agent ${esc(biz)} uses to get named by AI assistants like ChatGPT.`),
     text,
   }
 }

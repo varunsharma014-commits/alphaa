@@ -43,7 +43,7 @@ export default async function ComparePage({ params }: { params: Promise<{ slug: 
       url,
       dateModified: COMPARE_CHECKED,
       abstract: c.tldr,
-      publisher: { "@type": "Organization", name: "Alphaa", url: BASE },
+      publisher: { "@type": "Organization", name: "Agent Winnie", url: BASE },
     },
     {
       "@context": "https://schema.org",

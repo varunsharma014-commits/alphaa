@@ -33,7 +33,7 @@ export function Body() {
   return (
     <div className="article-prose">
       <p>
-        By the Alphaa team — we build an AI agent that checks what ChatGPT, Gemini, Claude and Perplexity say about local businesses.
+        By the Agent Winnie team — we build an AI agent that checks what ChatGPT, Gemini, Claude and Perplexity say about local businesses.
       </p>
       <p>
         <strong>Short answer:</strong> AI assistants do send referral traffic, and you can isolate it in GA4 by

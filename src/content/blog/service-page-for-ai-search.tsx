@@ -282,7 +282,7 @@ export function Body() {
         <Link href="/blog/how-to-measure-ai-visibility">measuring AI visibility</Link> sets out what to log.
       </p>
       <p>
-        Alphaa can take this on for you. It asks ChatGPT, Gemini, Claude and Perplexity weekly, runs a 23-point check of
+        Agent Winnie can take this on for you. It asks ChatGPT, Gemini, Claude and Perplexity weekly, runs a 23-point check of
         what they can read on your site, and drafts page fixes for you to approve before they publish to WordPress,
         Shopify or Webflow, from <Link href="/pricing">$299 a month</Link>.
       </p>

@@ -23,7 +23,7 @@ export function AcceptButton({ token, email }: { token: string; email: string })
   return (
     <>
       <button onClick={go} disabled={busy} className="w-full rounded-full bg-black text-white py-3.5 text-base font-semibold disabled:opacity-60">
-        {busy ? "Joining…" : "Accept and open Alphaa"}
+        {busy ? "Joining…" : "Accept and open Agent Winnie"}
       </button>
       {error && <p className="mt-3 text-red-600 text-sm">{error}</p>}
       <p className="mt-4 text-sm text-neutral-500">The invite is for {email}.</p>

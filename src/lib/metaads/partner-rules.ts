@@ -113,8 +113,8 @@ export type Claim = { userId: string; adAccountId?: string | null; pageId?: stri
 export function claimBlocker(claims: Claim[], userId: string, asset: { adAccountId?: string | null; pageId?: string | null }): string | null {
   for (const c of claims) {
     if (c.userId === userId) continue
-    if (asset.adAccountId && c.adAccountId === asset.adAccountId) return "That ad account is already connected to another Alphaa business. Disconnect it there first, or write to hi@alphaa.app."
-    if (asset.pageId && c.pageId === asset.pageId) return "That Facebook Page is already connected to another Alphaa business. Disconnect it there first, or write to hi@alphaa.app."
+    if (asset.adAccountId && c.adAccountId === asset.adAccountId) return "That ad account is already connected to another Agent Winnie business. Disconnect it there first, or write to hi@alphaa.app."
+    if (asset.pageId && c.pageId === asset.pageId) return "That Facebook Page is already connected to another Agent Winnie business. Disconnect it there first, or write to hi@alphaa.app."
   }
   return null
 }
@@ -150,7 +150,7 @@ export function accessProblem(what: "ad account" | "Page", message: string): str
 export const PARTNER_STEPS = (businessId: string, businessName?: string | null): string[] => [
   `Open Meta Business Settings, then Users, then Partners (${PARTNERS_URL}).`,
   "Click Add, then “Give a partner access to your assets”.",
-  `Paste this Business ID: ${businessId}${businessName ? ` (Meta shows the partner as “${businessName}”. That is Alphaa’s business portfolio.)` : ""}`,
+  `Paste this Business ID: ${businessId}${businessName ? ` (Meta shows the partner as “${businessName}”. That is Agent Winnie’s business portfolio.)` : ""}`,
   "Ad account: turn on “Manage campaigns”.",
   "Facebook Page: turn on Ads and Leads.",
   "Also share the dataset (pixel) and the Instagram account, if you use them.",
@@ -158,9 +158,9 @@ export const PARTNER_STEPS = (businessId: string, businessName?: string | null):
 ]
 export function partnerEmail(o: { business: string; businessId: string; businessName?: string | null }): { subject: string; text: string; lines: string[] } {
   const lines = PARTNER_STEPS(o.businessId, o.businessName)
-  const intro = `${o.business} uses Alphaa to run its Facebook and Instagram ads. Please give Alphaa partner access, the same way you would for an ad agency. It takes about 3 minutes, and no password is shared.`
+  const intro = `${o.business} uses Agent Winnie to run its Facebook and Instagram ads. Please give Agent Winnie partner access, the same way you would for an ad agency. It takes about 3 minutes, and no password is shared.`
   const outro = `You stay the owner of every asset, ${o.business} keeps paying Meta directly, and you can remove the partner any time on the same Partners page. Reply to this email when it is done.`
-  return { subject: `Please give Alphaa partner access to ${o.business}’s Meta ad account`, lines, text: [intro, "", ...lines.map((l, i) => `${i + 1}. ${l}`), "", outro].join("\n") }
+  return { subject: `Please give Agent Winnie partner access to ${o.business}’s Meta ad account`, lines, text: [intro, "", ...lines.map((l, i) => `${i + 1}. ${l}`), "", outro].join("\n") }
 }
 /** What the owner does after Disconnect (we can't remove ourselves from their side). */
 export const REMOVE_STEPS = "To remove me on Meta’s side too: Meta Business Settings, then Users, then Partners, pick the partner you added for me and click Remove."

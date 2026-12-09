@@ -28,7 +28,7 @@ export function GET() {
       return lines.join("\n")
     })
     .join("\n")
-  const body = `${base}\n\n## Local markets\n\n${markets}\n\n## All guides\n\nEvery article on the Alphaa blog, newest first. Also available as RSS: https://alphaa.app/blog/rss.xml\n\n${list}\n`
+  const body = `${base}\n\n## Local markets\n\n${markets}\n\n## All guides\n\nEvery article on the Agent Winnie blog, newest first. Also available as RSS: https://alphaa.app/blog/rss.xml\n\n${list}\n`
   return new Response(body, {
     headers: { "Content-Type": "text/plain; charset=utf-8", "Cache-Control": "public, max-age=3600" },
   })

@@ -255,7 +255,7 @@ export function Body() {
       </p>
       <p>
         If you want to know where you stand today, the <Link href="/start">free 60-second AI check</Link> asks the
-        four assistants about your business and shows what they say. Alphaa then monitors those answers weekly and
+        four assistants about your business and shows what they say. Agent Winnie then monitors those answers weekly and
         drafts the fixes above for you to approve, from $299 a month.
       </p>
 

@@ -279,7 +279,7 @@ export function Body() {
         and no section titles that are really styled paragraphs. Then compare the headings with your page title and
         meta description, which our guide to{" "}
         <Link href="/blog/title-tags-meta-descriptions-ai-search">title tags and meta descriptions for AI search</Link>{" "}
-        covers. Alphaa&apos;s <Link href="/start">free 60-second AI check</Link> runs a 23-point check of what
+        covers. Agent Winnie&apos;s <Link href="/start">free 60-second AI check</Link> runs a 23-point check of what
         assistants can read on your site and shows what ChatGPT, Gemini, Claude and Perplexity currently say about your business. Better
         headings make your answers easier to find; they cannot guarantee that any assistant will quote you.
       </p>

@@ -1,7 +1,7 @@
 // Links into the owner's own WordPress admin for the connect steps (pure; scripts/test-setup-order.ts).
 //
 //   upload   Plugins → Add New → Upload Plugin
-//   connect  Settings → Alphaa with a connect code: plugin 1.7.0+ shows one "Connect" button and
+//   connect  Settings → Agent Winnie with a connect code: plugin 1.7.0+ shows one "Connect" button and
 //            fetches the key itself; an older plugin ignores the code and shows the box for the key.
 //
 // Built from the website address on the account. A WordPress installed in a folder
@@ -58,12 +58,12 @@ export function maskEmail(email: string | null | undefined): string {
  */
 export function resetKeyMessage(r: { wasConnected: boolean; told: boolean }): string {
   if (!r.wasConnected) return "I made a new key. Any key copied before today no longer works. Tap Connect my site when you’re ready."
-  if (r.told) return "I made a new key and your site has dropped the old one. Open Settings, then Alphaa in WordPress and tap Connect again, or tap Connect my site here. Until then I can’t publish to your site."
-  return "I made a new key and I no longer use the old one. I couldn’t get your site to drop it, so your site still trusts the old key until you tap Connect my site here, or Connect again in WordPress under Settings, then Alphaa. Do that now."
+  if (r.told) return "I made a new key and your site has dropped the old one. Open Settings, then Agent Winnie in WordPress and tap Connect again, or tap Connect my site here. Until then I can’t publish to your site."
+  return "I made a new key and I no longer use the old one. I couldn’t get your site to drop it, so your site still trusts the old key until you tap Connect my site here, or Connect again in WordPress under Settings, then Agent Winnie. Do that now."
 }
 
 /**
- * The plugin's own "Connect to Alphaa" button sends the admin here with `back` = their settings
+ * The plugin's own "Connect to Agent Winnie" button sends the admin here with `back` = their settings
  * screen. It may only go back to a wp-admin page on the site this account is for. Returns the
  * address to send them to (with the code and their state), or null.
  */
@@ -82,9 +82,9 @@ export function wpReturnUrl(o: { back: string | null | undefined; websiteUrl: st
   // The code rides in this address: https only, except a site on the developer's own machine.
   if (u.protocol === "http:" && !isLocalHost(u.hostname)) return null
   if (bare(u.hostname) !== bare(new URL(base).hostname)) return null
-  if (!/\/wp-admin\/(options-general|admin)\.php$/.test(u.pathname) || u.searchParams.get("page") !== "alphaa") return null
+  if (!/\/wp-admin\/(options-general|admin)\.php$/.test(u.pathname) || u.searchParams.get("page") !== "Agent Winnie") return null
   const out = new URL(`${u.origin}${u.pathname}`)
-  out.searchParams.set("page", "alphaa")
+  out.searchParams.set("page", "Agent Winnie")
   out.searchParams.set("alphaa_code", o.code)
   out.searchParams.set("alphaa_state", o.state)
   return out.toString()

@@ -1,4 +1,4 @@
-/* Alphaa social posts, colour system (2026-11-26). Tokens + block + orb: brand/social/base-color.css.
+/* Agent Winnie social posts, colour system (2026-11-26). Tokens + block + orb: brand/social/base-color.css.
    Same components as the old black & white ../../src/post.css, redrawn for the pastel blocks. */
 @import url(../../../base-color.css);
 .bg{display:flex;flex-direction:column}

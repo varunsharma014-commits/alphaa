@@ -82,7 +82,7 @@ async function scanAll(): Promise<NextResponse> {
       await logActivity(
         u.id,
         "visibility_scan",
-        "alphaa checked the AI assistants for you",
+        "Agent Winnie checked the AI assistants for you",
         engineResults.length > 0
           ? `You appeared in ${appeared} of ${engineResults.length} checks`
           : `Your visibility score is ${result.visibilityScore}`,

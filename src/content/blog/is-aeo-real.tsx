@@ -245,7 +245,7 @@ export function Body() {
         AEO is real because the mechanism is real. AI assistants retrieve, weigh sources, and reward
         consensus — and you can legitimately influence every part of that except the model&apos;s frozen
         weights. What&apos;s not real is the promise of guaranteed placement. Judge any AEO offer by whether it
-        respects that line. At alphaa we work the inputs honestly: making your business specific, consistent,
+        respects that line. At Agent Winnie we work the inputs honestly: making your business specific, consistent,
         and verifiable across the sources AI engines actually read — no backdoors, no guarantees we can&apos;t
         keep.
       </p>

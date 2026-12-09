@@ -1,7 +1,7 @@
-// Review requests, the way Alphaa does them since 2026-11-30 (owner decision: "we never send
+// Review requests, the way Agent Winnie does them since 2026-11-30 (owner decision: "we never send
 // customer email"). I WRITE the request; the business sends it: as a draft in their own email
 // platform (lib/email-integrations), copied into their own mail, as a text from their own phone,
-// or on a printed card with a QR code at the counter. Alphaa stores no customer names, numbers
+// or on a printed card with a QR code at the counter. Agent Winnie stores no customer names, numbers
 // or addresses for this. Everyone gets the same neutral ask (Google's review policy forbids
 // asking only happy customers, and offering anything in return).
 // Pure: text + QR only. The route: app/api/workspace/review-ask.

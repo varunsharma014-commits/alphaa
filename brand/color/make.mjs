@@ -1,4 +1,4 @@
-// Builds the Alphaa colour brand kit into brand/color/ (run from the repo root):
+// Builds the Agent Winnie colour brand kit into brand/color/ (run from the repo root):
 //   node brand/color/make.mjs
 // Orb files come from orb.mjs (SVG wedges, rendered with sharp); covers, avatar and the newsletter
 // template are HTML in src/ rendered by headless Chrome (chrome.mjs). Ends with preview.png.
@@ -26,13 +26,13 @@ for (const s of [512, 900, 1024]) {
 // Marketplace forms often cap uploads at 50KB: 900px on white, palette PNG.
 await sharp(Buffer.from(orbSvg({ size: 900, bg: "#ffffff", scale: 0.72 }))).png({ palette: true, colors: 128, compressionLevel: 9, effort: 10 }).toFile(out("logo/alphaa-orb-on-white-900-small.png"))
 
-// 2. Lockup: orb + "alphaa" wordmark (Inter Bold paths, tracking -0.03em, like the site's .v3-logo).
+// 2. Lockup: orb + "agent winnie" wordmark (Inter Bold paths, tracking -0.03em, like the site's .v3-logo).
 const fbuf = await readFile(path.join(root, "scripts/assets/blog-cover/inter-latin-700-normal.woff"))
 const font = opentype.parse(fbuf.buffer.slice(fbuf.byteOffset, fbuf.byteOffset + fbuf.byteLength))
 function lockupSvg({ bg = null, ink = "#111114" } = {}) {
   const H = 400, size = 250, track = -0.03 * size, orbD = 210, gap = 64, pad = 60
   let x = pad + orbD + gap, d = ""
-  for (const ch of "alphaa") { d += font.getPath(ch, x, 0, size).toPathData(2); x += font.getAdvanceWidth(ch, size) + track }
+  for (const ch of "agent winnie") { d += font.getPath(ch, x, 0, size).toPathData(2); x += font.getAdvanceWidth(ch, size) + track }
   const W = Math.ceil(x - track + pad)
   // Optical: centre the x-height (~0.55 em) on the orb.
   const base = H / 2 + size * 0.545 / 2
@@ -79,7 +79,7 @@ figure{background:#fff;border:1px solid var(--line);border-radius:22px;padding:1
 figure.wide{grid-column:span 2}
 figure img{display:block;width:100%;max-height:560px;object-fit:contain;border-radius:12px;background:repeating-conic-gradient(#f0f0f3 0 25%,#fff 0 50%) 0 0/24px 24px}
 figcaption{font-size:18px;font-weight:600;color:var(--fg2);margin-top:12px}
-</style></head><body><div class=sheet><header><span class=orb></span>alphaa brand kit<small>colour system · 2026-11-26</small></header>
+</style></head><body><div class=sheet><header><span class=orb></span>agent winnie brand kit<small>colour system · 2026-11-26</small></header>
 <div class=sw><span style="background:var(--mk-2);color:var(--mk-ink)">Social #e8457a</span><span style="background:var(--ad-2);color:var(--ad-ink)">Ads #2f6fde</span><span style="background:var(--ct-2);color:var(--ct-ink)">Content #b07a00</span><span style="background:var(--se-2);color:var(--se-ink)">SEO &amp; AI #1f9d55</span><span style="background:var(--em-2);color:var(--em-ink)">Email #7a4fd6</span><span style="background:#111114;color:#fff">Ink #111114</span></div>
 ${fig.join("\n")}</div></body></html>`)
 await shot(out("src/preview.html"), 2000, 2260, out("preview.png"))

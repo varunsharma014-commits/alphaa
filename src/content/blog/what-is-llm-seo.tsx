@@ -189,7 +189,7 @@ export function Body() {
         You measure LLM SEO by asking the assistants the questions your customers ask, repeatedly, and recording how
         often you are mentioned or cited. Single answers vary from run to run, so the useful number is a rate over
         many runs, often called citation share; see{" "}
-        <Link href="/blog/what-is-ai-citation-share">what AI citation share is</Link>. Alphaa does this weekly
+        <Link href="/blog/what-is-ai-citation-share">what AI citation share is</Link>. Agent Winnie does this weekly
         across ChatGPT, Gemini, Claude and Perplexity and drafts the fixes for an owner to approve. To see where you
         stand now, run the <Link href="/start">free 60-second AI check</Link>.
       </p>

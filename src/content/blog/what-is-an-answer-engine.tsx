@@ -173,7 +173,7 @@ export function Body() {
         answers come from.
       </p>
       <p>
-        Alphaa is an AI agent built for this: it asks ChatGPT, Gemini, Claude and Perplexity your customers&apos;
+        Agent Winnie is an AI agent built for this: it asks ChatGPT, Gemini, Claude and Perplexity your customers&apos;
         questions every week, then drafts the fixes and publishes them once you approve. It cannot edit what an
         engine says, only the public signals the engine reads.
       </p>

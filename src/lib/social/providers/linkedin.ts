@@ -86,7 +86,7 @@ export const linkedin: Provider = {
 }
 
 /**
- * LinkedIn company Pages, through Alphaa's second LinkedIn app (Community Management API only;
+ * LinkedIn company Pages, through Agent Winnie's second LinkedIn app (Community Management API only;
  * LinkedIn doesn't allow other products next to it). Lists the Pages the owner administers and
  * saves each one; posting is the same REST call as a profile post, with the Page as author.
  */

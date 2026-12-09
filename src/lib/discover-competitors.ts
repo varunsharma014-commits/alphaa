@@ -137,7 +137,7 @@ export async function discoverCompetitors(user: DiscoverUser, max = 5, opts: { m
           url: analysis.url,
           name: analysis.name,
           // crawlData carries the typed crawl stats + aiSummary (as elsewhere)
-          // plus a source tag so the UI can show "Auto-discovered by alphaa".
+          // plus a source tag so the UI can show "Auto-discovered by Agent Winnie".
           crawlData: {
             ...analysis.crawlData,
             aiSummary: analysis.aiSummary,
@@ -166,7 +166,7 @@ export async function runAutoDiscovery(
 
   if (discovered > 0) {
     // Pull the names of the competitors just stored so the activity feed can
-    // show who alphaa is now watching.
+    // show who Agent Winnie is now watching.
     let names = ""
     try {
       const recent = await db.competitor.findMany({
@@ -182,7 +182,7 @@ export async function runAutoDiscovery(
     await logActivity(
       user.id,
       "competitors",
-      `alphaa found ${discovered} competitor${discovered === 1 ? "" : "s"} to track`,
+      `Agent Winnie found ${discovered} competitor${discovered === 1 ? "" : "s"} to track`,
       names || `${discovered} local competitor${discovered === 1 ? "" : "s"} now being watched`
     )
   }
@@ -215,7 +215,7 @@ export async function runAutoDiscovery(
           await logActivity(
             user.id,
             "content_gaps",
-            `alphaa found ${gapsGenerated} content opportunit${gapsGenerated === 1 ? "y" : "ies"}`,
+            `Agent Winnie found ${gapsGenerated} content opportunit${gapsGenerated === 1 ? "y" : "ies"}`,
             "Topics your competitors cover that you don't, ready in your content plan"
           )
         }

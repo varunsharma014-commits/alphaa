@@ -34,8 +34,8 @@ export async function generateMetadata({
   const { vertical } = await params
   const v = getVertical(vertical)
   if (!v) return { title: "Not found" }
-  // Layout applies a "%s | Alphaa" title template — don't append the brand here.
-  // Layout appends " | Alphaa"; keep the whole thing inside Google's ~65 chars.
+  // Layout applies a "%s | Agent Winnie" title template — don't append the brand here.
+  // Layout appends " | Agent Winnie"; keep the whole thing inside Google's ~65 chars.
   const long = `AI Marketing for ${displayPlural(v.plural)}: An AI Agent That Runs It`
   const title = long.length + 9 <= 65 ? long : `AI Marketing for ${displayPlural(v.plural)}`
   const description = clipDescription(`An AI agent that runs your ${v.noun}'s marketing: AI search and blogs from $299/mo; Google posts, reviews, social and email on Pro; ads in early access.`)
@@ -107,7 +107,7 @@ export default async function VerticalPage({
               <span className="v3-blue">using an AI agent.</span>
             </h1>
             <p className="v3-lede">
-              Alphaa writes your Google posts and blogs, replies to reviews and gets you found on
+              Agent Winnie writes your Google posts and blogs, replies to reviews and gets you found on
               Google and AI search. You approve with one tap. From $299/mo for AI search, with Google posts and review replies on Pro. No agency retainer.
             </p>
             <div id="scan-input" style={{ scrollMarginTop: 112 }}>
@@ -137,7 +137,7 @@ export default async function VerticalPage({
             <p>{v.painLine}</p>
             <p>
               The worst part: you never see the loss. There&apos;s no missed call, just a customer
-              who picked someone else. Alphaa is an AI agent that does this work every week, so you
+              who picked someone else. Agent Winnie is an AI agent that does this work every week, so you
               get customers and your time back.
             </p>
           </div>
@@ -168,7 +168,7 @@ export default async function VerticalPage({
               <p className="sub">{v.agencyCostLabel} · usually with a contract</p>
             </div>
             <div className="is-us">
-              <p className="k">Alphaa</p>
+              <p className="k">Agent Winnie</p>
               <span className="big">${ALPHAA_ANNUAL.toLocaleString()}<small>/yr</small></span>
               <p className="sub">Starter $299/mo · AI search: weekly AI checks, website fixes and blogs. {GUARANTEE_LINE}</p>
             </div>

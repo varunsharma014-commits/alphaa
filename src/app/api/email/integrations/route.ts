@@ -16,7 +16,7 @@ import { getIntegration, listIntegrations, providerConfigured, publicView, remov
 
 // The owner's email platform on Email & Flows (one per brand). Ops: key (API key platforms; url for
 // ActiveCampaign), lists, pick, senders, sender (pick or type the From address), push (approved email →
-// a DRAFT campaign in their platform; Alphaa never sends customer emails itself;
+// a DRAFT campaign in their platform; Agent Winnie never sends customer emails itself;
 // `when` = schedule it, only when the owner picked a time), schedule, disconnect.
 // Team policy "self": push/schedule = publish, the rest = connect.
 const provider = z.enum(PROVIDERS)

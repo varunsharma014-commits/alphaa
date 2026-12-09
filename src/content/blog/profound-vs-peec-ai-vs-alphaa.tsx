@@ -3,11 +3,11 @@ import type { PostMeta } from "./types"
 
 export const meta: PostMeta = {
   slug: "profound-vs-peec-ai-vs-alphaa",
-  title: "Profound vs Peec AI vs Alphaa (2026 Comparison)",
+  title: "Profound vs Peec AI vs Agent Winnie (2026 Comparison)",
   description:
-    "Profound, Peec AI and Alphaa all watch what AI assistants say about you. Published prices, engines covered, and which one actually writes the fix.",
+    "Profound, Peec AI and Agent Winnie all watch what AI assistants say about you. Published prices, engines covered, and which one actually writes the fix.",
   subtitle:
-    "Profound and Peec AI are measurement platforms built for marketing teams, while Alphaa is an agent that writes and publishes the fixes for one business.",
+    "Profound and Peec AI are measurement platforms built for marketing teams, while Agent Winnie is an agent that writes and publishes the fixes for one business.",
   date: "2026-10-01",
   updated: "2026-11-18",
   readMins: 8,
@@ -18,7 +18,7 @@ export const meta: PostMeta = {
     "Peec AI publishes self-serve prices: $95, $245 and $495 a month as of October 2026.",
     "Profound publishes no monthly price at all — a free 7-day trial, then custom Enterprise quotes.",
     "Both are analytics platforms: they measure AI visibility and recommend actions, but your team does the work.",
-    "Alphaa is narrower, from $299 a month, and writes the fixes for you to approve.",
+    "Agent Winnie is narrower, from $299 a month, and writes the fixes for you to approve.",
     "Pick by who does the work, not by dashboard depth.",
   ],
   sources: [
@@ -36,14 +36,14 @@ export function Body() {
     <div className="article-prose">
       <p>
         <em>
-          By the Alphaa team — we build an AI agent that checks what ChatGPT, Gemini, Claude and Perplexity say about local businesses. Competitor facts below were read from each company&apos;s own pricing page on 1 October 2026.
+          By the Agent Winnie team — we build an AI agent that checks what ChatGPT, Gemini, Claude and Perplexity say about local businesses. Competitor facts below were read from each company&apos;s own pricing page on 1 October 2026.
         </em>
       </p>
 
       <p>
         <strong>Short answer:</strong> Profound and Peec AI are AI-search analytics platforms built for marketing
-        teams, and Alphaa is an agent built for one business that writes the fixes. Peec AI publishes prices from
-        $95 a month; Profound publishes none and quotes Enterprise deals; Alphaa starts at $299. Choose on who does
+        teams, and Agent Winnie is an agent built for one business that writes the fixes. Peec AI publishes prices from
+        $95 a month; Profound publishes none and quotes Enterprise deals; Agent Winnie starts at $299. Choose on who does
         the work afterwards.
       </p>
 
@@ -57,7 +57,7 @@ export function Body() {
       <p>
         All three ask AI assistants questions on your behalf and record the answers — after that they diverge
         completely. Profound and Peec AI turn those answers into analytics: visibility scores, share of voice,
-        sentiment, which sources the engines retrieved, and ranked recommendations for your team to action. Alphaa
+        sentiment, which sources the engines retrieved, and ranked recommendations for your team to action. Agent Winnie
         turns them into drafted work: a page, an FAQ block, structured data, an llms.txt file, a review reply,
         waiting for you to approve.
       </p>
@@ -66,9 +66,9 @@ export function Body() {
         knowing what is wrong. It is having someone write the thing that fixes it.
       </p>
 
-      <h2>How do Profound, Peec AI and Alphaa compare on price and scope?</h2>
+      <h2>How do Profound, Peec AI and Agent Winnie compare on price and scope?</h2>
       <p>
-        Peec AI and Alphaa publish their prices; Profound does not, which is itself the most useful fact about
+        Peec AI and Agent Winnie publish their prices; Profound does not, which is itself the most useful fact about
         it. Here is what each company&apos;s own site showed as of October 2026.
       </p>
       <div className="table-wrap">
@@ -78,7 +78,7 @@ export function Body() {
               <th>What</th>
               <th>Profound</th>
               <th>Peec AI</th>
-              <th>Alphaa</th>
+              <th>Agent Winnie</th>
             </tr>
           </thead>
           <tbody>
@@ -162,7 +162,7 @@ export function Body() {
           between on the published page.
         </li>
         <li>
-          <strong>Alphaa covers four assistants on every plan:</strong> ChatGPT, Gemini, Claude and Perplexity.
+          <strong>Agent Winnie covers four assistants on every plan:</strong> ChatGPT, Gemini, Claude and Perplexity.
           It does not track AI Overviews, AI Mode or Copilot, and it does not read your server logs.
         </li>
       </ul>
@@ -199,13 +199,13 @@ export function Body() {
         Agencies get their own tiers, published at $245, $495 and $795 a month, built around tracking several
         brands at once. The deeper analytics — share of voice, sentiment, source classification, gap analysis
         against competitors who get cited where you do not — are genuinely good, and more granular than anything
-        Alphaa produces. We cover the single-brand version of this comparison on our{" "}
-        <Link href="/compare/peec-ai">Alphaa vs. Peec AI page</Link>.
+        Agent Winnie produces. We cover the single-brand version of this comparison on our{" "}
+        <Link href="/compare/peec-ai">Agent Winnie vs. Peec AI page</Link>.
       </p>
 
-      <h2>Who should buy Alphaa?</h2>
+      <h2>Who should buy Agent Winnie?</h2>
       <p>
-        Alphaa fits the owner who has nobody to hand a recommendation to. It asks ChatGPT, Gemini, Claude and
+        Agent Winnie fits the owner who has nobody to hand a recommendation to. It asks ChatGPT, Gemini, Claude and
         Perplexity the questions your customers ask every week, runs a 23-point check on what those engines can
         read on your site, and then writes the fixes: the FAQ block, the structured data, the llms.txt file, the
         Google Business Profile post, the review reply. You approve each one, and it publishes to{" "}
@@ -237,7 +237,7 @@ export function Body() {
           data — but the page still has to be written and shipped by a human on your side.
         </li>
         <li>
-          <strong>Alphaa does not measure deeply.</strong> Ten or twenty tracked questions, four assistants, weekly.
+          <strong>Agent Winnie does not measure deeply.</strong> Ten or twenty tracked questions, four assistants, weekly.
           No crawler log analysis, no referral attribution, no sentiment scoring, no share-of-voice chart, no
           AI Overviews or Copilot coverage. If reporting to a marketing director is the job, it is the wrong tool.
         </li>
@@ -326,7 +326,7 @@ export function Body() {
       <p>
         An agency that sells reporting and strategy should look at Peec AI&apos;s agency tiers or Profound, both of
         which are built for multi-brand tracking with unlimited seats. An agency that wants the production work
-        done for a long tail of small clients is a different buyer, and that is the case Alphaa is built for.
+        done for a long tail of small clients is a different buyer, and that is the case Agent Winnie is built for.
       </p>
 
       <h3>How long before any of them show a change?</h3>

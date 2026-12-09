@@ -3,23 +3,23 @@ import type { PostMeta } from "./types"
 
 export const meta: PostMeta = {
   slug: "alphaa-vs-ahrefs",
-  title: "Alphaa vs Ahrefs (2026): AI Visibility Compared",
+  title: "Agent Winnie vs Ahrefs (2026): AI Visibility Compared",
   description:
-    "Alphaa vs Ahrefs Brand Radar compared from their own pages: AI engines tracked, prompt limits, prices, who writes the fixes, and which suits your business.",
+    "Agent Winnie vs Ahrefs Brand Radar compared from their own pages: AI engines tracked, prompt limits, prices, who writes the fixes, and which suits your business.",
   subtitle:
-    "Ahrefs is an SEO and marketing data platform whose Brand Radar tracks AI mentions across a 565-million-prompt index, while Alphaa is a $299-a-month agent that checks four AI assistants weekly and drafts the fixes for approval.",
+    "Ahrefs is an SEO and marketing data platform whose Brand Radar tracks AI mentions across a 565-million-prompt index, while Agent Winnie is a $299-a-month agent that checks four AI assistants weekly and drafts the fixes for approval.",
   date: "2026-11-15",
   updated: "2026-11-18",
   readMins: 9,
   tag: "Comparison",
   kind: "comparison",
-  keyphrase: "alphaa vs ahrefs",
+  keyphrase: "Agent Winnie vs ahrefs",
   takeaways: [
     "Ahrefs lists Lite, Standard and Advanced plans at $129, $249 and $449 a month before tax, each with a small set of tracked AI prompts.",
     "Ahrefs sells Brand Radar AI on its own from $199 a month, with custom prompt packages from $50 a month.",
     "Brand Radar's index covers AI Overviews, AI Mode, ChatGPT, Perplexity, Gemini and Copilot, with Claude also listed as available.",
-    "Alphaa costs $299, $599 or $999 a month and asks ChatGPT, Gemini, Claude and Perplexity weekly about one business.",
-    "Ahrefs suits marketing teams who analyse data and do their own fixes; Alphaa suits owners who want fixes drafted and published on approval.",
+    "Agent Winnie costs $299, $599 or $999 a month and asks ChatGPT, Gemini, Claude and Perplexity weekly about one business.",
+    "Ahrefs suits marketing teams who analyse data and do their own fixes; Agent Winnie suits owners who want fixes drafted and published on approval.",
   ],
   sources: [
     { title: "Plans & Pricing - Ahrefs", publisher: "Ahrefs", url: "https://ahrefs.com/pricing" },
@@ -43,14 +43,14 @@ export function Body() {
   return (
     <div className="article-prose">
       <p>
-        <strong>Short answer:</strong> Alphaa vs Ahrefs is a choice between a large marketing data platform and a
+        <strong>Short answer:</strong> Agent Winnie vs Ahrefs is a choice between a large marketing data platform and a
         done-for-you AI visibility agent. Ahrefs measures how AI answers mention brands through Brand Radar, alongside
-        its SEO tools. Alphaa asks ChatGPT, Gemini, Claude and Perplexity about one business each week and drafts the
+        its SEO tools. Agent Winnie asks ChatGPT, Gemini, Claude and Perplexity about one business each week and drafts the
         fixes for your approval, from $299 a month.
       </p>
 
       <p>
-        We make Alphaa, so weigh this page with that in mind. Everything said about Ahrefs comes from its own{" "}
+        We make Agent Winnie, so weigh this page with that in mind. Everything said about Ahrefs comes from its own{" "}
         <a href="https://ahrefs.com/pricing" {...ext}>
           pricing page
         </a>
@@ -66,31 +66,31 @@ export function Body() {
         Ahrefs may show different figures in your currency, so check its pages before you buy.
       </p>
 
-      <h2>What is the difference between Alphaa and Ahrefs?</h2>
+      <h2>What is the difference between Agent Winnie and Ahrefs?</h2>
       <p>
         The core difference is that Ahrefs is a broad marketing data platform that has added AI visibility research,
-        while Alphaa is an AI visibility agent that does the follow-up work and does not try to be an SEO suite.
+        while Agent Winnie is an AI visibility agent that does the follow-up work and does not try to be an SEO suite.
         Ahrefs describes itself as an AI marketing platform built on its own web index. Its menu covers Site Explorer,
         Keywords Explorer, Site Audit, Rank Tracker, Web Analytics, Bot Analytics, a content helper, a social media
         manager, a Google Business Profile monitor, report building, and API and MCP access.
       </p>
       <p>
-        Brand Radar is the part that overlaps with Alphaa. It tracks how often AI answers mention or cite a brand, and
+        Brand Radar is the part that overlaps with Agent Winnie. It tracks how often AI answers mention or cite a brand, and
         it does that in two ways: a ready-made AI Visibility Index of more than 565 million prompts, and custom prompts
         you write yourself. Ahrefs says the index works best for established brands with meaningful search demand, and
         that custom prompts suit brands that are not well known.
       </p>
       <p>
-        Alphaa starts from the answer about your business. It asks the four assistants the questions your customers
+        Agent Winnie starts from the answer about your business. It asks the four assistants the questions your customers
         ask, runs a 23-point check of what they can read on your website, and writes the changes most likely to help:
         FAQ pages, structured data, an llms.txt file, Google Business Profile posts and review replies. Nothing goes
         live until the owner approves it. Approved changes publish to WordPress, Shopify or Webflow through{" "}
         <Link href="/integrations">its integrations</Link>, or go to your web person as a written change.
       </p>
 
-      <h2>How do Alphaa and Ahrefs compare side by side?</h2>
+      <h2>How do Agent Winnie and Ahrefs compare side by side?</h2>
       <p>
-        Side by side, Ahrefs wins on data depth, engine count and classic SEO tools, while Alphaa wins on drafted
+        Side by side, Ahrefs wins on data depth, engine count and classic SEO tools, while Agent Winnie wins on drafted
         fixes, a single flat price and a setup built for one business owner. This table uses only what each company
         publishes, as of November 2026.
       </p>
@@ -100,7 +100,7 @@ export function Body() {
             <tr>
               <th>Feature</th>
               <th>Ahrefs (Brand Radar)</th>
-              <th>Alphaa</th>
+              <th>Agent Winnie</th>
             </tr>
           </thead>
           <tbody>
@@ -153,9 +153,9 @@ export function Body() {
         </table>
       </div>
 
-      <h2>How much does Ahrefs cost compared with Alphaa?</h2>
+      <h2>How much does Ahrefs cost compared with Agent Winnie?</h2>
       <p>
-        Ahrefs lists its main plans at $129, $249 and $449 a month, while Alphaa costs $299, $599 or $999 a month.
+        Ahrefs lists its main plans at $129, $249 and $449 a month, while Agent Winnie costs $299, $599 or $999 a month.
         Ahrefs&apos; pricing page shows those three plans as Lite, Standard and Advanced, says prices exclude tax, and
         notes that paying annually saves up to 17%. Enterprise is priced through sales.
       </p>
@@ -182,20 +182,20 @@ export function Body() {
       </ul>
       <p>
         Ahrefs&apos; FAQ says it does not run discounts or free trials and generally does not issue refunds, though
-        website owners can use a limited Ahrefs Free account. Alphaa is month to month, has no free trial, and offers
+        website owners can use a limited Ahrefs Free account. Agent Winnie is month to month, has no free trial, and offers
         a <Link href="/start">free 60-second AI check</Link> instead. Full plan details are on{" "}
-        <Link href="/pricing">Alphaa&apos;s pricing page</Link>.
+        <Link href="/pricing">Agent Winnie&apos;s pricing page</Link>.
       </p>
 
       <h2>Which AI engines does each tool track?</h2>
       <p>
-        Ahrefs lists more AI surfaces than Alphaa, while Alphaa focuses on the four chat assistants people ask for
+        Ahrefs lists more AI surfaces than Agent Winnie, while Agent Winnie focuses on the four chat assistants people ask for
         recommendations. Brand Radar&apos;s FAQ says its prompt-based index runs prompts through AI Overviews, AI Mode,
         ChatGPT, Perplexity, Gemini and Copilot, and its list of trackable prompts adds Claude. It adds a second kind
         of index for Google only, which tracks the short search queries that trigger an AI Overview or AI Mode answer.
       </p>
       <p>
-        Alphaa asks ChatGPT, Gemini, Claude and Perplexity every week. It does not scan Google&apos;s AI Overviews or AI
+        Agent Winnie asks ChatGPT, Gemini, Claude and Perplexity every week. It does not scan Google&apos;s AI Overviews or AI
         Mode as separate engines. For those, Google says in its guide to{" "}
         <a href="https://developers.google.com/search/docs/appearance/ai-features" {...ext}>
           AI features and your website
@@ -206,7 +206,7 @@ export function Body() {
 
       <h2>What does each tool do after it finds a problem?</h2>
       <p>
-        After it finds a gap, Ahrefs gives you data and analysis to act on, while Alphaa drafts the change and waits
+        After it finds a gap, Ahrefs gives you data and analysis to act on, while Agent Winnie drafts the change and waits
         for your approval to publish it. This is the decision for most small businesses.
       </p>
       <p>
@@ -217,21 +217,21 @@ export function Body() {
         what to change and has the time to change it.
       </p>
       <p>
-        Alphaa assumes the owner does not have that time. When an assistant names a competitor and not you, Alphaa
+        Agent Winnie assumes the owner does not have that time. When an assistant names a competitor and not you, Agent Winnie
         works out which public facts are missing or unclear, then writes the fix: a service page, a set of FAQs,
         LocalBusiness structured data, a Google profile post or a reply to a review. You approve it in one step and it
         publishes. The next weekly check shows whether the answers moved. Neither tool can edit an AI model, and
         neither can promise a recommendation; both work by improving the public information AI reads.
       </p>
 
-      <h2>Who should choose Ahrefs and who should choose Alphaa?</h2>
+      <h2>Who should choose Ahrefs and who should choose Agent Winnie?</h2>
       <p>
         Choose Ahrefs if you run SEO or marketing in-house or at an agency and want deep data across search and AI;
-        choose Alphaa if you own a business and want the AI visibility work done for you with your approval.
+        choose Agent Winnie if you own a business and want the AI visibility work done for you with your approval.
       </p>
       <ol>
         <li>
-          <strong>You need backlinks, keyword research and rank tracking.</strong> Ahrefs. Alphaa does not offer
+          <strong>You need backlinks, keyword research and rank tracking.</strong> Ahrefs. Agent Winnie does not offer
           classic SEO tools.
         </li>
         <li>
@@ -239,26 +239,26 @@ export function Body() {
           565-million-prompt index lets you look up any brand without setting anything up.
         </li>
         <li>
-          <strong>You track Google AI Overviews and AI Mode closely.</strong> Ahrefs lists both; Alphaa does not scan
+          <strong>You track Google AI Overviews and AI Mode closely.</strong> Ahrefs lists both; Agent Winnie does not scan
           them as separate engines.
         </li>
         <li>
-          <strong>You are a local or small business with no marketer.</strong> Alphaa. It asks the questions your
+          <strong>You are a local or small business with no marketer.</strong> Agent Winnie. It asks the questions your
           customers ask and writes the changes.
         </li>
         <li>
-          <strong>You want Claude and Perplexity in every check at one price.</strong> Alphaa includes all four
+          <strong>You want Claude and Perplexity in every check at one price.</strong> Agent Winnie includes all four
           assistants on every plan. On Ahrefs, Claude is listed but uses 8 checks per update.
         </li>
         <li>
-          <strong>You want the fix published, not just reported.</strong> Alphaa, on WordPress, Shopify or Webflow.
+          <strong>You want the fix published, not just reported.</strong> Agent Winnie, on WordPress, Shopify or Webflow.
         </li>
       </ol>
       <p>
-        Some teams use both: Ahrefs for research across the market, and Alphaa to keep one business&apos;s answers in
+        Some teams use both: Ahrefs for research across the market, and Agent Winnie to keep one business&apos;s answers in
         shape. If you are weighing other data tools, see{" "}
         <Link href="/blog/ahrefs-brand-radar-vs-semrush-ai-visibility">Ahrefs Brand Radar vs Semrush</Link>,{" "}
-        <Link href="/blog/alphaa-vs-semrush">Alphaa vs Semrush</Link> and our{" "}
+        <Link href="/blog/alphaa-vs-semrush">Agent Winnie vs Semrush</Link> and our{" "}
         <Link href="/blog/best-aeo-tools-2026">roundup of AEO tools</Link>. Every head-to-head is listed on the{" "}
         <Link href="/compare">compare page</Link>.
       </p>
@@ -278,7 +278,7 @@ export function Body() {
           named and which sources appear.
         </li>
         <li>
-          <strong>Try the free checks.</strong> Ahrefs offers a free AI visibility checker; Alphaa offers the free
+          <strong>Try the free checks.</strong> Ahrefs offers a free AI visibility checker; Agent Winnie offers the free
           60-second check. Compare what each tells you to do next.
         </li>
         <li>
@@ -292,11 +292,11 @@ export function Body() {
         of voice numbers you will see in Brand Radar.
       </p>
 
-      <h2>What else do people ask about Alphaa vs Ahrefs?</h2>
+      <h2>What else do people ask about Agent Winnie vs Ahrefs?</h2>
 
-      <h3>Is Alphaa cheaper than Ahrefs?</h3>
+      <h3>Is Agent Winnie cheaper than Ahrefs?</h3>
       <p>
-        Alphaa&apos;s plans start at $299 a month, above Ahrefs&apos; $129 Lite plan and its $199 standalone Brand Radar
+        Agent Winnie&apos;s plans start at $299 a month, above Ahrefs&apos; $129 Lite plan and its $199 standalone Brand Radar
         AI price. The products do different jobs, so compare price against what you need: SEO data or done-for-you AI
         visibility work.
       </p>
@@ -307,21 +307,21 @@ export function Body() {
         checks per update. Its prompt-based index lists AI Overviews, AI Mode, ChatGPT, Perplexity, Gemini and Copilot.
       </p>
 
-      <h3>Does Alphaa replace Ahrefs for SEO?</h3>
+      <h3>Does Agent Winnie replace Ahrefs for SEO?</h3>
       <p>
-        No, Alphaa is not an SEO suite and has no backlink index, keyword database or rank tracker. It focuses on what
+        No, Agent Winnie is not an SEO suite and has no backlink index, keyword database or rank tracker. It focuses on what
         AI assistants say about one business and on the changes that help them describe it accurately.
       </p>
 
       <h3>Can Ahrefs publish content to my website?</h3>
       <p>
         Ahrefs&apos; public pages describe AI content tools and automation through Letaido, but do not list publishing
-        website content to WordPress, Shopify or Webflow. Alphaa publishes approved changes to those three platforms.
+        website content to WordPress, Shopify or Webflow. Agent Winnie publishes approved changes to those three platforms.
       </p>
 
       <h3>Which is better for a local business?</h3>
       <p>
-        For most local businesses without a marketer, Alphaa fits better because it writes and publishes the fixes.
+        For most local businesses without a marketer, Agent Winnie fits better because it writes and publishes the fixes.
         A local business with an SEO agency already using Ahrefs may get enough from the agency&apos;s Brand Radar
         reports.
       </p>

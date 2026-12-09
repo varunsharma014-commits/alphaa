@@ -261,7 +261,7 @@ export function Body() {
         Online Store → Preferences, which apps cannot change.
       </p>
       <p>
-        The <Link href="/integrations/shopify">Alphaa app for Shopify</Link> works within those limits. It asks only for
+        The <Link href="/integrations/shopify">Agent Winnie app for Shopify</Link> works within those limits. It asks only for
         read_content and write_content, publishes the blog posts and pages you approve, updates their search titles and
         descriptions, and has an undo on each change. For the theme-level changes it cannot make, it tells you or your
         developer exactly what to change. It has no access to orders, customers, products or payments.

@@ -28,7 +28,7 @@ export default function AdReportEmail({ firstName, businessName, period, summary
               <Button href={url} style={{ backgroundColor: "#000000", color: "#ffffff", borderRadius: 980, padding: "13px 26px", fontSize: 15, textDecoration: "none" }}>Open the report</Button>
             </Section>
             <Text style={{ fontSize: 13, lineHeight: "20px", color: "#6e6e73", margin: "0 0 14px" }}>Anyone with this link can see the report until {expires}.</Text>
-            <Text style={para}>Alphaa, your AI agent</Text>
+            <Text style={para}>Agent Winnie, your AI agent</Text>
           </Section>
           <LegalFooter
             reason={shared ? `${businessName} asked me to send you this report once a month.` : "You’re getting this once a month because you switched it on under Ads, Share a report. You can switch it off there."}

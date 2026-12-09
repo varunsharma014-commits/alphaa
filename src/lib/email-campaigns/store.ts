@@ -1,9 +1,9 @@
-// Customer emails (Pro and up since 2026-11-26). Owner decision 2026-11-28: Alphaa WRITES the
+// Customer emails (Pro and up since 2026-11-26). Owner decision 2026-11-28: Agent Winnie WRITES the
 // emails and hands them to the business's own email platform; it never sends them itself.
 // No schema change, all MockActivity rows per brand:
 //   email_campaign  one row per email, metadata Campaign
 //   email_optout    people who unsubscribed through a signed link (lib/unsubscribe.ts), kept for the record
-//   email_contacts  older row from when Alphaa kept its own list (only optOut still touches it)
+//   email_contacts  older row from when Agent Winnie kept its own list (only optOut still touches it)
 import { createHash } from "crypto"
 import { db } from "@/lib/db"
 import type { Prisma } from "@prisma/client"
@@ -36,7 +36,7 @@ export async function optOut(userId: string, fp: string, reason: "unsubscribed" 
   const already = await db.mockActivity.findFirst({ where: { userId, type: "email_optout", metadata: { path: ["to"], equals: fp } }, select: { id: true } })
   const title = reason === "bounced" ? "An address on your list doesn’t exist any more" : reason === "complained" ? "A customer marked your email as spam" : "A customer unsubscribed from your emails"
   if (!already) await db.mockActivity.create({ data: { userId, type: "email_optout", title, metadata: { to: fp, reason } } })
-  // An older Alphaa-kept list (before 2026-11-28) drops the address too.
+  // An older Agent Winnie-kept list (before 2026-11-28) drops the address too.
   const row = await db.mockActivity.findFirst({ where: { userId, type: "email_contacts" }, orderBy: { createdAt: "desc" } })
   const contacts = (row?.metadata as { contacts?: { e: string }[] } | null)?.contacts
   if (row && Array.isArray(contacts)) {

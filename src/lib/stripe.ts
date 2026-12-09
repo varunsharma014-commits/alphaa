@@ -23,7 +23,7 @@ export const stripe = new Proxy({} as Stripe, {
 // Plans set 2026-11-26: Starter $299 ($3,050/yr), Pro $599 ($6,110/yr), Growth $999 ($10,190/yr,
 // early access, not sold until ads open). Yearly = 15% off. Checkout checks each price's amount
 // against PLAN_PRICES before using it (api/stripe/checkout verifiedPrice), so an old price id left
-// in env is never charged. Each Alphaa price also carries metadata { alphaa_plan, interval } so the
+// in env is never charged. Each Agent Winnie price also carries metadata { alphaa_plan, interval } so the
 // webhook can map a subscription to its plan even if the env ids change (planFromPrice).
 export const STRIPE_PRICE_IDS = {
   starter: {
@@ -85,7 +85,7 @@ export function extraAdAccounts(items: ItemLike[] | undefined | null): number {
 
 /**
  * The plan a Stripe price sells. Env price ids first, then the price's `alphaa_plan` metadata
- * (set on every price created 2026-11-26), then the product name ("Alphaa Pro"). Older env ids
+ * (set on every price created 2026-11-26), then the product name ("Agent Winnie Pro"). Older env ids
  * that were replaced still resolve through metadata or product name, so a renamed env var never
  * silently downgrades a paying customer to Starter.
  */

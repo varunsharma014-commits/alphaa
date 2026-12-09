@@ -1,4 +1,4 @@
-// What changed in Alphaa, in customer words: THE one list the win-back emails ("what changed since
+// What changed in Agent Winnie, in customer words: THE one list the win-back emails ("what changed since
 // you left", lib/retention/winback.ts) read. Add a line here when something a customer would
 // notice ships. Rules: only things that are live for customers today, one plain sentence each,
 // first person, no numbers that are not true for everyone, no dashes.

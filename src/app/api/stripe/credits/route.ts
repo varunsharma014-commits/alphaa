@@ -53,7 +53,7 @@ export async function POST(req: NextRequest) {
 
   let customer = user.stripeCustomerId
   if (!customer) {
-    const c = await stripe.customers.create({ email: realEmail(user.email), name: user.fullName ?? undefined, description: user.websiteUrl ? `Alphaa: ${user.websiteUrl}` : undefined })
+    const c = await stripe.customers.create({ email: realEmail(user.email), name: user.fullName ?? undefined, description: user.websiteUrl ? `Agent Winnie: ${user.websiteUrl}` : undefined })
     customer = c.id
     await db.user.update({ where: { id: user.id }, data: { stripeCustomerId: customer } })
   }
@@ -64,8 +64,8 @@ export async function POST(req: NextRequest) {
     line_items: [{ price, quantity: 1 }],
     metadata: { alphaa_credits: String(credits), userId: user.id },
     payment_intent_data: { metadata: { alphaa_credits: String(credits), userId: user.id } },
-    branding_settings: { display_name: "Alphaa", background_color: "#ffffff", button_color: "#000000", border_style: "pill", font_family: "default" },
-    custom_text: { submit: { message: `${credits} Alphaa credits for your account, used only when your plan's included work runs out. They last 12 months.` } },
+    branding_settings: { display_name: "Agent Winnie", background_color: "#ffffff", button_color: "#000000", border_style: "pill", font_family: "default" },
+    custom_text: { submit: { message: `${credits} Agent Winnie credits for your account, used only when your plan's included work runs out. They last 12 months.` } },
     expires_at: Math.floor(Date.now() / 1000) + 60 * 60,
     success_url: `${appUrl}/dashboard/settings/business?credits=${credits}`,
     cancel_url: `${appUrl}/dashboard/settings/business`,

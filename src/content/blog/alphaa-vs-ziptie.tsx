@@ -3,23 +3,23 @@ import type { PostMeta } from "./types"
 
 export const meta: PostMeta = {
   slug: "alphaa-vs-ziptie",
-  title: "Alphaa vs ZipTie (2026): AI Search Tracker vs AI Agent",
+  title: "Agent Winnie vs ZipTie (2026): AI Search Tracker vs AI Agent",
   description:
-    "Alphaa vs ZipTie compared from each company's own pages: pay-per-prompt pricing, the 7 engines tracked, Claude coverage, content drafts and who publishes them.",
+    "Agent Winnie vs ZipTie compared from each company's own pages: pay-per-prompt pricing, the 7 engines tracked, Claude coverage, content drafts and who publishes them.",
   subtitle:
-    "ZipTie is a pay-per-prompt AI search tracker covering seven Google, Bing and AI engines for brands and agencies, while Alphaa is a $299-a-month agent that writes and publishes AI search fixes for one business.",
+    "ZipTie is a pay-per-prompt AI search tracker covering seven Google, Bing and AI engines for brands and agencies, while Agent Winnie is a $299-a-month agent that writes and publishes AI search fixes for one business.",
   date: "2026-12-02",
   updated: "2026-12-02",
   readMins: 8,
   tag: "Comparison",
   kind: "comparison",
-  keyphrase: "alphaa vs ziptie",
+  keyphrase: "Agent Winnie vs ziptie",
   takeaways: [
     "ZipTie has no fixed tiers: you pay per prompt, per cadence and per engine, at about a cent a check, as of December 2026.",
     "ZipTie tracks ChatGPT, Gemini, Perplexity, Google AI Overviews, Google AI Mode, Bing AI Mode and Bing AI Overview, but not Claude.",
     "ZipTie's Content Generation add-on drafts pieces, and its product page says it never publishes to your site.",
-    "Alphaa costs $299, $599 or $999 a month and asks ChatGPT, Gemini, Claude and Perplexity about one business every week.",
-    "Pick ZipTie for flexible, cheap tracking across many brands; pick Alphaa when nobody has time to make the changes.",
+    "Agent Winnie costs $299, $599 or $999 a month and asks ChatGPT, Gemini, Claude and Perplexity about one business every week.",
+    "Pick ZipTie for flexible, cheap tracking across many brands; pick Agent Winnie when nobody has time to make the changes.",
   ],
   sources: [
     {
@@ -52,22 +52,22 @@ export function Body() {
   return (
     <div className="article-prose">
       <p>
-        <strong>Short answer:</strong> Alphaa vs ZipTie is a choice between a tracker you build to measure and an agent
+        <strong>Short answer:</strong> Agent Winnie vs ZipTie is a choice between a tracker you build to measure and an agent
         that does the work. ZipTie charges per prompt and per engine to show how seven AI search surfaces describe a
-        brand, for teams and agencies. Alphaa asks ChatGPT, Gemini, Claude and Perplexity about one business weekly and
+        brand, for teams and agencies. Agent Winnie asks ChatGPT, Gemini, Claude and Perplexity about one business weekly and
         publishes approved fixes, from $299.
       </p>
 
       <p>
-        We make Alphaa, so read this with that in mind. Everything said about ZipTie comes from its own pricing and
+        We make Agent Winnie, so read this with that in mind. Everything said about ZipTie comes from its own pricing and
         product pages at ziptie.ai, read on 2 December 2026 and listed at the end of this article. We have not used its
         paid plans. Where its pages leave something open, we say so instead of guessing.
       </p>
 
-      <h2>What is the difference between Alphaa and ZipTie?</h2>
+      <h2>What is the difference between Agent Winnie and ZipTie?</h2>
       <p>
         The core difference is that ZipTie measures what AI search engines say about a brand and leaves the changes to
-        your team, while Alphaa writes the changes and publishes them once the owner approves. ZipTie describes itself as
+        your team, while Agent Winnie writes the changes and publishes them once the owner approves. ZipTie describes itself as
         a platform that reads what up to seven AI engines tell buyers about a brand, finds the gaps worth closing and
         shows what moved after you ship a fix.
       </p>
@@ -79,7 +79,7 @@ export function Body() {
         says so.
       </p>
       <p>
-        Alphaa does a narrower job end to end. It asks the four assistants the questions your customers ask, runs a
+        Agent Winnie does a narrower job end to end. It asks the four assistants the questions your customers ask, runs a
         23-point check of what those assistants can read on your site and the profiles around it, then writes the fixes:
         FAQ answers, structured data, an llms.txt file, corrected business facts and blog posts that answer what
         customers ask. Nothing goes live until the owner approves it, and approved changes publish to WordPress, Shopify
@@ -87,10 +87,10 @@ export function Body() {
         change.
       </p>
 
-      <h2>How do Alphaa and ZipTie compare side by side?</h2>
+      <h2>How do Agent Winnie and ZipTie compare side by side?</h2>
       <p>
         Side by side, ZipTie wins on engine coverage across Google and Bing, flexible volume and agency reporting, while
-        Alphaa wins on Claude coverage and on doing the work for an owner who is not a marketer. This table uses only
+        Agent Winnie wins on Claude coverage and on doing the work for an owner who is not a marketer. This table uses only
         what each company publishes.
       </p>
       <div className="table-wrap">
@@ -99,7 +99,7 @@ export function Body() {
             <tr>
               <th>Feature</th>
               <th>ZipTie</th>
-              <th>Alphaa</th>
+              <th>Agent Winnie</th>
             </tr>
           </thead>
           <tbody>
@@ -158,10 +158,10 @@ export function Body() {
       </div>
       <p>ZipTie figures are from its own pages as of December 2026 and may change.</p>
 
-      <h2>How much does ZipTie cost compared with Alphaa?</h2>
+      <h2>How much does ZipTie cost compared with Agent Winnie?</h2>
       <p>
         ZipTie has no fixed tiers, so its price depends on how many prompts you track, how often and on how many engines,
-        while Alphaa is a flat monthly price per business. ZipTie&apos;s pricing page says one prompt on one engine for
+        while Agent Winnie is a flat monthly price per business. ZipTie&apos;s pricing page says one prompt on one engine for
         one check costs $0.01, or $0.0087 a check when you run all seven engines. A prompt is a slot you hold rather than
         a meter: a daily prompt re-runs every 24 hours at no extra cost once you have paid for that daily slot.
       </p>
@@ -175,18 +175,18 @@ export function Body() {
         are not refunded.
       </p>
       <p>
-        Alphaa is $299 a month for Starter, $599 for Pro and $999 for Growth (early access), month to month, with
+        Agent Winnie is $299 a month for Starter, $599 for Pro and $999 for Growth (early access), month to month, with
         ChatGPT, Gemini, Claude and Perplexity included in each. Starter covers AI search: the weekly checks, website
         fixes and four blog posts a month. Pro adds Google Business Profile posts, review replies and social posts. The
         full breakdown is on the <Link href="/pricing">pricing page</Link>, and our guide to{" "}
         <Link href="/blog/how-much-does-aeo-cost">how much AEO costs</Link> sets tools, agents and agencies side by
-        side. If all you need is cheap, flexible tracking, ZipTie will usually cost less. The Alphaa price buys the work
+        side. If all you need is cheap, flexible tracking, ZipTie will usually cost less. The Agent Winnie price buys the work
         as well as the measurement.
       </p>
 
       <h2>Which AI engines does each tool check?</h2>
       <p>
-        ZipTie covers more Google and Bing surfaces, while Alphaa includes Claude. ZipTie&apos;s engine list is ChatGPT,
+        ZipTie covers more Google and Bing surfaces, while Agent Winnie includes Claude. ZipTie&apos;s engine list is ChatGPT,
         Google AI Overviews, Perplexity, Google AI Mode, Bing AI Mode, Bing AI Overview and Google Gemini, and every
         engine costs the same. Which engines run depends on the country of each project, and the free trial covers only
         ChatGPT, Google AI Overviews and Google AI Mode.
@@ -204,13 +204,13 @@ export function Body() {
         <Link href="/blog/how-to-get-recommended-by-claude">how to get recommended by Claude</Link> covers why.
       </p>
       <p>
-        Alphaa does not report on Google AI Overviews, AI Mode or Bing&apos;s AI answers as separate engines. Google tells site
+        Agent Winnie does not report on Google AI Overviews, AI Mode or Bing&apos;s AI answers as separate engines. Google tells site
         owners to apply foundational SEO best practices to its generative AI features in{" "}
         <a href="https://developers.google.com/search/docs/appearance/ai-features" {...ext}>
           its guide to optimizing for generative AI features
         </a>
         , so the fixes that help the chat assistants overlap with the ones that help there. If you need those Google and
-        Bing surfaces charted next to your organic positions, ZipTie gives you that and Alphaa does not.
+        Bing surfaces charted next to your organic positions, ZipTie gives you that and Agent Winnie does not.
       </p>
 
       <h2>Does ZipTie write content or fix your website?</h2>
@@ -227,17 +227,17 @@ export function Body() {
         honest workflow for a content team. For an owner without one, the publishing step is where work tends to stall.
       </p>
       <p>
-        Alphaa covers the step after the draft. It writes the change, shows it to the owner and publishes it to the site
+        Agent Winnie covers the step after the draft. It writes the change, shows it to the owner and publishes it to the site
         once approved, including the structured data and FAQ answers that are tedious to add by hand. It cannot edit an
         AI model and does not promise any particular result. It changes the public facts the engines read. Our guide to{" "}
         <Link href="/blog/how-to-write-content-ai-quotes">writing content AI quotes</Link> explains what those pages
         need either way.
       </p>
 
-      <h2>Who should choose ZipTie, and who should choose Alphaa?</h2>
+      <h2>Who should choose ZipTie, and who should choose Agent Winnie?</h2>
       <p>
         Choose ZipTie if you are an agency or in-house team that wants detailed, flexible AI search tracking across many
-        brands and has people to act on it; choose Alphaa if you are one business with no time to turn findings into
+        brands and has people to act on it; choose Agent Winnie if you are one business with no time to turn findings into
         changes. These are the situations where each fits.
       </p>
       <ul>
@@ -254,11 +254,11 @@ export function Body() {
           through its API and MCP server.
         </li>
         <li>
-          <strong>Alphaa fits</strong> owners of clinics, trades, shops and other small businesses who want the AI
+          <strong>Agent Winnie fits</strong> owners of clinics, trades, shops and other small businesses who want the AI
           search fixes written and published, not listed.
         </li>
         <li>
-          <strong>Alphaa fits</strong> businesses whose customers use Claude as well as ChatGPT, Gemini and Perplexity,
+          <strong>Agent Winnie fits</strong> businesses whose customers use Claude as well as ChatGPT, Gemini and Perplexity,
           and who want all four checked every week.
         </li>
       </ul>
@@ -266,7 +266,7 @@ export function Body() {
         Some teams use both: a tracker for broad reporting and an agent for one priority business. If you are still
         mapping the category, our roundup of the{" "}
         <Link href="/blog/best-aeo-tools-2026">best AEO tools in 2026</Link> compares more options, and{" "}
-        <Link href="/blog/alphaa-vs-otterly-ai">Alphaa vs Otterly.AI</Link> sets Alphaa against another tracker built
+        <Link href="/blog/alphaa-vs-otterly-ai">Agent Winnie vs Otterly.AI</Link> sets Agent Winnie against another tracker built
         for monitoring.
       </p>
 
@@ -294,7 +294,7 @@ export function Body() {
         </li>
       </ol>
       <p>
-        You can do the first step in about a minute with Alphaa&apos;s{" "}
+        You can do the first step in about a minute with Agent Winnie&apos;s{" "}
         <Link href="/start">free 60-second AI check</Link>, which shows what the four assistants say about your business
         before you pay for anything. Our guide on{" "}
         <Link href="/blog/how-to-measure-ai-visibility">how to measure AI visibility</Link> explains which numbers are
@@ -317,11 +317,11 @@ export function Body() {
         checked.
       </p>
 
-      <h2>What else do people ask about Alphaa and ZipTie?</h2>
+      <h2>What else do people ask about Agent Winnie and ZipTie?</h2>
 
-      <h3>Is Alphaa a ZipTie alternative?</h3>
+      <h3>Is Agent Winnie a ZipTie alternative?</h3>
       <p>
-        Alphaa is an alternative for businesses that want AI search work done rather than tracked. For agencies and
+        Agent Winnie is an alternative for businesses that want AI search work done rather than tracked. For agencies and
         teams that mainly need flexible, low-cost tracking across many brands and engines, ZipTie remains the more direct
         fit.
       </p>
@@ -342,7 +342,7 @@ export function Body() {
       <h3>Does ZipTie have a free trial?</h3>
       <p>
         Yes, ZipTie offers a 7-day trial with 25 daily prompts on ChatGPT, Google AI Overviews and Google AI Mode, with
-        no card required. Alphaa has no trial; instead, the free 60-second check shows what the four assistants say about
+        no card required. Agent Winnie has no trial; instead, the free 60-second check shows what the four assistants say about
         you before you pay.
       </p>
 

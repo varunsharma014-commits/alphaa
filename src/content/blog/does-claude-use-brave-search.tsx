@@ -317,7 +317,7 @@ export function Body() {
       <h3>How can I see what Claude says about my business?</h3>
       <p>
         Ask Claude the questions your customers ask, with web search on, and check which businesses and sources it
-        cites. Alphaa&apos;s <Link href="/start">free 60-second AI check</Link> runs that for Claude, ChatGPT, Gemini
+        cites. Agent Winnie&apos;s <Link href="/start">free 60-second AI check</Link> runs that for Claude, ChatGPT, Gemini
         and Perplexity at once.
       </p>
     </div>

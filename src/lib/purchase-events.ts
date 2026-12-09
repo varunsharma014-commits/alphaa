@@ -4,11 +4,11 @@
 
 export type TrackedPurchase = { sessionId: string; plan: string; interval: "month" | "year"; value: number; currency: string }
 
-const NAME: Record<string, string> = { starter: "Alphaa Starter", pro: "Alphaa Pro", growth: "Alphaa Growth", fullservice: "Alphaa Full Service" }
+const NAME: Record<string, string> = { starter: "Agent Winnie Starter", pro: "Agent Winnie Pro", growth: "Agent Winnie Growth", fullservice: "Agent Winnie Full Service" }
 
 export function purchaseEvents(p: TrackedPurchase) {
   const itemId = `${p.plan}_${p.interval === "year" ? "annual" : "monthly"}`
-  const itemName = NAME[p.plan] ?? `Alphaa ${p.plan}`
+  const itemName = NAME[p.plan] ?? `Agent Winnie ${p.plan}`
   return {
     ga4: {
       name: "purchase",

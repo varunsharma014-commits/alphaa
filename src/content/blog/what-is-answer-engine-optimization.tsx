@@ -223,7 +223,7 @@ export function Body() {
         </li>
       </ol>
       <p>
-        A platform like Alphaa automates much of this — checking your visibility across engines, generating accurate
+        A platform like Agent Winnie automates much of this — checking your visibility across engines, generating accurate
         schema, keeping your listings consistent, and producing the structured signals AI engines read. To be clear:
         no tool can guarantee an AI ranking, because nobody controls a model&apos;s output. What good AEO does is
         stack the public signals in your favor so you&apos;re the obvious answer far more often.

@@ -58,7 +58,7 @@ const MAX_PAGE_READS = 6
 
 const selfProvider: OriginalityProvider = {
   id: "self",
-  label: "Alphaa's own check (pages I read + Google exact-phrase search)",
+  label: "Agent Winnie's own check (pages I read + Google exact-phrase search)",
   configured: () => true,
   async check(input) {
     const excluded = (u: string) => { const h = hostOf(u); return !h || input.excludeHosts.includes(h) }

@@ -8,10 +8,10 @@ const TONES: SvcKey[] = ["ad", "se", "em", "ct", "mk"]
 const BASE = "https://alphaa.app"
 
 export const metadata = pageMeta({
-  title: "Compare Alphaa: vs. Peec AI, Otterly, Semrush, Yext & Agencies",
+  title: "Compare Agent Winnie: vs. Peec AI, Otterly, Semrush, Yext & Agencies",
   absolute: true,
   description:
-    "Honest side-by-side comparisons of Alphaa, the AI agent that runs your marketing, vs. Peec AI, Otterly.AI, SEO agencies, freelancers, Semrush, Ahrefs, Yext, BrightLocal and Whitespark. Plus SEO vs. AEO and local SEO vs. GEO explained.",
+    "Honest side-by-side comparisons of Agent Winnie, the AI agent that runs your marketing, vs. Peec AI, Otterly.AI, SEO agencies, freelancers, Semrush, Ahrefs, Yext, BrightLocal and Whitespark. Plus SEO vs. AEO and local SEO vs. GEO explained.",
   path: "/compare",
 })
 
@@ -19,7 +19,7 @@ export default function CompareHub() {
   const schema = {
     "@context": "https://schema.org",
     "@type": "ItemList",
-    name: "Alphaa comparisons",
+    name: "Agent Winnie comparisons",
     itemListElement: COMPARES.map((c, i) => ({ "@type": "ListItem", position: i + 1, name: c.label, url: `${BASE}/compare/${c.slug}` })),
   }
   return (
@@ -33,8 +33,8 @@ export default function CompareHub() {
               Compare.<br /><span className="v3-blue">Tools that tell you, or an AI agent that runs your marketing.</span>
             </h1>
             <p className="v3-lede">
-              How Alphaa stacks up against agencies, freelancers and SEO tools, and what SEO, AEO and GEO actually mean.
-              Alphaa handles your SEO and AI search and content, with reviews, social media and email on Pro, and ads on the Growth plan (early access).
+              How Agent Winnie stacks up against agencies, freelancers and SEO tools, and what SEO, AEO and GEO actually mean.
+              Agent Winnie handles your SEO and AI search and content, with reviews, social media and email on Pro, and ads on the Growth plan (early access).
               We say where the other option is better, too.
             </p>
           </div>

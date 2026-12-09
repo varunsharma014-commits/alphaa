@@ -20,18 +20,18 @@ export default function TeamInviteEmail({ inviter, brand, role, roleHint, accept
       <Body style={body}>
         <Container style={container}>
           <Section style={header}>
-            <Text style={logoText}>alphaa</Text>
+            <Text style={logoText}>Agent Winnie</Text>
           </Section>
           <Section style={content}>
             <Text style={paragraph}>Hi,</Text>
             <Text style={paragraph}>
-              {inviter} invited you to help with the marketing for <strong>{brand}</strong> in Alphaa, as a <strong>{role}</strong>. {roleHint}
+              {inviter} invited you to help with the marketing for <strong>{brand}</strong> in Agent Winnie, as a <strong>{role}</strong>. {roleHint}
             </Text>
-            <Text style={paragraph}>Alphaa is the AI agent that does the marketing for {brand}. I write the posts, replies and pages, and people like you check them.</Text>
+            <Text style={paragraph}>Agent Winnie is the AI agent that does the marketing for {brand}. I write the posts, replies and pages, and people like you check them.</Text>
             <Text style={paragraph}>To accept, sign in with this email address, or create a login with it. The link works for 14 days.</Text>
             <Button style={button} href={acceptUrl}>Accept the invite</Button>
             <Text style={small}>Not expecting this? Ignore it and nothing happens.</Text>
-            <Text style={small}>Alphaa · {postalAddress()}</Text>
+            <Text style={small}>Agent Winnie · {postalAddress()}</Text>
           </Section>
         </Container>
       </Body>

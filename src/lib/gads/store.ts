@@ -34,7 +34,7 @@ export type GadsAccount = {
   scope: string
   connectedAt: string
   status: "active" | "expired"
-  /** "manager" = reached through Alphaa's manager account (lib/gads/manager.ts): no token of the owner's is stored. Absent = the owner's own Google sign-in. */
+  /** "manager" = reached through Agent Winnie's manager account (lib/gads/manager.ts): no token of the owner's is stored. Absent = the owner's own Google sign-in. */
   kind?: "manager"
   /** kind "manager": the manager account the link is with, and the link itself. */
   managerId?: string

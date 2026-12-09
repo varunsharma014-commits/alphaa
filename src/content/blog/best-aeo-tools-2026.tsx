@@ -7,7 +7,7 @@ export const meta: PostMeta = {
   description:
     "The best AEO tool depends on who you are: agencies and analysts need tracking depth, while local businesses need something that also fixes what it finds.",
   subtitle:
-    "An honest comparison of the AEO tools worth considering in 2026, including where each one is the better choice than Alphaa.",
+    "An honest comparison of the AEO tools worth considering in 2026, including where each one is the better choice than Agent Winnie.",
   date: "2026-07-06",
   updated: "2026-10-01",
   readMins: 6,
@@ -134,7 +134,7 @@ export function Body() {
         </li>
       </ul>
       <p>
-        Alphaa sits in this third category. We scan ChatGPT, Claude, Gemini, and Perplexity to show where you
+        Agent Winnie sits in this third category. We scan ChatGPT, Claude, Gemini, and Perplexity to show where you
         appear and where you don&apos;t, then work the inputs — content, schema, review signals, and consistency
         — on autopilot, at a price built for a single business rather than an agency. We&apos;re candid about the
         tradeoff: if you need enterprise-scale prompt analytics across many brands, a dedicated monitoring

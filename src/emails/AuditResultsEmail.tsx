@@ -116,12 +116,12 @@ export default function AuditResultsEmail({
               </>
             )}
 
-            <Text style={paragraph}>Alphaa, your AI agent</Text>
+            <Text style={paragraph}>Agent Winnie, your AI agent</Text>
           </Section>
 
           <Section style={footer}>
             <Text style={footerText}>You’re getting this because you ran a free AI check at alphaa.app.</Text>
-            <Text style={footerText}>Alphaa · {address || postalAddress()}</Text>
+            <Text style={footerText}>Agent Winnie · {address || postalAddress()}</Text>
             <Text style={footerText}>
               <Link href={`${base}/privacy`} style={footerLink}>Privacy</Link>
               {" · "}
@@ -135,7 +135,7 @@ export default function AuditResultsEmail({
             </Text>
             <Text style={footerDisclaimer}>
               Results vary by business, location and industry. Nobody controls what an AI says, so no result is promised.
-              Alphaa is not affiliated with OpenAI, Google, Anthropic or Perplexity.
+              Agent Winnie is not affiliated with OpenAI, Google, Anthropic or Perplexity.
             </Text>
           </Section>
         </Container>

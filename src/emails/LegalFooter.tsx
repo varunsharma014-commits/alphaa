@@ -9,7 +9,7 @@ export function LegalFooter({ reason, address, unsubscribeUrl, billing }: { reas
   return (
     <Section style={box}>
       <Text style={text}>{reason}</Text>
-      <Text style={text}>Alphaa · {address || postalAddress()}</Text>
+      <Text style={text}>Agent Winnie · {address || postalAddress()}</Text>
       <Text style={text}>
         {unsubscribeUrl && (
           <>

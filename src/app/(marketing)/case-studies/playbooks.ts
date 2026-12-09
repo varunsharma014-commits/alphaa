@@ -1,7 +1,7 @@
 // Detailed example playbooks for /case-studies (added 2026-11-26). Same rules as data.tsx, made
 // stricter (FTC 16 CFR 465, Competition Bureau, the no-invented-claims rule):
 //   - no business or owner names, no photos, no quotes, no ratings, no results ("+38% calls");
-//   - a vertical + city type only, and every line describes what Alphaa DOES with features that
+//   - a vertical + city type only, and every line describes what Agent Winnie DOES with features that
 //     ship today (plan-features.ts, lib/questions.ts, lib/workspace/schedule.ts 3-day stop window,
 //     review-drafts cron, social cards with a 4-5 word headline, lead tracking, email outreach);
 //   - outcomes are only things to measure, never things that happened.
@@ -50,7 +50,7 @@ export const playbooks: Playbook[] = [
     industry: "Legal",
     business: "A personal-injury law firm",
     location: "Example: a large US metro",
-    headline: "What Alphaa's AI agent does when people ask AI which injury lawyer to call after a crash.",
+    headline: "What Agent Winnie's AI agent does when people ask AI which injury lawyer to call after a crash.",
     keyResult: `Pro, ${P.pro}`,
     keyResultSub: "the plan that fits: AI search, Google posts, review replies and lead tracking",
     metrics: [{ label: "Customer questions put to AI weekly", value: "20" }, { label: "Google posts a week", value: "4" }],
@@ -102,7 +102,7 @@ export const playbooks: Playbook[] = [
     industry: "Fitness",
     business: "A boutique fitness studio",
     location: "Example: a neighbourhood in a mid-sized city",
-    headline: "What Alphaa's AI agent does for a studio that lives on Instagram but disappears in AI answers.",
+    headline: "What Agent Winnie's AI agent does for a studio that lives on Instagram but disappears in AI answers.",
     keyResult: `Pro, ${P.pro}`,
     keyResultSub: "the plan that fits: 3 social posts a week, Google posts and email to past members",
     metrics: [{ label: "Branded social posts a week", value: "3" }, { label: "Blog posts a month", value: "4" }],
@@ -134,7 +134,7 @@ export const playbooks: Playbook[] = [
     reviews: "Replies thank members by first name only if they used it, mention the class they wrote about, and invite them back. Replies never share anything about a member's health or goals.",
     competitors: "Weekly notes on which studios and apps the AIs name, what classes they promote, and which of the studio's own social posts got the most likes, so next week's posts lean into what works.",
     care: "No weight-loss or health promises (\"lose 10 pounds\") in any post or page; the agent writes about classes, schedules and the experience instead.",
-    owner: [...OWNER_BASE, "Copies each finished social post with one tap and shares it on Instagram or Facebook (posting straight to the accounts turns on as Meta approves Alphaa)."],
+    owner: [...OWNER_BASE, "Copies each finished social post with one tap and shares it on Instagram or Facebook (posting straight to the accounts turns on as Meta approves Agent Winnie)."],
     timeline: [
       { when: "Week 1", items: ["Asks the four AIs the questions new members ask and lists who they name", "Learns the studio's voice from its website and replies, and its colours and logo for post images", "Drafts the first 3 social posts and the first-class page"] },
       { when: "Month 1", items: ["Turns the class schedule and intro offer into readable text on the site", "3 social posts and 4 Google posts a week, each ready in one tap", "Writes a monthly email to past members who said yes to hearing from the studio"] },
@@ -149,7 +149,7 @@ export const playbooks: Playbook[] = [
     industry: "E-commerce",
     business: "A Shopify skincare brand",
     location: "Example: an online store shipping across the US and Canada",
-    headline: "What Alphaa's AI agent does when shoppers ask ChatGPT which product to buy and get a list of big brands.",
+    headline: "What Agent Winnie's AI agent does when shoppers ask ChatGPT which product to buy and get a list of big brands.",
     keyResult: `Starter, ${P.starter}`,
     keyResultSub: "AI search first; Pro adds social posts and emails to past customers",
     metrics: [{ label: "Customer questions put to AI weekly", value: "10" }, { label: "Blog posts a month", value: "2" }],
@@ -179,14 +179,14 @@ export const playbooks: Playbook[] = [
     reviews: "This brand's reviews live on its store, not Google, so the agent doesn't post replies there; it uses common review themes to decide which questions to answer next.",
     competitors: "Weekly notes on which brands the AIs name for each question and what their pages state that this store's pages don't.",
     care: "Cosmetic, not drug, claims: no \"treats acne\" or \"cures eczema\" wording. The agent describes ingredients and skin feel, and the brand reviews anything about results.",
-    owner: ["Connects the Shopify store with the Alphaa app so fixes and posts can be published from one approval.", ...OWNER_BASE.slice(0, 2)],
+    owner: ["Connects the Shopify store with the Agent Winnie app so fixes and posts can be published from one approval.", ...OWNER_BASE.slice(0, 2)],
     timeline: [
       { when: "Week 1", items: ["Asks the four AIs 10 shopper questions and lists the brands they name", "Checks product pages for facts AI can't read (ingredients in images, missing sizes)", "Drafts product structured data and an llms.txt file"] },
       { when: "Month 1", items: ["Publishes 2 buying-guide posts that answer what shoppers ask AI", "Rewrites ingredient and skin-type details as readable text", "Adds a plain shipping and returns page"] },
       { when: "Month 3", items: ["Covers the next questions AI answers without the brand", "Updates pages where AI still names other brands", "Moves to Pro if social posts and emails to past customers are next"] },
     ],
     plan: { name: "Starter", price: P.starter, why: "The first job is getting named in AI answers, which is what Starter covers: weekly checks, website fixes and 4 posts a month.", alt: `Pro (${P.pro}) adds 3 social posts a week and emails that bring past customers back.` },
-    measure: ["Which AIs name the brand for each shopper question", "Traffic from AI assistants and Search Console clicks to the new guides, once connected", "Orders the brand sees in Shopify (Alphaa doesn't claim them)"],
+    measure: ["Which AIs name the brand for each shopper question", "Traffic from AI assistants and Search Console clicks to the new guides, once connected", "Orders the brand sees in Shopify (Agent Winnie doesn't claim them)"],
   },
   {
     id: "real-estate-team",
@@ -194,7 +194,7 @@ export const playbooks: Playbook[] = [
     industry: "Real estate",
     business: "A real-estate team",
     location: "Example: a suburban market with several towns",
-    headline: "What Alphaa's AI agent does when buyers ask AI which agent knows their town best.",
+    headline: "What Agent Winnie's AI agent does when buyers ask AI which agent knows their town best.",
     keyResult: `Pro, ${P.pro}`,
     keyResultSub: "the plan that fits: town pages, Google posts, social and past-client emails",
     metrics: [{ label: "Business locations", value: "Up to 3" }, { label: "Google posts a week", value: "4" }],
@@ -241,7 +241,7 @@ export const playbooks: Playbook[] = [
     industry: "Med spa",
     business: "A med spa",
     location: "Example: a mid-sized US city",
-    headline: "What Alphaa's AI agent does when people ask AI where to get a treatment safely nearby.",
+    headline: "What Agent Winnie's AI agent does when people ask AI where to get a treatment safely nearby.",
     keyResult: `Pro, ${P.pro}`,
     keyResultSub: "the plan that fits: treatment pages, Google posts, social and review replies",
     metrics: [{ label: "Branded social posts a week", value: "3" }, { label: "Customer questions put to AI weekly", value: "20" }],
@@ -287,7 +287,7 @@ export const playbooks: Playbook[] = [
     industry: "Home services",
     business: "A plumbing company",
     location: "Example: a two-van business covering one county",
-    headline: "What Alphaa's AI agent does when someone with a burst pipe asks AI who can come today.",
+    headline: "What Agent Winnie's AI agent does when someone with a burst pipe asks AI who can come today.",
     keyResult: `Pro, ${P.pro}`,
     keyResultSub: "the plan that fits: area pages, Google posts, review replies and call tracking",
     metrics: [{ label: "Google posts a week", value: "4" }, { label: "Blog posts a month", value: "4" }],
@@ -333,7 +333,7 @@ export const playbooks: Playbook[] = [
     industry: "Restaurant",
     business: "A family restaurant",
     location: "Example: a small downtown in a tourist town",
-    headline: "What Alphaa's AI agent does when visitors ask AI where to eat tonight.",
+    headline: "What Agent Winnie's AI agent does when visitors ask AI where to eat tonight.",
     keyResult: `Pro, ${P.pro}`,
     keyResultSub: "the plan that fits: Google posts, social, review replies and emails to regulars",
     metrics: [{ label: "Google posts a week", value: "4" }, { label: "Branded social posts a week", value: "3" }],
@@ -380,7 +380,7 @@ export const playbooks: Playbook[] = [
     industry: "SaaS",
     business: "A B2B SaaS startup",
     location: "Example: a seed-stage team selling to small businesses",
-    headline: "What Alphaa's AI agent does when buyers ask AI for software in your category and get the market leaders.",
+    headline: "What Agent Winnie's AI agent does when buyers ask AI for software in your category and get the market leaders.",
     keyResult: `Starter, ${P.starter}`,
     keyResultSub: "AI search and comparison content first; Pro adds LinkedIn posts and nurture emails",
     metrics: [{ label: "Customer questions put to AI weekly", value: "10" }, { label: "Blog posts a month", value: "2" }],
@@ -417,7 +417,7 @@ export const playbooks: Playbook[] = [
       { when: "Month 3", items: ["Covers the next questions AI answers without the product", "Updates comparisons as competitors change their pages", "Moves to Pro if LinkedIn posts and nurture emails are next"] },
     ],
     plan: { name: "Starter", price: P.starter, why: "Getting named in AI answers to buyer questions is Starter's job: weekly checks, website fixes and 4 posts a month.", alt: `Pro (${P.pro}) adds 3 social posts a week (LinkedIn included), 8 posts a month and emails to past leads.` },
-    measure: ["Which AIs name the product for each buyer question", "Trial or demo sign-ups the team sees from AI and search traffic (Alphaa doesn't claim them)", "Search Console clicks to comparison and pricing pages, once connected"],
+    measure: ["Which AIs name the product for each buyer question", "Trial or demo sign-ups the team sees from AI and search traffic (Agent Winnie doesn't claim them)", "Search Console clicks to comparison and pricing pages, once connected"],
   },
 ]
 

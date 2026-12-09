@@ -154,7 +154,7 @@ async function checkSafeBrowsing(host: string, home: Promise<Fetched | null>): P
       method: "POST",
       headers: { "Content-Type": "application/json" },
       body: JSON.stringify({
-        client: { clientId: "alphaa", clientVersion: "1.0" },
+        client: { clientId: "Agent Winnie", clientVersion: "1.0" },
         threatInfo: {
           threatTypes: ["MALWARE", "SOCIAL_ENGINEERING", "UNWANTED_SOFTWARE", "POTENTIALLY_HARMFUL_APPLICATION"],
           platformTypes: ["ANY_PLATFORM"],

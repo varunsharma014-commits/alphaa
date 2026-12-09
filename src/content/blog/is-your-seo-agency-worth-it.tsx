@@ -33,7 +33,7 @@ export function Body() {
   return (
     <div className="article-prose">
       <p>
-        <em>By the Alphaa team — we build an AI agent that checks what ChatGPT, Gemini, Claude and Perplexity say about local businesses. This audit is the sequence we
+        <em>By the Agent Winnie team — we build an AI agent that checks what ChatGPT, Gemini, Claude and Perplexity say about local businesses. This audit is the sequence we
         actually use when an owner asks us whether they are getting their money&apos;s worth.</em>
       </p>
 
@@ -223,7 +223,7 @@ export function Body() {
         haven&apos;t added AI visibility to their scope yet.
       </p>
       <p>
-        We should also be clear about our own position: alphaa is an alternative to an SEO agency, so we have an
+        We should also be clear about our own position: Agent Winnie is an alternative to an SEO agency, so we have an
         obvious interest in you asking these questions. That is exactly why the audit above is built from things
         you can verify yourself, in your own browser, without taking our word for any of it. If your agency
         passes, keep them.

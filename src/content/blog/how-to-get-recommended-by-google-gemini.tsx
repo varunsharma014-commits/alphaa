@@ -32,7 +32,7 @@ export function Body() {
   return (
     <div className="article-prose">
       <p>
-        By the Alphaa team — we build an AI agent that checks what ChatGPT, Gemini, Claude and Perplexity say about local businesses.
+        By the Agent Winnie team — we build an AI agent that checks what ChatGPT, Gemini, Claude and Perplexity say about local businesses.
       </p>
       <p>
         <strong>Short answer:</strong> To get recommended by Google Gemini, make your business a clear,
@@ -210,7 +210,7 @@ export function Body() {
 
       <hr />
       <p>
-        <strong>Not sure whether Gemini and the other AI engines recommend you today?</strong> Alphaa checks
+        <strong>Not sure whether Gemini and the other AI engines recommend you today?</strong> Agent Winnie checks
         how the major answer engines see your business, finds the gaps in your signals, and shows you what to
         fix first.{" "}
         <Link href="/start">Run the free AI check →</Link>

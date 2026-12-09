@@ -10,7 +10,7 @@ export type Compare = {
   kind: CompareKind
   /** Short label for hub cards and related links. */
   label: string
-  /** Column headings, left then right. For "alternative"/"tool" pages the right column is Alphaa. */
+  /** Column headings, left then right. For "alternative"/"tool" pages the right column is Agent Winnie. */
   left: string
   right: string
   metaTitle: string
@@ -28,7 +28,7 @@ export type Compare = {
   sources: { label: string; url: string }[]
   /** Longer blog post on the same topic, if one exists. */
   deepDive?: string
-  /** Show the agency vs Alphaa price block. */
+  /** Show the agency vs Agent Winnie price block. */
   priceBlock?: boolean
 }
 
@@ -43,16 +43,16 @@ export const COMPARES: Compare[] = [
   {
     slug: "alphaa-vs-seo-agency",
     kind: "alternative",
-    label: "Alphaa vs. SEO agencies",
+    label: "Agent Winnie vs. SEO agencies",
     left: "SEO agency",
-    right: "Alphaa",
-    metaTitle: "Alphaa vs. an SEO Agency (2026): Cost, Contracts & Scope",
+    right: "Agent Winnie",
+    metaTitle: "Agent Winnie vs. an SEO Agency (2026): Cost, Contracts & Scope",
     description:
-      "An honest comparison of a ~$2,000/month local SEO agency and Alphaa, the AI agent that runs a local business’s marketing (SEO, AI search and content, with reviews, social and email on Pro) from $299/month.",
-    h1: "Alphaa vs. an SEO agency.",
+      "An honest comparison of a ~$2,000/month local SEO agency and Agent Winnie, the AI agent that runs a local business’s marketing (SEO, AI search and content, with reviews, social and email on Pro) from $299/month.",
+    h1: "Agent Winnie vs. an SEO agency.",
     h1Quiet: "$24,000 a year, or $3,588.",
     tldr:
-      "The main difference between Alphaa and a traditional SEO agency is who does the work and how much of your marketing it covers. An agency sells monthly hours, usually on a contract, mostly aimed at Google rankings. Alphaa is an AI agent that runs your marketing every week: SEO and AI search and content from $299 a month, plus reviews, social media and email on Pro. Ads are on the Growth plan (early access).",
+      "The main difference between Agent Winnie and a traditional SEO agency is who does the work and how much of your marketing it covers. An agency sells monthly hours, usually on a contract, mostly aimed at Google rankings. Agent Winnie is an AI agent that runs your marketing every week: SEO and AI search and content from $299 a month, plus reviews, social media and email on Pro. Ads are on the Growth plan (early access).",
     rows: [
       ["Typical price", "Around $2,000/month ($24,000/year); varies widely", "$299/month ($3,588/year). Pro $599, Growth $999 (early access)"],
       ["Contract", "Often 6–12 months", "Month to month. Cancel online in a minute"],
@@ -65,7 +65,7 @@ export const COMPARES: Compare[] = [
       ["Google & Meta ads", "Often offered", "Growth plan (early access): $999/month for 1 ad account"],
       ["Email to past customers", "Sometimes, as a separate service", "Pro plan"],
       ["Link building & PR", "Yes, a real strength", "No"],
-      ["Website redesigns", "Often offered", "No. Alphaa makes approved website fixes, not redesigns"],
+      ["Website redesigns", "Often offered", "No. Agent Winnie makes approved website fixes, not redesigns"],
     ],
     leftGood: {
       title: "What a good agency does well",
@@ -77,7 +77,7 @@ export const COMPARES: Compare[] = [
       ],
     },
     rightGood: {
-      title: "Where Alphaa is different",
+      title: "Where Agent Winnie is different",
       points: [
         "One agent for your marketing, not a stack of retainers.",
         "It does the work instead of reporting on it.",
@@ -107,23 +107,23 @@ export const COMPARES: Compare[] = [
         q: "Why does AI search change the agency model?",
         a: [
           "AI assistants don’t show ten links. They name two or three businesses. What decides that is readable facts on your site, structured data, reviews AI can read, consistent profiles and fresh answers to real questions, repeatable work an agent can do every week.",
-          "That’s why Alphaa can cost $299. The same goes for most of a small business’s marketing: posts, replies, emails and ad tuning repeat every week. Software does the repeatable work, and you approve anything public.",
+          "That’s why Agent Winnie can cost $299. The same goes for most of a small business’s marketing: posts, replies, emails and ad tuning repeat every week. Software does the repeatable work, and you approve anything public.",
         ],
       },
       {
-        q: "Can I use both an agency and Alphaa?",
+        q: "Can I use both an agency and Agent Winnie?",
         a: [
-          "Yes. Plenty of owners keep an agency for links or PR and let Alphaa run the weekly marketing. Alphaa’s Monday report shows what got done and which AI assistants name you, which also keeps the agency honest.",
+          "Yes. Plenty of owners keep an agency for links or PR and let Agent Winnie run the weekly marketing. Agent Winnie’s Monday report shows what got done and which AI assistants name you, which also keeps the agency honest.",
         ],
       },
     ],
     faq: [
-      { q: "Is Alphaa cheaper than an SEO agency?", a: "Yes. A typical local SEO agency retainer is around $2,000 a month ($24,000 a year). Alphaa starts at $299 a month ($3,588 a year), which saves up to $20,400 a year." },
-      { q: "Does Alphaa require a contract?", a: "No. Alphaa is month to month and you can cancel online in a minute. Many agencies ask for 6 to 12 months." },
-      { q: "Do SEO agencies optimize for ChatGPT?", a: "Some are starting to, but most agency work and reporting is still built around Google rankings. Alphaa checks ChatGPT, Gemini, Claude and Perplexity every week and fixes what stops them naming you." },
-      { q: "Can Alphaa replace my SEO agency?", a: "For SEO and AI search, blog posts and website fixes, yes, from Starter. Google posts, review replies, social posts and email are on Pro. Google and Meta ads are on the Growth plan, in early access. For link building, PR or website redesigns, keep a specialist." },
-      { q: "Does Alphaa only do AI search?", a: "No. AI search is one strength. Alphaa is an AI agent that runs your marketing: SEO and content on every plan; reviews, social and email on Pro; and ads on the Growth plan (early access)." },
-      { q: "Who publishes changes to my website?", a: "You approve everything public. Alphaa publishes it to WordPress, Shopify or Webflow with one tap, or emails your web person the exact change for other platforms." },
+      { q: "Is Agent Winnie cheaper than an SEO agency?", a: "Yes. A typical local SEO agency retainer is around $2,000 a month ($24,000 a year). Agent Winnie starts at $299 a month ($3,588 a year), which saves up to $20,400 a year." },
+      { q: "Does Agent Winnie require a contract?", a: "No. Agent Winnie is month to month and you can cancel online in a minute. Many agencies ask for 6 to 12 months." },
+      { q: "Do SEO agencies optimize for ChatGPT?", a: "Some are starting to, but most agency work and reporting is still built around Google rankings. Agent Winnie checks ChatGPT, Gemini, Claude and Perplexity every week and fixes what stops them naming you." },
+      { q: "Can Agent Winnie replace my SEO agency?", a: "For SEO and AI search, blog posts and website fixes, yes, from Starter. Google posts, review replies, social posts and email are on Pro. Google and Meta ads are on the Growth plan, in early access. For link building, PR or website redesigns, keep a specialist." },
+      { q: "Does Agent Winnie only do AI search?", a: "No. AI search is one strength. Agent Winnie is an AI agent that runs your marketing: SEO and content on every plan; reviews, social and email on Pro; and ads on the Growth plan (early access)." },
+      { q: "Who publishes changes to my website?", a: "You approve everything public. Agent Winnie publishes it to WordPress, Shopify or Webflow with one tap, or emails your web person the exact change for other platforms." },
     ],
     sources: [
       { label: "Ahrefs: SEO pricing survey of 439 providers", url: "https://ahrefs.com/blog/seo-pricing/" },
@@ -134,16 +134,16 @@ export const COMPARES: Compare[] = [
   {
     slug: "alphaa-vs-freelance-seo",
     kind: "alternative",
-    label: "Alphaa vs. freelance SEOs",
+    label: "Agent Winnie vs. freelance SEOs",
     left: "Freelance SEO",
-    right: "Alphaa",
-    metaTitle: "Alphaa vs. a Freelance SEO (2026): Cost, Speed & AI Search",
+    right: "Agent Winnie",
+    metaTitle: "Agent Winnie vs. a Freelance SEO (2026): Cost, Speed & AI Search",
     description:
-      "Freelance SEO or an AI agent that runs your marketing? Compare cost, turnaround, scope and AI-search expertise for local businesses deciding between a freelancer and Alphaa.",
-    h1: "Alphaa vs. a freelance SEO.",
+      "Freelance SEO or an AI agent that runs your marketing? Compare cost, turnaround, scope and AI-search expertise for local businesses deciding between a freelancer and Agent Winnie.",
+    h1: "Agent Winnie vs. a freelance SEO.",
     h1Quiet: "One person’s hours, or an agent that runs your marketing.",
     tldr:
-      "The main difference between Alphaa and a freelance SEO is coverage. A freelancer sells a limited number of hours, usually focused on Google, and works when they’re available. Alphaa is an AI agent that runs your marketing every week: SEO and AI search and content from $299 a month with no contract, plus reviews, social media and email on Pro. Ads are on the Growth plan (early access).",
+      "The main difference between Agent Winnie and a freelance SEO is coverage. A freelancer sells a limited number of hours, usually focused on Google, and works when they’re available. Agent Winnie is an AI agent that runs your marketing every week: SEO and AI search and content from $299 a month with no contract, plus reviews, social media and email on Pro. Ads are on the Growth plan (early access).",
     rows: [
       ["Typical price", "Around $1,348/month on average (hourly or retainer)", "$299/month. Pro $599, Growth $999 (early access)"],
       ["Availability", "Their working hours, shared with other clients", "Runs every week, whenever you open it"],
@@ -163,7 +163,7 @@ export const COMPARES: Compare[] = [
       ],
     },
     rightGood: {
-      title: "Where Alphaa is different",
+      title: "Where Agent Winnie is different",
       points: [
         "Runs your marketing every week without chasing anyone.",
         "Covers Google and AI answers, not just one.",
@@ -195,10 +195,10 @@ export const COMPARES: Compare[] = [
       },
     ],
     faq: [
-      { q: "Is Alphaa cheaper than a freelance SEO?", a: "Usually. Ahrefs found freelance SEO retainers average around $1,348 a month. Alphaa starts at $299 a month, month to month." },
-      { q: "Can a freelancer do AEO?", a: "Some can, but it’s mostly manual: typing questions into ChatGPT and writing up what they see. Alphaa checks four AI assistants every week automatically and drafts the fixes." },
-      { q: "Should I fire my freelancer?", a: "Not necessarily. Keep them for one-off projects or links, and let Alphaa handle the weekly marketing, AI search included." },
-      { q: "Do I need technical skills to use Alphaa?", a: "No. Alphaa writes the fixes and you approve them. It publishes them to WordPress, Shopify or Webflow, or emails your web person the exact change." },
+      { q: "Is Agent Winnie cheaper than a freelance SEO?", a: "Usually. Ahrefs found freelance SEO retainers average around $1,348 a month. Agent Winnie starts at $299 a month, month to month." },
+      { q: "Can a freelancer do AEO?", a: "Some can, but it’s mostly manual: typing questions into ChatGPT and writing up what they see. Agent Winnie checks four AI assistants every week automatically and drafts the fixes." },
+      { q: "Should I fire my freelancer?", a: "Not necessarily. Keep them for one-off projects or links, and let Agent Winnie handle the weekly marketing, AI search included." },
+      { q: "Do I need technical skills to use Agent Winnie?", a: "No. Agent Winnie writes the fixes and you approve them. It publishes them to WordPress, Shopify or Webflow, or emails your web person the exact change." },
     ],
     sources: [{ label: "Ahrefs: SEO pricing survey of 439 providers", url: "https://ahrefs.com/blog/seo-pricing/" }],
     priceBlock: false,
@@ -259,9 +259,9 @@ export const COMPARES: Compare[] = [
         ],
       },
       {
-        q: "Where does Alphaa fit?",
+        q: "Where does Agent Winnie fit?",
         a: [
-          "Alphaa is an AI agent that runs a local business’s marketing, and AEO is one of its strengths. Every week it checks what ChatGPT, Gemini, Claude and Perplexity say about you, checks 23 things AI reads on your site, and writes the fixes for you to approve. It also writes your blog and Google posts and replies to reviews, from $299 a month.",
+          "Agent Winnie is an AI agent that runs a local business’s marketing, and AEO is one of its strengths. Every week it checks what ChatGPT, Gemini, Claude and Perplexity say about you, checks 23 things AI reads on your site, and writes the fixes for you to approve. It also writes your blog and Google posts and replies to reviews, from $299 a month.",
         ],
       },
     ],
@@ -269,7 +269,7 @@ export const COMPARES: Compare[] = [
       { q: "What is AEO?", a: "AEO, or answer engine optimization, is making your business easy for AI assistants such as ChatGPT, Gemini, Claude and Perplexity to understand, trust and name in their answers." },
       { q: "What is the difference between SEO and AEO?", a: "SEO aims to rank a page in a list of links. AEO aims to get your business named in the answer an AI assistant gives. AEO leans more on clear facts, structured data and direct answers." },
       { q: "Do I still need SEO if I do AEO?", a: "Yes. AI assistants read the web, so crawlable, fast, well-structured pages help both. AEO adds the work that gets you picked as the answer." },
-      { q: "How do I check my AEO?", a: "Ask ChatGPT, Gemini, Claude and Perplexity the questions your customers ask and see who gets named. Alphaa’s free AI check at alphaa.app/start does this for you." },
+      { q: "How do I check my AEO?", a: "Ask ChatGPT, Gemini, Claude and Perplexity the questions your customers ask and see who gets named. Agent Winnie’s free AI check at alphaa.app/start does this for you." },
     ],
     sources: [
       { label: "Google: AI features and your website", url: "https://developers.google.com/search/docs/appearance/ai-features" },
@@ -330,9 +330,9 @@ export const COMPARES: Compare[] = [
         ],
       },
       {
-        q: "Where does Alphaa fit?",
+        q: "Where does Agent Winnie fit?",
         a: [
-          "Alphaa covers both sides as part of running your marketing. It does the GEO work: weekly AI answer checks, 23 site checks, structured data, FAQs and llms.txt, from $299 a month, and on Pro it drafts Google posts and review replies. Social media and email are on Pro too; ads are on the Growth plan (early access).",
+          "Agent Winnie covers both sides as part of running your marketing. It does the GEO work: weekly AI answer checks, 23 site checks, structured data, FAQs and llms.txt, from $299 a month, and on Pro it drafts Google posts and review replies. Social media and email are on Pro too; ads are on the Growth plan (early access).",
         ],
       },
     ],
@@ -353,16 +353,16 @@ export const COMPARES: Compare[] = [
   {
     slug: "peec-ai",
     kind: "dashboard",
-    label: "Alphaa vs. Peec AI",
+    label: "Agent Winnie vs. Peec AI",
     left: "Peec AI",
-    right: "Alphaa",
-    metaTitle: "Alphaa vs. Peec AI (2026): Analytics vs. an AI Agent",
+    right: "Agent Winnie",
+    metaTitle: "Agent Winnie vs. Peec AI (2026): Analytics vs. an AI Agent",
     description:
-      "Peec AI tells marketing teams why they’re losing on ChatGPT. Alphaa is an AI agent that runs a local business’s marketing and fixes it: writing and publishing content, fixing the site, replying to reviews. An honest comparison.",
-    h1: "Alphaa vs. Peec AI.",
-    h1Quiet: "Peec tells you why you’re losing on ChatGPT. Alphaa fixes it.",
+      "Peec AI tells marketing teams why they’re losing on ChatGPT. Agent Winnie is an AI agent that runs a local business’s marketing and fixes it: writing and publishing content, fixing the site, replying to reviews. An honest comparison.",
+    h1: "Agent Winnie vs. Peec AI.",
+    h1Quiet: "Peec tells you why you’re losing on ChatGPT. Agent Winnie fixes it.",
     tldr:
-      "The main difference between Alphaa and Peec AI is analytics versus action. Peec AI is a well-funded AI-search analytics platform that shows marketing teams their visibility, sentiment and sources across AI assistants, with recommended actions. Alphaa is an AI agent that runs a local business’s marketing and does the work itself: writing and publishing pages, fixing structured data and llms.txt, and drafting review replies on Pro, from $299 a month. AI search is one of its strengths; social media and email are on Pro; ads are on the Growth plan (early access).",
+      "The main difference between Agent Winnie and Peec AI is analytics versus action. Peec AI is a well-funded AI-search analytics platform that shows marketing teams their visibility, sentiment and sources across AI assistants, with recommended actions. Agent Winnie is an AI agent that runs a local business’s marketing and does the work itself: writing and publishing pages, fixing structured data and llms.txt, and drafting review replies on Pro, from $299 a month. AI search is one of its strengths; social media and email are on Pro; ads are on the Growth plan (early access).",
     rows: [
       ["What it is", "AI search analytics platform", "AI agent that runs your marketing, AI search included"],
       ["Built for", "SEO, content and marketing teams; agencies", "Local business owners"],
@@ -387,7 +387,7 @@ export const COMPARES: Compare[] = [
       ],
     },
     rightGood: {
-      title: "Where Alphaa is different",
+      title: "Where Agent Winnie is different",
       points: [
         "It doesn’t hand you a chart. It does the fix.",
         "Publishes the page, updates the facts AI reads, answers the reviews.",
@@ -410,21 +410,21 @@ export const COMPARES: Compare[] = [
         q: "Is Peec AI an analytics tool or an agent?",
         a: [
           "Peec AI is primarily an analytics platform: it tracks how brands appear in AI answers, benchmarks competitors, analyses the sources AI cites and recommends actions. As of September 2026 its site also describes “agent actions”: ranked recommendations and workflow skills, but the publishing and fixing is still done by your team.",
-          "Alphaa is built the other way round: the agent writes the page, updates your structured data and llms.txt, drafts review replies and Google posts, and publishes after you tap approve.",
+          "Agent Winnie is built the other way round: the agent writes the page, updates your structured data and llms.txt, drafts review replies and Google posts, and publishes after you tap approve.",
         ],
       },
       {
         q: "Why does ‘done for you’ matter for a local business?",
         a: [
-          "A dentist or plumber doesn’t have a content team to turn a visibility report into new pages. Knowing you’re missing from ChatGPT doesn’t change the answer. Changing what AI can read about you does. That’s the part Alphaa does.",
+          "A dentist or plumber doesn’t have a content team to turn a visibility report into new pages. Knowing you’re missing from ChatGPT doesn’t change the answer. Changing what AI can read about you does. That’s the part Agent Winnie does.",
         ],
       },
     ],
     faq: [
-      { q: "Is Alphaa a Peec AI alternative?", a: "For local businesses that want AI visibility fixed for them as part of their marketing, yes. For marketing teams that want deep daily analytics across many brands and prompts, Peec AI is built for that." },
-      { q: "How much does Peec AI cost?", a: "Reported self-serve prices in 2026 are about $95/month (Starter, 50 prompts), $245 (Pro, 150) and $495 (Advanced, 350), with extra AI models as add-ons. Alphaa is $299 or $599 a month (Growth, $999, is in early access), with all four assistants included." },
-      { q: "Does Peec AI publish content to my website?", a: "No. Peec AI tracks visibility and recommends actions; your team makes the changes. Alphaa writes and publishes pages and posts to WordPress, Shopify or Webflow after you approve, or emails them to your web person." },
-      { q: "Does Alphaa track Claude?", a: "Yes. Alphaa asks ChatGPT, Gemini, Claude and Perplexity your customers’ questions every week, included in every plan." },
+      { q: "Is Agent Winnie a Peec AI alternative?", a: "For local businesses that want AI visibility fixed for them as part of their marketing, yes. For marketing teams that want deep daily analytics across many brands and prompts, Peec AI is built for that." },
+      { q: "How much does Peec AI cost?", a: "Reported self-serve prices in 2026 are about $95/month (Starter, 50 prompts), $245 (Pro, 150) and $495 (Advanced, 350), with extra AI models as add-ons. Agent Winnie is $299 or $599 a month (Growth, $999, is in early access), with all four assistants included." },
+      { q: "Does Peec AI publish content to my website?", a: "No. Peec AI tracks visibility and recommends actions; your team makes the changes. Agent Winnie writes and publishes pages and posts to WordPress, Shopify or Webflow after you approve, or emails them to your web person." },
+      { q: "Does Agent Winnie track Claude?", a: "Yes. Agent Winnie asks ChatGPT, Gemini, Claude and Perplexity your customers’ questions every week, included in every plan." },
     ],
     sources: [
       { label: "Peec AI pricing", url: "https://peec.ai/pricing" },
@@ -436,16 +436,16 @@ export const COMPARES: Compare[] = [
   {
     slug: "otterly-ai",
     kind: "dashboard",
-    label: "Alphaa vs. Otterly.AI",
+    label: "Agent Winnie vs. Otterly.AI",
     left: "Otterly.AI",
-    right: "Alphaa",
-    metaTitle: "Alphaa vs. Otterly.AI (2026): Monitoring vs. an AI Agent",
+    right: "Agent Winnie",
+    metaTitle: "Agent Winnie vs. Otterly.AI (2026): Monitoring vs. an AI Agent",
     description:
-      "Otterly.AI monitors your brand across ChatGPT, Perplexity, Copilot and AI Overviews. Alphaa is an AI agent that runs a local business’s marketing and fixes what stops it being recommended. Price, features and fit, compared honestly.",
-    h1: "Alphaa vs. Otterly.AI.",
-    h1Quiet: "Otterly watches the answers. Alphaa changes them.",
+      "Otterly.AI monitors your brand across ChatGPT, Perplexity, Copilot and AI Overviews. Agent Winnie is an AI agent that runs a local business’s marketing and fixes what stops it being recommended. Price, features and fit, compared honestly.",
+    h1: "Agent Winnie vs. Otterly.AI.",
+    h1Quiet: "Otterly watches the answers. Agent Winnie changes them.",
     tldr:
-      "The main difference between Alphaa and Otterly.AI is monitoring versus doing. Otterly.AI is an affordable AI-search monitoring tool that tracks brand mentions and cited links across AI assistants and audits pages for GEO. Alphaa is an AI agent that runs a local business’s marketing and makes the fixes itself: pages, posts, structured data, llms.txt and, on Pro, review replies, from $299 a month. Social media and email are on Pro; ads are on the Growth plan (early access).",
+      "The main difference between Agent Winnie and Otterly.AI is monitoring versus doing. Otterly.AI is an affordable AI-search monitoring tool that tracks brand mentions and cited links across AI assistants and audits pages for GEO. Agent Winnie is an AI agent that runs a local business’s marketing and makes the fixes itself: pages, posts, structured data, llms.txt and, on Pro, review replies, from $299 a month. Social media and email are on Pro; ads are on the Growth plan (early access).",
     rows: [
       ["What it is", "AI search monitoring & GEO audit tool", "AI agent that runs your marketing, AI search included"],
       ["Built for", "Marketers, SMEs and agencies", "Local business owners"],
@@ -468,7 +468,7 @@ export const COMPARES: Compare[] = [
       ],
     },
     rightGood: {
-      title: "Where Alphaa is different",
+      title: "Where Agent Winnie is different",
       points: [
         "It makes the changes instead of listing them.",
         "Your marketing included: reviews, Google and blog posts, listings, locations.",
@@ -491,21 +491,21 @@ export const COMPARES: Compare[] = [
         q: "Does Otterly.AI fix my website?",
         a: [
           "No. As of September 2026, Otterly.AI monitors how AI assistants mention your brand and which links they cite, and audits pages with GEO recommendations. Making the changes is up to you or your team.",
-          "Alphaa writes the fix and, once you approve, publishes it, directly on WordPress, Shopify or Webflow, or by emailing your web person exactly what to change.",
+          "Agent Winnie writes the fix and, once you approve, publishes it, directly on WordPress, Shopify or Webflow, or by emailing your web person exactly what to change.",
         ],
       },
       {
-        q: "Is Otterly.AI cheaper than Alphaa?",
+        q: "Is Otterly.AI cheaper than Agent Winnie?",
         a: [
-          "Otterly’s Lite plan is $29 a month for 15 tracked prompts, cheaper if you only want to monitor. Its Standard plan is $189. Alphaa is $299 a month and includes the work: pages, posts, structured data and listings checks (review replies on Pro).",
+          "Otterly’s Lite plan is $29 a month for 15 tracked prompts, cheaper if you only want to monitor. Its Standard plan is $189. Agent Winnie is $299 a month and includes the work: pages, posts, structured data and listings checks (review replies on Pro).",
         ],
       },
     ],
     faq: [
-      { q: "Is Alphaa an Otterly.AI alternative?", a: "For local businesses that want AI visibility done for them, yes. For marketers who want low-cost monitoring across many engines, Otterly.AI is a good fit." },
+      { q: "Is Agent Winnie an Otterly.AI alternative?", a: "For local businesses that want AI visibility done for them, yes. For marketers who want low-cost monitoring across many engines, Otterly.AI is a good fit." },
       { q: "How much does Otterly.AI cost?", a: "As of September 2026: Lite $29/month (15 prompts), Standard $189 (100), Premium $489 (400), with Claude, Gemini and Google AI Mode as paid add-ons." },
-      { q: "Does Otterly.AI track Claude?", a: "Claude is available as a paid add-on on Otterly.AI. Alphaa includes Claude, ChatGPT, Gemini and Perplexity in every plan." },
-      { q: "Can Otterly.AI publish content?", a: "No. Otterly.AI monitors and audits. Alphaa writes and publishes approved pages and posts to WordPress, Shopify or Webflow, or emails them to your web person." },
+      { q: "Does Otterly.AI track Claude?", a: "Claude is available as a paid add-on on Otterly.AI. Agent Winnie includes Claude, ChatGPT, Gemini and Perplexity in every plan." },
+      { q: "Can Otterly.AI publish content?", a: "No. Otterly.AI monitors and audits. Agent Winnie writes and publishes approved pages and posts to WordPress, Shopify or Webflow, or emails them to your web person." },
     ],
     sources: [{ label: "Otterly.AI pricing", url: "https://otterly.ai/pricing" }],
     deepDive: "best-aeo-tools-2026",
@@ -514,22 +514,22 @@ export const COMPARES: Compare[] = [
   {
     slug: "babylovegrowth",
     kind: "tool",
-    label: "Alphaa vs. BabyLoveGrowth",
+    label: "Agent Winnie vs. BabyLoveGrowth",
     left: "BabyLoveGrowth",
-    right: "Alphaa",
-    metaTitle: "Alphaa vs. BabyLoveGrowth (2026): Autopilot vs. an AI Agent",
+    right: "Agent Winnie",
+    metaTitle: "Agent Winnie vs. BabyLoveGrowth (2026): Autopilot vs. an AI Agent",
     description:
-      "BabyLoveGrowth auto-publishes lots of SEO articles and trades backlinks through its network. Alphaa is an AI agent that runs a local business’s marketing, including getting named by ChatGPT, Gemini, Claude and Perplexity, with your approval on everything. An honest comparison.",
-    h1: "Alphaa vs. BabyLoveGrowth.",
+      "BabyLoveGrowth auto-publishes lots of SEO articles and trades backlinks through its network. Agent Winnie is an AI agent that runs a local business’s marketing, including getting named by ChatGPT, Gemini, Claude and Perplexity, with your approval on everything. An honest comparison.",
+    h1: "Agent Winnie vs. BabyLoveGrowth.",
     h1Quiet: "More articles, or the right ones, without the risk.",
     tldr:
-      "The main difference between Alphaa and BabyLoveGrowth is volume versus local focus. BabyLoveGrowth is a content autopilot: it publishes dozens of SEO articles a month and exchanges backlinks through its customer network. Alphaa is an AI agent that runs a local business’s marketing: fewer, targeted posts answering the questions AI isn’t naming you for, plus reviews, listings and fixes, every change approved by you and undoable. Social media and email are on Pro; ads are on the Growth plan (early access).",
+      "The main difference between Agent Winnie and BabyLoveGrowth is volume versus local focus. BabyLoveGrowth is a content autopilot: it publishes dozens of SEO articles a month and exchanges backlinks through its customer network. Agent Winnie is an AI agent that runs a local business’s marketing: fewer, targeted posts answering the questions AI isn’t naming you for, plus reviews, listings and fixes, every change approved by you and undoable. Social media and email are on Pro; ads are on the Growth plan (early access).",
     rows: [
       ["What it is", "Automated SEO/AEO content + backlink platform", "AI agent that runs a local business’s marketing"],
       ["Price (Sept 2026)", "Listed from $49/mo (Grow, 30 articles) and $199/mo (Scale, 120 articles); 3-day trial", "$299/mo (Starter), $599 (Pro, 3 locations), $999 (Growth with ads, early access)"],
       ["Articles", "High volume: 30 to 120 a month, 50+ languages", "2 (Starter) or 4 (Pro) a month, each answering a question the AIs don’t name you for"],
       ["Publishing", "Automatic to WordPress, Shopify, Webflow and more", "WordPress, Shopify and Webflow today (Wix coming soon). You approve, or turn on Autopilot (Pro); every change has Undo"],
-      ["Backlinks", "Automated link exchange between customers’ sites", "None. Alphaa doesn’t trade links (see below)"],
+      ["Backlinks", "Automated link exchange between customers’ sites", "None. Agent Winnie doesn’t trade links (see below)"],
       ["Reddit & Quora", "Suggests comments that mention your brand", "Drafts helpful replies that say plainly you own the business"],
       ["AI tracking", "ChatGPT, Claude, Perplexity, Gemini (10–50 prompts)", "ChatGPT, Gemini, Claude, Perplexity: 10–20 customer questions weekly, plus a check for wrong facts"],
       ["Google reviews & Business Profile", "Not listed", "On Pro: drafts review replies and posts; asks customers for reviews"],
@@ -547,7 +547,7 @@ export const COMPARES: Compare[] = [
       ],
     },
     rightGood: {
-      title: "Where Alphaa is different",
+      title: "Where Agent Winnie is different",
       points: [
         "Runs a local business’s marketing: reviews, Google listing, listings, content.",
         "Targets the exact questions AI isn’t naming you for.",
@@ -569,7 +569,7 @@ export const COMPARES: Compare[] = [
       {
         q: "Is a backlink exchange network risky?",
         a: [
-          "Google’s spam policies list “excessive link exchanges (‘Link to me and I’ll link to you’)” as a link scheme. Networks where customers’ sites link to each other can fall into that, and Google can ignore those links or act against the sites involved. That’s why Alphaa doesn’t trade links: we earn mentions through listings, reviews, outreach to the pages AI reads, and content worth citing.",
+          "Google’s spam policies list “excessive link exchanges (‘Link to me and I’ll link to you’)” as a link scheme. Networks where customers’ sites link to each other can fall into that, and Google can ignore those links or act against the sites involved. That’s why Agent Winnie doesn’t trade links: we earn mentions through listings, reviews, outreach to the pages AI reads, and content worth citing.",
         ],
       },
       {
@@ -580,10 +580,10 @@ export const COMPARES: Compare[] = [
       },
     ],
     faq: [
-      { q: "Is Alphaa a BabyLoveGrowth alternative?", a: "For local businesses that want their marketing run for them, with AI recommendations, reviews, listings and approvals, yes. For high-volume multilingual content, BabyLoveGrowth is built for that." },
+      { q: "Is Agent Winnie a BabyLoveGrowth alternative?", a: "For local businesses that want their marketing run for them, with AI recommendations, reviews, listings and approvals, yes. For high-volume multilingual content, BabyLoveGrowth is built for that." },
       { q: "How much does BabyLoveGrowth cost?", a: "Its pricing page (September 2026) lists Grow from $49/month with 30 articles and Scale from $199/month with 120 articles, with a 3-day trial and a 90-day money-back guarantee." },
-      { q: "Does Alphaa build backlinks?", a: "No. Alphaa doesn’t buy or trade links, because Google’s spam policies treat excessive link exchanges as a link scheme. It helps you get listed and mentioned on the pages AI actually reads." },
-      { q: "Does Alphaa publish automatically?", a: "Only if you want it to. By default you approve each post; Pro can turn on Autopilot for posts with no missing facts. Every change can be undone." },
+      { q: "Does Agent Winnie build backlinks?", a: "No. Agent Winnie doesn’t buy or trade links, because Google’s spam policies treat excessive link exchanges as a link scheme. It helps you get listed and mentioned on the pages AI actually reads." },
+      { q: "Does Agent Winnie publish automatically?", a: "Only if you want it to. By default you approve each post; Pro can turn on Autopilot for posts with no missing facts. Every change can be undone." },
     ],
     sources: [
       { label: "BabyLoveGrowth", url: "https://www.babylovegrowth.ai/en" },
@@ -597,26 +597,26 @@ export const COMPARES: Compare[] = [
   {
     slug: "alphaa-vs-semrush",
     kind: "tool",
-    label: "Alphaa vs. Semrush",
+    label: "Agent Winnie vs. Semrush",
     left: "Semrush",
-    right: "Alphaa",
-    metaTitle: "Alphaa vs. Semrush (2026): Do the Work vs. See the Work",
+    right: "Agent Winnie",
+    metaTitle: "Agent Winnie vs. Semrush (2026): Do the Work vs. See the Work",
     description:
-      "Semrush is a powerful SEO and marketing suite. Alphaa is an AI agent that runs a local business’s marketing for it, including getting named by ChatGPT, Gemini, Claude and Perplexity. An honest comparison.",
-    h1: "Alphaa vs. Semrush.",
+      "Semrush is a powerful SEO and marketing suite. Agent Winnie is an AI agent that runs a local business’s marketing for it, including getting named by ChatGPT, Gemini, Claude and Perplexity. An honest comparison.",
+    h1: "Agent Winnie vs. Semrush.",
     h1Quiet: "A to-do list, or the to-dos done.",
     tldr:
-      "The main difference between Alphaa and Semrush is that Semrush is a powerful research and reporting suite that shows marketers what to fix, while Alphaa is an AI agent that does the marketing work for a local business. Semrush suits marketing teams and agencies; Alphaa suits owners who want their marketing done, AI search included, without learning a tool.",
+      "The main difference between Agent Winnie and Semrush is that Semrush is a powerful research and reporting suite that shows marketers what to fix, while Agent Winnie is an AI agent that does the marketing work for a local business. Semrush suits marketing teams and agencies; Agent Winnie suits owners who want their marketing done, AI search included, without learning a tool.",
     rows: [
       ["What it is", "SEO and marketing research suite", "AI agent that runs your marketing"],
       ["Built for", "Marketers, SEOs, agencies", "Local business owners"],
       ["Price (Sept 2026)", "From $139/month billed monthly (SEO plan); higher tiers to $549", "$299/month. Pro $599, Growth $999 (early access)"],
       ["AI search tracking", "Yes: Google, ChatGPT, Perplexity, Gemini and more", "Yes: ChatGPT, Gemini, Claude, Perplexity, weekly"],
       ["Keyword & backlink research", "Deep, industry-leading", "No"],
-      ["Who does the fixes", "You or your team", "Alphaa drafts them; you approve"],
+      ["Who does the fixes", "You or your team", "Agent Winnie drafts them; you approve"],
       ["Learning curve", "Steep: many tools and reports", "None. It talks to you in plain English"],
       ["Local-business checks", "Local SEO tools available", "23 AI-readiness checks on your site, every week"],
-      ["Social & ads", "Tools in the suite for your team to run", "Pro: Alphaa writes the social posts, ready to publish in one tap. Ads: Growth plan (early access)"],
+      ["Social & ads", "Tools in the suite for your team to run", "Pro: Agent Winnie writes the social posts, ready to publish in one tap. Ads: Growth plan (early access)"],
     ],
     leftGood: {
       title: "What Semrush is great at",
@@ -628,7 +628,7 @@ export const COMPARES: Compare[] = [
       ],
     },
     rightGood: {
-      title: "Where Alphaa is different",
+      title: "Where Agent Winnie is different",
       points: [
         "It doesn’t hand you a to-do list. It does the to-dos.",
         "No dashboards to learn. You approve in one tap.",
@@ -656,15 +656,15 @@ export const COMPARES: Compare[] = [
       {
         q: "Do I need Semrush to rank in AI answers?",
         a: [
-          "Not if you’re a local business. You need your facts readable, structured data in place, direct answers to customer questions, reviews AI can read and consistent profiles. Alphaa checks and writes those for you; you don’t need keyword volumes to do it.",
+          "Not if you’re a local business. You need your facts readable, structured data in place, direct answers to customer questions, reviews AI can read and consistent profiles. Agent Winnie checks and writes those for you; you don’t need keyword volumes to do it.",
         ],
       },
     ],
     faq: [
-      { q: "Is Alphaa cheaper than Semrush?", a: "Not at the entry level. As of September 2026 Semrush plans start at $139 a month billed monthly and go up to $549. Alphaa starts at $299 a month, month to month, and that price includes the work." },
+      { q: "Is Agent Winnie cheaper than Semrush?", a: "Not at the entry level. As of September 2026 Semrush plans start at $139 a month billed monthly and go up to $549. Agent Winnie starts at $299 a month, month to month, and that price includes the work." },
       { q: "Does Semrush track ChatGPT rankings?", a: "Yes. Semrush lists AI search tracking across Google, ChatGPT, Perplexity, Gemini and more. It reports visibility; you still make the fixes yourself." },
-      { q: "Is Alphaa a Semrush alternative?", a: "For local businesses that want their marketing done for them, AI search included, yes. For keyword research, backlink analysis and large-site audits, Semrush is the stronger tool." },
-      { q: "Can I use Semrush and Alphaa together?", a: "Yes. A marketer can keep Semrush for research and use Alphaa to do the weekly marketing work for a local business." },
+      { q: "Is Agent Winnie a Semrush alternative?", a: "For local businesses that want their marketing done for them, AI search included, yes. For keyword research, backlink analysis and large-site audits, Semrush is the stronger tool." },
+      { q: "Can I use Semrush and Agent Winnie together?", a: "Yes. A marketer can keep Semrush for research and use Agent Winnie to do the weekly marketing work for a local business." },
     ],
     sources: [{ label: "Semrush pricing", url: "https://www.semrush.com/prices/" }],
     deepDive: "best-aeo-tools-2026",
@@ -672,23 +672,23 @@ export const COMPARES: Compare[] = [
   {
     slug: "alphaa-vs-ahrefs",
     kind: "tool",
-    label: "Alphaa vs. Ahrefs",
+    label: "Agent Winnie vs. Ahrefs",
     left: "Ahrefs",
-    right: "Alphaa",
-    metaTitle: "Alphaa vs. Ahrefs (2026): Research Tool vs. AI Agent",
+    right: "Agent Winnie",
+    metaTitle: "Agent Winnie vs. Ahrefs (2026): Research Tool vs. AI Agent",
     description:
-      "Ahrefs is an SEO research platform with Brand Radar for AI mentions. Alphaa is an AI agent that runs a local business’s marketing, AI search included. Compare price, features and fit.",
-    h1: "Alphaa vs. Ahrefs.",
+      "Ahrefs is an SEO research platform with Brand Radar for AI mentions. Agent Winnie is an AI agent that runs a local business’s marketing, AI search included. Compare price, features and fit.",
+    h1: "Agent Winnie vs. Ahrefs.",
     h1Quiet: "Data on the problem, or the problem fixed.",
     tldr:
-      "The main difference between Alphaa and Ahrefs is that Ahrefs is a research platform for SEO professionals: backlinks, keywords and, with Brand Radar, AI mentions, while Alphaa is an AI agent that runs a local business’s marketing. Ahrefs tells experts what’s happening; Alphaa makes the changes, from $299 a month.",
+      "The main difference between Agent Winnie and Ahrefs is that Ahrefs is a research platform for SEO professionals: backlinks, keywords and, with Brand Radar, AI mentions, while Agent Winnie is an AI agent that runs a local business’s marketing. Ahrefs tells experts what’s happening; Agent Winnie makes the changes, from $299 a month.",
     rows: [
       ["What it is", "SEO research platform", "AI agent that runs your marketing"],
       ["Built for", "SEO professionals and marketing teams", "Local business owners"],
       ["Price (Sept 2026)", "Lite $129, Standard $249, Advanced $449/month; Brand Radar AI add-on from $199/month", "$299/month. Pro $599, Growth $999 (early access)"],
       ["AI mention tracking", "Yes, via Brand Radar", "Yes: ChatGPT, Gemini, Claude, Perplexity, weekly"],
       ["Backlink index", "One of the largest available", "No"],
-      ["Who does the fixes", "You or your team", "Alphaa drafts them; you approve"],
+      ["Who does the fixes", "You or your team", "Agent Winnie drafts them; you approve"],
       ["Local-business checks", "Site audit (general)", "23 AI-readiness checks built for local businesses"],
       ["Social posts, ads & email", "Outside its focus (SEO research)", "Social posts and email on Pro; ads on Growth (early access)"],
     ],
@@ -701,7 +701,7 @@ export const COMPARES: Compare[] = [
       ],
     },
     rightGood: {
-      title: "Where Alphaa is different",
+      title: "Where Agent Winnie is different",
       points: [
         "Does the work, not just the research.",
         "Checks the exact questions your local customers ask.",
@@ -732,9 +732,9 @@ export const COMPARES: Compare[] = [
       },
     ],
     faq: [
-      { q: "Is Alphaa cheaper than Ahrefs?", a: "It depends on what you need. Ahrefs plans start at $129 a month, and AI tracking through Brand Radar AI is an add-on from $199 a month. Alphaa is $299 a month with AI tracking included." },
+      { q: "Is Agent Winnie cheaper than Ahrefs?", a: "It depends on what you need. Ahrefs plans start at $129 a month, and AI tracking through Brand Radar AI is an add-on from $199 a month. Agent Winnie is $299 a month with AI tracking included." },
       { q: "Does Ahrefs track AI mentions?", a: "Yes, through Brand Radar. It shows how brands appear in AI answers across a large prompt database and custom prompts." },
-      { q: "Is Alphaa an Ahrefs alternative?", a: "For a local business that wants its marketing done for it, AI search included, yes. For backlink and keyword research, Ahrefs is the better tool." },
+      { q: "Is Agent Winnie an Ahrefs alternative?", a: "For a local business that wants its marketing done for it, AI search included, yes. For backlink and keyword research, Ahrefs is the better tool." },
     ],
     sources: [{ label: "Ahrefs pricing", url: "https://ahrefs.com/pricing" }],
     deepDive: "do-backlinks-matter-for-ai-search",
@@ -742,23 +742,23 @@ export const COMPARES: Compare[] = [
   {
     slug: "alphaa-vs-yext",
     kind: "tool",
-    label: "Alphaa vs. Yext",
+    label: "Agent Winnie vs. Yext",
     left: "Yext",
-    right: "Alphaa",
-    metaTitle: "Alphaa vs. Yext (2026): Directory Listings vs. AI Answers",
+    right: "Agent Winnie",
+    metaTitle: "Agent Winnie vs. Yext (2026): Directory Listings vs. AI Answers",
     description:
-      "Yext syncs business listings across hundreds of directories for multi-location brands. Alphaa is an AI agent that runs a local business’s marketing, including getting named in ChatGPT, Gemini, Claude and Perplexity answers. Honest comparison.",
-    h1: "Alphaa vs. Yext.",
+      "Yext syncs business listings across hundreds of directories for multi-location brands. Agent Winnie is an AI agent that runs a local business’s marketing, including getting named in ChatGPT, Gemini, Claude and Perplexity answers. Honest comparison.",
+    h1: "Agent Winnie vs. Yext.",
     h1Quiet: "AI is the new directory.",
     tldr:
-      "The main difference between Alphaa and Yext is scale and focus. Yext is an enterprise platform that syncs location data to 200+ directories and publishers, now with AI visibility tracking, for multi-location brands. Alphaa is an AI agent that runs a local business’s marketing, including getting named in ChatGPT, Gemini, Claude and Perplexity answers, done for you from a flat $299 a month.",
+      "The main difference between Agent Winnie and Yext is scale and focus. Yext is an enterprise platform that syncs location data to 200+ directories and publishers, now with AI visibility tracking, for multi-location brands. Agent Winnie is an AI agent that runs a local business’s marketing, including getting named in ChatGPT, Gemini, Claude and Perplexity answers, done for you from a flat $299 a month.",
     rows: [
       ["What it is", "Enterprise listings, reviews and pages platform", "AI agent that runs your marketing"],
       ["Built for", "Multi-location brands with a marketing team", "Local businesses, 1–3 locations"],
       ["Price", "Custom quote, typically billed annually", "$299/month. Pro $599, Growth $999 (early access). Month to month"],
       ["Directory syncing", "200+ publishers, a real strength", "No; checks your profiles are linked and consistent"],
       ["AI visibility", "Yes, via Scout", "Yes: ChatGPT, Gemini, Claude, Perplexity, weekly"],
-      ["Who does the work", "Your team runs the platform", "Alphaa drafts it; you approve"],
+      ["Who does the work", "Your team runs the platform", "Agent Winnie drafts it; you approve"],
       ["Website fixes", "Yext Pages for location pages", "FAQs, structured data and llms.txt for your existing site"],
     ],
     leftGood: {
@@ -770,7 +770,7 @@ export const COMPARES: Compare[] = [
       ],
     },
     rightGood: {
-      title: "Where Alphaa is different",
+      title: "Where Agent Winnie is different",
       points: [
         "Directories were the old map; AI answers are the new one.",
         "Runs the marketing for an owner with no marketing team.",
@@ -788,9 +788,9 @@ export const COMPARES: Compare[] = [
       },
     ],
     faq: [
-      { q: "Is Alphaa cheaper than Yext?", a: "For most local businesses, yes. Yext uses custom quotes typically billed annually. Alphaa is $299 or $599 a month, with Growth at $999 in early access. Month to month." },
+      { q: "Is Agent Winnie cheaper than Yext?", a: "For most local businesses, yes. Yext uses custom quotes typically billed annually. Agent Winnie is $299 or $599 a month, with Growth at $999 in early access. Month to month." },
       { q: "Does Yext track ChatGPT?", a: "Yes. Yext’s Scout tracks visibility across Google, AI Overviews, ChatGPT, Gemini, Claude and Perplexity." },
-      { q: "Is Alphaa a Yext alternative?", a: "For single-location and small multi-location businesses that want their marketing and AI visibility done for them, yes. For enterprise listings management across hundreds of locations, Yext is built for that." },
+      { q: "Is Agent Winnie a Yext alternative?", a: "For single-location and small multi-location businesses that want their marketing and AI visibility done for them, yes. For enterprise listings management across hundreds of locations, Yext is built for that." },
     ],
     sources: [
       { label: "Yext Listings", url: "https://www.yext.com/platform/listings" },
@@ -802,16 +802,16 @@ export const COMPARES: Compare[] = [
   {
     slug: "alphaa-vs-brightlocal",
     kind: "tool",
-    label: "Alphaa vs. BrightLocal",
+    label: "Agent Winnie vs. BrightLocal",
     left: "BrightLocal",
-    right: "Alphaa",
-    metaTitle: "Alphaa vs. BrightLocal (2026): Google Maps Tools vs. an AI Agent",
+    right: "Agent Winnie",
+    metaTitle: "Agent Winnie vs. BrightLocal (2026): Google Maps Tools vs. an AI Agent",
     description:
-      "BrightLocal is a respected local SEO platform for Google rankings, citations and reviews. Alphaa is an AI agent that runs a local business’s marketing, including getting named by ChatGPT, Gemini, Claude and Perplexity. Honest comparison.",
-    h1: "Alphaa vs. BrightLocal.",
+      "BrightLocal is a respected local SEO platform for Google rankings, citations and reviews. Agent Winnie is an AI agent that runs a local business’s marketing, including getting named by ChatGPT, Gemini, Claude and Perplexity. Honest comparison.",
+    h1: "Agent Winnie vs. BrightLocal.",
     h1Quiet: "From the Map Pack to every answer engine.",
     tldr:
-      "The main difference between Alphaa and BrightLocal is who does the work. BrightLocal is a local SEO toolkit: rank tracking, citations, reviews and now AI visibility tracking, mainly used by agencies and marketers. Alphaa is an AI agent that runs the marketing for a local business owner, AI search included, from a flat $299 a month.",
+      "The main difference between Agent Winnie and BrightLocal is who does the work. BrightLocal is a local SEO toolkit: rank tracking, citations, reviews and now AI visibility tracking, mainly used by agencies and marketers. Agent Winnie is an AI agent that runs the marketing for a local business owner, AI search included, from a flat $299 a month.",
     rows: [
       ["What it is", "Local SEO platform", "AI agent that runs your marketing"],
       ["Built for", "Agencies and local marketers", "Local business owners"],
@@ -819,7 +819,7 @@ export const COMPARES: Compare[] = [
       ["Google rank tracking", "Yes: local grids and rankings", "No; focus is getting you customers from Google and AI answers"],
       ["Citation building", "Yes, from $2 per citation", "No; checks your profiles are linked and consistent"],
       ["AI visibility", "Yes: Local AI Visibility Tracker (ChatGPT and Google AI)", "Yes: ChatGPT, Gemini, Claude, Perplexity, weekly"],
-      ["Who does the fixes", "You or your agency", "Alphaa drafts them; you approve"],
+      ["Who does the fixes", "You or your agency", "Agent Winnie drafts them; you approve"],
       ["Social posts, ads & email", "Outside its focus (local SEO)", "Social posts and email on Pro; ads on Growth (early access)"],
     ],
     leftGood: {
@@ -827,7 +827,7 @@ export const COMPARES: Compare[] = [
       points: ["Local rank grids and Google Maps tracking.", "Citation building and cleanup.", "Agency-friendly reporting across many clients."],
     },
     rightGood: {
-      title: "Where Alphaa is different",
+      title: "Where Agent Winnie is different",
       points: ["Built for the owner, not the agency.", "Does the work on your site and your marketing, not just tracks it.", "Covers Claude and Perplexity as well as ChatGPT."],
     },
     chooseLeft: ["You’re an agency managing many local clients.", "Google Maps rank tracking is your main need."],
@@ -836,13 +836,13 @@ export const COMPARES: Compare[] = [
       {
         q: "Is optimizing Google Maps enough in 2026?",
         a: [
-          "It’s still important, but it only covers Google. Customers now ask ChatGPT, Claude and Perplexity too, and those read your website and third-party pages. Alphaa covers that side.",
+          "It’s still important, but it only covers Google. Customers now ask ChatGPT, Claude and Perplexity too, and those read your website and third-party pages. Agent Winnie covers that side.",
         ],
       },
     ],
     faq: [
       { q: "Does BrightLocal track ChatGPT?", a: "Yes. BrightLocal lists a Local AI Visibility Tracker covering ChatGPT and Google’s AI on all its plans." },
-      { q: "Is Alphaa a BrightLocal alternative?", a: "For owners who want their marketing and AI visibility done for them, yes. For agencies tracking Google Maps rankings and building citations across many clients, BrightLocal is built for that." },
+      { q: "Is Agent Winnie a BrightLocal alternative?", a: "For owners who want their marketing and AI visibility done for them, yes. For agencies tracking Google Maps rankings and building citations across many clients, BrightLocal is built for that." },
       { q: "How much does BrightLocal cost?", a: "As of September 2026 BrightLocal lists its Track, Manage and Grow plans as price on request, with a 14-day free trial and a Managed SEO service at $1,299 a month." },
     ],
     sources: [
@@ -854,16 +854,16 @@ export const COMPARES: Compare[] = [
   {
     slug: "alphaa-vs-whitespark",
     kind: "tool",
-    label: "Alphaa vs. Whitespark",
+    label: "Agent Winnie vs. Whitespark",
     left: "Whitespark",
-    right: "Alphaa",
-    metaTitle: "Alphaa vs. Whitespark (2026): Local Citations vs. AI Answers",
+    right: "Agent Winnie",
+    metaTitle: "Agent Winnie vs. Whitespark (2026): Local Citations vs. AI Answers",
     description:
-      "Whitespark is a trusted local SEO toolset for citations, rank tracking and reviews. Alphaa is an AI agent that runs a local business’s marketing, including getting named in AI answers. Honest comparison.",
-    h1: "Alphaa vs. Whitespark.",
+      "Whitespark is a trusted local SEO toolset for citations, rank tracking and reviews. Agent Winnie is an AI agent that runs a local business’s marketing, including getting named in AI answers. Honest comparison.",
+    h1: "Agent Winnie vs. Whitespark.",
     h1Quiet: "Citations built, or answers won.",
     tldr:
-      "The main difference between Alphaa and Whitespark is focus. Whitespark offers well-regarded local SEO tools and services: citation building, local rank tracking and review generation, priced per product. Alphaa is an AI agent that runs a local business’s marketing: it gets you named in ChatGPT, Gemini, Claude and Perplexity answers and writes the fixes and posts for you, from a flat $299 a month.",
+      "The main difference between Agent Winnie and Whitespark is focus. Whitespark offers well-regarded local SEO tools and services: citation building, local rank tracking and review generation, priced per product. Agent Winnie is an AI agent that runs a local business’s marketing: it gets you named in ChatGPT, Gemini, Claude and Perplexity answers and writes the fixes and posts for you, from a flat $299 a month.",
     rows: [
       ["What it is", "Local SEO tools and citation services", "AI agent that runs your marketing"],
       ["Built for", "Local SEOs, agencies and hands-on owners", "Local business owners"],
@@ -871,7 +871,7 @@ export const COMPARES: Compare[] = [
       ["Citation building", "Yes, a core strength", "No"],
       ["Google rank tracking", "Yes, incl. ranking grids", "No; focus is getting you customers from Google and AI answers"],
       ["AI answer tracking", "Not listed on its pricing page", "Yes: ChatGPT, Gemini, Claude, Perplexity, weekly"],
-      ["Who does the fixes", "You, or Whitespark’s services for citations", "Alphaa drafts them; you approve"],
+      ["Who does the fixes", "You, or Whitespark’s services for citations", "Agent Winnie drafts them; you approve"],
       ["Social posts, ads & email", "Outside its focus (local SEO)", "Social posts and email on Pro; ads on Growth (early access)"],
     ],
     leftGood: {
@@ -883,7 +883,7 @@ export const COMPARES: Compare[] = [
       ],
     },
     rightGood: {
-      title: "Where Alphaa is different",
+      title: "Where Agent Winnie is different",
       points: ["Runs your marketing, not one slice of it.", "Watches what four AI assistants actually say about you, and fixes what they read.", "One flat price instead of several products."],
     },
     chooseLeft: ["You need citations built or cleaned up.", "You track Google Maps rankings closely."],
@@ -892,13 +892,13 @@ export const COMPARES: Compare[] = [
       {
         q: "Do citations help with AI answers?",
         a: [
-          "Consistent citations help AI assistants trust your facts. Whitespark’s 2026 ranking-factors report found local and AI search signals now largely overlap. But AI also needs your own site to state your facts clearly, which is what Alphaa checks and fixes.",
+          "Consistent citations help AI assistants trust your facts. Whitespark’s 2026 ranking-factors report found local and AI search signals now largely overlap. But AI also needs your own site to state your facts clearly, which is what Agent Winnie checks and fixes.",
         ],
       },
     ],
     faq: [
-      { q: "Is Alphaa a Whitespark alternative?", a: "They do different jobs. Whitespark is strong at citations and Google rank tracking. Alphaa runs your marketing, with AI answers as one of its strengths. Many businesses could use both." },
-      { q: "Does Whitespark track ChatGPT?", a: "As of September 2026, AI answer tracking isn’t listed on Whitespark’s pricing page. Alphaa checks ChatGPT, Gemini, Claude and Perplexity every week." },
+      { q: "Is Agent Winnie a Whitespark alternative?", a: "They do different jobs. Whitespark is strong at citations and Google rank tracking. Agent Winnie runs your marketing, with AI answers as one of its strengths. Many businesses could use both." },
+      { q: "Does Whitespark track ChatGPT?", a: "As of September 2026, AI answer tracking isn’t listed on Whitespark’s pricing page. Agent Winnie checks ChatGPT, Gemini, Claude and Perplexity every week." },
     ],
     sources: [
       { label: "Whitespark pricing", url: "https://whitespark.ca/pricing/" },

@@ -1,5 +1,5 @@
 // Keyword data for one brand: volume, competition, bids and monthly trend from Google's Keyword
-// Planner (free, Alphaa's own Google Ads connection, lib/keywords/planner.ts), difficulty and
+// Planner (free, Agent Winnie's own Google Ads connection, lib/keywords/planner.ts), difficulty and
 // search intent from DataForSEO Labs (paid, live only, every call on the brand's data_usd quota
 // through lib/dataforseo.ts). Cached 30 days per keyword + place in ONE MockActivity row per brand
 // ("keyword_data", metadata { items: { "<geo>|<keyword>": KeywordMetric } }).

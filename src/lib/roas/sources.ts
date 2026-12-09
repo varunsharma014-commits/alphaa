@@ -113,7 +113,7 @@ async function build(userId: string, pre: { meta?: MetaReport | null; gads?: Gad
   sources.push(gaOn ? (has("ga4") ? { id: "ga4", state: "data", text: "Google Analytics ties purchases to your ads." } : { id: "ga4", state: "connected", text: "Google Analytics is connected, but shows no purchases from your ads in 30 days." }) : { id: "ga4", state: "missing", text: "Connect Google Analytics to see purchases from your ads." })
   if (s.wp) {
     if (woo.state === "ok") sources.push(has("woocommerce") ? { id: "woocommerce", state: "data", text: "Your WooCommerce orders from ad clicks are counted." } : { id: "woocommerce", state: "connected", text: "WooCommerce is connected. No orders from ad clicks in 30 days yet." })
-    else if (woo.state === "old_plugin") sources.push({ id: "woocommerce", state: "update", text: "Update the Alphaa plugin to 1.6.0 so I can read your WooCommerce order totals (if you sell online)." })
+    else if (woo.state === "old_plugin") sources.push({ id: "woocommerce", state: "update", text: "Update the Agent Winnie plugin to 1.6.0 so I can read your WooCommerce order totals (if you sell online)." })
     else if (woo.state === "failed") sources.push({ id: "woocommerce", state: "connected", text: "I couldn’t read your WooCommerce orders just now." })
   }
   if (s.site?.platform === "shopify") sources.push({ id: "shopify", state: "unavailable", text: "Shopify orders need extra access that’s waiting on Shopify’s review. Google Analytics covers it meanwhile." })

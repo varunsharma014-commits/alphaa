@@ -19,7 +19,7 @@ export const ERRORS = {
   google_post: "Google didn’t take the post this time. It’s still saved as a draft. Try again in a minute.",
   meta: "I couldn’t reach Meta just now. Nothing changed. Try again in a minute.",
   bing: "Bing didn’t accept that. Nothing changed. Copy the key again from Bing Webmaster Tools and try once more.",
-  wordpress: "I couldn’t reach your website just now. Nothing changed on it. Check the Alphaa plugin is active, then try again.",
+  wordpress: "I couldn’t reach your website just now. Nothing changed on it. Check the Agent Winnie plugin is active, then try again.",
   site: "I couldn’t reach your website just now. Nothing changed on it. I’ll try again shortly.",
   stripe: `I couldn’t open billing just now. You weren’t charged. Try again in a minute, or email ${SUPPORT}.`,
   write: "I couldn’t write that just now. Try again in a minute.",

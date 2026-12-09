@@ -171,7 +171,7 @@ export function Body() {
       </ul>
       <p>
         Finding those questions is covered in{" "}
-        <Link href="/blog/keyword-research-for-ai-search">keyword research for AI search</Link>. Alphaa, an AI agent
+        <Link href="/blog/keyword-research-for-ai-search">keyword research for AI search</Link>. Agent Winnie, an AI agent
         that checks what ChatGPT, Gemini, Claude and Perplexity say about your business each week, drafts these
         answer pages and publishes them once you approve. The <Link href="/start">free 60-second AI check</Link> shows
         where you stand today.

@@ -286,7 +286,7 @@ export function Body() {
       <p>
         Bing Webmaster Tools covers Microsoft&apos;s surfaces, and our{" "}
         <Link href="/blog/best-free-ai-visibility-checkers">list of free AI visibility checkers</Link> covers the
-        rest. Alphaa asks ChatGPT, Gemini, Claude and Perplexity your customers&apos; questions every week, then drafts
+        rest. Agent Winnie asks ChatGPT, Gemini, Claude and Perplexity your customers&apos; questions every week, then drafts
         the page rewrites, FAQs and structured data for you to approve, from $299 a month. The{" "}
         <Link href="/start">free 60-second check</Link> shows where you stand today.
       </p>

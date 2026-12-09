@@ -270,7 +270,7 @@ export function Body() {
         </li>
       </ol>
       <p>
-        That last step is how Alphaa is built. It asks ChatGPT, Gemini, Claude and Perplexity your buyers&apos;
+        That last step is how Agent Winnie is built. It asks ChatGPT, Gemini, Claude and Perplexity your buyers&apos;
         questions every week, runs a 23-point check of what they can read on your site, and drafts fixes such as
         loan pages, FAQ sections and structured data. Nothing is published until you approve it, so your
         compliance review stays in the loop. It works with WordPress, Shopify and Webflow through{" "}

@@ -125,13 +125,13 @@ function greeting(mode: StartMode, name?: string, greet?: StartGreet, embedded =
     agent(
       mode === "setup"
         ? [
-            { kind: "text", text: `You’re in${firstName ? `, ${firstName}` : ""}. I’m Alphaa, your AI marketing agent.` },
+            { kind: "text", text: `You’re in${firstName ? `, ${firstName}` : ""}. I’m Agent Winnie, your AI marketing agent.` },
             { kind: "text", text: `You picked ${PLAN_NAME[plan]}: ${priceText(plan, annual)} Nothing is charged until you tap “Get started”. ${GUARANTEE}` },
             { kind: "text", text: "No forms. Give me your website and I’ll check where your customers find you today, read your brand and write your first week of marketing before you pay." },
             { kind: "text", text: "What’s your website?", big: true },
           ]
         : [
-            { kind: "text", text: "Hi. I’m Alphaa, your AI marketing agent." },
+            { kind: "text", text: "Hi. I’m Agent Winnie, your AI marketing agent." },
             { kind: "text", text: "Give me your website. I’ll see where your customers find you today, then write your first week of marketing." },
             // In the homepage hero the question sits under the work list instead (AgentWorkPreview).
             ...(embedded ? [] : [{ kind: "text" as const, text: "What’s your website?", big: true }]),
@@ -894,7 +894,7 @@ export function StartAgent({
       <div className="ag-land__top">
         <Link className="ag-brand" href="/">
           <span className="ag-orb" aria-hidden="true" />
-          alphaa
+          agent winnie
         </Link>
         {mode === "public"
           ? <span>{greet?.agentLabel ?? "AI agent · online"}</span>

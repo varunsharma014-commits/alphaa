@@ -84,7 +84,7 @@ export async function trackingMessages(user: User, opts: { fresh?: boolean } = {
   const s2 = refreshed?.tracking ? { ...s, tracking: refreshed.tracking } : s
   const tt = s2.tracking ?? t
   const items = healthItems(s2, check, await eventDays(user.id, 31))
-  const via = tt.via === "wordpress" ? "Through your WordPress plugin, in your page’s header." : "Through the Alphaa tag on your site."
+  const via = tt.via === "wordpress" ? "Through your WordPress plugin, in your page’s header." : "Through the Agent Winnie tag on your site."
   const tagMissing = tt.via === "tag" && !!check?.reachable && !check.ours
   const bad = items.filter((i) => !i.ok && !i.soft)
   out.push(agent([
@@ -104,7 +104,7 @@ export async function trackingMessages(user: User, opts: { fresh?: boolean } = {
     const snippet = `<script async src="${APP()}/tag.js?id=${user.id}"></script>`
     out.push(agent([
       { kind: "text", text: "Paste this once into your website’s header (the part before </head>). From then on I manage your tracking from here, and nobody touches the site again." },
-      { kind: "doc", title: "Your Alphaa tag", meta: "paste once", text: snippet },
+      { kind: "doc", title: "Your Agent Winnie tag", meta: "paste once", text: snippet },
       { kind: "chips", items: [
         { label: "Copy it", action: { type: "copy", text: snippet, done: "Copied. Paste it before </head> on every page (most site builders have a “custom code” box for the header)." }, primary: true },
         { label: "I’ve added it, check now", action: { type: "run", task: "tracking" } },
@@ -141,7 +141,7 @@ function fixChips(user: User, s: Awaited<ReturnType<typeof getAgentSettings>>, i
     } else {
       chips.push({ label: "Put it back on my site", action: op({ op: "fix", fix: "install" }) })
     }
-    chips.push({ label: "Use the Alphaa tag instead", action: op({ op: "fix", fix: "tag" }) })
+    chips.push({ label: "Use the Agent Winnie tag instead", action: op({ op: "fix", fix: "tag" }) })
   }
   if (t.pixel && !t.capi) chips.push({ label: "Add my Meta token", action: capiForm() })
   if (t.capi) chips.push({ label: "Remove my Meta token", action: op({ op: "capi-off" }) })

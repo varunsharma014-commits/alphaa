@@ -51,7 +51,7 @@ export async function GET(req: Request) {
   if (!founder) return NextResponse.json({ ok: false, error: "no founder account" })
   const sent = await db.mockActivity.findFirst({ where: { userId: founder.id, type: "usage_alert", metadata: { path: ["date"], equals: day } }, select: { id: true } })
   const text = [
-    `Alphaa AI usage, ${day} (UTC), as of ${new Date().toISOString().slice(11, 16)}:`,
+    `Agent Winnie usage, ${day} (UTC), as of ${new Date().toISOString().slice(11, 16)}:`,
     "",
     `Platform: $${platform.toFixed(2)} of the $${budget} daily budget (AI_DAILY_BUDGET_USD)${platform >= budget ? ". Non-essential crons are paused until tomorrow." : "."}`,
     ...(hot.length ? ["", "Brands at 80%+ of their daily AI ceiling:", ...hot.map((h) => `- ${h}`)] : []),
@@ -62,9 +62,9 @@ export async function GET(req: Request) {
   if (new URL(req.url).searchParams.get("dryRun") === "1") return NextResponse.json({ alert: true, alreadySent: !!sent, text })
   if (sent) return NextResponse.json({ ok: true, alert: true, alreadySent: true })
   try {
-    const { error } = await resend.emails.send({ from: fromAs("Alphaa"), to: ADMIN_EMAILS, subject: `Alphaa AI usage at 80%+ (${day})`, text })
+    const { error } = await resend.emails.send({ from: fromAs("Agent Winnie"), to: ADMIN_EMAILS, subject: `Agent Winnie usage at 80%+ (${day})`, text })
     if (error) throw new Error(error.message)
-    await noteInternal(ADMIN_EMAILS, `Alphaa AI usage at 80%+ (${day})`) // to founders only, once per UTC day (below)
+    await noteInternal(ADMIN_EMAILS, `Agent Winnie usage at 80%+ (${day})`) // to founders only, once per UTC day (below)
   } catch (e) {
     console.error("[usage-alert] send", e instanceof Error ? e.message : e)
     return NextResponse.json({ ok: false, error: "send failed" }, { status: 502 })

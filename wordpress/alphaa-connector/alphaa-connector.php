@@ -1,12 +1,12 @@
 <?php
 /**
- * Plugin Name:       Alphaa Connector
+ * Plugin Name:       Agent Winnie Connector
  * Plugin URI:        https://alphaa.app
- * Description:       Lets your Alphaa agent publish the pages, structured data and llms.txt you approve — and undo them in one tap. Also tells you when ChatGPT, Perplexity, Claude or Gemini send you a visitor.
+ * Description:       Lets your Agent Winnie agent publish the pages, structured data and llms.txt you approve — and undo them in one tap. Also tells you when ChatGPT, Perplexity, Claude or Gemini send you a visitor.
  * Version:           1.8.1
  * Requires at least: 5.7
  * Requires PHP:      7.4
- * Author:            Alphaa
+ * Author:            Agent Winnie
  * Author URI:        https://alphaa.app
  * License:           GPL-2.0-or-later
  * License URI:       https://www.gnu.org/licenses/gpl-2.0.html
@@ -30,13 +30,13 @@ function alphaa_request_path() {
   return $p ? $p : '/';
 }
 
-/** Pages and posts Alphaa publishes belong to the site's first administrator (a signed request has no logged-in user). */
+/** Pages and posts Agent Winnie publishes belong to the site's first administrator (a signed request has no logged-in user). */
 function alphaa_author_id() {
   $ids = get_users(array('role' => 'administrator', 'orderby' => 'ID', 'order' => 'ASC', 'number' => 1, 'fields' => 'ID'));
   return $ids ? intval($ids[0]) : 0;
 }
 
-/** "Count visits from AI assistants and ad clicks" (Settings → Alphaa). On unless the owner unticks it. */
+/** "Count visits from AI assistants and ad clicks" (Settings → Agent Winnie). On unless the owner unticks it. */
 function alphaa_visits_on() { return get_option('alphaa_visits', '1') !== '0'; }
 /** False only when the WP Consent API plugin is active and this visitor has not agreed to statistics. */
 function alphaa_has_consent() { return function_exists('wp_has_consent') ? (bool) wp_has_consent('statistics') : true; }
@@ -53,11 +53,11 @@ function alphaa_log_change($op, $data) {
   return $id;
 }
 
-/* ─── Signed REST API (only Alphaa, holding your key, can call it) ────── */
+/* ─── Signed REST API (only Agent Winnie, holding your key, can call it) ────── */
 
 function alphaa_verify(WP_REST_Request $req) {
   $key = alphaa_key();
-  if (!$key) return new WP_Error('alphaa_not_connected', 'Alphaa is not connected on this site yet.', array('status' => 403));
+  if (!$key) return new WP_Error('alphaa_not_connected', 'Agent Winnie is not connected on this site yet.', array('status' => 403));
   $ts = $req->get_header('x-alphaa-timestamp');
   $sig = $req->get_header('x-alphaa-signature');
   if (!$ts || !$sig || abs(time() - intval($ts)) > 300) return new WP_Error('alphaa_stale', 'Request expired.', array('status' => 401));
@@ -65,7 +65,7 @@ function alphaa_verify(WP_REST_Request $req) {
   if (!hash_equals($want, $sig)) return new WP_Error('alphaa_sig', 'Bad signature.', array('status' => 401));
   // Replay guard: a signature is good once inside its 5 minute window. WordPress asks this
   // callback twice for one request (once more for the Allow header), hence the per-request memo.
-  // The two read-only routes are left out: Alphaa signs with a one-second timestamp, so two
+  // The two read-only routes are left out: Agent Winnie signs with a one-second timestamp, so two
   // identical reads in the same second are normal. The marker is per route: the signature covers
   // the time and the body, and two different changes with the same (often empty) body can arrive
   // in the same second (robots, sitemap, headers).
@@ -124,8 +124,8 @@ function alphaa_rest_status() {
   );
 }
 
-// The owner reset the connection key in Alphaa (1.8.1): this site stops trusting the key it holds,
-// and Settings → Alphaa asks to connect again. Everything already published stays as it is.
+// The owner reset the connection key in Agent Winnie (1.8.1): this site stops trusting the key it holds,
+// and Settings → Agent Winnie asks to connect again. Everything already published stays as it is.
 function alphaa_rest_forget() {
   alphaa_drop_key();
   return array('ok' => true);
@@ -200,7 +200,7 @@ function alphaa_rest_post(WP_REST_Request $req) {
   if (is_wp_error($post_id)) return $post_id;
   update_post_meta($post_id, '_alphaa', 1);
   if (!empty($p['jsonld']) && is_array($p['jsonld'])) update_post_meta($post_id, '_alphaa_schema', wp_slash(wp_json_encode($p['jsonld'])));
-  // Featured image, fetched from Alphaa's signed URL into the media library.
+  // Featured image, fetched from Agent Winnie's signed URL into the media library.
   if (!empty($p['image']['url'])) {
     require_once ABSPATH . 'wp-admin/includes/media.php';
     require_once ABSPATH . 'wp-admin/includes/file.php';
@@ -237,7 +237,7 @@ function alphaa_rest_update(WP_REST_Request $req) {
   if (isset($p['excerpt']) && $p['excerpt'] !== '') $data['post_excerpt'] = sanitize_text_field($p['excerpt']);
   $r = wp_update_post(wp_slash($data), true);
   if (is_wp_error($r)) return $r;
-  // Structured data only on pages Alphaa published (others keep whatever their theme / SEO plugin adds).
+  // Structured data only on pages Agent Winnie published (others keep whatever their theme / SEO plugin adds).
   if (get_post_meta($pid, '_alphaa', true) && !empty($p['jsonld']) && is_array($p['jsonld'])) update_post_meta($pid, '_alphaa_schema', wp_slash(wp_json_encode($p['jsonld'])));
   $id = alphaa_log_change('update', array('post_id' => $pid));
   update_post_meta($pid, '_alphaa_prev_' . $id, wp_slash($prev));
@@ -285,7 +285,7 @@ function alphaa_rest_headers() {
   return array('ok' => true, 'id' => $id, 'url' => home_url('/'));
 }
 
-// Google Analytics 4 + Meta Pixel IDs set up through Alphaa (Growth plan). Empty IDs turn it off.
+// Google Analytics 4 + Meta Pixel IDs set up through Agent Winnie (Growth plan). Empty IDs turn it off.
 function alphaa_rest_tracking(WP_REST_Request $req) {
   $p = $req->get_json_params();
   $ga4 = isset($p['ga4']) ? strtoupper(trim((string) $p['ga4'])) : '';
@@ -455,12 +455,12 @@ add_action('wp_head', function () {
   }
 }, 5);
 
-// Google Analytics 4 / Meta Pixel, when set up through Alphaa.
-// The same ID loaded some other way can't be seen from here, so Alphaa checks the live HTML first.
+// Google Analytics 4 / Meta Pixel, when set up through Agent Winnie.
+// The same ID loaded some other way can't be seen from here, so Agent Winnie checks the live HTML first.
 // Lead events: phone taps, email taps and form sends. The Pixel is skipped when the visitor's
 // browser sends Global Privacy Control.
 // Everything is registered and enqueued (no script tags are echoed); each tag carries
-// data-alphaa-tracking so Alphaa can tell its own tags from ones the site already had.
+// data-alphaa-tracking so Agent Winnie can tell its own tags from ones the site already had.
 function alphaa_inline_handle($handle, $js, $footer = false) {
   $deps = wp_script_is('wp-consent-api', 'registered') ? array('wp-consent-api') : array();
   wp_register_script($handle, false, $deps, ALPHAA_VERSION, $footer);
@@ -483,12 +483,12 @@ add_action('wp_enqueue_scripts', function () {
     $js = "if(navigator.globalPrivacyControl!==true){!function(f,b,e,v,n,t,s){if(f.fbq)return;n=f.fbq=function(){n.callMethod?n.callMethod.apply(n,arguments):n.queue.push(arguments)};if(!f._fbq)f._fbq=n;n.push=n;n.loaded=!0;n.version='2.0';n.queue=[];t=b.createElement(e);t.async=!0;t.src=v;s=b.getElementsByTagName(e)[0];s.parentNode.insertBefore(t,s)}(window,document,'script','https://connect.facebook.net/en_US/fbevents.js');fbq('init'," . wp_json_encode($pixel) . ");fbq('track','PageView');}";
     alphaa_inline_handle('alphaa-pixel', $js);
   }
-  // Lead events (and the ?alphaa_test= self-test, under its own event names so it never counts as a lead). Each also sends Alphaa a beacon with the kind of
+  // Lead events (and the ?alphaa_test= self-test, under its own event names so it never counts as a lead). Each also sends Agent Winnie a beacon with the kind of
   // event and an event id, so the agent can see tracking works and Meta can dedupe a server copy.
   // Events go through whatever Google tag / Pixel the page has, including ones loaded by Tag Manager.
   $cfg = array('id' => alphaa_site_id(), 'api' => ALPHAA_API . '/api/tag/event', 'events' => $events, 'clk' => alphaa_visits_on(), 'consent' => function_exists('wp_has_consent'));
   $js = "(function(c){var gpc=navigator.globalPrivacyControl===true;window.dataLayer=window.dataLayer||[];if(!window.gtag)window.gtag=function(){window.dataLayer.push(arguments);};"
-    // Remembers the ad click a visitor arrived with (same code as CLICK_CAPTURE_JS in Alphaa's lib/roas/rules.ts). Nothing for GPC browsers, when the owner
+    // Remembers the ad click a visitor arrived with (same code as CLICK_CAPTURE_JS in Agent Winnie's lib/roas/rules.ts). Nothing for GPC browsers, when the owner
     // unticked "Count visits from AI assistants and ad clicks", or without statistics consent (WP Consent API).
     . "var noclk=gpc||!c.clk||(c.consent&&!(typeof window.wp_has_consent==='function'&&window.wp_has_consent('statistics')));var clk=(function(){if(noclk)return function(){return null;};var now=Date.now(),q=location.search,c=null;var g=function(n){var m=q.match(new RegExp('[?&]'+n+'=([^&#]{1,300})'));try{return m?decodeURIComponent(m[1]):'';}catch(e){return '';}};var n={g:g('gclid'),b:g('gbraid'),w:g('wbraid'),f:g('fbclid'),s:g('utm_source'),m:g('utm_medium'),c:g('utm_campaign')};try{var raw=(document.cookie.match(/(?:^|; )alphaa_clk=([^;]*)/)||[])[1];c=raw?JSON.parse(decodeURIComponent(raw)):null;}catch(e){c=null;}if(n.g||n.b||n.w||n.f||n.m){c={t:now};for(var k in n)if(n[k])c[k]=String(n[k]).slice(0,300);try{document.cookie='alphaa_clk='+encodeURIComponent(JSON.stringify(c))+'; max-age=7776000; path=/; SameSite=Lax'+(location.protocol==='https:'?'; Secure':'');}catch(e){}}if(c&&(!c.t||now-c.t>7776000000))c=null;return function(){var o=c?JSON.parse(JSON.stringify(c)):null;var f=(document.cookie.match(/(?:^|; )_fbc=([^;]{1,300})/)||[])[1];if(f){o=o||{};o.fbc=f;}return o;};})();"
     . "var beacon=function(k,eid,tok){if(!c.id)return;try{var b=JSON.stringify({id:c.id,k:k,eid:eid,u:location.origin+location.pathname,gpc:gpc?1:0,t:tok||undefined,c:k==='test'?undefined:(clk()||undefined)});if(navigator.sendBeacon)navigator.sendBeacon(c.api,b);else fetch(c.api,{method:'POST',body:b,keepalive:true,mode:'no-cors'});}catch(e){}};"
@@ -512,7 +512,7 @@ add_filter('wp_inline_script_attributes', function ($attr) {
   return $attr;
 });
 
-// Titles/descriptions set through Alphaa when no SEO plugin handles them.
+// Titles/descriptions set through Agent Winnie when no SEO plugin handles them.
 function alphaa_current_meta() {
   if (alphaa_seo_plugin()) return null;
   $all = get_option('alphaa_meta', array());
@@ -601,7 +601,7 @@ function alphaa_robots_rules($output) {
   $who = '';
   foreach ($bots as $b) if (!isset($named[strtolower($b)])) $who .= "User-agent: $b\n";
   if ($who === '') return '';
-  return "\n# Added by Alphaa: let AI search assistants read this site\n" . $who . ($keep ? implode("\n", array_unique($keep)) : 'Allow: /') . "\n";
+  return "\n# Added by Agent Winnie: let AI search assistants read this site\n" . $who . ($keep ? implode("\n", array_unique($keep)) : 'Allow: /') . "\n";
 }
 add_filter('robots_txt', function ($output, $public) {
   if (!$public || !get_option('alphaa_robots')) return $output;
@@ -610,7 +610,7 @@ add_filter('robots_txt', function ($output, $public) {
 
 // Count visitors that arrive from an AI assistant. Sends only the assistant's
 // name and the page path — no cookies, no IP, nothing about the visitor.
-// Off when the owner unticks it under Settings → Alphaa, and for visitors who have not
+// Off when the owner unticks it under Settings → Agent Winnie, and for visitors who have not
 // agreed to statistics when the WP Consent API plugin is active.
 add_action('wp_enqueue_scripts', function () {
   $site = alphaa_site_id();
@@ -623,7 +623,7 @@ add_action('wp_enqueue_scripts', function () {
 /* ─── Settings screen: connect in one tap, or paste your key ─────────── */
 
 add_action('admin_menu', function () {
-  add_options_page('Alphaa', 'Alphaa', 'manage_options', 'alphaa', 'alphaa_settings_page');
+  add_options_page('Agent Winnie', 'Agent Winnie', 'manage_options', 'alphaa', 'alphaa_settings_page');
 });
 
 add_filter('plugin_action_links_' . plugin_basename(__FILE__), function ($links) {
@@ -631,7 +631,7 @@ add_filter('plugin_action_links_' . plugin_basename(__FILE__), function ($links)
   return $links;
 });
 
-// Right after activation, open the Alphaa screen so the next step is one tap away.
+// Right after activation, open the Agent Winnie screen so the next step is one tap away.
 register_activation_hook(__FILE__, function () {
   if (!alphaa_key()) set_transient('alphaa_activated', 1, 60);
 });
@@ -652,7 +652,7 @@ add_action('admin_enqueue_scripts', function ($hook) {
   wp_add_inline_style('alphaa-admin', '.alphaa-wrap{max-width:640px}.alphaa-lead{font-size:14px}.alphaa-card{max-width:none;padding:16px 20px}.alphaa-card h2{margin-top:0}.alphaa-h{font-size:14px;margin-top:24px}.alphaa-muted{color:#646970}.alphaa-key{width:100%}.alphaa-who{font-size:14px;background:#f6f7f7;border-left:4px solid #2271b1;padding:10px 12px}');
 });
 
-/** POST to Alphaa's connect address. Returns array(HTTP status, decoded body) or an error message. */
+/** POST to Agent Winnie's connect address. Returns array(HTTP status, decoded body) or an error message. */
 function alphaa_hello_call($extra) {
   $payload = array_merge(array(
     'siteUrl' => home_url('/'),
@@ -670,10 +670,10 @@ function alphaa_hello_call($extra) {
 }
 
 /**
- * Tell Alphaa about this site. With a key (pasted), or with a connect code from a connect link:
- * Alphaa then answers with the key, so nothing is pasted. Returns true, an error message, or a
- * WP_Error 'alphaa_rekey' when Alphaa says that key no longer works (it was reset there).
- * The key is saved only when Alphaa accepts it. Alphaa may answer a pasted key with a newer key
+ * Tell Winnie about this site. With a key (pasted), or with a connect code from a connect link:
+ * Agent Winnie then answers with the key, so nothing is pasted. Returns true, an error message, or a
+ * WP_Error 'alphaa_rekey' when Agent Winnie says that key no longer works (it was reset there).
+ * The key is saved only when Agent Winnie accepts it. Agent Winnie may answer a pasted key with a newer key
  * for the same site (1.8.1); that one is kept.
  */
 function alphaa_hello($key, $code = '') {
@@ -681,13 +681,13 @@ function alphaa_hello($key, $code = '') {
   if (!is_array($r)) return $r;
   list($status, $body) = $r;
   if ($status !== 200 || empty($body['ok'])) {
-    $error = isset($body['error']) ? sanitize_text_field($body['error']) : ($code ? 'Alphaa did not accept that connect link.' : 'Alphaa did not accept that key.');
+    $error = isset($body['error']) ? sanitize_text_field($body['error']) : ($code ? 'Agent Winnie did not accept that connect link.' : 'Agent Winnie did not accept that key.');
     return (!$code && !empty($body['rekey'])) ? new WP_Error('alphaa_rekey', $error) : $error;
   }
   $got = isset($body['key']) ? sanitize_text_field($body['key']) : '';
   $got_ok = (bool) preg_match('/^[A-Za-z0-9]{10,40}\.[a-f0-9]{40}$/', $got);
   if ($code) {
-    if (!$got_ok) return 'Alphaa did not send a key back. Paste your connection key instead.';
+    if (!$got_ok) return 'Agent Winnie did not send a key back. Paste your connection key instead.';
     // A connect code works once. Remember it went through, so reloading this screen says so.
     set_transient('alphaa_code_' . md5($code), 1, 15 * MINUTE_IN_SECONDS);
   }
@@ -700,17 +700,17 @@ function alphaa_hello($key, $code = '') {
 }
 
 /**
- * Whose Alphaa account a connect link belongs to, asked BEFORE anything is connected (nothing is
+ * Whose Agent Winnie account a connect link belongs to, asked BEFORE anything is connected (nothing is
  * used up or saved). Returns array('account' => 'v•••@example.com', 'business' => '…') or an error message.
  */
 function alphaa_peek($code) {
   $r = alphaa_hello_call(array('code' => $code, 'peek' => true));
   if (!is_array($r)) return $r;
   list($status, $body) = $r;
-  if ($status !== 200 || empty($body['ok'])) return isset($body['error']) ? sanitize_text_field($body['error']) : 'Alphaa did not accept that connect link.';
+  if ($status !== 200 || empty($body['ok'])) return isset($body['error']) ? sanitize_text_field($body['error']) : 'Agent Winnie did not accept that connect link.';
   $account = isset($body['account']) ? sanitize_text_field($body['account']) : '';
   // No account named = no confirming button: this screen never connects to an account it can't name.
-  if (empty($body['peek']) || $account === '') return 'Alphaa could not say which account this link is from. Go back to Alphaa and tap Connect my site again.';
+  if (empty($body['peek']) || $account === '') return 'Agent Winnie could not say which account this link is from. Go back to Agent Winnie and tap Connect my site again.';
   return array('account' => $account, 'business' => isset($body['business']) ? sanitize_text_field($body['business']) : '');
 }
 
@@ -723,30 +723,30 @@ function alphaa_connect_code($raw) {
 function alphaa_settings_page() {
   if (!current_user_can('manage_options')) return;
   $msg = ''; $ok = false; $ask = ''; $who = array();
-  $done = 'Connected. Go back to Alphaa. Your agent can see your site now.';
-  $bad_link = 'That connect link isn’t valid. Go back to Alphaa and tap Connect my site again.';
+  $done = 'Connected. Go back to Agent Winnie. Your agent can see your site now.';
+  $bad_link = 'That connect link isn’t valid. Go back to Agent Winnie and tap Connect my site again.';
   if (isset($_POST['alphaa_key']) && check_admin_referer('alphaa_connect')) {
     // A pasted key.
     $key = sanitize_text_field(wp_unslash($_POST['alphaa_key']));
     $prev = alphaa_key();
-    // Held while Alphaa answers: once it accepts the key, it may call this site straight away.
+    // Held while Agent Winnie answers: once it accepts the key, it may call this site straight away.
     update_option('alphaa_key', $key, false);
     $r = alphaa_hello($key);
     if ($r === true) { $ok = true; $msg = $done; }
     elseif (is_wp_error($r) && $prev !== '' && hash_equals($prev, $key)) {
-      // The key this site holds was reset in Alphaa: stop trusting it. The notice below says what to do.
+      // The key this site holds was reset in Agent Winnie: stop trusting it. The notice below says what to do.
       alphaa_drop_key();
     } else { update_option('alphaa_key', $prev, false); $msg = 'Couldn’t connect: ' . (is_wp_error($r) ? $r->get_error_message() : $r); }
   } elseif (isset($_POST['alphaa_prefs']) && check_admin_referer('alphaa_prefs')) {
     update_option('alphaa_visits', empty($_POST['alphaa_visits']) ? '0' : '1', true);
     $ok = true; $msg = 'Saved.';
   } elseif (isset($_POST['alphaa_code']) && check_admin_referer('alphaa_connect_code')) {
-    // The Connect button under a connect link from Alphaa.
+    // The Connect button under a connect link from Agent Winnie.
     $code = alphaa_connect_code($_POST['alphaa_code']); // phpcs:ignore WordPress.Security.ValidatedSanitizedInput -- sanitized in alphaa_connect_code()
     $r = $code ? alphaa_hello('', $code) : $bad_link;
     if ($r === true) { $ok = true; $msg = $done; } else { $msg = 'Couldn’t connect: ' . $r; }
   } elseif (isset($_GET['alphaa_code'])) {
-    // phpcs:disable WordPress.Security.NonceVerification.Recommended, WordPress.Security.ValidatedSanitizedInput -- a link from Alphaa: nothing is connected from it without the nonce checked below or the confirming form.
+    // phpcs:disable WordPress.Security.NonceVerification.Recommended, WordPress.Security.ValidatedSanitizedInput -- a link from Agent Winnie: nothing is connected from it without the nonce checked below or the confirming form.
     $code = alphaa_connect_code($_GET['alphaa_code']);
     $state = isset($_GET['alphaa_state']) ? sanitize_text_field(wp_unslash($_GET['alphaa_state'])) : '';
     // phpcs:enable
@@ -754,11 +754,11 @@ function alphaa_settings_page() {
       // This link already connected the site (the screen was reloaded).
       $ok = true; $msg = $done;
     } elseif ($code && $state && wp_verify_nonce($state, 'alphaa_start')) {
-      // Back from "Connect to Alphaa" below: this screen started it, so finish it.
+      // Back from "Connect to Agent Winnie" below: this screen started it, so finish it.
       $r = alphaa_hello('', $code);
       if ($r === true) { $ok = true; $msg = $done; } else { $msg = 'Couldn’t connect: ' . $r; }
     } elseif ($code) {
-      // Arrived by a link: ask Alphaa whose account it is, show that, and connect only on the click.
+      // Arrived by a link: ask Winnie whose account it is, show that, and connect only on the click.
       $who = alphaa_peek($code);
       if (is_array($who)) { $ask = $code; } else { $msg = 'Couldn’t connect: ' . $who; $who = array(); }
     } else {
@@ -766,22 +766,22 @@ function alphaa_settings_page() {
     }
   }
   $connected = (bool) alphaa_key();
-  // The connection key was reset in Alphaa (or Alphaa refused it): this site has to connect again.
+  // The connection key was reset in Agent Winnie (or Agent Winnie refused it): this site has to connect again.
   $reset = !$connected && !$ask && get_option('alphaa_reset');
   $account = $connected ? (string) get_option('alphaa_account', '') : '';
   $start = ALPHAA_API . '/api/connect/wp/start?back=' . rawurlencode(admin_url('options-general.php?page=alphaa')) . '&state=' . rawurlencode(wp_create_nonce('alphaa_start'));
   $self = admin_url('options-general.php?page=alphaa');
   ?>
   <div class="wrap alphaa-wrap">
-    <h1>Alphaa</h1>
+    <h1>Agent Winnie</h1>
     <?php if ($msg): ?><div class="notice <?php echo $ok ? 'notice-success' : 'notice-error'; ?>"><p><?php echo esc_html($msg); ?></p></div><?php endif; ?>
-    <p class="alphaa-lead">Nothing goes live on this site until you approve it in Alphaa, and every change can be undone there in one tap.</p>
+    <p class="alphaa-lead">Nothing goes live on this site until you approve it in Agent Winnie, and every change can be undone there in one tap.</p>
     <?php if ($ask): ?>
       <div class="card alphaa-card">
-        <h2>Connect this site to this Alphaa account?</h2>
+        <h2>Connect this site to this Agent Winnie account?</h2>
         <p class="alphaa-who"><strong><?php echo esc_html($who['account']); ?></strong><?php if ($who['business'] !== ''): ?> (<?php echo esc_html($who['business']); ?>)<?php endif; ?></p>
-        <p>Whoever holds that Alphaa account will be able to publish pages and posts on this site and change its titles, structured data and tracking.</p>
-        <p><strong>Continue only if this is your own Alphaa account and you started this from Alphaa yourself.</strong> If someone sent you this link, or you don’t recognise the account, close this page. Nothing has been connected.</p>
+        <p>Whoever holds that Agent Winnie account will be able to publish pages and posts on this site and change its titles, structured data and tracking.</p>
+        <p><strong>Continue only if this is your own Agent Winnie account and you started this from Agent Winnie yourself.</strong> If someone sent you this link, or you don’t recognise the account, close this page. Nothing has been connected.</p>
         <form method="post" action="<?php echo esc_url($self); ?>">
           <?php wp_nonce_field('alphaa_connect_code'); ?>
           <input type="hidden" name="alphaa_code" value="<?php echo esc_attr($ask); ?>" />
@@ -789,9 +789,9 @@ function alphaa_settings_page() {
         </form>
       </div>
     <?php elseif (!$connected): ?>
-      <?php if ($reset): ?><div class="notice notice-warning inline"><p><strong>This site is no longer connected.</strong> Its connection key was reset in Alphaa, so the old key has been removed from this site. Click Connect again. Everything already published stays as it is.</p></div><?php endif; ?>
-      <p><a class="button button-primary button-hero" href="<?php echo esc_url($start); ?>"><?php echo esc_html($reset ? 'Connect again' : 'Connect to Alphaa'); ?></a></p>
-      <p class="alphaa-muted">Opens Alphaa, checks you are signed in, and brings you straight back here connected.</p>
+      <?php if ($reset): ?><div class="notice notice-warning inline"><p><strong>This site is no longer connected.</strong> Its connection key was reset in Agent Winnie, so the old key has been removed from this site. Click Connect again. Everything already published stays as it is.</p></div><?php endif; ?>
+      <p><a class="button button-primary button-hero" href="<?php echo esc_url($start); ?>"><?php echo esc_html($reset ? 'Connect again' : 'Connect to Agent Winnie'); ?></a></p>
+      <p class="alphaa-muted">Opens Agent Winnie, checks you are signed in, and brings you straight back here connected.</p>
     <?php endif; ?>
     <h2 class="alphaa-h"><?php echo esc_html($connected ? 'Connection key' : 'Or paste your connection key'); ?></h2>
     <form method="post" action="<?php echo esc_url($self); ?>">
@@ -799,13 +799,13 @@ function alphaa_settings_page() {
       <p><input name="alphaa_key" type="text" class="regular-text code alphaa-key" value="<?php echo esc_attr(alphaa_key()); ?>" placeholder="Paste your key" autocomplete="off" /></p>
       <p><button class="button<?php echo esc_attr($connected ? '' : ' button-secondary'); ?>"><?php echo esc_html($connected ? 'Reconnect' : 'Connect with this key'); ?></button></p>
     </form>
-    <p class="alphaa-muted">Status: <?php if ($connected): ?><strong>connected</strong><?php if ($account !== ''): ?> to the Alphaa account <?php echo esc_html($account); ?><?php endif; ?><?php elseif ($reset): ?>not connected (the connection key was reset in Alphaa)<?php else: ?>not connected<?php endif; ?></p>
+    <p class="alphaa-muted">Status: <?php if ($connected): ?><strong>connected</strong><?php if ($account !== ''): ?> to the Agent Winnie account <?php echo esc_html($account); ?><?php endif; ?><?php elseif ($reset): ?>not connected (the connection key was reset in Agent Winnie)<?php else: ?>not connected<?php endif; ?></p>
     <h2 class="alphaa-h">Visitors</h2>
     <form method="post" action="<?php echo esc_url($self); ?>">
       <?php wp_nonce_field('alphaa_prefs'); ?>
       <input type="hidden" name="alphaa_prefs" value="1" />
       <p><label><input name="alphaa_visits" type="checkbox" value="1" <?php checked(alphaa_visits_on()); ?> /> Count visits from AI assistants and ad clicks</label></p>
-      <p class="alphaa-muted">On: when a visitor arrives from ChatGPT, Perplexity, Claude, Gemini or Copilot, Alphaa is told the assistant’s name and the page. If you set up lead tracking in Alphaa, the ad click a visitor arrived with is remembered in a cookie on your own site for 90 days. Off: neither happens. With the WP Consent API plugin, both wait for the visitor’s consent to statistics.</p>
+      <p class="alphaa-muted">On: when a visitor arrives from ChatGPT, Perplexity, Claude, Gemini or Copilot, Agent Winnie is told the assistant’s name and the page. If you set up lead tracking in Agent Winnie, the ad click a visitor arrived with is remembered in a cookie on your own site for 90 days. Off: neither happens. With the WP Consent API plugin, both wait for the visitor’s consent to statistics.</p>
       <p><button class="button">Save</button></p>
     </form>
   </div>

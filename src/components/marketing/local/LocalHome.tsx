@@ -51,7 +51,7 @@ export function LocalHome({ m }: { m: Market }) {
       description: l.description,
       url: `${SITE}${l.path}`,
       inLanguage: l.lang,
-      about: { "@type": "SoftwareApplication", name: "Alphaa", applicationCategory: "BusinessApplication", offers: { "@type": "Offer", price: String(AMOUNTS[currency].starter), priceCurrency: currency.toUpperCase() } },
+      about: { "@type": "SoftwareApplication", name: "Agent Winnie", applicationCategory: "BusinessApplication", offers: { "@type": "Offer", price: String(AMOUNTS[currency].starter), priceCurrency: currency.toUpperCase() } },
       areaServed: { "@type": "Country", name: l.country },
     },
     {

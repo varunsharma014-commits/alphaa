@@ -9,7 +9,7 @@ import type { BriefingEmailItem } from "@/emails/BriefingEmail"
 
 export type DigestSection = {
   brand: string
-  /** "I got 6 things done for Alphaa this week…" */
+  /** "I got 6 things done for Agent Winnie this week…" */
   lead: string
   /** Quiet week: the one next step for this brand (lib/agent/weekly-note.ts quietAction). */
   next?: string | null
@@ -61,7 +61,7 @@ export default function BriefingDigestEmail({ firstName, preview, intro, section
           {sections.map((s, i) => (
             <Section key={i} style={sec}>
               <Text style={brandName}>{s.brand}</Text>
-              <Text style={para}>{quiet ? (s.next ?? "Your next week of content starts with one tap. Open Alphaa and tap “Run my marketing for this week”.") : s.lead}</Text>
+              <Text style={para}>{quiet ? (s.next ?? "Your next week of content starts with one tap. Open Agent Winnie and tap “Run my marketing for this week”.") : s.lead}</Text>
               {s.top && (
                 <Section style={card}>
                   <Text style={{ ...para, fontWeight: 600, margin: "0 0 8px" }}>{s.top.title}</Text>
@@ -72,7 +72,7 @@ export default function BriefingDigestEmail({ firstName, preview, intro, section
                       <Button style={button} href={s.top.approveUrl}>{s.top.approveLabel ?? "Approve & publish"}</Button>
                       <Text style={{ ...muted, margin: "10px 0 0" }}>
                         <Link href={s.top.openUrl} style={link}>Edit it first</Link>
-                        {s.moreWaiting ? ` · ${s.moreWaiting} more waiting in Alphaa` : ""}
+                        {s.moreWaiting ? ` · ${s.moreWaiting} more waiting in Agent Winnie` : ""}
                       </Text>
                     </>
                   ) : (
@@ -104,13 +104,13 @@ export default function BriefingDigestEmail({ firstName, preview, intro, section
           <Section style={sec}>
             {quietBrands.length > 0 && <Text style={muted}>{listOf(quietBrands)}: checked this week, ready for the next plan when you are.</Text>}
             <Text style={{ ...muted, margin: "6px 0 0" }}>
-              <Link href={dashboardUrl} style={link}>Open Alphaa</Link> and pick a brand at the top left to see everything.
+              <Link href={dashboardUrl} style={link}>Open Agent Winnie</Link> and pick a brand at the top left to see everything.
             </Text>
           </Section>
 
           <Section style={footer}>
-            <Text style={footerText}>One email a week for all your brands. Choose which brands are in it under Settings → Your business. Alphaa, your AI agent</Text>
-            <Text style={footerText}>Alphaa{foot?.address ? ` · ${foot.address}` : ""}</Text>
+            <Text style={footerText}>One email a week for all your brands. Choose which brands are in it under Settings → Your business. Agent Winnie, your AI agent</Text>
+            <Text style={footerText}>Agent Winnie{foot?.address ? ` · ${foot.address}` : ""}</Text>
             {foot?.unsubscribeUrl && (
               <Text style={footerText}>
                 <Link href={foot.unsubscribeUrl} style={{ color: "#86868b", textDecoration: "underline" }}>Unsubscribe</Link>
@@ -131,7 +131,7 @@ BriefingDigestEmail.PreviewProps = {
     {
       brand: "Bright Smile Dental",
       lead: "I got 3 things done for Bright Smile Dental this week, and one more is ready for your OK.",
-      top: { needsOk: true, title: "Dan left you a 5-star review. Here’s my reply:", quote: "Fast and friendly, fixed my tooth the same day.", text: "Thank you, Dan! We’re glad we could see you the same day.", approveUrl: "https://alphaa.app/approve?t=x", openUrl: "https://alphaa.app/briefing", openLabel: "Open Alphaa" },
+      top: { needsOk: true, title: "Dan left you a 5-star review. Here’s my reply:", quote: "Fast and friendly, fixed my tooth the same day.", text: "Thank you, Dan! We’re glad we could see you the same day.", approveUrl: "https://alphaa.app/approve?t=x", openUrl: "https://alphaa.app/briefing", openLabel: "Open Agent Winnie" },
       moreWaiting: 0,
       done: ["Posted an update to your Google listing", "Wrote a page that answers “How much does a dental implant cost?”", "Checked the links on your site: all working"],
       standing: "ChatGPT and Claude name you today; Gemini and Perplexity don’t yet. Claude started this week.",

@@ -155,7 +155,7 @@ ${facts.map((f) => `${f.key}: ${f.text}`).join("\n")}`
     dailyBudget, budgetSource, monthlyCap: cap, ads,
     ...(notes.length ? { notes } : {}),
   }
-  const name = `${(user.businessName ?? "Alphaa").slice(0, 60)} · ${goal === "OUTCOME_LEADS" ? "leads" : "website visits"} · ${new Date().toISOString().slice(0, 10)}`
+  const name = `${(user.businessName ?? "Agent Winnie").slice(0, 60)} · ${goal === "OUTCOME_LEADS" ? "leads" : "website visits"} · ${new Date().toISOString().slice(0, 10)}`
   // A new proposal replaces an older unapproved one.
   for (const c of existing.filter((c) => c.status === "proposed")) {
     await saveCampaign(userId, { ...c, status: "dismissed" })

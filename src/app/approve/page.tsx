@@ -66,7 +66,7 @@ export default async function ApprovePage({ searchParams }: { searchParams: Prom
           </>
         )}
         <p className="mt-8 text-sm">
-          <Link href="/dashboard" className="text-neutral-500 underline">Edit it in Alphaa</Link>
+          <Link href="/dashboard" className="text-neutral-500 underline">Edit it in Agent Winnie</Link>
         </p>
       </div>
     </main>

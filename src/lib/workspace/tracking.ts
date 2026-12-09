@@ -116,7 +116,7 @@ export async function getTrackingData(user: User, opts: { wait?: boolean } = {})
     verified: integ?.gscSiteUrl && rank ? { verb: "Synced", at: rank.createdAt.toISOString() } : null,
     detail: "Search Console shows the searches you appear for and how often people click. I sync it every morning.",
   })
-  // A custom site with the Alphaa script live counts as connected (Settings → Your website).
+  // A custom site with the Agent Winnie script live counts as connected (Settings → Your website).
   const script = !site ? scriptState(user.id, s) : null
   conns.push({
     key: "site", name: "Your website", state: site || script?.live ? "ok" : "needs",
@@ -255,7 +255,7 @@ export async function getTrackingData(user: User, opts: { wait?: boolean } = {})
     signals: signals.slice(0, 12),
     // `growth` here = lead tracking is on the plan (Pro and up since 2026-11-26).
     growth: pro,
-    // WordPress (plugin 1.3.0+) installs it itself; other builders need the Alphaa tag pasted once.
+    // WordPress (plugin 1.3.0+) installs it itself; other builders need the Agent Winnie tag pasted once.
     turnOn: pro && !trackingOn && site ? { platform: PLATFORM_LABEL[platform ?? ""] ?? "your website", auto: platform === "wordpress" } : null,
     needs: blockingCount({ waiting: cands.reduce((n, c) => n + (c.missing ? c.waiting ?? 0 : 0), 0), brokenWithScheduled: brokenSocial && scheduledSocial ? 1 : 0 }),
     next,

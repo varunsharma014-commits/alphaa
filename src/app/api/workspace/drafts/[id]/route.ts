@@ -37,7 +37,7 @@ export async function PUT(req: Request, { params }: { params: Promise<{ id: stri
   const r = await saveDraftText(user.id, id, { markdown: input.markdown, title: input.title, baseRev: input.baseRev, by: "owner", checkpoint: input.checkpoint })
   if (!r.ok) return NextResponse.json({ error: r.error, current: r.current ?? null }, { status: r.status })
   if (!r.nothingNew) void track(user.id, "draft_edited", { kind: "site", id }, { once: id }) // autosave: one event per draft per 6h
-  // Teams: Autopilot only covers Alphaa's own work. A reviewer's or creator's edit to a scheduled
+  // Teams: Autopilot only covers Agent Winnie's own work. A reviewer's or creator's edit to a scheduled
   // post takes it off the schedule, so the edited text waits for a publisher (lib/team/review.ts).
   if (r.draft.status === "scheduled" && !can(await getActor(), "publish")) {
     await holdSitePost(user.id, id, "stop").catch(() => null)

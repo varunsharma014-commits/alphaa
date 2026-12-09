@@ -1,4 +1,4 @@
-// "With Alphaa / Without Alphaa" (homepage, 2026-11-26). Two columns of plain, true contrasts
+// "With Agent Winnie / Without Agent Winnie" (homepage, 2026-11-26). Two columns of plain, true contrasts
 // (no stats) and one illustration each, drawn here in inline SVG: flat line style in the site's
 // own colour tokens, so it follows light and dark mode. No stock, web or AI-made images.
 // Server component: every word is crawlable.
@@ -27,14 +27,14 @@ export function WithWithout() {
     <div className="ww">
       <section className="ww-col ww-col--without" aria-labelledby="ww-without">
         <div className="ww-art"><BuriedFounder /></div>
-        <h3 id="ww-without" className="ww-title"><span className="ww-dot" aria-hidden="true" />Without Alphaa</h3>
+        <h3 id="ww-without" className="ww-title"><span className="ww-dot" aria-hidden="true" />Without Agent Winnie</h3>
         <ul className="ww-list">
           {WITHOUT.map((t) => <li key={t}><span className="ww-ic ww-ic--x" aria-hidden="true" />{t}</li>)}
         </ul>
       </section>
       <section className="ww-col ww-col--with" aria-labelledby="ww-with">
         <div className="ww-art"><RelaxedOwner /></div>
-        <h3 id="ww-with" className="ww-title"><span className="ww-dot" aria-hidden="true" />With Alphaa</h3>
+        <h3 id="ww-with" className="ww-title"><span className="ww-dot" aria-hidden="true" />With Agent Winnie</h3>
         <ul className="ww-list">
           {WITH.map((t) => <li key={t}><span className="ww-ic ww-ic--ok" aria-hidden="true" />{t}</li>)}
         </ul>

@@ -3,7 +3,7 @@
 //
 // How it gets onto the site:
 //   • WordPress (plugin 1.3.0+): the plugin prints the tags server-side in <head> ("tracking" route).
-//   • Everything else: the Alphaa tag (/tag.js?id=…) loads them. It's pasted once; after that the
+//   • Everything else: the Agent Winnie tag (/tag.js?id=…) loads them. It's pasted once; after that the
 //     IDs can change here without anyone touching the site again.
 // Both are undoable: turning tracking off here removes it on the next page load.
 //
@@ -60,7 +60,7 @@ export type TrackingCheck = {
   at: string
   /** IDs already hard-coded in the site's HTML (installed by someone else). */
   found: { ga4: string[]; pixel: string[]; gtm: string[]; googleAds: string[] }
-  /** Our WordPress output or the Alphaa tag is on the page. */
+  /** Our WordPress output or the Agent Winnie tag is on the page. */
   ours: boolean
   reachable: boolean
   /** IDs inside the site's Google Tag Manager containers (read from gtm.js). */
@@ -201,7 +201,7 @@ export type InstallResult =
 
 /**
  * Save the IDs and put them on the site. On WordPress the plugin prints them; elsewhere the
- * Alphaa tag serves them (needsTag = the tag isn't on the site yet, so someone pastes it once).
+ * Agent Winnie tag serves them (needsTag = the tag isn't on the site yet, so someone pastes it once).
  */
 export async function installTracking(userId: string, input: { ga4?: string; pixel?: string; events: boolean }): Promise<InstallResult> {
   const s = await getAgentSettings(userId)
@@ -252,7 +252,7 @@ export async function removeTracking(userId: string): Promise<void> {
 }
 
 /**
- * What the Alphaa tag should do for this account (null = nothing). ga4 / pixel = load these;
+ * What the Agent Winnie tag should do for this account (null = nothing). ga4 / pixel = load these;
  * an ID the site already loads itself is left out (skip) but still gets the lead events
  * (g / m say Google / Meta is on the page either way).
  */
@@ -268,13 +268,13 @@ export function tagTracking(t: Tracking | undefined): { ga4?: string; pixel?: st
 }
 
 /**
- * Browser code for the Alphaa tag: loads GA4 and/or the Pixel unless the page already has them,
+ * Browser code for the Agent Winnie tag: loads GA4 and/or the Pixel unless the page already has them,
  * and sends lead events. Skips the Pixel when the visitor's browser sends Global Privacy Control.
  * The site's own cookie banner / Google Consent Mode still governs GA4.
  *
  * Each lead event also sends a tiny beacon to /api/tag/event (the kind of lead, an event id and the
  * ad click the visitor arrived with, if any: click ids + UTM, never for GPC browsers; see
- * CLICK_CAPTURE_JS in lib/roas/rules.ts), nothing about the visitor, so Alphaa can see events fire, and so the Meta Conversions API can
+ * CLICK_CAPTURE_JS in lib/roas/rules.ts), nothing about the visitor, so Agent Winnie can see events fire, and so the Meta Conversions API can
  * send the same event server-side with the same event id (Meta dedupes the pair).
  * ?alphaa_test=<token> on any page fires one test event under its own name (GA4 alphaa_test, Pixel
  * custom AlphaaTest), never a lead or conversion (lib/tracking-health.ts).

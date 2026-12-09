@@ -70,10 +70,10 @@ export default function WinEmail({
             <Text style={paragraph}>
               I’ll keep checking all four AIs every week and tell you each time a new one names you.
             </Text>
-            <Text style={paragraph}>Alphaa, your AI agent</Text>
+            <Text style={paragraph}>Agent Winnie, your AI agent</Text>
           </Section>
 
-          <LegalFooter reason="You’re getting this because you have an Alphaa plan. I send at most one of these a week." address={foot?.address} unsubscribeUrl={foot?.unsubscribeUrl} />
+          <LegalFooter reason="You’re getting this because you have an Agent Winnie plan. I send at most one of these a week." address={foot?.address} unsubscribeUrl={foot?.unsubscribeUrl} />
         </Container>
       </Body>
     </Html>

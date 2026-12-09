@@ -135,7 +135,7 @@ export async function promoteOnLinkedIn(user: User, o: { socialPostId: string; a
   const token = decryptSecret(a.tokenEnc)
   const geo = await liCall(token, `adTargetingEntities?q=typeahead&facet=${encodeURIComponent("urn:li:adTargetingFacet:locations")}&query=${encodeURIComponent(user.city)}`).catch(() => null)
   const geoUrns = ((geo?.data.elements as { urn?: string }[] | undefined) ?? []).map((e) => e.urn).filter((u): u is string => !!u).slice(0, 1)
-  const name = `${(user.businessName ?? "Alphaa").slice(0, 50)} · promoted post · ${new Date().toISOString().slice(0, 10)}`
+  const name = `${(user.businessName ?? "Agent Winnie").slice(0, 50)} · promoted post · ${new Date().toISOString().slice(0, 10)}`
   let req: ReturnType<typeof liPromoRequests>
   try { req = liPromoRequests({ adAccountId: acct.id, currency: acct.currency, name, orgUrn, postUrn: pick.externalId, dailyBudget: daily, days: o.days, geoUrns, notPolitical: o.notPolitical, startMs: Date.now() }) } catch (err) { return { ok: false, error: err instanceof Error ? err.message : "That post can’t be promoted.", status: 409 } }
   const row = await db.mockActivity.create({ data: { userId: user.id, type: CAMP, title: `Promoted LinkedIn post: ${name}`.slice(0, 190), metadata: { status: "paused", name, adAccountId: acct.id, currency: acct.currency, daily, days: o.days, postUrn: pick.externalId, socialPostId: pick.socialPostId, createdAt: new Date().toISOString() } as object } })

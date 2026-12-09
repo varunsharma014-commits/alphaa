@@ -42,7 +42,7 @@ export function Body() {
     <div className="article-prose">
       <p>
         <em>
-          By the Alphaa team — we build an AI agent that checks what ChatGPT, Gemini, Claude and Perplexity say about
+          By the Agent Winnie team — we build an AI agent that checks what ChatGPT, Gemini, Claude and Perplexity say about
           local businesses. Published 1 November 2026.
         </em>
       </p>
@@ -255,9 +255,9 @@ export function Body() {
 
       <h2>How can an optometrist see what AI says about the practice today?</h2>
       <p>
-        The fastest way is to ask the assistants directly or run Alphaa&apos;s{" "}
+        The fastest way is to ask the assistants directly or run Agent Winnie&apos;s{" "}
         <Link href="/start">free 60-second AI check</Link>, which shows what ChatGPT, Gemini, Claude and Perplexity
-        say about your practice. Alphaa is an AI agent that monitors those answers every week and drafts fixes such
+        say about your practice. Agent Winnie is an AI agent that monitors those answers every week and drafts fixes such
         as insurance and service pages, structured data and review replies. Nothing is published until you approve
         it.
       </p>

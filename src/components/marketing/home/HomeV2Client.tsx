@@ -83,14 +83,14 @@ export function CostTable({ mark }: { mark?: React.ReactNode } = {}) {
         <p className="hv-sv__num" aria-hidden="true">{money(shown)}</p>
         <p className="hv-sr" aria-live="polite">You keep {money(keep)} every year.</p>
         <p className="hv-sv__line">Put it back into your business, not an agency’s.</p>
-        <div className="hv-sv__bars" role="img" aria-label={`Agency stack ${money(agencyYear)} a year. Alphaa Pro ${money(alphaaYear)} a year.`}>
+        <div className="hv-sv__bars" role="img" aria-label={`Agency stack ${money(agencyYear)} a year. Agent Winnie Pro ${money(alphaaYear)} a year.`}>
           <div className="hv-sv__bar hv-sv__bar--them">
             <span className="hv-sv__name">Agency stack</span>
             <span className="hv-sv__track"><i style={{ width: `${(agencyYear / max) * 100}%` }} /></span>
             <b>{money(agencyYear)}<small>/yr</small></b>
           </div>
           <div className="hv-sv__bar hv-sv__bar--us">
-            <span className="hv-sv__name">Alphaa Pro</span>
+            <span className="hv-sv__name">Agent Winnie Pro</span>
             <span className="hv-sv__track"><i style={{ width: `${Math.max(2, (alphaaYear / max) * 100)}%` }} /></span>
             <b>{money(alphaaYear)}<small>/yr</small></b>
           </div>
@@ -112,7 +112,7 @@ export function CostTable({ mark }: { mark?: React.ReactNode } = {}) {
             <span className="hv-soon-tag">Growth · early access</span>
           </li>
         </ul>
-        <p className="hv-sv__sum"><span>Agency, per month <b>{money(total)}</b></span><span>Alphaa Pro, per month <b>{money(ALPHAA)}</b></span></p>
+        <p className="hv-sv__sum"><span>Agency, per month <b>{money(total)}</b></span><span>Agent Winnie Pro, per month <b>{money(ALPHAA)}</b></span></p>
       </div>
     </div>
   )

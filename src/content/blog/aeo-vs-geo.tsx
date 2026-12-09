@@ -33,7 +33,7 @@ export function Body() {
   return (
     <div className="article-prose">
       <p>
-        By the Alphaa team — we build an AI agent that checks what ChatGPT, Gemini, Claude and Perplexity say about local businesses. Here is the honest answer.
+        By the Agent Winnie team — we build an AI agent that checks what ChatGPT, Gemini, Claude and Perplexity say about local businesses. Here is the honest answer.
       </p>
       <p>
         <strong>Short answer:</strong> AEO (Answer Engine Optimization) and GEO (Generative Engine Optimization)
@@ -217,7 +217,7 @@ export function Body() {
         for AI engines to find, verify, and cite. GEO tilts a little more technical and page-level; AEO tilts
         a little more toward the whole entity and its reputation — but the mechanism, the target engines, and
         the limits are shared. Pick the word your audience knows, then do the work that matters under either
-        label. At alphaa we work those inputs directly, no backdoors and no guarantees we cannot keep.
+        label. At Agent Winnie we work those inputs directly, no backdoors and no guarantees we cannot keep.
       </p>
       <p>
         The key takeaway is to pick whichever term your audience knows and do the same work under either

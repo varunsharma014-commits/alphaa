@@ -3,23 +3,23 @@ import type { PostMeta } from "./types"
 
 export const meta: PostMeta = {
   slug: "alphaa-vs-scrunch",
-  title: "Alphaa vs Scrunch: Which AI Search Tool Fits? (2026)",
+  title: "Agent Winnie vs Scrunch: Which AI Search Tool Fits? (2026)",
   description:
-    "Scrunch is a $250-a-month AI search platform for brand teams, now part of Sitecore; Alphaa is a $299 AI agent for one business. Price, engines and fit compared.",
+    "Scrunch is a $250-a-month AI search platform for brand teams, now part of Sitecore; Agent Winnie is a $299 AI agent for one business. Price, engines and fit compared.",
   subtitle:
-    "Scrunch gives brand and agency teams prompt-level AI search monitoring, page audits and an agent-ready version of their site, while Alphaa checks four assistants weekly for one business and publishes the fixes the owner approves.",
+    "Scrunch gives brand and agency teams prompt-level AI search monitoring, page audits and an agent-ready version of their site, while Agent Winnie checks four assistants weekly for one business and publishes the fixes the owner approves.",
   date: "2026-10-08",
   updated: "2026-11-18",
   readMins: 8,
   tag: "Comparison",
   kind: "comparison",
-  keyphrase: "alphaa vs scrunch",
+  keyphrase: "Agent Winnie vs scrunch",
   takeaways: [
     "Scrunch Starter costs $250 a month billed annually or $300 month to month, with a 7-day trial and no card, as of October 2026.",
     "Scrunch tracks ChatGPT, Claude, Gemini, Perplexity, Google AI Mode, AI Overviews and Meta, according to its pricing page.",
     "Sitecore announced it had acquired Scrunch on 3 June 2026 and is combining it with its content management tools.",
-    "Alphaa costs $299, $599 or $999 a month, asks ChatGPT, Gemini, Claude and Perplexity weekly, and publishes approved fixes.",
-    "Scrunch suits a brand or agency team that will run the platform; Alphaa suits an owner with no marketer.",
+    "Agent Winnie costs $299, $599 or $999 a month, asks ChatGPT, Gemini, Claude and Perplexity weekly, and publishes approved fixes.",
+    "Scrunch suits a brand or agency team that will run the platform; Agent Winnie suits an owner with no marketer.",
   ],
   sources: [
     { title: "Scrunch | Pricing", publisher: "Scrunch", url: "https://scrunch.com/pricing" },
@@ -44,16 +44,16 @@ export function Body() {
     <div className="article-prose">
       <p>
         <em>
-          By the Alphaa team — we build an AI agent that checks what ChatGPT, Gemini, Claude and Perplexity say
+          By the Agent Winnie team — we build an AI agent that checks what ChatGPT, Gemini, Claude and Perplexity say
           about businesses, so read this as one side&apos;s view. Every Scrunch figure below was read from
           Scrunch&apos;s own pricing and home pages and Sitecore&apos;s press release on 8 October 2026, and prices
           change.
         </em>
       </p>
       <p>
-        <strong>Short answer:</strong> In Alphaa vs Scrunch, Scrunch is the bigger platform: prompt-level AI search
+        <strong>Short answer:</strong> In Agent Winnie vs Scrunch, Scrunch is the bigger platform: prompt-level AI search
         monitoring, page audits and an agent-ready copy of your site for brand and agency teams, from $250 a month
-        billed annually. Alphaa is an AI agent for one business that checks four assistants weekly and publishes
+        billed annually. Agent Winnie is an AI agent for one business that checks four assistants weekly and publishes
         approved fixes, from $299 a month.
       </p>
       <p>
@@ -106,11 +106,11 @@ export function Body() {
         non-Sitecore sites before signing an annual plan.
       </p>
 
-      <h2>What does Alphaa do?</h2>
+      <h2>What does Agent Winnie do?</h2>
       <p>
-        Alphaa is an AI agent that asks ChatGPT, Gemini, Claude and Perplexity real customer questions about your
+        Agent Winnie is an AI agent that asks ChatGPT, Gemini, Claude and Perplexity real customer questions about your
         business every week, records who they recommend, checks 23 things those engines read on your site, and drafts
-        the fixes. You approve each public change, and Alphaa publishes it through its WordPress plugin, its Shopify
+        the fixes. You approve each public change, and Agent Winnie publishes it through its WordPress plugin, its Shopify
         and Webflow apps, or by emailing the exact change to your web person. Every change has an undo.
       </p>
       <p>
@@ -121,10 +121,10 @@ export function Body() {
         <Link href="/blog/how-to-get-recommended-by-chatgpt">how to get recommended by ChatGPT</Link>.
       </p>
 
-      <h2>How much do Alphaa and Scrunch cost?</h2>
+      <h2>How much do Agent Winnie and Scrunch cost?</h2>
       <p>
-        Scrunch starts at $250 a month billed annually or $300 month to month, and Alphaa starts at $299 a month,
-        month to month. Scrunch prices by seats, prompts, personas and page audits; Alphaa prices by business. Here is
+        Scrunch starts at $250 a month billed annually or $300 month to month, and Agent Winnie starts at $299 a month,
+        month to month. Scrunch prices by seats, prompts, personas and page audits; Agent Winnie prices by business. Here is
         what each publishes, as of 8 October 2026.
       </p>
       <div className="table-wrap">
@@ -153,17 +153,17 @@ export function Body() {
               <td>Everything in Growth plus SAML/OIDC security, an Enterprise Data API and expanded limits</td>
             </tr>
             <tr>
-              <td>Alphaa Starter</td>
+              <td>Agent Winnie Starter</td>
               <td>$299/mo, month to month</td>
               <td>1 business, 10 customer questions checked weekly on 4 engines, 23-point site check, drafted fixes you approve</td>
             </tr>
             <tr>
-              <td>Alphaa Pro</td>
+              <td>Agent Winnie Pro</td>
               <td>$599/mo, month to month</td>
               <td>20 questions, up to 3 locations, competitor comparison, auto-publish for blog posts, social posts, Google posts, review replies, email and lead tracking</td>
             </tr>
             <tr>
-              <td>Alphaa Growth</td>
+              <td>Agent Winnie Growth</td>
               <td>$999/mo, early access</td>
               <td>Everything in Pro, plus Google and Meta ads for 1 ad account when ads open</td>
             </tr>
@@ -171,7 +171,7 @@ export function Body() {
         </table>
       </div>
       <p>
-        Scrunch offers a 7-day trial of Starter with no credit card, which is a fair way to look before paying. Alphaa
+        Scrunch offers a 7-day trial of Starter with no credit card, which is a fair way to look before paying. Agent Winnie
         has no free trial; the <Link href="/start">free 60-second check</Link> shows what the four assistants say about
         your business today instead. The volume gap is large: 350 custom prompts and three seats is a lot of
         measurement for a single local business, and it is about right for a brand with several product lines.
@@ -179,9 +179,9 @@ export function Body() {
 
       <h2>Which AI engines does each one track?</h2>
       <p>
-        Scrunch tracks more surfaces, including Google&apos;s, and Alphaa tracks the four assistants people ask
+        Scrunch tracks more surfaces, including Google&apos;s, and Agent Winnie tracks the four assistants people ask
         directly. Scrunch&apos;s pricing page lists ChatGPT, Claude, Gemini, Perplexity, Google AI Mode, Google AI
-        Overviews and Meta. Alphaa asks ChatGPT, Gemini, Claude and Perplexity, and does not track Google&apos;s AI
+        Overviews and Meta. Agent Winnie asks ChatGPT, Gemini, Claude and Perplexity, and does not track Google&apos;s AI
         surfaces or Meta.
       </p>
       <div className="table-wrap">
@@ -190,7 +190,7 @@ export function Body() {
             <tr>
               <th>Engine</th>
               <th>Scrunch</th>
-              <th>Alphaa</th>
+              <th>Agent Winnie</th>
             </tr>
           </thead>
           <tbody>
@@ -225,30 +225,30 @@ export function Body() {
 
       <h2>Who does the work in each product?</h2>
       <p>
-        In Scrunch a marketing or agency team does the work with the platform&apos;s insights; in Alphaa the agent
+        In Scrunch a marketing or agency team does the work with the platform&apos;s insights; in Agent Winnie the agent
         drafts the work and the owner approves it. The steps below show where each product sits.
       </p>
       <ol>
         <li>
           <strong>Choosing what to track.</strong> Scrunch: you build custom prompts and personas on top of its
-          industry prompt set. Alphaa: you confirm the customer questions it proposes for your business and location.
+          industry prompt set. Agent Winnie: you confirm the customer questions it proposes for your business and location.
         </li>
         <li>
           <strong>Reading the results.</strong> Scrunch: mentions, citations, page audits and agent traffic in a
-          reporting dashboard, shared across seats. Alphaa: a plain weekly note saying who each assistant named and why
+          reporting dashboard, shared across seats. Agent Winnie: a plain weekly note saying who each assistant named and why
           it skipped you.
         </li>
         <li>
-          <strong>Deciding the fix.</strong> Scrunch: your team reads insights and audits and decides. Alphaa: the
+          <strong>Deciding the fix.</strong> Scrunch: your team reads insights and audits and decides. Agent Winnie: the
           agent picks the next fix from its 23-point check and the week&apos;s answers.
         </li>
         <li>
           <strong>Changing the site.</strong> Scrunch: AXP serves an agent-ready version of your pages, and the
-          Sitecore release describes recommendations being automated inside Sitecore&apos;s CMS. Alphaa: publishes
+          Sitecore release describes recommendations being automated inside Sitecore&apos;s CMS. Agent Winnie: publishes
           approved pages, FAQ content, schema, llms.txt and crawler rules to WordPress, Shopify or Webflow, with undo.
         </li>
         <li>
-          <strong>Local signals off the website.</strong> Alphaa drafts Google review replies and Business Profile
+          <strong>Local signals off the website.</strong> Agent Winnie drafts Google review replies and Business Profile
           posts and checks listing consistency. Scrunch is aimed at brand visibility rather than local listings.
         </li>
       </ol>
@@ -268,7 +268,7 @@ export function Body() {
           prompts reward people who read the data every week.
         </li>
         <li>
-          <strong>You need Google&apos;s AI surfaces or Meta tracked.</strong> Alphaa covers neither.
+          <strong>You need Google&apos;s AI surfaces or Meta tracked.</strong> Agent Winnie covers neither.
         </li>
         <li>
           <strong>You run Sitecore.</strong> The acquisition puts Scrunch&apos;s insights inside your existing CMS
@@ -279,14 +279,14 @@ export function Body() {
           II are listed on its home page.
         </li>
         <li>
-          <strong>You want to serve AI agents a dedicated version of your site.</strong> AXP is a feature Alphaa does
+          <strong>You want to serve AI agents a dedicated version of your site.</strong> AXP is a feature Agent Winnie does
           not offer.
         </li>
       </ul>
 
-      <h2>When is Alphaa the better choice?</h2>
+      <h2>When is Agent Winnie the better choice?</h2>
       <p>
-        Alphaa is the better choice when you own a small or local business, nobody on staff does marketing, and the
+        Agent Winnie is the better choice when you own a small or local business, nobody on staff does marketing, and the
         goal is to be the business an assistant names. Specifically:
       </p>
       <ul>
@@ -295,14 +295,14 @@ export function Body() {
           insight that needs a marketer.
         </li>
         <li>
-          <strong>You want to pay month to month.</strong> Alphaa Starter is $299 a month; Scrunch is $300 month to month.
+          <strong>You want to pay month to month.</strong> Agent Winnie Starter is $299 a month; Scrunch is $300 month to month.
         </li>
         <li>
-          <strong>You want month to month without a discount for committing.</strong> Alphaa costs the same monthly
+          <strong>You want month to month without a discount for committing.</strong> Agent Winnie costs the same monthly
           with no contract; Scrunch&apos;s lower price needs annual billing.
         </li>
         <li>
-          <strong>Your site runs on WordPress, Shopify or Webflow.</strong> Alphaa publishes there directly; see the{" "}
+          <strong>Your site runs on WordPress, Shopify or Webflow.</strong> Agent Winnie publishes there directly; see the{" "}
           <Link href="/integrations">integrations page</Link>.
         </li>
         <li>
@@ -313,29 +313,29 @@ export function Body() {
       <p>
         If you are weighing several tools, our{" "}
         <Link href="/blog/best-aeo-tools-2026">honest comparison of AEO tools</Link>,{" "}
-        <Link href="/blog/profound-vs-peec-ai-vs-alphaa">Profound vs Peec AI vs Alphaa</Link> and{" "}
-        <Link href="/blog/alphaa-vs-athenahq">Alphaa vs AthenaHQ</Link> cover the other main options.
+        <Link href="/blog/profound-vs-peec-ai-vs-alphaa">Profound vs Peec AI vs Agent Winnie</Link> and{" "}
+        <Link href="/blog/alphaa-vs-athenahq">Agent Winnie vs AthenaHQ</Link> cover the other main options.
       </p>
 
-      <h2>Can you use Scrunch and Alphaa together?</h2>
+      <h2>Can you use Scrunch and Agent Winnie together?</h2>
       <p>
         You can, though few businesses need both. An agency might use Scrunch to monitor a portfolio of brands across
-        seven surfaces and use Alphaa on a local client that needs pages, reviews and listings handled weekly. For one
-        small business, pick one: Scrunch if a team will run it, Alphaa if the owner will only approve. Either way,
+        seven surfaces and use Agent Winnie on a local client that needs pages, reviews and listings handled weekly. For one
+        small business, pick one: Scrunch if a team will run it, Agent Winnie if the owner will only approve. Either way,
         start by seeing where you stand with the <Link href="/start">free AI visibility check</Link>.
       </p>
 
-      <h2>What else do people ask about Alphaa vs Scrunch?</h2>
+      <h2>What else do people ask about Agent Winnie vs Scrunch?</h2>
 
-      <h3>Is Scrunch more expensive than Alphaa?</h3>
+      <h3>Is Scrunch more expensive than Agent Winnie?</h3>
       <p>
-        Month to month they cost about the same: Scrunch Starter is $300 and Alphaa Starter is $299 a month. Billed
+        Month to month they cost about the same: Scrunch Starter is $300 and Agent Winnie Starter is $299 a month. Billed
         annually, Scrunch is $250 a month (checked October 2026). Scrunch includes three seats and far more prompts at that price.
       </p>
 
       <h3>Does Scrunch have a free trial?</h3>
       <p>
-        Yes, a 7-day trial of the Starter plan with no credit card, according to its pricing page. Alphaa has no free
+        Yes, a 7-day trial of the Starter plan with no credit card, according to its pricing page. Agent Winnie has no free
         trial but offers a free 60-second check of what four assistants say about your business.
       </p>
 
@@ -352,7 +352,7 @@ export function Body() {
         with its content management and marketing products. Scrunch still sells standalone plans on its own site.
       </p>
 
-      <h3>Is Alphaa a Scrunch alternative for a small business?</h3>
+      <h3>Is Agent Winnie a Scrunch alternative for a small business?</h3>
       <p>
         For a local business without a marketer, yes, because it does the work rather than giving a team a platform to
         run. For a brand team that needs Google AI surfaces, personas and multiple seats, it is not a like-for-like

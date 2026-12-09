@@ -221,9 +221,9 @@ Allow: /`}
         </li>
         <li>
           <strong>An agent that does the content work.</strong> The{" "}
-          <Link href="/integrations/wordpress">Alphaa Connector plugin</Link> lets Alphaa publish the FAQ pages, posts,
+          <Link href="/integrations/wordpress">Agent Winnie Connector plugin</Link> lets Agent Winnie publish the FAQ pages, posts,
           schema, llms.txt and AI-crawler rules you approve, works alongside Yoast and Rank Math, and puts every change
-          behind an undo. It costs from $299 a month as part of Alphaa.
+          behind an undo. It costs from $299 a month as part of Agent Winnie.
         </li>
       </ul>
       <p>

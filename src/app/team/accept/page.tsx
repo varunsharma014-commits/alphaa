@@ -24,19 +24,19 @@ export default async function AcceptPage({ searchParams }: { searchParams: Promi
         {!v.ok ? (
           <>
             <h1 className="text-2xl font-semibold mb-3">{v.error}</h1>
-            <p className="text-neutral-600">The person who invited you can send a new one from Your rules in Alphaa.</p>
+            <p className="text-neutral-600">The person who invited you can send a new one from Your rules in Agent Winnie.</p>
           </>
         ) : (
           <>
             <p className="text-sm text-neutral-500 mb-2">Team invite</p>
-            <h1 className="text-2xl font-semibold mb-3">Work on {v.brand.businessName?.trim() || v.brand.websiteUrl || "this brand"} in Alphaa</h1>
+            <h1 className="text-2xl font-semibold mb-3">Work on {v.brand.businessName?.trim() || v.brand.websiteUrl || "this brand"} in Agent Winnie</h1>
             {isMemberRole(v.member.role) && (
               <p className="text-neutral-700 mb-6">
                 You’re invited as a <b>{ROLE_LABEL[v.member.role].toLowerCase()}</b>. {ROLE_HINT[v.member.role]}
               </p>
             )}
             {v.member.status === "active" ? (
-              <Link href="/dashboard" className="inline-block rounded-full bg-black text-white px-6 py-3 font-semibold">Open Alphaa</Link>
+              <Link href="/dashboard" className="inline-block rounded-full bg-black text-white px-6 py-3 font-semibold">Open Agent Winnie</Link>
             ) : userId ? (
               <AcceptButton token={t} email={v.member.email} />
             ) : (

@@ -84,7 +84,7 @@ export async function adsMessages(user: User, note?: string | null): Promise<Mes
   return out
 }
 
-const manage = (viaManager = false) => agent([{ kind: "chips", items: [op({ op: "disconnect" }, viaManager ? "Remove Alphaa’s access" : "Disconnect Google Ads")] }], "ad-manage")
+const manage = (viaManager = false) => agent([{ kind: "chips", items: [op({ op: "disconnect" }, viaManager ? "Remove Agent Winnie’s access" : "Disconnect Google Ads")] }], "ad-manage")
 
 export function planMessages(p: AdPlan): Message[] {
   const kws = p.adGroups.flatMap((g) => g.keywords)

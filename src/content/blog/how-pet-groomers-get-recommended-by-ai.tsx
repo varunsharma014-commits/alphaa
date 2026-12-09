@@ -299,7 +299,7 @@ export function Body() {
         <li>Buying reviews, which breaks platform rules and can get a profile suspended.</li>
       </ul>
       <p>
-        Alphaa handles the repeatable part of this for a grooming business. It asks ChatGPT, Gemini, Claude and
+        Agent Winnie handles the repeatable part of this for a grooming business. It asks ChatGPT, Gemini, Claude and
         Perplexity what they say about you each week, then drafts service pages, FAQs, structured data, Google profile
         posts and review replies for you to approve before anything goes live, from $299 a month (Google posts and review replies on Pro). Start with the{" "}
         <Link href="/start">free 60-second AI check</Link> to see what the assistants say today.

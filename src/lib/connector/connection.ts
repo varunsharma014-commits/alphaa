@@ -38,7 +38,7 @@ export async function connectionStatus(userId: string, s?: AgentSettings): Promi
       await wpCall<WpStatus>(userId, s.wp, "status")
       return { ...base, health: "ok" }
     } catch (e) {
-      return { ...base, health: "error", healthError: `WordPress didn’t answer: ${e instanceof Error ? e.message : String(e)}. Check the Alphaa plugin is still active.` }
+      return { ...base, health: "error", healthError: `WordPress didn’t answer: ${e instanceof Error ? e.message : String(e)}. Check the Agent Winnie plugin is still active.` }
     }
   }
   if (s.site) {
@@ -97,7 +97,7 @@ export async function resetWpKey(userId: string): Promise<{ wasConnected: boolea
   return { wasConnected: !!s.wp, told, version }
 }
 
-export const REVOKED_MSG ="Webflow access was removed (the app was uninstalled or its access revoked in Webflow), so Alphaa deleted its Webflow token. Connect Webflow again to keep publishing."
+export const REVOKED_MSG ="Webflow access was removed (the app was uninstalled or its access revoked in Webflow), so Agent Winnie deleted its Webflow token. Connect Webflow again to keep publishing."
 
 /**
  * Webflow answered 401: the app was uninstalled or its access revoked on Webflow's side (Webflow

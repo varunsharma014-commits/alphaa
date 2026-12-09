@@ -3,23 +3,23 @@ import type { PostMeta } from "./types"
 
 export const meta: PostMeta = {
   slug: "alphaa-vs-athenahq",
-  title: "Alphaa vs AthenaHQ: Which AI Search Tool Fits? (2026)",
+  title: "Agent Winnie vs AthenaHQ: Which AI Search Tool Fits? (2026)",
   description:
-    "AthenaHQ is a $295-a-month AI search platform for marketing teams; Alphaa is a $299 AI agent for one business. Prices, engines, publishing and fit, compared.",
+    "AthenaHQ is a $295-a-month AI search platform for marketing teams; Agent Winnie is a $299 AI agent for one business. Prices, engines, publishing and fit, compared.",
   subtitle:
-    "AthenaHQ gives a marketing team deep tracking across 11 AI models and tools to act on it, while Alphaa checks four assistants weekly for one business and drafts and publishes the fixes for the owner to approve.",
+    "AthenaHQ gives a marketing team deep tracking across 11 AI models and tools to act on it, while Agent Winnie checks four assistants weekly for one business and drafts and publishes the fixes for the owner to approve.",
   date: "2026-10-07",
   updated: "2026-11-18",
   readMins: 8,
   tag: "Comparison",
   kind: "comparison",
-  keyphrase: "alphaa vs athenahq",
+  keyphrase: "Agent Winnie vs athenahq",
   takeaways: [
     "AthenaHQ lists a free plan with 300 credits and a Starter plan at $295 a month with 3,600 credits, as of October 2026.",
     "One AthenaHQ credit equals one AI response, and Starter covers 11 AI models including Google AI Overviews and AI Mode.",
-    "Alphaa costs $299, $599 or $999 a month, month to month, and asks ChatGPT, Gemini, Claude and Perplexity weekly.",
-    "Both can publish content to WordPress, Shopify and Webflow; Alphaa also handles review replies and listing consistency for local businesses.",
-    "AthenaHQ suits a marketing team with a GEO owner; Alphaa suits a business owner with no marketer.",
+    "Agent Winnie costs $299, $599 or $999 a month, month to month, and asks ChatGPT, Gemini, Claude and Perplexity weekly.",
+    "Both can publish content to WordPress, Shopify and Webflow; Agent Winnie also handles review replies and listing consistency for local businesses.",
+    "AthenaHQ suits a marketing team with a GEO owner; Agent Winnie suits a business owner with no marketer.",
   ],
   sources: [
     { title: "Plans & Pricing | Action on AI Search", publisher: "AthenaHQ", url: "https://www.athenahq.ai/pricing" },
@@ -36,14 +36,14 @@ export function Body() {
     <div className="article-prose">
       <p>
         <em>
-          By the Alphaa team — we build an AI agent that checks what ChatGPT, Gemini, Claude and Perplexity say
+          By the Agent Winnie team — we build an AI agent that checks what ChatGPT, Gemini, Claude and Perplexity say
           about local businesses, so read this as one side&apos;s view. Every AthenaHQ figure below was read from
           AthenaHQ&apos;s own pricing, home and integrations pages on 7 October 2026, and prices change.
         </em>
       </p>
       <p>
-        <strong>Short answer:</strong> In Alphaa vs AthenaHQ, AthenaHQ is the broader platform: it tracks 11 AI
-        models for marketing teams and costs $295 a month on its Starter plan. Alphaa is narrower: an
+        <strong>Short answer:</strong> In Agent Winnie vs AthenaHQ, AthenaHQ is the broader platform: it tracks 11 AI
+        models for marketing teams and costs $295 a month on its Starter plan. Agent Winnie is narrower: an
         AI agent for one business that checks four assistants weekly and publishes approved fixes, from $299 a month.
         Choose by who will run it.
       </p>
@@ -80,11 +80,11 @@ export function Body() {
         ChatGPT and Claude. That is a serious toolset, and it is built for a team that runs AI search as a channel.
       </p>
 
-      <h2>What does Alphaa do?</h2>
+      <h2>What does Agent Winnie do?</h2>
       <p>
-        Alphaa is an AI agent that asks ChatGPT, Gemini, Claude and Perplexity a real customer question about your
+        Agent Winnie is an AI agent that asks ChatGPT, Gemini, Claude and Perplexity a real customer question about your
         business every week, records who they recommend, checks 23 things those engines read on your website, and
-        drafts the fixes. You approve each public change, and Alphaa publishes it through its WordPress plugin, its
+        drafts the fixes. You approve each public change, and Agent Winnie publishes it through its WordPress plugin, its
         Shopify and Webflow apps, or by emailing the exact change to your web person. Every change has an undo.
       </p>
       <p>
@@ -96,10 +96,10 @@ export function Body() {
         in <Link href="/blog/how-to-get-recommended-by-chatgpt">how to get recommended by ChatGPT</Link>.
       </p>
 
-      <h2>How much do Alphaa and AthenaHQ cost?</h2>
+      <h2>How much do Agent Winnie and AthenaHQ cost?</h2>
       <p>
-        AthenaHQ has a free plan and a $295-a-month Starter plan, and Alphaa starts at $299 a month with no free
-        plan. AthenaHQ prices by credits, where one credit is one AI response; Alphaa prices by business. Here is
+        AthenaHQ has a free plan and a $295-a-month Starter plan, and Agent Winnie starts at $299 a month with no free
+        plan. AthenaHQ prices by credits, where one credit is one AI response; Agent Winnie prices by business. Here is
         what each publishes, as of 7 October 2026.
       </p>
       <div className="table-wrap">
@@ -128,17 +128,17 @@ export function Body() {
               <td>Custom credits, SSO, BI dashboards, white-glove setup, a certified GEO/SEO specialist</td>
             </tr>
             <tr>
-              <td>Alphaa Starter</td>
+              <td>Agent Winnie Starter</td>
               <td>$299/mo, month to month</td>
               <td>1 business, 10 customer questions checked weekly on 4 engines, 23-point site check, drafted fixes you approve</td>
             </tr>
             <tr>
-              <td>Alphaa Pro</td>
+              <td>Agent Winnie Pro</td>
               <td>$599/mo, month to month</td>
               <td>20 questions, up to 3 locations, competitor comparison, auto-publish for blog posts, social posts, Google posts, review replies, email and lead tracking</td>
             </tr>
             <tr>
-              <td>Alphaa Growth</td>
+              <td>Agent Winnie Growth</td>
               <td>$999/mo, early access</td>
               <td>Everything in Pro, plus Google and Meta ads for 1 ad account when ads open</td>
             </tr>
@@ -147,7 +147,7 @@ export function Body() {
       </div>
       <p>
         The free plan is a real point in AthenaHQ&apos;s favour: you can look at your AI visibility for nothing
-        before you commit. Alphaa has no free trial; instead the <Link href="/start">free 60-second check</Link> shows
+        before you commit. Agent Winnie has no free trial; instead the <Link href="/start">free 60-second check</Link> shows
         what the four assistants say about your business today. At the paid level the gap is $196 a month between
         the two entry plans, and it buys a lot of measurement volume. Whether that volume is worth paying for depends
         on whether anyone will read it.
@@ -155,9 +155,9 @@ export function Body() {
 
       <h2>Which AI engines does each one track?</h2>
       <p>
-        AthenaHQ tracks more engines, and Alphaa tracks the four assistants most customers ask directly. AthenaHQ&apos;s
+        AthenaHQ tracks more engines, and Agent Winnie tracks the four assistants most customers ask directly. AthenaHQ&apos;s
         Starter plan lists ChatGPT, Perplexity, Google AI Overviews, Google AI Mode, Gemini, Claude, Copilot, Grok,
-        DeepSeek, Meta AI and Mistral, with more on request. Alphaa asks ChatGPT, Gemini, Claude and Perplexity, and
+        DeepSeek, Meta AI and Mistral, with more on request. Agent Winnie asks ChatGPT, Gemini, Claude and Perplexity, and
         does not track Google&apos;s AI surfaces or Copilot.
       </p>
       <div className="table-wrap">
@@ -166,7 +166,7 @@ export function Body() {
             <tr>
               <th>Engine</th>
               <th>AthenaHQ Starter</th>
-              <th>Alphaa</th>
+              <th>Agent Winnie</th>
             </tr>
           </thead>
           <tbody>
@@ -211,32 +211,32 @@ export function Body() {
 
       <h2>Who does the work in each product?</h2>
       <p>
-        In AthenaHQ a marketer drives the work with help from its agents; in Alphaa the agent drives the work and
+        In AthenaHQ a marketer drives the work with help from its agents; in Agent Winnie the agent drives the work and
         the owner approves it. Both can publish. The difference is how much judgement the product expects from the
         person using it.
       </p>
       <ol>
         <li>
           <strong>Choosing what to track.</strong> AthenaHQ: you set topics, prompts, competitors, personas and
-          regions, and spend credits against them. Alphaa: you confirm the customer questions it proposes for your
+          regions, and spend credits against them. Agent Winnie: you confirm the customer questions it proposes for your
           business and location.
         </li>
         <li>
           <strong>Reading the results.</strong> AthenaHQ: share of voice, citation sources, sentiment and content
-          gaps across 11 models, with dashboards for different roles. Alphaa: a plain weekly note saying who each
+          gaps across 11 models, with dashboards for different roles. Agent Winnie: a plain weekly note saying who each
           assistant named and why it skipped you.
         </li>
         <li>
           <strong>Deciding the fix.</strong> AthenaHQ: recommendations and a content optimization agent, steered by
-          your brand guidelines. Alphaa: the agent picks the next fix from its 23-point check and the week&apos;s
+          your brand guidelines. Agent Winnie: the agent picks the next fix from its 23-point check and the week&apos;s
           answers.
         </li>
         <li>
           <strong>Publishing.</strong> Both push to WordPress, Shopify and Webflow. AthenaHQ adds Wix, Framer and
-          headless CMSs. Alphaa adds an email of the exact change for any other platform.
+          headless CMSs. Agent Winnie adds an email of the exact change for any other platform.
         </li>
         <li>
-          <strong>Local signals off the website.</strong> Alphaa drafts Google review replies and Business Profile
+          <strong>Local signals off the website.</strong> Agent Winnie drafts Google review replies and Business Profile
           posts and checks directory consistency. AthenaHQ lists off-page actions and citation intelligence aimed at
           the sources AI models cite.
         </li>
@@ -258,7 +258,7 @@ export function Body() {
         </li>
         <li>
           <strong>You need many engines.</strong> Grok, DeepSeek, Meta AI, Mistral, Copilot and Google AI Mode are
-          tracked on Starter; Alphaa covers none of them.
+          tracked on Starter; Agent Winnie covers none of them.
         </li>
         <li>
           <strong>You want to look before paying.</strong> The free plan lets you see results without a card.
@@ -273,9 +273,9 @@ export function Body() {
         </li>
       </ul>
 
-      <h2>When is Alphaa the better choice?</h2>
+      <h2>When is Agent Winnie the better choice?</h2>
       <p>
-        Alphaa is the better choice when you own a local or small business, nobody on staff does marketing, and the
+        Agent Winnie is the better choice when you own a local or small business, nobody on staff does marketing, and the
         goal is to be the business an assistant names. Specifically:
       </p>
       <ul>
@@ -284,42 +284,42 @@ export function Body() {
           recommendation that needs a marketer.
         </li>
         <li>
-          <strong>You want a flat monthly price.</strong> Alphaa Starter is $299, month to month.
+          <strong>You want a flat monthly price.</strong> Agent Winnie Starter is $299, month to month.
         </li>
         <li>
           <strong>Your customers are local.</strong> Review replies, Business Profile posts and directory consistency
           are part of the job on Pro, not extras.
         </li>
         <li>
-          <strong>Claude matters and you are on a small budget.</strong> Claude is in every Alphaa plan; on
+          <strong>Claude matters and you are on a small budget.</strong> Claude is in every Agent Winnie plan; on
           AthenaHQ it is listed from Starter.
         </li>
         <li>
-          <strong>You want month to month with no annual discount pressure.</strong> Alphaa is priced the same
+          <strong>You want month to month with no annual discount pressure.</strong> Agent Winnie is priced the same
           monthly, with no contract.
         </li>
       </ul>
       <p>
         If you are comparing several tools at once, our{" "}
         <Link href="/blog/best-aeo-tools-2026">honest comparison of AEO tools</Link> and{" "}
-        <Link href="/blog/profound-vs-peec-ai-vs-alphaa">Profound vs Peec AI vs Alphaa</Link> cover the other main
-        options, and the <Link href="/integrations">integrations page</Link> shows exactly where Alphaa can publish.
+        <Link href="/blog/profound-vs-peec-ai-vs-alphaa">Profound vs Peec AI vs Agent Winnie</Link> cover the other main
+        options, and the <Link href="/integrations">integrations page</Link> shows exactly where Agent Winnie can publish.
       </p>
 
-      <h2>Can you use AthenaHQ and Alphaa together?</h2>
+      <h2>Can you use AthenaHQ and Agent Winnie together?</h2>
       <p>
         You can, though few businesses need both. A marketing agency might use AthenaHQ to track a portfolio across
-        11 models and use Alphaa on a single local client that needs reviews, listings and pages handled weekly. For
-        one small business, pick one: AthenaHQ if a marketer will run it, Alphaa if the owner will only approve.
+        11 models and use Agent Winnie on a single local client that needs reviews, listings and pages handled weekly. For
+        one small business, pick one: AthenaHQ if a marketer will run it, Agent Winnie if the owner will only approve.
         Either way, start by seeing where you stand with the <Link href="/start">free AI visibility check</Link>.
       </p>
 
-      <h2>What else do people ask about Alphaa vs AthenaHQ?</h2>
+      <h2>What else do people ask about Agent Winnie vs AthenaHQ?</h2>
 
-      <h3>Is AthenaHQ more expensive than Alphaa?</h3>
+      <h3>Is AthenaHQ more expensive than Agent Winnie?</h3>
       <p>
-        No. The paid entry plans cost about the same: AthenaHQ Starter is $295 a month (checked October 2026) and Alphaa Starter is $299. AthenaHQ
-        also has a free plan with 300 credits, which Alphaa does not offer.
+        No. The paid entry plans cost about the same: AthenaHQ Starter is $295 a month (checked October 2026) and Agent Winnie Starter is $299. AthenaHQ
+        also has a free plan with 300 credits, which Agent Winnie does not offer.
       </p>
 
       <h3>Does AthenaHQ publish content to my website?</h3>
@@ -328,9 +328,9 @@ export function Body() {
         and Payload CMS. You still decide what to publish and steer the content agent.
       </p>
 
-      <h3>Does Alphaa track Google AI Overviews?</h3>
+      <h3>Does Agent Winnie track Google AI Overviews?</h3>
       <p>
-        No. Alphaa asks ChatGPT, Gemini, Claude and Perplexity. AthenaHQ tracks AI Overviews on every plan and AI
+        No. Agent Winnie asks ChatGPT, Gemini, Claude and Perplexity. AthenaHQ tracks AI Overviews on every plan and AI
         Mode from Starter, and Google Search Console reports AI feature impressions for free.
       </p>
 
@@ -340,7 +340,7 @@ export function Body() {
         month, and extra credits and API access are paid add-ons on top of the subscription.
       </p>
 
-      <h3>Is Alphaa an AthenaHQ alternative for a small business?</h3>
+      <h3>Is Agent Winnie an AthenaHQ alternative for a small business?</h3>
       <p>
         For a local business without a marketer, yes, because it does the work rather than giving you a platform to
         run. For a brand team tracking 11 models across regions, it is not a like-for-like alternative.

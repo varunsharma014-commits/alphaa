@@ -213,7 +213,7 @@ export default function ReferPage() {
           </h1>
 
           <p className="text-muted text-xl leading-relaxed max-w-2xl mx-auto mb-10">
-            Refer a business to Alphaa, the AI agent that runs their marketing, and earn{" "}
+            Refer a business to Agent Winnie, the AI agent that runs their marketing, and earn{" "}
             <span className="text-fg font-semibold">30% recurring commission</span> for as long as
             they're a customer.
           </p>
@@ -369,7 +369,7 @@ export default function ReferPage() {
               {
                 icon: "💻",
                 title: "Web designers & freelancers",
-                desc: "You build the site, Alphaa keeps it working: AI search and blogs on every plan, Google posts, reviews and social on Pro. Add it to every project and earn recurring revenue on work you've already done.",
+                desc: "You build the site, Agent Winnie keeps it working: AI search and blogs on every plan, Google posts, reviews and social on Pro. Add it to every project and earn recurring revenue on work you've already done.",
               },
               {
                 icon: "📊",
@@ -415,7 +415,7 @@ export default function ReferPage() {
               </ul>
             </div>
             <div>
-              <h2 className="text-2xl font-semibold mb-6">What Alphaa handles</h2>
+              <h2 className="text-2xl font-semibold mb-6">What Agent Winnie handles</h2>
               <ul className="space-y-3 text-muted text-sm">
                 {[
                   "No upfront costs, no inventory, no hassle",

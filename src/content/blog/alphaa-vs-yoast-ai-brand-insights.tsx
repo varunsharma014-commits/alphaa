@@ -3,23 +3,23 @@ import type { PostMeta } from "./types"
 
 export const meta: PostMeta = {
   slug: "alphaa-vs-yoast-ai-brand-insights",
-  title: "Alphaa vs Yoast AI Brand Insights (2026 Comparison)",
+  title: "Agent Winnie vs Yoast AI Brand Insights (2026 Comparison)",
   description:
-    "Alphaa vs Yoast AI Brand Insights, compared from each company's own pages: price, AI engines, questions tracked, how often it runs, and who writes the fixes.",
+    "Agent Winnie vs Yoast AI Brand Insights, compared from each company's own pages: price, AI engines, questions tracked, how often it runs, and who writes the fixes.",
   subtitle:
-    "Yoast AI Brand Insights is a weekly brand monitor bundled into the $358.80-a-year Yoast SEO AI+ plan, while Alphaa is a $299-a-month agent that drafts and publishes fixes for one business.",
+    "Yoast AI Brand Insights is a weekly brand monitor bundled into the $358.80-a-year Yoast SEO AI+ plan, while Agent Winnie is a $299-a-month agent that drafts and publishes fixes for one business.",
   date: "2026-11-17",
   updated: "2026-11-18",
   readMins: 8,
   tag: "Comparison",
   kind: "comparison",
-  keyphrase: "alphaa vs yoast ai brand insights",
+  keyphrase: "Agent Winnie vs yoast ai brand insights",
   takeaways: [
     "Yoast AI Brand Insights comes inside Yoast SEO AI+, listed at $358.80 a year excluding VAT as of November 2026.",
     "Yoast runs one scheduled analysis per brand each week, for up to five brand questions, across ChatGPT, Gemini, Claude and Perplexity.",
     "Yoast AI Brand Insights reports mentions, sentiment, competitors and cited sources; its pages do not say it writes fixes to your site.",
-    "Alphaa costs $299, $599 or $999 a month and drafts fixes that publish to WordPress, Shopify or Webflow after owner approval.",
-    "Pick Yoast for a low-cost weekly read on a WordPress site you maintain; pick Alphaa when nobody has time to make the changes.",
+    "Agent Winnie costs $299, $599 or $999 a month and drafts fixes that publish to WordPress, Shopify or Webflow after owner approval.",
+    "Pick Yoast for a low-cost weekly read on a WordPress site you maintain; pick Agent Winnie when nobody has time to make the changes.",
   ],
   sources: [
     {
@@ -46,14 +46,14 @@ export function Body() {
   return (
     <div className="article-prose">
       <p>
-        <strong>Short answer:</strong> Alphaa vs Yoast AI Brand Insights is a choice between a weekly brand monitor
+        <strong>Short answer:</strong> Agent Winnie vs Yoast AI Brand Insights is a choice between a weekly brand monitor
         and an agent that does the follow-up work. Yoast AI Brand Insights reports how ChatGPT, Gemini, Claude and
-        Perplexity talk about your brand, inside a $358.80-a-year bundle. Alphaa checks the same four assistants and
+        Perplexity talk about your brand, inside a $358.80-a-year bundle. Agent Winnie checks the same four assistants and
         drafts the fixes for owner approval, from $299 a month.
       </p>
 
       <p>
-        We make Alphaa, so read this with that in mind. Everything said about Yoast comes from its own{" "}
+        We make Agent Winnie, so read this with that in mind. Everything said about Yoast comes from its own{" "}
         <a href="https://yoast.com/product/yoast-seo-ai-plus/" {...ext}>
           Yoast SEO AI+ product page
         </a>{" "}
@@ -65,10 +65,10 @@ export function Body() {
         rather than picking the figure that suits us.
       </p>
 
-      <h2>What is the difference between Alphaa and Yoast AI Brand Insights?</h2>
+      <h2>What is the difference between Agent Winnie and Yoast AI Brand Insights?</h2>
       <p>
         The core difference is that Yoast AI Brand Insights measures how AI assistants describe your brand, while
-        Alphaa measures and then drafts the changes that could improve it. Yoast describes AI Brand Insights as a
+        Agent Winnie measures and then drafts the changes that could improve it. Yoast describes AI Brand Insights as a
         way to see whether your brand is mentioned in AI answers, how often compared with competitors, whether the
         mentions are positive, neutral or negative, and which sources the assistants cite when they mention you.
       </p>
@@ -79,16 +79,16 @@ export function Body() {
         weekly report and turn it into changes.
       </p>
       <p>
-        Alphaa does a narrower job end to end. It asks the four assistants the questions your customers ask, runs a
+        Agent Winnie does a narrower job end to end. It asks the four assistants the questions your customers ask, runs a
         23-point check of what those assistants can read on your site, and then writes the fixes: FAQ pages,
         structured data, an llms.txt file, Google Business Profile posts and review replies. Nothing goes live
         until the owner approves it. Approved changes publish to WordPress, Shopify or Webflow through{" "}
         <Link href="/integrations">its integrations</Link>, or go to your web person as a written change.
       </p>
 
-      <h2>How do Alphaa and Yoast AI Brand Insights compare side by side?</h2>
+      <h2>How do Agent Winnie and Yoast AI Brand Insights compare side by side?</h2>
       <p>
-        Side by side, Yoast is cheaper and comes with a full SEO plugin bundle, while Alphaa covers the work that
+        Side by side, Yoast is cheaper and comes with a full SEO plugin bundle, while Agent Winnie covers the work that
         happens after the report. This table uses only what each company publishes.
       </p>
       <div className="table-wrap">
@@ -97,7 +97,7 @@ export function Body() {
             <tr>
               <th>Feature</th>
               <th>Yoast AI Brand Insights</th>
-              <th>Alphaa</th>
+              <th>Agent Winnie</th>
             </tr>
           </thead>
           <tbody>
@@ -151,22 +151,22 @@ export function Body() {
       </div>
       <p>Yoast figures are from its own pages as of November 2026 and may change.</p>
 
-      <h2>How much does Yoast AI Brand Insights cost compared with Alphaa?</h2>
+      <h2>How much does Yoast AI Brand Insights cost compared with Agent Winnie?</h2>
       <p>
         Yoast is the cheaper option: its product page lists Yoast SEO AI+ at $358.80 a year excluding VAT, which
-        Yoast&apos;s launch post expressed as $29.90 a month billed annually. Alphaa is $299 a month for Starter,
-        month to month. Over a year, Alphaa Starter costs about ten times as much as Yoast SEO AI+.
+        Yoast&apos;s launch post expressed as $29.90 a month billed annually. Agent Winnie is $299 a month for Starter,
+        month to month. Over a year, Agent Winnie Starter costs about ten times as much as Yoast SEO AI+.
       </p>
       <p>
         The two prices buy different things. The Yoast price buys a weekly report on one brand plus the Yoast
         WooCommerce SEO plugin bundle, which the launch post says includes Yoast SEO Premium, Local SEO, News SEO and
         Video SEO. If you already pay for Yoast SEO Premium on a WooCommerce shop, AI+ may replace part of what you
-        spend today. The Alphaa price buys the checks plus the drafted changes, which is usually the expensive part
+        spend today. The Agent Winnie price buys the checks plus the drafted changes, which is usually the expensive part
         when you pay a person to do it.
       </p>
       <p>
         Yoast bills annually and its product page says you have one week to request a refund, with payment
-        non-refundable if more than one AI analysis ran in that week. Alphaa is month to month with no free trial;
+        non-refundable if more than one AI analysis ran in that week. Agent Winnie is month to month with no free trial;
         the <Link href="/start">free 60-second check</Link> shows what the assistants say before you pay. Full plan
         details are on the <Link href="/pricing">pricing page</Link>, and our guide to{" "}
         <Link href="/blog/how-much-does-aeo-cost">how much AEO costs</Link> puts tools, agents and agencies side by
@@ -205,13 +205,13 @@ export function Body() {
         me&quot; may be enough to see whether you appear at all.
       </p>
       <p>
-        Alphaa also checks weekly, and pairs the answers with a 23-point review of what the assistants can actually
+        Agent Winnie also checks weekly, and pairs the answers with a 23-point review of what the assistants can actually
         read on your site, so the report links each gap to something on the page that can be fixed.
       </p>
 
       <h2>Who does the work after the report?</h2>
       <p>
-        With Yoast AI Brand Insights, you or your team do the work after the report; with Alphaa, the agent drafts
+        With Yoast AI Brand Insights, you or your team do the work after the report; with Agent Winnie, the agent drafts
         it and you approve it. That is the question that should decide the purchase, because a report alone does
         not change what an AI assistant says about you.
       </p>
@@ -223,15 +223,15 @@ export function Body() {
       </p>
       <p>
         If you have that someone, Yoast is a sensible, low-cost way to keep an eye on things. If you do not, the
-        reports tend to pile up. Alphaa is built for that second situation. It drafts the change, shows it to the
+        reports tend to pile up. Agent Winnie is built for that second situation. It drafts the change, shows it to the
         owner in plain English, and publishes it once approved. It cannot edit an AI model, and it does not promise
         a particular result. It changes the public facts the engines read.
       </p>
 
-      <h2>Who should choose Yoast, and who should choose Alphaa?</h2>
+      <h2>Who should choose Yoast, and who should choose Agent Winnie?</h2>
       <p>
         Choose Yoast AI Brand Insights if you maintain your own WordPress or WooCommerce site and want a cheap
-        weekly read on AI answers; choose Alphaa if you are one business with no time to turn findings into
+        weekly read on AI answers; choose Agent Winnie if you are one business with no time to turn findings into
         changes. These are the situations where each fits.
       </p>
       <ul>
@@ -244,11 +244,11 @@ export function Body() {
           to know where they stand each week.
         </li>
         <li>
-          <strong>Alphaa fits</strong> owners of clinics, trades, shops and other small businesses who want the fixes
+          <strong>Agent Winnie fits</strong> owners of clinics, trades, shops and other small businesses who want the fixes
           written and published, not listed.
         </li>
         <li>
-          <strong>Alphaa fits</strong> businesses on Shopify or Webflow as well as WordPress, and those that want
+          <strong>Agent Winnie fits</strong> businesses on Shopify or Webflow as well as WordPress, and those that want
           review replies and Google Business Profile posts handled in the same place.
         </li>
       </ul>
@@ -285,16 +285,16 @@ export function Body() {
         </li>
       </ol>
       <p>
-        You can do the first step in about a minute with Alphaa&apos;s{" "}
+        You can do the first step in about a minute with Agent Winnie&apos;s{" "}
         <Link href="/start">free 60-second AI check</Link>, which shows what the four assistants say about your
         business before you pay for anything.
       </p>
 
-      <h2>What else do people ask about Alphaa and Yoast AI Brand Insights?</h2>
+      <h2>What else do people ask about Agent Winnie and Yoast AI Brand Insights?</h2>
 
-      <h3>Is Alphaa a Yoast AI Brand Insights alternative?</h3>
+      <h3>Is Agent Winnie a Yoast AI Brand Insights alternative?</h3>
       <p>
-        Alphaa is an alternative for businesses that want AI visibility work done rather than reported. For site
+        Agent Winnie is an alternative for businesses that want AI visibility work done rather than reported. For site
         owners who mainly want a cheap weekly read and already use the Yoast plugins, Yoast AI Brand Insights is
         the more direct fit.
       </p>
@@ -311,16 +311,16 @@ export function Body() {
         pages we read. As of November 2026 that plan is listed at $358.80 a year excluding VAT.
       </p>
 
-      <h3>Can I use Yoast and Alphaa together?</h3>
+      <h3>Can I use Yoast and Agent Winnie together?</h3>
       <p>
         Yes, the two can run side by side on a WordPress site, since one reports and the other drafts changes for
-        approval. You could keep Yoast for on-page SEO settings and use Alphaa for the AI-specific fixes.
+        approval. You could keep Yoast for on-page SEO settings and use Agent Winnie for the AI-specific fixes.
       </p>
 
       <h3>Can either tool guarantee that ChatGPT will recommend me?</h3>
       <p>
         No, neither tool can guarantee a recommendation, because nobody outside the AI companies controls what a
-        model says. Both can show you where you stand, and Alphaa also writes the public changes most likely to
+        model says. Both can show you where you stand, and Agent Winnie also writes the public changes most likely to
         close the gap.
       </p>
     </div>

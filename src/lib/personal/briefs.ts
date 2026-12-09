@@ -104,7 +104,7 @@ export function convertDueStep(ageDays: number, lastStep: number): ConvertDay | 
 
 export function convertBrief(day: ConvertDay, d: Dossier): Brief {
   const rival = firstRival(d)
-  const start = "They created an Alphaa account but haven't started a plan. The ask is to start their plan."
+  const start = "They created an Agent Winnie account but haven't started a plan. The ask is to start their plan."
   switch (day) {
     case 1:
       return {

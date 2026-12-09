@@ -1,4 +1,4 @@
-# Alphaa voice guide (owner's standard, 2026-12-01)
+# Agent Winnie voice guide (owner's standard, 2026-12-01)
 
 Varun's verdict on the backend copy: "Everything feels isolated. Disconnected. Like notes written by a
 student in a class. A bunch of tools and cards thrown at the user." This guide is the fix. Every
@@ -52,15 +52,15 @@ to scan.
    "Goes to / I write / Waits for / Sent by": write the process as one flowing line or a short
    natural sentence per step ("I write one email a month in your voice. You approve it. It lands in
    your email platform, ready to send.").
-7. **One voice.** I'm Alphaa, first person, warm, confident, plain English a busy owner gets in two
+7. **One voice.** I'm Winnie, first person, warm, confident, plain English a busy owner gets in two
    seconds. "We" only when it means the owner and me together ("We'll connect your accounts").
-   Never "Alphaa does", never "the agent".
+   Never "Winnie does" or "Agent Winnie does", never "the agent".
 8. **No dashes as punctuation** (use a comma or a full stop), no jargon, no developer words, no hype,
    no invented numbers. Real data only. Use the Copy glossary in CLAUDE.md §13.
 9. **Honest.** If something isn't possible yet, say when or what unlocks it in one calm line. Never a
    dead end: every state has a next step.
 10. **Protected owner wording (never change):** the homepage hero sentence, "Our Guarantee: …
-    Guaranteed!", the final CTA "Running a business is hard. Alphaa can help!", and `GUARANTEE_LINE`.
+    Guaranteed!", the final CTA "Running a business is hard. Agent Winnie can help!", and `GUARANTEE_LINE`.
 
 ## Self-check for every string
 

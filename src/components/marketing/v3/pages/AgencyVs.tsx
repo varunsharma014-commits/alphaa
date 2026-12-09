@@ -1,5 +1,5 @@
 // v3 copy of apple/Sections AgencyToggle (used on /compare/[slug] with a priceBlock).
-// v3 tokens so it follows dark mode. Alphaa's figures come from PLAN_PRICES (Starter).
+// v3 tokens so it follows dark mode. Agent Winnie's figures come from PLAN_PRICES (Starter).
 import { BRAND } from "@/lib/brand"
 import { PLAN_PRICES } from "@/lib/constants"
 import { Section } from "@/components/marketing/v3"

@@ -10,10 +10,10 @@ import { V3Page, Frame } from "@/components/marketing/v3"
 import { HREFLANG } from "@/content/locales"
 
 // SoftwareApplication structured data so AI engines / Google can state exactly
-// what Alphaa is, its category, and its price. No aggregateRating (we won't
+// what Agent Winnie is, its category, and its price. No aggregateRating (we won't
 // publish unverifiable review counts).
 export const metadata: Metadata = pageMeta({
-  title: "Alphaa: AI Marketing Agent for Small Businesses | Social, SEO & AI Search",
+  title: "Agent Winnie: AI Marketing Agent for Small Businesses | Social, SEO & AI Search",
   absolute: true,
   description:
     "Run your marketing with an AI agent: getting recommended by ChatGPT from $299/month, plus social posts, Google posts, review replies and email on Pro. In your voice, every week. Month to month.",
@@ -25,13 +25,13 @@ metadata.alternates = { canonical: "/", languages: HREFLANG }
 const softwareSchema = {
   "@context": "https://schema.org",
   "@type": "SoftwareApplication",
-  name: "Alphaa",
+  name: "Agent Winnie",
   applicationCategory: "BusinessApplication",
   applicationSubCategory: "AI Marketing Agent",
   operatingSystem: "Web",
   url: "https://alphaa.app",
   description:
-    "Alphaa is an AI marketing agent for small businesses. Every week it runs their marketing. Starter ($299/month): AI search, meaning weekly checks of what ChatGPT, Gemini, Claude and Perplexity say, website fixes so they can recommend the business, and blog posts that answer what customers ask AI. Pro ($599/month): everything except ads, adding social media posts with branded images ready to publish in one tap, Google posts on the Google Business Profile listing, review replies, email campaigns and lead tracking. Growth ($999/month, early access): Pro plus Google or Meta ads for 1 ad account, +$200/month per additional ad account. Written in the owner's own voice. Month to month, or 15% off billed yearly.",
+    "Agent Winnie is an AI marketing agent for small businesses. Every week it runs their marketing. Starter ($299/month): AI search, meaning weekly checks of what ChatGPT, Gemini, Claude and Perplexity say, website fixes so they can recommend the business, and blog posts that answer what customers ask AI. Pro ($599/month): everything except ads, adding social media posts with branded images ready to publish in one tap, Google posts on the Google Business Profile listing, review replies, email campaigns and lead tracking. Growth ($999/month, early access): Pro plus Google or Meta ads for 1 ad account, +$200/month per additional ad account. Written in the owner's own voice. Month to month, or 15% off billed yearly.",
   // Same three plans as /pricing (lib/constants PLAN_PRICES).
   offers: PLAN_OFFERS,
 }

@@ -34,7 +34,7 @@ export function industryMeta(m: Market, slug: string): Metadata {
   const card = m.copy.lang.startsWith("ar") ? MARKETS.ae.extra.industries.find((i) => i.slug === slug) ?? ind : ind
   const og = `${SITE}/og?title=${encodeURIComponent(card.h1)}&eyebrow=${encodeURIComponent(m.copy.lang.startsWith("ar") ? "United Arab Emirates" : m.copy.country)}`
   return {
-    title: { absolute: `${ind.title} | Alphaa` },
+    title: { absolute: `${ind.title} | Agent Winnie` },
     description: ind.description,
     alternates: { canonical: path, ...(languages(m, slug) ? { languages: languages(m, slug) } : {}) },
     openGraph: { title: ind.title, description: ind.description, url: `${SITE}${path}`, locale: m.copy.lang.replace("-", "_"), images: [{ url: og, width: 1200, height: 630 }] },
@@ -57,7 +57,7 @@ export function LocalIndustry({ m, slug }: { m: Market; slug: string }) {
       description: ind.description,
       url,
       inLanguage: l.lang,
-      provider: { "@type": "Organization", name: "Alphaa", url: SITE },
+      provider: { "@type": "Organization", name: "Agent Winnie", url: SITE },
       areaServed: { "@type": "Country", name: l.country },
       audience: { "@type": "BusinessAudience", name: ind.name },
     },

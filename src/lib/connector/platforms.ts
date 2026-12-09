@@ -1,4 +1,4 @@
-// Client-safe facts about the website platforms Alphaa connects to. Whether a
+// Client-safe facts about the website platforms Agent Winnie connects to. Whether a
 // platform is switched on depends on server env vars: see ./availability.ts.
 import type { Block, Chip } from "@/lib/agent/types"
 import type { Platform } from "./types"

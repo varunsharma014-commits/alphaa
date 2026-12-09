@@ -464,7 +464,7 @@ export function Body() {
         </table>
       </div>
       <p>
-        Alphaa is the third option: an AI agent that asks ChatGPT, Gemini, Claude and Perplexity about your business every week, finds what is wrong or missing, and writes and publishes the fixes with your OK. It works with WordPress, Shopify and Webflow and starts from $299/mo, with details on the <Link href="/pricing">pricing page</Link>. Whichever route you choose, start with the <Link href="/start">free AI check</Link> to see where you stand today.
+        Agent Winnie is the third option: an AI agent that asks ChatGPT, Gemini, Claude and Perplexity about your business every week, finds what is wrong or missing, and writes and publishes the fixes with your OK. It works with WordPress, Shopify and Webflow and starts from $299/mo, with details on the <Link href="/pricing">pricing page</Link>. Whichever route you choose, start with the <Link href="/start">free AI check</Link> to see where you stand today.
       </p>
       <h2>What else do local owners ask about AI search?</h2>
       <h3>Do I still need classic local SEO if I focus on AI search?</h3>

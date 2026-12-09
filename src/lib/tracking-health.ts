@@ -96,8 +96,8 @@ export async function applyFix(user: Pick<User, "id" | "websiteUrl">, fix: "even
   if (fix === "tag") {
     if (t.via === "wordpress" && s.wp) await wpCall(user.id, s.wp, "tracking", { ga4: "", pixel: "", events: false }).catch(() => null)
     await saveAgentSettings(user.id, { tracking: { ...t, via: "tag" } })
-    await db.mockActivity.create({ data: { userId: user.id, type: "site_change", title: "Moved your tracking to the Alphaa tag", metadata: { op: "tracking", fix: "tag", undone: false } } })
-    return { ok: true, line: "Done. Your tracking now runs through the Alphaa tag. Paste it once and I can fix things from here without touching the site again." }
+    await db.mockActivity.create({ data: { userId: user.id, type: "site_change", title: "Moved your tracking to the Agent Winnie tag", metadata: { op: "tracking", fix: "tag", undone: false } } })
+    return { ok: true, line: "Done. Your tracking now runs through the Agent Winnie tag. Paste it once and I can fix things from here without touching the site again." }
   }
   const events = fix === "events" ? true : t.events
   if (t.via === "wordpress" && s.wp) {
@@ -133,7 +133,7 @@ export function healthItems(s: AgentSettings, check: TrackingCheck | undefined, 
   const counted = installed && t.events
   const c = sumCounts(days.slice(0, 30))
 
-  if (t.via === "tag") out.push({ key: "install", name: "Alphaa tag", status: installed ? "On your site" : "Ready to add to your site", ok: installed })
+  if (t.via === "tag") out.push({ key: "install", name: "Agent Winnie tag", status: installed ? "On your site" : "Ready to add to your site", ok: installed })
   else out.push({
     key: "install",
     name: "WordPress plugin",
@@ -245,7 +245,7 @@ async function ga4Realtime(userId: string, measurementId: string): Promise<NonNu
     const admin = google.analyticsadmin({ version: "v1beta", auth })
     const streams = await admin.properties.dataStreams.list({ parent: `properties/${integ.gaPropertyId}` }).then((r) => r.data.dataStreams ?? []).catch(() => null)
     if (streams && streams.length && !streams.some((d) => d.webStreamData?.measurementId === measurementId)) {
-      return { state: "unknown", why: `The Google Analytics property connected to Alphaa (${integ.gaPropertyName ?? integ.gaPropertyId}) isn’t the one on your site (${measurementId}). Pick the right one in Settings → Integrations.` }
+      return { state: "unknown", why: `The Google Analytics property connected to Agent Winnie (${integ.gaPropertyName ?? integ.gaPropertyId}) isn’t the one on your site (${measurementId}). Pick the right one in Settings → Integrations.` }
     }
     const data = google.analyticsdata({ version: "v1beta", auth })
     const res = await data.properties.runRealtimeReport({

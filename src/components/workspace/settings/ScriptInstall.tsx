@@ -7,7 +7,7 @@ import { toast } from "@/lib/workspace/events"
 import type { ScriptState } from "@/lib/connector/script"
 
 // "Add my script" for sites that aren't on WordPress, Webflow, Shopify or Wix: the one line of
-// the Alphaa tag (/tag.js), where to paste it per builder, "Send it to my web person" (the same
+// the Agent Winnie tag (/tag.js), where to paste it per builder, "Send it to my web person" (the same
 // hand-off email as every other fix) and "Check it's installed" (lib/connector/script.ts).
 type Builder = "squarespace" | "framer" | "next" | "html" | "gtm"
 const BUILDERS: { key: Builder; label: string }[] = [
@@ -63,7 +63,7 @@ export function ScriptInstall({ script, onChange }: { script: ScriptState; onCha
       <h2 id="xs-script-h">Add my script</h2>
       <p className="xs-mute">Paste one line into your site’s header and I keep your business details current on every page for Google. On Pro it also runs your lead tracking.</p>
       <p className="xs-fine">ChatGPT, Claude and Perplexity don’t run scripts, so page fixes for them still go to your web person.</p>
-      <CodeBlock code={script.snippet} title="Your Alphaa script" where="Paste it once, just before </head>, on every page." copyLabel="Copy" />
+      <CodeBlock code={script.snippet} title="Your Agent Winnie script" where="Paste it once, just before </head>, on every page." copyLabel="Copy" />
       <div className="xs-script__where">
         <b>Where to paste it</b>
         <Tabs tabs={BUILDERS} value={builder} onChange={setBuilder} label="Site builder" />

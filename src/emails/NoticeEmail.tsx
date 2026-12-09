@@ -36,11 +36,11 @@ export default function NoticeEmail({ preview, firstName, plain, paragraphs, bul
             )}
             {button && <Button style={btn} href={button.url}>{button.label}</Button>}
             {after && <Text style={paragraph}>{after}</Text>}
-            {!plain && <Text style={paragraph}>Alphaa, your AI agent</Text>}
+            {!plain && <Text style={paragraph}>Agent Winnie, your AI agent</Text>}
           </Section>
           {plain
-            ? <Section style={footer}><Text style={footerText}>An internal note from Alphaa to its founders.</Text></Section>
-            : <LegalFooter reason="You’re getting this because you have an Alphaa plan. It’s about your billing, so it isn’t a marketing email." billing />}
+            ? <Section style={footer}><Text style={footerText}>An internal note from Agent Winnie to its founders.</Text></Section>
+            : <LegalFooter reason="You’re getting this because you have an Agent Winnie plan. It’s about your billing, so it isn’t a marketing email." billing />}
         </Container>
       </Body>
     </Html>

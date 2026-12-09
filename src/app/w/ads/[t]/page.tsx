@@ -120,11 +120,11 @@ export default async function AdReportPage({ params }: { params: Promise<{ t: st
         <h2>What changed</h2>
         {r.changes.length ? (
           <ul className="space-y-2">
-            {r.changes.map((c, i) => <li key={i} className="border-b border-neutral-100 pb-2"><div>{c.text}</div><div className="text-xs text-neutral-500">{c.by === "Me" ? "Alphaa" : "The business"} · {fmtDay(c.at.slice(0, 10))}</div></li>)}
+            {r.changes.map((c, i) => <li key={i} className="border-b border-neutral-100 pb-2"><div>{c.text}</div><div className="text-xs text-neutral-500">{c.by === "Me" ? "Winnie" : "The business"} · {fmtDay(c.at.slice(0, 10))}</div></li>)}
           </ul>
         ) : <p className="text-neutral-600">No changes to the ads in these dates.</p>}
 
-        <p className="mt-10 text-xs text-neutral-500">Numbers come straight from the ad platforms ({Array.from(new Set(r.rows.map((x) => x.platform))).join(", ") || "none connected"}) and can change by a day while the platforms finish counting. Made {fmtDay(r.at.slice(0, 10))} by Alphaa.</p>
+        <p className="mt-10 text-xs text-neutral-500">Numbers come straight from the ad platforms ({Array.from(new Set(r.rows.map((x) => x.platform))).join(", ") || "none connected"}) and can change by a day while the platforms finish counting. Made {fmtDay(r.at.slice(0, 10))} by Agent Winnie.</p>
       </div>
     </main>
   )

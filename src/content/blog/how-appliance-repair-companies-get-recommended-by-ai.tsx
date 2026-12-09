@@ -259,17 +259,17 @@ export function Body() {
         content matters, not just the star rating.
       </p>
 
-      <h2>How can Alphaa help an appliance repair company?</h2>
+      <h2>How can Agent Winnie help an appliance repair company?</h2>
       <p>
-        Alphaa helps an appliance repair company by asking ChatGPT, Gemini, Claude and Perplexity every week what they
+        Agent Winnie helps an appliance repair company by asking ChatGPT, Gemini, Claude and Perplexity every week what they
         say when homeowners in your area need a repair, then drafting the fixes for your approval. That includes
         appliance service pages, FAQ answers, LocalBusiness structured data, Google Business Profile posts and replies
         to reviews.
       </p>
       <p>
         Plans start at $299 a month, month to month, and approved changes publish to WordPress, Shopify or Webflow
-        through <Link href="/integrations">Alphaa&apos;s integrations</Link>, or go to your web person as written
-        changes. Alphaa cannot make an assistant recommend you, and nobody honest can promise that, but it shows where
+        through <Link href="/integrations">Agent Winnie&apos;s integrations</Link>, or go to your web person as written
+        changes. Agent Winnie cannot make an assistant recommend you, and nobody honest can promise that, but it shows where
         your public information is missing or inconsistent. Start with the{" "}
         <Link href="/start">free 60-second AI check</Link>. If you also install HVAC equipment, see{" "}
         <Link href="/blog/how-hvac-plumbing-companies-get-recommended-by-ai">

@@ -168,7 +168,7 @@ export function Body() {
         For a local business, the better move is usually the reverse: make sure the AI features describe you correctly.
         Our guide to{" "}
         <Link href="/blog/google-ai-overviews-local-business">Google AI Overviews for local businesses</Link> shows how,
-        and Alphaa checks what ChatGPT, Gemini, Claude and Perplexity say about you each week and drafts fixes you
+        and Agent Winnie checks what ChatGPT, Gemini, Claude and Perplexity say about you each week and drafts fixes you
         approve, from $299 a month. The <Link href="/start">free 60-second check</Link> is a quick baseline.
       </p>
 

@@ -43,7 +43,7 @@
 .v3 .cmp3-related a { font-size: 14px; background: var(--v-soft); color: var(--v-fg); border-radius: 999px; padding: 8px 14px; text-decoration: none; }
 .v3 .cmp3-related a:hover { background: var(--v-ink); color: var(--v-inkfg); }
 
-/* Agency vs Alphaa block (v3 copy of apple/Sections AgencyToggle) */
+/* Agency vs Agent Winnie block (v3 copy of apple/Sections AgencyToggle) */
 .v3 .vs3 { max-width: 860px; margin: 32px auto 0; display: grid; grid-template-columns: minmax(0, 1fr) minmax(0, 1fr); gap: 12px; text-align: left; }
 .v3 .vs3__col { border-radius: 22px; padding: 22px; background: var(--v-soft); min-width: 0; }
 .v3 .vs3__col--us { background: var(--v-ink); color: var(--v-inkfg); }

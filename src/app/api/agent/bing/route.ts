@@ -27,7 +27,7 @@ export async function POST(req: Request) {
   if ("error" in sites) return NextResponse.json({ error: sites.error }, { status: 400 })
   const want = user.websiteUrl ? bareHost(user.websiteUrl.replace(/^https?:\/\//, "").split("/")[0]) : null
   const match = sites.find((s) => want && bareHost(s.url.replace(/^https?:\/\//, "").split("/")[0]) === want)
-  if (!match) return NextResponse.json({ error: want ? `Your Bing account doesn’t have ${want} yet. Add it in Bing Webmaster Tools (you can import it from Google Search Console), then try again.` : "Add your website to your Alphaa profile first." }, { status: 400 })
+  if (!match) return NextResponse.json({ error: want ? `Your Bing account doesn’t have ${want} yet. Add it in Bing Webmaster Tools (you can import it from Google Search Console), then try again.` : "Add your website to your Agent Winnie profile first." }, { status: 400 })
   if (!match.verified) return NextResponse.json({ error: `${want} is in Bing but not verified yet. Finish verification in Bing Webmaster Tools, then try again.` }, { status: 400 })
   await saveAgentSettings(user.id, { bingKeyEnc: encryptSecret(input.apiKey), bingSite: match.url })
   const summary = await runCheck(user.id, "bing").catch(() => null)

@@ -17,7 +17,7 @@ export const meta: PostMeta = {
   takeaways: [
     "Listed entry prices for six AEO tools ran from $29 to $139 a month in November 2026.",
     "Most AEO software measures and recommends, so someone on your team still has to make the changes.",
-    "Alphaa drafts fixes and publishes them after owner approval, from $299 a month, for ChatGPT, Gemini, Claude and Perplexity.",
+    "Agent Winnie drafts fixes and publishes them after owner approval, from $299 a month, for ChatGPT, Gemini, Claude and Perplexity.",
     "Engine coverage varies by plan, so check that the engines your customers use are included at your price.",
     "No AEO tool can guarantee a recommendation, because none of them can edit what an AI model says.",
   ],
@@ -46,12 +46,12 @@ export function Body() {
     <div className="article-prose">
       <p>
         <strong>Short answer:</strong> The best AEO software for a small business is the tool you will actually act
-        on. If nobody on your team can edit the website, look at an agent that writes the fixes, such as Alphaa from
+        on. If nobody on your team can edit the website, look at an agent that writes the fixes, such as Agent Winnie from
         $299 a month. If you have a marketer, Otterly.AI or LLMrefs start cheaper and leave the fixes to you.
       </p>
 
       <p>
-        A disclosure first: we make Alphaa, so read our placement with that in mind. Everything below about other
+        A disclosure first: we make Agent Winnie, so read our placement with that in mind. Everything below about other
         tools comes from their own public pages, read on 9 November 2026. We did not run paid test accounts, and we
         say where a vendor does not publish something. For the wider market, including enterprise platforms, see our{" "}
         <Link href="/blog/best-aeo-tools-2026">comparison of AEO tools in 2026</Link>.
@@ -106,11 +106,11 @@ export function Body() {
           </thead>
           <tbody>
             <tr>
-              <td>Alphaa</td>
+              <td>Agent Winnie</td>
               <td>Starter $299/mo</td>
               <td>One location, weekly checks, 4 blog posts a month, 2 Google Business Profile posts a week</td>
               <td>ChatGPT, Gemini, Claude, Perplexity</td>
-              <td>Alphaa drafts; you approve; it publishes to WordPress, Shopify or Webflow</td>
+              <td>Agent Winnie drafts; you approve; it publishes to WordPress, Shopify or Webflow</td>
             </tr>
             <tr>
               <td>Otterly.AI</td>
@@ -154,13 +154,13 @@ export function Body() {
         Sources are each vendor&apos;s page: <a href="https://otterly.ai/pricing" {...ext}>Otterly.AI</a>,{" "}
         <a href="https://llmrefs.com/pricing" {...ext}>LLMrefs</a>, <a href="https://peec.ai/pricing" {...ext}>Peec AI</a>,{" "}
         <a href="https://rankscale.ai/pricing" {...ext}>Rankscale</a> and{" "}
-        <a href="https://www.semrush.com/pricing/" {...ext}>Semrush</a>. Alphaa&apos;s are on our{" "}
+        <a href="https://www.semrush.com/pricing/" {...ext}>Semrush</a>. Agent Winnie&apos;s are on our{" "}
         <Link href="/pricing">pricing page</Link>.
       </p>
 
       <h2>Which AEO software fits an owner with no marketer?</h2>
       <p>
-        An owner with no marketer needs software that does the work as well as reporting it, and Alphaa is built for
+        An owner with no marketer needs software that does the work as well as reporting it, and Agent Winnie is built for
         that case. It asks ChatGPT, Gemini, Claude and Perplexity what they say about your business each week, runs a
         23-point check of what those assistants can read on your site, and drafts the fixes.
       </p>
@@ -170,9 +170,9 @@ export function Body() {
         $599 or $999, the last of which (Growth) is in early access.
       </p>
       <p>
-        The limits matter too. Alphaa does not report on Google AI Overviews, AI Mode or Copilot, so a business that
+        The limits matter too. Agent Winnie does not report on Google AI Overviews, AI Mode or Copilot, so a business that
         specifically needs those numbers should look at the trackers above. There is no free trial, the Starter plan
-        covers one location, and Alphaa improves your public signals but cannot change an AI model&apos;s output
+        covers one location, and Agent Winnie improves your public signals but cannot change an AI model&apos;s output
         directly.
       </p>
 
@@ -198,8 +198,8 @@ export function Body() {
       </p>
       <p>
         One detail to check on Peec AI: the pricing page lists Claude and Perplexity under Enterprise, not Starter. We
-        cover the trade-offs tool by tool in <Link href="/blog/alphaa-vs-peec-ai">Alphaa vs Peec AI</Link> and{" "}
-        <Link href="/blog/alphaa-vs-rankscale">Alphaa vs Rankscale</Link>.
+        cover the trade-offs tool by tool in <Link href="/blog/alphaa-vs-peec-ai">Agent Winnie vs Peec AI</Link> and{" "}
+        <Link href="/blog/alphaa-vs-rankscale">Agent Winnie vs Rankscale</Link>.
       </p>
 
       <h2>Should a small business just use its existing SEO suite?</h2>
@@ -210,7 +210,7 @@ export function Body() {
       </p>
       <p>
         If you are not already a customer, a full SEO suite is a lot of software to learn for one job, and acting on
-        its reports is still your task. <Link href="/blog/alphaa-vs-semrush">Alphaa vs Semrush</Link> goes deeper.
+        its reports is still your task. <Link href="/blog/alphaa-vs-semrush">Agent Winnie vs Semrush</Link> goes deeper.
       </p>
 
       <h2>Can a small business start with free AEO tools?</h2>
@@ -221,7 +221,7 @@ export function Body() {
         a form.
       </p>
       <p>
-        LLMrefs also offers a free account, and Alphaa has a <Link href="/start">free 60-second AI check</Link>. You can
+        LLMrefs also offers a free account, and Agent Winnie has a <Link href="/start">free 60-second AI check</Link>. You can
         also do it by hand: our guide on{" "}
         <Link href="/blog/how-to-see-what-chatgpt-says-about-your-business">
           how to see what ChatGPT says about your business
@@ -273,7 +273,7 @@ export function Body() {
 
       <h3>What if I run more than one location?</h3>
       <p>
-        Check per-location or per-project limits before you buy, since entry plans are often built for one. Alphaa&apos;s
+        Check per-location or per-project limits before you buy, since entry plans are often built for one. Agent Winnie&apos;s
         Starter plan covers one location and Pro covers up to three, while Peec AI counts projects. Our guide to{" "}
         <Link href="/blog/multi-location-business-ai-visibility">multi-location AI visibility</Link> explains what changes.
       </p>

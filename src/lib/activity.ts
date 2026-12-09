@@ -1,5 +1,5 @@
-// Real activity ledger — every automated action alphaa takes writes a row here
-// so the dashboard "what alphaa did for you" feed shows real work, not demos.
+// Real activity ledger — every automated action Agent Winnie takes writes a row here
+// so the dashboard "what Agent Winnie did for you" feed shows real work, not demos.
 // Reuses the existing MockActivity model (no schema change).
 //
 // Logging is strictly best-effort: a failed activity write must NEVER break

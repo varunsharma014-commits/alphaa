@@ -284,7 +284,7 @@ export function Body() {
         </li>
       </ol>
       <p>
-        Alphaa runs this check every week for you, asking ChatGPT, Gemini, Claude and Perplexity what they say about your
+        Agent Winnie runs this check every week for you, asking ChatGPT, Gemini, Claude and Perplexity what they say about your
         business and drafting the fixes for your approval. You can see where you stand today with the{" "}
         <Link href="/start">free 60-second AI check</Link>.
       </p>

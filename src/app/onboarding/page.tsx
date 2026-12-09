@@ -122,7 +122,7 @@ export default async function OnboardingPage({ searchParams }: { searchParams: P
       {isSiteClerkId(user.clerkId) && !hasPaidPlan(user) ? <NewSiteBar siteId={user.id} /> : null}
       {site?.platform && site.siteUrl ? (
         <div role="status" style={{ maxWidth: 640, margin: "16px auto 0", padding: "10px 14px", border: "1px solid rgba(0,0,0,.12)", borderRadius: 12, fontSize: 14, background: "#fff", color: "#111" }}>
-          ✓ Your {PLATFORM[site.platform] ?? site.platform} site <strong>{site.label || site.siteUrl}</strong> is connected. Alphaa publishes there once you approve a change.
+          ✓ Your {PLATFORM[site.platform] ?? site.platform} site <strong>{site.label || site.siteUrl}</strong> is connected. Agent Winnie publishes there once you approve a change.
         </div>
       ) : null}
       {/* Funnel step: account created from a scan (fires once per session). */}

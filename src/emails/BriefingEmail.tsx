@@ -12,7 +12,7 @@ export interface BriefingEmailProps {
   firstName?: string | null
   /** The business this briefing is about. */
   brand?: string | null
-  /** "I got 6 things done for Alphaa this week…": the first thing they read. */
+  /** "I got 6 things done for Agent Winnie this week…": the first thing they read. */
   lead?: string | null
   /** Where they stand with the four AIs, in a sentence, with the change since last week. */
   standing?: string | null
@@ -57,7 +57,7 @@ export default function BriefingEmail({ firstName, brand, lead: leadLine, standi
             {brand && <Text style={eyebrow}>{quiet ? "Your next step" : "Your week"} · {brand}</Text>}
             <Text style={muted}>{hi(firstName)}</Text>
             <Text style={headlineStyle}>{leadLine || headline}</Text>
-            {quiet && <Text style={{ ...para, margin: "12px 0 0" }}>{quietNote ?? "I’m still checking the four AIs and your site every week. Your next week of content starts with one tap in Alphaa."}</Text>}
+            {quiet && <Text style={{ ...para, margin: "12px 0 0" }}>{quietNote ?? "I’m still checking the four AIs and your site every week. Your next week of content starts with one tap in Agent Winnie."}</Text>}
           </Section>
 
           {(!quiet || shown.length > 0) && (
@@ -87,7 +87,7 @@ export default function BriefingEmail({ firstName, brand, lead: leadLine, standi
                   )}
                 </Section>
               ))}
-              {!quiet && items.length > 3 && <Text style={muted}><Link href={dashboardUrl} style={link}>{items.length - 3} more in Alphaa</Link></Text>}
+              {!quiet && items.length > 3 && <Text style={muted}><Link href={dashboardUrl} style={link}>{items.length - 3} more in Agent Winnie</Link></Text>}
             </Section>
           )}
 
@@ -122,14 +122,14 @@ export default function BriefingEmail({ firstName, brand, lead: leadLine, standi
               </Text>
             ))}
             <Text style={{ ...muted, margin: "16px 0 0" }}>
-              <Link href={dashboardUrl} style={link}>Open Alphaa</Link>
+              <Link href={dashboardUrl} style={link}>Open Agent Winnie</Link>
             </Text>
           </Section>
 
           <Section style={footer}>
             {hoursLine && <Text style={{ ...footerText, color: "#424245", margin: "0 0 8px" }}>{hoursLine}. My estimate of the time these jobs take a person.</Text>}
-            <Text style={footerText}>You’re getting this Monday report because {brand ? `${brand} has` : "you have"} an Alphaa plan. Alphaa, your AI agent</Text>
-            <Text style={footerText}>Alphaa{foot?.address ? ` · ${foot.address}` : ""}</Text>
+            <Text style={footerText}>You’re getting this Monday report because {brand ? `${brand} has` : "you have"} an Agent Winnie plan. Agent Winnie, your AI agent</Text>
+            <Text style={footerText}>Agent Winnie{foot?.address ? ` · ${foot.address}` : ""}</Text>
             {foot?.unsubscribeUrl && (
               <Text style={footerText}>
                 <Link href={foot.unsubscribeUrl} style={{ color: "#86868b", textDecoration: "underline" }}>Unsubscribe</Link>
@@ -158,7 +158,7 @@ BriefingEmail.PreviewProps = {
   plan: "When they don’t name you, they name Smith Dental instead. I’m writing pages that answer the questions your customers ask them.",
   result: "6 people found you through AI in the last 30 days.",
   asOf: "As of Wednesday’s check. I check all four again Wednesday.",
-  inbox: [{ needsOk: true, title: "Dan left you a 5-star review. Here’s my reply:", quote: "Fast and friendly, fixed my tooth the same day.", text: "Thank you, Dan! We’re glad we could see you the same day.", approveUrl: "https://alphaa.app/approve?t=x", openUrl: "https://alphaa.app/briefing", openLabel: "Open Alphaa" }],
+  inbox: [{ needsOk: true, title: "Dan left you a 5-star review. Here’s my reply:", quote: "Fast and friendly, fixed my tooth the same day.", text: "Thank you, Dan! We’re glad we could see you the same day.", approveUrl: "https://alphaa.app/approve?t=x", openUrl: "https://alphaa.app/briefing", openLabel: "Open Agent Winnie" }],
   ledger: [{ day: "Tuesday", text: "Posted an update to your Google listing" }, { day: "Monday", text: "Wrote the background file AI assistants read about you and added it to your site" }],
   dashboardUrl: "https://alphaa.app/briefing",
 } satisfies BriefingEmailProps

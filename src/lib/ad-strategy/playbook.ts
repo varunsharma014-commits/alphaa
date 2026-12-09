@@ -1,4 +1,4 @@
-// Alphaa's ad playbook: the built-in knowledge every personal ad plan is generated from.
+// Agent Winnie's ad playbook: the built-in knowledge every personal ad plan is generated from.
 // Never shown to owners as a manual. They get their own plan (lib/ad-strategy/generate.ts).
 //
 // Adapted from the GIGABOOST short-form video ads research (gb-mockups/ads/reports/

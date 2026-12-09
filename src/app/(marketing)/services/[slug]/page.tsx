@@ -28,7 +28,7 @@ export default async function Page({ params }: { params: Promise<{ slug: string 
       serviceType: s.name,
       description: s.metaDescription,
       url,
-      provider: { "@type": "Organization", name: "Alphaa", url: SITE },
+      provider: { "@type": "Organization", name: "Agent Winnie", url: SITE },
       areaServed: ["US", "CA"],
       // The cheapest plan that includes this service, monthly and yearly. Ads = Growth, which is
       // PreOrder while it's early access (nobody is charged until ads open).

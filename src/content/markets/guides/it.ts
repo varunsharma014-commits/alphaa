@@ -117,7 +117,7 @@ export const guides: MarketGuides = {
           h2: "Passo 7: ricontrolla ogni mese",
           paragraphs: [
             "Questo non è un lavoro che si fa una volta e basta. Le risposte delle IA cambiano, i concorrenti pubblicano, le recensioni invecchiano. Dopo il primo mese, ripeti ogni mese le stesse domande del passo 1 e confronta: sei comparso? In quale IA? Con quale motivazione? Spesso le IA che cercano in tempo reale, come Perplexity, reagiscono prima; quelle che rispondono a memoria ci mettono di più.",
-            "Se vuoi vedere cosa dice oggi ChatGPT della tua attività senza fare tutto a mano, il controllo gratuito su alphaa.app/it fa le domande dei tuoi clienti alle quattro IA, in italiano, e ti mostra in circa 60 secondi chi viene nominato e cosa manca. Alphaa è un agente IA che poi può fare il lavoro di questa guida al posto tuo, con il tuo ok su ogni modifica. Ma tutti i passi qui sopra li puoi fare anche da solo, un pomeriggio alla volta.",
+            "Se vuoi vedere cosa dice oggi ChatGPT della tua attività senza fare tutto a mano, il controllo gratuito su alphaa.app/it fa le domande dei tuoi clienti alle quattro IA, in italiano, e ti mostra in circa 60 secondi chi viene nominato e cosa manca. Agent Winnie è un agente IA che poi può fare il lavoro di questa guida al posto tuo, con il tuo ok su ogni modifica. Ma tutti i passi qui sopra li puoi fare anche da solo, un pomeriggio alla volta.",
           ],
         },
       ],
@@ -271,7 +271,7 @@ export const guides: MarketGuides = {
           h2: "Come procedere senza perderci settimane",
           paragraphs: [
             "Fai una tabella con tre colonne: sito, link alla tua scheda, dati da correggere. Parti dal Profilo Google, poi PagineGialle, poi i due o tre portali del tuo settore. Dedica un’ora a settimana: in un mese hai sistemato quasi tutto. Ogni volta che cambi orari, telefono o indirizzo, aggiorna tutte le righe della tabella lo stesso giorno.",
-            "Per vedere quali di questi siti le IA stanno davvero usando quando parlano della tua categoria nella tua città, puoi fare il controllo gratuito su alphaa.app/it: chiede alle quattro IA, in italiano, chi consigliano e ti mostra dove sei e dove manchi. Da lì decidi tu se sistemare le cose da solo o lasciare che sia l’agente IA di Alphaa a farlo, con la tua approvazione.",
+            "Per vedere quali di questi siti le IA stanno davvero usando quando parlano della tua categoria nella tua città, puoi fare il controllo gratuito su alphaa.app/it: chiede alle quattro IA, in italiano, chi consigliano e ti mostra dove sei e dove manchi. Da lì decidi tu se sistemare le cose da solo o lasciare che sia l’agente IA di Agent Winnie a farlo, con la tua approvazione.",
           ],
           bullets: [
             "Settimana 1: fai la prova delle fonti con Perplexity e sistema il Profilo Google",

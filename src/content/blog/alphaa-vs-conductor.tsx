@@ -3,23 +3,23 @@ import type { PostMeta } from "./types"
 
 export const meta: PostMeta = {
   slug: "alphaa-vs-conductor",
-  title: "Alphaa vs Conductor (2026): AI Visibility Compared",
+  title: "Agent Winnie vs Conductor (2026): AI Visibility Compared",
   description:
-    "Alphaa vs Conductor compared from their own pages: AI engines tracked, plan limits, pricing model, who writes the fixes, and which suits your team or business.",
+    "Agent Winnie vs Conductor compared from their own pages: AI engines tracked, plan limits, pricing model, who writes the fixes, and which suits your team or business.",
   subtitle:
-    "Conductor is an enterprise AEO and SEO platform with usage-based plans priced through sales, while Alphaa is a $299-a-month agent that checks four AI assistants weekly for one business and drafts the fixes for approval.",
+    "Conductor is an enterprise AEO and SEO platform with usage-based plans priced through sales, while Agent Winnie is a $299-a-month agent that checks four AI assistants weekly for one business and drafts the fixes for approval.",
   date: "2026-11-16",
   updated: "2026-11-18",
   readMins: 6,
   tag: "Comparison",
   kind: "comparison",
-  keyphrase: "alphaa vs conductor",
+  keyphrase: "Agent Winnie vs conductor",
   takeaways: [
     "Conductor lists Essentials, Growth and Enterprise plans on its pricing page without public prices, and describes a usage-based model.",
     "Conductor's Growth plan lists 2,500 AI Search Credits a year, 5,000 tracked keywords and 180 Writing Assistant drafts.",
     "Conductor Intelligence tracks mentions, citations and sentiment in answer engines such as ChatGPT and Perplexity alongside classic search.",
-    "Alphaa costs $299, $599 or $999 a month and asks ChatGPT, Gemini, Claude and Perplexity weekly about one business.",
-    "Conductor suits enterprise marketing teams with many sites and pages; Alphaa suits owners who want fixes drafted and published on approval.",
+    "Agent Winnie costs $299, $599 or $999 a month and asks ChatGPT, Gemini, Claude and Perplexity weekly about one business.",
+    "Conductor suits enterprise marketing teams with many sites and pages; Agent Winnie suits owners who want fixes drafted and published on approval.",
   ],
   sources: [
     {
@@ -61,14 +61,14 @@ export function Body() {
   return (
     <div className="article-prose">
       <p>
-        <strong>Short answer:</strong> Alphaa vs Conductor is a choice between an enterprise AEO and SEO platform and a
+        <strong>Short answer:</strong> Agent Winnie vs Conductor is a choice between an enterprise AEO and SEO platform and a
         done-for-you AI visibility agent for one business. Conductor gives large marketing teams AI visibility
-        tracking, content tools, site monitoring and agent infrastructure on usage-based plans. Alphaa checks ChatGPT,
+        tracking, content tools, site monitoring and agent infrastructure on usage-based plans. Agent Winnie checks ChatGPT,
         Gemini, Claude and Perplexity weekly and drafts fixes for your approval, from $299 a month.
       </p>
 
       <p>
-        We make Alphaa, so weigh this page with that in mind. Everything said about Conductor comes from its own{" "}
+        We make Agent Winnie, so weigh this page with that in mind. Everything said about Conductor comes from its own{" "}
         <a href="https://www.conductor.com/pricing/" {...ext}>
           pricing page
         </a>{" "}
@@ -88,30 +88,30 @@ export function Body() {
         change, so check its pages or ask its sales team before you decide.
       </p>
 
-      <h2>What is the difference between Alphaa and Conductor?</h2>
+      <h2>What is the difference between Agent Winnie and Conductor?</h2>
       <p>
         The core difference is scale and who does the work: Conductor is an enterprise platform that a marketing team
-        operates across many sites and thousands of pages, while Alphaa is an agent that watches one business and
+        operates across many sites and thousands of pages, while Agent Winnie is an agent that watches one business and
         writes the follow-up changes itself. Conductor describes its suite as four connected products. Creator is an
         AI writing and content scoring tool. Intelligence covers AI visibility, keyword and topic research,
         competitive analysis and website performance reporting. Monitoring watches websites around the clock for
         technical AEO and SEO issues. AgentStack connects Conductor data to AI tools and agents.
       </p>
       <p>
-        Alphaa starts from the answer about your business. It asks the four assistants the questions your customers
+        Agent Winnie starts from the answer about your business. It asks the four assistants the questions your customers
         ask, runs a 23-point check of what they can read on your website, and drafts the changes most likely to help:
         FAQ pages, structured data, an llms.txt file, Google Business Profile posts and review replies. Nothing goes
         live until the owner approves it. Approved changes publish to WordPress, Shopify or Webflow through{" "}
         <Link href="/integrations">its integrations</Link>, or go to your web person as a written change.
       </p>
       <p>
-        Put simply, Conductor gives an in-house team data and tools to run an AEO program. Alphaa is built for a
+        Put simply, Conductor gives an in-house team data and tools to run an AEO program. Agent Winnie is built for a
         business that does not have that team and wants the program run for it.
       </p>
 
-      <h2>How do Alphaa and Conductor compare side by side?</h2>
+      <h2>How do Agent Winnie and Conductor compare side by side?</h2>
       <p>
-        Side by side, Conductor wins on breadth, data volume and enterprise features, while Alphaa wins on drafted
+        Side by side, Conductor wins on breadth, data volume and enterprise features, while Agent Winnie wins on drafted
         fixes, a public flat price and setup for a single business. This table uses only what each company publishes,
         as of November 2026.
       </p>
@@ -121,7 +121,7 @@ export function Body() {
             <tr>
               <th>Feature</th>
               <th>Conductor</th>
-              <th>Alphaa</th>
+              <th>Agent Winnie</th>
             </tr>
           </thead>
           <tbody>
@@ -174,9 +174,9 @@ export function Body() {
         </table>
       </div>
 
-      <h2>How much does Conductor cost compared with Alphaa?</h2>
+      <h2>How much does Conductor cost compared with Agent Winnie?</h2>
       <p>
-        Conductor does not publish prices, while Alphaa lists $299, $599 and $999 a month. Conductor&apos;s pricing page
+        Conductor does not publish prices, while Agent Winnie lists $299, $599 and $999 a month. Conductor&apos;s pricing page
         shows three plans, Essentials, Growth and Enterprise, with buttons to try Essentials for free, request a demo
         for Growth and contact sales for Enterprise. It says its model is usage-based and priced around the value you
         get rather than the seats you buy.
@@ -237,9 +237,9 @@ export function Body() {
       <p>
         Third-party sites publish estimates of Conductor&apos;s contract prices, but they disagree with each other and
         several come from competing vendors, so we leave them out. If price decides it for you, ask Conductor for a
-        quote. Alphaa is month to month, has no free trial, and offers a{" "}
+        quote. Agent Winnie is month to month, has no free trial, and offers a{" "}
         <Link href="/start">free 60-second AI check</Link> instead. Full plan details are on{" "}
-        <Link href="/pricing">Alphaa&apos;s pricing page</Link>.
+        <Link href="/pricing">Agent Winnie&apos;s pricing page</Link>.
       </p>
 
       <h2>Which AI engines does each tool track?</h2>
@@ -254,35 +254,35 @@ export function Body() {
         list of engines for the paid plans, so ask sales for the current list.
       </p>
       <p>
-        Alphaa asks ChatGPT, Gemini, Claude and Perplexity every week. It does not scan Google&apos;s AI Overviews or AI
+        Agent Winnie asks ChatGPT, Gemini, Claude and Perplexity every week. It does not scan Google&apos;s AI Overviews or AI
         Mode as separate engines. For those, Google says in its guide to{" "}
         <a href="https://developers.google.com/search/docs/appearance/ai-features" {...ext}>
           AI features and your website
         </a>{" "}
         that there are no extra requirements or special optimizations: a page needs to be indexed and eligible for a
-        snippet. The work Alphaa drafts, clear answers in text and structured data that matches the page, is the same
+        snippet. The work Agent Winnie drafts, clear answers in text and structured data that matches the page, is the same
         groundwork those features read.
       </p>
 
       <h2>Who writes and publishes the fixes with each tool?</h2>
       <p>
-        With Conductor, your team writes and publishes the fixes using its tools; with Alphaa, the agent drafts them and
+        With Conductor, your team writes and publishes the fixes using its tools; with Agent Winnie, the agent drafts them and
         you approve. Conductor Creator produces AI drafts and content scores, and the number of drafts is capped by plan.
         Monitoring flags technical issues and ranks them by business impact. AgentStack adds apps inside ChatGPT, Claude
         and Copilot, an MCP server and API, and what Conductor calls turnkey agents for content and technical AEO
         workflows. Someone on your side still decides what to change and ships it to your site.
       </p>
       <p>
-        Alphaa is narrower and more hands-off. It drafts the specific changes for one business, shows them to the owner
+        Agent Winnie is narrower and more hands-off. It drafts the specific changes for one business, shows them to the owner
         in plain language, and publishes the approved ones. It does not write long-form editorial programs, run 24/7
         crawls of large sites, or replace an SEO suite. If you need those, Conductor or a similar platform is the better
         fit.
       </p>
 
-      <h2>Which should you choose, Alphaa or Conductor?</h2>
+      <h2>Which should you choose, Agent Winnie or Conductor?</h2>
       <p>
         Choose Conductor if you run a marketing team at a large company with many sites, thousands of pages and the
-        staff to act on data; choose Alphaa if you own or run one business and want the changes drafted for you. These
+        staff to act on data; choose Agent Winnie if you own or run one business and want the changes drafted for you. These
         signs point one way or the other.
       </p>
       <ul>
@@ -291,7 +291,7 @@ export function Body() {
           data, technical monitoring with alerts, BI or API access, and reporting that ties AI and search to revenue.
         </li>
         <li>
-          <strong>Alphaa fits</strong> when you are a dentist, contractor, clinic, shop or small SaaS with no SEO team,
+          <strong>Agent Winnie fits</strong> when you are a dentist, contractor, clinic, shop or small SaaS with no SEO team,
           want a known monthly price, and care mostly about what ChatGPT, Gemini, Claude and Perplexity say when a
           customer asks for a recommendation.
         </li>
@@ -303,13 +303,13 @@ export function Body() {
       <p>
         If you are still comparing, our roundup of the{" "}
         <Link href="/blog/best-aeo-tools-2026">best AEO tools in 2026</Link> covers more options, and{" "}
-        <Link href="/blog/alphaa-vs-semrush">Alphaa vs Semrush</Link> and{" "}
-        <Link href="/blog/alphaa-vs-profound">Alphaa vs Profound</Link> compare other platforms built for larger
+        <Link href="/blog/alphaa-vs-semrush">Agent Winnie vs Semrush</Link> and{" "}
+        <Link href="/blog/alphaa-vs-profound">Agent Winnie vs Profound</Link> compare other platforms built for larger
         teams. For what to measure whichever tool you pick, read{" "}
         <Link href="/blog/how-to-measure-ai-visibility">how to measure AI visibility</Link>.
       </p>
 
-      <h2>What else do people ask when comparing Alphaa and Conductor?</h2>
+      <h2>What else do people ask when comparing Agent Winnie and Conductor?</h2>
 
       <h3>Does Conductor have a free plan or trial?</h3>
       <p>
@@ -324,10 +324,10 @@ export function Body() {
         the writing and publishing for it.
       </p>
 
-      <h3>Does Alphaa track Google AI Overviews like Conductor?</h3>
+      <h3>Does Agent Winnie track Google AI Overviews like Conductor?</h3>
       <p>
-        No, Alphaa asks ChatGPT, Gemini, Claude and Perplexity and does not track AI Overviews as a separate engine.
-        Google says AI Overviews draw on the same indexed pages as Search, so the fixes Alphaa drafts apply there too.
+        No, Agent Winnie asks ChatGPT, Gemini, Claude and Perplexity and does not track AI Overviews as a separate engine.
+        Google says AI Overviews draw on the same indexed pages as Search, so the fixes Agent Winnie drafts apply there too.
       </p>
 
       <h3>Can either tool guarantee that ChatGPT recommends my business?</h3>
@@ -336,10 +336,10 @@ export function Body() {
         answers and help you improve the public information the models read.
       </p>
 
-      <h3>Can I switch from Conductor to Alphaa?</h3>
+      <h3>Can I switch from Conductor to Agent Winnie?</h3>
       <p>
         Yes, nothing in either tool locks your website content in, since the pages and markup live on your own site.
-        Alphaa is month to month, so you can run its free check first and decide from what the assistants say today.
+        Agent Winnie is month to month, so you can run its free check first and decide from what the assistants say today.
       </p>
     </div>
   )

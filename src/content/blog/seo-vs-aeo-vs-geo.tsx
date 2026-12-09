@@ -273,7 +273,7 @@ export function Body() {
         where the gaps are.
       </p>
       <p>
-        If you want the ongoing work handled, Alphaa is an AI agent that works to get local businesses
+        If you want the ongoing work handled, Agent Winnie is an AI agent that works to get local businesses
         recommended by ChatGPT, Gemini, Claude and Perplexity. Every week it asks those four AIs your
         customers&apos; questions and reports who got named, checks 23 things AI reads on your site, and
         drafts the fixes, such as FAQ pages, structured facts and an llms.txt file, for you to approve with one

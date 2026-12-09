@@ -1,6 +1,6 @@
 // Search volume from Google's own Keyword Planner (KeywordPlanIdeaService), free, through
 // ALPHAA'S Google Ads connection: the founder's own connected Google Ads login (a comped
-// account's gads_account row), never a customer's account. Alphaa's Google Cloud project
+// account's gads_account row), never a customer's account. Agent Winnie's Google Cloud project
 // (alphaa-497512) has Basic access, which covers Keyword Planner.
 //
 // Env (optional):
@@ -36,7 +36,7 @@ async function plannerOwner(): Promise<string | null> {
   return hit?.userId ?? null
 }
 
-/** Alphaa's own Keyword Planner connection, or null when there isn't one (or it's turned off). */
+/** Agent Winnie's own Keyword Planner connection, or null when there isn't one (or it's turned off). */
 export async function plannerConnection(): Promise<PlannerConn | null> {
   if (process.env.KEYWORD_PLANNER === "0") return null
   const userId = await plannerOwner()

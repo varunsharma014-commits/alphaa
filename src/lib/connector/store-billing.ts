@@ -29,7 +29,7 @@ export function storeBilledNow(user: { stripeSubscriptionId: string | null }): S
 
 /**
  * The store this account buys its plan through, paid yet or not: a Shopify store or a Wix site
- * that installed Alphaa from its app market. Null = Stripe (our own checkout).
+ * that installed Agent Winnie from its app market. Null = Stripe (our own checkout).
  */
 export async function storeMerchant(user: U): Promise<StoreBilling | null> {
   const now = storeBilledNow(user)

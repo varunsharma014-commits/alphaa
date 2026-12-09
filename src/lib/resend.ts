@@ -7,7 +7,7 @@ import type { EmailKind } from "@/lib/email-rules"
 export const resend = new Resend(process.env.RESEND_API_KEY)
 
 /**
- * Low-level send as "Alphaa AI Agent", replies to hi@alphaa.app. Logs and swallows errors.
+ * Low-level send as "Agent Winnie", replies to hi@alphaa.app. Logs and swallows errors.
  * `kind` is required: every send goes through the shared gate (lib/email-gate.ts). A skipped send
  * returns null.
  */

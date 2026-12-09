@@ -80,8 +80,8 @@ export default function MonthlyRecapEmail({ firstName, brand, recap: r, dashboar
             <Button style={button} href={dashboardUrl}>See the full report</Button>
           </Section>
           <Section style={footer}>
-            <Text style={footerText}>You’re receiving this once a month because {brand ? `${brand} has` : "you have"} an Alphaa plan. Alphaa, your AI agent</Text>
-            <Text style={footerText}>Alphaa{foot?.address ? ` · ${foot.address}` : ""}</Text>
+            <Text style={footerText}>You’re receiving this once a month because {brand ? `${brand} has` : "you have"} an Agent Winnie plan. Agent Winnie, your AI agent</Text>
+            <Text style={footerText}>Agent Winnie{foot?.address ? ` · ${foot.address}` : ""}</Text>
             {foot?.unsubscribeUrl && <Text style={footerText}><Link href={foot.unsubscribeUrl} style={{ color: "#86868b", textDecoration: "underline" }}>Unsubscribe</Link></Text>}
           </Section>
         </Container>

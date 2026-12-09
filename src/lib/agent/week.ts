@@ -272,7 +272,7 @@ async function runWeek(userId: string, id: string, run: WeekRun, opts: { draftOn
   if (!google && growth) run.notes.push("Connect your Google listing and I’ll add 4 Google posts every week, so you show up when people nearby search for what you do.")
   if (!growth) run.notes.push("Want me to post on your social media and Google listing, reply to your reviews and email your past customers too? That’s the Pro plan.")
   else if (!hasGrowth(user)) run.notes.push("Want me to run your Google and Meta ads too? That’s the Growth plan, in early access.")
-  else run.notes.push("Your ads join the week as soon as Google and Meta approve Alphaa. I’ll tell you here when they do.")
+  else run.notes.push("Your ads join the week as soon as Google and Meta approve Agent Winnie. I’ll tell you here when they do.")
   const live = run.items.filter((i) => i.status === "published" || i.status === "scheduled").length
   const waiting = run.items.filter((i) => i.status === "ready").length
   const count = (k: WeekKind, one: string, many: string) => { const n = run.items.filter((i) => i.kind === k && i.status !== "failed").length; return n ? `${n} ${n === 1 ? one : many}` : null }

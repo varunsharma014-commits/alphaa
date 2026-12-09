@@ -72,7 +72,7 @@ async function ensureStayCoupon(): Promise<boolean> {
   } catch (e) {
     if ((e as { code?: string }).code !== "resource_missing") { console.error("[retention] coupon lookup", e); return false }
     try {
-      await stripe.coupons.create({ id: STAY_COUPON, percent_off: STAY_PERCENT, duration: "repeating", duration_in_months: STAY_MONTHS, name: `Stay with Alphaa: ${STAY_PERCENT}% off ${STAY_MONTHS} months` })
+      await stripe.coupons.create({ id: STAY_COUPON, percent_off: STAY_PERCENT, duration: "repeating", duration_in_months: STAY_MONTHS, name: `Stay with Agent Winnie: ${STAY_PERCENT}% off ${STAY_MONTHS} months` })
     } catch (err) { console.error("[retention] coupon create", err); return false }
   }
   couponReady = true

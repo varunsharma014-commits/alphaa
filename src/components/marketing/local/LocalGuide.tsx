@@ -29,9 +29,9 @@ export function guideMeta(key: LocaleKey, slug: string): Metadata {
   const g = GUIDES[key].guides.find((x) => x.slug === slug)
   if (!g) return { title: "Not found" }
   const l = MARKETS[key].copy
-  const og = `${SITE}/og?title=${encodeURIComponent(l.lang.startsWith("ar") ? "Alphaa" : g.h1)}&eyebrow=${encodeURIComponent(GUIDES[key].label)}`
+  const og = `${SITE}/og?title=${encodeURIComponent(l.lang.startsWith("ar") ? "Winnie" : g.h1)}&eyebrow=${encodeURIComponent(GUIDES[key].label)}`
   return {
-    title: { absolute: `${g.title} | Alphaa` },
+    title: { absolute: `${g.title} | Agent Winnie` },
     description: g.description,
     alternates: { canonical: guidePath(key, slug) },
     authors: [{ name: AUTHOR.name, url: `${SITE}${AUTHOR.path}` }],
@@ -43,7 +43,7 @@ export function guideMeta(key: LocaleKey, slug: string): Metadata {
 export function guideIndexMeta(key: LocaleKey): Metadata {
   const l = MARKETS[key].copy
   const label = GUIDES[key].label
-  const title = `${label} · ${l.country} | Alphaa`
+  const title = `${label} · ${l.country} | Agent Winnie`
   const description = clipDescription(`${label}: ${GUIDES[key].guides.map((g) => g.h1).join(" · ")}`)
   const og = `${SITE}/og?${new URLSearchParams({ title: `${label} · ${l.country}` }).toString()}`
   return {
@@ -108,7 +108,7 @@ export function LocalGuide({ k, slug }: { k: LocaleKey; slug: string }) {
       datePublished: g.date,
       dateModified: g.date,
       author: AUTHOR_SCHEMA,
-      publisher: { "@type": "Organization", name: "Alphaa", url: SITE, logo: { "@type": "ImageObject", url: `${SITE}/logo.png` } },
+      publisher: { "@type": "Organization", name: "Agent Winnie", url: SITE, logo: { "@type": "ImageObject", url: `${SITE}/logo.png` } },
       mainEntityOfPage: url,
       abstract: g.answer,
     },

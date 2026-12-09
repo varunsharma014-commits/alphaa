@@ -9,7 +9,7 @@
 //            only a publisher, an admin or the owner makes it go live.
 // creator    create and edit drafts, send them for review. Can't approve or publish.
 //
-// Autopilot only covers work Alphaa makes itself. Anything a creator or reviewer sends on goes
+// Autopilot only covers work Agent Winnie makes itself. Anything a creator or reviewer sends on goes
 // through review, whatever the Autopilot switch says (lib/team/review.ts).
 
 /** MockActivity type for "sent for review" / "approved, waiting for a publisher" (lib/team/review.ts). */
@@ -27,7 +27,7 @@ export const ACTIONS = [
   "publish", // publish, schedule, move on the calendar, send an email campaign, undo a publish
   "settings", // Your rules: business details, voice, brand rules, locations, questions, setup
   "connect", // connect or disconnect Google, the website, social, Canva, Drive, ad accounts, tracking
-  "autopilot", // change what Alphaa does without asking (only once the owner accepted the declaration)
+  "autopilot", // change what Agent Winnie does without asking (only once the owner accepted the declaration)
   "autopilot_consent", // accept the Autopilot declaration (legal): owner only
   "ads", // build, launch, pause, tune or budget ads (spends money)
   "billing", // plan, checkout, billing portal, credits, extra brands

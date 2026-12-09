@@ -116,7 +116,7 @@ Could you add the code below to ${user.businessName?.trim() || "our"} website? I
 
 It's standard schema.org structured data. It tells Google and AI assistants like ChatGPT, Claude and Perplexity about our business. It doesn't change how the site looks.
 
-${blocks.length ? blocks.filter((b) => b.where.startsWith("Goes in")).map((b) => b.code).join("\n\n") : "(The code is in our Alphaa account.)"}
+${blocks.length ? blocks.filter((b) => b.where.startsWith("Goes in")).map((b) => b.code).join("\n\n") : "(The code is in our Agent Winnie account.)"}
 
 Thank you!`
   const mailtoHref = `mailto:?subject=${encodeURIComponent(`Please add this code to our website${user.businessName ? ` (${user.businessName})` : ""}`)}&body=${encodeURIComponent(mailBody)}`

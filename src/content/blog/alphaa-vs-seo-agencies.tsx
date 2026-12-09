@@ -3,23 +3,23 @@ import type { PostMeta } from "./types"
 
 export const meta: PostMeta = {
   slug: "alphaa-vs-seo-agencies",
-  title: "Alphaa vs SEO Agencies: What $2,000 a Month Buys",
+  title: "Agent Winnie vs SEO Agencies: What $2,000 a Month Buys",
   description:
-    "A candid comparison for dentists, plumbers and lawyers choosing between a $2,000 monthly SEO retainer and Alphaa, including when an agency still wins.",
+    "A candid comparison for dentists, plumbers and lawyers choosing between a $2,000 monthly SEO retainer and Agent Winnie, including when an agency still wins.",
   subtitle:
-    "A $2,000 retainer buys human strategy and slow manual execution, while Alphaa buys continuous monitoring and automated fixes for a fraction of the price.",
+    "A $2,000 retainer buys human strategy and slow manual execution, while Agent Winnie buys continuous monitoring and automated fixes for a fraction of the price.",
   date: "2026-09-25",
   updated: "2026-11-18",
   readMins: 7,
   tag: "Comparison",
   kind: "comparison",
-  keyphrase: "alphaa vs seo agencies",
+  keyphrase: "Agent Winnie vs seo agencies",
   takeaways: [
     "A $2,000 retainer mostly pays for a few hours of specialist time each month: an account manager.",
     "Most traditional retainers don’t check whether ChatGPT, Gemini, Claude or Perplexity actually name your business when customers ask for a recommendation.",
-    "Alphaa is an AI agent that works to get your business recommended by ChatGPT.",
+    "Agent Winnie is an AI agent that works to get your business recommended by ChatGPT.",
     "Good agencies are still better at work that needs human judgment and relationships: building links from real publications.",
-    "Neither an agency nor Alphaa can honestly promise a timeline, and you should be wary of anyone who does.",
+    "Neither an agency nor Agent Winnie can honestly promise a timeline, and you should be wary of anyone who does.",
   ],
   sources: [
     { title: "Google Search Essentials (formerly Webmaster Guidelines)", publisher: "Google Search Central", url: "https://developers.google.com/search/docs/essentials" },
@@ -34,7 +34,7 @@ export function Body() {
       <p>
         <strong>Short answer:</strong> A typical local SEO agency retainer of around $2,000 a month buys human
         time aimed mostly at Google&apos;s blue links: technical fixes, content, links and a monthly report.
-        Alphaa costs $299 to $999 a month and focuses on getting you named by ChatGPT, Gemini, Claude and
+        Agent Winnie costs $299 to $999 a month and focuses on getting you named by ChatGPT, Gemini, Claude and
         Perplexity. Many owners need one, not both. Which one depends on where your customers now ask.
       </p>
 
@@ -91,9 +91,9 @@ export function Body() {
         <li>FAQ pages that match the exact questions people ask AI.</li>
       </ul>
 
-      <h2>What does Alphaa do instead, and who does the work?</h2>
+      <h2>What does Agent Winnie do instead, and who does the work?</h2>
       <p>
-        Alphaa is an AI agent that works to get your business recommended by ChatGPT, Gemini, Claude and
+        Agent Winnie is an AI agent that works to get your business recommended by ChatGPT, Gemini, Claude and
         Perplexity, and it does most of the work itself. Each week it asks those four AIs the questions your
         customers ask, reports who got named, and fixes what it finds on your site. You approve anything public
         with one tap.
@@ -110,9 +110,9 @@ export function Body() {
         <li>Sends a short, plain-English note every week instead of a 30-slide report.</li>
       </ul>
 
-      <h2>How do Alphaa and an SEO agency compare side by side?</h2>
+      <h2>How do Agent Winnie and an SEO agency compare side by side?</h2>
       <p>
-        Side by side, an agency sells human hours aimed at Google rankings on a longer commitment, while Alphaa
+        Side by side, an agency sells human hours aimed at Google rankings on a longer commitment, while Agent Winnie
         sells an always-on agent aimed at AI answers, month to month. The table below keeps the agency column
         general, because agencies vary widely. Check your own contract for the details.
       </p>
@@ -122,7 +122,7 @@ export function Body() {
             <tr>
               <th></th>
               <th>Typical local SEO agency</th>
-              <th>Alphaa</th>
+              <th>Agent Winnie</th>
             </tr>
           </thead>
           <tbody>
@@ -159,7 +159,7 @@ export function Body() {
             <tr>
               <td>Link building, site builds, ads</td>
               <td>Often included or available</td>
-              <td>Not what Alphaa does</td>
+              <td>Not what Agent Winnie does</td>
             </tr>
             <tr>
               <td>Guarantees</td>
@@ -170,16 +170,16 @@ export function Body() {
         </table>
       </div>
 
-      <h2>What do good SEO agencies still do better than Alphaa?</h2>
+      <h2>What do good SEO agencies still do better than Agent Winnie?</h2>
       <p>
         Good agencies are still better at work that needs human judgment and relationships: building links from
         real publications, designing and building a new website, running Google Ads, and shaping a broader
-        marketing strategy. Alphaa doesn&apos;t build websites from scratch, manage ad spend or pitch
+        marketing strategy. Agent Winnie doesn&apos;t build websites from scratch, manage ad spend or pitch
         journalists. If you need those things, an agency is the right hire.
       </p>
       <p>
         It is also fair to say that a strong agency with real technical skill will fix many of the same site
-        problems Alphaa flags, because good SEO and good AI visibility overlap. The difference is mostly focus,
+        problems Agent Winnie flags, because good SEO and good AI visibility overlap. The difference is mostly focus,
         price and how you see the results.
       </p>
       <ul>
@@ -190,7 +190,7 @@ export function Body() {
 
       <h2>How fast will I see results with each option?</h2>
       <p>
-        Neither an agency nor Alphaa can honestly promise a timeline, and you should be wary of anyone who
+        Neither an agency nor Agent Winnie can honestly promise a timeline, and you should be wary of anyone who
         does. Google itself states that{" "}
         <a
           href="https://developers.google.com/search/docs/fundamentals/do-i-need-seo"
@@ -202,17 +202,17 @@ export function Body() {
         , and the same honesty applies to AI answers.
       </p>
       <p>
-        With Alphaa, changes to your Google Business Profile can show within days. Changes in what AI assistants
-        say usually take weeks, because they re-read the web on their own schedule. Alphaa does not guarantee
+        With Agent Winnie, changes to your Google Business Profile can show within days. Changes in what AI assistants
+        say usually take weeks, because they re-read the web on their own schedule. Agent Winnie does not guarantee
         rankings or timelines. What it does give you is a weekly record of who got named, so you can see the
         trend instead of taking it on faith. For more on realistic expectations, read{" "}
         <Link href="/blog/how-long-does-aeo-take">how long AEO takes</Link>.
       </p>
 
-      <h2>Is it cheaper to switch from an SEO agency to Alphaa?</h2>
+      <h2>Is it cheaper to switch from an SEO agency to Agent Winnie?</h2>
       <p>
         Yes, on price alone: at around $2,000 a month, an agency costs roughly four to twenty times more than
-        Alphaa&apos;s $299 to $999 plans. But cheaper only matters if it does the job you need, so compare the work,
+        Agent Winnie&apos;s $299 to $999 plans. But cheaper only matters if it does the job you need, so compare the work,
         not just the invoice.
       </p>
       <p>
@@ -220,12 +220,12 @@ export function Body() {
         choosing what to pay for. If your agency&apos;s main output is a monthly ranking report, a few blog posts
         and some links, ask whether that money would work harder aimed at the place your customers now ask
         first. If your agency is building your site or running ads that bring in patients and jobs, that work
-        has real value that Alphaa doesn&apos;t replace.
+        has real value that Agent Winnie doesn&apos;t replace.
       </p>
       <ul>
         <li><strong>Agency only:</strong> makes sense for heavy site builds, ads and link work.</li>
-        <li><strong>Alphaa only:</strong> makes sense if your site is fine and you mainly want to be named in AI answers.</li>
-        <li><strong>Both:</strong> some owners keep a smaller agency scope for ads or links and use Alphaa for AI visibility.</li>
+        <li><strong>Agent Winnie only:</strong> makes sense if your site is fine and you mainly want to be named in AI answers.</li>
+        <li><strong>Both:</strong> some owners keep a smaller agency scope for ads or links and use Agent Winnie for AI visibility.</li>
       </ul>
       <p>
         For a full breakdown of what AI visibility work costs across options, see{" "}
@@ -247,9 +247,9 @@ export function Body() {
         assistants say about you. Vague answers to all three are the signal.
       </p>
 
-      <h3>Can I use both an agency and Alphaa?</h3>
+      <h3>Can I use both an agency and Agent Winnie?</h3>
       <p>
-        Yes, and it is common. Agencies tend to focus on content and links while Alphaa handles the monitoring
+        Yes, and it is common. Agencies tend to focus on content and links while Agent Winnie handles the monitoring
         and the mechanical fixes, so the overlap is smaller than it looks.
       </p>
 
@@ -259,7 +259,7 @@ export function Body() {
         on your site, not to who is paying the invoice.
       </p>
 
-      <h2>How should I decide between my SEO agency and Alphaa?</h2>
+      <h2>How should I decide between my SEO agency and Agent Winnie?</h2>
       <p>
         Decide by checking one thing first: when a customer asks ChatGPT, Gemini, Claude or Perplexity for a
         business like yours in your town, are you named? If you are, and your agency is delivering visible work,

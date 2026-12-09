@@ -95,11 +95,11 @@ export type CardStyle = (typeof CARD_STYLES)[number]
 export const CARD_STYLE_NAME: Record<CardStyle, string> = { minimal: "Minimal light", editorial: "Editorial dark", gradient: "Bold gradient", warm: "Warm" }
 
 /**
- * Alphaa's own style (alphaa.app's posts only, never offered to customers): the site's pastel
- * service blocks (v3.css tones), ink type, the orb + "alphaa" footer. Replaced black & white
+ * Agent Winnie's own style (alphaa.app's posts only, never offered to customers): the site's pastel
+ * service blocks (v3.css tones), ink type, the orb + "Agent Winnie" footer. Replaced black & white
  * `mono` on 2026-11-26. The tone is picked from the headline, so a post keeps its colour.
  */
-export const HOUSE_STYLE = "alphaa" as const
+export const HOUSE_STYLE = "Agent Winnie" as const
 const HOUSE_TONES = [
   { bg: "#fff0f4", soft: "#ffd6e2", accent: "#e8457a", n1: "#ffedb3", n2: "#e1d4ff" }, // Social media
   { bg: "#eef4ff", soft: "#d4e3ff", accent: "#2f6fde", n1: "#e1d4ff", n2: "#c9efd8" }, // Ads
@@ -112,7 +112,7 @@ const isHouse = (websiteUrl: string | null | undefined) => /(^|\.)alphaa\.app$/i
 
 /** Draws the card and saves it. Null when the headline uses letters the font can't draw. */
 export async function renderSocialCard(userId: string, input: CardInput): Promise<{ id: string; url: string } | null> {
-  // The owner's saved style; alphaa.app's own posts always use Alphaa's house style (brand rule).
+  // The owner's saved style; alphaa.app's own posts always use Agent Winnie's house style (brand rule).
   const [u, st] = await Promise.all([
     db.user.findUnique({ where: { id: userId }, select: { websiteUrl: true } }),
     db.mockActivity.findFirst({ where: { userId, type: "agent_settings" }, orderBy: { createdAt: "desc" }, select: { metadata: true } }),
@@ -143,7 +143,7 @@ export type CardInput = {
   /** Optional second line under the headline (short). */
   subline?: string | null
   style?: CardStyle
-  /** Alphaa's own house style (alphaa.app's posts): overrides `style`. */
+  /** Agent Winnie's own house style (alphaa.app's posts): overrides `style`. */
   house?: boolean
 }
 
@@ -261,9 +261,9 @@ async function cardSvg(input: CardInput, format: ImageFormat = "square"): Promis
   const icon = !tone && !logo && input.brand?.logos?.icon ? await logoData(input.brand.logos.icon) : null
   const fy = footerTop + footerH / 2 + 2
   if (tone) {
-    // Alphaa's mark: the orb + the "alphaa" wordmark, as on the site header.
+    // Agent Winnie's mark: the orb + the "Agent Winnie" wordmark, as on the site header.
     parts.push(orbShapes(M + 26, fy, 26))
-    parts.push(pathFor(f.bold, "alphaa", M + 70, fy + 14, 42, P.ink, -0.03))
+    parts.push(pathFor(f.bold, "Agent Winnie", M + 70, fy + 14, 42, P.ink, -0.03))
   } else if (logo) {
     const h = 64, w = Math.min(320, (logo.w / logo.h) * h)
     const needTile = variant ? false : P.tile === "light" ? logo.light : P.tile === "dark" ? !logo.light : true

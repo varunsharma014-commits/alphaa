@@ -287,9 +287,9 @@ export function Body() {
         <Link href="/blog/eeat-author-bios-ai-search">E-E-A-T and author bios for AI search</Link>.
       </p>
 
-      <h2>How does Alphaa help with case study pages?</h2>
+      <h2>How does Agent Winnie help with case study pages?</h2>
       <p>
-        Alphaa helps by showing which customer questions AI assistants answer with a competitor instead of you, and by
+        Agent Winnie helps by showing which customer questions AI assistants answer with a competitor instead of you, and by
         drafting the pages that fill those gaps for your approval. It asks ChatGPT, Gemini, Claude and Perplexity what
         they say about your business every week and runs a 23-point check of your site. When the gap is missing proof
         for a service, it can draft the page structure and questions for you to fill with your real client details.

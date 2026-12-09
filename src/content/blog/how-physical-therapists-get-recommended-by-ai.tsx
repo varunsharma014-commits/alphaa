@@ -37,7 +37,7 @@ export function Body() {
     <div className="article-prose">
       <p>
         <em>
-          By the Alphaa team. We build an AI agent that checks what ChatGPT, Gemini, Claude and Perplexity say about
+          By the Agent Winnie team. We build an AI agent that checks what ChatGPT, Gemini, Claude and Perplexity say about
           local businesses. Last updated 27 October 2026.
         </em>
       </p>

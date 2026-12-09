@@ -42,7 +42,7 @@ export default async function IntegrationPage({ params }: { params: Promise<{ sl
       url,
       dateModified: INTEGRATIONS_CHECKED,
       abstract: i.tldr,
-      publisher: { "@type": "Organization", name: "Alphaa", url: BASE },
+      publisher: { "@type": "Organization", name: "Agent Winnie", url: BASE },
     },
     {
       "@context": "https://schema.org",
@@ -114,11 +114,11 @@ export default async function IntegrationPage({ params }: { params: Promise<{ sl
           <h2 className="v3-h2">{soon ? "The access I ask for." : "The access I ask for, and why."}</h2>
           <div className="v3-table">
             <table>
-              <caption className="sr-only">Permissions Alphaa asks for on {i.name}</caption>
+              <caption className="sr-only">Permissions Agent Winnie asks for on {i.name}</caption>
               <thead>
                 <tr>
                   <th scope="col">Permission</th>
-                  <th scope="col">Why Alphaa needs it</th>
+                  <th scope="col">Why Agent Winnie needs it</th>
                 </tr>
               </thead>
               <tbody>
@@ -145,7 +145,7 @@ export default async function IntegrationPage({ params }: { params: Promise<{ sl
             ))}
           </div>
           <p className="v3-fine">
-            How Alphaa stores what it needs to connect: see our <Link href="/privacy">privacy policy</Link>. Other platforms: we email your web person the exact change.
+            How Agent Winnie stores what it needs to connect: see our <Link href="/privacy">privacy policy</Link>. Other platforms: we email your web person the exact change.
           </p>
         </Section>
 

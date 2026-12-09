@@ -190,11 +190,11 @@ export function Body() {
         swing a lot from week to week.
       </p>
       <p>
-        That gap is why we built Alphaa as an agent rather than a tracker. It asks ChatGPT, Gemini, Claude and
+        That gap is why we built Agent Winnie as an agent rather than a tracker. It asks ChatGPT, Gemini, Claude and
         Perplexity your customers&apos; questions every week, then drafts the fixes, such as FAQ pages and
         structured data, for the owner to approve before publishing to WordPress, Shopify or Webflow. Plans start at
         $299 a month. For how it compares with a pure tracker, see{" "}
-        <Link href="/blog/alphaa-vs-llmrefs">Alphaa vs LLMrefs</Link>, or run the{" "}
+        <Link href="/blog/alphaa-vs-llmrefs">Agent Winnie vs LLMrefs</Link>, or run the{" "}
         <Link href="/start">free 60-second AI check</Link> to see your own answers.
       </p>
 

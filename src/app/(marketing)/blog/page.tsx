@@ -32,7 +32,7 @@ export default function BlogIndexPage() {
       <Frame top>
         <Section center>
           <p className="v3-kicker">
-            The alphaa blog
+            The Agent Winnie blog
           </p>
           <h1 className="v3-h1 v3-h1--md">
             More customers, less{" "}

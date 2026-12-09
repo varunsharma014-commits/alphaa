@@ -102,7 +102,7 @@ export const guides: MarketGuides = {
           paragraphs: [
             "The only way to know where you stand is to ask. Open ChatGPT, Gemini, Claude and Perplexity and type the question a real customer would type, with the area and the detail they care about. People in the UAE tend to ask long, specific questions: 'Which pediatric dentist in Mirdif is good with nervous kids and takes Daman insurance?' or 'Who is a reliable AC maintenance company in Sharjah that can come today?'",
             "Ask in English and in Arabic, and note who gets named, what reasons the AI gives and which sources it cites. If a competitor is named, look at what they have that you lack: newer reviews, a page on that exact service, a platform you skipped. That gap is your to-do list. Repeat the questions every few weeks, because answers change.",
-            "If you would rather not run these checks by hand, Alphaa's free check at alphaa.app/ae asks all four AIs your customers' question in about 60 seconds and shows you the real answers. Alphaa is an AI agent that then keeps checking every week and does the fixes for you to approve, but everything in this guide works on its own if you prefer to do it yourself.",
+            "If you would rather not run these checks by hand, Agent Winnie's free check at alphaa.app/ae asks all four AIs your customers' question in about 60 seconds and shows you the real answers. Agent Winnie is an AI agent that then keeps checking every week and does the fixes for you to approve, but everything in this guide works on its own if you prefer to do it yourself.",
           ],
         },
         {
@@ -268,7 +268,7 @@ export const guides: MarketGuides = {
             "Compare name, area, phone number, hours and website link against your master record.",
             "Close duplicates and old branches, and update photos and services.",
             "Ask ChatGPT, Gemini, Claude and Perplexity your customers' question and note which sources they cite for your competitors; those are the sites to fix next.",
-            "If you want this done for you, Alphaa's AI agent checks the four AIs every week and drafts the fixes for your approval, or you can start with the free check at alphaa.app/ae.",
+            "If you want this done for you, Agent Winnie's AI agent checks the four AIs every week and drafts the fixes for your approval, or you can start with the free check at alphaa.app/ae.",
           ],
         },
       ],

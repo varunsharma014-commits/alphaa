@@ -61,12 +61,12 @@ export async function POST(req: NextRequest) {
             user.id,
             "concierge_paid",
             "White-glove setup booked",
-            "A real person from alphaa will install your code within 2 business days.",
+            "A real person from Agent Winnie will install your code within 2 business days.",
             { checkoutSessionId: sub.id }
           )
           try {
             await resend.emails.send({
-              from: fromAs("Alphaa"),
+              from: fromAs("Agent Winnie"),
               to: SUPPORT_EMAIL,
               subject: `💰 Setup PAID — ${user.businessName || user.email}`,
               text: `${user.businessName || "Unknown business"} (${user.email}) paid the setup fee.\n\nSLA: Install and verify within 2 business days.\nWebsite: ${user.websiteUrl || "not set"}\nIntake details: the "concierge_request" activity for user ${user.id} (or the earlier intake email).`,
@@ -185,13 +185,13 @@ async function flagFirstMarketCustomer(customerId: string, market: string | unde
     await logActivity(user.id, "market_customer", "New customer", `Signed up through the ${MARKET_NAMES[market]} page.`, { market })
     if (seen > 0) return
     await resend.emails.send({
-      from: fromAs("Alphaa"),
+      from: fromAs("Agent Winnie"),
       to: SUPPORT_EMAIL,
       subject: `🌍 First paying customer in ${MARKET_NAMES[market]}: time to translate`,
       text:
         `${user.businessName || user.email} (${user.email}) just became the first paying customer through alphaa.app/${market === "ar" ? "ae/ar" : market}.\n\n` +
         `Reminder you asked for (2026-10-30): now translate the scan report, the weekly briefing and the customer emails for ${MARKET_NAMES[market]}. ` +
-        `Until then this customer gets them in English.\n\nAsk Claude: "translate Alphaa's report, briefing and emails for ${MARKET_NAMES[market]}".`,
+        `Until then this customer gets them in English.\n\nAsk Claude: "translate Agent Winnie's report, briefing and emails for ${MARKET_NAMES[market]}".`,
     })
     await noteInternal(SUPPORT_EMAIL, `First paying customer in ${MARKET_NAMES[market]}`) // a notice to us, once per market
   } catch (e) {

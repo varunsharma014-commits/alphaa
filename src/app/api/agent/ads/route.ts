@@ -139,7 +139,7 @@ export async function POST(req: Request) {
         }
         await removeGadsAccount(user.id)
         forgetToken(user.id)
-        return reply("Disconnected. Your campaign stays in your Google Ads account as it is; I won’t touch it again. You can also remove Alphaa’s access in your Google account settings.")
+        return reply("Disconnected. Your campaign stays in your Google Ads account as it is; I won’t touch it again. You can also remove Agent Winnie’s access in your Google account settings.")
       }
     }
   } catch (err) {

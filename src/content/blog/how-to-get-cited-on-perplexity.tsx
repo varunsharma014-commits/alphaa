@@ -199,7 +199,7 @@ export function Body() {
 
       <hr />
       <p>
-        <strong>Not sure whether Perplexity and the other AI engines cite you today?</strong> Alphaa
+        <strong>Not sure whether Perplexity and the other AI engines cite you today?</strong> Agent Winnie
         checks how the major answer engines see your business, finds the gaps in your signals, and
         shows you what to fix first.{" "}
         <Link href="/start">Run the free AI check →</Link>

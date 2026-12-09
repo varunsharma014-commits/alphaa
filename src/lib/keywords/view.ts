@@ -161,7 +161,7 @@ async function rememberIdeas(userId: string, ideas: string[]) {
   await db.mockActivity.update({ where: { id: row.id }, data: { metadata: { ...(row.metadata as object), ideas: ideas.slice(0, 25), ideasAt: new Date().toISOString() } } })
 }
 
-/** Edit distance, capped: enough to tell "alpha" or "alphaa app" from "alphaa". */
+/** Edit distance, capped: enough to tell "alpha" or "Agent Winnie app" from "Agent Winnie". */
 function near(a: string, b: string, max: number): boolean {
   if (Math.abs(a.length - b.length) > max) return false
   let prev = Array.from({ length: b.length + 1 }, (_, i) => i)
@@ -174,7 +174,7 @@ function near(a: string, b: string, max: number): boolean {
   return prev[b.length] <= max
 }
 
-/** The business's own name and domain, letters only ("alphaa"), for spotting searches for it. */
+/** The business's own name and domain, letters only ("Agent Winnie"), for spotting searches for it. */
 export function brandKeys(user: Pick<User, "businessName" | "websiteUrl">): string[] {
   const out = new Set<string>()
   const name = (user.businessName ?? "").toLowerCase().replace(/[^a-z0-9]/g, "")

@@ -3,23 +3,23 @@ import type { PostMeta } from "./types"
 
 export const meta: PostMeta = {
   slug: "alphaa-vs-moz",
-  title: "Alphaa vs Moz Pro (2026): AI Visibility Tools Compared",
+  title: "Agent Winnie vs Moz Pro (2026): AI Visibility Tools Compared",
   description:
-    "Alphaa vs Moz Pro from their own pages: AI engines tracked, prompts per plan, SEO data, Moz Local, pricing from $99 and $299, and which owner each one fits.",
+    "Agent Winnie vs Moz Pro from their own pages: AI engines tracked, prompts per plan, SEO data, Moz Local, pricing from $99 and $299, and which owner each one fits.",
   subtitle:
-    "Moz Pro is an SEO toolkit from $99 a month that now tracks 150 to 600 prompts weekly in GPT, Gemini and Google AI Mode, while Alphaa is a $299-a-month agent that checks four AI assistants weekly for one business and drafts the fixes for approval.",
+    "Moz Pro is an SEO toolkit from $99 a month that now tracks 150 to 600 prompts weekly in GPT, Gemini and Google AI Mode, while Agent Winnie is a $299-a-month agent that checks four AI assistants weekly for one business and drafts the fixes for approval.",
   date: "2026-11-19",
   updated: "2026-11-19",
   readMins: 6,
   tag: "Comparison",
   kind: "comparison",
-  keyphrase: "alphaa vs moz",
+  keyphrase: "Agent Winnie vs moz",
   takeaways: [
     "Moz Pro Standard costs $99 a month, or $79 a month billed yearly, and includes 150 tracked AI prompts, as of November 2026.",
     "Every Moz Pro plan tracks prompts weekly in three AI models: GPT, Gemini and Google AI Mode.",
-    "Moz Pro adds keyword research, rank tracking, site crawls and backlink data that Alphaa does not try to replace.",
-    "Alphaa costs $299, $599 or $999 a month and asks ChatGPT, Gemini, Claude and Perplexity weekly about one business.",
-    "Moz suits marketers who want data and do the work; Alphaa suits owners who want the fixes written and approved.",
+    "Moz Pro adds keyword research, rank tracking, site crawls and backlink data that Agent Winnie does not try to replace.",
+    "Agent Winnie costs $299, $599 or $999 a month and asks ChatGPT, Gemini, Claude and Perplexity weekly about one business.",
+    "Moz suits marketers who want data and do the work; Agent Winnie suits owners who want the fixes written and approved.",
   ],
   sources: [
     { title: "Moz Pro Pricing - Moz", publisher: "Moz", url: "https://moz.com/products/pro/pricing" },
@@ -39,14 +39,14 @@ export function Body() {
   return (
     <div className="article-prose">
       <p>
-        <strong>Short answer:</strong> Alphaa vs Moz comes down to data versus done-for-you. Moz Pro is an SEO toolkit
-        from $99 a month that also tracks 150 to 600 prompts weekly in GPT, Gemini and Google AI Mode. Alphaa is a
+        <strong>Short answer:</strong> Agent Winnie vs Moz comes down to data versus done-for-you. Moz Pro is an SEO toolkit
+        from $99 a month that also tracks 150 to 600 prompts weekly in GPT, Gemini and Google AI Mode. Agent Winnie is a
         $299-a-month agent that checks ChatGPT, Gemini, Claude and Perplexity weekly for one business and drafts fixes
         for approval.
       </p>
 
       <p>
-        We make Alphaa, so read this with that in mind. Everything said about Moz comes from its own{" "}
+        We make Agent Winnie, so read this with that in mind. Everything said about Moz comes from its own{" "}
         <a href="https://moz.com/products/pro/pricing" {...ext}>
           Moz Pro pricing page
         </a>
@@ -62,23 +62,23 @@ export function Body() {
         something open, we say so rather than guess.
       </p>
 
-      <h2>What is the difference between Alphaa and Moz?</h2>
+      <h2>What is the difference between Agent Winnie and Moz?</h2>
       <p>
-        The main difference is that Moz Pro gives a marketer SEO and AI visibility data to act on, while Alphaa is an
+        The main difference is that Moz Pro gives a marketer SEO and AI visibility data to act on, while Agent Winnie is an
         agent that turns what AI assistants say about one business into specific changes and drafts them. Moz Pro is a
         long-running SEO suite with keyword research, rank tracking, site crawls and backlink data. In 2026 it added AI
         visibility dashboards, tracked prompts, AI citations data, AI sentiment analysis and AI content briefs to its
         main plans.
       </p>
       <p>
-        Alphaa starts from one business&apos;s point of view. Each week it asks the four assistants the questions your
+        Agent Winnie starts from one business&apos;s point of view. Each week it asks the four assistants the questions your
         customers ask, runs a 23-point check of what they can read on your site, and writes the changes most likely to
         help: FAQ answers, structured data, an llms.txt file, service pages, Google Business Profile posts and review
         replies. Nothing goes live until the owner approves it. Approved changes publish to WordPress, Shopify or
         Webflow through <Link href="/integrations">its integrations</Link>, or go to your web person as a written change.
       </p>
 
-      <h2>How do Alphaa and Moz Pro compare side by side?</h2>
+      <h2>How do Agent Winnie and Moz Pro compare side by side?</h2>
       <p>
         Side by side, the two overlap on weekly AI prompt tracking and differ on engines, SEO depth and who does the
         work. The table uses Moz&apos;s published monthly prices and limits as of November 2026.
@@ -89,7 +89,7 @@ export function Body() {
             <tr>
               <th>Feature</th>
               <th>Moz Pro</th>
-              <th>Alphaa</th>
+              <th>Agent Winnie</th>
             </tr>
           </thead>
           <tbody>
@@ -142,7 +142,7 @@ export function Body() {
         </table>
       </div>
 
-      <h2>How much does Moz Pro cost compared with Alphaa?</h2>
+      <h2>How much does Moz Pro cost compared with Agent Winnie?</h2>
       <p>
         Moz Pro costs $99, $179 or $299 a month for Standard, Medium and Large, or $79, $143 and $239 a month billed
         yearly, as of November 2026. Its pricing page also mentions a $49-a-month entry plan for individuals managing a
@@ -193,7 +193,7 @@ export function Body() {
         also notes that overages are not included. Moz offers a free trial of Moz Pro.
       </p>
       <p>
-        Alphaa is $299 a month for Starter, $599 for Pro and $999 for Growth (early access), month to month, with all
+        Agent Winnie is $299 a month for Starter, $599 for Pro and $999 for Growth (early access), month to month, with all
         four assistants checked weekly on every plan. There is no free trial; the{" "}
         <Link href="/start">free 60-second AI check</Link> shows what the assistants say about you before you pay. Full
         plan details are on the <Link href="/pricing">pricing page</Link>.
@@ -202,8 +202,8 @@ export function Body() {
       <h2>Which AI engines does each tool track?</h2>
       <p>
         Moz Pro tracks three AI models on every plan, which its pricing page lists as GPT, Gemini and Google AI Mode,
-        while Alphaa asks ChatGPT, Gemini, Claude and Perplexity. The overlap is ChatGPT and Gemini. Moz covers Google
-        AI Mode, which matters if you care about Google&apos;s AI search results; Alphaa covers Claude and Perplexity,
+        while Agent Winnie asks ChatGPT, Gemini, Claude and Perplexity. The overlap is ChatGPT and Gemini. Moz covers Google
+        AI Mode, which matters if you care about Google&apos;s AI search results; Agent Winnie covers Claude and Perplexity,
         which Moz&apos;s plan tables do not list.
       </p>
       <p>
@@ -213,9 +213,9 @@ export function Body() {
         engines changes what a score means.
       </p>
 
-      <h2>What does Moz Pro do that Alphaa does not?</h2>
+      <h2>What does Moz Pro do that Agent Winnie does not?</h2>
       <p>
-        Moz Pro does classic SEO research that Alphaa does not attempt: keyword research, rank tracking for hundreds or
+        Moz Pro does classic SEO research that Agent Winnie does not attempt: keyword research, rank tracking for hundreds or
         thousands of keywords, site crawls, backlink analysis and competitive research. Its AI Visibility page also
         shows which pages and sites are referenced in AI answers to your tracked prompts, benchmarks your AI presence
         against competitors and charts how early your brand appears in responses.
@@ -227,10 +227,10 @@ export function Body() {
         responding and social posting.
       </p>
 
-      <h2>What does Alphaa do that Moz Pro does not?</h2>
+      <h2>What does Agent Winnie do that Moz Pro does not?</h2>
       <p>
-        Alphaa writes and publishes the fixes rather than handing over data, which is the main thing Moz Pro does not
-        do. Moz&apos;s AI content briefs help a writer plan a page; Alphaa drafts the page, the FAQ answers, the schema
+        Agent Winnie writes and publishes the fixes rather than handing over data, which is the main thing Moz Pro does not
+        do. Moz&apos;s AI content briefs help a writer plan a page; Agent Winnie drafts the page, the FAQ answers, the schema
         and the Google Business Profile posts, and publishes them after you approve.
       </p>
       <ul>
@@ -249,16 +249,16 @@ export function Body() {
         </li>
       </ul>
       <p>
-        Alphaa does not replace a keyword database or a backlink tool. If you need those, Moz, Semrush or Ahrefs is the
+        Agent Winnie does not replace a keyword database or a backlink tool. If you need those, Moz, Semrush or Ahrefs is the
         right category; see{" "}
-        <Link href="/blog/alphaa-vs-semrush">Alphaa vs Semrush</Link> and{" "}
-        <Link href="/blog/alphaa-vs-ahrefs">Alphaa vs Ahrefs</Link> for those comparisons.
+        <Link href="/blog/alphaa-vs-semrush">Agent Winnie vs Semrush</Link> and{" "}
+        <Link href="/blog/alphaa-vs-ahrefs">Agent Winnie vs Ahrefs</Link> for those comparisons.
       </p>
 
-      <h2>Who should choose Moz Pro and who should choose Alphaa?</h2>
+      <h2>Who should choose Moz Pro and who should choose Agent Winnie?</h2>
       <p>
         Choose Moz Pro if you are a marketer or agency who wants SEO and AI visibility data in one place and has the
-        time to act on it; choose Alphaa if you own a business and want the changes written for you.
+        time to act on it; choose Agent Winnie if you own a business and want the changes written for you.
       </p>
       <div className="table-wrap">
         <table>
@@ -282,18 +282,18 @@ export function Body() {
             </tr>
             <tr>
               <td>A local business owner without a marketer</td>
-              <td>Alphaa</td>
+              <td>Agent Winnie</td>
               <td>Fixes drafted and published after approval</td>
             </tr>
             <tr>
               <td>A business whose customers use Claude or Perplexity</td>
-              <td>Alphaa</td>
+              <td>Agent Winnie</td>
               <td>Both checked weekly</td>
             </tr>
             <tr>
               <td>A team that wants both research and execution</td>
               <td>Either, or both</td>
-              <td>Moz for research, Alphaa for the weekly AI fixes</td>
+              <td>Moz for research, Agent Winnie for the weekly AI fixes</td>
             </tr>
           </tbody>
         </table>
@@ -305,7 +305,7 @@ export function Body() {
         tools share.
       </p>
 
-      <h2>What else do people ask about Alphaa and Moz?</h2>
+      <h2>What else do people ask about Agent Winnie and Moz?</h2>
 
       <h3>Does Moz Pro track ChatGPT?</h3>
       <p>
@@ -316,25 +316,25 @@ export function Body() {
       <h3>Does Moz Pro track Claude or Perplexity?</h3>
       <p>
         Moz&apos;s pricing page lists three tracked AI models on every plan, GPT, Gemini and Google AI Mode, and does not
-        list Claude or Perplexity as of November 2026. Alphaa checks both of those, plus ChatGPT and Gemini.
+        list Claude or Perplexity as of November 2026. Agent Winnie checks both of those, plus ChatGPT and Gemini.
       </p>
 
-      <h3>Is Moz Pro cheaper than Alphaa?</h3>
+      <h3>Is Moz Pro cheaper than Agent Winnie?</h3>
       <p>
-        At the entry level, yes: Moz Pro Standard is $99 a month and Alphaa Starter is $299. Moz is cheaper still
+        At the entry level, yes: Moz Pro Standard is $99 a month and Agent Winnie Starter is $299. Moz is cheaper still
         billed yearly at $79 a month, and its higher plans add prompts and sites rather than
         done-for-you work.
       </p>
 
       <h3>Can Moz Pro publish changes to my website?</h3>
       <p>
-        Moz&apos;s pages describe dashboards, data and content briefs, not publishing changes to your site. Alphaa
+        Moz&apos;s pages describe dashboards, data and content briefs, not publishing changes to your site. Agent Winnie
         publishes approved changes to WordPress, Shopify or Webflow, or sends them to your web person.
       </p>
 
-      <h3>Can I use Moz and Alphaa together?</h3>
+      <h3>Can I use Moz and Agent Winnie together?</h3>
       <p>
-        Yes, they do different jobs and work fine side by side. Moz covers keyword, rank and backlink research; Alphaa
+        Yes, they do different jobs and work fine side by side. Moz covers keyword, rank and backlink research; Agent Winnie
         handles the weekly AI checks across four assistants and drafts the fixes for approval.
       </p>
     </div>

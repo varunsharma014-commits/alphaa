@@ -263,7 +263,7 @@ export function Body() {
         </li>
       </ol>
       <p>
-        Alphaa does this work for owners who do not have time for it. It asks ChatGPT, Gemini, Claude and
+        Agent Winnie does this work for owners who do not have time for it. It asks ChatGPT, Gemini, Claude and
         Perplexity about your business every week, runs a 23-point check of your site, and drafts subject pages,
         FAQs, structured data and review replies for you to approve. Approved changes publish to WordPress, Shopify
         or Webflow, from $299 a month (review replies on Pro). It cannot control what an AI says; it improves the public facts the assistants

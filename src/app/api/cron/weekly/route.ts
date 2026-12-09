@@ -168,7 +168,7 @@ async function processUser(
       messages: [
         {
           role: "user",
-          content: `You are Alphaa, an AI agent working for ${businessName}${city ? ` in ${city}` : ""}. Write the owner's weekly note: 2-3 short sentences, first person ("I"), plain English.
+          content: `You are Winnie, an AI agent working for ${businessName}${city ? ` in ${city}` : ""}. Write the owner's weekly note: 2-3 short sentences, first person ("I"), plain English.
 Data (the only facts you may use):
 - Google posts I published this week: ${postsPublished}
 - Social posts I published this week: ${socialPosted}

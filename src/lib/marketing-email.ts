@@ -8,7 +8,7 @@ import type { EmailKind } from "@/lib/email-rules"
 import { COMPANY_POSTAL, postalAddress } from "@/emails/copy"
 
 // Sender for marketing email (scan-lead nurture, abandoned checkout, weekly report).
-// From "Alphaa AI Agent" <RESEND_FROM_EMAIL>, replies to hi@alphaa.app.
+// From "Agent Winnie" <RESEND_FROM_EMAIL>, replies to hi@alphaa.app.
 // Every send carries the footer (company + mailing address + unsubscribe) and
 // RFC 8058 one-click List-Unsubscribe headers. Without a mailing address we
 // legally can't send, so callers check mailingAddress() first and send nothing.

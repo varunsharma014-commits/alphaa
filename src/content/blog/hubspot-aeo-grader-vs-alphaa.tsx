@@ -3,11 +3,11 @@ import type { PostMeta } from "./types"
 
 export const meta: PostMeta = {
   slug: "hubspot-aeo-grader-vs-alphaa",
-  title: "HubSpot AEO Grader vs Alphaa (2026): Score vs Agent",
+  title: "HubSpot AEO Grader vs Agent Winnie (2026): Score vs Agent",
   description:
-    "HubSpot AEO Grader vs Alphaa, compared from each company's own pages: what the free score measures, HubSpot AEO's $50 plan, and who writes the fixes for you.",
+    "HubSpot AEO Grader vs Agent Winnie, compared from each company's own pages: what the free score measures, HubSpot AEO's $50 plan, and who writes the fixes for you.",
   subtitle:
-    "HubSpot's AEO Grader is a free one-time score of how three AI engines describe a brand, while Alphaa is a $299-a-month agent that checks four assistants weekly and writes the fixes.",
+    "HubSpot's AEO Grader is a free one-time score of how three AI engines describe a brand, while Agent Winnie is a $299-a-month agent that checks four assistants weekly and writes the fixes.",
   date: "2026-11-02",
   updated: "2026-11-18",
   readMins: 6,
@@ -18,7 +18,7 @@ export const meta: PostMeta = {
     "HubSpot's AEO Grader is a free, one-time brand check that needs no account and scores a brand out of 100.",
     "The Grader checks ChatGPT, Perplexity and Gemini, and weights sentiment most heavily at up to 40 of the 100 points.",
     "HubSpot AEO, the paid tracker, costs $50 a month for 25 prompts across the same three engines, as of November 2026.",
-    "Alphaa costs from $299 a month, asks ChatGPT, Gemini, Claude and Perplexity weekly, and drafts fixes the owner approves.",
+    "Agent Winnie costs from $299 a month, asks ChatGPT, Gemini, Claude and Perplexity weekly, and drafts fixes the owner approves.",
     "Use the Grader for a free baseline; choose a tracker or an agent depending on who will make the website changes.",
   ],
   sources: [
@@ -47,13 +47,13 @@ export function Body() {
     <div className="article-prose">
       <p>
         <strong>Short answer:</strong> The HubSpot AEO Grader is a free, one-time score of how ChatGPT, Perplexity
-        and Gemini describe a brand, with no account needed. Alphaa is a paid AI agent, from $299 a month, that asks
+        and Gemini describe a brand, with no account needed. Agent Winnie is a paid AI agent, from $299 a month, that asks
         four assistants about one business every week and drafts the website fixes for the owner to approve. One
         diagnoses; the other does the work.
       </p>
 
       <p>
-        We make Alphaa, so weigh this page accordingly. Everything said about HubSpot comes from its{" "}
+        We make Agent Winnie, so weigh this page accordingly. Everything said about HubSpot comes from its{" "}
         <a href="https://www.hubspot.com/aeo-grader" {...ext}>
           AI Search Grader page
         </a>{" "}
@@ -121,9 +121,9 @@ export function Body() {
         <Link href="/blog/why-ai-answers-change-every-time">why AI answers change every time</Link>.
       </p>
 
-      <h2>What is the difference between the Grader, HubSpot AEO and Alphaa?</h2>
+      <h2>What is the difference between the Grader, HubSpot AEO and Agent Winnie?</h2>
       <p>
-        The Grader is a free diagnosis, HubSpot AEO is a paid tracker with recommendations, and Alphaa is a paid
+        The Grader is a free diagnosis, HubSpot AEO is a paid tracker with recommendations, and Agent Winnie is a paid
         agent that writes and publishes the changes. HubSpot itself draws the first line: its FAQ says the Grader is
         a snapshot of how AI represents you today, while HubSpot AEO provides ongoing monitoring, competitor
         comparisons and prioritized recommendations.
@@ -135,7 +135,7 @@ export function Body() {
               <th>Feature</th>
               <th>HubSpot AEO Grader</th>
               <th>HubSpot AEO</th>
-              <th>Alphaa</th>
+              <th>Agent Winnie</th>
             </tr>
           </thead>
           <tbody>
@@ -186,30 +186,30 @@ export function Body() {
       </div>
       <p>HubSpot details are from its own pages as of November 2026 and may change.</p>
 
-      <h2>How much does HubSpot AEO cost compared with Alphaa?</h2>
+      <h2>How much does HubSpot AEO cost compared with Agent Winnie?</h2>
       <p>
-        HubSpot AEO costs $50 a month, or $45 a month paid annually, which is about a sixth of the price of Alphaa
+        HubSpot AEO costs $50 a month, or $45 a month paid annually, which is about a sixth of the price of Agent Winnie
         Starter at $299. The HubSpot plan includes 25 prompts tracked across ChatGPT, Perplexity and Gemini, with
         more prompts available to buy and no stated cap. HubSpot says you can start tracking those 25 prompts free
         without a credit card; the page does not say how long the free period lasts. AEO is also included in
         Marketing Hub Pro and Enterprise, which is where HubSpot says content creation tools are built in.
       </p>
       <p>
-        Alphaa costs $299 (Starter), $599 (Pro) or $999 (Growth, early access) a month, month to month, with no free trial.
+        Agent Winnie costs $299 (Starter), $599 (Pro) or $999 (Growth, early access) a month, month to month, with no free trial.
         Instead there is a <Link href="/start">free 60-second AI check</Link> that shows what ChatGPT, Gemini,
         Claude and Perplexity say about your business today. Full plan details are on the{" "}
         <Link href="/pricing">pricing page</Link>.
       </p>
       <p>
         The fair comparison is not the sticker price but the work included. HubSpot AEO tells you what to do next;
-        Alphaa drafts it. If you already have someone who writes and publishes web content, the cheaper tracker may
+        Agent Winnie drafts it. If you already have someone who writes and publishes web content, the cheaper tracker may
         be all you need.
       </p>
 
       <h2>Which AI engines does each tool check?</h2>
       <p>
-        Both HubSpot products check ChatGPT, Perplexity and Gemini, while Alphaa checks those three plus Claude.
-        Neither HubSpot page lists Claude, and Alphaa does not report on Microsoft Copilot or on Google&apos;s AI
+        Both HubSpot products check ChatGPT, Perplexity and Gemini, while Agent Winnie checks those three plus Claude.
+        Neither HubSpot page lists Claude, and Agent Winnie does not report on Microsoft Copilot or on Google&apos;s AI
         Overviews and AI Mode as separate surfaces.
       </p>
       <p>
@@ -225,7 +225,7 @@ export function Body() {
       <h2>Who does the work after you get your score?</h2>
       <p>
         After the Grader, you do the work; after HubSpot AEO, you do the work with a prioritized list; with
-        Alphaa, the agent drafts the work and you approve it. That is the deciding question for most small
+        Agent Winnie, the agent drafts the work and you approve it. That is the deciding question for most small
         businesses.
       </p>
       <p>
@@ -235,12 +235,12 @@ export function Body() {
         that team still needs someone to write the post and publish it.
       </p>
       <p>
-        Alphaa assumes there is no marketer. It runs a 23-point check of what assistants can read on your site,
+        Agent Winnie assumes there is no marketer. It runs a 23-point check of what assistants can read on your site,
         compares that with what they actually say, and writes the fixes: FAQ pages, structured data, an llms.txt
         file, Google Business Profile posts and review replies. Each one comes with a plain-language reason, and
         nothing goes live until you approve it through{" "}
         <Link href="/integrations">the WordPress, Shopify or Webflow integration</Link>. The trade-off is scope:
-        Alphaa covers one business per plan and four engines, and it does not offer HubSpot&apos;s CRM or marketing
+        Agent Winnie covers one business per plan and four engines, and it does not offer HubSpot&apos;s CRM or marketing
         suite.
       </p>
 
@@ -255,9 +255,9 @@ export function Body() {
         <li>You are preparing a one-off slide or report and do not need tracking over time.</li>
       </ul>
 
-      <h2>When should you choose HubSpot AEO or Alphaa instead?</h2>
+      <h2>When should you choose HubSpot AEO or Agent Winnie instead?</h2>
       <p>
-        Choose HubSpot AEO if you already live in HubSpot and have people to act on recommendations; choose Alphaa
+        Choose HubSpot AEO if you already live in HubSpot and have people to act on recommendations; choose Agent Winnie
         if you run one business and want the fixes written for you. These signals point one way or the other:
       </p>
       <ul>
@@ -266,7 +266,7 @@ export function Body() {
           analysis, and you want the lowest monthly price for tracking.
         </li>
         <li>
-          <strong>Alphaa:</strong> nobody on staff does marketing full time, you want Claude covered alongside
+          <strong>Agent Winnie:</strong> nobody on staff does marketing full time, you want Claude covered alongside
           ChatGPT, Gemini and Perplexity, and you would rather approve a finished FAQ page than read a chart.
         </li>
       </ul>
@@ -286,7 +286,7 @@ export function Body() {
           down.
         </li>
         <li>
-          <strong>Run Alphaa&apos;s free check.</strong> It takes about a minute and shows the actual answers from
+          <strong>Run Agent Winnie&apos;s free check.</strong> It takes about a minute and shows the actual answers from
           four assistants, including Claude.
         </li>
         <li>
@@ -300,7 +300,7 @@ export function Body() {
       </ol>
       <p>
         Comparing more tools? See <Link href="/blog/best-aeo-tools-2026">the best AEO tools of 2026</Link>, our{" "}
-        <Link href="/blog/alphaa-vs-semrush">Alphaa vs Semrush</Link> breakdown, or the{" "}
+        <Link href="/blog/alphaa-vs-semrush">Agent Winnie vs Semrush</Link> breakdown, or the{" "}
         <Link href="/compare">comparison hub</Link> for every head-to-head.
       </p>
 
@@ -320,7 +320,7 @@ export function Body() {
 
       <h3>Does the HubSpot AEO Grader check Claude?</h3>
       <p>
-        No, HubSpot lists ChatGPT, Perplexity and Gemini for the Grader and for HubSpot AEO. Alphaa asks those three
+        No, HubSpot lists ChatGPT, Perplexity and Gemini for the Grader and for HubSpot AEO. Agent Winnie asks those three
         and Claude every week.
       </p>
 

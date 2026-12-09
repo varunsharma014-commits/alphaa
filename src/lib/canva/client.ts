@@ -170,7 +170,7 @@ export async function exportDesignJpeg(userId: string, designId: string): Promis
 
 /** Upload a picture to the owner's Canva (their uploads). Returns the asset id. */
 export async function uploadAsset(userId: string, bytes: Buffer, name: string): Promise<string> {
-  const meta = JSON.stringify({ name_base64: Buffer.from(name.slice(0, 50) || "Alphaa image").toString("base64") })
+  const meta = JSON.stringify({ name_base64: Buffer.from(name.slice(0, 50) || "Agent Winnie image").toString("base64") })
   const start = await canvaApi<{ job: { id: string; status: string; asset?: { id: string } } }>(userId, "/asset-uploads", { method: "POST", headers: { "Content-Type": "application/octet-stream", "Asset-Upload-Metadata": meta }, body: new Uint8Array(bytes) })
   const job = start.job.status === "in_progress"
     ? await poll(() => canvaApi<{ job: { status: string; asset?: { id: string }; error?: { message?: string } } }>(userId, `/asset-uploads/${encodeURIComponent(start.job.id)}`).then((r) => r.job), (j) => j.status !== "in_progress")

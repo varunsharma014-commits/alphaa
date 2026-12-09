@@ -3,23 +3,23 @@ import type { PostMeta } from "./types"
 
 export const meta: PostMeta = {
   slug: "alphaa-vs-surfer",
-  title: "Alphaa vs Surfer: Which AI Visibility Tool Fits? (2026)",
+  title: "Agent Winnie vs Surfer: Which AI Visibility Tool Fits? (2026)",
   description:
-    "Surfer is a content and AI visibility platform from $49 a month billed yearly; Alphaa is a $299 AI agent for one business. Price, engines and fit, compared.",
+    "Surfer is a content and AI visibility platform from $49 a month billed yearly; Agent Winnie is a $299 AI agent for one business. Price, engines and fit, compared.",
   subtitle:
-    "Surfer suits a content team that wants an SEO writing editor and AI visibility tracking in one platform, while Alphaa suits an owner who wants four assistants checked weekly and approved fixes published for them.",
+    "Surfer suits a content team that wants an SEO writing editor and AI visibility tracking in one platform, while Agent Winnie suits an owner who wants four assistants checked weekly and approved fixes published for them.",
   date: "2026-10-27",
   updated: "2026-11-18",
   readMins: 8,
   tag: "Comparison",
   kind: "comparison",
-  keyphrase: "alphaa vs surfer",
+  keyphrase: "Agent Winnie vs surfer",
   takeaways: [
     "Surfer's plans cost $49, $82, $99, $182 and $299 a month billed yearly, as listed on its pricing page in October 2026.",
     "Surfer's Standard plan tracks 25 prompts weekly in ChatGPT only; its AI Search Analytics, Pro and Peace of Mind plans track five engines daily.",
     "Claude is not listed as a tracked engine on any Surfer plan in its pricing table.",
-    "Alphaa costs $299, $599 or $999 a month, asks ChatGPT, Gemini, Claude and Perplexity weekly, and publishes fixes the owner approves.",
-    "Surfer fits a team that writes and optimizes content itself; Alphaa fits a business owner with no marketer.",
+    "Agent Winnie costs $299, $599 or $999 a month, asks ChatGPT, Gemini, Claude and Perplexity weekly, and publishes fixes the owner approves.",
+    "Surfer fits a team that writes and optimizes content itself; Agent Winnie fits a business owner with no marketer.",
   ],
   sources: [
     { title: "Positive Surfer - Pricing", publisher: "Surfer", url: "https://surfer.ai/pricing/" },
@@ -36,21 +36,21 @@ export function Body() {
     <div className="article-prose">
       <p>
         <em>
-          By the Alphaa team. We build an AI agent that checks what ChatGPT, Gemini, Claude and Perplexity say about
+          By the Agent Winnie team. We build an AI agent that checks what ChatGPT, Gemini, Claude and Perplexity say about
           businesses, so read this as one side&apos;s view. Every Surfer figure below was read from Surfer&apos;s own
           pricing and home pages on 27 October 2026, and prices change.
         </em>
       </p>
       <p>
-        <strong>Short answer:</strong> In Alphaa vs Surfer, Surfer is the content team&apos;s platform: an SEO
+        <strong>Short answer:</strong> In Agent Winnie vs Surfer, Surfer is the content team&apos;s platform: an SEO
         writing editor, page audits and AI visibility tracking across up to five AI engines, from $49 a month billed
-        yearly. Alphaa is an AI agent for one business that checks ChatGPT, Gemini, Claude and Perplexity weekly and
+        yearly. Agent Winnie is an AI agent for one business that checks ChatGPT, Gemini, Claude and Perplexity weekly and
         publishes the fixes the owner approves, from $299 a month.
       </p>
       <p>
         Both products respond to the same shift: buyers now ask AI assistants which company to choose, and a business
         the assistant does not name rarely gets the visit. They differ in who does the work. Surfer gives a writer or
-        SEO specialist better tools. Alphaa assumes there is no writer and does the work itself, with the owner
+        SEO specialist better tools. Agent Winnie assumes there is no writer and does the work itself, with the owner
         approving each change. This page sets out what each one publishes about itself and how to pick.
       </p>
 
@@ -73,11 +73,11 @@ export function Body() {
         brand is mentioned, and reports mention gaps and brand sentiment.
       </p>
 
-      <h2>What does Alphaa do?</h2>
+      <h2>What does Agent Winnie do?</h2>
       <p>
-        Alphaa is an AI agent that asks ChatGPT, Gemini, Claude and Perplexity real customer questions about your
+        Agent Winnie is an AI agent that asks ChatGPT, Gemini, Claude and Perplexity real customer questions about your
         business every week, records who they recommend, checks 23 things those engines read on your site, and drafts
-        the fixes. You approve each public change, and Alphaa publishes it through its WordPress plugin, its Shopify
+        the fixes. You approve each public change, and Agent Winnie publishes it through its WordPress plugin, its Shopify
         and Webflow apps, or by emailing the exact change to your web person. Every change has an undo.
       </p>
       <p>
@@ -90,10 +90,10 @@ export function Body() {
         supported platforms are listed on the <Link href="/integrations">integrations page</Link>.
       </p>
 
-      <h2>How much do Alphaa and Surfer cost?</h2>
+      <h2>How much do Agent Winnie and Surfer cost?</h2>
       <p>
-        Surfer&apos;s plans cost $49 to $299 a month billed yearly, and Alphaa costs $299, $599 or $999 a month, month
-        to month. Surfer prices by documents, tracked prompts and features; Alphaa prices by business and location.
+        Surfer&apos;s plans cost $49 to $299 a month billed yearly, and Agent Winnie costs $299, $599 or $999 a month, month
+        to month. Surfer prices by documents, tracked prompts and features; Agent Winnie prices by business and location.
         Here is what each publishes, as of 27 October 2026.
       </p>
       <div className="table-wrap">
@@ -132,17 +132,17 @@ export function Body() {
               <td>Documents and brand spaces under a fair-use policy, 100 prompts daily, API access, success manager</td>
             </tr>
             <tr>
-              <td>Alphaa Starter</td>
+              <td>Agent Winnie Starter</td>
               <td>$299/mo, month to month</td>
               <td>1 location, weekly checks on four assistants, 4 AI-optimized blog posts a month, website fixes</td>
             </tr>
             <tr>
-              <td>Alphaa Pro</td>
+              <td>Agent Winnie Pro</td>
               <td>$599/mo, month to month</td>
               <td>Up to 3 locations, 8 blog posts a month, 4 profile posts a week, social posts, review replies, email and lead tracking, competitor benchmarking</td>
             </tr>
             <tr>
-              <td>Alphaa Growth</td>
+              <td>Agent Winnie Growth</td>
               <td>$999/mo, early access</td>
               <td>Everything in Pro, plus Google and Meta ads for 1 ad account when ads open</td>
             </tr>
@@ -156,7 +156,7 @@ export function Body() {
         </a>{" "}
         says annual plans are charged for the whole year upfront, at a discount of up to 17% against monthly
         payment, so paying month to month costs more than the figures above. Each plan has a &quot;Start for
-        Free&quot; button, though the page does not state trial terms. Alphaa has no free trial; the{" "}
+        Free&quot; button, though the page does not state trial terms. Agent Winnie has no free trial; the{" "}
         <Link href="/start">free 60-second AI check</Link> shows what the four assistants say before you pay. For the
         wider market, see <Link href="/blog/how-much-does-aeo-cost">how much AEO costs</Link>.
       </p>
@@ -164,26 +164,26 @@ export function Body() {
       <h2>Which AI assistants does each tool check?</h2>
       <p>
         Surfer&apos;s AI Search Analytics, Pro and Peace of Mind plans track ChatGPT, Perplexity, Gemini, Google AI
-        Mode and Google AI Overviews, its Standard plan tracks ChatGPT only, and Alphaa checks ChatGPT, Gemini, Claude
+        Mode and Google AI Overviews, its Standard plan tracks ChatGPT only, and Agent Winnie checks ChatGPT, Gemini, Claude
         and Perplexity on every plan. Claude appears in a logo banner on Surfer&apos;s pricing page but not as a
         tracked engine in its plan table, so confirm coverage with Surfer if Claude matters to you.
       </p>
       <p>
         The split is real in both directions. Surfer tracks Google&apos;s two AI surfaces, AI Overviews and AI Mode,
-        and Alphaa does not scan those directly. Google says its AI features draw on pages that are indexed and
+        and Agent Winnie does not scan those directly. Google says its AI features draw on pages that are indexed and
         eligible to show a snippet, with no special markup required, according to its{" "}
         <a href="https://developers.google.com/search/docs/appearance/ai-features" {...ext}>
           AI features documentation
         </a>
-        , so the same site fixes apply to them. Alphaa covers Claude, which buyers increasingly use for research and
+        , so the same site fixes apply to them. Agent Winnie covers Claude, which buyers increasingly use for research and
         which can name a different business from ChatGPT for the same question. How the assistants differ for local
         queries is covered in{" "}
         <Link href="/blog/chatgpt-vs-gemini-vs-perplexity-local-search">ChatGPT vs Gemini vs Perplexity for local search</Link>.
       </p>
 
-      <h2>How do Alphaa and Surfer compare feature by feature?</h2>
+      <h2>How do Agent Winnie and Surfer compare feature by feature?</h2>
       <p>
-        Surfer gives a writer more control over each page and more measurement; Alphaa does less per page but
+        Surfer gives a writer more control over each page and more measurement; Agent Winnie does less per page but
         finishes the work for one business. The table summarises what each publishes about itself.
       </p>
       <div className="table-wrap">
@@ -192,7 +192,7 @@ export function Body() {
             <tr>
               <th>Feature</th>
               <th>Surfer</th>
-              <th>Alphaa</th>
+              <th>Agent Winnie</th>
             </tr>
           </thead>
           <tbody>
@@ -229,7 +229,7 @@ export function Body() {
             <tr>
               <td>Who writes</td>
               <td>Your writer, assisted by Surfer</td>
-              <td>Alphaa drafts; you approve</td>
+              <td>Agent Winnie drafts; you approve</td>
             </tr>
             <tr>
               <td>Publishing</td>
@@ -263,10 +263,10 @@ export function Body() {
         <li>You need API access or an MCP connection to plug the data into other tools.</li>
       </ul>
 
-      <h2>When is Alphaa the better choice?</h2>
+      <h2>When is Agent Winnie the better choice?</h2>
       <p>
-        Alphaa is the better choice when the business has no writer or marketer and the owner wants the fixes made,
-        not a tool to operate. Pick Alphaa if:
+        Agent Winnie is the better choice when the business has no writer or marketer and the owner wants the fixes made,
+        not a tool to operate. Pick Agent Winnie if:
       </p>
       <ul>
         <li>You are one business, or a handful of locations, and want Claude checked alongside ChatGPT, Gemini and Perplexity.</li>
@@ -284,7 +284,7 @@ export function Body() {
         </a>
         . No vendor can promise a recommendation or a timeline. For more options, see{" "}
         <Link href="/blog/best-aeo-tools-2026">the best AEO tools in 2026</Link>,{" "}
-        <Link href="/blog/alphaa-vs-writesonic">Alphaa vs Writesonic</Link> and{" "}
+        <Link href="/blog/alphaa-vs-writesonic">Agent Winnie vs Writesonic</Link> and{" "}
         <Link href="/compare">our comparison pages</Link>.
       </p>
 
@@ -309,12 +309,12 @@ export function Body() {
         </li>
       </ol>
 
-      <h2>What else do people ask about Alphaa and Surfer?</h2>
+      <h2>What else do people ask about Agent Winnie and Surfer?</h2>
 
-      <h3>Is Surfer cheaper than Alphaa?</h3>
+      <h3>Is Surfer cheaper than Agent Winnie?</h3>
       <p>
         Surfer&apos;s cheapest plan with AI tracking, AI Search Analytics, is $82 a month billed yearly, which is less
-        than Alphaa&apos;s $299. That plan does not include Surfer&apos;s content documents, and Alphaa bills month to
+        than Agent Winnie&apos;s $299. That plan does not include Surfer&apos;s content documents, and Agent Winnie bills month to
         month and includes the drafting and publishing.
       </p>
 
@@ -328,14 +328,14 @@ export function Body() {
       <h3>Does Surfer write the content for me?</h3>
       <p>
         Surfer includes an AI writing assistant and a Content Editor that guide and speed up writing, but a person
-        still runs the editor and decides what to publish. Alphaa drafts the pages, posts and FAQs itself and asks the
+        still runs the editor and decides what to publish. Agent Winnie drafts the pages, posts and FAQs itself and asks the
         owner to approve them before publishing.
       </p>
 
-      <h3>Can I use Surfer and Alphaa together?</h3>
+      <h3>Can I use Surfer and Agent Winnie together?</h3>
       <p>
         Yes, nothing stops a team from running both, though most small businesses will not need to. A content team
-        might write long-form articles in Surfer while Alphaa handles reviews, listings, structured data and the
+        might write long-form articles in Surfer while Agent Winnie handles reviews, listings, structured data and the
         weekly four-assistant check.
       </p>
 

@@ -385,7 +385,7 @@ export function recapText(o: { month: string; lines: MetricLine[]; jobs: number 
   const moved = o.lines.some((l) => l.dir === "up" || l.dir === "down")
   const quiet = o.jobs === 0 && bits.length === 0 && !moved
   const down = o.lines.filter((l) => l.dir === "down").map((l) => `${l.label}: ${l.value}, ${l.vsPrev!.replace(/^Down /, "down ")}`)
-  const subject = quiet ? `Your ${o.month}: a quiet month, and what I do next` : bits.length ? `Your ${o.month}: ${bits.slice(0, 2).join(", ")}` : `Your ${o.month} with Alphaa`
+  const subject = quiet ? `Your ${o.month}: a quiet month, and what I do next` : bits.length ? `Your ${o.month}: ${bits.slice(0, 2).join(", ")}` : `Your ${o.month} with Agent Winnie`
   const summary = quiet
     ? "Nothing new went out and nothing I measure moved. I kept checking the four AIs and your site. Here’s what I do next."
     : down.length

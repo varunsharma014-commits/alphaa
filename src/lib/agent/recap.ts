@@ -1,4 +1,4 @@
-// "Your month with Alphaa": the monthly recap (email on the 1st, a card on the Briefing in the first
+// "Your month with Agent Winnie": the monthly recap (email on the 1st, a card on the Briefing in the first
 // week of the month, and on Reports). OUTCOMES first: calls, leads, review replies, posts live,
 // rating, AI answers that name the business, Google rankings; each against the month before AND
 // against day 1 (the signup baseline, lib/proof). Then what I did (counts), about how many hours

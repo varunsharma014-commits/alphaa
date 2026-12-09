@@ -4,7 +4,7 @@ import { StatusPill, type PillVariant } from "./StatusPill"
 import { DsCard } from "./DsCard"
 import { SectionDivider } from "./SectionDivider"
 
-// SetupHealth — answers "is everything connected so alphaa can actually work?"
+// SetupHealth — answers "is everything connected so Agent Winnie can actually work?"
 // in one glance. Presentational only: the dashboard page (a server component)
 // does the DB reads and passes plain props down.
 //
@@ -118,7 +118,7 @@ export function SetupHealth({
       >
         <CheckCircle2 size={15} color="var(--ds-ok)" style={{ flexShrink: 0 }} />
         <span style={{ fontSize: "14px", color: "var(--ds-ok-strong)", fontWeight: 510, flex: 1 }}>
-          Everything connected — alphaa is running on autopilot
+          Everything connected — Agent Winnie is running on autopilot
         </span>
         {connected && lastSyncedAt === null && (
           <span style={{ fontSize: "12px", color: "var(--ds-text-faint)" }}>First sync scheduled</span>
@@ -153,13 +153,13 @@ export function SetupHealth({
           <div style={{ flex: 1 }}>
             <p style={{ fontSize: "15px", fontWeight: 590, color: "var(--ds-text)", letterSpacing: "-0.01em" }}>
               {!connected
-                ? "Connect Google so alphaa can work for you"
+                ? "Connect Google so Agent Winnie can work for you"
                 : "One more step to finish your setup"}
             </p>
             <p style={{ fontSize: "13px", color: "var(--ds-text-mute)", marginTop: "3px", lineHeight: 1.5 }}>
               {!connected
-                ? "One click — this lets alphaa post updates and track your results."
-                : "alphaa is connected to Google but needs a little more to run fully."}
+                ? "One click — this lets Agent Winnie post updates and track your results."
+                : "Agent Winnie is connected to Google but needs a little more to run fully."}
             </p>
           </div>
           <Link
@@ -184,7 +184,7 @@ export function SetupHealth({
         {/* Row 1 — Google connection */}
         <Row
           tone={connected ? "good" : "bad"}
-          title={connected ? "Google account connected (Analytics & Search)" : "Connect Google so alphaa can post for you"}
+          title={connected ? "Google account connected (Analytics & Search)" : "Connect Google so Agent Winnie can post for you"}
           pill={connected ? "Connected" : "Not connected"}
           pillVariant={connected ? "found" : "error"}
           href={connected ? undefined : SETTINGS_HREF}
@@ -198,7 +198,7 @@ export function SetupHealth({
               ? "Your business profile — waiting for Google"
               : hasBusinessProfile
                 ? "Your business profile is linked"
-                : "Pick your business location so alphaa can post updates"
+                : "Pick your business location so Agent Winnie can post updates"
           }
           pill={!connected ? "Waiting" : hasBusinessProfile ? "Ready" : "Pick location"}
           pillVariant={!connected ? "neutral" : hasBusinessProfile ? "found" : "warning"}
@@ -212,8 +212,8 @@ export function SetupHealth({
             !connected
               ? "Search data — waiting for Google"
               : hasSearchData
-                ? "Search data is flowing — alphaa can see how people find you"
-                : "Pick your website so alphaa can track your searches"
+                ? "Search data is flowing — Agent Winnie can see how people find you"
+                : "Pick your website so Agent Winnie can track your searches"
           }
           pill={!connected ? "Waiting" : hasSearchData ? "Ready" : "Pick website"}
           pillVariant={!connected ? "neutral" : hasSearchData ? "found" : "warning"}
@@ -265,7 +265,7 @@ export function SetupHealth({
           <span style={{ fontSize: "14px", color: "var(--ds-text-soft)", flex: 1, lineHeight: 1.5 }}>
             Optional booster:{" "}
             <Link href="/dashboard/audit" style={{ color: "var(--ds-text-mute)", textDecoration: "underline" }}>
-              add the alphaa snippet
+              add the Agent Winnie snippet
             </Link>{" "}
             for automatic website fixes
           </span>

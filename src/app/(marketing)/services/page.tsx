@@ -17,7 +17,7 @@ export default function ServicesIndex() {
   const ld = {
     "@context": "https://schema.org",
     "@type": "ItemList",
-    name: "Alphaa marketing services",
+    name: "Agent Winnie marketing services",
     itemListElement: SERVICES.map((s, i) => ({ "@type": "ListItem", position: i + 1, url: `${SITE}/services/${s.slug}`, name: s.kicker })),
   }
   return (
@@ -42,7 +42,7 @@ export default function ServicesIndex() {
             ))}
           </div>
         </Section>
-        <FinalCta title={<>Running a business is hard.<br /><span>Alphaa can help!</span></>} sub="Month to month. Cancel online in a minute." />
+        <FinalCta title={<>Running a business is hard.<br /><span>Agent Winnie can help!</span></>} sub="Month to month. Cancel online in a minute." />
       </Frame>
     </V3Page>
   )

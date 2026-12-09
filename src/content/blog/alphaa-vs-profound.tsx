@@ -3,23 +3,23 @@ import type { PostMeta } from "./types"
 
 export const meta: PostMeta = {
   slug: "alphaa-vs-profound",
-  title: "Alphaa vs Profound (2026): Agent vs Enterprise Platform",
+  title: "Agent Winnie vs Profound (2026): Agent vs Enterprise Platform",
   description:
-    "Alphaa vs Profound compared from each company's own pages: published prices, engines covered, who does the work, and which one fits a small business or brand.",
+    "Agent Winnie vs Profound compared from each company's own pages: published prices, engines covered, who does the work, and which one fits a small business or brand.",
   subtitle:
-    "Profound is an enterprise AI-search marketing platform with custom pricing and up to nine engines, while Alphaa is a $299-a-month agent that writes and publishes fixes for one business.",
+    "Profound is an enterprise AI-search marketing platform with custom pricing and up to nine engines, while Agent Winnie is a $299-a-month agent that writes and publishes fixes for one business.",
   date: "2026-10-23",
   updated: "2026-11-18",
   readMins: 6,
   tag: "Comparison",
   kind: "comparison",
-  keyphrase: "alphaa vs profound",
+  keyphrase: "Agent Winnie vs profound",
   takeaways: [
     "Profound lists a free trial and custom-priced Enterprise plans, with no monthly price on its pricing page as of October 2026.",
     "Profound's Enterprise plan tracks up to nine AI surfaces; its free trial covers ChatGPT, Gemini and Google AI Overviews.",
     "Profound's Agents can draft content and publish it to a CMS, and its docs say Agents are available on all plans.",
-    "Alphaa costs $299, $599 or $999 a month and asks ChatGPT, Gemini, Claude and Perplexity about one business every week.",
-    "Choose Profound for a brand marketing team with budget; choose Alphaa for an owner who wants fixes drafted for approval.",
+    "Agent Winnie costs $299, $599 or $999 a month and asks ChatGPT, Gemini, Claude and Perplexity about one business every week.",
+    "Choose Profound for a brand marketing team with budget; choose Agent Winnie for an owner who wants fixes drafted for approval.",
   ],
   sources: [
     { title: "Pricing - Profound", publisher: "Profound", url: "https://www.tryprofound.com/pricing" },
@@ -35,21 +35,21 @@ export function Body() {
   return (
     <div className="article-prose">
       <p>
-        <strong>Short answer:</strong> Alphaa vs Profound comes down to who the buyer is. Profound is an AI-search
-        marketing platform for brand and enterprise teams, sold through a free trial and custom quotes. Alphaa is an AI
+        <strong>Short answer:</strong> Agent Winnie vs Profound comes down to who the buyer is. Profound is an AI-search
+        marketing platform for brand and enterprise teams, sold through a free trial and custom quotes. Agent Winnie is an AI
         agent for one business that checks four assistants weekly and drafts fixes for the owner to approve, from $299 a
         month.
       </p>
 
       <p>
-        We make Alphaa, so read this with that in mind. Every statement about Profound below comes from Profound&apos;s
+        We make Agent Winnie, so read this with that in mind. Every statement about Profound below comes from Profound&apos;s
         own pricing page, homepage or documentation, read on 23 October 2026, and those pages are linked so you can
         check them. Where Profound does not publish something, we say so rather than repeating third-party guesses.
       </p>
 
-      <h2>What is the difference between Alphaa and Profound?</h2>
+      <h2>What is the difference between Agent Winnie and Profound?</h2>
       <p>
-        The main difference is scale and audience: Profound is a broad marketing platform for teams, and Alphaa is a
+        The main difference is scale and audience: Profound is a broad marketing platform for teams, and Agent Winnie is a
         narrow agent for a single business. Profound&apos;s{" "}
         <a href="https://www.tryprofound.com/" {...ext}>
           homepage
@@ -59,15 +59,15 @@ export function Body() {
         names AEO, content, and PR and brand teams as users, and highlights enterprise governance such as SSO and SOC 2.
       </p>
       <p>
-        Alphaa does a smaller job end to end. It asks ChatGPT, Gemini, Claude and Perplexity the questions your
+        Agent Winnie does a smaller job end to end. It asks ChatGPT, Gemini, Claude and Perplexity the questions your
         customers ask, runs a 23-point check of what those assistants can read on your site, and then writes the fixes:
         FAQ pages, structured data, an llms.txt file, Google Business Profile posts and review replies. Nothing goes
         live until the owner approves it, and it publishes to WordPress, Shopify and Webflow.
       </p>
 
-      <h2>How do Alphaa and Profound compare side by side?</h2>
+      <h2>How do Agent Winnie and Profound compare side by side?</h2>
       <p>
-        Side by side, Profound wins on engine coverage, data depth and enterprise controls, while Alphaa wins on
+        Side by side, Profound wins on engine coverage, data depth and enterprise controls, while Agent Winnie wins on
         published price and on doing the work for a non-marketer. This table uses only what each company publishes.
       </p>
       <div className="table-wrap">
@@ -76,7 +76,7 @@ export function Body() {
             <tr>
               <th>Feature</th>
               <th>Profound</th>
-              <th>Alphaa</th>
+              <th>Agent Winnie</th>
             </tr>
           </thead>
           <tbody>
@@ -132,10 +132,10 @@ export function Body() {
         for it, so neither do we.
       </p>
 
-      <h2>How much does Profound cost compared with Alphaa?</h2>
+      <h2>How much does Profound cost compared with Agent Winnie?</h2>
       <p>
         Profound does not publish a monthly price; its pricing page offers a free trial and custom Enterprise packages,
-        while Alphaa publishes three fixed monthly prices. That difference tells you a lot about the intended buyer.
+        while Agent Winnie publishes three fixed monthly prices. That difference tells you a lot about the intended buyer.
       </p>
       <p>
         Profound&apos;s trial runs 50 prompts daily for seven days on a recommended prompt set you cannot customise, in
@@ -144,30 +144,30 @@ export function Body() {
         not, so we are not repeating them; ask Profound for a quote if price decides it.
       </p>
       <p>
-        Alphaa costs $299 (Starter), $599 (Pro) or $999 (Growth, early access) a month, month to month with no contract. There
+        Agent Winnie costs $299 (Starter), $599 (Pro) or $999 (Growth, early access) a month, month to month with no contract. There
         is no free trial; instead, the <Link href="/start">free 60-second AI check</Link> shows what the four
         assistants say about your business today. Full plan details are on the <Link href="/pricing">pricing page</Link>.
       </p>
 
       <h2>Which AI engines does each tool track?</h2>
       <p>
-        Profound tracks more engines: up to nine on Enterprise, against Alphaa&apos;s four. Profound&apos;s pricing page
+        Profound tracks more engines: up to nine on Enterprise, against Agent Winnie&apos;s four. Profound&apos;s pricing page
         lists ChatGPT, Perplexity, Google AI Mode, Gemini, Microsoft Copilot, DeepSeek, Claude, Google AI Overviews and
         Exa Search for Enterprise, and ChatGPT, Gemini and Google AI Overviews on the free trial.
       </p>
       <p>
-        Alphaa asks ChatGPT, Gemini, Claude and Perplexity. It does not report on Copilot, DeepSeek or Google&apos;s AI
+        Agent Winnie asks ChatGPT, Gemini, Claude and Perplexity. It does not report on Copilot, DeepSeek or Google&apos;s AI
         Overviews and AI Mode as separate surfaces. For Google&apos;s AI features specifically, Google says in{" "}
         <a href="https://developers.google.com/search/docs/appearance/ai-features" {...ext}>
           AI Features and Your Website
         </a>{" "}
-        that there are no extra requirements beyond being indexed and eligible for a snippet, so the site fixes Alphaa
+        that there are no extra requirements beyond being indexed and eligible for a snippet, so the site fixes Agent Winnie
         writes are the same ones that help there. If you must report on nine surfaces to a CMO, that favours Profound.
       </p>
 
       <h2>Who does the work after the report?</h2>
       <p>
-        With Profound, your team directs the work and its Agents can help do it; with Alphaa, the agent drafts the work
+        With Profound, your team directs the work and its Agents can help do it; with Agent Winnie, the agent drafts the work
         and the owner only approves it. Both now go beyond dashboards, so this is a question of who is in the loop.
       </p>
       <p>
@@ -180,12 +180,12 @@ export function Body() {
         available on all plans. That is a powerful tool for a marketer who wants to build workflows.
       </p>
       <p>
-        Alphaa assumes there is no marketer. It decides what to fix from the weekly answers and the site check, writes
+        Agent Winnie assumes there is no marketer. It decides what to fix from the weekly answers and the site check, writes
         each fix in plain language, explains why, and waits for a yes. Every published change has an undo. The trade-off
-        is flexibility: you cannot build custom workflows in Alphaa the way you can in Profound.
+        is flexibility: you cannot build custom workflows in Agent Winnie the way you can in Profound.
       </p>
 
-      <h2>When should you choose Profound over Alphaa?</h2>
+      <h2>When should you choose Profound over Agent Winnie?</h2>
       <p>
         Choose Profound if you are a brand or agency team that needs broad engine coverage, daily data and enterprise
         controls, and has the budget to talk to sales. These signals point that way:
@@ -198,9 +198,9 @@ export function Body() {
         <li>Your team wants to design its own content and outreach workflows.</li>
       </ul>
 
-      <h2>When should you choose Alphaa over Profound?</h2>
+      <h2>When should you choose Agent Winnie over Profound?</h2>
       <p>
-        Choose Alphaa if you run one business, nobody on staff does marketing full time, and you want the fixes written
+        Choose Agent Winnie if you run one business, nobody on staff does marketing full time, and you want the fixes written
         for you at a published price. These signals point that way:
       </p>
       <ul>
@@ -226,7 +226,7 @@ export function Body() {
           emergency plumber in Leeds&quot; or &quot;which CRM suits a ten-person agency&quot;.
         </li>
         <li>
-          <strong>Run Alphaa&apos;s free check.</strong> It takes about a minute and shows what the four assistants say
+          <strong>Run Agent Winnie&apos;s free check.</strong> It takes about a minute and shows what the four assistants say
           today.
         </li>
         <li>
@@ -240,12 +240,12 @@ export function Body() {
       </ol>
       <p>
         If you are still comparing the wider field, our{" "}
-        <Link href="/blog/profound-vs-peec-ai-vs-alphaa">Profound vs Peec AI vs Alphaa</Link> page adds Peec AI&apos;s
+        <Link href="/blog/profound-vs-peec-ai-vs-alphaa">Profound vs Peec AI vs Agent Winnie</Link> page adds Peec AI&apos;s
         published prices, the <Link href="/blog/best-aeo-tools-2026">best AEO tools of 2026</Link> covers more
         options, and the <Link href="/compare">comparison hub</Link> lists every head-to-head.
       </p>
 
-      <h2>What else do buyers ask about Alphaa and Profound?</h2>
+      <h2>What else do buyers ask about Agent Winnie and Profound?</h2>
 
       <h3>Is Profound worth it for a small business?</h3>
       <p>
@@ -253,23 +253,23 @@ export function Body() {
         team features such as unlimited seats, SSO and prompt analytics, which a single-location business rarely uses.
       </p>
 
-      <h3>Does Profound write content like Alphaa does?</h3>
+      <h3>Does Profound write content like Agent Winnie does?</h3>
       <p>
         Yes, Profound&apos;s Agents can draft and optimise content and publish it to a connected CMS, according to its
-        documentation. The difference is that someone on your team sets those Agents up, while Alphaa decides what to
+        documentation. The difference is that someone on your team sets those Agents up, while Agent Winnie decides what to
         fix and drafts it for you to approve.
       </p>
 
-      <h3>Does Alphaa track Microsoft Copilot or Google AI Overviews?</h3>
+      <h3>Does Agent Winnie track Microsoft Copilot or Google AI Overviews?</h3>
       <p>
-        No, Alphaa asks ChatGPT, Gemini, Claude and Perplexity. If reporting on Copilot, DeepSeek or Google AI Overviews
+        No, Agent Winnie asks ChatGPT, Gemini, Claude and Perplexity. If reporting on Copilot, DeepSeek or Google AI Overviews
         as separate surfaces matters to you, Profound&apos;s Enterprise plan lists them.
       </p>
 
-      <h3>Can I use Profound and Alphaa together?</h3>
+      <h3>Can I use Profound and Agent Winnie together?</h3>
       <p>
         You can, though few businesses need both. A larger brand might use Profound for measurement across many engines
-        and Alphaa to draft fixes for a specific location or store, but most small businesses should pick one.
+        and Agent Winnie to draft fixes for a specific location or store, but most small businesses should pick one.
       </p>
 
       <h3>Does either tool guarantee that AI will recommend me?</h3>

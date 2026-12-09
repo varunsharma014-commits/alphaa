@@ -37,7 +37,7 @@ export function Body() {
     <div className="article-prose">
       <p>
         <em>
-          By the Alphaa team — we build an AI agent that checks what ChatGPT, Gemini, Claude and Perplexity say about
+          By the Agent Winnie team — we build an AI agent that checks what ChatGPT, Gemini, Claude and Perplexity say about
           local businesses. Competitor facts below were read from each company&apos;s own site on 5 October 2026.
         </em>
       </p>
@@ -219,7 +219,7 @@ export function Body() {
         </a>{" "}
         for tracking several client brands. Its site says it is trusted by more than 3,000 brands and agencies.
         We compared it with a heavier enterprise option in{" "}
-        <Link href="/blog/profound-vs-peec-ai-vs-alphaa">Profound vs Peec AI vs Alphaa</Link>.
+        <Link href="/blog/profound-vs-peec-ai-vs-alphaa">Profound vs Peec AI vs Agent Winnie</Link>.
       </p>
 
       <h2>What does neither tool do?</h2>
@@ -254,7 +254,7 @@ export function Body() {
         that reports the same gap for six months has cost you six subscriptions and changed nothing.
       </p>
       <p>
-        That is the case Alphaa is built for, and it is a narrower tool. It asks ChatGPT, Gemini, Claude and
+        That is the case Agent Winnie is built for, and it is a narrower tool. It asks ChatGPT, Gemini, Claude and
         Perplexity 10 or 20 customer questions a week, runs a 23-point check on what those engines can read on
         your site, then drafts the fix: a page, an FAQ block, structured data, an llms.txt file, a review reply.
         You approve each one and it publishes to{" "}
@@ -262,13 +262,13 @@ export function Body() {
         month to month.
       </p>
       <p>
-        What it does not do matters just as much here. Alphaa does not track Google AI Overviews, AI Mode or
+        What it does not do matters just as much here. Agent Winnie does not track Google AI Overviews, AI Mode or
         Copilot. It checks weekly, not daily. It has no sentiment scoring, no share-of-voice chart and no API. If
         your job is to report AI visibility to a marketing director across 300 prompts, buy Otterly AI or Peec AI.
         There is no free trial either; the <Link href="/start">free 60-second check</Link> shows what the four
         assistants say about you before you pay for anything. Our one-to-one pages cover{" "}
-        <Link href="/compare/otterly-ai">Alphaa vs. Otterly.AI</Link> and{" "}
-        <Link href="/compare/peec-ai">Alphaa vs. Peec AI</Link> in more detail.
+        <Link href="/compare/otterly-ai">Agent Winnie vs. Otterly.AI</Link> and{" "}
+        <Link href="/compare/peec-ai">Agent Winnie vs. Peec AI</Link> in more detail.
       </p>
 
       <h2>How should you choose between Otterly AI and Peec AI?</h2>

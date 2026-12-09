@@ -2,7 +2,7 @@
 // renders these and the server stores the same text (and its hash) with the consent record.
 // Changing any line = bump CONSENT_VERSION.
 
-export const CONSENT_VERSION = "2026-11-28.1"
+export const CONSENT_VERSION = "2026-12-09.1"
 
 /** True when the owner accepted the current wording (an older acceptance re-prompts; nothing else changes). */
 export const consentCurrent = (s: { autoApprove?: { version?: string } | null }) => s.autoApprove?.version === CONSENT_VERSION
@@ -38,14 +38,14 @@ export function consentIntro(o: ConsentScope): string {
   return `When this is on, I publish ${s} without asking you first. Ads are not included unless you turn them on separately, and never above your budget.`
 }
 
-export const CONSENT_AI = "Alphaa is AI and can make mistakes. With Autopilot on, what I write is published without you checking each item first."
+export const CONSENT_AI = "Agent Winnie is AI and can make mistakes. With Autopilot on, what I write is published without you checking each item first."
 
 /** The declaration the owner ticks (counsel should review the wording). */
 export const CONSENT_DECLARATION = [
-  "Alphaa uses artificial intelligence. Its output can be inaccurate, incomplete, out of date or inappropriate.",
-  "With Autopilot on, content (posts, pages, review replies, listing changes, and ads where enabled) is published on my behalf without my review of each item, within my rules and the stop window of up to 3 days. Customer emails are only put in my own email platform as drafts; Alphaa never sends them.",
+  "Agent Winnie uses artificial intelligence. Its output can be inaccurate, incomplete, out of date or inappropriate.",
+  "With Autopilot on, content (posts, pages, review replies, listing changes, and ads where enabled) is published on my behalf without my review of each item, within my rules and the stop window of up to 3 days. Customer emails are only put in my own email platform as drafts; Agent Winnie never sends them.",
   "I am solely responsible for all content published from my accounts, including its compliance with the law, platform rules, the professional and advertising rules of my industry, and the rights of others.",
-  "I will review the facts and claims Alphaa uses about my business and keep them accurate.",
+  "I will review the facts and claims Agent Winnie uses about my business and keep them accurate.",
   "I can turn Autopilot off, or stop any item before it goes out, at any time.",
   "This is subject to the Terms of Service, including the limitation of liability and my indemnity.",
 ]

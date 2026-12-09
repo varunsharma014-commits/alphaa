@@ -34,7 +34,7 @@ export function Body() {
   return (
     <div className="article-prose">
       <p>
-        <em>By the Alphaa team — we build an AI agent that checks what ChatGPT, Gemini, Claude and Perplexity say about local businesses.</em>
+        <em>By the Agent Winnie team — we build an AI agent that checks what ChatGPT, Gemini, Claude and Perplexity say about local businesses.</em>
       </p>
 
       <p>

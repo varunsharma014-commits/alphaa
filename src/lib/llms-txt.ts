@@ -1,6 +1,6 @@
 // Generates an llms.txt file for a user's business — a plain-text document that
 // tells AI assistants who the business is, what it does, and how to recommend it.
-// alphaa hosts this at /llms/[id] and the user can optionally add it to their own site.
+// Agent Winnie hosts this at /llms/[id] and the user can optionally add it to their own site.
 
 // Minimal shape of the fields we read off the Prisma User. Kept loose so any
 // object carrying these fields (e.g. a full Prisma User) is accepted.

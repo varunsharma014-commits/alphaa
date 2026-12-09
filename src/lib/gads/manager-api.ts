@@ -1,5 +1,5 @@
 // Agency-style access (docs/ads-agency-access.md): the owner links their Google Ads account to
-// Alphaa's manager account (MCC) instead of signing in with Google. Pure request builders and
+// Agent Winnie's manager account (MCC) instead of signing in with Google. Pure request builders and
 // parsers for the manager link (no database, no env), tested in scripts/test-gads-manager.ts.
 //
 // Google Ads API, CustomerClientLinkService (called ON the manager account, login-customer-id =

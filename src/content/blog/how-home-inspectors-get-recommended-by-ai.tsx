@@ -288,9 +288,9 @@ export function Body() {
         </li>
       </ol>
       <p>
-        If you would rather not do the first step by hand, Alphaa&apos;s{" "}
+        If you would rather not do the first step by hand, Agent Winnie&apos;s{" "}
         <Link href="/start">free 60-second AI check</Link> shows what ChatGPT, Gemini, Claude and Perplexity say about
-        your business today. Alphaa is an AI agent that monitors those answers and drafts site fixes, Google posts and
+        your business today. Agent Winnie is an AI agent that monitors those answers and drafts site fixes, Google posts and
         review replies for your approval, from $299 a month (Google posts and review replies on Pro), and works with WordPress, Shopify and Webflow. It cannot
         guarantee that any assistant will recommend you. For other trades, see{" "}
         <Link href="/blog/how-real-estate-agents-get-recommended-by-ai">how real estate agents get recommended by AI</Link>{" "}

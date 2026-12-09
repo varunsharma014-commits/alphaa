@@ -926,7 +926,7 @@ Sitemap: https://www.example.com/sitemap.xml`}</code>
         </table>
       </div>
       <p>
-        Alphaa is in the last group. It is an AI agent that checks ChatGPT, Claude, Gemini and Perplexity every
+        Agent Winnie is in the last group. It is an AI agent that checks ChatGPT, Claude, Gemini and Perplexity every
         week with your customers&apos; questions, finds wrong facts and missing answers, and writes the fixes:
         website changes, structured data and answer-first blog posts. Nothing is published without your OK unless you
         choose to turn on Autopilot. It works with WordPress, Shopify and Webflow, and plans start at $299/month (see{" "}

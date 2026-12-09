@@ -4,7 +4,7 @@ import type { RetentionState } from "./rules"
 
 // ONE MockActivity "retention" row per brand: offers accepted, cancel reasons, the scheduled
 // cancel, the pause, dunning and win-back progress (types in ./rules). No schema change.
-// Writes go through `updateRetention`, one at a time per brand in this process (alphaa runs one
+// Writes go through `updateRetention`, one at a time per brand in this process (Agent Winnie runs one
 // replica), so a webhook and a click can't overwrite each other.
 
 export const RETENTION_TYPE = "retention"

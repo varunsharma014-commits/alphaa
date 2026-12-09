@@ -213,7 +213,7 @@ X-Robots-Tag: Bingbot: ai-grounding:disallow`}</code>
         in <Link href="/blog/what-is-grounding-in-ai-search">what grounding in AI search means</Link>.
       </p>
       <p>
-        To see whether AI assistants already cite and name your business, run Alphaa&apos;s{" "}
+        To see whether AI assistants already cite and name your business, run Agent Winnie&apos;s{" "}
         <Link href="/start">free 60-second AI check</Link> across ChatGPT, Gemini, Claude and Perplexity.
       </p>
 

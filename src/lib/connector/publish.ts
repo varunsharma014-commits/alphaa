@@ -156,7 +156,7 @@ export async function updateContentOnSite(userId: string, input: UpdateContent, 
       try {
         r = await wpCall<{ id: string; url: string }>(userId, s.wp, "update", { url: input.url, title: input.title, html: input.html, excerpt: input.excerpt, jsonld: input.jsonld })
       } catch (e) {
-        if (e instanceof Error && /no route|rest_no_route/i.test(e.message)) throw new CantUpdateError("Your Alphaa WordPress plugin needs updating (1.5 or newer) before it can refresh existing posts. Update it, or send this to your web person.")
+        if (e instanceof Error && /no route|rest_no_route/i.test(e.message)) throw new CantUpdateError("Your Agent Winnie WordPress plugin needs updating (1.5 or newer) before it can refresh existing posts. Update it, or send this to your web person.")
         if (e instanceof Error && /no published post or page/i.test(e.message)) throw new CantUpdateError(e.message)
         throw e
       }

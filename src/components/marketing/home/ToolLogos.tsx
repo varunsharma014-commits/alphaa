@@ -1,5 +1,5 @@
 // "Works with the tools you already use" (homepage, under the hero, 2026-11-28). A slow CSS-only
-// marquee of the tools Alphaa really connects to (list + sources in tool-logos.ts). Nominative
+// marquee of the tools Agent Winnie really connects to (list + sources in tool-logos.ts). Nominative
 // use only: the unnumbered line under the homepage Notes says the names and logos belong to their owners and that we aren't
 // affiliated. Never call them partners, certified or official.
 // Server component, no JS: screen readers get one plain list; the moving strip is aria-hidden.

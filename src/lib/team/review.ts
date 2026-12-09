@@ -4,7 +4,7 @@
 //   reviewer                   → the item is marked "approved, waiting for a publisher"; it stays
 //                                 a draft. A publisher, an admin or the owner makes it go live.
 //   creator                    → the item is marked "sent for review"; it stays a draft.
-// Autopilot only covers work Alphaa makes itself: anything a reviewer or creator sends on waits
+// Autopilot only covers work Agent Winnie makes itself: anything a reviewer or creator sends on waits
 // here, whatever the switch says. Marks are MockActivity rows of type "team_review" on the brand
 // (metadata { kind, itemId, state, actor }), so the ledger shows "Sam approved …".
 import { apiError } from "@/lib/api-error"

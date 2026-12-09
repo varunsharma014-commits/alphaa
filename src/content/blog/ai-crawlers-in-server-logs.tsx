@@ -296,7 +296,7 @@ export function Body() {
         <Link href="/blog/ai-visibility-for-a-new-website">AI visibility for a new website</Link> covers that case.
       </p>
       <p>
-        Alphaa&apos;s weekly check includes what AI assistants can read on your site, alongside what ChatGPT, Gemini,
+        Agent Winnie&apos;s weekly check includes what AI assistants can read on your site, alongside what ChatGPT, Gemini,
         Claude and Perplexity actually say about you. You can see the second half in about a minute with the{" "}
         <Link href="/start">free 60-second AI check</Link>.
       </p>

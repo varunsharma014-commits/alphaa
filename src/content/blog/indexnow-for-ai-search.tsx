@@ -209,7 +209,7 @@ export function Body() {
       <p>
         Crawler Hints infers changes from cache misses, so it is a reasonable default rather than a precise list of the
         pages you edited. If you publish on a schedule, an explicit ping from your publishing workflow is more exact.
-        Alphaa&apos;s own blog does this: every new post is submitted to IndexNow with the blog index and sitemap once it
+        Agent Winnie&apos;s own blog does this: every new post is submitted to IndexNow with the blog index and sitemap once it
         is live.
       </p>
 
@@ -269,7 +269,7 @@ export function Body() {
         <li>Ask the assistants the same questions a week or two later and compare the answers.</li>
       </ol>
       <p>
-        Alphaa does steps one and five every week for a business. It asks ChatGPT, Gemini, Claude and Perplexity what
+        Agent Winnie does steps one and five every week for a business. It asks ChatGPT, Gemini, Claude and Perplexity what
         they say, drafts the fixes for the owner to approve, and publishes them to WordPress, Shopify or Webflow. To
         see where you stand first, run the <Link href="/start">free 60-second AI check</Link>.
       </p>

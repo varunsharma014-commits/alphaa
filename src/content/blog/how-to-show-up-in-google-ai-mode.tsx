@@ -37,8 +37,8 @@ export function Body() {
     <div className="article-prose">
       <p>
         <em>
-          By the Alphaa team — we build an AI agent that checks what ChatGPT, Gemini, Claude and Perplexity say
-          about local businesses. Alphaa does not track Google AI Mode itself; this guide is built from
+          By the Agent Winnie team — we build an AI agent that checks what ChatGPT, Gemini, Claude and Perplexity say
+          about local businesses. Agent Winnie does not track Google AI Mode itself; this guide is built from
           Google&apos;s own documentation and from what we see working across the other engines.
         </em>
       </p>
@@ -301,7 +301,7 @@ export function Body() {
         Yes. Every step above improves the public signals that ChatGPT, Gemini, Claude and Perplexity read too:
         indexable HTML, specific answers near the top, consistent entity facts, readable reviews. The engines
         differ in what they retrieve from and how much they cite, but none of them rewards a vague page. That is
-        why Alphaa&apos;s weekly check, which asks those four engines a real customer question and runs a 23-point
+        why Agent Winnie&apos;s weekly check, which asks those four engines a real customer question and runs a 23-point
         check on your site, tends to surface the same fixes an AI Mode audit would. It does not measure AI Mode,
         so pair it with the Search Console report. You can run the{" "}
         <Link href="/start">free 60-second check</Link> to see what the four assistants say about your business

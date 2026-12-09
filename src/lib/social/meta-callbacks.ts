@@ -25,7 +25,7 @@ async function verified(req: Request): Promise<SignedRequest | NextResponse> {
   return sr ?? NextResponse.json({ error: "invalid signature" }, { status: 401 })
 }
 
-/** Someone removed Alphaa in Facebook's settings: their connections and tokens go at once. */
+/** Someone removed Agent Winnie in Facebook's settings: their connections and tokens go at once. */
 export async function handleDeauthorize(req: Request): Promise<NextResponse> {
   const sr = await verified(req)
   if (sr instanceof NextResponse) return sr
@@ -68,12 +68,12 @@ export function deletionStatus(req: Request): NextResponse {
   }
   const title = hit ? "Your data deletion request is complete" : "I can’t find that request"
   const body = hit
-    ? `<p>Alphaa received this request from Facebook on <strong>${esc(hit.at.toISOString().slice(0, 10))}</strong> and finished it the same day.</p>
-<p>What was deleted: the Facebook Pages and Instagram accounts you connected to Alphaa, the access tokens for them, and the follower counts and post statistics Alphaa had read from Meta for those accounts. Posts already published on your own Page or Instagram account are yours and stay where they are.</p>
+    ? `<p>Agent Winnie received this request from Facebook on <strong>${esc(hit.at.toISOString().slice(0, 10))}</strong> and finished it the same day.</p>
+<p>What was deleted: the Facebook Pages and Instagram accounts you connected to Agent Winnie, the access tokens for them, and the follower counts and post statistics Agent Winnie had read from Meta for those accounts. Posts already published on your own Page or Instagram account are yours and stay where they are.</p>
 <p>Confirmation code: <code>${esc(code)}</code></p>`
     : `<p>That confirmation code isn’t one of mine. Check the link Facebook gave you and open it again.</p>`
-  const html = `<!doctype html><html lang="en"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1"><meta name="robots" content="noindex"><title>${esc(title)} · Alphaa</title>
+  const html = `<!doctype html><html lang="en"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1"><meta name="robots" content="noindex"><title>${esc(title)} · Agent Winnie</title>
 <style>body{font:16px/1.55 system-ui,-apple-system,Segoe UI,sans-serif;color:#111114;background:#fff;margin:0}main{max-width:560px;margin:0 auto;padding:56px 20px}h1{font-size:24px;line-height:1.25;margin:0 0 16px}code{font:13px ui-monospace,Menlo,monospace;background:#f3f3f5;padding:2px 6px;border-radius:6px;word-break:break-all}p{margin:0 0 14px}a{color:#1d4ed8}</style></head>
-<body><main><h1>${esc(title)}</h1>${body}<p>Questions: <a href="mailto:privacy@alphaa.app">privacy@alphaa.app</a>. More: <a href="${esc(APP())}/privacy#meta-data-deletion">how Alphaa handles Facebook and Instagram data</a>.</p></main></body></html>`
+<body><main><h1>${esc(title)}</h1>${body}<p>Questions: <a href="mailto:privacy@alphaa.app">privacy@alphaa.app</a>. More: <a href="${esc(APP())}/privacy#meta-data-deletion">how Agent Winnie handles Facebook and Instagram data</a>.</p></main></body></html>`
   return new NextResponse(html, { status: hit ? 200 : 404, headers: { "Content-Type": "text/html; charset=utf-8", "Cache-Control": "no-store", "X-Robots-Tag": "noindex" } })
 }

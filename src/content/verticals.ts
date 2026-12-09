@@ -27,7 +27,7 @@ export interface Vertical {
   agencyCostMonthly: number
   /** Human-readable retainer range shown next to the math */
   agencyCostLabel: string
-  /** 5–6 vertical-specific things the Alphaa agent does across marketing */
+  /** 5–6 vertical-specific things the Agent Winnie agent does across marketing */
   playbook: VerticalPlaybookItem[]
   faq: VerticalFaq[]
   /** Slug of the matching blog post in src/content/blog */
@@ -77,11 +77,11 @@ export const VERTICALS: Vertical[] = [
       },
       {
         q: "I already pay a dental marketing agency. Why switch?",
-        a: "Dental agencies typically charge $1,500–$2,500/month. Alphaa starts at $299/month with no contract. Many practices run both for a month, compare what actually got done, then keep whichever is working.",
+        a: "Dental agencies typically charge $1,500–$2,500/month. Agent Winnie starts at $299/month with no contract. Many practices run both for a month, compare what actually got done, then keep whichever is working.",
       },
       {
         q: "Can you guarantee I show up on ChatGPT?",
-        a: "Nobody controls AI answers, so nobody can promise a spot. Alphaa strengthens the signals those engines read and checks your visibility every week. If AI names you in fewer than 1 in 10 answers after 90 days, your next month is free.",
+        a: "Nobody controls AI answers, so nobody can promise a spot. Agent Winnie strengthens the signals those engines read and checks your visibility every week. If AI names you in fewer than 1 in 10 answers after 90 days, your next month is free.",
       },
       {
         q: "How much of my time does this take?",
@@ -128,15 +128,15 @@ export const VERTICALS: Vertical[] = [
     faq: [
       {
         q: "My clients come from Instagram. Is this just about AI search?",
-        a: "No. Alphaa is an AI agent that runs your marketing: blogs and SEO and AI search on every plan; Google posts, review replies, social posts and email on Pro; ads on Growth (early access). Instagram builds desire; Google and AI search are often where the booking decision gets made. You want to show up in both.",
+        a: "No. Agent Winnie is an AI agent that runs your marketing: blogs and SEO and AI search on every plan; Google posts, review replies, social posts and email on Pro; ads on Growth (early access). Instagram builds desire; Google and AI search are often where the booking decision gets made. You want to show up in both.",
       },
       {
         q: "How is this different from my med spa marketing agency?",
-        a: "Agencies typically charge $1,500–$2,500/month and lock you into a contract. Alphaa starts at $299/month, no contract, and does the work every week. Many med spas run both for a month and compare.",
+        a: "Agencies typically charge $1,500–$2,500/month and lock you into a contract. Agent Winnie starts at $299/month, no contract, and does the work every week. Many med spas run both for a month and compare.",
       },
       {
         q: "Can you promise I'll be the top recommendation?",
-        a: "No. AI assistants and Google decide their own results, and anyone promising a guaranteed spot is overselling. Alphaa does the work that influences them and shows you your trend week over week. If AI names you in fewer than 1 in 10 answers after 90 days, your next month is free.",
+        a: "No. AI assistants and Google decide their own results, and anyone promising a guaranteed spot is overselling. Agent Winnie does the work that influences them and shows you your trend week over week. If AI names you in fewer than 1 in 10 answers after 90 days, your next month is free.",
       },
       {
         q: "How much of my time does this take?",
@@ -187,15 +187,15 @@ export const VERTICALS: Vertical[] = [
       },
       {
         q: "I pay a marketing company $1,200/month. Is this the same thing?",
-        a: "Local HVAC retainers typically run $1,000–$1,500/month. Alphaa starts at $299/month with no contract. Run both for a month and keep whichever gets more done.",
+        a: "Local HVAC retainers typically run $1,000–$1,500/month. Agent Winnie starts at $299/month with no contract. Run both for a month and keep whichever gets more done.",
       },
       {
         q: "Will this get me more emergency calls?",
-        a: "No honest company can guarantee call volume. What Alphaa does is keep the signals homeowners and search engines check (your Google listing, reviews, website, AI answers) strong every week, so you're a credible pick when the AC dies.",
+        a: "No honest company can guarantee call volume. What Agent Winnie does is keep the signals homeowners and search engines check (your Google listing, reviews, website, AI answers) strong every week, so you're a credible pick when the AC dies.",
       },
       {
         q: "How fast will I see something change?",
-        a: "Google Business Profile activity shows right away. Search and AI answers refresh more slowly, often 30–60 days. Alphaa checks weekly so you can watch the trend.",
+        a: "Google Business Profile activity shows right away. Search and AI answers refresh more slowly, often 30–60 days. Agent Winnie checks weekly so you can watch the trend.",
       },
     ],
     relatedPostSlug: "get-recommended-by-ai-local-service-business",
@@ -242,11 +242,11 @@ export const VERTICALS: Vertical[] = [
       },
       {
         q: "What does this cost compared to my current marketing?",
-        a: "Local marketing retainers for plumbers typically run $1,000–$1,500/month. Alphaa starts at $299/month, no contract, cancel anytime.",
+        a: "Local marketing retainers for plumbers typically run $1,000–$1,500/month. Agent Winnie starts at $299/month, no contract, cancel anytime.",
       },
       {
         q: "Can you guarantee I'll get recommended?",
-        a: "No, and be wary of anyone who says yes. Google and AI assistants decide their own results. Alphaa strengthens the signals they read and checks your visibility weekly. If AI names you in fewer than 1 in 10 answers after 90 days, your next month is free.",
+        a: "No, and be wary of anyone who says yes. Google and AI assistants decide their own results. Agent Winnie strengthens the signals they read and checks your visibility weekly. If AI names you in fewer than 1 in 10 answers after 90 days, your next month is free.",
       },
       {
         q: "I'm on jobs all day. How much work is this for me?",
@@ -293,7 +293,7 @@ export const VERTICALS: Vertical[] = [
     faq: [
       {
         q: "Is this compliant with attorney advertising rules?",
-        a: "Alphaa drafts factual content about your firm and practice areas for your own website, Google listing and (on Pro) social accounts, the same channels firms already use. You can review everything before it publishes. As with any marketing, final compliance responsibility with your state bar rests with the firm.",
+        a: "Agent Winnie drafts factual content about your firm and practice areas for your own website, Google listing and (on Pro) social accounts, the same channels firms already use. You can review everything before it publishes. As with any marketing, final compliance responsibility with your state bar rests with the firm.",
       },
       {
         q: "What does the AI agent actually do for my firm?",
@@ -301,11 +301,11 @@ export const VERTICALS: Vertical[] = [
       },
       {
         q: "We already pay a legal marketing agency $2,000+/month. Why switch?",
-        a: "Legal agencies typically charge $1,500–$2,500/month. Alphaa starts at $299/month with no contract. Many firms run both for 60 days and compare what actually got done.",
+        a: "Legal agencies typically charge $1,500–$2,500/month. Agent Winnie starts at $299/month with no contract. Many firms run both for 60 days and compare what actually got done.",
       },
       {
         q: "Can you guarantee my firm gets recommended by ChatGPT?",
-        a: "No. AI assistants decide their own answers, and any vendor guaranteeing placement should worry you. Legal is competitive, so expect 60+ days of consistent work. Alphaa tracks your visibility weekly, and if AI names you in fewer than 1 in 10 answers after 90 days, your next month is free.",
+        a: "No. AI assistants decide their own answers, and any vendor guaranteeing placement should worry you. Legal is competitive, so expect 60+ days of consistent work. Agent Winnie tracks your visibility weekly, and if AI names you in fewer than 1 in 10 answers after 90 days, your next month is free.",
       },
     ],
     relatedPostSlug: "get-recommended-by-ai-local-service-business",
@@ -356,7 +356,7 @@ export const VERTICALS: Vertical[] = [
       },
       {
         q: "Can you guarantee AI will recommend my restaurant?",
-        a: "No. Google and AI assistants make their own picks. Alphaa does the work that influences them and shows you your visibility every week. If AI names you in fewer than 1 in 10 answers after 90 days, your next month is free.",
+        a: "No. Google and AI assistants make their own picks. Agent Winnie does the work that influences them and shows you your visibility every week. If AI names you in fewer than 1 in 10 answers after 90 days, your next month is free.",
       },
       {
         q: "I run a restaurant. I don't have time for marketing software.",
@@ -381,7 +381,7 @@ export const VERTICALS: Vertical[] = [
       },
       {
         title: "Writes comparison and alternative blogs",
-        body: "“X vs Y” and “best tools for [job]” posts are what buyers read and what Google and AI assistants cite. Alphaa finds the gaps and writes them in your voice.",
+        body: "“X vs Y” and “best tools for [job]” posts are what buyers read and what Google and AI assistants cite. Agent Winnie finds the gaps and writes them in your voice.",
       },
       {
         title: "Fixes your site for search crawlers",
@@ -403,18 +403,18 @@ export const VERTICALS: Vertical[] = [
     faq: [
       {
         q: "We do content marketing already. How is this different?",
-        a: "Alphaa is an AI agent that runs the work end to end: blogs, comparison pages, website fixes, SEO and AI search tracking on every plan, social posts and email on Pro, and ads on Growth (early access). It also measures whether you're named in real AI answers, which most content programs don't.",
+        a: "Agent Winnie is an AI agent that runs the work end to end: blogs, comparison pages, website fixes, SEO and AI search tracking on every plan, social posts and email on Pro, and ads on Growth (early access). It also measures whether you're named in real AI answers, which most content programs don't.",
       },
       {
-        q: "Our agency charges $3,000+/month. Does Alphaa replace them?",
-        a: "Alphaa starts at $299/month with no contract. Some teams keep their agency for brand work and use Alphaa for the weekly content and search grind. Testing it is cheap.",
+        q: "Our agency charges $3,000+/month. Does Agent Winnie replace them?",
+        a: "Agent Winnie starts at $299/month with no contract. Some teams keep their agency for brand work and use Agent Winnie for the weekly content and search grind. Testing it is cheap.",
       },
       {
         q: "Can you guarantee ChatGPT recommends our product?",
-        a: "No. Engines choose their own answers, so be wary of anyone selling guaranteed AI placement. Alphaa shapes the public signals they read and tracks your category queries weekly. If AI names you in fewer than 1 in 10 answers after 90 days, your next month is free.",
+        a: "No. Engines choose their own answers, so be wary of anyone selling guaranteed AI placement. Agent Winnie shapes the public signals they read and tracks your category queries weekly. If AI names you in fewer than 1 in 10 answers after 90 days, your next month is free.",
       },
       {
-        q: "We sell globally, not locally. Does Alphaa still apply?",
+        q: "We sell globally, not locally. Does Agent Winnie still apply?",
         a: "Yes. Google Business Profile matters less for SaaS, but comparison content, schema, llms.txt, social posts and AI visibility tracking work the same worldwide.",
       },
     ],

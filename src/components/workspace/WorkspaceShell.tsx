@@ -301,7 +301,7 @@ export function WorkspaceShell({ data, theme: initialTheme, admin, children, sho
       <div className={`ax${noAsk ? " ax-noask" : ""}`}>
         <div className="ax-top">
           <button type="button" className="ic" onClick={() => setDrawer(true)} aria-label="Open menu" aria-expanded={drawer}><Icon name="more" size={22} /></button>
-          <Link href="/dashboard" className="mid"><span className="ax-orb" style={{ width: 16, height: 16 }} />Alphaa</Link>
+          <Link href="/dashboard" className="mid"><span className="ax-orb" style={{ width: 16, height: 16 }} />Agent Winnie</Link>
           <span style={{ width: 38 }} aria-hidden="true" />
         </div>
         <div className={`ax-scrim${drawer ? " open" : ""}`} onClick={() => setDrawer(false)} aria-hidden="true" />
@@ -311,7 +311,7 @@ export function WorkspaceShell({ data, theme: initialTheme, admin, children, sho
           <div ref={sbt} className={`ax-sbt${sbFade ? " fade" : ""}`} onScroll={checkFade}>
             <div className="ax-brand">
               <span className="ax-orb" style={{ width: 30, height: 30 }} />
-              <span><b>Alphaa</b><small>{!showUser ? data.businessName : role !== "owner" ? `${ROLE_LABEL[role]} for this business` : "Your marketing agent"}</small></span>
+              <span><b>Agent Winnie</b><small>{!showUser ? data.businessName : role !== "owner" ? `${ROLE_LABEL[role]} for this business` : "Your marketing agent"}</small></span>
               <button type="button" className="ax-x ax-sbclose" aria-label="Close menu" onClick={() => setDrawer(false)}><Icon name="x" size={16} /></button>
             </div>
             <div className="ax-site"><SiteSwitcher name={data.businessName} sample={showUser ? undefined : PREVIEW_SITES} /></div>
@@ -388,7 +388,7 @@ export function WorkspaceShell({ data, theme: initialTheme, admin, children, sho
             <div className="ax-chips">
               {suggest.map((s) => <button key={s.label} type="button" onClick={() => open({ topic: s.topic, say: s.say, label: s.topic ? s.label : undefined })}>{s.label}</button>)}
             </div>
-            <button type="button" className="ax-cmd" onClick={() => open()} aria-label="Ask Alphaa" aria-keyshortcuts="Meta+K">
+            <button type="button" className="ax-cmd" onClick={() => open()} aria-label="Ask Winnie" aria-keyshortcuts="Meta+K">
               <span className="ax-orb" style={{ width: 14, height: 14 }} />
               <span className="ph">Tell me what to focus on, or ask anything</span>
               <span className="ax-kbd">⌘K</span>
@@ -399,12 +399,12 @@ export function WorkspaceShell({ data, theme: initialTheme, admin, children, sho
         {mounted && (
           <>
             <div className={`ax-chatscrim${chat ? " open" : ""}`} onClick={hideChat} aria-hidden="true" />
-            <section ref={chatRef} className="ax-chatp" role="dialog" aria-modal="true" aria-label="Chat with Alphaa" hidden={!chat} tabIndex={-1} onKeyDown={trapTab}
+            <section ref={chatRef} className="ax-chatp" role="dialog" aria-modal="true" aria-label="Chat with Agent Winnie" hidden={!chat} tabIndex={-1} onKeyDown={trapTab}
               onClickCapture={(e) => { if ((e.target as HTMLElement).closest(".ag-chip, .ag-weekbtn, .ag-composer button")) setAsked(true) }}
               onSubmitCapture={() => setAsked(true)}>
               <header>
                 <span className="ax-orb" style={{ width: 26, height: 26 }} />
-                <div className="who"><b>Alphaa</b><small>You run the business. I’ll bring you customers.</small></div>
+                <div className="who"><b>Agent Winnie</b><small>You run the business. I’ll bring you customers.</small></div>
                 <button className="ax-x" type="button" aria-label="Close chat" onClick={hideChat}><Icon name="x" size={16} /></button>
               </header>
               {!asked && (

@@ -59,11 +59,11 @@ export function Body() {
         <strong>Short answer:</strong> The useful free AI visibility checkers in 2026 are Ahrefs&apos; AI Visibility
         Checker, Semrush&apos;s free AI Visibility tool, HubSpot&apos;s AI Search Grader, Google Search Console&apos;s
         generative AI report, Bing Webmaster Tools&apos; AI Performance report, asking the assistants yourself, and
-        Alphaa&apos;s free 60-second check. Each sees a different slice, so use two or three together.
+        Agent Winnie&apos;s free 60-second check. Each sees a different slice, so use two or three together.
       </p>
 
       <p>
-        We make Alphaa, one of the seven, so weigh this list with that in mind. Everything said about the other tools
+        We make Agent Winnie, one of the seven, so weigh this list with that in mind. Everything said about the other tools
         comes from their own pages, read on 11 November 2026. Free tools change their limits often, so check the page
         before you rely on a detail.
       </p>
@@ -151,7 +151,7 @@ export function Body() {
               <td>Seeing the real answer</td>
             </tr>
             <tr>
-              <td>Alphaa free check</td>
+              <td>Agent Winnie free check</td>
               <td>ChatGPT, Gemini, Claude, Perplexity</td>
               <td>Website</td>
               <td>Free, about 60 seconds</td>
@@ -209,7 +209,7 @@ export function Body() {
         you, not of what they find when they search the web live. It is good for spotting a wrong or thin
         description; it will not show whether a page you published last week is being cited. We compare it with our
         own approach in{" "}
-        <Link href="/blog/hubspot-aeo-grader-vs-alphaa">HubSpot AEO Grader vs Alphaa</Link>.
+        <Link href="/blog/hubspot-aeo-grader-vs-alphaa">HubSpot AEO Grader vs Agent Winnie</Link>.
       </p>
 
       <h2>4. What does Google Search Console show about AI visibility?</h2>
@@ -266,9 +266,9 @@ export function Body() {
         gives a full method.
       </p>
 
-      <h2>7. What does Alphaa&apos;s free check show?</h2>
+      <h2>7. What does Agent Winnie&apos;s free check show?</h2>
       <p>
-        Alphaa&apos;s free check asks ChatGPT, Gemini, Claude and Perplexity what they say about your business and
+        Agent Winnie&apos;s free check asks ChatGPT, Gemini, Claude and Perplexity what they say about your business and
         shows the results in about 60 seconds. You enter your website, and it is built around the kind of questions
         local and small-business customers ask, so it does not depend on your brand already having search demand.
       </p>
@@ -335,7 +335,7 @@ export function Body() {
 
       <h3>Which free tool checks Claude?</h3>
       <p>
-        Among the tools here, Alphaa&apos;s free check and asking Claude yourself are the two that cover Claude. Ahrefs,
+        Among the tools here, Agent Winnie&apos;s free check and asking Claude yourself are the two that cover Claude. Ahrefs,
         Semrush and HubSpot do not list Claude in their free tools as of November 2026.
       </p>
 

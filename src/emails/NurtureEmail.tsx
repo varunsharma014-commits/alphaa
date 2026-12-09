@@ -61,12 +61,12 @@ export default function NurtureEmail({ preview, blocks, cta, after, footer }: Nu
             <Link href={cta.href} style={ctaLink}>{cta.label} →</Link>
           </Text>
 
-          <Text style={paragraph}>Alphaa</Text>
+          <Text style={paragraph}>Agent Winnie</Text>
           {after && <Text style={small}>{after}</Text>}
 
           <Section style={footerBox}>
             <Text style={footerText}>{footer.reason}</Text>
-            <Text style={footerText}>Alphaa · {footer.address}</Text>
+            <Text style={footerText}>Agent Winnie · {footer.address}</Text>
             <Text style={footerText}>
               <Link href={footer.unsubscribeUrl} style={footerLink}>Unsubscribe</Link>
             </Text>

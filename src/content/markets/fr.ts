@@ -7,9 +7,9 @@ export const market: Market = {
     lang: "fr-FR",
     hreflang: "fr-FR",
     country: "France",
-    title: "Un agent IA pour tout votre marketing | Alphaa",
+    title: "Un agent IA pour tout votre marketing | Agent Winnie",
     description:
-      "Alphaa est un agent IA qui gère votre marketing : fiche Google, articles, avis, SEO et recommandations par ChatGPT. Réseaux sociaux et e-mails avec Pro, pubs avec Growth (accès anticipé).",
+      "Agent Winnie est un agent IA qui gère votre marketing : fiche Google, articles, avis, SEO et recommandations par ChatGPT. Réseaux sociaux et e-mails avec Pro, pubs avec Growth (accès anticipé).",
     h1a: "Tout votre marketing,",
     h1b: "confié à un agent IA.",
     sub: "Pas de facture d’agence, pas de soirées passées à publier. J’écris vos contenus, je réponds à vos avis, je prépare votre site pour Google et ChatGPT, et je vous envoie une courte liste à valider. Vous gardez votre temps pour votre métier.",
@@ -21,7 +21,7 @@ export const market: Market = {
       work: { title: "Ce que je fais pour vous, chaque semaine", steps: ["Rédiger les publications de votre fiche Google et vos articles, avec votre ton", "Préparer les réponses à vos avis", "Améliorer votre site pour que Google et l’IA le comprennent", "Vérifier ce que ChatGPT, Gemini, Claude et Perplexity disent de vous", "Vous envoyer un court point hebdo : ce qui est fait, ce qui attend votre accord"] },
       startHere: "Commencez ici",
       lines: [
-        "Bonjour, je suis Alphaa, un agent IA.",
+        "Bonjour, je suis Agent Winnie, un agent IA.",
         "Je gère le marketing des petites entreprises, pour que vous n’ayez plus à le faire.",
       ],
       ask: "Quelle est l’adresse de votre site ?",
@@ -69,7 +69,7 @@ export const market: Market = {
     faqTitle: "Les questions des pros en France",
     faq: [
       {
-        q: "Concrètement, que fait Alphaa pour une entreprise française ?",
+        q: "Concrètement, que fait Agent Winnie pour une entreprise française ?",
         a: "Je gère votre marketing semaine après semaine : publications sur votre fiche Google, articles, réponses aux avis et corrections de votre site. Je vérifie aussi, en français et avec votre ville, ce que ChatGPT, Gemini, Claude et Perplexity disent de vous et ce qu’affichent PagesJaunes et les plateformes d’avis de votre métier. Starter couvre la recherche IA ; les publications Google, les réponses aux avis, les réseaux sociaux et les e-mails sont inclus dès la formule Pro ; les pubs Google et Meta dans la formule Growth, en accès anticipé.",
       },
       {
@@ -105,7 +105,7 @@ export const market: Market = {
     ],
     industriesTitle: "Les métiers que j’accompagne en France",
     industriesIntro:
-      "Pour ces métiers, un seul nouveau client rapporte souvent plus qu’une année d’Alphaa. Je connais les sites que vos clients et l’IA y consultent, et je fais le marketing qui va avec.",
+      "Pour ces métiers, un seul nouveau client rapporte souvent plus qu’une année d’Agent Winnie. Je connais les sites que vos clients et l’IA y consultent, et je fais le marketing qui va avec.",
     industryLinkPrefix: "En savoir plus pour les",
     industries: [
       {
@@ -229,7 +229,7 @@ export const market: Market = {
         ],
       },
     ],
-    backToMarket: "Retour à Alphaa France",
+    backToMarket: "Retour à Agent Winnie France",
     industryCta: "Commencer",
   },
 }

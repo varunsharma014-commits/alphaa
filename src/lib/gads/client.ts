@@ -17,7 +17,7 @@ export async function accessToken(userId: string, acc?: GadsAccount | null): Pro
   const hit = tokens.get(userId)
   if (hit && hit.exp > Date.now() + 60_000) return hit.token
   const a = acc ?? (await getGadsAccount(userId))
-  // Linked through Alphaa's manager account: the manager's own login acts, never a token of the owner's.
+  // Linked through Agent Winnie's manager account: the manager's own login acts, never a token of the owner's.
   if (a?.kind === "manager") {
     if (a.status !== "active") throw new NotConnected("My access to your Google Ads account was removed. Link it again.")
     return (await managerOpts()).token
@@ -36,7 +36,7 @@ export async function accessToken(userId: string, acc?: GadsAccount | null): Pro
   }
 }
 
-// ── Alphaa's manager account (MCC), for brands linked agency-style ─────────────
+// ── Agent Winnie's manager account (MCC), for brands linked agency-style ─────────────
 //   GADS_MANAGER_CUSTOMER_ID  the manager account's id (turns the manager path on)
 //   GADS_MANAGER_USER_ID      the brand row whose stored Google sign-in acts for the manager (a login that is
 //                             an admin of it). Else GADS_PLANNER_USER_ID, else the newest active founder connection.
@@ -115,7 +115,7 @@ export function adsErrorText(err: unknown): string {
     const linkText = linkErrorText(err.codes)
     if (linkText && !err.codes.some((c) => c.includes("USER_PERMISSION_DENIED") || c.includes("ACTION_NOT_PERMITTED"))) return linkText
     if (err.codes.some((c) => c.includes("USER_PERMISSION_DENIED") || c.includes("ACTION_NOT_PERMITTED"))) return "Google says this login can’t make changes to that ad account. Ask the account’s admin for Standard access, then try again."
-    if (err.codes.some((c) => c.includes("CLOUD_PROJECT_NOT_APPROVED"))) return "Google hasn’t approved Alphaa for live ad accounts yet. Nothing was changed."
+    if (err.codes.some((c) => c.includes("CLOUD_PROJECT_NOT_APPROVED"))) return "Google hasn’t approved Agent Winnie for live ad accounts yet. Nothing was changed."
     if (err.codes.some((c) => c.includes("CUSTOMER_NOT_ENABLED"))) return "That ad account isn’t active in Google Ads yet. Finish its setup (billing) on ads.google.com, then try again."
     return `Google Ads said: ${err.message}`
   }

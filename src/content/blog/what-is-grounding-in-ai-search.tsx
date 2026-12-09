@@ -199,7 +199,7 @@ export function Body() {
 
       <h3>How do I check whether assistants can ground answers in my site?</h3>
       <p>
-        Ask them the questions your customers ask and look at what they cite. Alphaa does this weekly across ChatGPT,
+        Ask them the questions your customers ask and look at what they cite. Agent Winnie does this weekly across ChatGPT,
         Gemini, Claude and Perplexity, and you can run the <Link href="/start">free 60-second AI check</Link> to see
         today&apos;s answers.
       </p>

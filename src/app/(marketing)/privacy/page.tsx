@@ -3,14 +3,14 @@ import { V3Page, Frame, Section } from "@/components/marketing/v3"
 import "@/components/marketing/v3/pages/article.css"
 export const metadata = pageMeta({
   title: "Privacy Policy",
-  description: "How Alphaa collects, uses and protects your information, including the Google data you connect, and the choices you have.",
+  description: "How Agent Winnie collects, uses and protects your information, including the Google data you connect, and the choices you have.",
   path: "/privacy",
 })
 
 const sections = [
   {
     title: "1. Introduction",
-    body: `Alphaa ("Alphaa," "we," "us," or "our") is committed to protecting the privacy and security of your personal information. This Privacy Policy describes how we collect, use, disclose, and protect information when you use our AI search visibility platform and related services (the "Service").
+    body: `Agent Winnie ("Agent Winnie," "we," "us," or "our") is committed to protecting the privacy and security of your personal information. This Privacy Policy describes how we collect, use, disclose, and protect information when you use our AI search visibility platform and related services (the "Service").
 
 This Policy applies to all users of the Service, including visitors to our website. By using the Service, you agree to the collection and use of information in accordance with this Policy. If you do not agree to this Policy, please do not use the Service.
 
@@ -34,21 +34,21 @@ Payment Information: We do not store your full payment card details. Payment tra
 
 AI Content Data: Business information and prompts submitted to generate AI content on your behalf, including queries sent to the Anthropic Claude API.
 
-Your Customers' Contact Details: Alphaa does not send review requests or any other email or text to your customers. When you ask for a review request, we write the message and you send it yourself: as a draft in your own email platform, from your own phone, or as a printed QR code. We do not ask for, receive or store your customers' names, email addresses or phone numbers for this. (Until November 30, 2026, a review request could be emailed through Alphaa on your instruction; for those we kept only a one-way fingerprint of the address so the same person was not asked twice, and an opt-out record where someone unsubscribed.)
+Your Customers' Contact Details: Agent Winnie does not send review requests or any other email or text to your customers. When you ask for a review request, we write the message and you send it yourself: as a draft in your own email platform, from your own phone, or as a printed QR code. We do not ask for, receive or store your customers' names, email addresses or phone numbers for this. (Until November 30, 2026, a review request could be emailed through Agent Winnie on your instruction; for those we kept only a one-way fingerprint of the address so the same person was not asked twice, and an opt-out record where someone unsubscribed.)
 
-Your Customer Emails: Alphaa writes emails for your customers. It does not send them and does not keep a list of your customers' email addresses: your own email platform holds your list and sends your emails, or you copy an email into the tool you use. Lists you added before November 28, 2026 are no longer used, and we never add them to our own marketing or share them.
+Your Customer Emails: Agent Winnie writes emails for your customers. It does not send them and does not keep a list of your customers' email addresses: your own email platform holds your list and sends your emails, or you copy an email into the tool you use. Lists you added before November 28, 2026 are no longer used, and we never add them to our own marketing or share them.
 
 Your Email Platform (Mailchimp, Klaviyo, Constant Contact, Brevo, MailerLite, ActiveCampaign or Kit): If you connect your own email platform account, we act only on your instructions inside your own account: we read the names and sizes of the lists, groups or tags so you can choose one (not the people on them), read the sender addresses you verified there so you can pick one, and when you ask, we add an approved email to your account as a draft campaign, or schedule it for the time you pick. Your email platform then sends it under your own agreement with them. We never send it ourselves and never send it twice through another way. Your access token or API key is stored encrypted, and disconnecting deletes it.
 
-Website Connector: If you install the Alphaa Connector plugin on your website, it tells us when a visitor arrives from an AI assistant (for example ChatGPT or Perplexity), sending only the assistant's name and the page path. It sets no cookies and sends no IP address or other information about the visitor.
+Website Connector: If you install the Agent Winnie Connector plugin on your website, it tells us when a visitor arrives from an AI assistant (for example ChatGPT or Perplexity), sending only the assistant's name and the page path. It sets no cookies and sends no IP address or other information about the visitor.
 
-Lead Tracking (Pro and Growth plans): If you turn on tracking, the Alphaa tag or plugin tells us when a visitor to your website taps your phone number or email link or sends a form, sending only the kind of lead and an event ID, never the visitor's personal data, and if you add a Meta Conversions API token we pass that event to Meta with the visitor's IP address and browser string (not stored by us), skipping any visitor whose browser sends Global Privacy Control. If the visitor came from an ad, we also keep the ad's click ID and campaign tags (utm_source, utm_medium, utm_campaign) with that lead, remembered in a first-party cookie for 90 days, so you can mark it as won and, only if you turn it on, report the sale back to Google Ads or Meta; none of this is kept for a browser that sends Global Privacy Control. With WooCommerce, the plugin can also send us your paid order totals and the ad click each came from, never the customer's name, email, address or products.`,
+Lead Tracking (Pro and Growth plans): If you turn on tracking, the Agent Winnie tag or plugin tells us when a visitor to your website taps your phone number or email link or sends a form, sending only the kind of lead and an event ID, never the visitor's personal data, and if you add a Meta Conversions API token we pass that event to Meta with the visitor's IP address and browser string (not stored by us), skipping any visitor whose browser sends Global Privacy Control. If the visitor came from an ad, we also keep the ad's click ID and campaign tags (utm_source, utm_medium, utm_campaign) with that lead, remembered in a first-party cookie for 90 days, so you can mark it as won and, only if you turn it on, report the sale back to Google Ads or Meta; none of this is kept for a browser that sends Global Privacy Control. With WooCommerce, the plugin can also send us your paid order totals and the ad click each came from, never the customer's name, email, address or products.`,
   },
   {
     title: "3. How We Use Your Information",
     body: `We use the information we collect for the following purposes:
 
-Service Delivery: To provide, maintain, and improve the features of the Alphaa platform, including generating content, posting to your Google Business Profile, tracking AI search visibility, and delivering weekly reports.
+Service Delivery: To provide, maintain, and improve the features of the Agent Winnie platform, including generating content, posting to your Google Business Profile, tracking AI search visibility, and delivering weekly reports.
 
 Content Generation: To send your business information, and the parts of your connected Google, social and ad account data needed for the task, to the Anthropic Claude API so it can write content, review replies, reports and plans on your behalf. Sections 5 and 6a say what is sent.
 
@@ -85,11 +85,11 @@ Privacy policy: https://clerk.com/privacy
 
 Stripe (Payments)
 Purpose: Processing subscription payments, managing billing cycles, issuing refunds.
-Data shared: Email address, subscription plan, billing metadata. Full card details are submitted directly to Stripe and never pass through Alphaa servers.
+Data shared: Email address, subscription plan, billing metadata. Full card details are submitted directly to Stripe and never pass through Agent Winnie servers.
 Privacy policy: https://stripe.com/privacy
 
 Railway (Hosting & Infrastructure)
-Purpose: Cloud hosting and database services for the Alphaa platform.
+Purpose: Cloud hosting and database services for the Agent Winnie platform.
 Data shared: All application data is stored on Railway-hosted infrastructure in the United States.
 Privacy policy: https://railway.app/legal/privacy
 
@@ -134,7 +134,7 @@ Data shared: Your website address only.
 Privacy policy: https://policies.google.com/privacy
 
 IndexNow and Bing Webmaster Tools (search indexing)
-Purpose: Telling search engines when Alphaa publishes or updates a page on your website.
+Purpose: Telling search engines when Agent Winnie publishes or updates a page on your website.
 Data shared: The page address only.
 Privacy policy: https://www.microsoft.com/privacy/privacystatement
 
@@ -148,7 +148,7 @@ We do not share your personal information with any other third parties except as
     title: "5. Google API Limited Use Disclosure",
     body: `This section constitutes our required disclosure under Google's API Services User Data Policy (https://developers.google.com/terms/api-services-user-data-policy).
 
-Alphaa's use of information received from Google APIs will adhere to the Google API Services User Data Policy, including the Limited Use requirements.
+Agent Winnie's use of information received from Google APIs will adhere to the Google API Services User Data Policy, including the Limited Use requirements.
 
 Google Permissions (OAuth Scopes) We Request and Why:
 
@@ -164,7 +164,7 @@ Each button asks only for the permission it needs, and you can connect one witho
   We ask for this only if you choose to connect Google Analytics, and only where this option is open to your account. We use it to list your Analytics properties so you can pick one, and to read totals for your website: sessions, page views, bounce rate, session length, your top pages, your traffic sources and channels, visits that came from AI assistants (ChatGPT, Gemini, Claude and Perplexity), visits by day of the week and hour (to suggest the best time to post), revenue by source and campaign if you record sales in Analytics (to show the return on your ads), and whether a test event from your lead tracking arrived. These are totals, not information about individual visitors. We never change your Analytics settings or data.
 
 • https://www.googleapis.com/auth/adwords (Google Ads, Growth plan, optional)
-  This is a separate Google sign-in that asks for this scope alone. We use it to read your ad account's campaigns, keywords, search terms, conversion settings and results (spend, clicks, conversions and their value), to get keyword ideas and search volumes, and to create, pause and adjust the campaigns and budgets you approve, inside the monthly limit you set. If you turn it on, we also report a sale you marked as won back to Google Ads as an offline conversion. The other way to connect Google Ads needs no Google sign-in: you accept a manager link request from Alphaa's Google Ads manager account inside Google Ads, and we work on your ad account through that link in the same way, without holding any token of yours.
+  This is a separate Google sign-in that asks for this scope alone. We use it to read your ad account's campaigns, keywords, search terms, conversion settings and results (spend, clicks, conversions and their value), to get keyword ideas and search volumes, and to create, pause and adjust the campaigns and budgets you approve, inside the monthly limit you set. If you turn it on, we also report a sale you marked as won back to Google Ads as an offline conversion. The other way to connect Google Ads needs no Google sign-in: you accept a manager link request from Agent Winnie's Google Ads manager account inside Google Ads, and we work on your ad account through that link in the same way, without holding any token of yours.
 
 • https://www.googleapis.com/auth/drive.file (Google Drive, optional)
   This is a separate Google sign-in that asks for this scope alone. It lets us open only the files you pick in Google's own file picker for your brand library. See Section 6b.
@@ -175,67 +175,67 @@ Each button asks only for the permission it needs, and you can connect one witho
 How Google data is used with AI: to do the work you asked for, we put the parts of your Google data that a task needs into the request we send to our AI provider, Anthropic (the Claude API). This includes the text, star rating and reviewer name of a Google review when we write a reply to it or look for themes in your reviews; your Search Console queries and their numbers when we plan topics, write pages and write your weekly note; your Analytics totals, top pages and traffic sources when we work out what is working; and your Google Ads results when you ask about them in the in-app chat. Search phrases from your Search Console may also be sent to DataForSEO and to Google's Keyword Planner to look up how often they are searched and how hard they are to rank for. If you turn on AI-made pictures, the topic of a post (which can come from one of your searches) is sent to OpenAI to draw the picture. Apart from that, what we send to OpenAI, Google Gemini and Perplexity in your AI checks is your business details and the questions we ask, not your Google account data. We send Google data to these providers only to deliver the feature you are using. We do not use it to develop, improve or train generalized AI or machine learning models, and we do not give it to anyone for that purpose.
 
 Limited Use Commitments:
-• We access Google user data solely to provide the features and functionality of the Alphaa Service that you have explicitly requested and authorized.
+• We access Google user data solely to provide the features and functionality of the Agent Winnie Service that you have explicitly requested and authorized.
 • We do not use Google user data to develop, improve, or train generalized AI or machine learning models.
 • We do not sell Google user data to any third parties.
 • We do not use or transfer Google user data for advertising purposes or to brokers.
 • We do not transfer Google user data to any third party except as necessary to provide or improve the user-facing features you have authorized, for security purposes, to comply with applicable law, or as part of a merger or acquisition with prior notice to you.
-• Google user data is protected with encryption in transit (TLS) and at rest; OAuth access and refresh tokens are encrypted with AES-256-GCM before they are saved, are decrypted only on our servers when Alphaa acts for your account, and are never shown in the dashboard, sent to your browser or exposed to other users or third parties.
+• Google user data is protected with encryption in transit (TLS) and at rest; OAuth access and refresh tokens are encrypted with AES-256-GCM before they are saved, are decrypted only on our servers when Agent Winnie acts for your account, and are never shown in the dashboard, sent to your browser or exposed to other users or third parties.
 • We do not allow humans to read your Google user data except: (a) with your explicit consent; (b) where necessary for security purposes and to investigate suspected abuse; (c) to comply with applicable law; or (d) where the data has been aggregated and anonymized and is no longer linkable to you.
-• We store Google API data only as long as necessary to provide the Service. Disconnecting deletes your tokens at once (see below). The data we already read stays in your Alphaa account so your reports keep their history, until you ask us to delete it or you delete your account; we then delete it within 30 days.
+• We store Google API data only as long as necessary to provide the Service. Disconnecting deletes your tokens at once (see below). The data we already read stays in your Agent Winnie account so your reports keep their history, until you ask us to delete it or you delete your account; we then delete it within 30 days.
 
-How to disconnect: in the dashboard, open Settings → Google and choose Disconnect. We delete the stored access and refresh tokens at once, stop reading your Business Profile, Search Console and Analytics, stop posting to your profile, and ask Google to revoke the permission you gave Alphaa. The one exception: if another Google connection of yours with Alphaa (Google Ads, Google Drive, or another business under the same login) may still use the same permission, we delete the tokens but leave the permission in place so that connection keeps working; it is revoked when you disconnect the last one. Google Ads and Google Drive each have their own Disconnect, which works the same way. If you connected Google Ads through the manager link, "Remove Alphaa's access" ends the link; your campaigns stay as they are.
+How to disconnect: in the dashboard, open Settings → Google and choose Disconnect. We delete the stored access and refresh tokens at once, stop reading your Business Profile, Search Console and Analytics, stop posting to your profile, and ask Google to revoke the permission you gave Agent Winnie. The one exception: if another Google connection of yours with Agent Winnie (Google Ads, Google Drive, or another business under the same login) may still use the same permission, we delete the tokens but leave the permission in place so that connection keeps working; it is revoked when you disconnect the last one. Google Ads and Google Drive each have their own Disconnect, which works the same way. If you connected Google Ads through the manager link, "Remove Agent Winnie's access" ends the link; your campaigns stay as they are.
 
-You can also remove Alphaa's access from Google's side at any time at https://myaccount.google.com/permissions. Disconnecting or revoking turns off the features that depend on Google but does not affect your Alphaa account otherwise. Posts and replies already published stay on your Business Profile until you remove them. To have the Google data we already read deleted, email privacy@alphaa.app from your account email.`,
+You can also remove Agent Winnie's access from Google's side at any time at https://myaccount.google.com/permissions. Disconnecting or revoking turns off the features that depend on Google but does not affect your Agent Winnie account otherwise. Posts and replies already published stay on your Business Profile until you remove them. To have the Google data we already read deleted, email privacy@alphaa.app from your account email.`,
   },
   {
     title: "6. Website Connections (WordPress, Shopify, Webflow)",
-    body: `If you connect your website, Alphaa uses that connection only to publish and undo the changes you approve (or that you have set to publish automatically) and to check the connection still works.
+    body: `If you connect your website, Agent Winnie uses that connection only to publish and undo the changes you approve (or that you have set to publish automatically) and to check the connection still works.
 
 What we access: your site's content — blog posts, pages, and their SEO titles and descriptions — plus the basic site details needed to publish to the right place (your site or store name, address and blog). We do not access, request or store customer, order, product or payment data from your website platform.
 
-Shopify: the Alphaa app asks only for the read_content and write_content permissions (blog posts and pages). It cannot read orders, customers or products, and cannot edit your theme or robots.txt. We store your store's address, the blog we publish to, and an access token. We honor Shopify's privacy webhooks: because we store no Shopify customer data, customer data requests and redaction requests have nothing to return or delete, and a shop redaction request (or uninstalling the app) deletes the store's connection from Alphaa.
+Shopify: the Agent Winnie app asks only for the read_content and write_content permissions (blog posts and pages). It cannot read orders, customers or products, and cannot edit your theme or robots.txt. We store your store's address, the blog we publish to, and an access token. We honor Shopify's privacy webhooks: because we store no Shopify customer data, customer data requests and redaction requests have nothing to return or delete, and a shop redaction request (or uninstalling the app) deletes the store's connection from Agent Winnie.
 
-Webflow: the Alphaa app asks for Sites (read), CMS (read and write) and Pages (read and write). We store your site's ID and address, the CMS collection we publish to and its field names, and an access token.
+Webflow: the Agent Winnie app asks for Sites (read), CMS (read and write) and Pages (read and write). We store your site's ID and address, the CMS collection we publish to and its field names, and an access token.
 
-WordPress: the Alphaa Connector plugin holds a connection key that you paste in; we store your site's address, its REST API address and the plugin version. We don't hold a WordPress password or token — the key is derived on our side and used to sign each request to your site. The plugin's AI-visit count is described in Section 2.
+WordPress: the Agent Winnie Connector plugin holds a connection key that you paste in; we store your site's address, its REST API address and the plugin version. We don't hold a WordPress password or token — the key is derived on our side and used to sign each request to your site. The plugin's AI-visit count is described in Section 2.
 
-How tokens are stored: Shopify and Webflow access tokens (and refresh tokens, where the platform issues them) are encrypted with AES-256-GCM before they're saved to our database, and are only decrypted on our servers when Alphaa talks to your site for you (publishing, undoing, or checking the connection). They are never shown in the dashboard, sent to your browser, or shared with anyone else.
+How tokens are stored: Shopify and Webflow access tokens (and refresh tokens, where the platform issues them) are encrypted with AES-256-GCM before they're saved to our database, and are only decrypted on our servers when Agent Winnie talks to your site for you (publishing, undoing, or checking the connection). They are never shown in the dashboard, sent to your browser, or shared with anyone else.
 
-What we keep: a log of each change Alphaa made to your site (what it was, the page address, and what's needed to undo it), shown in your dashboard.
+What we keep: a log of each change Agent Winnie made to your site (what it was, the page address, and what's needed to undo it), shown in your dashboard.
 
 Disconnecting: in Settings → Website connection, click Disconnect. We delete the stored connection and tokens at once and, for Webflow, ask Webflow to revoke the token. For Shopify, you can also uninstall the app in your Shopify admin; Shopify then notifies us and we delete the connection. For Webflow, you can also uninstall the app in your Webflow workspace; Webflow then refuses the token, and we delete it as soon as we see that (we check every Webflow connection daily). Content already published stays on your site until you remove it or use Undo.`,
   },
   {
     title: "6a. Social Media and Ad Accounts (Facebook, Instagram, LinkedIn)",
-    body: `On the Pro and Growth plans you can connect your business's Facebook Pages, Instagram business accounts and LinkedIn profile or company Page, and on the Growth plan your ad accounts. Alphaa uses each connection only to do the marketing work you approve (or set to run automatically): publishing your posts, showing you how they did and, where you turn it on, building and adjusting ads inside the budget you approved. Ad spend is billed by the platform to your own ad account; Alphaa never pays for or marks up your ads.
+    body: `On the Pro and Growth plans you can connect your business's Facebook Pages, Instagram business accounts and LinkedIn profile or company Page, and on the Growth plan your ad accounts. Agent Winnie uses each connection only to do the marketing work you approve (or set to run automatically): publishing your posts, showing you how they did and, where you turn it on, building and adjusting ads inside the budget you approved. Ad spend is billed by the platform to your own ad account; Agent Winnie never pays for or marks up your ads.
 
-What we store: the IDs, names, handles and profile pictures of the Pages and accounts you choose to connect, an access token for each, the posts and ads Alphaa created for you, and their results. We do not read your personal profile, friends, private messages or personal photos, and we do not sell or share this data.
+What we store: the IDs, names, handles and profile pictures of the Pages and accounts you choose to connect, an access token for each, the posts and ads Agent Winnie created for you, and their results. We do not read your personal profile, friends, private messages or personal photos, and we do not sell or share this data.
 
-Facebook and Instagram: Alphaa connects through Facebook Login for Business. You choose which Pages and Instagram business accounts to share, and you can change that choice at any time. From Meta we read and store:
-• Results of the posts Alphaa published for you: likes, comments and shares, and, where you have granted the insights permissions, reach, views, saves and clicks.
+Facebook and Instagram: Agent Winnie connects through Facebook Login for Business. You choose which Pages and Instagram business accounts to share, and you can change that choice at any time. From Meta we read and store:
+• Results of the posts Agent Winnie published for you: likes, comments and shares, and, where you have granted the insights permissions, reach, views, saves and clicks.
 • Your follower count for each connected Page and Instagram account, saved once a day so we can show how it changes.
 • Your own most recent Instagram posts, including their captions, so what we write for you can refer to them.
-• Where Meta has approved these features for Alphaa: public numbers for competitors' Instagram business accounts through Instagram's Business Discovery (follower count, number of posts, and for recent posts the link, date, type and counts of likes, comments and views), and the top public posts for hashtags in your field (link, date, type and counts of likes and comments). We never request or store other accounts' captions, pictures or videos.
+• Where Meta has approved these features for Agent Winnie: public numbers for competitors' Instagram business accounts through Instagram's Business Discovery (follower count, number of posts, and for recent posts the link, date, type and counts of likes, comments and views), and the top public posts for hashtags in your field (link, date, type and counts of likes and comments). We never request or store other accounts' captions, pictures or videos.
 We use this to show your results, suggest the best time to post, and give you ideas for your own posts. Your post results and business details may be included in requests to our AI provider, Anthropic, to write your posts, reports and plans. We do not use Meta data to train generalized AI models.
 
-Facebook and Instagram ads (Growth plan): the main way to connect is partner access. In Meta Business Settings you add Alphaa's Business portfolio as a partner and share your ad account, Page, dataset (pixel) and Instagram account with it. We then work on those assets with a system user of our own business, so we hold no login token of yours for ads. Through this access (or, if you connect with Facebook Login instead, through the ad permissions you grant) we read your ad account's details, your pixels, and the campaigns, ad sets, ads and their results (spend, impressions, frequency, clicks, leads, purchases and purchase value), and we create, pause and adjust the campaigns you approve.
+Facebook and Instagram ads (Growth plan): the main way to connect is partner access. In Meta Business Settings you add Agent Winnie's Business portfolio as a partner and share your ad account, Page, dataset (pixel) and Instagram account with it. We then work on those assets with a system user of our own business, so we hold no login token of yours for ads. Through this access (or, if you connect with Facebook Login instead, through the ad permissions you grant) we read your ad account's details, your pixels, and the campaigns, ad sets, ads and their results (spend, impressions, frequency, clicks, leads, purchases and purchase value), and we create, pause and adjust the campaigns you approve.
 
-Lead ads: if you run a Facebook or Instagram lead form campaign through Alphaa, we read the leads it collects for you and store only the name, email address and phone number the form asked for, encrypted, so you can see and contact them in your dashboard. We act for you as your processor for these leads: we do not use them for anything else, never add them to our own marketing, and delete them when you ask (email privacy@alphaa.app) or when you close your account.
+Lead ads: if you run a Facebook or Instagram lead form campaign through Agent Winnie, we read the leads it collects for you and store only the name, email address and phone number the form asked for, encrypted, so you can see and contact them in your dashboard. We act for you as your processor for these leads: we do not use them for anything else, never add them to our own marketing, and delete them when you ask (email privacy@alphaa.app) or when you close your account.
 
-LinkedIn: we store the name, profile picture and ID of the profile or company Page you connect and an access token, and we publish the posts you approve. For company Pages we also read the results of the posts Alphaa published (views, likes, comments, reposts and clicks). We read no results for posts on a personal profile.
+LinkedIn: we store the name, profile picture and ID of the profile or company Page you connect and an access token, and we publish the posts you approve. For company Pages we also read the results of the posts Agent Winnie published (views, likes, comments, reposts and clicks). We read no results for posts on a personal profile.
 
-How tokens are stored: access tokens are encrypted with AES-256-GCM before they are saved, are only decrypted on our servers when Alphaa acts for you, and are never shown in the dashboard or sent to your browser.
+How tokens are stored: access tokens are encrypted with AES-256-GCM before they are saved, are only decrypted on our servers when Agent Winnie acts for you, and are never shown in the dashboard or sent to your browser.
 
-Disconnecting: in the dashboard, open Social Studio, choose "Manage accounts", then Disconnect for the account. We delete that account's connection and access token at once and stop posting there. For a Facebook Page or Instagram account we also delete its saved follower counts, and when you disconnect the last one we delete the stored Facebook login, pause any ads Alphaa is running through that login, and ask Meta to remove the permissions you gave Alphaa. For ads, choose "Stop ads access" (or disconnect the partner connection): we pause the campaigns Alphaa is running and remove the connection; with partner access we also remove your shared assets from our Business portfolio, and you can remove Alphaa as a partner in Meta Business Settings. You can also remove Alphaa from Facebook's side (Settings → Business Integrations) or from LinkedIn's connected apps page. When Facebook tells us you did, we delete your Facebook and Instagram connections and tokens automatically.
+Disconnecting: in the dashboard, open Social Studio, choose "Manage accounts", then Disconnect for the account. We delete that account's connection and access token at once and stop posting there. For a Facebook Page or Instagram account we also delete its saved follower counts, and when you disconnect the last one we delete the stored Facebook login, pause any ads Agent Winnie is running through that login, and ask Meta to remove the permissions you gave Agent Winnie. For ads, choose "Stop ads access" (or disconnect the partner connection): we pause the campaigns Agent Winnie is running and remove the connection; with partner access we also remove your shared assets from our Business portfolio, and you can remove Agent Winnie as a partner in Meta Business Settings. You can also remove Agent Winnie from Facebook's side (Settings → Business Integrations) or from LinkedIn's connected apps page. When Facebook tells us you did, we delete your Facebook and Instagram connections and tokens automatically.
 
-What we keep after you disconnect: the posts and ads Alphaa created for you and the results already read for them, the leads from your lead forms, and the research numbers described above stay in your Alphaa account as your history. We keep them until you ask us to delete them or you delete your account, and then delete them within 30 days. Posts already published stay on your own Pages and accounts until you remove them.
+What we keep after you disconnect: the posts and ads Agent Winnie created for you and the results already read for them, the leads from your lead forms, and the research numbers described above stay in your Agent Winnie account as your history. We keep them until you ask us to delete them or you delete your account, and then delete them within 30 days. Posts already published stay on your own Pages and accounts until you remove them.
 
-Deleting your data: you can ask for deletion in two ways. (1) From Facebook: open Settings → Business Integrations (or Apps and Websites), remove Alphaa and ask for your data to be deleted. Facebook sends that request to our data deletion address (https://alphaa.app/api/webhooks/meta/data-deletion). We then delete the Facebook Pages and Instagram accounts you connected, their access tokens, the saved follower counts and the post results we read from Meta for those accounts, and give Facebook a confirmation code and a link to a page where you can check the request. (2) By email: write to privacy@alphaa.app from your account email to have all data Alphaa received from Facebook, Instagram or LinkedIn deleted, including leads and research numbers; we delete it within 30 days and confirm by email.`,
+Deleting your data: you can ask for deletion in two ways. (1) From Facebook: open Settings → Business Integrations (or Apps and Websites), remove Agent Winnie and ask for your data to be deleted. Facebook sends that request to our data deletion address (https://alphaa.app/api/webhooks/meta/data-deletion). We then delete the Facebook Pages and Instagram accounts you connected, their access tokens, the saved follower counts and the post results we read from Meta for those accounts, and give Facebook a confirmation code and a link to a page where you can check the request. (2) By email: write to privacy@alphaa.app from your account email to have all data Agent Winnie received from Facebook, Instagram or LinkedIn deleted, including leads and research numbers; we delete it within 30 days and confirm by email.`,
   },
   {
     title: "6b. Google Drive and Dropbox (your brand library)",
-    body: `If you add files to your brand library from Google Drive or Dropbox, Alphaa can open only the files you pick in Google's or Dropbox's own file picker (for Google Drive we ask for the drive.file permission, which covers only those files). We store a link to each file, a small preview picture and the tags and short description we write for it, never a copy of the file: when a post uses one of your photos or videos, or when we read your brand book, we fetch the file at that moment and discard it once the work is done. Your Google Drive key is encrypted with AES-256-GCM. Google Drive data is used only to make your own marketing and is never used to train AI models or shown to anyone else. Remove a file from your library at any time; remove Alphaa's access in your Google Account (Security → Third-party apps with account access, myaccount.google.com/permissions) or in Dropbox (turn off the shared link for the file, or Settings → Connected apps), or choose "Disconnect Google Drive" in the dashboard. Our use of information received from Google APIs follows the Google API Services User Data Policy, including the Limited Use requirements.`,
+    body: `If you add files to your brand library from Google Drive or Dropbox, Agent Winnie can open only the files you pick in Google's or Dropbox's own file picker (for Google Drive we ask for the drive.file permission, which covers only those files). We store a link to each file, a small preview picture and the tags and short description we write for it, never a copy of the file: when a post uses one of your photos or videos, or when we read your brand book, we fetch the file at that moment and discard it once the work is done. Your Google Drive key is encrypted with AES-256-GCM. Google Drive data is used only to make your own marketing and is never used to train AI models or shown to anyone else. Remove a file from your library at any time; remove Agent Winnie's access in your Google Account (Security → Third-party apps with account access, myaccount.google.com/permissions) or in Dropbox (turn off the shared link for the file, or Settings → Connected apps), or choose "Disconnect Google Drive" in the dashboard. Our use of information received from Google APIs follows the Google API Services User Data Policy, including the Limited Use requirements.`,
   },
   {
     title: "7. Cookies and Tracking",
@@ -307,9 +307,9 @@ If we become aware that we have inadvertently collected personal information fro
   },
   {
     title: "11. International Data Transfers",
-    body: `Alphaa is operated by 9629033 Canada INC (1000 Innovation Drive, Suite 500, Kanata, ON K2K 3E7, Canada), the controller of your personal data, and our servers are in the United States. If you are accessing the Service from the European Economic Area (EEA), United Kingdom, or other regions with laws governing data collection and use that may differ from U.S. law, please be aware that your information may be transferred to, stored, and processed in the United States and other countries.
+    body: `Agent Winnie is operated by 9629033 Canada INC (1000 Innovation Drive, Suite 500, Kanata, ON K2K 3E7, Canada), the controller of your personal data, and our servers are in the United States. If you are accessing the Service from the European Economic Area (EEA), United Kingdom, or other regions with laws governing data collection and use that may differ from U.S. law, please be aware that your information may be transferred to, stored, and processed in the United States and other countries.
 
-For transfers of personal data from the EEA or UK to the United States, Alphaa relies on the following transfer mechanisms:
+For transfers of personal data from the EEA or UK to the United States, Agent Winnie relies on the following transfer mechanisms:
 • Standard Contractual Clauses (SCCs) approved by the European Commission, incorporated into our data processing agreements with sub-processors.
 • For transfers to processors with EU-U.S. Data Privacy Framework certification, we rely on that framework where applicable.
 
@@ -336,7 +336,7 @@ Subject line: Privacy Request — [your request type]
 Website: https://alphaa.app
 
 Mailing address:
-9629033 Canada INC (Alphaa)
+9629033 Canada INC (Agent Winnie)
 1000 Innovation Drive, Suite 500
 Kanata, ON K2K 3E7
 Canada
@@ -355,7 +355,7 @@ export default function PrivacyPage() {
         <p className="lgl3-updated" style={{ marginBottom: 32 }}>Last updated: December 2, 2026</p>
 
         <p className="lgl3-note">
-          This Privacy Policy explains how Alphaa collects, uses, and protects your personal information. It is designed to comply with GDPR (for EEA users) and CCPA (for California residents). We take your privacy seriously and are committed to transparency about our data practices.
+          This Privacy Policy explains how Agent Winnie collects, uses, and protects your personal information. It is designed to comply with GDPR (for EEA users) and CCPA (for California residents). We take your privacy seriously and are committed to transparency about our data practices.
         </p>
 
         {sections.map((s) => (

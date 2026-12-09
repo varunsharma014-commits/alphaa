@@ -208,7 +208,7 @@ ${facts.map((x) => `${x.key}: ${x.text}`).join("\n")}`,
 }
 
 /**
- * Google's numbers for the keywords: the brand's own Google Ads account first, else Alphaa's own
+ * Google's numbers for the keywords: the brand's own Google Ads account first, else Agent Winnie's own
  * Keyword Planner connection (lib/keywords/planner.ts; a new account without access answers
  * nothing). `bidsOk` = the bids are in the brand account's currency.
  */
@@ -232,7 +232,7 @@ async function checkVolumes(g: Gads, keywords: string[], city: string, country: 
     const plannerCurrency = (await import("./store").then((m) => m.getGadsAccount(c.userId)).catch(() => null))?.currency ?? null
     return { ideas, checked: ideas.length > 0, bidsOk: !!plannerCurrency && plannerCurrency === (g.account.currency ?? "USD") }
   } catch (err) {
-    console.error("[gads/plan] keyword ideas (Alphaa planner)", err instanceof Error ? err.message : err)
+    console.error("[gads/plan] keyword ideas (Agent Winnie planner)", err instanceof Error ? err.message : err)
     return { ideas: [], checked: false, bidsOk: false }
   }
 }

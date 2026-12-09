@@ -1,6 +1,6 @@
 // Data for the "Pages to refresh" + "Broken links" fix items (Tracking & Setup, Website health).
 // Real rows only: the newest Search Console page snapshot (lib/seo/page-stats.ts), the newest
-// crawl's link issues (lib/crawler.ts), the pages Alphaa published, and waiting refresh drafts.
+// crawl's link issues (lib/crawler.ts), the pages Agent Winnie published, and waiting refresh drafts.
 import { db } from "@/lib/db"
 import { getAgentSettings } from "@/lib/agent/settings"
 import { consentCurrent } from "@/lib/auto-approve-text"
@@ -38,7 +38,7 @@ export async function getUpkeep(user: U): Promise<Upkeep> {
     db.mockActivity.findMany({ where: { userId: user.id, type: "post_draft" }, orderBy: { createdAt: "desc" }, take: 100, select: { id: true, metadata: true, createdAt: true } }),
   ])
 
-  // Pages Alphaa published (posts/pages it created and didn't undo).
+  // Pages Agent Winnie published (posts/pages it created and didn't undo).
   const ours = new Set<string>()
   for (const c of changes) {
     const m = (c.metadata ?? {}) as { op?: string; url?: string; undone?: boolean }

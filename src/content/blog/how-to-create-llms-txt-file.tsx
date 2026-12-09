@@ -179,7 +179,7 @@ export function Body() {
 
       <hr />
       <p>
-        <strong>Want this done for you?</strong> Alphaa automatically generates and hosts an{" "}
+        <strong>Want this done for you?</strong> Agent Winnie automatically generates and hosts an{" "}
         <code>llms.txt</code> for your business from your profile, keeps it current, and optimizes the other
         signals AI engines read — schema, Google Business Profile, and content.{" "}
         <Link href="/start">Run the free AI check →</Link>

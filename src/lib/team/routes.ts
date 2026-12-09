@@ -53,7 +53,7 @@ export const ROUTE_POLICY: Entry[] = [
   entry("POST", "/api/agent/social", "self"), // approve/post_now/unschedule/delete = publish; disconnect = connect
   entry("POST", "/api/agent/tracking", "self"), // check/test/verify = create; the rest = connect
   entry("POST", "/api/agent/voice", "settings"), // voice, brand kit and image style
-  entry("POST", "/api/agent/week", "create"), // Alphaa's own work: Autopilot applies, whoever pressed it
+  entry("POST", "/api/agent/week", "create"), // Agent Winnie's own work: Autopilot applies, whoever pressed it
   entry("POST", "/api/competitors", "create"),
   entry("POST", "/api/competitors/discover", "create"),
   entry("POST", "/api/competitors/:id/win-gap", "create"),
@@ -73,7 +73,7 @@ export const ROUTE_POLICY: Entry[] = [
   entry("POST", "/api/credits", "billing"),
   entry("POST", "/api/dashboard/scan", "create"),
   entry("POST", "/api/email/integrations", "self"), // push/schedule = publish; key/lists/pick/senders/sender/disconnect = connect
-  entry("POST", "/api/gads/manager", "connect"), // link / unlink the ad account through Alphaa's manager account
+  entry("POST", "/api/gads/manager", "connect"), // link / unlink the ad account through Agent Winnie's manager account
   entry("POST", "/api/gbp/generate", "create"),
   entry("POST", "/api/gbp/generate-month", "create"),
   entry("POST", "/api/gbp/posts/:id/publish", "publish"),
@@ -151,7 +151,7 @@ export const GET_POLICY: Entry[] = [
   entry("GET", "/api/connect/wix/callback", "connect"),
   entry("GET", "/api/connect/wix/link", "connect"),
   entry("GET", "/api/connect/wix/finish", "connect"),
-  entry("GET", "/api/connect/wp/start", "connect"), // the WordPress plugin's "Connect to Alphaa" button: hands out a connect code
+  entry("GET", "/api/connect/wp/start", "connect"), // the WordPress plugin's "Connect to Agent Winnie" button: hands out a connect code
   entry("GET", "/api/email/connect/:provider", "connect"),
   entry("GET", "/api/email/connect/:provider/callback", "connect"),
   entry("GET", "/api/gads/connect", "connect"),

@@ -3,7 +3,7 @@ import { ORB_PNG } from "./orb"
 
 // The preview card for every marketing page (LinkedIn, X, Slack, iMessage and
 // AI answer cards): the site's colour system (soft pastel blocks, ink type, the orb
-// mark + "alphaa"), the page's own title on it. Text only.
+// mark + "Agent Winnie"), the page's own title on it. Text only.
 export const runtime = "edge"
 
 export function GET(req: Request) {
@@ -18,7 +18,7 @@ export function GET(req: Request) {
         <div style={{ display: "flex", alignItems: "center", gap: 14, fontSize: 32, fontWeight: 800, letterSpacing: -1 }}>
           {/* eslint-disable-next-line @next/next/no-img-element */}
           <img src={ORB_PNG} width={34} height={34} alt="" />
-          alphaa
+          agent winnie
           {eyebrow && <div style={{ marginLeft: 18, fontSize: 22, fontWeight: 700, letterSpacing: 0, color: "#7a4fd6", background: "#e1d4ff", borderRadius: 999, padding: "6px 16px" }}>{eyebrow}</div>}
         </div>
         <div style={{ display: "flex", fontSize: size, fontWeight: 700, lineHeight: 1.06, letterSpacing: -2 }}>{title}</div>

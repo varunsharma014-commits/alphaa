@@ -2,8 +2,8 @@ export const dynamic = "force-dynamic"
 
 // Served at /tag.js. Customers paste:
 //   <script async src="https://alphaa.app/tag.js?id=USER_ID"></script>
-// before </head>. It fetches that business's live JSON-LD from alphaa and
-// injects it into the page — so alphaa can update the schema anytime without
+// before </head>. It fetches that business's live JSON-LD from Agent Winnie and
+// injects it into the page — so Agent Winnie can update the schema anytime without
 // the customer re-doing anything.
 //
 // IMPORTANT — the limit of this approach (verified July 2026):

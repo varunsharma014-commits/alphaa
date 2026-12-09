@@ -7,9 +7,9 @@ export const market: Market = {
     lang: "en-GB",
     hreflang: "en-GB",
     country: "United Kingdom",
-    title: "AI Marketing Agent for UK Small Businesses | Alphaa",
+    title: "AI Marketing Agent for UK Small Businesses | Agent Winnie",
     description:
-      "Alphaa is an AI agent that runs your marketing: Google posts, blogs, review replies, SEO and getting recommended by ChatGPT. Social and email on Pro, ads on Growth (early access).",
+      "Agent Winnie is an AI agent that runs your marketing: Google posts, blogs, review replies, SEO and getting recommended by ChatGPT. Social and email on Pro, ads on Growth (early access).",
     h1a: "Run your entire marketing",
     h1b: "using an AI agent.",
     sub: "No agency retainer, no evenings lost to posting. I write your content, answer your reviews, fix your website for Google and ChatGPT, and send you one short list to approve. You get your time back for the work that pays.",
@@ -21,7 +21,7 @@ export const market: Market = {
       work: { title: "What I do for you, every week", steps: ["Write your blog posts, in your voice", "On Pro: write your Google posts and draft replies to your reviews", "Fix your website so Google and AI can read it", "Check what ChatGPT, Gemini, Claude and Perplexity say about you", "Send you a short Monday report: what I did, what's waiting for your OK"] },
       startHere: "Start here",
       lines: [
-        "Hello. I'm Alphaa, an AI agent.",
+        "Hello. I'm Winnie, an AI agent.",
         "I run marketing for UK small businesses, so you don't have to.",
       ],
       ask: "What's your website?",
@@ -68,7 +68,7 @@ export const market: Market = {
     faqTitle: "Questions from UK business owners",
     faq: [
       {
-        q: "What does Alphaa actually do for a UK business?",
+        q: "What does Agent Winnie actually do for a UK business?",
         a: "I run your marketing week to week: Google posts, blog posts, review replies and website fixes, plus checks of what ChatGPT, Gemini, Claude and Perplexity say about you and the UK sites they read (Google, Trustpilot, Yell, Checkatrade). Starter covers the AI search work; Google posts, review replies, social media and email come with Pro; Google and Meta ads are on the Growth plan, in early access.",
       },
       {
@@ -77,7 +77,7 @@ export const market: Market = {
       },
       {
         q: "I'm a sole trader with no time for marketing. Is this for me?",
-        a: "That's who I'm built for. I do the marketing and tell you what I did in plain English. If you can tap Approve on your phone between jobs, you can use Alphaa.",
+        a: "That's who I'm built for. I do the marketing and tell you what I did in plain English. If you can tap Approve on your phone between jobs, you can use Agent Winnie.",
       },
       {
         q: "Will it post anything without asking me?",
@@ -103,7 +103,7 @@ export const market: Market = {
     ],
     industriesTitle: "Built for the trades where one customer is worth a lot",
     industriesIntro:
-      "One new patient, client or boiler install can be worth more than a year of Alphaa. Here's how I run the marketing for each.",
+      "One new patient, client or boiler install can be worth more than a year of Agent Winnie. Here's how I run the marketing for each.",
     industryLinkPrefix: "More for",
     industries: [
       {
@@ -227,7 +227,7 @@ export const market: Market = {
         ],
       },
     ],
-    backToMarket: "Back to Alphaa UK",
+    backToMarket: "Back to Agent Winnie UK",
     industryCta: "Get started",
   },
 }

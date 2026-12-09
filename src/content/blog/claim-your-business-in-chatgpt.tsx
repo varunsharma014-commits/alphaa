@@ -269,7 +269,7 @@ export function Body() {
         earns a place in the answer in the first place.
       </p>
       <p>
-        Alphaa cannot claim the profile for you, because OpenAI requires the owner or an authorized person to
+        Agent Winnie cannot claim the profile for you, because OpenAI requires the owner or an authorized person to
         verify. What it does is the work around it: it asks ChatGPT, Gemini, Claude and Perplexity what they say about
         your business every week, flags wrong facts, checks your name, address and phone on the listings AI reads, and
         drafts the website fixes for you to approve. The{" "}

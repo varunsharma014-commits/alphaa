@@ -80,7 +80,7 @@ export async function promotePost(user: User, o: { socialPostId: string; account
   const country = countryOf(user.state)
   const special = specialFor(user.businessType)
   const city = await findCity(token, user.city, country).catch(() => null)
-  const name = `${(user.businessName ?? "Alphaa").slice(0, 50)} · promoted post · ${new Date().toISOString().slice(0, 10)}`
+  const name = `${(user.businessName ?? "Agent Winnie").slice(0, 50)} · promoted post · ${new Date().toISOString().slice(0, 10)}`
   const spec: PromoSpec = { adAccountId: acct.id, currency: acct.currency, name, special, country, dailyBudget: daily, pageId: access.picks.pageId, city, radiusMiles: special !== "NONE" ? 15 : 10, from: pick.platform, postId: pick.externalId, igUserId: access.picks.igUserId ?? null }
   const req = promoRequests(spec)
 

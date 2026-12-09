@@ -1,6 +1,6 @@
 // Growth: what the tracking on an owner's site actually fires.
 //
-// The Alphaa tag and the WordPress plugin (1.4.0+) send a tiny beacon to /api/tag/event for every
+// The Agent Winnie tag and the WordPress plugin (1.4.0+) send a tiny beacon to /api/tag/event for every
 // lead event (phone tap, email tap, form send) and for the self-test. We keep one MockActivity row
 // per account per day ("tracking_event") with merged counters: the kind of lead and how many, never
 // anything about the visitor. When the owner saved a Meta Conversions API token, the same event is

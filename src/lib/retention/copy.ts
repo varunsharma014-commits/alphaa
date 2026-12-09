@@ -93,7 +93,7 @@ export function winbackCopy(step: number, o: { business?: string | null; plan?: 
   }
   blocks.push({ kind: "p", text: step >= 90 ? "This is my last note. If you want to start again, everything comes back the moment you do." : "If you start again, everything comes back as you left it and I pick up the same day." })
   return {
-    subject: step >= 90 ? "My last note about your Alphaa account." : o.changes.length ? "What changed since you left." : "Your work is still here.",
+    subject: step >= 90 ? "My last note about your Agent Winnie account." : o.changes.length ? "What changed since you left." : "Your work is still here.",
     preview: o.changes.length ? o.changes[0] : "Everything I made for you is still saved.",
     blocks,
     cta: { label: "Pick up where you left off", href: o.backUrl },

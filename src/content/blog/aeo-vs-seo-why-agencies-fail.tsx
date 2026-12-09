@@ -64,7 +64,7 @@ export function Body() {
             <tr>
               <th>&nbsp;</th>
               <th>Traditional SEO agency</th>
-              <th>AEO (e.g. Alphaa)</th>
+              <th>AEO (e.g. Agent Winnie)</th>
             </tr>
           </thead>
           <tbody>

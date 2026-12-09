@@ -6,8 +6,8 @@ import { connectCode } from "@/lib/connector/keys"
 import { wpBase, wpReturnUrl } from "@/lib/connector/wp-links"
 import { requireCan } from "@/lib/team/actor"
 
-// GET /api/connect/wp/start?back=<their Settings → Alphaa screen>&state=<their nonce>
-// The WordPress plugin's own "Connect to Alphaa" button (1.7.0+) sends the site admin here. Signed
+// GET /api/connect/wp/start?back=<their Settings → Agent Winnie screen>&state=<their nonce>
+// The WordPress plugin's own "Connect to Agent Winnie" button (1.7.0+) sends the site admin here. Signed
 // in, and the site is the one on this account: back to their wp-admin with a 10 minute, single-use connect
 // code, which the plugin trades for the key (/api/connect/wp/hello). Nothing is pasted.
 // It only ever goes back to a wp-admin page on this account's own website (lib/connector/wp-links.ts).

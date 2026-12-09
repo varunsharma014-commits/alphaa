@@ -37,7 +37,7 @@ export function Body() {
     <div className="article-prose">
       <p>
         <em>
-          By the Alphaa team — we build an AI agent that checks what ChatGPT, Gemini, Claude and Perplexity say about
+          By the Agent Winnie team — we build an AI agent that checks what ChatGPT, Gemini, Claude and Perplexity say about
           local businesses. This guide sticks to what Google has published about its own system.
         </em>
       </p>
@@ -253,7 +253,7 @@ export function Body() {
         to <Link href="/blog/how-to-measure-ai-visibility">measuring AI visibility</Link> sets out a method.
       </p>
       <p>
-        One honest note about our own product: Alphaa checks ChatGPT, Gemini, Claude and Perplexity. It does not
+        One honest note about our own product: Agent Winnie checks ChatGPT, Gemini, Claude and Perplexity. It does not
         track Google AI Overviews or AI Mode, so for those two Search Console and manual checks are the tools.
       </p>
 

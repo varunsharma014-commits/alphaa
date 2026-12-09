@@ -273,7 +273,7 @@ export function Body() {
         answers vary from run to run and a single check proves little.
       </p>
       <p>
-        That manual routine is what Alphaa automates for one business: it asks those four assistants your
+        That manual routine is what Agent Winnie automates for one business: it asks those four assistants your
         customers&apos; questions every week, checks what they can read on your site, and drafts the missing pages
         and fixes for you to approve. You can see where you stand today with the{" "}
         <Link href="/start">free 60-second AI check</Link>, or read{" "}

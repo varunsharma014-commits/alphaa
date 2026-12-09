@@ -106,16 +106,16 @@ export async function applyGuarantee(userId: string): Promise<GuaranteeVerdict> 
     // app credit). Recorded first so the daily cron never applies it twice.
     await db.mockActivity.create({ data: { userId, type: "guarantee_credit", title: `Next month is free. The AI Visibility Guarantee: a $${dollars} credit is being applied through Shopify`, metadata: { amountCents: v.amountCents, start: v.start.toISOString(), checks: v.checks, named: v.named, asked: v.asked, via: "shopify", shop: v.shop, pending: true } } })
     const todo = `${user.email} (${v.shop}) qualified for the 90-day AI Visibility Guarantee (named in ${v.named} of ${v.asked} tracked answers). Issue a one-month app credit of $${dollars} in the Shopify Partner Dashboard within 5 business days.`
-    await sendAs({ kind: "internal", fromName: "Alphaa guarantee", to: SUPPORT_EMAIL, subject: `Action: issue a $${dollars} Shopify app credit to ${v.shop}`, html: shell(`<p style="margin:0">${esc(todo)}</p>`, "Alphaa"), text: todo }).catch((err) => console.error("[guarantee] owner alert", err instanceof Error ? err.message : err))
+    await sendAs({ kind: "internal", fromName: "Agent Winnie guarantee", to: SUPPORT_EMAIL, subject: `Action: issue a $${dollars} Shopify app credit to ${v.shop}`, html: shell(`<p style="margin:0">${esc(todo)}</p>`, "Agent Winnie"), text: todo }).catch((err) => console.error("[guarantee] owner alert", err instanceof Error ? err.message : err))
   } else if (v.wix) {
     // Wix bills this site owner, so the month comes back through Wix. Recorded first so the daily cron never applies it twice.
     await db.mockActivity.create({ data: { userId, type: "guarantee_credit", title: `Next month is free. The AI Visibility Guarantee: $${dollars} is coming back to you through Wix`, metadata: { amountCents: v.amountCents, start: v.start.toISOString(), checks: v.checks, named: v.named, asked: v.asked, via: "wix", instanceId: v.wix, pending: true } } })
     const todo = `${user.email} (Wix site, app instance ${v.wix}) qualified for the 90-day AI Visibility Guarantee (named in ${v.named} of ${v.asked} tracked answers). Give back one month ($${dollars}) through Wix within 5 business days (Wix app dashboard, or Wix developer support if a refund has to be issued by Wix).`
-    await sendAs({ kind: "internal", fromName: "Alphaa guarantee", to: SUPPORT_EMAIL, subject: `Action: give back $${dollars} to a Wix customer (guarantee)`, html: shell(`<p style="margin:0">${esc(todo)}</p>`, "Alphaa"), text: todo }).catch((err) => console.error("[guarantee] owner alert", err instanceof Error ? err.message : err))
+    await sendAs({ kind: "internal", fromName: "Agent Winnie guarantee", to: SUPPORT_EMAIL, subject: `Action: give back $${dollars} to a Wix customer (guarantee)`, html: shell(`<p style="margin:0">${esc(todo)}</p>`, "Agent Winnie"), text: todo }).catch((err) => console.error("[guarantee] owner alert", err instanceof Error ? err.message : err))
   } else {
     await getStripe().customers.createBalanceTransaction(
       user.stripeCustomerId!,
-      { amount: -v.amountCents, currency: "usd", description: "Alphaa guarantee: next month free" },
+      { amount: -v.amountCents, currency: "usd", description: "Agent Winnie guarantee: next month free" },
       { idempotencyKey: `alphaa-guarantee-${userId}` },
     )
     await db.mockActivity.create({ data: { userId, type: "guarantee_credit", title: `Next month is free. The AI Visibility Guarantee applied $${dollars} to your account`, metadata: { amountCents: v.amountCents, start: v.start.toISOString(), checks: v.checks, named: v.named, asked: v.asked, via: "stripe" } } })

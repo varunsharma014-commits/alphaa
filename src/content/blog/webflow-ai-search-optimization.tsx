@@ -273,10 +273,10 @@ export function Body() {
         <Link href="/blog/how-to-measure-ai-visibility">how to measure AI visibility</Link>.
       </p>
       <p>
-        Alphaa automates that loop for Webflow sites. It asks ChatGPT, Gemini, Claude and Perplexity your customers&apos;
+        Agent Winnie automates that loop for Webflow sites. It asks ChatGPT, Gemini, Claude and Perplexity your customers&apos;
         questions weekly, drafts the fixes, and, once you approve, publishes posts to your Webflow CMS collection and
         updates page titles and descriptions through the{" "}
-        <Link href="/integrations/webflow">Alphaa app for Webflow</Link>. With the permissions it asks for, it
+        <Link href="/integrations/webflow">Agent Winnie app for Webflow</Link>. With the permissions it asks for, it
         cannot add site-wide custom code, so it sends your web person the exact schema and llms.txt to paste in. Plans
         start at $299 a month, and no tool can promise an assistant will recommend you.
       </p>

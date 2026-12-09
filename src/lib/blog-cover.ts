@@ -88,7 +88,7 @@ export async function wideCardSvg(input: { headline: string; businessName: strin
   if (tone) {
     const { orbShapes } = await import("@/lib/brand-orb")
     parts.push(orbShapes(M + 20, fy, 20))
-    parts.push(pathFor(f.bold, "alphaa", M + 54, fy + 11, 32, P.ink, -0.03))
+    parts.push(pathFor(f.bold, "Agent Winnie", M + 54, fy + 11, 32, P.ink, -0.03))
   } else if (logo) {
     const h = 48, w = Math.min(260, (logo.w / logo.h) * h)
     const needTile = P.tile === "light" ? logo.light : P.tile === "dark" ? !logo.light : true
@@ -125,7 +125,7 @@ export async function blogCoverFor(userId: string, input: { title: string; topic
   const dims = { w: COVER_W, h: COVER_H }
 
   try {
-    // Alphaa's own site never gets photos or AI pictures (brand rule): always the house card.
+    // Agent Winnie's own site never gets photos or AI pictures (brand rule): always the house card.
     if (!house && s.style === "canva" && s.canvaTemplate) {
       const { autofillJpeg } = await import("@/lib/canva/client")
       const photo = s.canvaTemplate.imageField ? (await nextPhoto(userId, topic))?.bytes ?? null : null

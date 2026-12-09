@@ -57,7 +57,7 @@ export function reviewRequestUnsubLinks(userId: string, fingerprint: string): Un
   return unsubscribeLinks(`r_${userId}.${fingerprint}`, REVIEW_MARK)
 }
 
-/** True when this person (by fingerprint) opted out of review requests sent through Alphaa, for any business. */
+/** True when this person (by fingerprint) opted out of review requests sent through Agent Winnie, for any business. */
 export async function reviewRequestOptedOut(fingerprint: string): Promise<boolean> {
   const hit = await db.mockActivity.findFirst({ where: { type: REVIEW_OPTOUT, metadata: { path: ["to"], equals: fingerprint } }, select: { id: true } })
   return Boolean(hit)

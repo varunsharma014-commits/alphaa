@@ -1,4 +1,4 @@
-/* ── Alphaa agent surface ──
+/* ── Agent Winnie agent surface ──
    Apple-neutral tokens + the conversation components shared by the public
    /start page and the signed-in app. Scoped under [data-agent] so nothing
    here leaks into the marketing pages or the legacy dashboard pages.

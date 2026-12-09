@@ -227,7 +227,7 @@ export function briefingSubject(plan: { send: "single" | "digest" | "quiet"; sec
   return `${name} + ${tail}: ${things(done)} done this week`
 }
 
-/** "I got 6 things done for Alphaa this week." */
+/** "I got 6 things done for Agent Winnie this week." */
 export function didLine(w: Pick<BrandWeek, "brand" | "done" | "needsOk">): string {
   if (w.done && w.needsOk) return `I got ${things(w.done)} done for ${w.brand} this week, and ${w.needsOk === 1 ? "one more is" : `${w.needsOk} more are`} ready for your OK.`
   if (w.done) return `I got ${things(w.done)} done for ${w.brand} this week. Nothing needs you.`

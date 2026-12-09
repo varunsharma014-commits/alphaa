@@ -160,7 +160,7 @@ export async function styleSample(userId: string, style: ImageStyle, opts: { for
   } else if (style === "canva" && s.canvaTemplate) {
     try {
       const { autofillJpeg } = await import("@/lib/canva/client")
-      const { jpeg } = await autofillJpeg(userId, s.canvaTemplate, { headline: SAMPLE_HEADLINE, title: "Alphaa sample" })
+      const { jpeg } = await autofillJpeg(userId, s.canvaTemplate, { headline: SAMPLE_HEADLINE, title: "Agent Winnie sample" })
       const clean = await normalizePhoto(jpeg, 1350)
       if (clean) id = (await storePostImage(userId, clean.jpeg, SAMPLE_HEADLINE, "canva_template")).id
     } catch (err) {

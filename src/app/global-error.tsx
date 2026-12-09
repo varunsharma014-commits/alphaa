@@ -13,7 +13,7 @@ export default function GlobalError({ error, reset }: { error: Error & { digest?
     <html lang="en">
       <body style={{ margin: 0, minHeight: "100vh", display: "flex", alignItems: "center", justifyContent: "center", background: "#ffffff", color: "#111114", fontFamily: "-apple-system, BlinkMacSystemFont, 'Segoe UI', Inter, Arial, sans-serif", padding: 24, textAlign: "center" }}>
         <main style={{ maxWidth: 460 }}>
-          <h1 style={{ fontSize: 30, lineHeight: 1.15, margin: "0 0 12px", letterSpacing: "-0.02em" }}>Alphaa didn’t load.</h1>
+          <h1 style={{ fontSize: 30, lineHeight: 1.15, margin: "0 0 12px", letterSpacing: "-0.02em" }}>Agent Winnie didn’t load.</h1>
           <p style={{ fontSize: 17, lineHeight: 1.5, color: "#5a5a63", margin: "0 0 28px" }}>
             Something went wrong on my side. Nothing was changed or charged. Try again, or write to{" "}
             <a href="mailto:hi@alphaa.app" style={{ color: "#0071e3" }}>hi@alphaa.app</a>.

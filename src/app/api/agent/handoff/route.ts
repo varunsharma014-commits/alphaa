@@ -40,7 +40,7 @@ export async function POST(req: Request) {
   if ("error" in mail) return NextResponse.json({ error: mail.error }, { status: 400 })
   try {
     await sendAs({
-      fromName: `${biz} via Alphaa`,
+      fromName: `${biz} via Agent Winnie`,
       to: input.email,
       replyTo: user.email,
       subject: mail.subject,
@@ -52,6 +52,6 @@ export async function POST(req: Request) {
     return NextResponse.json({ error: "The email didn’t send. Try again in a minute." }, { status: 502 })
   }
   await saveAgentSettings(user.id, { webPersonEmail: input.email })
-  await db.mockActivity.create({ data: { userId: user.id, type: "handoff_sent", title: `Emailed ${input.what === "page" ? "a page" : input.what === "refresh" ? "a page update" : input.what === "tag" ? "the Alphaa script" : input.what} to ${input.email}`, metadata: { what: input.what, to: input.email } } })
+  await db.mockActivity.create({ data: { userId: user.id, type: "handoff_sent", title: `Emailed ${input.what === "page" ? "a page" : input.what === "refresh" ? "a page update" : input.what === "tag" ? "the Agent Winnie script" : input.what} to ${input.email}`, metadata: { what: input.what, to: input.email } } })
   return NextResponse.json({ ok: true })
 }

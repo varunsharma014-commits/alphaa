@@ -3,23 +3,23 @@ import type { PostMeta } from "./types"
 
 export const meta: PostMeta = {
   slug: "alphaa-vs-yext",
-  title: "Alphaa vs. Yext: Managing Listings vs. Managing AI Answers",
+  title: "Agent Winnie vs. Yext: Managing Listings vs. Managing AI Answers",
   description:
-    "An honest comparison of Yext and Alphaa for local and multi-location brands: what each does, who does the work, how pricing works, and when to use both.",
+    "An honest comparison of Yext and Agent Winnie for local and multi-location brands: what each does, who does the work, how pricing works, and when to use both.",
   subtitle:
-    "Yext keeps your listings accurate across directories, while Alphaa checks what AI assistants actually say about you and fixes the signals behind it.",
+    "Yext keeps your listings accurate across directories, while Agent Winnie checks what AI assistants actually say about you and fixes the signals behind it.",
   date: "2026-09-25",
   updated: "2026-11-18",
   readMins: 7,
   tag: "Comparison",
   kind: "comparison",
-  keyphrase: "alphaa vs yext",
+  keyphrase: "Agent Winnie vs yext",
   takeaways: [
     "Yext is a platform for managing a brand’s location data from one central record and pushing it to directories, maps, review sites and web pages.",
-    "Alphaa focuses on one question: when a customer asks an AI assistant for a business like yours, does your name come up?",
-    "Yext is a broad system of record for many locations; Alphaa is a narrow, done-for-you agent for getting named in AI answers.",
+    "Agent Winnie focuses on one question: when a customer asks an AI assistant for a business like yours, does your name come up?",
+    "Yext is a broad system of record for many locations; Agent Winnie is a narrow, done-for-you agent for getting named in AI answers.",
     "Yext is the better fit if you run dozens or hundreds of locations and your biggest problem is keeping hours.",
-    "Alphaa is the better fit if you are a local business owner who wants to show up when people ask AI for a recommendation.",
+    "Agent Winnie is the better fit if you are a local business owner who wants to show up when people ask AI for a recommendation.",
   ],
   sources: [
     { title: "Guidelines for representing your business on Google", publisher: "Google Help", url: "https://support.google.com/business/answer/3038177" },
@@ -36,14 +36,14 @@ export function Body() {
       <p>
         <strong>Short answer:</strong> Yext is an enterprise platform built to keep business information
         accurate across hundreds of directories, review sites and location pages, and it now adds AI visibility
-        tracking on top. Alphaa is an AI agent for a local business that wants to be named when customers ask
+        tracking on top. Agent Winnie is an AI agent for a local business that wants to be named when customers ask
         ChatGPT, Gemini, Claude or Perplexity, with the work done for it at a flat monthly price.
       </p>
 
       <p>
         Both tools care about the same end result: customers finding you. They come at it from different
         starting points and are built for different buyers. Below is a fair look at each, based on what Yext
-        says about itself on its own site and what Alphaa actually does.
+        says about itself on its own site and what Agent Winnie actually does.
       </p>
 
       <h2>What does Yext actually do in 2026?</h2>
@@ -89,15 +89,15 @@ export function Body() {
         product for small businesses that texts owners marketing recommendations.
       </p>
 
-      <h2>What does Alphaa do differently?</h2>
+      <h2>What does Agent Winnie do differently?</h2>
       <p>
-        Alphaa focuses on one question: when a customer asks an AI assistant for a business like yours, does
+        Agent Winnie focuses on one question: when a customer asks an AI assistant for a business like yours, does
         your name come up? It checks that every week, finds what is holding you back, and does the fixing for
         you, with you approving anything public in one tap.
       </p>
       <p>
         It is built for owners who don&apos;t have a marketing team and don&apos;t want another dashboard to
-        learn. Each week Alphaa:
+        learn. Each week Agent Winnie:
       </p>
       <ul>
         <li>Asks ChatGPT, Gemini, Claude and Perplexity the questions your customers ask, and reports who got named.</li>
@@ -115,9 +115,9 @@ export function Body() {
         <Link href="/how-it-works">how it works</Link>.
       </p>
 
-      <h2>How do Yext and Alphaa compare side by side?</h2>
+      <h2>How do Yext and Agent Winnie compare side by side?</h2>
       <p>
-        Yext is a broad system of record for many locations; Alphaa is a narrow, done-for-you agent for
+        Yext is a broad system of record for many locations; Agent Winnie is a narrow, done-for-you agent for
         getting named in AI answers. The table below sums up the differences that matter most to a buyer.
       </p>
       <div className="table-wrap">
@@ -126,7 +126,7 @@ export function Body() {
             <tr>
               <th></th>
               <th>Yext</th>
-              <th>Alphaa</th>
+              <th>Agent Winnie</th>
             </tr>
           </thead>
           <tbody>
@@ -143,7 +143,7 @@ export function Body() {
             <tr>
               <td><strong>Who does the work</strong></td>
               <td>Your marketing team (or an agency) runs the platform, increasingly with Yext&apos;s agents helping</td>
-              <td>Alphaa does it; the owner approves anything public with one tap</td>
+              <td>Agent Winnie does it; the owner approves anything public with one tap</td>
             </tr>
             <tr>
               <td><strong>Pricing model</strong></td>
@@ -159,10 +159,10 @@ export function Body() {
         </table>
       </div>
 
-      <h2>How much does Yext cost compared with Alphaa?</h2>
+      <h2>How much does Yext cost compared with Agent Winnie?</h2>
       <p>
         Yext does not publish a single price. Its own FAQ says pricing is custom, scales with locations,
-        product and term length, and is typically billed annually. Alphaa is $299, $599 or $999 a month,
+        product and term length, and is typically billed annually. Agent Winnie is $299, $599 or $999 a month,
         month to month, with no contract.
       </p>
       <p>
@@ -174,7 +174,7 @@ export function Body() {
         will depend on that agency.
       </p>
       <p>
-        Alphaa has no free trial, but there is a free 60-second check (no credit card) so you can see where you
+        Agent Winnie has no free trial, but there is a free 60-second check (no credit card) so you can see where you
         stand first. Full plan details are on the <Link href="/pricing">pricing page</Link>.
       </p>
 
@@ -197,13 +197,13 @@ export function Body() {
         <Link href="/blog/directory-listings-nap-citations-ai-search">how directory listings and NAP citations affect AI search</Link>.
       </p>
 
-      <h2>When is Alphaa the better choice?</h2>
+      <h2>When is Agent Winnie the better choice?</h2>
       <p>
-        Alphaa is the better fit if you are a local business owner who wants to show up when people ask AI for
+        Agent Winnie is the better fit if you are a local business owner who wants to show up when people ask AI for
         a recommendation, and you want someone else to do the work. You don&apos;t need to learn a platform or
         sign an annual contract.
       </p>
-      <p>Alphaa tends to make more sense when:</p>
+      <p>Agent Winnie tends to make more sense when:</p>
       <ul>
         <li>You have one location, or a handful, and no in-house marketer.</li>
         <li>Your listings are broadly correct, but AI assistants still name competitors instead of you.</li>
@@ -217,14 +217,14 @@ export function Body() {
         <Link href="/blog/entity-seo-how-ai-identifies-your-business">how AI identifies your business</Link>.
       </p>
 
-      <h2>Can you use Yext and Alphaa together?</h2>
+      <h2>Can you use Yext and Agent Winnie together?</h2>
       <p>
         Yes. They overlap less than the labels suggest. Yext is strongest at distributing accurate data outward
-        to publishers; Alphaa is focused on your own website&apos;s AI-readiness, your Google Business Profile
+        to publishers; Agent Winnie is focused on your own website&apos;s AI-readiness, your Google Business Profile
         activity, and checking what the four AI assistants actually say.
       </p>
       <p>
-        A brand already on Yext could still use Alphaa to see weekly, in plain English, whether ChatGPT, Gemini,
+        A brand already on Yext could still use Agent Winnie to see weekly, in plain English, whether ChatGPT, Gemini,
         Claude and Perplexity name a given location, and to fix site-level issues like crawler access or
         missing structured data. There is some overlap on review replies and AI tracking, so it is worth
         deciding which tool owns those jobs to avoid doing them twice. For brands with several sites, our guide
@@ -233,18 +233,18 @@ export function Body() {
       </p>
 
       <p>
-        The key takeaway is that Yext manages your listings and Alphaa manages your AI answers. If your problem
+        The key takeaway is that Yext manages your listings and Agent Winnie manages your AI answers. If your problem
         is keeping hundreds of locations accurate across the web, Yext is built for that. If your problem is
-        that customers ask AI for a recommendation and hear a competitor&apos;s name, Alphaa is built for that.
+        that customers ask AI for a recommendation and hear a competitor&apos;s name, Agent Winnie is built for that.
         Neither can guarantee a ranking or a timeline, because AI answers vary and nobody controls them.
       </p>
 
-      <h2>What else do people ask about Alphaa vs Yext?</h2>
+      <h2>What else do people ask about Agent Winnie vs Yext?</h2>
 
-      <h3>Does Alphaa push data to directories the way Yext does?</h3>
+      <h3>Does Agent Winnie push data to directories the way Yext does?</h3>
       <p>
-        No. Yext is built for syndicating listings at scale across hundreds of directories, which Alphaa does
-        not attempt. Alphaa works on what AI assistants say and the signals behind it.
+        No. Yext is built for syndicating listings at scale across hundreds of directories, which Agent Winnie does
+        not attempt. Agent Winnie works on what AI assistants say and the signals behind it.
       </p>
 
       <h3>If my listings are already correct, do I still need Yext?</h3>
@@ -255,27 +255,27 @@ export function Body() {
 
       <h3>Which one helps more with AI answers?</h3>
       <p>
-        Alphaa, because that is what it measures and acts on. Accurate listings help AI answers indirectly as
+        Agent Winnie, because that is what it measures and acts on. Accurate listings help AI answers indirectly as
         corroboration, but they are an input rather than the outcome.
       </p>
 
       <h3>Is there overlap if I run both?</h3>
       <p>
-        Some, around business details. Most teams let Yext own directory accuracy and let Alphaa own the
+        Some, around business details. Most teams let Yext own directory accuracy and let Agent Winnie own the
         AI-answer monitoring and site-side fixes.
       </p>
 
-      <h2>How do you choose between Alphaa and Yext?</h2>
+      <h2>How do you choose between Agent Winnie and Yext?</h2>
       <p>
         Start with how many locations you have and who will do the work. Many locations plus a marketing team
         points to Yext. A local business that wants to be named in AI answers, with the work handled for a flat
-        monthly fee, points to Alphaa.
+        monthly fee, points to Agent Winnie.
       </p>
       <p>A few quick questions help:</p>
       <ul>
-        <li><strong>How many locations?</strong> Dozens or more leans Yext; one to three fits Alphaa&apos;s plans.</li>
-        <li><strong>Who will run it?</strong> A team leans Yext; just you leans Alphaa.</li>
-        <li><strong>What is broken?</strong> Inconsistent listings everywhere leans Yext; being absent from AI answers leans Alphaa.</li>
+        <li><strong>How many locations?</strong> Dozens or more leans Yext; one to three fits Agent Winnie&apos;s plans.</li>
+        <li><strong>Who will run it?</strong> A team leans Yext; just you leans Agent Winnie.</li>
+        <li><strong>What is broken?</strong> Inconsistent listings everywhere leans Yext; being absent from AI answers leans Agent Winnie.</li>
         <li><strong>How do you want to pay?</strong> An annual custom contract, or a flat monthly plan you can stop.</li>
       </ul>
       <p>

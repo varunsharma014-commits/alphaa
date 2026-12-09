@@ -5,7 +5,7 @@
 //
 //   1  Download my plugin
 //   2  Add it in WordPress (the button opens their own Plugins → Upload screen)
-//   3  Connect my site (opens their own Settings → Alphaa with a 10 minute connect code; the
+//   3  Connect my site (opens their own Settings → Agent Winnie with a 10 minute connect code; the
 //      plugin, 1.7.0+, fetches the key itself). An older plugin, or a site with a moved admin
 //      address, uses the key: it is one tap to copy, under "Paste a key instead".
 //
@@ -101,7 +101,7 @@ export function WordPressConnect({ onConnected, onResetKey, resetting }: {
           <span className="xs-wp__n" aria-hidden="true">3</span>
           <div className="xs-wp__b">
             <b>Connect</b>
-            <span>{l ? `One tap. It opens ${l.host} and asks you to confirm.` : "In WordPress, open Settings, then Alphaa, and paste your key."}</span>
+            <span>{l ? `One tap. It opens ${l.host} and asks you to confirm.` : "In WordPress, open Settings, then Agent Winnie, and paste your key."}</span>
           </div>
           {l ? <Button size="sm" variant="primary" href={l.connect} external>Connect my site</Button> : null}
         </li>
@@ -121,7 +121,7 @@ export function WordPressConnect({ onConnected, onResetKey, resetting }: {
         <button type="button" className="xs-wp__link" aria-expanded={showKey} onClick={() => setShowKey((v) => !v)}>{showKey ? "Hide the key" : l ? "The button didn’t work? Paste a key instead" : "Show my key"}</button>
         {showKey && (
           <>
-            <CodeBlock code={st.key} title="Your connection key" where="In WordPress: Settings, then Alphaa. Paste it and tap Connect. It is private, and only works for your site." copyLabel="Copy my key" />
+            <CodeBlock code={st.key} title="Your connection key" where="In WordPress: Settings, then Agent Winnie. Paste it and tap Connect. It is private, and only works for your site." copyLabel="Copy my key" />
             <p className="xs-fine">Someone else runs your site? Send them the plugin and this key. Nothing else is needed.</p>
             {onResetKey && (
               <p className="xs-fine">

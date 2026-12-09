@@ -7,7 +7,7 @@
 //     competitors but not the brand (pairwise domain_intersection, 100 rows each, brand excluded).
 // Monthly cron (/api/cron/backlinks, 1st + catch-up, one snapshot per brand per month) and on
 // demand at most once a day. Every call goes through lib/dataforseo.ts (data_usd quota + real
-// cost). Suggested actions are cards only: Alphaa never emails a site.
+// cost). Suggested actions are cards only: Agent Winnie never emails a site.
 import type { User } from "@prisma/client"
 import { db } from "@/lib/db"
 import { hasPaidPlan, isComped } from "@/lib/billing"

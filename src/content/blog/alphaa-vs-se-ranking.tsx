@@ -3,23 +3,23 @@ import type { PostMeta } from "./types"
 
 export const meta: PostMeta = {
   slug: "alphaa-vs-se-ranking",
-  title: "Alphaa vs SE Ranking (2026): AI Visibility Compared",
+  title: "Agent Winnie vs SE Ranking (2026): AI Visibility Compared",
   description:
-    "Alphaa vs SE Ranking and SE Visible compared from their own pages: AI engines tracked, prompts, prices, who writes the fixes, and which suits your business.",
+    "Agent Winnie vs SE Ranking and SE Visible compared from their own pages: AI engines tracked, prompts, prices, who writes the fixes, and which suits your business.",
   subtitle:
-    "SE Ranking is a full SEO platform whose SE Visible add-on tracks prompts across Google AI and ChatGPT, while Alphaa is a $299-a-month agent that checks four AI assistants weekly and drafts the fixes for approval.",
+    "SE Ranking is a full SEO platform whose SE Visible add-on tracks prompts across Google AI and ChatGPT, while Agent Winnie is a $299-a-month agent that checks four AI assistants weekly and drafts the fixes for approval.",
   date: "2026-11-14",
   updated: "2026-11-18",
   readMins: 7,
   tag: "Comparison",
   kind: "comparison",
-  keyphrase: "alphaa vs se ranking",
+  keyphrase: "Agent Winnie vs se ranking",
   takeaways: [
     "SE Ranking is an all-in-one SEO platform with rank tracking, site audits, backlinks, content and local tools, plus AI visibility tracking.",
     "SE Ranking's Core and Growth plans include 25 AI prompts tracked daily; SE Visible adds 75 to 1,000 daily prompts from $71 a month billed annually.",
     "SE Visible's plans list ChatGPT, Google AI Overviews, AI Mode, Gemini and Copilot, with Claude via API on Agency; Perplexity is not listed.",
-    "Alphaa costs $299, $599 or $999 a month and asks ChatGPT, Gemini, Claude and Perplexity weekly about one business.",
-    "SE Ranking suits SEO teams and agencies who do their own fixes; Alphaa suits owners who want the fixes drafted and published on approval.",
+    "Agent Winnie costs $299, $599 or $999 a month and asks ChatGPT, Gemini, Claude and Perplexity weekly about one business.",
+    "SE Ranking suits SEO teams and agencies who do their own fixes; Agent Winnie suits owners who want the fixes drafted and published on approval.",
   ],
   sources: [
     {
@@ -52,14 +52,14 @@ export function Body() {
   return (
     <div className="article-prose">
       <p>
-        <strong>Short answer:</strong> Alphaa vs SE Ranking is a choice between a full SEO toolkit and a done-for-you
+        <strong>Short answer:</strong> Agent Winnie vs SE Ranking is a choice between a full SEO toolkit and a done-for-you
         AI visibility agent. SE Ranking tracks Google rankings, audits sites and, through SE Visible, monitors prompts
-        in ChatGPT and Google AI. Alphaa checks ChatGPT, Gemini, Claude and Perplexity weekly and drafts the fixes for
+        in ChatGPT and Google AI. Agent Winnie checks ChatGPT, Gemini, Claude and Perplexity weekly and drafts the fixes for
         your approval, from $299 a month.
       </p>
 
       <p>
-        We make Alphaa, so weigh this page with that in mind. Everything said about SE Ranking comes from its own{" "}
+        We make Agent Winnie, so weigh this page with that in mind. Everything said about SE Ranking comes from its own{" "}
         <a href="https://seranking.com/" {...ext}>
           homepage
         </a>
@@ -79,25 +79,25 @@ export function Body() {
         before you buy.
       </p>
 
-      <h2>What is the difference between Alphaa and SE Ranking?</h2>
+      <h2>What is the difference between Agent Winnie and SE Ranking?</h2>
       <p>
         The core difference is that SE Ranking is a broad SEO platform that has added AI visibility tracking, while
-        Alphaa is an AI visibility agent that does the follow-up work and does not try to be an SEO suite. SE Ranking
+        Agent Winnie is an AI visibility agent that does the follow-up work and does not try to be an SEO suite. SE Ranking
         sells keyword research, a rank tracker, website audits, backlink tools, a content editor and AI writer, local
         rank tracking, white-label reports for agencies, and API and MCP access to its data. AI visibility sits inside
         that toolkit and in a dedicated product called SE Visible.
       </p>
       <p>
-        Alphaa starts from the AI answer. It asks the four assistants the questions your customers ask, runs a
+        Agent Winnie starts from the AI answer. It asks the four assistants the questions your customers ask, runs a
         23-point check of what they can read on your website, and writes the changes most likely to help: FAQ pages,
         structured data, an llms.txt file, Google Business Profile posts and review replies. Nothing goes live until
         the owner approves it. Approved changes publish to WordPress, Shopify or Webflow through{" "}
         <Link href="/integrations">its integrations</Link>, or go to your web person as a written change.
       </p>
 
-      <h2>How do Alphaa and SE Ranking compare side by side?</h2>
+      <h2>How do Agent Winnie and SE Ranking compare side by side?</h2>
       <p>
-        Side by side, SE Ranking wins on SEO breadth, daily prompt volume and Google AI coverage, while Alphaa wins on
+        Side by side, SE Ranking wins on SEO breadth, daily prompt volume and Google AI coverage, while Agent Winnie wins on
         Claude and Perplexity coverage, a single flat price and drafted fixes. This table uses only what each company
         publishes, as of November 2026.
       </p>
@@ -107,7 +107,7 @@ export function Body() {
             <tr>
               <th>Feature</th>
               <th>SE Ranking / SE Visible</th>
-              <th>Alphaa</th>
+              <th>Agent Winnie</th>
             </tr>
           </thead>
           <tbody>
@@ -185,7 +185,7 @@ export function Body() {
         with SE Ranking before you commit.
       </p>
       <p>
-        Alphaa asks ChatGPT, Gemini, Claude and Perplexity on every plan. It does not track Google AI Overviews or AI
+        Agent Winnie asks ChatGPT, Gemini, Claude and Perplexity on every plan. It does not track Google AI Overviews or AI
         Mode as separate surfaces. Our explainer on{" "}
         <Link href="/blog/chatgpt-vs-gemini-vs-perplexity-local-search">
           how ChatGPT, Gemini and Perplexity differ for local search
@@ -213,7 +213,7 @@ export function Body() {
         <Link href="/blog/what-is-ai-citation-share">AI citation share explainer</Link> cover the metrics behind it.
       </p>
 
-      <h2>How much does SE Ranking cost compared with Alphaa?</h2>
+      <h2>How much does SE Ranking cost compared with Agent Winnie?</h2>
       <p>
         SE Ranking&apos;s main platform costs $129 a month for Core and $279 for Growth when billed monthly, and SE
         Visible costs $89, $189 or $399 a month billed monthly, as listed in November 2026. Annual billing saves 20%:
@@ -256,7 +256,7 @@ export function Body() {
               <td>1,000 prompts daily, 30 projects, Claude API</td>
             </tr>
             <tr>
-              <td>Alphaa Starter / Pro / Growth (early access)</td>
+              <td>Agent Winnie Starter / Pro / Growth (early access)</td>
               <td>$299 / $599 / $999</td>
               <td>Weekly checks on four assistants, drafted fixes, approval before publishing</td>
             </tr>
@@ -265,9 +265,9 @@ export function Body() {
       </div>
       <p>
         The prices measure different things. SE Ranking charges for data volume: more prompts, more projects, more
-        keywords. Alphaa charges for one business&apos;s monitoring plus the work of drafting changes. Our guide to{" "}
+        keywords. Agent Winnie charges for one business&apos;s monitoring plus the work of drafting changes. Our guide to{" "}
         <Link href="/blog/how-much-does-aeo-cost">how much AEO costs</Link> puts both models next to agency retainers,
-        and the <Link href="/pricing">Alphaa pricing page</Link> lists what each plan includes.
+        and the <Link href="/pricing">Agent Winnie pricing page</Link> lists what each plan includes.
       </p>
 
       <h2>Does SE Ranking write and publish fixes for AI visibility?</h2>
@@ -280,11 +280,11 @@ export function Body() {
       <p>
         SE Ranking does sell a Content Editor and an AI Writer as part of its content marketing tools, so a team can
         write pages inside the platform. Someone still has to decide what to write, edit it and publish it. That suits
-        an in-house marketer or an agency well. It suits a busy owner less, which is the gap Alphaa is built for: it
+        an in-house marketer or an agency well. It suits a busy owner less, which is the gap Agent Winnie is built for: it
         drafts the specific change, shows it to you, and publishes it once you approve.
       </p>
 
-      <h2>When should you choose SE Ranking over Alphaa?</h2>
+      <h2>When should you choose SE Ranking over Agent Winnie?</h2>
       <p>
         Choose SE Ranking if you need a full SEO platform and want AI visibility data inside it, especially as an
         agency or in-house SEO team. It is the stronger fit when:
@@ -297,9 +297,9 @@ export function Body() {
         <li>You have someone who writes and ships the fixes.</li>
       </ul>
 
-      <h2>When should you choose Alphaa over SE Ranking?</h2>
+      <h2>When should you choose Agent Winnie over SE Ranking?</h2>
       <p>
-        Choose Alphaa if you run one business, want to know what ChatGPT, Gemini, Claude and Perplexity say about it,
+        Choose Agent Winnie if you run one business, want to know what ChatGPT, Gemini, Claude and Perplexity say about it,
         and want the fixes drafted for you rather than a dashboard to interpret. It is the stronger fit when:
       </p>
       <ul>
@@ -309,16 +309,16 @@ export function Body() {
         <li>Your site runs on WordPress, Shopify or Webflow and you want approved changes published directly.</li>
       </ul>
       <p>
-        Some businesses use both: SE Ranking for classic SEO, Alphaa for AI answers. Neither tool can force an AI
+        Some businesses use both: SE Ranking for classic SEO, Agent Winnie for AI answers. Neither tool can force an AI
         assistant to recommend you, and neither promises it. They improve the public signals assistants read. For a
         wider view, see our{" "}
         <Link href="/blog/best-aeo-tools-2026">best AEO tools for 2026</Link>,{" "}
-        <Link href="/blog/alphaa-vs-semrush">Alphaa vs Semrush</Link> and{" "}
-        <Link href="/blog/alphaa-vs-local-falcon">Alphaa vs Local Falcon</Link>, or run the{" "}
+        <Link href="/blog/alphaa-vs-semrush">Agent Winnie vs Semrush</Link> and{" "}
+        <Link href="/blog/alphaa-vs-local-falcon">Agent Winnie vs Local Falcon</Link>, or run the{" "}
         <Link href="/start">free 60-second AI check</Link> to see what the assistants say about you today.
       </p>
 
-      <h2>What else do people ask about Alphaa and SE Ranking?</h2>
+      <h2>What else do people ask about Agent Winnie and SE Ranking?</h2>
 
       <h3>Is SE Visible included in SE Ranking&apos;s plans?</h3>
       <p>
@@ -332,22 +332,22 @@ export function Body() {
         list ChatGPT, AI Overviews, AI Mode, Gemini and Copilot, with Claude through the API on the Agency plan.
       </p>
 
-      <h3>Does Alphaa replace an SEO tool like SE Ranking?</h3>
+      <h3>Does Agent Winnie replace an SEO tool like SE Ranking?</h3>
       <p>
-        No, Alphaa does not track Google keyword rankings or backlinks, so it does not replace an SEO suite. It focuses
+        No, Agent Winnie does not track Google keyword rankings or backlinks, so it does not replace an SEO suite. It focuses
         on what AI assistants say about your business and on drafting the changes that help.
       </p>
 
-      <h3>Can I try SE Ranking or Alphaa for free?</h3>
+      <h3>Can I try SE Ranking or Agent Winnie for free?</h3>
       <p>
-        SE Ranking and SE Visible offer a 14-day free trial with no credit card. Alphaa has no free trial, but its free
+        SE Ranking and SE Visible offer a 14-day free trial with no credit card. Agent Winnie has no free trial, but its free
         60-second check shows what the AI assistants say about your business before you pay.
       </p>
 
       <h3>Which is better for a local business?</h3>
       <p>
         It depends on who does the work. A local business with an SEO person or agency may get more from SE
-        Ranking&apos;s local rank tracker and data, while an owner without that help may prefer Alphaa&apos;s drafted
+        Ranking&apos;s local rank tracker and data, while an owner without that help may prefer Agent Winnie&apos;s drafted
         fixes.
       </p>
     </div>

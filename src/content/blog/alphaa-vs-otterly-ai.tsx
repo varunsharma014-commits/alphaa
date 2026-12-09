@@ -3,23 +3,23 @@ import type { PostMeta } from "./types"
 
 export const meta: PostMeta = {
   slug: "alphaa-vs-otterly-ai",
-  title: "Alphaa vs Otterly AI (2026): Tracker vs AI Agent",
+  title: "Agent Winnie vs Otterly AI (2026): Tracker vs AI Agent",
   description:
-    "Alphaa vs Otterly AI compared from each company's own pages: price, prompts, engines, page audits, and who writes the fixes for a small business or a team.",
+    "Agent Winnie vs Otterly AI compared from each company's own pages: price, prompts, engines, page audits, and who writes the fixes for a small business or a team.",
   subtitle:
-    "Otterly AI is a monitoring and audit platform from $29 a month that tells a marketer what to fix, while Alphaa is a $299-a-month agent that drafts and publishes the fixes for one business.",
+    "Otterly AI is a monitoring and audit platform from $29 a month that tells a marketer what to fix, while Agent Winnie is a $299-a-month agent that drafts and publishes the fixes for one business.",
   date: "2026-11-01",
   updated: "2026-11-18",
   readMins: 7,
   tag: "Comparison",
   kind: "comparison",
-  keyphrase: "alphaa vs otterly ai",
+  keyphrase: "Agent Winnie vs otterly ai",
   takeaways: [
     "Otterly AI lists Lite at $29 a month for 15 prompts, Standard at $189 for 100 and Premium at $489 for 400, as of November 2026.",
     "Otterly AI's core plans track ChatGPT, Google AI Overviews, Perplexity and Microsoft Copilot; Gemini, AI Mode and Claude are paid add-ons.",
     "Otterly AI audits pages and suggests fixes, but its pages do not say it writes or publishes them to your site.",
-    "Alphaa costs $299, $599 or $999 a month and asks ChatGPT, Gemini, Claude and Perplexity about one business every week.",
-    "Pick Otterly AI to monitor many prompts or brands yourself; pick Alphaa when nobody has time to make the changes.",
+    "Agent Winnie costs $299, $599 or $999 a month and asks ChatGPT, Gemini, Claude and Perplexity about one business every week.",
+    "Pick Otterly AI to monitor many prompts or brands yourself; pick Agent Winnie when nobody has time to make the changes.",
   ],
   sources: [
     { title: "OtterlyAI Pricing - Transparent & Simple", publisher: "OtterlyAI", url: "https://otterly.ai/pricing" },
@@ -42,14 +42,14 @@ export function Body() {
   return (
     <div className="article-prose">
       <p>
-        <strong>Short answer:</strong> Alphaa vs Otterly AI is a choice between a monitoring platform and an agent
+        <strong>Short answer:</strong> Agent Winnie vs Otterly AI is a choice between a monitoring platform and an agent
         that does the work. Otterly AI tracks prompts across AI search engines and audits pages from $29 a month,
-        leaving the fixes to you. Alphaa asks ChatGPT, Gemini, Claude and Perplexity about one business each week
+        leaving the fixes to you. Agent Winnie asks ChatGPT, Gemini, Claude and Perplexity about one business each week
         and drafts the fixes for the owner to approve, from $299.
       </p>
 
       <p>
-        We make Alphaa, so read this with that in mind. Everything said about Otterly AI comes from its own{" "}
+        We make Agent Winnie, so read this with that in mind. Everything said about Otterly AI comes from its own{" "}
         <a href="https://otterly.ai/pricing" {...ext}>
           pricing page
         </a>{" "}
@@ -61,10 +61,10 @@ export function Body() {
         we say so instead of picking the figure that suits us.
       </p>
 
-      <h2>What is the difference between Alphaa and Otterly AI?</h2>
+      <h2>What is the difference between Agent Winnie and Otterly AI?</h2>
       <p>
         The core difference is that Otterly AI measures and diagnoses AI visibility for a marketer to act on, while
-        Alphaa acts on what it finds and asks the owner to approve each change. Otterly AI calls itself an AI search
+        Agent Winnie acts on what it finds and asks the owner to approve each change. Otterly AI calls itself an AI search
         monitoring and optimization platform. Its homepage lists prompt research, AI search analytics, brand
         profiling, content audits, GEO recommendations, agent analytics, ChatGPT ads tracking, an API and an MCP
         server.
@@ -76,16 +76,16 @@ export function Body() {
         still turns the brief into changes.
       </p>
       <p>
-        Alphaa does a narrower job end to end. It asks the four assistants the questions your customers ask, runs a
+        Agent Winnie does a narrower job end to end. It asks the four assistants the questions your customers ask, runs a
         23-point check of what those assistants can read on your site, and then writes the fixes: FAQ pages,
         structured data, an llms.txt file, Google Business Profile posts and review replies. Nothing goes live until
         the owner approves it, and approved changes publish to WordPress, Shopify or Webflow through{" "}
         <Link href="/integrations">its integrations</Link>, or go to your web person as a written change.
       </p>
 
-      <h2>How do Alphaa and Otterly AI compare side by side?</h2>
+      <h2>How do Agent Winnie and Otterly AI compare side by side?</h2>
       <p>
-        Side by side, Otterly AI wins on engine coverage, prompt volume and multi-brand reporting, while Alphaa wins
+        Side by side, Otterly AI wins on engine coverage, prompt volume and multi-brand reporting, while Agent Winnie wins
         on doing the work for an owner who is not a marketer. This table uses only what each company publishes.
       </p>
       <div className="table-wrap">
@@ -94,7 +94,7 @@ export function Body() {
             <tr>
               <th>Feature</th>
               <th>Otterly AI</th>
-              <th>Alphaa</th>
+              <th>Agent Winnie</th>
             </tr>
           </thead>
           <tbody>
@@ -148,10 +148,10 @@ export function Body() {
       </div>
       <p>Otterly AI figures are from its own pages as of November 2026 and may change.</p>
 
-      <h2>How much does Otterly AI cost compared with Alphaa?</h2>
+      <h2>How much does Otterly AI cost compared with Agent Winnie?</h2>
       <p>
-        Otterly AI starts lower, at $29 a month for 15 prompts, against Alphaa&apos;s $299, but the two prices buy
-        different things. The Otterly AI price buys measurement and diagnosis. The Alphaa price buys measurement
+        Otterly AI starts lower, at $29 a month for 15 prompts, against Agent Winnie&apos;s $299, but the two prices buy
+        different things. The Otterly AI price buys measurement and diagnosis. The Agent Winnie price buys measurement
         plus the drafted changes, which is the part that usually costs the most when you pay a person to do it.
       </p>
       <p>
@@ -166,7 +166,7 @@ export function Body() {
         all seven engines would pay $29 plus $47 in add-ons, or $76 a month, for 15 prompts.
       </p>
       <p>
-        Alphaa is $299 a month for Starter, $599 for Pro and $999 for Growth (early access), month to month, with ChatGPT,
+        Agent Winnie is $299 a month for Starter, $599 for Pro and $999 for Growth (early access), month to month, with ChatGPT,
         Gemini, Claude and Perplexity included in each. The full breakdown is on the{" "}
         <Link href="/pricing">pricing page</Link>. If you want to see how these prices sit against the rest of the
         market, our guide to <Link href="/blog/how-much-does-aeo-cost">how much AEO costs</Link> lays out tools,
@@ -175,12 +175,12 @@ export function Body() {
 
       <h2>Which AI engines does each tool check?</h2>
       <p>
-        Otterly AI covers more engines than Alphaa, but three of them cost extra, while Alphaa checks four
+        Otterly AI covers more engines than Agent Winnie, but three of them cost extra, while Agent Winnie checks four
         assistants and includes all of them. Otterly AI&apos;s core plans track ChatGPT, Google AI Overviews,
         Perplexity and Microsoft Copilot. Google AI Mode, Gemini and Claude are add-ons.
       </p>
       <p>
-        Alphaa asks ChatGPT, Gemini, Claude and Perplexity. It does not report on Google AI Overviews or Copilot as
+        Agent Winnie asks ChatGPT, Gemini, Claude and Perplexity. It does not report on Google AI Overviews or Copilot as
         separate engines. If AI Overviews matter most to you, Google documents how they draw on its index in{" "}
         <a href="https://developers.google.com/search/docs/appearance/ai-features" {...ext}>
           AI Features and Your Website
@@ -188,12 +188,12 @@ export function Body() {
         , and the fixes that help there overlap heavily with the ones that help the chat assistants. Our explainer on{" "}
         <Link href="/blog/how-google-ai-overviews-choose-sources">how AI Overviews choose sources</Link> covers that
         overlap. Still, if you need a chart of AI Overview and Copilot visibility specifically, Otterly AI gives you
-        one and Alphaa does not.
+        one and Agent Winnie does not.
       </p>
 
       <h2>Who does the work after the report?</h2>
       <p>
-        With Otterly AI, your team does the work after the report; with Alphaa, the agent drafts it and you approve
+        With Otterly AI, your team does the work after the report; with Agent Winnie, the agent drafts it and you approve
         it. This is the question that should decide the purchase, because the data alone does not change what an AI
         assistant says about you.
       </p>
@@ -207,15 +207,15 @@ export function Body() {
       </p>
       <p>
         If you have that someone, a content marketer, an SEO or an agency, Otterly AI is a sensible, affordable way to
-        feed them. If you do not, the findings tend to pile up. Alphaa exists for the second situation. It drafts the
+        feed them. If you do not, the findings tend to pile up. Agent Winnie exists for the second situation. It drafts the
         change, shows it to the owner in plain English, and publishes it once approved. It cannot edit an AI model,
         and it does not promise any particular result. It changes the public facts the engines read.
       </p>
 
-      <h2>Who should choose Otterly AI, and who should choose Alphaa?</h2>
+      <h2>Who should choose Otterly AI, and who should choose Agent Winnie?</h2>
       <p>
         Choose Otterly AI if you are a marketer or agency who wants to track many prompts across many engines and
-        act on the findings yourself; choose Alphaa if you are one business with no time to turn findings into
+        act on the findings yourself; choose Agent Winnie if you are one business with no time to turn findings into
         changes. These are the situations where each fits.
       </p>
       <ul>
@@ -229,11 +229,11 @@ export function Body() {
           possible start at $29.
         </li>
         <li>
-          <strong>Alphaa fits</strong> owners of dental practices, trades, clinics, shops and other local or small
+          <strong>Agent Winnie fits</strong> owners of dental practices, trades, clinics, shops and other local or small
           businesses who want the fixes written and published, not listed.
         </li>
         <li>
-          <strong>Alphaa fits</strong> businesses that want reviews, Google Business Profile posts and directory
+          <strong>Agent Winnie fits</strong> businesses that want reviews, Google Business Profile posts and directory
           consistency handled in the same place as the website work.
         </li>
       </ul>
@@ -243,7 +243,7 @@ export function Body() {
         <Link href="/blog/best-aeo-tools-2026">best AEO tools in 2026</Link> compares more options, and{" "}
         <Link href="/blog/otterly-ai-vs-peec-ai">Otterly AI vs Peec AI</Link> sets Otterly against its closest
         tracking rival. There is also a shorter side-by-side on our{" "}
-        <Link href="/compare/otterly-ai">Alphaa vs Otterly.AI comparison page</Link>.
+        <Link href="/compare/otterly-ai">Agent Winnie vs Otterly.AI comparison page</Link>.
       </p>
 
       <h2>What should you check before you buy either one?</h2>
@@ -270,16 +270,16 @@ export function Body() {
         </li>
       </ol>
       <p>
-        You can do the first step in about a minute with Alphaa&apos;s{" "}
+        You can do the first step in about a minute with Agent Winnie&apos;s{" "}
         <Link href="/start">free 60-second AI check</Link>, which shows what the four assistants say about your
         business before you pay for anything.
       </p>
 
-      <h2>What else do people ask about Alphaa and Otterly AI?</h2>
+      <h2>What else do people ask about Agent Winnie and Otterly AI?</h2>
 
-      <h3>Is Alphaa an Otterly AI alternative?</h3>
+      <h3>Is Agent Winnie an Otterly AI alternative?</h3>
       <p>
-        Alphaa is an alternative for businesses that want AI visibility work done rather than measured. For
+        Agent Winnie is an alternative for businesses that want AI visibility work done rather than measured. For
         marketers who mainly want affordable tracking across many engines and prompts, Otterly AI remains the more
         direct fit.
       </p>
@@ -296,9 +296,9 @@ export function Body() {
         month; the add-on prices rise on Standard and Premium.
       </p>
 
-      <h3>Does Alphaa track Google AI Overviews or Copilot?</h3>
+      <h3>Does Agent Winnie track Google AI Overviews or Copilot?</h3>
       <p>
-        No, Alphaa asks ChatGPT, Gemini, Claude and Perplexity and does not report on AI Overviews or Copilot as
+        No, Agent Winnie asks ChatGPT, Gemini, Claude and Perplexity and does not report on AI Overviews or Copilot as
         separate engines. If those two are your priority, a tracker such as Otterly AI covers them in its core
         plans.
       </p>
@@ -306,7 +306,7 @@ export function Body() {
       <h3>Can either tool guarantee that ChatGPT will recommend me?</h3>
       <p>
         No, neither tool can guarantee a recommendation, because nobody outside the AI companies controls what a
-        model says. What both can do is show you the gap, and Alphaa also writes the public changes most likely to
+        model says. What both can do is show you the gap, and Agent Winnie also writes the public changes most likely to
         close it.
       </p>
     </div>

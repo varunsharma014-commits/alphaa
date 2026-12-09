@@ -1,5 +1,5 @@
 #!/usr/bin/env python3
-"""Generate Alphaa ad creative HTML (brand/ads/src/*.html) for every concept x size.
+"""Generate Agent Winnie ad creative HTML (brand/ads/src/*.html) for every concept x size.
 
 Render with brand/ads/src/render.sh. Each page auto-scales its visual to fit the free
 space and writes a layout report to <body data-report> (checked by render.sh via --dump-dom).
@@ -134,7 +134,7 @@ V["approve"] = (
 V["agency"] = (
     '<div class="cols"><div class="col old"><h3>Typical agency</h3><div class="pr">About $2,000/month</div><ul>'
     "<li>Monthly PDF</li><li>Long contract</li><li>Built for 10 blue links</li><li>You chase updates</li></ul></div>"
-    '<div class="col new"><h3>Alphaa AI agent</h3><div class="pr">$99/month</div><ul>'
+    '<div class="col new"><h3>Agent Winnie AI agent</h3><div class="pr">$99/month</div><ul>'
     "<li>Checks 4 AIs weekly</li><li>Month to month</li><li>Fixes and publishes</li><li>You tap approve</li></ul></div></div>"
 )
 
@@ -193,11 +193,11 @@ def page(cid, slug, head, sub, vkey, size):
 <link rel="stylesheet" href="ads.css">
 <style>.vis>.inner{{position:absolute;left:50%;top:50%;transform:translate(-50%,-50%)}}</style></head>
 <body class="{size}"><div class="frame">
-<div class="top"><img src="{LOGO}" alt="">Alphaa AI Agent<span class="url">alphaa.app</span></div>
+<div class="top"><img src="{LOGO}" alt="">Agent Winnie AI Agent<span class="url">agentwinnie.ai</span></div>
 <h1>{head}</h1>
 <p class="sub">{sub}</p>
 <div class="vis"><div class="inner">{V[vkey]}</div></div>
-<div class="foot"><span>See what AI says about you</span><b>Free check: alphaa.app/start</b></div>
+<div class="foot"><span>See what AI says about you</span><b>Free check: agentwinnie.ai/start</b></div>
 </div>{FIT_JS}</body></html>
 """
 

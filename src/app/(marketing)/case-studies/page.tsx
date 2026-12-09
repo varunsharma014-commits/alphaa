@@ -15,7 +15,7 @@ const filters = ["All", ...Array.from(new Set(ALL.map((c) => c.industry)))]
 // One disclosure for every card (2026-11-26): a marker next to each example business, one note in
 // the Notes block at the bottom of the page, and the plain-words line in the intro.
 const NOTES = [
-  "Every business on this page is an illustrative example, not a real customer. The business types, places and figures show how Alphaa works week by week; agency fees and ad spend are typical figures, not quotes. Results vary, and no one can guarantee what an AI will say.",
+  "Every business on this page is an illustrative example, not a real customer. The business types, places and figures show how Agent Winnie works week by week; agency fees and ad spend are typical figures, not quotes. Results vary, and no one can guarantee what an AI will say.",
 ]
 type Filter = string
 
@@ -65,7 +65,7 @@ export default function CaseStudiesPage() {
             <span className="v3-blue">Industry by industry.</span>
           </h1>
           <p className="v3-lede">
-            These are illustrative examples, not real customers. Each one shows what Alphaa's AI agent does, week by week, on the $299 Starter plan: weekly AI checks, website fixes and blog posts, so ChatGPT, Gemini, Claude and Perplexity have a reason to name you. Google posts and review replies are part of Pro, and each example says so.
+            These are illustrative examples, not real customers. Each one shows what Agent Winnie's AI agent does, week by week, on the $299 Starter plan: weekly AI checks, website fixes and blog posts, so ChatGPT, Gemini, Claude and Perplexity have a reason to name you. Google posts and review replies are part of Pro, and each example says so.
           </p>
           <div style={{ maxWidth: 720, margin: "0 auto" }}>
             <ProofMosaic tiles={[

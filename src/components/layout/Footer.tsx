@@ -33,7 +33,7 @@ const footerLinks = {
 
 const engines = ["ChatGPT", "Claude", "Gemini", "Perplexity"]
 
-// Alphaa's own brand profiles. Add X here once that account exists.
+// Agent Winnie's own brand profiles. Add X here once that account exists.
 const socials = [
   {
     href: "https://www.linkedin.com/company/135966599/",
@@ -65,7 +65,7 @@ export function Footer() {
           <div className="v3-foot__brand">
             <Link href="/" className="v3-logo" style={{ marginBottom: 12 }}>
               <span className="v3-orb" aria-hidden="true" />
-              alphaa
+              agent winnie
             </Link>
             <p style={{ maxWidth: 340 }}>
               Your AI marketing agent. AI search from $299 a month: I work to get you named by ChatGPT, Claude, Gemini and Perplexity. Social media, Google posts, review replies and email come with Pro.
@@ -73,7 +73,7 @@ export function Footer() {
             <p style={{ marginTop: 8 }}>{engines.join(" · ")}</p>
             <div className="v3-foot__social">
               {socials.map((s) => (
-                <a key={s.label} href={s.href} target="_blank" rel="noopener" aria-label={`Alphaa on ${s.label}`}>
+                <a key={s.label} href={s.href} target="_blank" rel="noopener" aria-label={`Agent Winnie on ${s.label}`}>
                   <svg viewBox="0 0 24 24" fill="currentColor" aria-hidden="true"><path d={s.path} /></svg>
                 </a>
               ))}
@@ -97,9 +97,9 @@ export function Footer() {
 
         <div className="v3-foot__legal">
           <p>AI visibility results vary by business, location, and industry. No specific rankings or revenue outcomes are guaranteed.</p>
-          <p>Alphaa is not affiliated with, endorsed by, or sponsored by OpenAI, Anthropic, Google LLC, Microsoft Corporation, or Perplexity AI.</p>
+          <p>Agent Winnie is not affiliated with, endorsed by, or sponsored by OpenAI, Anthropic, Google LLC, Microsoft Corporation, or Perplexity AI.</p>
           <div className="v3-foot__bottom">
-            <p>Copyright © {new Date().getFullYear()} Alphaa. All rights reserved.</p>
+            <p>Copyright © {new Date().getFullYear()} Agent Winnie. All rights reserved.</p>
             <MarketSwitcher />
           </div>
         </div>

@@ -1,4 +1,4 @@
-// The shared hook playbook + headline rules for every creative Alphaa writes: social posts (the
+// The shared hook playbook + headline rules for every creative Agent Winnie writes: social posts (the
 // image headline + the first line + a body per platform), Google listing updates (the opening
 // line), ad statics and ad copy (Meta image headline / primary text / headline, Google search
 // headlines + descriptions) and video scripts (ad plan, Repurpose). Pure and client-safe: the

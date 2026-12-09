@@ -6,7 +6,7 @@ import { V3Page, Frame, Section } from "@/components/marketing/v3"
 import "@/components/marketing/v3/pages/article.css"
 
 export const metadata = pageMeta({
-  title: "Varun Sharma, founder of Alphaa",
+  title: "Varun Sharma, founder of Agent Winnie",
   description: AUTHOR.bio,
   path: AUTHOR.path,
   eyebrow: "Author",
@@ -35,7 +35,7 @@ export default function AuthorPage() {
             <p>{AUTHOR.bio}</p>
             <p>
               <a href={AUTHOR.linkedin} target="_blank" rel="noopener noreferrer">Connect on LinkedIn</a> ·{" "}
-              <Link href="/about">About Alphaa</Link>
+              <Link href="/about">About Agent Winnie</Link>
             </p>
             <h2>Recent guides by {AUTHOR.name.split(" ")[0]}</h2>
             <ul className="rd3-list">

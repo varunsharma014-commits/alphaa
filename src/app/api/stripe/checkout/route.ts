@@ -83,7 +83,7 @@ function marketOf(req: NextRequest): string | undefined {
   return isMarketKey(m) ? m : undefined
 }
 
-// Alphaa is sold to businesses only. Every Alphaa checkout lets the buyer
+// Agent Winnie is sold to businesses only. Every Agent Winnie checkout lets the buyer
 // add a VAT/tax ID (Stripe's "purchasing as a business" box) and says
 // business-only on the pay button. Not VAT-registered and no Stripe Tax, so
 // nothing here charges tax. customer_update is required when tax IDs are
@@ -91,7 +91,7 @@ function marketOf(req: NextRequest): string | undefined {
 const BUSINESS_ONLY = {
   tax_id_collection: { enabled: true },
   customer_update: { name: "auto", address: "auto" },
-  custom_text: { submit: { message: "Alphaa is sold to business customers only. Buying from the EU or UK? Add your VAT number above." } },
+  custom_text: { submit: { message: "Agent Winnie is sold to business customers only. Buying from the EU or UK? Add your VAT number above." } },
 } satisfies Partial<Stripe.Checkout.SessionCreateParams>
 
 // If Stripe ever rejects the business-only params, checkout must still work:
@@ -191,10 +191,10 @@ export async function POST(req: NextRequest) {
   }
 
   let stripeCustomerId = user.stripeCustomerId
-  // Apple-style hosted checkout for Alphaa sessions only (the Stripe account is
+  // Apple-style hosted checkout for Agent Winnie sessions only (the Stripe account is
   // shared with another product, so this is per session, not account-wide).
   const branding_settings = {
-    display_name: "Alphaa",
+    display_name: "Agent Winnie",
     background_color: "#ffffff",
     button_color: "#000000",
     border_style: "pill" as const,
@@ -202,7 +202,7 @@ export async function POST(req: NextRequest) {
   }
 
   if (!stripeCustomerId) {
-    const customer = await stripe.customers.create({ email: realEmail(user.email), name: user.fullName ?? undefined, description: user.websiteUrl ? `Alphaa: ${user.websiteUrl}` : undefined })
+    const customer = await stripe.customers.create({ email: realEmail(user.email), name: user.fullName ?? undefined, description: user.websiteUrl ? `Agent Winnie: ${user.websiteUrl}` : undefined })
     stripeCustomerId = customer.id
     await db.user.update({ where: { id: user.id }, data: { stripeCustomerId } })
   }

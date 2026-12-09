@@ -93,11 +93,11 @@ export default function WelcomeEmail({ firstName, businessName, plan, footer: fo
             <Button style={button} href={`${base}/dashboard?upgraded=true`}>See what I’m doing</Button>
 
             <Text style={paragraph}>Reply to this email any time. A person reads it.</Text>
-            <Text style={paragraph}>Alphaa, your AI agent</Text>
+            <Text style={paragraph}>Agent Winnie, your AI agent</Text>
           </Section>
 
           <LegalFooter
-            reason={`${plan === "comped" ? "You’re getting this because your Alphaa account was set up." : "You’re getting this because you started an Alphaa plan."} No contract. Cancel online in a minute.`}
+            reason={`${plan === "comped" ? "You’re getting this because your Agent Winnie account was set up." : "You’re getting this because you started an Agent Winnie plan."} No contract. Cancel online in a minute.`}
             address={foot?.address}
             billing
           />

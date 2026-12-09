@@ -1,5 +1,5 @@
 // Shared "autopilot" status bar. Appears at the top of every dashboard screen
-// to reassure the user that alphaa is running and they don't need to do anything.
+// to reassure the user that Agent Winnie is running and they don't need to do anything.
 // The pulse animation is defined globally in globals.css (@keyframes pulse).
 
 export function AutopilotBar({ message }: { message: string }) {

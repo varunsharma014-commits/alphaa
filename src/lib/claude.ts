@@ -29,7 +29,7 @@ export function claudeFor(feature: string): Anthropic {
 }
 
 export function buildAuditPrompt(businessName: string, city: string, websiteUrl: string) {
-  return `You are Alphaa's visibility audit engine. Analyze this business and generate a realistic visibility audit.
+  return `You are Winnie's visibility audit engine. Analyze this business and generate a realistic visibility audit.
 
 Business: ${businessName}
 Location: ${city}
@@ -43,7 +43,7 @@ Return ONLY valid JSON with this exact structure — no markdown, no explanation
       "severity": "critical" | "warning" | "improvement",
       "headline": "<6-10 word plain English issue title>",
       "explanation": "<2 sentences, no jargon, written for a 50-year-old business owner>",
-      "fix_summary": "<1 sentence: what Alphaa will do to fix this>"
+      "fix_summary": "<1 sentence: what Agent Winnie will do to fix this>"
     }
   ],
   "competitor_insight": "<1-2 sentences about competitors getting found on searches when you aren't>",

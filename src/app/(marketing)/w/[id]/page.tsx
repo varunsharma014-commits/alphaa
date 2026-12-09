@@ -17,8 +17,8 @@ import {
 
 export const dynamic = "force-dynamic"
 
-const OG_DESCRIPTION = "Verified AI search win, tracked by alphaa"
-const OG_MILESTONE = "Verified milestone, tracked by alphaa"
+const OG_DESCRIPTION = "Verified AI search win, tracked by Agent Winnie"
+const OG_MILESTONE = "Verified milestone, tracked by Agent Winnie"
 // Milestones (lib/wins.ts processMilestones) that are not about AI answers get the plain label.
 const NOT_AI = ["first_lead", "rating_up", "replies", "posts", "reach", "page_one", "months"]
 const isPlainMilestone = (metadata: unknown) => NOT_AI.includes(String((metadata as { kind?: unknown } | null)?.kind ?? ""))
@@ -110,7 +110,7 @@ export default async function PublicWinPage({
 
             <div className="wn3-verified">
               <CheckCircle2 size={15} />
-              <span>Verified by alphaa on {verifiedDate}</span>
+              <span>Verified by Agent Winnie on {verifiedDate}</span>
             </div>
 
             <div className="wn3-share"><ShareWinButton winId={win.id} headline={headline} align="center" /></div>

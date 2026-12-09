@@ -46,7 +46,7 @@ export function Body() {
       </p>
 
       <p>
-        By the Alphaa team — we build an AI agent that checks what ChatGPT, Gemini, Claude and Perplexity say about local businesses. Last
+        By the Agent Winnie team — we build an AI agent that checks what ChatGPT, Gemini, Claude and Perplexity say about local businesses. Last
         updated July 22, 2026.
       </p>
 

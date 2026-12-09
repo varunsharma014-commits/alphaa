@@ -98,10 +98,10 @@ export async function POST(req: Request) {
   const mail = connectEmail({ step, business: biz, owner: user.fullName, site: user.websiteUrl, snippet: step === "site" || step === "tracking" ? tagSnippet(user.id) : null, ownerEmail: realEmail(user.email), managerId, requestedFor })
   const html = shell(
     `<p style="margin:0 0 16px">Hi,</p><p style="margin:0 0 16px">${esc(mail.intro)}</p><ol style="margin:0 0 16px;padding-left:20px">${mail.lines.map((l) => `<li style="margin:0 0 8px">${esc(l)}</li>`).join("")}</ol>${mail.code ? codeBox(mail.code) : ""}<p style="margin:0">${esc(mail.outro)}</p>`,
-    `Sent by ${esc(biz)} through Alphaa. Replies go to ${esc(biz)}.`,
+    `Sent by ${esc(biz)} through Agent Winnie. Replies go to ${esc(biz)}.`,
   )
   try {
-    await sendAs({ fromName: `${biz} via Alphaa`, to: input.email, replyTo: user.email, subject: mail.subject, html, text: `Hi,\n\n${mail.text}` })
+    await sendAs({ fromName: `${biz} via Agent Winnie`, to: input.email, replyTo: user.email, subject: mail.subject, html, text: `Hi,\n\n${mail.text}` })
   } catch (err) {
     console.error("[needs] handoff", err instanceof Error ? err.message : err)
     return NextResponse.json({ error: "The email didn’t send. Try again in a minute." }, { status: 502 })

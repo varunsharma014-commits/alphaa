@@ -1,4 +1,4 @@
-// After Google OAuth, Alphaa picks the owner's properties itself — no dropdowns.
+// After Google OAuth, Agent Winnie picks the owner's properties itself — no dropdowns.
 // Search Console: the property for the business's own website (domain property preferred).
 // Business Profile: the location whose website is the business's site, else whose name matches,
 // else the only location. Analytics: only when the GA scope is enabled, same matching.

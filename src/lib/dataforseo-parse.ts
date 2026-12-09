@@ -429,7 +429,7 @@ export function parseLocations(env: unknown): DfsLocation[] {
   return res.filter(isObj).flatMap((l) => (typeof l.location_code === "number" && typeof l.location_name === "string" ? [{ location_code: l.location_code, location_name: l.location_name, location_type: str(l.location_type) }] : []))
 }
 
-/** "en" for the four countries Alphaa serves; Quebec businesses still get English results. */
+/** "en" for the four countries Agent Winnie serves; Quebec businesses still get English results. */
 export const languageFor = (_cc: Country) => "en"
 
 // ── DataForSEO Labs: a domain's paid Google keywords ─────────────────────────────────────────────

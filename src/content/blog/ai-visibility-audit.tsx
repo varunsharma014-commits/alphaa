@@ -273,7 +273,7 @@ export function Body() {
         citations; our <Link href="/blog/best-aeo-tools-2026">best AEO tools of 2026</Link> compares them.
       </p>
       <p>
-        Alphaa is an AI agent that does both halves for one business. It asks ChatGPT, Gemini, Claude and Perplexity your
+        Agent Winnie is an AI agent that does both halves for one business. It asks ChatGPT, Gemini, Claude and Perplexity your
         customers&apos; questions every week, runs a 23-point check of what those assistants can read on your site, and
         drafts the fixes, such as FAQ pages, structured data and llms.txt, for you to approve before anything is published
         to WordPress, Shopify or Webflow. Plans start at $299 a month. To see the outside-in half for free, run the{" "}

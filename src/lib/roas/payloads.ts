@@ -68,7 +68,7 @@ export function metaSaleEvent(o: { leadId?: string | null; fbc?: string | null; 
       event_id: `won_${o.sale.ref}`.slice(0, 100),
       action_source: "system_generated",
       user_data: o.leadId ? { lead_id: o.leadId } : { fbc: o.fbc },
-      custom_data: { value: money(o.sale.value), currency: o.sale.currency, event_source: "crm", lead_event_source: "Alphaa" },
+      custom_data: { value: money(o.sale.value), currency: o.sale.currency, event_source: "crm", lead_event_source: "Agent Winnie" },
     }],
   }
 }

@@ -283,7 +283,7 @@ export function Body() {
         </li>
       </ol>
       <p>
-        Alphaa does this as an agent: it asks the four assistants your customers&apos; questions every week, drafts the
+        Agent Winnie does this as an agent: it asks the four assistants your customers&apos; questions every week, drafts the
         page changes, structured data, Google posts and review replies, and publishes them to WordPress, Shopify or
         Webflow once you approve. Plans start at $299 a month; see <Link href="/pricing">pricing</Link>.
       </p>
@@ -341,7 +341,7 @@ export function Body() {
 
       <h3>How do I check what AI says about my garage door company?</h3>
       <p>
-        Ask the four main assistants the questions your customers ask and note who they name. Alphaa&apos;s{" "}
+        Ask the four main assistants the questions your customers ask and note who they name. Agent Winnie&apos;s{" "}
         <Link href="/start">free 60-second AI check</Link> runs that across ChatGPT, Gemini, Claude and Perplexity for
         you.
       </p>

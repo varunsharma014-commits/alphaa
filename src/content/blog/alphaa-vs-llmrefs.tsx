@@ -3,23 +3,23 @@ import type { PostMeta } from "./types"
 
 export const meta: PostMeta = {
   slug: "alphaa-vs-llmrefs",
-  title: "Alphaa vs LLMrefs (2026): AI Analytics vs AI Agent",
+  title: "Agent Winnie vs LLMrefs (2026): AI Analytics vs AI Agent",
   description:
-    "Alphaa vs LLMrefs compared from each company's own pages: price, prompts, engines, update schedule, and who writes the fixes for a small business or team.",
+    "Agent Winnie vs LLMrefs compared from each company's own pages: price, prompts, engines, update schedule, and who writes the fixes for a small business or team.",
   subtitle:
-    "LLMrefs is a $79-a-month keyword-based AI search analytics tool covering about ten engines, while Alphaa is a $299-a-month agent that writes and publishes fixes for one business.",
+    "LLMrefs is a $79-a-month keyword-based AI search analytics tool covering about ten engines, while Agent Winnie is a $299-a-month agent that writes and publishes fixes for one business.",
   date: "2026-10-31",
   updated: "2026-11-18",
   readMins: 8,
   tag: "Comparison",
   kind: "comparison",
-  keyphrase: "alphaa vs llmrefs",
+  keyphrase: "Agent Winnie vs llmrefs",
   takeaways: [
     "LLMrefs lists one public plan, All in One, at $79 a month for 500 prompts, with a 7-day free trial, as of October 2026.",
     "LLMrefs says every keyword updates at least once a week and lists about ten AI engines with no extra engine fees.",
     "LLMrefs is organised around keywords that it expands into fan-out prompts, with unlimited projects and team members.",
-    "Alphaa costs $299, $599 or $999 a month and asks ChatGPT, Gemini, Claude and Perplexity about one business every week.",
-    "Choose LLMrefs to measure many brands cheaply; choose Alphaa when nobody has time to turn the data into website changes.",
+    "Agent Winnie costs $299, $599 or $999 a month and asks ChatGPT, Gemini, Claude and Perplexity about one business every week.",
+    "Choose LLMrefs to measure many brands cheaply; choose Agent Winnie when nobody has time to turn the data into website changes.",
   ],
   sources: [
     {
@@ -46,14 +46,14 @@ export function Body() {
   return (
     <div className="article-prose">
       <p>
-        <strong>Short answer:</strong> Alphaa vs LLMrefs is a choice between measuring and doing. LLMrefs is an AI
+        <strong>Short answer:</strong> Agent Winnie vs LLMrefs is a choice between measuring and doing. LLMrefs is an AI
         search analytics tool that tracks keywords and fan-out prompts across about ten engines for $79 a month.
-        Alphaa is an AI agent for one business that asks four assistants weekly and drafts fixes for the owner to
+        Agent Winnie is an AI agent for one business that asks four assistants weekly and drafts fixes for the owner to
         approve, from $299.
       </p>
 
       <p>
-        We make Alphaa, so read this page with that in mind. Everything said about LLMrefs comes from its own{" "}
+        We make Agent Winnie, so read this page with that in mind. Everything said about LLMrefs comes from its own{" "}
         <a href="https://llmrefs.com/pricing" {...ext}>
           pricing page
         </a>{" "}
@@ -65,25 +65,25 @@ export function Body() {
         have not used its paid plan ourselves.
       </p>
 
-      <h2>What is the difference between Alphaa and LLMrefs?</h2>
+      <h2>What is the difference between Agent Winnie and LLMrefs?</h2>
       <p>
-        The core difference is that LLMrefs reports how visible a brand is in AI answers, while Alphaa acts on what
+        The core difference is that LLMrefs reports how visible a brand is in AI answers, while Agent Winnie acts on what
         it finds and asks the owner to approve each change. LLMrefs describes itself as an AI search analytics
         platform and LLM brand visibility tracker. Its homepage lists share of voice and position metrics, the
         source URLs that engines cite, competitor benchmarking, auto-generated fan-out prompts, content gap
         insights, geo and language targeting, CSV exports and API access.
       </p>
       <p>
-        Alphaa does a narrower job end to end. It asks ChatGPT, Gemini, Claude and Perplexity the questions your
+        Agent Winnie does a narrower job end to end. It asks ChatGPT, Gemini, Claude and Perplexity the questions your
         customers ask, runs a 23-point check of what those assistants can read on your site, and then writes the
         fixes: FAQ pages, structured data, an llms.txt file, Google Business Profile posts and review replies.
         Nothing goes live until the owner approves it, and it publishes to WordPress, Shopify and Webflow through{" "}
         <Link href="/integrations">its integrations</Link>.
       </p>
 
-      <h2>How do Alphaa and LLMrefs compare side by side?</h2>
+      <h2>How do Agent Winnie and LLMrefs compare side by side?</h2>
       <p>
-        Side by side, LLMrefs wins on engine coverage, price per prompt and multi-brand tracking, while Alphaa wins
+        Side by side, LLMrefs wins on engine coverage, price per prompt and multi-brand tracking, while Agent Winnie wins
         on doing the work for an owner who is not a marketer. This table uses only what each company publishes.
       </p>
       <div className="table-wrap">
@@ -92,7 +92,7 @@ export function Body() {
             <tr>
               <th>Feature</th>
               <th>LLMrefs</th>
-              <th>Alphaa</th>
+              <th>Agent Winnie</th>
             </tr>
           </thead>
           <tbody>
@@ -141,9 +141,9 @@ export function Body() {
       </div>
       <p>LLMrefs figures are from its own pages as of October 2026 and may change.</p>
 
-      <h2>How much does LLMrefs cost compared with Alphaa?</h2>
+      <h2>How much does LLMrefs cost compared with Agent Winnie?</h2>
       <p>
-        LLMrefs lists a single plan at $79 a month, which is $20 less than Alphaa Starter, but the two prices buy
+        LLMrefs lists a single plan at $79 a month, which is $20 less than Agent Winnie Starter, but the two prices buy
         different things: analytics across many brands versus a done-for-you service for one. The LLMrefs plan,
         called All in One and aimed at marketing teams, tracks 500 prompts for brand mentions, sources and fan-out
         queries, includes all its AI engines with no extra fees, and refreshes weekly visibility reports. The page
@@ -156,7 +156,7 @@ export function Body() {
         not listed. If you plan to track a large keyword set, confirm the cost in the app before committing.
       </p>
       <p>
-        Alphaa costs $299 (Starter), $599 (Pro) or $999 (Growth, early access) a month, month to month. There is no free
+        Agent Winnie costs $299 (Starter), $599 (Pro) or $999 (Growth, early access) a month, month to month. There is no free
         trial; the <Link href="/start">free 60-second AI check</Link> shows what the four assistants say about your
         business today, and plan details are on the <Link href="/pricing">pricing page</Link>.
       </p>
@@ -164,11 +164,11 @@ export function Body() {
       <h2>Which AI engines does each tool track?</h2>
       <p>
         LLMrefs tracks more engines: its FAQ lists ChatGPT, Google AI Overviews, AI Mode, Gemini, Perplexity,
-        Claude, Grok, Copilot, Meta and DeepSeek, against Alphaa&apos;s four. All of them are included in the one
+        Claude, Grok, Copilot, Meta and DeepSeek, against Agent Winnie&apos;s four. All of them are included in the one
         plan rather than sold as add-ons, which is unusual at this price.
       </p>
       <p>
-        Alphaa asks ChatGPT, Gemini, Claude and Perplexity, the assistants a local customer is most likely to type a
+        Agent Winnie asks ChatGPT, Gemini, Claude and Perplexity, the assistants a local customer is most likely to type a
         question into. It does not report on Copilot, Grok, DeepSeek or Google&apos;s AI Overviews and AI Mode as
         separate surfaces. For Google&apos;s AI features, Google says in{" "}
         <a href="https://developers.google.com/search/docs/appearance/ai-features" {...ext}>
@@ -181,7 +181,7 @@ export function Body() {
 
       <h2>How do keyword-based and question-based tracking differ?</h2>
       <p>
-        LLMrefs starts from keywords and generates the prompts, while Alphaa starts from the questions a
+        LLMrefs starts from keywords and generates the prompts, while Agent Winnie starts from the questions a
         business&apos;s customers ask. Both approaches end up sending natural-language prompts to AI engines; the
         difference is who chooses them and how many there are.
       </p>
@@ -193,7 +193,7 @@ export function Body() {
         <Link href="/blog/what-is-query-fan-out">what query fan-out is</Link>.
       </p>
       <p>
-        Alphaa keeps the question set small and specific to one business, such as &quot;best emergency plumber in
+        Agent Winnie keeps the question set small and specific to one business, such as &quot;best emergency plumber in
         Leeds&quot; or &quot;which accountant in Denver handles restaurants&quot;. The aim is not a broad market
         report but a short list of what to fix this week. If you want to understand the measurement side in more
         depth, our guide to <Link href="/blog/what-is-prompt-tracking">prompt tracking</Link> explains how tools
@@ -202,7 +202,7 @@ export function Body() {
 
       <h2>Who does the work after the data arrives?</h2>
       <p>
-        With LLMrefs, someone on your team reads the reports and makes the changes; with Alphaa, the agent drafts
+        With LLMrefs, someone on your team reads the reports and makes the changes; with Agent Winnie, the agent drafts
         the changes and the owner approves them. That is the deciding question for most small businesses.
       </p>
       <p>
@@ -211,13 +211,13 @@ export function Body() {
         them to your CMS, so plan for a person, an agency or another tool to do that part.
       </p>
       <p>
-        Alphaa assumes there is no marketer. It decides what to fix from the weekly answers and the site check,
+        Agent Winnie assumes there is no marketer. It decides what to fix from the weekly answers and the site check,
         writes each fix in plain language, explains why, and waits for a yes. Every published change can be undone.
         The trade-off is breadth: you cannot track ten engines, dozens of countries or unlimited brands the way you
         can in LLMrefs.
       </p>
 
-      <h2>When should you choose LLMrefs over Alphaa?</h2>
+      <h2>When should you choose LLMrefs over Agent Winnie?</h2>
       <p>
         Choose LLMrefs if you have someone who will act on AI visibility data and you want broad coverage at a low
         monthly price. These signals point that way:
@@ -229,9 +229,9 @@ export function Body() {
         <li>Your team already writes and publishes content and needs a measurement layer on top.</li>
       </ul>
 
-      <h2>When should you choose Alphaa over LLMrefs?</h2>
+      <h2>When should you choose Agent Winnie over LLMrefs?</h2>
       <p>
-        Choose Alphaa if you run one business, nobody on staff does marketing full time, and you want the fixes
+        Choose Agent Winnie if you run one business, nobody on staff does marketing full time, and you want the fixes
         written for you at a flat price. These signals point that way:
       </p>
       <ul>
@@ -256,7 +256,7 @@ export function Body() {
           in Austin&quot; or &quot;which payroll app suits a small cafe&quot;.
         </li>
         <li>
-          <strong>Run Alphaa&apos;s free check.</strong> It takes about a minute and shows what the four assistants
+          <strong>Run Agent Winnie&apos;s free check.</strong> It takes about a minute and shows what the four assistants
           say today.
         </li>
         <li>
@@ -274,7 +274,7 @@ export function Body() {
         the wider field, and the <Link href="/compare">comparison hub</Link> lists every head-to-head.
       </p>
 
-      <h2>What else do buyers ask about Alphaa and LLMrefs?</h2>
+      <h2>What else do buyers ask about Agent Winnie and LLMrefs?</h2>
 
       <h3>Is LLMrefs good for a small business?</h3>
       <p>
@@ -285,21 +285,21 @@ export function Body() {
 
       <h3>Does LLMrefs have a free trial?</h3>
       <p>
-        Yes, its pricing page offers a 7-day free trial on the All in One plan as of October 2026. Alphaa has no
+        Yes, its pricing page offers a 7-day free trial on the All in One plan as of October 2026. Agent Winnie has no
         trial; its free 60-second check shows what ChatGPT, Gemini, Claude and Perplexity say about you before you
         pay.
       </p>
 
-      <h3>Does Alphaa track Microsoft Copilot or Google AI Overviews?</h3>
+      <h3>Does Agent Winnie track Microsoft Copilot or Google AI Overviews?</h3>
       <p>
-        No, Alphaa asks ChatGPT, Gemini, Claude and Perplexity. If reporting on Copilot, AI Overviews, Grok or
+        No, Agent Winnie asks ChatGPT, Gemini, Claude and Perplexity. If reporting on Copilot, AI Overviews, Grok or
         DeepSeek as separate surfaces matters, LLMrefs lists all of them in its single plan.
       </p>
 
-      <h3>Can I use LLMrefs and Alphaa together?</h3>
+      <h3>Can I use LLMrefs and Agent Winnie together?</h3>
       <p>
         You can, though most small businesses only need one. An agency might use LLMrefs to report across many
-        clients and Alphaa to draft and publish fixes for a single local client, but a one-location business should
+        clients and Agent Winnie to draft and publish fixes for a single local client, but a one-location business should
         usually pick one.
       </p>
 

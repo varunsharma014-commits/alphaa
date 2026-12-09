@@ -41,7 +41,7 @@ export async function joinGrowthWaitlist(o: { email: string; userId?: string | n
   if (process.env.RESEND_API_KEY) {
     try {
       await resend.emails.send({
-        from: fromAs("Alphaa"),
+        from: fromAs("Agent Winnie"),
         to: ADMIN_EMAILS,
         replyTo: email,
         subject: `Growth early access: ${business || email}`,

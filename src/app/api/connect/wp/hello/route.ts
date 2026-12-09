@@ -17,15 +17,15 @@ import { track } from "@/lib/track"
 // key; the answer carries the key so nothing is pasted). Public route: the key or the code is the proof.
 //
 // `peek: true` with a code (plugin 1.8.0+) connects nothing and uses nothing up: it answers with
-// WHOSE Alphaa account the link belongs to (masked email + business name), which the plugin shows
+// WHOSE Agent Winnie account the link belongs to (masked email + business name), which the plugin shows
 // on its confirming screen. Without it, anyone could put a stranger's domain on their own account
 // and send that site's admin a link that binds the site to the sender on one click.
 // Plugin 1.7.0 sends no `peek` and connects as before.
 const body = z.object({ key: z.string().min(10).max(200).optional(), code: z.string().min(10).max(200).optional(), peek: z.boolean().optional(), siteUrl: z.string().max(500), restUrl: z.string().max(500), version: z.string().max(20) })
 
-const REKEY_MSG = "This key no longer works for this site. Go back to Alphaa and tap Connect my site again."
+const REKEY_MSG = "This key no longer works for this site. Go back to Agent Winnie and tap Connect my site again."
 const USED = "wp_code_used"
-const USED_MSG = "That connect link was already used. If Alphaa shows your site as connected, you’re done. If not, go back to Alphaa and tap Connect my site again."
+const USED_MSG = "That connect link was already used. If Agent Winnie shows your site as connected, you’re done. If not, go back to Agent Winnie and tap Connect my site again."
 // Claimed in this process first (two requests can't both pass the database look-up), then on record.
 const claimed = new Map<string, number>()
 
@@ -50,11 +50,11 @@ export async function POST(req: Request) {
     return apiError("bad_request", { extra: { ok: false } })
   }
   const byCode = !input.key && !!input.code
-  if (byCode && !verifyConnectCode(input.code)) return NextResponse.json({ ok: false, error: "That connect link has expired. Go back to Alphaa and tap Connect my site again." }, { status: 401 })
+  if (byCode && !verifyConnectCode(input.code)) return NextResponse.json({ ok: false, error: "That connect link has expired. Go back to Agent Winnie and tap Connect my site again." }, { status: 401 })
   const userId = byCode ? verifyConnectCode(input.code) : keyUserId(input.key)
-  if (!userId) return NextResponse.json({ ok: false, error: "That key isn’t valid. Copy it again from your Alphaa agent." }, { status: 401 })
+  if (!userId) return NextResponse.json({ ok: false, error: "That key isn’t valid. Copy it again from your Agent Winnie agent." }, { status: 401 })
   const user = await db.user.findUnique({ where: { id: userId } })
-  if (!user) return NextResponse.json({ ok: false, error: "That key isn’t valid. Copy it again from your Alphaa agent." }, { status: 401 })
+  if (!user) return NextResponse.json({ ok: false, error: "That key isn’t valid. Copy it again from your Agent Winnie agent." }, { status: 401 })
   // The brand's key version: 0 until the owner resets the key (POST /api/connect/wp/key).
   const keyV = (await getAgentSettings(user.id)).wpKey?.v ?? 0
   // A pasted key must be this brand's key at that version. `rekey` tells the plugin (1.8.1+) its
@@ -75,7 +75,7 @@ export async function POST(req: Request) {
   }
   const own = user.websiteUrl ? publicUrl(user.websiteUrl.startsWith("http") ? user.websiteUrl : `https://${user.websiteUrl}`) : null
   if (own && bareHost(own.hostname) !== bareHost(site.hostname)) {
-    return NextResponse.json({ ok: false, error: `This ${byCode ? "Alphaa account" : "key"} is for ${bareHost(own.hostname)}, but this site is ${bareHost(site.hostname)}.` }, { status: 400 })
+    return NextResponse.json({ ok: false, error: `This ${byCode ? "Agent Winnie account" : "key"} is for ${bareHost(own.hostname)}, but this site is ${bareHost(site.hostname)}.` }, { status: 400 })
   }
 
   const account = maskEmail(realEmail(user.email))

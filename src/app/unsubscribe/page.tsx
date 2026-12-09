@@ -30,7 +30,7 @@ export default async function UnsubscribePage({
             <h1 className="text-2xl font-semibold text-fg mb-3">You’re unsubscribed.</h1>
             {business ? (
               <p className="text-muted text-base">
-                You won’t get any more marketing email from {business} through Alphaa. To reach them, reply to any email they sent you.
+                You won’t get any more marketing email from {business} through Agent Winnie. To reach them, reply to any email they sent you.
               </p>
             ) : kind === "member" ? (
               <p className="text-muted text-base">
@@ -42,11 +42,11 @@ export default async function UnsubscribePage({
               </p>
             ) : kind === "review" ? (
               <p className="text-muted text-base">
-                You won’t get review request emails sent through Alphaa any more.
+                You won’t get review request emails sent through Agent Winnie any more.
               </p>
             ) : (
             <p className="text-muted text-base">
-              You won’t get any more tips, reminders or Monday report emails from Alphaa. If you have an
+              You won’t get any more tips, reminders or Monday report emails from Agent Winnie. If you have an
               account, billing and account email still arrives, and your Monday reports stay in your dashboard.
             </p>
             )}

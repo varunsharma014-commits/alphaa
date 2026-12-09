@@ -82,7 +82,7 @@ export async function sendWinback(user: Owner & { businessName: string | null; c
   try {
     await sendMarketingEmail({
       kind: "winback", userId: user.id, to: user.email, subject: copy.subject, unsub, meta: { step },
-      react: React.createElement(NurtureEmail, { preview: copy.preview, blocks: copy.blocks, cta: copy.cta, after: copy.after, footer: { reason: "You’re getting this because you had an Alphaa plan.", address, unsubscribeUrl: unsub.pageUrl } }),
+      react: React.createElement(NurtureEmail, { preview: copy.preview, blocks: copy.blocks, cta: copy.cta, after: copy.after, footer: { reason: "You’re getting this because you had an Agent Winnie plan.", address, unsubscribeUrl: unsub.pageUrl } }),
     })
     return "sent"
   } catch (e) {

@@ -95,7 +95,7 @@ export async function moveItem(user: User, kind: CalKind, id: string, atIso: str
 
 export const EMAIL_IN_PLATFORM = "Emails go out from your email platform. Pick the time when you put it there (Email & Flows), or change it in your platform."
 
-/** Emails have no Alphaa send time any more, so there is nothing to stop or put back here. */
+/** Emails have no Agent Winnie send time any more, so there is nothing to stop or put back here. */
 export async function holdEmail(): Promise<{ ok: false; error: string }> {
   return { ok: false, error: EMAIL_IN_PLATFORM }
 }

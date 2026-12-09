@@ -17,24 +17,24 @@ const FB_PIXEL_ID = process.env.NEXT_PUBLIC_FB_PIXEL_ID
 
 export const metadata: Metadata = {
   title: {
-    default: "Alphaa: AI Marketing Agent for Small Businesses",
-    template: "%s | Alphaa",
+    default: "Agent Winnie: AI Marketing Agent for Small Businesses",
+    template: "%s | Agent Winnie",
   },
   description:
-    "Alphaa is an AI agent that runs your marketing: getting recommended by ChatGPT and Google, social posts, Google posts, reviews and email, with Google and Meta ads in early access. It does the work; you approve. From $299/month, month to month.",
+    "Agent Winnie is an AI agent that runs your marketing: getting recommended by ChatGPT and Google, social posts, Google posts, reviews and email, with Google and Meta ads in early access. It does the work; you approve. From $299/month, month to month.",
   metadataBase: new URL(process.env.NEXT_PUBLIC_APP_URL || "https://alphaa.app"),
   // Defaults for pages that don't declare their own card. No og:url here: a
   // root og:url made every inheriting page claim to be the homepage.
   openGraph: {
-    title: "Alphaa: Your entire marketing, run by an AI agent",
+    title: "Agent Winnie: Your entire marketing, run by an AI agent",
     description: "AI search, social posts, Google posts, reviews and email, done for you every week, with ads in early access. You approve. From $299/month.",
-    siteName: "Alphaa",
+    siteName: "Agent Winnie",
     type: "website",
-    images: [{ url: "/og", width: 1200, height: 630, alt: "Alphaa: your entire marketing, run by an AI agent." }],
+    images: [{ url: "/og", width: 1200, height: 630, alt: "Agent Winnie: your entire marketing, run by an AI agent." }],
   },
   twitter: {
     card: "summary_large_image",
-    title: "Alphaa: Your entire marketing, run by an AI agent",
+    title: "Agent Winnie: Your entire marketing, run by an AI agent",
     description: "AI search, social posts, Google posts, reviews and email, done for you every week, with ads in early access. You approve. From $299/month.",
     images: ["/og"],
   },
@@ -42,20 +42,20 @@ export const metadata: Metadata = {
   // so Google dropped them as duplicates. Each page declares its own.
 }
 
-// Brand-entity structured data. Tells Google "Alphaa" is a distinct organization
+// Brand-entity structured data. Tells Google "Agent Winnie" is a distinct organization
 // (not a typo of "alpha"), which is what earns a brand panel / sitelinks and
 // stops the "did you mean alpha" correction over time. Add real logo + sameAs
 // (social profile URLs) to strengthen the entity further.
 const orgSchema = {
   "@context": "https://schema.org",
   "@type": "Organization",
-  name: "Alphaa",
+  name: "Agent Winnie",
   legalName: "9629033 Canada INC",
-  alternateName: ["Alphaa App", "alphaa.app"],
+  alternateName: ["Winnie", "agentwinnie.ai"],
   url: "https://alphaa.app",
   email: "hi@alphaa.app",
   description:
-    "Alphaa is an AI marketing agent for small businesses. It does SEO and AI search optimization (AEO), blog posts, Google posts on the Google Business Profile listing, review replies, social media posts and email marketing, with Google and Meta ads management in early access, and checks what ChatGPT, Gemini, Claude and Perplexity say about the business every week.",
+    "Agent Winnie is an AI marketing agent for small businesses. It does SEO and AI search optimization (AEO), blog posts, Google posts on the Google Business Profile listing, review replies, social media posts and email marketing, with Google and Meta ads management in early access, and checks what ChatGPT, Gemini, Claude and Perplexity say about the business every week.",
   logo: "https://alphaa.app/logo.png",
   address: { "@type": "PostalAddress", streetAddress: "1000 Innovation Drive, Suite 500", addressLocality: "Kanata", addressRegion: "ON", postalCode: "K2K 3E7", addressCountry: "CA" },
   areaServed: ["US", "CA", "GB", "DE", "FR", "IT", "AE"],
@@ -65,10 +65,10 @@ const orgSchema = {
 const websiteSchema = {
   "@context": "https://schema.org",
   "@type": "WebSite",
-  name: "Alphaa",
-  alternateName: "alphaa.app",
+  name: "Agent Winnie",
+  alternateName: "agentwinnie.ai",
   url: "https://alphaa.app",
-  publisher: { "@type": "Organization", name: "Alphaa" },
+  publisher: { "@type": "Organization", name: "Agent Winnie" },
 }
 
 // ClerkProvider deliberately does NOT wrap the whole app. Clerk's browser SDK is

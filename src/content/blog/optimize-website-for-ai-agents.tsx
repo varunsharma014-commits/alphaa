@@ -223,7 +223,7 @@ export function Body() {
         you.
       </p>
       <p>
-        That is why the two pieces of work belong together. Alphaa checks what ChatGPT, Gemini, Claude and Perplexity
+        That is why the two pieces of work belong together. Agent Winnie checks what ChatGPT, Gemini, Claude and Perplexity
         say about your business each week and drafts the fixes that affect the recommendation, which you approve
         before they are published to WordPress, Shopify or Webflow. Making the booking path work for agents is the
         job that makes those recommendations count. The <Link href="/start">free 60-second check</Link> shows where

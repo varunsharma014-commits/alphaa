@@ -92,7 +92,7 @@ async function alertFounders(code: number, message: string | null): Promise<void
   if (sent) return
   const balance = code === 40200 || code === 40210 || code === 402
   const text = [
-    `DataForSEO stopped answering Alphaa's data calls (${day}, ${new Date().toISOString().slice(11, 16)} UTC).`,
+    `DataForSEO stopped answering Agent Winnie's data calls (${day}, ${new Date().toISOString().slice(11, 16)} UTC).`,
     "",
     `Code ${code}${message ? `: ${message}` : ""}.`,
     balance ? "This usually means the balance ran out. Top up at https://app.dataforseo.com/ (Billing)." : "Check the account at https://app.dataforseo.com/.",
@@ -100,7 +100,7 @@ async function alertFounders(code: number, message: string | null): Promise<void
     "Until it's fixed: the free AI check skips its Google results, the weekly AI Overview check, competitor discovery, Google ads of competitors, YouTube ideas and the Trustpilot / Tripadvisor / Google ratings are skipped. Nothing breaks; I retry every 15 minutes.",
     "You get at most one of these emails a day.",
   ].join("\n")
-  const { error } = await resend.emails.send({ from: fromAs("Alphaa"), to: ADMIN_EMAILS, subject: `DataForSEO calls are failing (${day})`, text })
+  const { error } = await resend.emails.send({ from: fromAs("Agent Winnie"), to: ADMIN_EMAILS, subject: `DataForSEO calls are failing (${day})`, text })
   if (error) { console.error("[dataforseo] alert send", error.message); return }
   await import("@/lib/email-gate").then((m) => m.noteInternal(ADMIN_EMAILS, `DataForSEO calls are failing (${day})`)).catch(() => undefined) // to founders, once per UTC day
   await db.mockActivity.create({ data: { userId: founder.id, type: "data_alert", title: "DataForSEO alert sent", metadata: { date: day, code, message } } })

@@ -37,7 +37,7 @@ export function Body() {
     <div className="article-prose">
       <p>
         <em>
-          By the Alphaa team — we build an AI agent that checks what ChatGPT, Gemini, Claude and Perplexity say
+          By the Agent Winnie team — we build an AI agent that checks what ChatGPT, Gemini, Claude and Perplexity say
           about local businesses. Every competitor figure below was read from Ahrefs&apos; and Semrush&apos;s own
           pricing pages on 2 October 2026, and prices change.
         </em>
@@ -182,7 +182,7 @@ export function Body() {
               <th>Surface</th>
               <th>Ahrefs Brand Radar</th>
               <th>Semrush AI Visibility</th>
-              <th>Alphaa</th>
+              <th>Agent Winnie</th>
             </tr>
           </thead>
           <tbody>
@@ -302,9 +302,9 @@ export function Body() {
         subscription that correctly identified the same five gaps every month.
       </p>
 
-      <h2>Where does Alphaa fit against these two?</h2>
+      <h2>Where does Agent Winnie fit against these two?</h2>
       <p>
-        Alphaa is narrower than both and does the production step. It runs a 23-point check, asks ChatGPT, Gemini,
+        Agent Winnie is narrower than both and does the production step. It runs a 23-point check, asks ChatGPT, Gemini,
         Claude and Perplexity about your business weekly, and then drafts and publishes the fixes — pages, FAQ
         content, schema and listing corrections — for you to approve before anything goes live. It publishes into
         WordPress, Shopify and Webflow. Plans start at $299 a month, month to month, with a free 60-second check at{" "}
@@ -316,7 +316,7 @@ export function Body() {
         keyword stack around it. If your job is reporting across a portfolio of brands, one of the big platforms
         is the right buy. Our wider survey of the category is in{" "}
         <Link href="/blog/best-aeo-tools-2026">best AEO tools in 2026</Link>, and the closest head-to-head on
-        price is <Link href="/blog/profound-vs-peec-ai-vs-alphaa">Profound vs Peec AI vs Alphaa</Link>.
+        price is <Link href="/blog/profound-vs-peec-ai-vs-alphaa">Profound vs Peec AI vs Agent Winnie</Link>.
       </p>
 
       <h2>How should you choose between them?</h2>

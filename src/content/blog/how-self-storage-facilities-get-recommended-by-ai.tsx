@@ -289,9 +289,9 @@ export function Body() {
         covers the overlapping questions.
       </p>
 
-      <h2>How can Alphaa help a storage facility?</h2>
+      <h2>How can Agent Winnie help a storage facility?</h2>
       <p>
-        Alphaa is an AI agent that asks ChatGPT, Gemini, Claude and Perplexity the questions your renters ask each
+        Agent Winnie is an AI agent that asks ChatGPT, Gemini, Claude and Perplexity the questions your renters ask each
         week, then drafts the fixes, such as size tables, FAQ pages, structured data, Google posts and review
         replies. Nothing is published until you approve it.
       </p>

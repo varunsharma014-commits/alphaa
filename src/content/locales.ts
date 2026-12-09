@@ -1,5 +1,5 @@
 // Local market pages: alphaa.app/uk, /de, /fr, /it, /ae, /ae/ar. Each
-// market's copy lives in src/content/markets/<key>.ts; LocalHome renders them. Copy follows the Alphaa voice rules: the agent
+// market's copy lives in src/content/markets/<key>.ts; LocalHome renders them. Copy follows the Agent Winnie voice rules: the agent
 // speaks as "I", no "#1"/"best", no free trial (the check is free), outcomes
 // as "can", prices are the real USD prices.
 

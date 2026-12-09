@@ -309,16 +309,16 @@ export function Body() {
         covers that side.
       </p>
 
-      <h2>How can Alphaa help with sitemaps and AI visibility?</h2>
+      <h2>How can Agent Winnie help with sitemaps and AI visibility?</h2>
       <p>
-        Alphaa runs a 23-point check of what AI assistants can read on your site and asks ChatGPT, Gemini, Claude and
+        Agent Winnie runs a 23-point check of what AI assistants can read on your site and asks ChatGPT, Gemini, Claude and
         Perplexity every week what they say about you.
         When it finds a gap, it drafts the fix for your approval, such as a missing service page, FAQ answers,
         structured data or an llms.txt file.
       </p>
       <p>
         Approved changes publish to WordPress, Shopify or Webflow through{" "}
-        <Link href="/integrations">Alphaa&apos;s integrations</Link>, from $299 a month. Alphaa cannot make an assistant
+        <Link href="/integrations">Agent Winnie&apos;s integrations</Link>, from $299 a month. Agent Winnie cannot make an assistant
         cite you, but it shows where your public information is missing, stale or blocked. Start with the{" "}
         <Link href="/start">free 60-second AI check</Link>.
       </p>

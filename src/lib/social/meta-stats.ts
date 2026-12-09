@@ -1,4 +1,4 @@
-// The owner's OWN Facebook Page and Instagram numbers, for posts Alphaa published for them:
+// The owner's OWN Facebook Page and Instagram numbers, for posts Agent Winnie published for them:
 //
 //   Instagram  like_count / comments_count on the media (instagram_basic, round 1) and, once the
 //              token has instagram_manage_insights (round 2), media insights: reach, views, saved,
@@ -175,7 +175,7 @@ export async function metaPostStats(acc: SocialAccount, externalId: string, insi
     const f = await get(`/${externalId}`, { fields: "like_count,comments_count,media_type,media_product_type" }, token)
     if (!f.ok) return { stats: null, denied: f.denied }
     const type = isObj(f.j) ? String(f.j.media_product_type ?? "") : ""
-    // Stories expire after 24h and have different metrics; Alphaa posts FEED images and REELS only.
+    // Stories expire after 24h and have different metrics; Agent Winnie posts FEED images and REELS only.
     let ins: Answer | null = null
     if (insights && type !== "STORY") {
       ins = await get(`/${externalId}/insights`, { metric: IG_METRICS.join(",") }, token)

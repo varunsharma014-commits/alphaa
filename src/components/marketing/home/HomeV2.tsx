@@ -24,7 +24,7 @@ import type { ServiceSlug } from "@/content/services"
 import { FollowTheme } from "@/components/marketing/v3/FollowTheme"
 
 const GREET: StartGreet = {
-  lines: ["Hi. I’m Alphaa, your AI marketing agent."],
+  lines: ["Hi. I’m Agent Winnie, your AI marketing agent."],
   ask: "What’s your website?",
   hint: "Nothing to install. No card. Just your website.",
   idleHint: "Type your website and I’ll start working on it right now.",
@@ -45,7 +45,7 @@ export function HomeV2() {
       <Section className="v3-hero" label="Introduction">
         <div>
           <ServicePills />
-          <h1 className="v3-h1">Your <span className="hv-mark">entire</span> marketing, run by Alphaa.</h1>
+          <h1 className="v3-h1">Your <span className="hv-mark">entire</span> marketing, run by Agent Winnie.</h1>
           <p className="v3-lede">I create viral social content, improve rankings on ChatGPT and Gemini, build and execute your brand growth strategy, handle the tracking and technical setup, and run your entire ad campaigns like a $300K/year CMO. You do what you do best: running your business.</p>
           <div className="v3-btns">
             <Link className="v3-btn" href={planHref(plans.find((p) => p.key === "pro")!, false)}>Hire your agent →</Link>
@@ -61,7 +61,7 @@ export function HomeV2() {
       </Section>
 
       {/* The tools I connect to (nominative use: see the trademark line under the Notes). Full bleed, no headline (owner, 2026-11-28). */}
-      <Section tight className="lg-sec" label="Tools Alphaa works with">
+      <Section tight className="lg-sec" label="Tools Agent Winnie works with">
         <ToolLogos />
       </Section>
 
@@ -92,7 +92,7 @@ export function HomeV2() {
         </div>
       </Section>
 
-      {/* Agency vs Alphaa */}
+      {/* Agency vs Agent Winnie */}
       <Section center>
         <h2 className="v3-h2">Fire your expensive<br /><span className="v3-blue">marketing agency.</span></h2>
         <p className="v3-lede">Paying an agency for each piece adds up fast, and you still end up chasing them for updates. One AI agent does the work every week, for a fraction of the price.</p>
@@ -131,8 +131,8 @@ export function HomeV2() {
       </Section>
 
       {/* With / Without */}
-      <Section center id="with-alphaa" label="With Alphaa and without">
-        <h2 className="v3-h2">Your week without Alphaa.<br /><span className="v3-blue">And with it.</span></h2>
+      <Section center id="with-alphaa" label="With Agent Winnie and without">
+        <h2 className="v3-h2">Your week without Agent Winnie.<br /><span className="v3-blue">And with it.</span></h2>
         <p className="v3-lede">Same business, same customers. The difference is who does the marketing.</p>
         <WithWithout />
       </Section>
@@ -153,7 +153,7 @@ export function HomeV2Final() {
   return (
     <Frame>
       <FinalCta
-        title={<>Running a business is hard.<br /><span>Alphaa can help!</span></>}
+        title={<>Running a business is hard.<br /><span>Agent Winnie can help!</span></>}
         sub="Set up in minutes. Your first week of marketing can be ready today. Month to month, cancel online in a minute."
       >
         <p>Built by <Link href={AUTHOR.path}>{AUTHOR.name}</Link>, who spent over a decade in performance marketing and founded Growth Turbine, a marketing agency in Ottawa. Questions? Email <a href="mailto:hi@alphaa.app">hi@alphaa.app</a> and a person answers.</p>

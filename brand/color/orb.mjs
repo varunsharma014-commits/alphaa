@@ -1,4 +1,4 @@
-// The Alphaa orb as plain SVG: the same conic gradient as the dashboard's `.ax-orb`
+// The Agent Winnie orb as plain SVG: the same conic gradient as the dashboard's `.ax-orb`
 // (src/app/(dashboard)/workspace.css), drawn as 360 thin wedges so resvg, sharp and every
 // image tool can render it (SVG has no conic gradient). Starts at 12 o'clock, clockwise,
 // exactly like CSS `conic-gradient(from 0deg, ...)`.

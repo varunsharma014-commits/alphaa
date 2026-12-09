@@ -1,7 +1,7 @@
 // The service pages (/services/[slug]) and the homepage feature rows read from here.
 // Rules: sell the outcome (the owner's better week), name the pain, show the savings with a
 // real source, and never claim what isn’t live. Social auto-posting and ads campaigns
-// wait on platform approvals: say so where it matters ("availability"). Email: Alphaa writes,
+// wait on platform approvals: say so where it matters ("availability"). Email: Agent Winnie writes,
 // the business’s own email platform sends (owner decision 2026-11-28).
 // Agency price ranges were checked against 2026 pricing guides and surveys on 2026-11-17.
 import type { ReactNode } from "react"
@@ -61,7 +61,7 @@ export const SERVICES: Service[] = [
     how: [
       { t: "I learn your brand", p: "I read your website and the replies you write to customers, pick up your logo and colours, and give you voices to choose from." },
       { t: "I plan your week", p: "Local events, seasons, news in your industry and what your followers liked last time. Every post has a reason to exist." },
-      { t: "You publish in one tap", p: "Each post is ready to publish with one tap. Posting straight to your accounts, with or without asking, turns on as Meta and LinkedIn approve Alphaa." },
+      { t: "You publish in one tap", p: "Each post is ready to publish with one tap. Posting straight to your accounts, with or without asking, turns on as Meta and LinkedIn approve Agent Winnie." },
     ],
     gets: [
       "3 posts a week for Facebook, Instagram and LinkedIn",
@@ -72,14 +72,14 @@ export const SERVICES: Service[] = [
     ],
     savings: { them: "$500–$3,000", themWhat: "a month is what most small businesses are quoted for social media management", us: "$599", usWhat: "a month for Pro, with SEO, Google posts and blogs included too", sources: [{ label: "WebFX, social media management pricing", url: "https://www.webfx.com/blog/social-media/social-media-pricing/" }, { label: "Boomp, pricing benchmarks for local businesses", url: "https://www.boomp.net/research/social-media-management-pricing-benchmarks-local-businesses" }] },
     plan: "pro",
-    availability: "Social media is part of the Pro and Growth plans. Today I write each post and its image, and you publish it with one tap. Posting straight to Facebook, Instagram and LinkedIn opens as Meta and LinkedIn approve Alphaa.",
+    availability: "Social media is part of the Pro and Growth plans. Today I write each post and its image, and you publish it with one tap. Posting straight to Facebook, Instagram and LinkedIn opens as Meta and LinkedIn approve Agent Winnie.",
     faqs: [
-      { q: "Can an AI agent really manage my social media?", a: "Yes. Alphaa plans your week, writes each post in your voice and makes an image in your brand colours with your logo. Each post is ready to publish with one tap; posting on its own turns on as Meta and LinkedIn approve Alphaa." },
-      { q: "Will the posts sound like me?", a: "Alphaa reads your website and the replies you’ve written to customers, then gives you three voices to choose from, with an example of each. You can also set the tone, emoji, length and language, or describe your voice in your own words." },
+      { q: "Can an AI agent really manage my social media?", a: "Yes. Agent Winnie plans your week, writes each post in your voice and makes an image in your brand colours with your logo. Each post is ready to publish with one tap; posting on its own turns on as Meta and LinkedIn approve Agent Winnie." },
+      { q: "Will the posts sound like me?", a: "Agent Winnie reads your website and the replies you’ve written to customers, then gives you three voices to choose from, with an example of each. You can also set the tone, emoji, length and language, or describe your voice in your own words." },
       { q: "Which platforms does it cover?", a: "Facebook, Instagram and LinkedIn." },
-      { q: "Do I need to design the images?", a: "No. Every post comes with a square image in your brand colours, with your logo and a short headline. Alphaa reads your colours and logo from your website, and you can change them in one tap." },
-      { q: "How much does social media management cost?", a: "Most small businesses are quoted $500 to $3,000 a month by agencies, according to 2026 pricing guides. With Alphaa it’s part of the Pro plan at $599 a month, which also covers SEO, Google posts and blog posts." },
-      { q: "Does it post automatically?", a: "Only if you want it to. Posting straight to your accounts opens as Meta and LinkedIn approve Alphaa’s access. Until then, each post is ready to copy with one tap." },
+      { q: "Do I need to design the images?", a: "No. Every post comes with a square image in your brand colours, with your logo and a short headline. Agent Winnie reads your colours and logo from your website, and you can change them in one tap." },
+      { q: "How much does social media management cost?", a: "Most small businesses are quoted $500 to $3,000 a month by agencies, according to 2026 pricing guides. With Agent Winnie it’s part of the Pro plan at $599 a month, which also covers SEO, Google posts and blog posts." },
+      { q: "Does it post automatically?", a: "Only if you want it to. Posting straight to your accounts opens as Meta and LinkedIn approve Agent Winnie’s access. Until then, each post is ready to copy with one tap." },
     ],
     feature: {
       title: "Show up every week, one tap per post.",
@@ -99,7 +99,7 @@ export const SERVICES: Service[] = [
     name: "SEO & AEO",
     color: "#dcf7e3",
     metaTitle: "Get Customers from ChatGPT, Gemini & Google: AI SEO and AEO",
-    metaDescription: "Your customers ask ChatGPT, Gemini, Claude and Perplexity who to call. Alphaa's AI agent works every week so they name you, and keeps you showing up on Google. From $299 a month.",
+    metaDescription: "Your customers ask ChatGPT, Gemini, Claude and Perplexity who to call. Agent Winnie's AI agent works every week so they name you, and keeps you showing up on Google. From $299 a month.",
     kicker: "Getting customers from AI (SEO & AEO)",
     h1: "Be the business AI recommends.",
     sub: "Your customers now ask ChatGPT, Gemini, Claude and Perplexity who to call. They name a few businesses, and the customer calls one. Your AI agent works every week so one of them is you, and keeps you showing up on Google too.",
@@ -131,10 +131,10 @@ export const SERVICES: Service[] = [
     plan: "starter",
     faqs: [
       { q: "What is AEO?", a: "AEO (answer engine optimization) is making your business the answer AI assistants like ChatGPT, Gemini, Claude and Perplexity give when customers ask for a recommendation. It works alongside SEO, which is about showing up in Google’s search results." },
-      { q: "How do I get my business recommended by ChatGPT?", a: "AI assistants recommend businesses they can read clearly and see confirmed in many places. Alphaa checks what the four main AIs say about you every week, adds the business facts and pages they need to your website, and on Pro keeps your Google listing and reviews active." },
-      { q: "How long does it take?", a: "Changes to your Google listing can show up within days. AI answers usually take longer, often weeks. Nobody can honestly guarantee a ranking, which is why Alphaa offers this instead: if AI names you in fewer than 1 in 10 answers after 90 days, your next month is free." },
-      { q: "How much does SEO cost for a small business?", a: "Local SEO retainers usually run $500 to $3,000 a month, according to 2026 pricing guides and agency surveys. Alphaa starts at $299 a month, month to month, and covers AI answers as well as Google." },
-      { q: "Do I need to change my website?", a: "Alphaa makes the changes for you if your site runs on WordPress, Webflow, Shopify or Wix. Otherwise it writes exactly what to change and emails it to your web person." },
+      { q: "How do I get my business recommended by ChatGPT?", a: "AI assistants recommend businesses they can read clearly and see confirmed in many places. Agent Winnie checks what the four main AIs say about you every week, adds the business facts and pages they need to your website, and on Pro keeps your Google listing and reviews active." },
+      { q: "How long does it take?", a: "Changes to your Google listing can show up within days. AI answers usually take longer, often weeks. Nobody can honestly guarantee a ranking, which is why Agent Winnie offers this instead: if AI names you in fewer than 1 in 10 answers after 90 days, your next month is free." },
+      { q: "How much does SEO cost for a small business?", a: "Local SEO retainers usually run $500 to $3,000 a month, according to 2026 pricing guides and agency surveys. Agent Winnie starts at $299 a month, month to month, and covers AI answers as well as Google." },
+      { q: "Do I need to change my website?", a: "Agent Winnie makes the changes for you if your site runs on WordPress, Webflow, Shopify or Wix. Otherwise it writes exactly what to change and emails it to your web person." },
     ],
     feature: {
       title: "Get recommended by ChatGPT, not your competitor.",
@@ -184,13 +184,13 @@ export const SERVICES: Service[] = [
     ],
     savings: { them: "$500–$2,500", themWhat: "a month in management fees for a small business, or 10–20% of ad spend, on top of the ads themselves", us: "$999", usWhat: "a month for Growth (early access) with ads for 1 ad account, +$200 a month per extra ad account, and everything in Pro too", sources: [{ label: "OuterBox, PPC management pricing 2026", url: "https://www.outerboxdesign.com/ppc-management" }, { label: "ClicksGeek, PPC management cost 2026", url: "https://clicksgeek.com/ppc-management-cost/" }] },
     plan: "growth",
-    availability: "Ads management is part of the Growth plan, in early access: $999 a month for 1 ad account, +$200 a month per extra ad account. Building and tuning campaigns opens as Google and Meta approve Alphaa’s access.",
+    availability: "Ads management is part of the Growth plan, in early access: $999 a month for 1 ad account, +$200 a month per extra ad account. Building and tuning campaigns opens as Google and Meta approve Agent Winnie’s access.",
     faqs: [
-      { q: "How much does Google Ads management cost?", a: "Small businesses are usually quoted $500 to $2,500 a month in management fees, or 10–20% of ad spend, on top of the ad spend itself, according to 2026 pricing guides. Alphaa’s ads management is part of the Growth plan, in early access: $999 a month for 1 ad account, +$200 a month per extra ad account, with everything in Pro included. We never take a cut of your ad spend." },
-      { q: "Is my ad spend included?", a: "No. Your ad budget is paid to Google and Meta directly from your own ad accounts. Alphaa never marks it up and never spends more than the monthly limit you set." },
+      { q: "How much does Google Ads management cost?", a: "Small businesses are usually quoted $500 to $2,500 a month in management fees, or 10–20% of ad spend, on top of the ad spend itself, according to 2026 pricing guides. Agent Winnie’s ads management is part of the Growth plan, in early access: $999 a month for 1 ad account, +$200 a month per extra ad account, with everything in Pro included. We never take a cut of your ad spend." },
+      { q: "Is my ad spend included?", a: "No. Your ad budget is paid to Google and Meta directly from your own ad accounts. Agent Winnie never marks it up and never spends more than the monthly limit you set." },
       { q: "Do I keep my ad accounts?", a: "Yes. Campaigns run in your own Google Ads and Meta accounts. If you leave, everything stays with you." },
-      { q: "Will it spend money without asking me?", a: "Only within the monthly budget you set, and only if you switch that on. Otherwise Alphaa asks before starting any new campaign." },
-      { q: "How do I know the ads are working?", a: "Alphaa sets up tracking first, so every phone tap, email and form send from your website is counted. Each week you see which ads brought customers, in plain English." },
+      { q: "Will it spend money without asking me?", a: "Only within the monthly budget you set, and only if you switch that on. Otherwise Agent Winnie asks before starting any new campaign." },
+      { q: "How do I know the ads are working?", a: "Agent Winnie sets up tracking first, so every phone tap, email and form send from your website is counted. Each week you see which ads brought customers, in plain English." },
     ],
     feature: {
       title: "Stop paying for clicks that never call.",
@@ -241,10 +241,10 @@ export const SERVICES: Service[] = [
     savings: { them: "$250–$400", themWhat: "per 1,500-word post is the most common freelance rate, so four posts a month is $1,000 or more", us: "$299", usWhat: "a month for Starter with 4 posts a month, or $599 for Pro with 8 and social media too", sources: [{ label: "Peak Freelance, survey of 213 freelance writers", url: "https://peakfreelance.com/blog/freelance-writing-rates/" }] },
     plan: "starter",
     faqs: [
-      { q: "Can AI write blog posts that rank?", a: "Posts rank when they answer a real question clearly. Alphaa picks topics from what your customers actually search for and ask AI, answers the question in the first lines, and adds a short FAQ, which is the format Google and AI assistants quote." },
-      { q: "Will it make things up about my business?", a: "No. Alphaa writes from your website and the facts you give it. Anything only you know, like prices or hours, is marked in [brackets] for you to fill in, and posts with brackets are never published automatically." },
-      { q: "How much does blog writing cost?", a: "Freelance writers most often charge $250 to $400 for a 1,500-word post, according to a survey of 213 writers. Alphaa includes blog posts from $299 a month." },
-      { q: "Does it publish to my website?", a: "Yes, if your site runs on WordPress, Webflow or Shopify. You approve each post with one tap, or let Alphaa publish finished posts on its own on Pro. On Wix, Alphaa emails your web person each post until its Wix app launches." },
+      { q: "Can AI write blog posts that rank?", a: "Posts rank when they answer a real question clearly. Agent Winnie picks topics from what your customers actually search for and ask AI, answers the question in the first lines, and adds a short FAQ, which is the format Google and AI assistants quote." },
+      { q: "Will it make things up about my business?", a: "No. Agent Winnie writes from your website and the facts you give it. Anything only you know, like prices or hours, is marked in [brackets] for you to fill in, and posts with brackets are never published automatically." },
+      { q: "How much does blog writing cost?", a: "Freelance writers most often charge $250 to $400 for a 1,500-word post, according to a survey of 213 writers. Agent Winnie includes blog posts from $299 a month." },
+      { q: "Does it publish to my website?", a: "Yes, if your site runs on WordPress, Webflow or Shopify. You approve each post with one tap, or let Agent Winnie publish finished posts on its own on Pro. On Wix, Agent Winnie emails your web person each post until its Wix app launches." },
     ],
     feature: {
       title: "Be the answer when customers search.",
@@ -264,7 +264,7 @@ export const SERVICES: Service[] = [
     name: "Email Marketing",
     color: "#eadcff",
     metaTitle: "AI Email Marketing for Small Businesses",
-    metaDescription: "Your AI agent writes short, friendly emails for your past customers and puts them in your email platform (Klaviyo, Mailchimp, Brevo…) ready to send. Part of Alphaa Pro.",
+    metaDescription: "Your AI agent writes short, friendly emails for your past customers and puts them in your email platform (Klaviyo, Mailchimp, Brevo…) ready to send. Part of Agent Winnie Pro.",
     kicker: "Email Marketing",
     h1: "Turn past customers into repeat customers.",
     sub: "Your easiest sale is someone who already bought from you. Your AI agent writes short, friendly emails at the right moment, so they come back to you instead of wandering off to a competitor.",
@@ -296,9 +296,9 @@ export const SERVICES: Service[] = [
     plan: "pro",
     availability: "Email campaigns are part of the Pro and Growth plans.",
     faqs: [
-      { q: "Does Alphaa send the emails?", a: "No. Alphaa writes them and puts them in your own email platform (Klaviyo, Mailchimp, Constant Contact, Brevo, MailerLite, ActiveCampaign or Kit) as a draft. Your platform sends them to your list, with its own unsubscribe link. No email tool yet? Brevo and MailerLite both have free plans, or copy the email into Gmail or Outlook for a small list." },
+      { q: "Does Agent Winnie send the emails?", a: "No. Agent Winnie writes them and puts them in your own email platform (Klaviyo, Mailchimp, Constant Contact, Brevo, MailerLite, ActiveCampaign or Kit) as a draft. Your platform sends them to your list, with its own unsubscribe link. No email tool yet? Brevo and MailerLite both have free plans, or copy the email into Gmail or Outlook for a small list." },
       { q: "How often will I get one?", a: "About once a month, when there’s a reason: a seasonal moment, news at your business or an offer you approved. You choose whether each email waits for your OK or goes into your platform on its own, still as a draft." },
-      { q: "How much does email marketing cost?", a: "Small businesses are usually quoted $500 to $3,000 a month by email marketing agencies, according to 2026 pricing guides. With Alphaa it’s part of the Pro plan at $599 a month." },
+      { q: "How much does email marketing cost?", a: "Small businesses are usually quoted $500 to $3,000 a month by email marketing agencies, according to 2026 pricing guides. With Agent Winnie it’s part of the Pro plan at $599 a month." },
       { q: "Will the emails sound like me?", a: "Yes. They’re written in the same voice you pick for your posts, learned from your own website and customer replies." },
     ],
     feature: {

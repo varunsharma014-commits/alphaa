@@ -293,9 +293,9 @@ export function Body() {
         HTML anchors.
       </p>
       <p>
-        If you want a wider view, Alphaa&apos;s <Link href="/start">free 60-second AI check</Link> shows what
+        If you want a wider view, Agent Winnie&apos;s <Link href="/start">free 60-second AI check</Link> shows what
         ChatGPT, Gemini, Claude and Perplexity say about your business today, and its 23-point site check flags
-        pages the assistants struggle to read. On a paid plan, Alphaa drafts the fixes and publishes them to WordPress,
+        pages the assistants struggle to read. On a paid plan, Agent Winnie drafts the fixes and publishes them to WordPress,
         Shopify or Webflow once you approve.
       </p>
 

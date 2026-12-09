@@ -17,7 +17,7 @@ export type Hero = {
   visitors: { total: number; prev: number | null; bySource: Record<string, number>; via: "analytics" | "site"; series: number[] | null } | null
   named: { named: number; answers: number; questions: number } | null
   value: CustomerValue | null
-  /** Months of Alphaa one new customer pays for. */
+  /** Months of Agent Winnie one new customer pays for. */
   paysFor: number | null
   /** Their monthly plan price, for re-working paysFor when they change the value. */
   price: number

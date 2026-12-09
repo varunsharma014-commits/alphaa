@@ -267,7 +267,7 @@ export function inWindow(iso: string | null | undefined, days: number, now = Dat
 export const adClick = (click: Click | undefined, utm: Utm | undefined) => !!(click?.gclid || click?.gbraid || click?.wbraid) || PAID.test((utm?.medium ?? "").toLowerCase())
 
 /**
- * Browser code (ES5) shared by the Alphaa tag and the WordPress plugin: remembers the ad click a
+ * Browser code (ES5) shared by the Agent Winnie tag and the WordPress plugin: remembers the ad click a
  * visitor arrived with (gclid / gbraid / wbraid / fbclid + UTM, 90 days, first-party cookie
  * "alphaa_clk" so a WooCommerce checkout can read it too) and reads Meta's own _fbc cookie. Nothing
  * at all when the browser sends Global Privacy Control. Needs `gpc` in scope; defines `clk()`.

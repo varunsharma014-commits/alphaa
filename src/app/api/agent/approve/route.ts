@@ -47,16 +47,16 @@ export async function POST(req: Request) {
   let actor: Actor | null = null
   if (input.t) {
     const c = readApproveToken(input.t)
-    if (!c || c.k !== input.kind || c.i !== input.id) return NextResponse.json({ error: "This link has expired. Open Alphaa to approve it." }, { status: 401 })
+    if (!c || c.k !== input.kind || c.i !== input.id) return NextResponse.json({ error: "This link has expired. Open Agent Winnie to approve it." }, { status: 401 })
     userId = c.u
     // No session on this path: tell the audit trail who acted (lib/activity.ts).
     usageCtx().actor = { clerkId: "", role: "owner" }
     if (c.m) {
       // A member's link: only while they're still an active member, with today's role.
       const m = await db.teamMember.findFirst({ where: { id: c.m, brandId: c.u, status: "active" }, select: { id: true, clerkId: true, role: true, email: true, name: true } })
-      if (!m || !m.clerkId || !isMemberRole(m.role)) return NextResponse.json({ error: "This link no longer works. Open Alphaa to see what’s waiting." }, { status: 401 })
+      if (!m || !m.clerkId || !isMemberRole(m.role)) return NextResponse.json({ error: "This link no longer works. Open Agent Winnie to see what’s waiting." }, { status: 401 })
       actor = { clerkId: m.clerkId, role: m.role, brandClerkId: "", memberId: m.id, email: m.email, name: m.name }
-      if (goLiveMode(m.role) !== "publish" && goLiveMode(m.role) !== "approve") return NextResponse.json({ error: "Your role can’t approve from email. Open Alphaa to see what’s waiting.", role: true }, { status: 403 })
+      if (goLiveMode(m.role) !== "publish" && goLiveMode(m.role) !== "approve") return NextResponse.json({ error: "Your role can’t approve from email. Open Agent Winnie to see what’s waiting.", role: true }, { status: 403 })
       usageCtx().actor = { clerkId: m.clerkId, role: m.role, email: m.email, name: m.name, memberId: m.id }
     }
   } else {
@@ -83,7 +83,7 @@ export async function POST(req: Request) {
         if (!r.done && r.waiting) return NextResponse.json({ ...heldBody(r.needs[0] ?? null), message: `Approved. ${r.waiting === 1 ? "It goes" : `All ${r.waiting} go`} out as soon as ${r.needs[0]?.thing ?? "the connection"} is connected.` })
         const said = [
           r.done ? `Done. ${r.done} ${r.done === 1 ? "piece is" : "pieces are"} approved and on the schedule.` : "Nothing was waiting. This week’s plan is already approved.",
-          r.waiting ? `${r.waiting} more ${r.waiting === 1 ? "waits" : "wait"} for a connection. Open Alphaa to connect it.` : "",
+          r.waiting ? `${r.waiting} more ${r.waiting === 1 ? "waits" : "wait"} for a connection. Open Agent Winnie to connect it.` : "",
           r.problems.length ? `${r.problems.length} need a look first: ${r.problems.slice(0, 2).join(" ")}` : "",
         ].filter(Boolean).join(" ")
         return NextResponse.json({ ok: true, said, done: r.done, waiting: false, problems: r.problems })

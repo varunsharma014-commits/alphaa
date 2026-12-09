@@ -7,7 +7,7 @@ import { EVENT_KINDS, recordEvent, sendCapi, verifyTestToken, type EventKind } f
 import { adClick, cleanClick } from "@/lib/roas/rules"
 import { recordSiteLead } from "@/lib/roas/leads"
 
-// Beacon from the Alphaa tag / WordPress plugin when a lead event fires on an owner's site
+// Beacon from the Agent Winnie tag / WordPress plugin when a lead event fires on an owner's site
 // (navigator.sendBeacon, text/plain, so no CORS preflight). Public by nature: it runs in
 // visitors' browsers. It only counts for Pro and Growth accounts with tracking on, caps volume per IP
 // and per account, and stores only the kind of event and a count per day, plus, for a lead that came

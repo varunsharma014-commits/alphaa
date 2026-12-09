@@ -1,5 +1,5 @@
 // Drives the owner's email platform (adapters.ts) for their own account: connect, list their lists,
-// and hand an approved email over as a DRAFT campaign. Alphaa never sends customer emails itself
+// and hand an approved email over as a DRAFT campaign. Agent Winnie never sends customer emails itself
 // (owner decision 2026-11-28); scheduling happens only when the owner picks a time.
 // One platform per brand: connecting a second one is refused until the first is disconnected.
 import { dec } from "@/lib/social/store"
@@ -170,7 +170,7 @@ async function senderFor(userId: string): Promise<(Sender & { replyEmail: string
 export function pushInput(c: Parameters<typeof render>[0], s: Sender & { replyEmail: string }, p: Provider, listId: string, from?: { email?: string | null; id?: string | null } | string | null): PushInput {
   const { html, text } = render(c, s, {}, MERGE[p].unsub, { mergeHi: MERGE[p].hi })
   const f = typeof from === "string" || from == null ? { email: from ?? null, id: null } : from
-  return { subject: c.subject, preview: c.preview, title: `${c.subject} (from Alphaa)`, fromName: s.biz, fromEmail: f.email ?? undefined, senderId: f.id ?? null, replyTo: s.replyEmail, html, text, listId }
+  return { subject: c.subject, preview: c.preview, title: `${c.subject} (from Agent Winnie)`, fromName: s.biz, fromEmail: f.email ?? undefined, senderId: f.id ?? null, replyTo: s.replyEmail, html, text, listId }
 }
 
 const pushing = new Set<string>()

@@ -55,7 +55,7 @@ export async function channelsMessages(user: User): Promise<Message[]> {
   })
   if (pro) chips.push({ label: active.length ? "Manage social accounts" : "Connect social accounts", action: { type: "thread", topic: "social" } })
 
-  // Canva (lib/canva): only once Alphaa's Canva app keys exist.
+  // Canva (lib/canva): only once Agent Winnie's Canva app keys exist.
   if (canvaConfigured()) {
     const canva = await getCanvaAccount(user.id)
     const on = canva?.status === "active"

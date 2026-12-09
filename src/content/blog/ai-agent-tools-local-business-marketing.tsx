@@ -45,7 +45,7 @@ export function Body() {
       <p>
         This guide is for owners of dentists, plumbing and HVAC companies, restaurants, law firms, med spas and
         similar businesses. Every outside tool below is described from its own website, and prices only appear
-        where the vendor publishes them (as of September 2026). We make one of the tools on this list — Alphaa —
+        where the vendor publishes them (as of September 2026). We make one of the tools on this list — Agent Winnie —
         and we&apos;ve tried to describe it the same way we describe everyone else.
       </p>
 
@@ -79,7 +79,7 @@ export function Body() {
       </p>
       <ul>
         <li>
-          <strong>Alphaa</strong> is an AI agent built for local businesses. Each week it asks ChatGPT, Gemini,
+          <strong>Agent Winnie</strong> is an AI agent built for local businesses. Each week it asks ChatGPT, Gemini,
           Claude and Perplexity the questions your customers ask and reports who got named. It checks 23 things
           AI reads on your site, writes FAQ pages, structured facts and an <code>llms.txt</code> file, and drafts
           Google Business Profile posts and review replies. You approve changes with one tap and get a
@@ -208,7 +208,7 @@ export function Body() {
         </li>
         <li>
           <strong>Your Google Business Profile</strong> deserves posts before any other channel, because it
-          shows up where local customers search. Alphaa drafts these for approval; you can also write them
+          shows up where local customers search. Agent Winnie drafts these for approval; you can also write them
           directly in the profile for free.
         </li>
       </ul>
@@ -262,7 +262,7 @@ export function Body() {
         <tbody>
           <tr>
             <td>AI visibility</td>
-            <td>Alphaa</td>
+            <td>Agent Winnie</td>
             <td>Weekly AI checks, site fixes, GBP posts and review replies for approval</td>
             <td>Single-location local businesses</td>
             <td>$299–$999/mo, month to month</td>
@@ -374,7 +374,7 @@ export function Body() {
       </ul>
       <p>
         You can do the third check by hand, or run{" "}
-        <Link href="/start">Alphaa&apos;s free 60-second check</Link> — no credit card — to see whether the
+        <Link href="/start">Agent Winnie&apos;s free 60-second check</Link> — no credit card — to see whether the
         four major AI assistants name you and what&apos;s holding you back. If you decide AI visibility is the
         right first move, the plans are on the <Link href="/pricing">pricing page</Link>; if not, the rest of
         this list is a solid place to start.
@@ -400,7 +400,7 @@ export function Body() {
       <p>
         Published prices for the tools in this guide range from free plans to a few hundred dollars a month, as
         of September 2026. Smith.ai lists $150 and $500 monthly tiers, Goodcall lists $79 to $249 per agent per
-        month, Alphaa is $299 to $999 a month, and Podium and Birdeye quote prices individually.
+        month, Agent Winnie is $299 to $999 a month, and Podium and Birdeye quote prices individually.
       </p>
 
       <h3>Do I need technical skills to use an AI agent for marketing?</h3>

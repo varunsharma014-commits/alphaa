@@ -17,7 +17,7 @@ const words = (s: string) => s.toLowerCase().normalize("NFKD").replace(/[^a-z0-9
 const flat = (s: string) => s.toLowerCase().normalize("NFKD").replace(/[^a-z0-9]+/g, "")
 const rootDomain = (host: string) => host.replace(/^www\./, "").split(".").slice(-2).join(".")
 
-/** Brand tokens: the business name's distinctive words + the domain's name ("alphaa" from alphaa.app). */
+/** Brand tokens: the business name's distinctive words + the domain's name ("Agent Winnie" from alphaa.app). */
 export function brandTokens(siteUrl: string, name?: string | null): string[] {
   let host = ""
   try { host = new URL(siteUrl.startsWith("http") ? siteUrl : `https://${siteUrl}`).hostname } catch { /* ignore */ }

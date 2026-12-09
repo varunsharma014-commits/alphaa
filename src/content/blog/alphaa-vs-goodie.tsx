@@ -3,23 +3,23 @@ import type { PostMeta } from "./types"
 
 export const meta: PostMeta = {
   slug: "alphaa-vs-goodie",
-  title: "Alphaa vs Goodie (2026): AEO Platform Compared",
+  title: "Agent Winnie vs Goodie (2026): AEO Platform Compared",
   description:
-    "Alphaa vs Goodie compared from each company's own pages: AI engines per plan, prompts, agents, publishing, pricing from $299 vs $295, and which one fits you.",
+    "Agent Winnie vs Goodie compared from each company's own pages: AI engines per plan, prompts, agents, publishing, pricing from $299 vs $295, and which one fits you.",
   subtitle:
-    "Goodie is a full AEO platform for brand and marketing teams starting at $295 a month, while Alphaa is a $299-a-month agent that checks four AI assistants weekly and drafts fixes for one business.",
+    "Goodie is a full AEO platform for brand and marketing teams starting at $295 a month, while Agent Winnie is a $299-a-month agent that checks four AI assistants weekly and drafts fixes for one business.",
   date: "2026-11-12",
   updated: "2026-11-18",
   readMins: 8,
   tag: "Comparison",
   kind: "comparison",
-  keyphrase: "alphaa vs goodie",
+  keyphrase: "Agent Winnie vs goodie",
   takeaways: [
     "Goodie's pricing page lists Core at $295 a month, Pro at $999 a month and a quote-based Enterprise plan, as of November 2026.",
     "Goodie's Core plan tracks five answer engines; its pricing table shows Gemini from Pro and Claude only on Enterprise.",
     "Goodie offers a 7-day free trial on Core, unlimited seats and daily data collection on every plan.",
-    "Alphaa costs $299, $599 or $999 a month, month to month, and asks ChatGPT, Gemini, Claude and Perplexity weekly on every plan.",
-    "Goodie suits marketing teams that want prompt research, daily tracking and attribution; Alphaa suits one business that wants fixes written and approved.",
+    "Agent Winnie costs $299, $599 or $999 a month, month to month, and asks ChatGPT, Gemini, Claude and Perplexity weekly on every plan.",
+    "Goodie suits marketing teams that want prompt research, daily tracking and attribution; Agent Winnie suits one business that wants fixes written and approved.",
   ],
   sources: [
     {
@@ -56,14 +56,14 @@ export function Body() {
   return (
     <div className="article-prose">
       <p>
-        <strong>Short answer:</strong> Alphaa vs Goodie comes down to team size and budget. Goodie is a full answer
+        <strong>Short answer:</strong> Agent Winnie vs Goodie comes down to team size and budget. Goodie is a full answer
         engine optimization platform for marketing teams, from $295 a month, with daily tracking, prompt research and
-        revenue attribution. Alphaa is a $299-a-month agent for one business: it asks ChatGPT, Gemini, Claude and
+        revenue attribution. Agent Winnie is a $299-a-month agent for one business: it asks ChatGPT, Gemini, Claude and
         Perplexity weekly and drafts fixes the owner approves.
       </p>
 
       <p>
-        We make Alphaa, so read this with that in mind. Everything said about Goodie comes from its own{" "}
+        We make Agent Winnie, so read this with that in mind. Everything said about Goodie comes from its own{" "}
         <a href="https://higoodie.com/" {...ext}>
           homepage
         </a>
@@ -75,9 +75,9 @@ export function Body() {
         something open, we say so rather than guess.
       </p>
 
-      <h2>What is the difference between Alphaa and Goodie?</h2>
+      <h2>What is the difference between Agent Winnie and Goodie?</h2>
       <p>
-        The main difference is that Goodie is a broad AEO platform built for brand and marketing teams, while Alphaa is
+        The main difference is that Goodie is a broad AEO platform built for brand and marketing teams, while Agent Winnie is
         a narrow agent built for a single business owner who wants the work done. Goodie&apos;s homepage title calls it
         an &quot;Answer Engine Optimization &amp; AI Search Platform&quot;, and its product menu groups features into
         three stages: visibility, action and measurement.
@@ -97,16 +97,16 @@ export function Body() {
         </li>
       </ul>
       <p>
-        Alphaa covers a slice of the first two stages for one business. It asks the four assistants the questions your
+        Agent Winnie covers a slice of the first two stages for one business. It asks the four assistants the questions your
         customers ask, runs a 23-point check of what they can read on your site, and drafts the fixes: FAQ pages,
         structured data, an llms.txt file, Google Business Profile posts and review replies. Nothing goes live until
         the owner approves it. Approved changes publish to WordPress, Shopify or Webflow through{" "}
         <Link href="/integrations">its integrations</Link>, or go to your web person as a written change.
       </p>
 
-      <h2>How do Alphaa and Goodie compare side by side?</h2>
+      <h2>How do Agent Winnie and Goodie compare side by side?</h2>
       <p>
-        Side by side, Goodie wins on depth of data, engine coverage at its higher tiers and team features, while Alphaa
+        Side by side, Goodie wins on depth of data, engine coverage at its higher tiers and team features, while Agent Winnie
         wins on entry price and on covering all four major assistants at its lowest plan. This table uses only what
         each company publishes.
       </p>
@@ -116,7 +116,7 @@ export function Body() {
             <tr>
               <th>Feature</th>
               <th>Goodie</th>
-              <th>Alphaa</th>
+              <th>Agent Winnie</th>
             </tr>
           </thead>
           <tbody>
@@ -172,7 +172,7 @@ export function Body() {
 
       <h2>Which AI engines does each plan cover?</h2>
       <p>
-        Goodie&apos;s engine list grows with the plan, while Alphaa checks the same four assistants on every plan. On
+        Goodie&apos;s engine list grows with the plan, while Agent Winnie checks the same four assistants on every plan. On
         Goodie&apos;s pricing table, Core tracks five answer engines: ChatGPT, Google AI Overviews, Perplexity, Google
         AI Mode and Microsoft Copilot. Pro tracks eight and adds Gemini plus two shopping assistants, Amazon&apos;s
         Alexa and Walmart&apos;s Sparky. Enterprise tracks up to 14 and is the column where Claude, Meta AI, DeepSeek,
@@ -181,9 +181,9 @@ export function Body() {
       <p>
         That matters if Gemini or Claude is where your customers ask. On the table as published, a Core customer does
         not get Gemini or Claude tracking; confirm this with Goodie for your plan, because feature tables change.
-        Alphaa asks ChatGPT, Gemini, Claude and Perplexity on Starter, Pro and Growth alike. It does not report on
+        Agent Winnie asks ChatGPT, Gemini, Claude and Perplexity on Starter, Pro and Growth alike. It does not report on
         Google AI Overviews, AI Mode or Copilot as separate engines, so if those are your priority, Goodie covers them
-        from its first plan and Alphaa does not.
+        from its first plan and Agent Winnie does not.
       </p>
       <p>
         The fixes overlap more than the dashboards do. Google says in{" "}
@@ -196,9 +196,9 @@ export function Body() {
         overlap.
       </p>
 
-      <h2>How much does Goodie cost compared with Alphaa?</h2>
+      <h2>How much does Goodie cost compared with Agent Winnie?</h2>
       <p>
-        Goodie publishes Core at $295 a month and Pro at $999 a month, with Enterprise by quote, while Alphaa publishes
+        Goodie publishes Core at $295 a month and Pro at $999 a month, with Enterprise by quote, while Agent Winnie publishes
         $299, $599 and $999 a month. Goodie&apos;s page also offers annual billing with &quot;2 months free&quot; and
         says plainly that &quot;some AEO platforms start lower than our Core plan&quot;, which is fair: it is priced for
         teams that will use the research and reporting.
@@ -229,17 +229,17 @@ export function Body() {
               <td>Up to 14 engines, 500+ prompts, multi-brand, API access, SOC 2, dedicated strategist</td>
             </tr>
             <tr>
-              <td>Alphaa Starter</td>
+              <td>Agent Winnie Starter</td>
               <td>$299</td>
               <td>1 location, weekly checks of ChatGPT, Gemini, Claude and Perplexity, 4 blog posts a month</td>
             </tr>
             <tr>
-              <td>Alphaa Pro</td>
+              <td>Agent Winnie Pro</td>
               <td>$599</td>
               <td>Up to 3 locations, 8 blog posts a month, competitor benchmarking, auto-approval rules, social, Google posts, review replies, email and lead tracking</td>
             </tr>
             <tr>
-              <td>Alphaa Growth</td>
+              <td>Agent Winnie Growth</td>
               <td>$999 (early access)</td>
               <td>Everything in Pro, plus Google and Meta ads for 1 ad account when ads open</td>
             </tr>
@@ -247,16 +247,16 @@ export function Body() {
         </table>
       </div>
       <p>
-        Over a year at monthly rates, Goodie Core is $3,540 and Alphaa Starter is $3,588; both offer cheaper annual
-        billing, and Alphaa&apos;s Starter is $254 a month billed annually. The full Alphaa breakdown
+        Over a year at monthly rates, Goodie Core is $3,540 and Agent Winnie Starter is $3,588; both offer cheaper annual
+        billing, and Agent Winnie&apos;s Starter is $254 a month billed annually. The full Agent Winnie breakdown
         is on the <Link href="/pricing">pricing page</Link>, and our guide to{" "}
         <Link href="/blog/how-much-does-aeo-cost">how much AEO costs</Link> puts tools, agents and agencies side by
         side.
       </p>
 
-      <h2>What does Goodie do that Alphaa does not?</h2>
+      <h2>What does Goodie do that Agent Winnie does not?</h2>
       <p>
-        Goodie does several things Alphaa does not: daily data, prompt research, AI crawler analytics, revenue
+        Goodie does several things Agent Winnie does not: daily data, prompt research, AI crawler analytics, revenue
         attribution, AI shopping visibility and multi-country tracking. Its pricing table lists 30 prompts of research
         a month on Core and a trending-topic view, so a team can find new questions to target, not just track the ones
         it already knows.
@@ -289,9 +289,9 @@ export function Body() {
         studies. Those are Goodie&apos;s own figures; we have not checked them, so we do not repeat them here.
       </p>
 
-      <h2>What does Alphaa do that Goodie does not?</h2>
+      <h2>What does Agent Winnie do that Goodie does not?</h2>
       <p>
-        Alphaa does fewer things but is built around the owner who has no marketing team: it writes each fix in plain
+        Agent Winnie does fewer things but is built around the owner who has no marketing team: it writes each fix in plain
         English, asks for approval, and publishes it. Every plan is month to month. The weekly report says what the four assistants said about your
         business, what changed, and which drafted fix to approve next.
       </p>
@@ -309,14 +309,14 @@ export function Body() {
         </li>
       </ul>
       <p>
-        What Alphaa does not do: daily tracking, prompt volume research, crawler analytics, revenue attribution,
-        multi-brand dashboards or shopping-assistant tracking. If you need those, Alphaa is the wrong tool.
+        What Agent Winnie does not do: daily tracking, prompt volume research, crawler analytics, revenue attribution,
+        multi-brand dashboards or shopping-assistant tracking. If you need those, Agent Winnie is the wrong tool.
       </p>
 
-      <h2>Who should choose Goodie, and who should choose Alphaa?</h2>
+      <h2>Who should choose Goodie, and who should choose Agent Winnie?</h2>
       <p>
         Choose Goodie if you have a marketing team, a budget of several hundred dollars a month or more, and want to
-        research, track and attribute AI search across many prompts; choose Alphaa if you are one business that wants
+        research, track and attribute AI search across many prompts; choose Agent Winnie if you are one business that wants
         the fixes written for you at a lower monthly price.
       </p>
       <ul>
@@ -332,17 +332,17 @@ export function Body() {
           <strong>Goodie fits</strong> agencies, through a separate agency pricing page.
         </li>
         <li>
-          <strong>Alphaa fits</strong> a single practice, shop, clinic or trade business that wants to know what four
+          <strong>Agent Winnie fits</strong> a single practice, shop, clinic or trade business that wants to know what four
           assistants say and get the fixes drafted.
         </li>
         <li>
-          <strong>Alphaa fits</strong> owners who want Gemini and Claude covered without paying for an enterprise tier.
+          <strong>Agent Winnie fits</strong> owners who want Gemini and Claude covered without paying for an enterprise tier.
         </li>
       </ul>
       <p>
         Still mapping the market? Our list of the <Link href="/blog/best-aeo-tools-2026">best AEO tools in 2026</Link>{" "}
-        compares more options, and <Link href="/blog/alphaa-vs-profound">Alphaa vs Profound</Link> and{" "}
-        <Link href="/blog/alphaa-vs-peec-ai">Alphaa vs Peec AI</Link> cover two other tracking platforms. If prompt
+        compares more options, and <Link href="/blog/alphaa-vs-profound">Agent Winnie vs Profound</Link> and{" "}
+        <Link href="/blog/alphaa-vs-peec-ai">Agent Winnie vs Peec AI</Link> cover two other tracking platforms. If prompt
         tracking is new to you, start with <Link href="/blog/what-is-prompt-tracking">what prompt tracking is</Link>.
       </p>
 
@@ -370,15 +370,15 @@ export function Body() {
         </li>
       </ol>
       <p>
-        The first step takes about a minute with Alphaa&apos;s <Link href="/start">free 60-second AI check</Link>, which
+        The first step takes about a minute with Agent Winnie&apos;s <Link href="/start">free 60-second AI check</Link>, which
         shows what the four assistants say about your business before you pay anything.
       </p>
 
-      <h2>What else do people ask about Alphaa and Goodie?</h2>
+      <h2>What else do people ask about Agent Winnie and Goodie?</h2>
 
-      <h3>Is Alphaa a cheaper Goodie alternative?</h3>
+      <h3>Is Agent Winnie a cheaper Goodie alternative?</h3>
       <p>
-        Entry prices are about the same, $299 against $295 a month, and Alphaa is not a like-for-like replacement. It skips
+        Entry prices are about the same, $299 against $295 a month, and Agent Winnie is not a like-for-like replacement. It skips
         Goodie&apos;s prompt research, daily data, attribution and shopping tracking and focuses on drafting fixes for
         one business.
       </p>
@@ -386,19 +386,19 @@ export function Body() {
       <h3>Does Goodie have a free trial?</h3>
       <p>
         Yes, Goodie&apos;s pricing page offers a 7-day free trial on its Core plan, as of November 2026. Pro and
-        Enterprise are sold through a demo, and Alphaa offers a free 60-second check instead of a trial.
+        Enterprise are sold through a demo, and Agent Winnie offers a free 60-second check instead of a trial.
       </p>
 
       <h3>Does Goodie track Claude on every plan?</h3>
       <p>
         No, on Goodie&apos;s published pricing table Claude appears only in the Enterprise column, and Gemini starts at
-        Pro. Alphaa checks Claude and Gemini on every plan, so confirm current coverage with Goodie before you buy.
+        Pro. Agent Winnie checks Claude and Gemini on every plan, so confirm current coverage with Goodie before you buy.
       </p>
 
       <h3>Can Goodie publish content to my website?</h3>
       <p>
         Goodie says Content Studio lets you publish directly or export for your CMS, and it lists blog generation and
-        technical agents on its plans. Alphaa publishes approved changes to WordPress, Shopify or Webflow.
+        technical agents on its plans. Agent Winnie publishes approved changes to WordPress, Shopify or Webflow.
       </p>
 
       <h3>Can either tool guarantee that AI will recommend my business?</h3>

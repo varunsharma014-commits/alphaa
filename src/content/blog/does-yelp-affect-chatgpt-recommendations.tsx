@@ -266,16 +266,16 @@ export function Body() {
         local AI answers.
       </p>
 
-      <h2>How does Alphaa help with Yelp and ChatGPT?</h2>
+      <h2>How does Agent Winnie help with Yelp and ChatGPT?</h2>
       <p>
-        Alphaa helps by checking what ChatGPT, Gemini, Claude and Perplexity say about your business every week and
+        Agent Winnie helps by checking what ChatGPT, Gemini, Claude and Perplexity say about your business every week and
         drafting fixes for your approval, including the website and Google profile details your Yelp page should match.
-        You still manage Yelp itself in your free Yelp for Business account; Alphaa shows you where the assistants&apos;
+        You still manage Yelp itself in your free Yelp for Business account; Agent Winnie shows you where the assistants&apos;
         answers and your listings disagree.
       </p>
       <p>
         Plans start at $299 a month, month to month, and approved changes publish to WordPress, Shopify or Webflow
-        through <Link href="/integrations">Alphaa&apos;s integrations</Link>. To see where you stand first, run the{" "}
+        through <Link href="/integrations">Agent Winnie&apos;s integrations</Link>. To see where you stand first, run the{" "}
         <Link href="/start">free 60-second AI check</Link>. It cannot change what an AI model decides, and nobody can
         promise a recommendation, but it shows you which public signals are missing.
       </p>

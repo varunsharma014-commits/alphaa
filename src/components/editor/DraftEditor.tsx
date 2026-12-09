@@ -475,7 +475,7 @@ export function DraftEditor({ draftId, onClose }: { draftId: string; onClose: (s
                     <div className="dx-diff__h">
                       <div>
                         <b>{REASON[diffOf.reason]} · {when(diffOf.at)}</b>
-                        <span>{diffOf.by === "agent" ? "by Alphaa" : "by you"} · compared with now: <ins>+{stats!.added}</ins> <del>−{stats!.removed}</del> words</span>
+                        <span>{diffOf.by === "agent" ? "by Winnie" : "by you"} · compared with now: <ins>+{stats!.added}</ins> <del>−{stats!.removed}</del> words</span>
                       </div>
                       <span className="dx-diff__acts">
                         <button type="button" className="dx-btn dx-btn--g" onClick={() => setDiffOf(null)}>Back to editing</button>
@@ -527,9 +527,9 @@ export function DraftEditor({ draftId, onClose }: { draftId: string; onClose: (s
                       <ol>
                         {revs.map((r, i) => (
                           <li key={r.id} className={diffOf?.id === r.id ? "on" : ""}>
-                            <button type="button" onClick={() => void openDiff(r)} aria-label={`${REASON[r.reason]}, ${when(r.at)}, ${r.by === "agent" ? "by Alphaa" : "by you"}. Show changes`}>
+                            <button type="button" onClick={() => void openDiff(r)} aria-label={`${REASON[r.reason]}, ${when(r.at)}, ${r.by === "agent" ? "by Winnie" : "by you"}. Show changes`}>
                               <span className="dx-hist__t"><b>{REASON[r.reason]}</b>{i === 0 && <em>latest</em>}</span>
-                              <span className="dx-hist__m">{when(r.at)} · {r.by === "agent" ? "Alphaa" : r.who ? (r.who === "the owner" ? "The owner" : r.who) : "You"} · {r.words} words</span>
+                              <span className="dx-hist__m">{when(r.at)} · {r.by === "agent" ? "Winnie" : r.who ? (r.who === "the owner" ? "The owner" : r.who) : "You"} · {r.words} words</span>
                             </button>
                           </li>
                         ))}

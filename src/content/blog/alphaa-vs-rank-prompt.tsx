@@ -3,23 +3,23 @@ import type { PostMeta } from "./types"
 
 export const meta: PostMeta = {
   slug: "alphaa-vs-rank-prompt",
-  title: "Alphaa vs Rank Prompt (2026): AI Visibility Tools Compared",
+  title: "Agent Winnie vs Rank Prompt (2026): AI Visibility Tools Compared",
   description:
-    "Alphaa vs Rank Prompt compared from each company's own pages: prices, credits, AI engines, publishing and which one fits an agency or a local business owner.",
+    "Agent Winnie vs Rank Prompt compared from each company's own pages: prices, credits, AI engines, publishing and which one fits an agency or a local business owner.",
   subtitle:
-    "Rank Prompt is a credit-based AI visibility and content platform from $49 a month that tracks nine AI engines for marketers and agencies, while Alphaa is a $299-a-month agent that checks four assistants weekly and runs AI search for one local business, with Google posts and review replies on Pro.",
+    "Rank Prompt is a credit-based AI visibility and content platform from $49 a month that tracks nine AI engines for marketers and agencies, while Agent Winnie is a $299-a-month agent that checks four assistants weekly and runs AI search for one local business, with Google posts and review replies on Pro.",
   date: "2026-11-24",
   updated: "2026-11-24",
   readMins: 8,
   tag: "Comparison",
   kind: "comparison",
-  keyphrase: "alphaa vs rank prompt",
+  keyphrase: "Agent Winnie vs rank prompt",
   takeaways: [
     "Rank Prompt lists Starter at $49 a month, Pro at $89, Agency at $149 and Agency Plus at $299, as of November 2026.",
     "Rank Prompt runs on monthly credits: one credit per prompt for every three AI platforms you pick, and five with all nine.",
     "Rank Prompt offers a free plan with 10 credits, enough for one full report, plus a 7-day trial on paid plans.",
-    "Alphaa costs $299, $599 or $999 a month and checks ChatGPT, Gemini, Claude and Perplexity weekly for one business.",
-    "Rank Prompt suits marketers and agencies running many brands; Alphaa suits local owners who want fixes, Google posts and review replies approved in one place.",
+    "Agent Winnie costs $299, $599 or $999 a month and checks ChatGPT, Gemini, Claude and Perplexity weekly for one business.",
+    "Rank Prompt suits marketers and agencies running many brands; Agent Winnie suits local owners who want fixes, Google posts and review replies approved in one place.",
   ],
   sources: [
     {
@@ -51,14 +51,14 @@ export function Body() {
   return (
     <div className="article-prose">
       <p>
-        <strong>Short answer:</strong> Alphaa vs Rank Prompt is a choice between a platform and an agent. Rank Prompt is
+        <strong>Short answer:</strong> Agent Winnie vs Rank Prompt is a choice between a platform and an agent. Rank Prompt is
         a credit-based AI visibility and content platform from $49 a month that tracks nine AI engines for marketers
-        and agencies. Alphaa checks four assistants weekly for one local business and drafts site fixes for approval
+        and agencies. Agent Winnie checks four assistants weekly for one local business and drafts site fixes for approval
         from $299, with Google posts and review replies on Pro.
       </p>
 
       <p>
-        We make Alphaa, so read this page with that in mind. Everything said about Rank Prompt comes from its own{" "}
+        We make Agent Winnie, so read this page with that in mind. Everything said about Rank Prompt comes from its own{" "}
         <a href="https://www.rankprompt.com/pricing" {...ext}>
           pricing page
         </a>{" "}
@@ -70,10 +70,10 @@ export function Body() {
         fit we say so plainly.
       </p>
 
-      <h2>What is the difference between Alphaa and Rank Prompt?</h2>
+      <h2>What is the difference between Agent Winnie and Rank Prompt?</h2>
       <p>
         The main difference is breadth against focus: Rank Prompt is a wide AI search platform for marketers and
-        agencies, while Alphaa is an AI marketing agent for a single local or small business. Both go past a
+        agencies, while Agent Winnie is an AI marketing agent for a single local or small business. Both go past a
         dashboard, but they are built for different people.
       </p>
       <p>
@@ -85,7 +85,7 @@ export function Body() {
         work the account. Agency plans add white-label reports and a client portal.
       </p>
       <p>
-        Alphaa does a narrower job. It asks ChatGPT, Gemini, Claude and Perplexity the questions a local customer
+        Agent Winnie does a narrower job. It asks ChatGPT, Gemini, Claude and Perplexity the questions a local customer
         would ask, runs a 23-point check of what those assistants can read on your site, and drafts the fixes: FAQ
         content, structured data, an llms.txt file and page edits. On the same plan it writes Google Business Profile
         posts, blog posts and replies to reviews in your voice. Changes wait in an approval queue until the owner says
@@ -93,10 +93,10 @@ export function Body() {
         Shopify and Webflow.
       </p>
 
-      <h2>How do Alphaa and Rank Prompt compare side by side?</h2>
+      <h2>How do Agent Winnie and Rank Prompt compare side by side?</h2>
       <p>
         Side by side, Rank Prompt leads on engine coverage, brand count, agency tooling and developer access, while
-        Alphaa leads on everyday local marketing such as Google posts and review replies. The table uses only what each
+        Agent Winnie leads on everyday local marketing such as Google posts and review replies. The table uses only what each
         company publishes.
       </p>
       <div className="table-wrap">
@@ -105,7 +105,7 @@ export function Body() {
             <tr>
               <th>Feature</th>
               <th>Rank Prompt</th>
-              <th>Alphaa</th>
+              <th>Agent Winnie</th>
             </tr>
           </thead>
           <tbody>
@@ -167,10 +167,10 @@ export function Body() {
       </div>
       <p>Rank Prompt figures are from its own pages as of November 2026 and may change.</p>
 
-      <h2>How much does Rank Prompt cost compared with Alphaa?</h2>
+      <h2>How much does Rank Prompt cost compared with Agent Winnie?</h2>
       <p>
-        Rank Prompt is cheaper to start, $49 a month against Alphaa&apos;s $299, but its plans are priced in credits, so
-        the real cost depends on how many prompts, engines and articles you run. Alphaa&apos;s plans have fixed
+        Rank Prompt is cheaper to start, $49 a month against Agent Winnie&apos;s $299, but its plans are priced in credits, so
+        the real cost depends on how many prompts, engines and articles you run. Agent Winnie&apos;s plans have fixed
         contents and no credit meter.
       </p>
       <p>
@@ -187,7 +187,7 @@ export function Body() {
         heavy-tracking team will compare Pro or Agency, not Starter. The page includes a calculator for this.
       </p>
       <p>
-        Alphaa Starter is $299 a month for one location: weekly checks on four assistants, website fixes and four
+        Agent Winnie Starter is $299 a month for one location: weekly checks on four assistants, website fixes and four
         AI-optimized blog posts a month. Pro at $599 adds social media posts, Google Business Profile posts, review
         replies, email and lead tracking, more blog posts, up to three locations and competitor benchmarking. Growth at
         $999, in early access, adds Google and Meta ads for one ad account when ads open. The full list is on the <Link href="/pricing">pricing page</Link>
@@ -198,17 +198,17 @@ export function Body() {
       <h2>Which AI engines does each tool check?</h2>
       <p>
         Rank Prompt checks more engines: nine on every plan, queried both through each engine&apos;s API and through
-        the web interface people actually use. Alphaa checks a fixed set of four: ChatGPT, Gemini, Claude and
+        the web interface people actually use. Agent Winnie checks a fixed set of four: ChatGPT, Gemini, Claude and
         Perplexity.
       </p>
       <p>
         Rank Prompt&apos;s list covers ChatGPT, Perplexity, Google AI Mode, Claude, Gemini, Grok, Meta AI, Microsoft
         Copilot and DeepSeek, and the page says none is locked to a tier. That is a real advantage if Copilot, AI Mode
-        or Meta AI matter to your buyers, and Alphaa does not report on those engines. It also lets you set a target
+        or Meta AI matter to your buyers, and Agent Winnie does not report on those engines. It also lets you set a target
         location, down to a city, which helps a local business see local answers.
       </p>
       <p>
-        For most local businesses the four assistants Alphaa checks cover the largest audiences. ChatGPT alone reports
+        For most local businesses the four assistants Agent Winnie checks cover the largest audiences. ChatGPT alone reports
         800M+ weekly active users handling billions of queries a day (OpenAI, 2025), and OpenAI&apos;s help page on{" "}
         <a href="https://help.openai.com/en/articles/9237897-chatgpt-search" {...ext}>
           searching the web with ChatGPT
@@ -221,7 +221,7 @@ export function Body() {
       <h2>How does content reach your website in each product?</h2>
       <p>
         Rank Prompt can generate articles and publish them to your site, a hosted blog or a GitHub pull request, with an
-        Autopilot mode, while Alphaa drafts every change into one owner approval queue before it goes live. Both
+        Autopilot mode, while Agent Winnie drafts every change into one owner approval queue before it goes live. Both
         publish; they differ in who is expected to steer.
       </p>
       <p>
@@ -232,7 +232,7 @@ export function Body() {
         cite.
       </p>
       <p>
-        Alphaa keeps the loop simple for an owner who is also the marketer. Site fixes, blog posts, Google posts and
+        Agent Winnie keeps the loop simple for an owner who is also the marketer. Site fixes, blog posts, Google posts and
         review replies land in one weekly queue written in plain English, so a week of work takes a few minutes to
         review. Pro adds an optional auto-approve for posts. To judge the writing standard, see our guide to{" "}
         <Link href="/blog/how-to-write-content-ai-quotes">writing content AI quotes</Link>.
@@ -253,14 +253,14 @@ export function Body() {
         signals: profile details, reviews and the pages that describe you. Our guides on{" "}
         <Link href="/blog/google-business-profile-ai-answers">Google Business Profile and AI answers</Link> and{" "}
         <Link href="/blog/google-reviews-ai-visibility">whether Google reviews affect AI recommendations</Link> go
-        deeper. For a clinic or trade business, this weekly upkeep is usually what slips first, which is why Alphaa
+        deeper. For a clinic or trade business, this weekly upkeep is usually what slips first, which is why Agent Winnie
         bundles it with the AI checks.
       </p>
 
-      <h2>Who should choose Rank Prompt, and who should choose Alphaa?</h2>
+      <h2>Who should choose Rank Prompt, and who should choose Agent Winnie?</h2>
       <p>
         Choose Rank Prompt if you run marketing for several brands or clients and want nine engines, credits you can
-        spread across work, outreach and an API; choose Alphaa if you own one local business and want AI search, Google
+        spread across work, outreach and an API; choose Agent Winnie if you own one local business and want AI search, Google
         posts and reviews handled together.
       </p>
       <ul>
@@ -276,16 +276,16 @@ export function Body() {
           <strong>Rank Prompt fits</strong> brands whose buyers use Copilot, Google AI Mode, Meta AI, Grok or DeepSeek.
         </li>
         <li>
-          <strong>Alphaa fits</strong> clinics, trades, salons, restaurants and other local businesses where the owner
+          <strong>Agent Winnie fits</strong> clinics, trades, salons, restaurants and other local businesses where the owner
           is the marketer.
         </li>
         <li>
-          <strong>Alphaa fits</strong> owners who prefer a fixed monthly plan to managing a credit balance.
+          <strong>Agent Winnie fits</strong> owners who prefer a fixed monthly plan to managing a credit balance.
         </li>
       </ul>
       <p>
         For the wider field, see our roundup of the <Link href="/blog/best-aeo-tools-2026">best AEO tools in 2026</Link>{" "}
-        and <Link href="/blog/alphaa-vs-aiclicks">Alphaa vs AIclicks</Link>, another tracker with content credits.
+        and <Link href="/blog/alphaa-vs-aiclicks">Agent Winnie vs AIclicks</Link>, another tracker with content credits.
       </p>
 
       <h2>What should you check before choosing either one?</h2>
@@ -312,17 +312,17 @@ export function Body() {
         </li>
       </ol>
       <p>
-        You can do the first step in about a minute with Alphaa&apos;s{" "}
+        You can do the first step in about a minute with Agent Winnie&apos;s{" "}
         <Link href="/start">free 60-second AI check</Link>, which shows what the four assistants say about your
         business before you pay for anything. If you are new to the category, our explainer on{" "}
         <Link href="/blog/what-is-prompt-tracking">what prompt tracking is</Link> covers the basics.
       </p>
 
-      <h2>What else do people ask about Alphaa and Rank Prompt?</h2>
+      <h2>What else do people ask about Agent Winnie and Rank Prompt?</h2>
 
-      <h3>Is Alphaa a Rank Prompt alternative?</h3>
+      <h3>Is Agent Winnie a Rank Prompt alternative?</h3>
       <p>
-        Alphaa is an alternative for local and small businesses that want AI search and everyday marketing handled
+        Agent Winnie is an alternative for local and small businesses that want AI search and everyday marketing handled
         together. For agencies and multi-brand teams that want nine engines, an API and white-label reporting, Rank
         Prompt is the more direct fit.
       </p>
@@ -340,9 +340,9 @@ export function Body() {
         costs 10 credits.
       </p>
 
-      <h3>Does Alphaa track Copilot, Grok or Google AI Mode?</h3>
+      <h3>Does Agent Winnie track Copilot, Grok or Google AI Mode?</h3>
       <p>
-        No, Alphaa asks ChatGPT, Gemini, Claude and Perplexity and does not report on other engines. If Copilot, Grok,
+        No, Agent Winnie asks ChatGPT, Gemini, Claude and Perplexity and does not report on other engines. If Copilot, Grok,
         Meta AI or Google AI Mode matter to you, Rank Prompt covers them on every plan.
       </p>
 

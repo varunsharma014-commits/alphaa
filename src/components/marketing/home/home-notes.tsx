@@ -13,14 +13,14 @@ const HOME_NOTES: string[] = [
   "Example answer. The question, the AI answers and the businesses named are fictional, to show what I check each week.",
   SERVICE_BY_SLUG["email-marketing"].availability ?? "",
   SERVICE_BY_SLUG["ads-management"].availability ?? "",
-  "Agency prices are an example quote. Change them to yours. The Alphaa price is the Pro plan, billed monthly. Ads management is on the Growth plan (early access) and isn’t counted.",
+  "Agency prices are an example quote. Change them to yours. The Agent Winnie price is the Pro plan, billed monthly. Ads management is on the Growth plan (early access) and isn’t counted.",
   "Illustrative example: a sample dental practice, not real customer data.",
   "Growth is in early access: nobody is charged until ads open.",
 ]
 
 // The logo strip under the hero has no marker (owner wants it clean), so its trademark line sits
 // here unnumbered, under the numbered notes.
-export const TOOLS_LINE = "Names and logos in the strip under the headline belong to their owners and are shown to say which tools Alphaa connects to. Alphaa isn’t affiliated with or endorsed by them. Some connections are in early access or waiting on platform approval."
+export const TOOLS_LINE = "Names and logos in the strip under the headline belong to their owners and are shown to say which tools Agent Winnie connects to. Agent Winnie isn’t affiliated with or endorsed by them. Some connections are in early access or waiting on platform approval."
 
 export function HomeNotes() {
   return (

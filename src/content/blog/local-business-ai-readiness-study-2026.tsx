@@ -48,7 +48,7 @@ export function Body() {
 
       <h2>What did we check, and on which businesses?</h2>
       <p>
-        The checks are the same 23 that Alphaa runs in its free{" "}
+        The checks are the same 23 that Agent Winnie runs in its free{" "}
         <Link href="/start">60-second AI check</Link>, and the businesses I think about most are the ones that depend
         on local customers: dentists, plumbers and HVAC companies, law firms, veterinarians and restaurants.
       </p>

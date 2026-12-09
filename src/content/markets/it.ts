@@ -7,9 +7,9 @@ export const market: Market = {
     lang: "it-IT",
     hreflang: "it-IT",
     country: "Italia",
-    title: "Un agente IA per tutto il tuo marketing | Alphaa",
+    title: "Un agente IA per tutto il tuo marketing | Agent Winnie",
     description:
-      "Alphaa è un agente IA che gestisce il tuo marketing: profilo Google, articoli, recensioni, SEO e consigli di ChatGPT. Social ed email con Pro, annunci con Growth (accesso anticipato).",
+      "Agent Winnie è un agente IA che gestisce il tuo marketing: profilo Google, articoli, recensioni, SEO e consigli di ChatGPT. Social ed email con Pro, annunci con Growth (accesso anticipato).",
     h1a: "Tutto il tuo marketing,",
     h1b: "gestito da un agente IA.",
     sub: "Niente parcelle d’agenzia, niente serate a pubblicare post. Scrivo i tuoi contenuti, rispondo alle recensioni, sistemo il sito per Google e ChatGPT e ti mando una breve lista da approvare. Tu ti riprendi il tempo per il tuo lavoro.",
@@ -20,7 +20,7 @@ export const market: Market = {
     greet: {
       work: { title: "Cosa faccio per te, ogni settimana", steps: ["Scrivere i post del tuo profilo Google e gli articoli del blog, con il tuo stile", "Preparare le risposte alle tue recensioni", "Sistemare il sito perché Google e l’IA lo capiscano", "Controllare cosa dicono di te ChatGPT, Gemini, Claude e Perplexity", "Mandarti un breve riepilogo settimanale: cosa ho fatto, cosa aspetta il tuo ok"] },
       startHere: "Inizia da qui",
-      lines: ["Ciao, sono Alphaa, un agente IA.", "Gestisco il marketing delle piccole attività, così tu non devi pensarci."],
+      lines: ["Ciao, sono Agent Winnie, un agente IA.", "Gestisco il marketing delle piccole attività, così tu non devi pensarci."],
       ask: "Qual è il tuo sito?",
       hint: "Niente da installare, nessuna carta. Mi basta il tuo sito. Le IA le interrogo in italiano; il report per ora è in inglese.",
       idleHint: "Scrivi l’indirizzo del tuo sito e premi Invio. Comincio con un controllo dal vivo, in italiano, di cosa dicono di te Google e le IA, in circa 60 secondi. Il report per ora è in inglese.",
@@ -63,7 +63,7 @@ export const market: Market = {
     faqTitle: "Le domande che ci fanno le attività italiane",
     faq: [
       {
-        q: "In pratica, cosa fa Alphaa per un’attività italiana?",
+        q: "In pratica, cosa fa Agent Winnie per un’attività italiana?",
         a: "Gestisco il tuo marketing settimana dopo settimana: post sul profilo Google, articoli, risposte alle recensioni e modifiche al sito. In più controllo, in italiano, cosa dicono di te ChatGPT, Gemini, Claude e Perplexity e cosa c’è su PagineGialle e sui portali del tuo settore. Starter copre la ricerca con l’IA; post sul profilo Google, risposte alle recensioni, social ed email sono nel piano Pro; gli annunci Google e Meta nel piano Growth, in accesso anticipato.",
       },
       {
@@ -217,7 +217,7 @@ export const market: Market = {
         ],
       },
     ],
-    backToMarket: "Torna ad Alphaa Italia",
+    backToMarket: "Torna ad Agent Winnie Italia",
     industryCta: "Inizia ora",
   },
 }

@@ -46,10 +46,10 @@ export default function ReconnectEmail({
               Sign in to Google again
             </Button>
 
-            <Text style={paragraph}>Alphaa, your AI agent</Text>
+            <Text style={paragraph}>Agent Winnie, your AI agent</Text>
           </Section>
 
-          <LegalFooter reason="You’re getting this because Google is connected to your Alphaa account." address={foot?.address} unsubscribeUrl={foot?.unsubscribeUrl} />
+          <LegalFooter reason="You’re getting this because Google is connected to your Agent Winnie account." address={foot?.address} unsubscribeUrl={foot?.unsubscribeUrl} />
         </Container>
       </Body>
     </Html>

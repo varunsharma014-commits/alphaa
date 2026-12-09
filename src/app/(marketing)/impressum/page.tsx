@@ -5,7 +5,7 @@ import "@/components/marketing/v3/pages/article.css"
 
 export const metadata: Metadata = {
   title: "Impressum",
-  description: "Impressum und Anbieterkennzeichnung von Alphaa, betrieben von 9629033 Canada INC. / Legal notice for Alphaa.",
+  description: "Impressum und Anbieterkennzeichnung von Agent Winnie, betrieben von 9629033 Canada INC. / Legal notice for Agent Winnie.",
   alternates: { canonical: "/impressum" },
 }
 
@@ -20,7 +20,7 @@ export default function ImpressumPage() {
 
         <h2>Angaben gemäß § 5 DDG</h2>
         <p>
-          9629033 Canada INC. (handelnd als „Alphaa“)
+          9629033 Canada INC. (handelnd als „Agent Winnie“)
           <br />1000 Innovation Drive, Suite 500
           <br />Kanata, ON K2K 3E7
           <br />Kanada
@@ -45,7 +45,7 @@ export default function ImpressumPage() {
 
         <h2 lang="en" style={{ marginTop: 0 }}>Legal notice (English)</h2>
         <p lang="en">
-          Alphaa is operated by 9629033 Canada INC, 1000 Innovation Drive, Suite 500, Kanata, ON K2K 3E7, Canada, a federal
+          Agent Winnie is operated by 9629033 Canada INC, 1000 Innovation Drive, Suite 500, Kanata, ON K2K 3E7, Canada, a federal
           corporation registered with Corporations Canada (corporation number 962903-3), represented by Varun Sharma, Director.
           Contact: hi@alphaa.app. See also our <Link href="/privacy">privacy policy</Link> and{" "}
           <Link href="/terms">terms</Link>.

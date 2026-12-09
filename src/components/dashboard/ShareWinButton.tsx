@@ -30,7 +30,7 @@ export function ShareWinButton({ winId, headline, align = "left" }: ShareWinButt
   }, [])
 
   const winUrl = `${APP_URL}/w/${winId}`
-  const shareText = `${headline}, verified by alphaa`
+  const shareText = `${headline}, verified by Agent Winnie`
   const xHref = `https://twitter.com/intent/tweet?text=${encodeURIComponent(shareText)}&url=${encodeURIComponent(winUrl)}`
   const linkedInHref = `https://www.linkedin.com/sharing/share-offsite/?url=${encodeURIComponent(winUrl)}`
 

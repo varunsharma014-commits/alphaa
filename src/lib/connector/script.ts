@@ -1,4 +1,4 @@
-// The Alphaa script for sites that aren't on WordPress / Webflow / Shopify / Wix: the same
+// The Agent Winnie script for sites that aren't on WordPress / Webflow / Shopify / Wix: the same
 // /tag.js lead-tracking tag (see app/tag.js/route.ts). One line in the site's <head>; it adds the
 // business's structured data (JSON-LD) to every page and, on Pro, the lead tracking.
 //

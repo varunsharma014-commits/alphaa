@@ -267,16 +267,16 @@ export function Body() {
         Reply to every review, including the angry ones about storage fees or wait times, with the facts and a calm tone.
       </p>
 
-      <h2>How can Alphaa help a towing company?</h2>
+      <h2>How can Agent Winnie help a towing company?</h2>
       <p>
-        Alphaa helps a towing company by asking ChatGPT, Gemini, Claude and Perplexity every week what they say when
+        Agent Winnie helps a towing company by asking ChatGPT, Gemini, Claude and Perplexity every week what they say when
         drivers in your area need a tow, then drafting the fixes for your approval. That includes service pages,
         FAQ answers, LocalBusiness structured data, Google Business Profile posts and replies to reviews.
       </p>
       <p>
         Plans start at $299 a month, month to month, and approved changes publish to WordPress, Shopify or Webflow
-        through <Link href="/integrations">Alphaa&apos;s integrations</Link>, or go to your web person as written
-        changes. Alphaa cannot make an assistant recommend you, and nobody honest can promise that, but it shows where
+        through <Link href="/integrations">Agent Winnie&apos;s integrations</Link>, or go to your web person as written
+        changes. Agent Winnie cannot make an assistant recommend you, and nobody honest can promise that, but it shows where
         your public information is missing or inconsistent. Start with the{" "}
         <Link href="/start">free 60-second AI check</Link>. If you also run a repair shop, see{" "}
         <Link href="/blog/how-auto-repair-shops-get-recommended-by-ai">how auto repair shops get recommended by AI</Link>.

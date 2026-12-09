@@ -13,7 +13,7 @@ import { insightsRunMessage } from "@/lib/agent/insights-narration"
 import { weekDoneMessages, weekRunningMessage } from "@/lib/agent/week-narration"
 import type { WeekRun } from "@/lib/agent/week"
 
-// "Hey Alphaa, run my whole marketing for this week" (typed or spoken).
+// "Hey Agent Winnie, run my whole marketing for this week" (typed or spoken).
 const WEEK_RE = /\b(run|do|handle|take care of|plan|manage)\b[\s\S]{0,40}\b(marketing|everything|my week|this week|the week)\b/i
 const WAKE_RE = /^\s*(hey|hi|ok|okay)?[\s,]*(alpha+|alfa+|alpha a)[\s,.!:]*/i
 
@@ -315,7 +315,7 @@ export function DashboardAgent({
         const llms = `${window.location.origin}/llms/${data.userId}`
         push(agent([
           { kind: "text", text: "I also keep the file AI assistants read first (your llms.txt) up to date for you." },
-          { kind: "doc", title: "llms.txt · kept current by Alphaa", meta: "hosted by Alphaa", text: llms },
+          { kind: "doc", title: "llms.txt · kept current by Agent Winnie", meta: "hosted by Agent Winnie", text: llms },
           { kind: "chips", items: [...siteChips("llms"), { label: "Copy the link", action: { type: "copy", text: llms, done: "Copied." } }] },
         ]))
       }
@@ -480,7 +480,7 @@ export function DashboardAgent({
         if (a.platform === "shopify") {
           // App Store rule 2.3.1: never ask for a myshopify.com address. The install starts in Shopify.
           push(userMsg(chip.label), agent([
-            { kind: "text", text: "Shopify connects from Shopify’s side. Add Alphaa to your store from the Shopify App Store and approve it there. Shopify brings you straight back here, connected. I only get permission to publish blog posts and pages. I can’t see orders or customers." },
+            { kind: "text", text: "Shopify connects from Shopify’s side. Add Agent Winnie to your store from the Shopify App Store and approve it there. Shopify brings you straight back here, connected. I only get permission to publish blog posts and pages. I can’t see orders or customers." },
             { kind: "chips", items: [{ label: "Open the Shopify App Store", primary: true, action: { type: "link", href: SHOPIFY_LISTING_URL } }] },
           ]))
           return
@@ -520,7 +520,7 @@ export function DashboardAgent({
         if (st.connected && !st.reachable) {
           push(agent([
             { kind: "text", text: `I can’t reach the plugin on ${st.siteUrl ? new URL(st.siteUrl).hostname : "your site"} right now.` },
-            { kind: "text", text: "Nothing changed on your website. Check the Alphaa plugin is active under Plugins in WordPress, then tap Check again." },
+            { kind: "text", text: "Nothing changed on your website. Check the Agent Winnie plugin is active under Plugins in WordPress, then tap Check again." },
             { kind: "chips", items: [{ label: "Check again", action: { type: "wp-connect", direct: true }, primary: true }, { label: "Email my web person instead", action: { type: "handoff", what: "schema" } }] },
           ]))
           return
@@ -952,7 +952,7 @@ export function DashboardAgent({
     fail("This is taking longer than usual. I’m still on it, so check back in a few minutes.")
   }
 
-  // ── Talk to Alphaa ────────────────────────────────────────────────────────
+  // ── Talk to Agent Winnie ────────────────────────────────────────────────────────
   const [listening, setListening] = useState(false)
   const [heard, setHeard] = useState("")
   const rec = useRef<Recognition | null>(null)
@@ -1097,7 +1097,7 @@ export function DashboardAgent({
       {listening && <div className="ag-heard" aria-live="polite">{heard || "Listening… try “Run my marketing for this week”"}</div>}
       <div className="ag-bar">
         {canTalk && (
-          <button type="button" className={`ag-mic ${listening ? "ag-mic--on" : ""}`} onClick={talk} aria-pressed={listening} aria-label={listening ? "Stop listening" : "Talk to Alphaa"} title="Talk to Alphaa">
+          <button type="button" className={`ag-mic ${listening ? "ag-mic--on" : ""}`} onClick={talk} aria-pressed={listening} aria-label={listening ? "Stop listening" : "Talk to Agent Winnie"} title="Talk to Agent Winnie">
             <svg width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth="2" strokeLinecap="round" strokeLinejoin="round" aria-hidden><rect x="9" y="2" width="6" height="12" rx="3" /><path d="M5 10a7 7 0 0 0 14 0" /><path d="M12 17v5" /></svg>
           </button>
         )}

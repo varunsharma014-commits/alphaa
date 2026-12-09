@@ -15,7 +15,7 @@ const SITE = "https://alphaa.app"
 const abs = (src: string) => (src.startsWith("http") ? src : `${SITE}${src.startsWith("/") ? "" : "/"}${src}`)
 const ORG = {
   "@type": "Organization",
-  name: "Alphaa",
+  name: "Agent Winnie",
   url: SITE,
   logo: { "@type": "ImageObject", url: `${SITE}/logo.png` },
 }
@@ -47,8 +47,8 @@ export async function generateMetadata({
     : ogCard(meta.title, meta.tag ?? "Blog")
   const description = clipDescription(meta.description)
   return {
-    // Long headlines drop the " | Alphaa" suffix so Google shows the whole title.
-    title: `${meta.title} | Alphaa`.length > 65 ? { absolute: meta.title } : meta.title,
+    // Long headlines drop the " | Agent Winnie" suffix so Google shows the whole title.
+    title: `${meta.title} | Agent Winnie`.length > 65 ? { absolute: meta.title } : meta.title,
     description,
     ...(meta.keyphrase ? { keywords: [meta.keyphrase] } : {}),
     alternates: { canonical: `/blog/${meta.slug}` },
@@ -238,7 +238,7 @@ export default async function BlogPostPage({
           <p className="blog-cta__eyebrow">Free · 60 seconds</p>
           <h2 className="blog-cta__title">Does AI recommend your business?</h2>
           <p className="blog-cta__text">
-            Alphaa asks ChatGPT, Gemini, Claude and Perplexity the question your customers ask, shows you who they named,
+            Agent Winnie asks ChatGPT, Gemini, Claude and Perplexity the question your customers ask, shows you who they named,
             and runs 23 checks on what AI can read on your site.
           </p>
           <Link href="/start" className="blog-cta__btn">Check my business free</Link>

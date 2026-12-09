@@ -14,7 +14,7 @@ export default function DashboardNotFound() {
       text={<>Everything is still here. Start from your Briefing, or tell me what you were looking for and I’ll take you there. Prefer email? <a className="ax-lnk" href={`mailto:${SUPPORT}`}>{SUPPORT}</a></>}
       actions={<>
         <Button variant="primary" href="/dashboard">Back to my Briefing</Button>
-        <Button variant="undo" onClick={() => askAlphaa()}>Tell Alphaa</Button>
+        <Button variant="undo" onClick={() => askAlphaa()}>Tell Winnie</Button>
       </>}
     />
   )

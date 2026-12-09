@@ -3,23 +3,23 @@ import type { PostMeta } from "./types"
 
 export const meta: PostMeta = {
   slug: "alphaa-vs-aiclicks",
-  title: "Alphaa vs AIclicks (2026): AI Visibility Tools Compared",
+  title: "Agent Winnie vs AIclicks (2026): AI Visibility Tools Compared",
   description:
-    "Alphaa vs AIclicks compared from each company's own pages: prices, AI models, prompts, how content ships, and which fits a marketing team or a local owner.",
+    "Agent Winnie vs AIclicks compared from each company's own pages: prices, AI models, prompts, how content ships, and which fits a marketing team or a local owner.",
   subtitle:
-    "AIclicks is a $59-a-month AI visibility tracker with an agent and article credits for marketing teams that pick their own AI models, while Alphaa is a $299-a-month agent that checks four assistants weekly and runs AI search for one local business, with Google posts and review replies on Pro.",
+    "AIclicks is a $59-a-month AI visibility tracker with an agent and article credits for marketing teams that pick their own AI models, while Agent Winnie is a $299-a-month agent that checks four assistants weekly and runs AI search for one local business, with Google posts and review replies on Pro.",
   date: "2026-11-23",
   updated: "2026-11-23",
   readMins: 7,
   tag: "Comparison",
   kind: "comparison",
-  keyphrase: "alphaa vs aiclicks",
+  keyphrase: "Agent Winnie vs aiclicks",
   takeaways: [
     "AIclicks lists Starter at $59 a month, Pro at $189 and Business at $499, with a 3-day free trial, as of November 2026.",
     "AIclicks lets you choose 3, 4 or 6 AI models by plan from a list that includes ChatGPT, Gemini, Claude, Perplexity and Google AI Overviews.",
     "AIclicks checks tracked prompts daily: 30 on Starter, 150 on Pro and 300 on Business.",
-    "Alphaa costs $299, $599 or $999 a month and checks ChatGPT, Gemini, Claude and Perplexity weekly for one business.",
-    "AIclicks suits marketing teams and agencies; Alphaa suits local owners who want fixes, Google posts and review replies approved in one place.",
+    "Agent Winnie costs $299, $599 or $999 a month and checks ChatGPT, Gemini, Claude and Perplexity weekly for one business.",
+    "AIclicks suits marketing teams and agencies; Agent Winnie suits local owners who want fixes, Google posts and review replies approved in one place.",
   ],
   sources: [
     {
@@ -51,14 +51,14 @@ export function Body() {
   return (
     <div className="article-prose">
       <p>
-        <strong>Short answer:</strong> Alphaa vs AIclicks comes down to who does the work. AIclicks is a daily AI
+        <strong>Short answer:</strong> Agent Winnie vs AIclicks comes down to who does the work. AIclicks is a daily AI
         visibility tracker with an agent and article credits, from $59 a month, built for marketing teams that choose
-        their own models. Alphaa checks four assistants weekly for one local business and drafts site fixes for approval
+        their own models. Agent Winnie checks four assistants weekly for one local business and drafts site fixes for approval
         from $299, with Google posts and review replies on Pro.
       </p>
 
       <p>
-        We make Alphaa, so read this page with that in mind. Everything said about AIclicks comes from its own{" "}
+        We make Agent Winnie, so read this page with that in mind. Everything said about AIclicks comes from its own{" "}
         <a href="https://aiclicks.io/pricing" {...ext}>
           pricing page
         </a>{" "}
@@ -70,10 +70,10 @@ export function Body() {
         say so plainly.
       </p>
 
-      <h2>What is the difference between Alphaa and AIclicks?</h2>
+      <h2>What is the difference between Agent Winnie and AIclicks?</h2>
       <p>
         The main difference is the buyer: AIclicks is a visibility tracker and content tool for marketing teams,
-        founders and agencies, while Alphaa is an AI marketing agent for a single local or small business. Both go
+        founders and agencies, while Agent Winnie is an AI marketing agent for a single local or small business. Both go
         beyond a dashboard, but they stop at different places.
       </p>
       <p>
@@ -85,7 +85,7 @@ export function Body() {
         and a monthly allowance of AI-optimized articles.
       </p>
       <p>
-        Alphaa does a narrower job for a different reader. It asks ChatGPT, Gemini, Claude and Perplexity the questions
+        Agent Winnie does a narrower job for a different reader. It asks ChatGPT, Gemini, Claude and Perplexity the questions
         a local customer would ask, runs a 23-point check of what those assistants can read on your site, and drafts
         the fixes: FAQ content, structured data, an llms.txt file and page edits. On the same plan it writes Google
         Business Profile posts, blog posts and replies to reviews in your voice. Nothing goes live until the owner
@@ -93,9 +93,9 @@ export function Body() {
         <Link href="/integrations">integrations</Link> for WordPress, Shopify and Webflow.
       </p>
 
-      <h2>How do Alphaa and AIclicks compare side by side?</h2>
+      <h2>How do Agent Winnie and AIclicks compare side by side?</h2>
       <p>
-        Side by side, AIclicks leads on model choice, prompt volume and daily frequency, while Alphaa leads on local
+        Side by side, AIclicks leads on model choice, prompt volume and daily frequency, while Agent Winnie leads on local
         marketing work such as Google posts and review replies. The table below uses only what each company
         publishes.
       </p>
@@ -105,7 +105,7 @@ export function Body() {
             <tr>
               <th>Feature</th>
               <th>AIclicks</th>
-              <th>Alphaa</th>
+              <th>Agent Winnie</th>
             </tr>
           </thead>
           <tbody>
@@ -164,10 +164,10 @@ export function Body() {
       </div>
       <p>AIclicks figures are from its own pages as of November 2026 and may change.</p>
 
-      <h2>How much does AIclicks cost compared with Alphaa?</h2>
+      <h2>How much does AIclicks cost compared with Agent Winnie?</h2>
       <p>
-        AIclicks is cheaper at the entry level, $59 a month against Alphaa&apos;s $299, and AIclicks Business costs
-        $499, against $599 for Alphaa Pro. What each price includes is what separates them.
+        AIclicks is cheaper at the entry level, $59 a month against Agent Winnie&apos;s $299, and AIclicks Business costs
+        $499, against $599 for Agent Winnie Pro. What each price includes is what separates them.
       </p>
       <p>
         AIclicks&apos; pricing page lists Starter at $59 a month for one website, 30 tracked prompts, three AI models of
@@ -178,7 +178,7 @@ export function Body() {
         with a 3-day trial, and the page says you pay nothing if you cancel before day three.
       </p>
       <p>
-        Alphaa Starter is $299 a month for one location: weekly checks on four assistants, website fixes and
+        Agent Winnie Starter is $299 a month for one location: weekly checks on four assistants, website fixes and
         AI-optimized blog posts. Pro at $599 adds social media posts, Google Business Profile posts, review replies,
         email and lead tracking, more blog posts, up to three locations and competitor benchmarking. Growth at $999, in
         early access, adds Google and Meta ads for one ad account when ads open. The full list is on the <Link href="/pricing">pricing page</Link>,
@@ -188,13 +188,13 @@ export function Body() {
 
       <h2>Which AI engines does each tool check?</h2>
       <p>
-        AIclicks offers more engines and lets you pick them, while Alphaa checks a fixed set of four. AIclicks lists
+        AIclicks offers more engines and lets you pick them, while Agent Winnie checks a fixed set of four. AIclicks lists
         ChatGPT, Gemini, Microsoft Copilot, Google AI Overviews, Google AI Mode, Naver AI, Claude, Grok, Perplexity,
         Mistral, DeepSeek, Qwen and Meta, and you choose three, four or six of them depending on the plan.
       </p>
       <p>
         That choice is useful if your buyers are spread across engines, or if you sell in a market such as Korea where
-        Naver matters. The trade-off is that on Starter you must decide which three engines count. Alphaa asks
+        Naver matters. The trade-off is that on Starter you must decide which three engines count. Agent Winnie asks
         ChatGPT, Gemini, Claude and Perplexity on every plan and does not report on the other engines. ChatGPT alone
         reaches a very large audience: OpenAI reports 800M+ weekly active users handling billions of queries a day
         (OpenAI, 2025), and its help page on{" "}
@@ -208,7 +208,7 @@ export function Body() {
 
       <h2>How does content reach your website in each product?</h2>
       <p>
-        AIclicks gives you recommendations and a monthly article allowance with CMS support, while Alphaa drafts every
+        AIclicks gives you recommendations and a monthly article allowance with CMS support, while Agent Winnie drafts every
         change for owner approval and publishes it to your site. The pages we read describe AIclicks&apos; output as
         AI-optimized articles and action items; they do not spell out an approval step for each change.
       </p>
@@ -219,7 +219,7 @@ export function Body() {
         brand competing in crowded categories.
       </p>
       <p>
-        Alphaa keeps the loop closer to home. Site fixes, blog posts, Google posts and review replies all land in one
+        Agent Winnie keeps the loop closer to home. Site fixes, blog posts, Google posts and review replies all land in one
         weekly approval queue written in plain English, so an owner who is also the marketer can review a week of work
         in a few minutes. If you want to judge the writing itself, our guide to{" "}
         <Link href="/blog/how-to-write-content-ai-quotes">writing content AI quotes</Link> shows the standard we aim
@@ -242,13 +242,13 @@ export function Body() {
         <Link href="/blog/google-business-profile-ai-answers">Google Business Profile and AI answers</Link> and{" "}
         <Link href="/blog/google-reviews-ai-visibility">whether Google reviews affect AI recommendations</Link> go
         deeper. For a clinic or a trade business, keeping those signals fresh every week is often the work that slips
-        first, which is why Alphaa bundles it with the AI checks.
+        first, which is why Agent Winnie bundles it with the AI checks.
       </p>
 
-      <h2>Who should choose AIclicks, and who should choose Alphaa?</h2>
+      <h2>Who should choose AIclicks, and who should choose Agent Winnie?</h2>
       <p>
         Choose AIclicks if you run marketing for a brand, a startup or agency clients and want daily data across the
-        engines you pick, plus article credits; choose Alphaa if you own one local business and want AI search,
+        engines you pick, plus article credits; choose Agent Winnie if you own one local business and want AI search,
         Google posts and reviews handled together.
       </p>
       <ul>
@@ -262,17 +262,17 @@ export function Body() {
           <strong>AIclicks fits</strong> teams selling in markets where engines like Naver or Qwen matter.
         </li>
         <li>
-          <strong>Alphaa fits</strong> clinics, trades, salons, restaurants and other local businesses where the owner
+          <strong>Agent Winnie fits</strong> clinics, trades, salons, restaurants and other local businesses where the owner
           is the marketer.
         </li>
         <li>
-          <strong>Alphaa fits</strong> businesses that want website fixes, Google posts, review replies and blog posts
+          <strong>Agent Winnie fits</strong> businesses that want website fixes, Google posts, review replies and blog posts
           in one weekly approval queue.
         </li>
       </ul>
       <p>
         For the wider field, see our roundup of the <Link href="/blog/best-aeo-tools-2026">best AEO tools in 2026</Link>{" "}
-        and <Link href="/blog/alphaa-vs-trakkr">Alphaa vs Trakkr</Link>, another tool that ships approved fixes.
+        and <Link href="/blog/alphaa-vs-trakkr">Agent Winnie vs Trakkr</Link>, another tool that ships approved fixes.
       </p>
 
       <h2>What should you check before choosing either one?</h2>
@@ -299,35 +299,35 @@ export function Body() {
         </li>
       </ol>
       <p>
-        You can do the first step in about a minute with Alphaa&apos;s{" "}
+        You can do the first step in about a minute with Agent Winnie&apos;s{" "}
         <Link href="/start">free 60-second AI check</Link>, which shows what the four assistants say about your
         business before you pay for anything.
       </p>
 
-      <h2>What else do people ask about Alphaa and AIclicks?</h2>
+      <h2>What else do people ask about Agent Winnie and AIclicks?</h2>
 
-      <h3>Is Alphaa an AIclicks alternative?</h3>
+      <h3>Is Agent Winnie an AIclicks alternative?</h3>
       <p>
-        Alphaa is an alternative for local and small businesses that want AI search and everyday marketing handled
+        Agent Winnie is an alternative for local and small businesses that want AI search and everyday marketing handled
         together. For brand teams and agencies that want daily tracking across engines they choose, AIclicks is the
         more direct fit.
       </p>
 
       <h3>Does AIclicks have a free trial?</h3>
       <p>
-        Yes, AIclicks&apos; pricing page offers a 3-day free trial on its paid plans, as of November 2026. Alphaa has
+        Yes, AIclicks&apos; pricing page offers a 3-day free trial on its paid plans, as of November 2026. Agent Winnie has
         no trial and offers a free 60-second AI check at /start instead.
       </p>
 
       <h3>Does AIclicks write articles for me?</h3>
       <p>
-        Yes, AIclicks lists 5, 15 or 30 AI-optimized articles a month depending on the plan, with CMS support. Alphaa
+        Yes, AIclicks lists 5, 15 or 30 AI-optimized articles a month depending on the plan, with CMS support. Agent Winnie
         also writes blog posts, and adds site fixes, Google posts and review replies, all held until you approve them.
       </p>
 
-      <h3>Does Alphaa track Copilot, Grok or Google AI Overviews?</h3>
+      <h3>Does Agent Winnie track Copilot, Grok or Google AI Overviews?</h3>
       <p>
-        No, Alphaa asks ChatGPT, Gemini, Claude and Perplexity and does not report on other engines separately. If
+        No, Agent Winnie asks ChatGPT, Gemini, Claude and Perplexity and does not report on other engines separately. If
         Copilot, Grok, AI Overviews or Naver matter to you, AIclicks lets you pick them.
       </p>
 

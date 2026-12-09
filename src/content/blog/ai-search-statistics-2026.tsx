@@ -32,7 +32,7 @@ export function Body() {
   return (
     <div className="article-prose">
       <p>
-        <strong>By the Alphaa team — we build an AI agent that checks what ChatGPT, Gemini, Claude and Perplexity say about local businesses.</strong>{" "}
+        <strong>By the Agent Winnie team — we build an AI agent that checks what ChatGPT, Gemini, Claude and Perplexity say about local businesses.</strong>{" "}
         Every statistic below is attributed to a named source, quoted with its original qualifier, and dated. Where
         a figure is commonly exaggerated online, we say so and give the number the source actually reported. Last
         updated 23 July 2026.

@@ -146,7 +146,7 @@ async function processUser(user: CronUser): Promise<{ status: "draft" | "posted"
     await logActivity(
       user.id,
       "gbp_post_draft",
-      "alphaa drafted a Google post for you to approve",
+      "Agent Winnie drafted a Google post for you to approve",
       `${content.slice(0, 60)}${content.length > 60 ? "…" : ""}`
     )
     return { status: "draft" }
@@ -189,7 +189,7 @@ async function processUser(user: CronUser): Promise<{ status: "draft" | "posted"
     await logActivity(
       user.id,
       "gbp_post",
-      "alphaa published a Google post for you",
+      "Agent Winnie published a Google post for you",
       `${content.slice(0, 60)}${content.length > 60 ? "…" : ""}`
     )
   } else {

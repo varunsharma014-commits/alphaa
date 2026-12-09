@@ -308,7 +308,7 @@ export function Body() {
         </li>
       </ol>
       <p>
-        Alphaa can take on the parts that live on your website and listings. It asks ChatGPT, Gemini, Claude and
+        Agent Winnie can take on the parts that live on your website and listings. It asks ChatGPT, Gemini, Claude and
         Perplexity your patients&apos; questions every week, flags wrong facts, checks your name, address and phone on
         the profiles AI reads, and drafts bio, service page and schema fixes for you to approve before anything is
         published. It cannot edit board or association records for you, and it does not promise any result. The{" "}

@@ -2,7 +2,7 @@ export const dynamic = "force-dynamic"
 export const maxDuration = 60
 
 // Review requests (lib/learning/review-ask.ts, owner decision 2026-11-30): I write the request,
-// the business sends it. Alphaa sends no customer email and stores no customer names, numbers or
+// the business sends it. Agent Winnie sends no customer email and stores no customer names, numbers or
 // addresses for this. GET = the kit (email, text message, review link, QR code, which email
 // platform is ready); GET ?card=1 = the printable QR card. POST link = save the Google review
 // link; POST push = put the request in their own email platform as a DRAFT (never sent from here).
