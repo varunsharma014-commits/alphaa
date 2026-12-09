@@ -49,7 +49,7 @@ No secrets in this file, ever. Keys live on Railway only.
 
 ## 2. Product decisions (don't reopen)
 
-- **Name** stays "Alphaa". **Markets:** US + Canada first; UK/DE/FR/IT/UAE = paid ads only.
+- **Name** is "Agent Winnie" (2026-12-09). **Markets:** US + Canada first; UK/DE/FR/IT/UAE = paid ads only. Organic posts on our own pages (LinkedIn, Facebook, Instagram) are English and for US/Canada only: the `m_<market>_w<n>` local-language posts in `brand/social/posts/` are retired, never post them. Every bio or About lists the whole marketing (all nine jobs), never AI search alone.
 - **Plans** (prices changed 2026-12-04; were $99 / $499 / $799): Starter $299 = AI search only, with
   4 blog posts a month. Pro $599 = everything except ads, 8 blog posts a month. Growth $999 = Pro +
   ads for 1 ad account, +$200 per extra ad account, early-access waitlist until Google and Meta ads
