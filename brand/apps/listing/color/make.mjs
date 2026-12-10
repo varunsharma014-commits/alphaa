@@ -17,7 +17,7 @@ for (const d of ["shopify", "webflow", "wix", "icons", "src/html"]) await mkdir(
 
 const PILLS = `<div class=pills><span class="pill mk">Social media</span><span class="pill ct">Content</span><span class="pill se">SEO &amp; AI search</span><span class="pill em">Email</span><span class="pill ad">Ads<small>· early access</small></span></div>`
 const LOCK = `<div class=lock><span class=orb></span>Agent Winnie</div>`
-const win = (s, url) => `<div class=win><div class=bar><i></i><i></i><i></i><span>${url}</span></div><div class=vp><img src="../shots/${s}.png"></div><span class=exl>EXAMPLE DATA</span></div>`
+const win = (s, url) => `<div class=win>${url ? `<div class=bar><i></i><i></i><i></i><span>${url}</span></div>` : ""}<div class=vp><img src="../shots/${s}.png"></div><span class=exl>EXAMPLE DATA</span></div>`
 const left = (f) => `<div class=l>${LOCK}${f.tag ? `<div class=tag>${f.tag}</div>` : ""}<h1>${f.h}</h1>${f.sub ? `<p class=sub>${f.sub}</p>` : ""}${f.pills ? PILLS : ""}</div>`
 
 const PLANS = `<div class=plans>
@@ -53,7 +53,7 @@ for (const f of FRAMES) {
   if (ONLY && f.m !== ONLY) continue
   const [w, h, v] = W[f.m]
   const vars = Object.entries(v).map(([k, x]) => `--${k}:${x}`).join(";")
-  const right = f.plans ? PLANS : win(f.shot, "agentwinnie.ai/dashboard")
+  const right = f.plans ? PLANS : win(f.shot, f.m === "shopify" ? "" : "agentwinnie.ai/dashboard") // Shopify: no browser UI in screenshots (listing guideline)
   const lw = f.plans ? `--lw:${f.m === "webflow" ? "300px" : "380px"};--bleed:0px` : ""
   const html = `<!doctype html><html><head><meta charset=utf-8><link rel=stylesheet href=../../../../../social/base-color.css><link rel=stylesheet href=../frame.css>
 <style>html,body{width:${w}px;height:${h}px}</style></head><body class="t-${f.tone || "em"}"><div class="f${f.blend ? " blend" : ""}" style="${vars};${lw}">${left(f)}${right}</div></body></html>`
