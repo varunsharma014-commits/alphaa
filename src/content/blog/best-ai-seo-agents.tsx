@@ -227,7 +227,7 @@ export function Body() {
         <a href="https://docs.tryprofound.com/agents/about" {...ext}>Profound&apos;s Agents documentation</a>, Agents
         run on demand, on a schedule or on triggers, can draft content and publish it directly to a CMS, and are
         available on all plans. We compare it in more depth in{" "}
-        <Link href="/blog/alphaa-vs-profound">Agent Winnie vs Profound</Link>.
+        <Link href="/blog/agent-winnie-vs-profound">Agent Winnie vs Profound</Link>.
       </p>
 
       <h2>Where does Writesonic fit among AI SEO agents?</h2>
@@ -242,7 +242,7 @@ export function Body() {
         The self-serve plans track ChatGPT, Gemini and Google AI Overviews; Claude, Perplexity and the other engines
         are listed on Enterprise. Agentic features are listed as limited trial runs on the self-serve tiers and full
         access on Enterprise. It suits someone who writes and edits regularly. Our{" "}
-        <Link href="/blog/alphaa-vs-writesonic">Agent Winnie vs Writesonic comparison</Link> goes plan by plan.
+        <Link href="/blog/agent-winnie-vs-writesonic">Agent Winnie vs Writesonic comparison</Link> goes plan by plan.
       </p>
 
       <h2>How do you choose the right AI SEO agent?</h2>

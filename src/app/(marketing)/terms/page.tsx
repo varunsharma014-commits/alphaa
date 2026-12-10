@@ -180,9 +180,9 @@ Third-Party Services: The Service integrates with third-party platforms and APIs
     title: "12. Limitation of Liability",
     body: `TO THE MAXIMUM EXTENT PERMITTED BY APPLICABLE LAW:
 
-(a) IN NO EVENT SHALL ALPHAA, ITS OFFICERS, DIRECTORS, EMPLOYEES, AGENTS, OR LICENSORS BE LIABLE FOR ANY INDIRECT, INCIDENTAL, SPECIAL, CONSEQUENTIAL, PUNITIVE, OR EXEMPLARY DAMAGES, INCLUDING BUT NOT LIMITED TO LOSS OF PROFITS, LOSS OF REVENUE, LOSS OF DATA, LOSS OF GOODWILL, OR COST OF SUBSTITUTE SERVICES, EVEN IF ALPHAA HAS BEEN ADVISED OF THE POSSIBILITY OF SUCH DAMAGES.
+(a) IN NO EVENT SHALL AGENT WINNIE, ITS OFFICERS, DIRECTORS, EMPLOYEES, AGENTS, OR LICENSORS BE LIABLE FOR ANY INDIRECT, INCIDENTAL, SPECIAL, CONSEQUENTIAL, PUNITIVE, OR EXEMPLARY DAMAGES, INCLUDING BUT NOT LIMITED TO LOSS OF PROFITS, LOSS OF REVENUE, LOSS OF DATA, LOSS OF GOODWILL, OR COST OF SUBSTITUTE SERVICES, EVEN IF AGENT WINNIE HAS BEEN ADVISED OF THE POSSIBILITY OF SUCH DAMAGES.
 
-(b) ALPHAA'S TOTAL CUMULATIVE LIABILITY ARISING OUT OF OR RELATED TO THESE TERMS OR YOUR USE OF THE SERVICE, WHETHER IN CONTRACT, TORT (INCLUDING NEGLIGENCE), STRICT LIABILITY, OR OTHERWISE, SHALL NOT EXCEED THE TOTAL FEES ACTUALLY PAID BY YOU TO ALPHAA IN THE THREE (3) CALENDAR MONTHS IMMEDIATELY PRECEDING THE EVENT GIVING RISE TO THE CLAIM.
+(b) AGENT WINNIE'S TOTAL CUMULATIVE LIABILITY ARISING OUT OF OR RELATED TO THESE TERMS OR YOUR USE OF THE SERVICE, WHETHER IN CONTRACT, TORT (INCLUDING NEGLIGENCE), STRICT LIABILITY, OR OTHERWISE, SHALL NOT EXCEED THE TOTAL FEES ACTUALLY PAID BY YOU TO AGENT WINNIE IN THE THREE (3) CALENDAR MONTHS IMMEDIATELY PRECEDING THE EVENT GIVING RISE TO THE CLAIM.
 
 (c) THE LIMITATIONS IN THIS SECTION APPLY REGARDLESS OF THE FORM OF ACTION AND WHETHER SUCH LIABILITY ARISES IN CONTRACT, TORT, STATUTE, OR ANY OTHER LEGAL THEORY.
 
@@ -204,7 +204,7 @@ Agent Winnie reserves the right to assume exclusive control of any matter subjec
 
 Agreement to Arbitrate: You and Agent Winnie agree that any dispute, claim, or controversy arising out of or relating to these Terms or your use of the Service (collectively, "Disputes") shall be resolved exclusively by binding individual arbitration under the Arbitration Act, 1991 (Ontario), administered by the ADR Institute of Canada under its arbitration rules, seated in Ottawa, Ontario, rather than in a court of law. Where the law of your country does not allow a binding arbitration agreement with a consumer, this section does not apply to you.
 
-Class Action Waiver: YOU AND ALPHAA EACH WAIVE THE RIGHT TO PARTICIPATE IN A CLASS ACTION LAWSUIT OR CLASS-WIDE ARBITRATION. All Disputes must be brought in the parties' individual capacities, not as a plaintiff or class member in any purported class, collective, or representative proceeding.
+Class Action Waiver: YOU AND AGENT WINNIE EACH WAIVE THE RIGHT TO PARTICIPATE IN A CLASS ACTION LAWSUIT OR CLASS-WIDE ARBITRATION. All Disputes must be brought in the parties' individual capacities, not as a plaintiff or class member in any purported class, collective, or representative proceeding.
 
 Exceptions: Notwithstanding the foregoing, either party may seek injunctive or other equitable relief in a court of competent jurisdiction to protect intellectual property rights or prevent irreparable harm. Either party may also bring individual claims in small claims court if eligible.
 

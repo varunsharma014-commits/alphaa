@@ -198,8 +198,8 @@ export function Body() {
       </p>
       <p>
         One detail to check on Peec AI: the pricing page lists Claude and Perplexity under Enterprise, not Starter. We
-        cover the trade-offs tool by tool in <Link href="/blog/alphaa-vs-peec-ai">Agent Winnie vs Peec AI</Link> and{" "}
-        <Link href="/blog/alphaa-vs-rankscale">Agent Winnie vs Rankscale</Link>.
+        cover the trade-offs tool by tool in <Link href="/blog/agent-winnie-vs-peec-ai">Agent Winnie vs Peec AI</Link> and{" "}
+        <Link href="/blog/agent-winnie-vs-rankscale">Agent Winnie vs Rankscale</Link>.
       </p>
 
       <h2>Should a small business just use its existing SEO suite?</h2>
@@ -210,7 +210,7 @@ export function Body() {
       </p>
       <p>
         If you are not already a customer, a full SEO suite is a lot of software to learn for one job, and acting on
-        its reports is still your task. <Link href="/blog/alphaa-vs-semrush">Agent Winnie vs Semrush</Link> goes deeper.
+        its reports is still your task. <Link href="/blog/agent-winnie-vs-semrush">Agent Winnie vs Semrush</Link> goes deeper.
       </p>
 
       <h2>Can a small business start with free AEO tools?</h2>

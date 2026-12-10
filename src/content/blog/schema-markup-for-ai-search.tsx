@@ -178,17 +178,17 @@ export function Body() {
   "@context": "https://schema.org",
   "@type": "Organization",
   "name": "Agent Winnie",
-  "url": "https://www.alphaa.ai",
-  "logo": "https://www.alphaa.ai/logo.png",
+  "url": "https://agentwinnie.ai",
+  "logo": "https://agentwinnie.ai/logo.png",
   "description": "An answer engine optimization platform that helps businesses get found and recommended by AI assistants.",
   "sameAs": [
-    "https://www.linkedin.com/company/alphaa",
-    "https://x.com/alphaa"
+    "https://www.linkedin.com/company/agentwinnieai",
+    "https://www.instagram.com/agentwinnieai/"
   ],
   "contactPoint": {
     "@type": "ContactPoint",
     "contactType": "customer support",
-    "email": "hello@alphaa.ai"
+    "email": "hi@agentwinnie.ai"
   }
 }`}</code></pre>
       <p>

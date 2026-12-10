@@ -15,7 +15,7 @@ export type LinkCheck = {
   error?: string
 }
 
-const UA = "AlphaaBot/1.0 (SEO audit; link check; +https://agentwinnie.ai)"
+const UA = "AgentWinnieBot/1.0 (SEO audit; link check; +https://agentwinnie.ai)"
 const MAX_HOPS = 6
 
 /** What a status / network error means for a link. Bot walls (401/403/429/999) are not "broken". */

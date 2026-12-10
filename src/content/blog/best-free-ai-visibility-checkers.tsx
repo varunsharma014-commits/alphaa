@@ -209,7 +209,7 @@ export function Body() {
         you, not of what they find when they search the web live. It is good for spotting a wrong or thin
         description; it will not show whether a page you published last week is being cited. We compare it with our
         own approach in{" "}
-        <Link href="/blog/hubspot-aeo-grader-vs-alphaa">HubSpot AEO Grader vs Agent Winnie</Link>.
+        <Link href="/blog/hubspot-aeo-grader-vs-agent-winnie">HubSpot AEO Grader vs Agent Winnie</Link>.
       </p>
 
       <h2>4. What does Google Search Console show about AI visibility?</h2>

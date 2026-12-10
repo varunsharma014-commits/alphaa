@@ -138,7 +138,7 @@ export function SetupHealth({
 
   return (
     <>
-      <SectionDivider>SETUP — WHAT ALPHAA NEEDS TO WORK FOR YOU</SectionDivider>
+      <SectionDivider>SETUP — WHAT I NEED TO WORK FOR YOU</SectionDivider>
       <DsCard accent={!connected ? "var(--ds-bad)" : "var(--ds-warn)"} style={{ padding: 0, marginBottom: "20px" }}>
         {/* Header with the single primary CTA */}
         <div

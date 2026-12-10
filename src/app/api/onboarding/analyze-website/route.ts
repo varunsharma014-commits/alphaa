@@ -20,7 +20,7 @@ async function fetchPageText(url: string): Promise<string> {
   try {
     const normalized = url.startsWith("http") ? url : `https://${url}`
     const res = await safeFetch(normalized, {
-      headers: { "User-Agent": "AlphaaBot/1.0 (onboarding; +https://agentwinnie.ai)" },
+      headers: { "User-Agent": "AgentWinnieBot/1.0 (onboarding; +https://agentwinnie.ai)" },
       signal: AbortSignal.timeout(8000),
     })
     if (!res.ok) return ""

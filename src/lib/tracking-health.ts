@@ -234,7 +234,7 @@ export async function startTest(user: Pick<User, "id" | "websiteUrl">): Promise<
   return { ok: true, link: u.toString() }
 }
 
-/** GA4 realtime: did the test event (alphaa_test) arrive in the last 30 minutes? */
+/** GA4 realtime: did the test event (winnie_test, or alphaa_test from older WordPress plugins) arrive in the last 30 minutes? */
 async function ga4Realtime(userId: string, measurementId: string): Promise<NonNullable<TestResult["ga4"]>> {
   const integ = await db.integration.findUnique({ where: { userId } })
   if (!integ) return { state: "unknown", why: "Connect Google and I can check this myself. Until then: in Google Analytics, open Reports → Realtime and look for alphaa_test." }
@@ -253,7 +253,7 @@ async function ga4Realtime(userId: string, measurementId: string): Promise<NonNu
       requestBody: {
         dimensions: [{ name: "eventName" }],
         metrics: [{ name: "eventCount" }],
-        dimensionFilter: { filter: { fieldName: "eventName", stringFilter: { matchType: "EXACT", value: "alphaa_test" } } },
+        dimensionFilter: { filter: { fieldName: "eventName", inListFilter: { values: ["winnie_test", "alphaa_test"] } } },
         minuteRanges: [{ startMinutesAgo: 29, endMinutesAgo: 0 }],
       },
     })
@@ -281,7 +281,7 @@ export async function verifyTest(user: Pick<User, "id" | "websiteUrl">): Promise
     if (!t.capi) result.meta = { state: "unknown", why: "Add a Meta Conversions API token and I can confirm Meta got it. Until then: Events Manager → your pixel → Test events." }
     else if (!hit) result.meta = { state: "unknown", why: "The test page didn’t report back, so nothing was sent to Meta." }
     else if (!hit.capi) result.meta = { state: "unknown", why: "Your browser asked not to be tracked, so I didn’t send it to Meta. Try in a normal window." }
-    else if (hit.capi.ok) result.meta = { state: "yes", why: hit.capi.test ? "It’s under Events Manager → Test events." : "It shows in Events Manager as AlphaaTest." }
+    else if (hit.capi.ok) result.meta = { state: "yes", why: hit.capi.test ? "It’s under Events Manager → Test events." : "It shows in Events Manager as WinnieTest." }
     else result.meta = { state: "no", why: hit.capi.error ? `Meta said: ${hit.capi.error}` : "Meta didn’t accept the event." }
   }
   await saveAgentSettings(user.id, { tracking: { ...t, test: { ...t.test, result } } })

@@ -316,7 +316,7 @@ export function Body() {
         keyword stack around it. If your job is reporting across a portfolio of brands, one of the big platforms
         is the right buy. Our wider survey of the category is in{" "}
         <Link href="/blog/best-aeo-tools-2026">best AEO tools in 2026</Link>, and the closest head-to-head on
-        price is <Link href="/blog/profound-vs-peec-ai-vs-alphaa">Profound vs Peec AI vs Agent Winnie</Link>.
+        price is <Link href="/blog/profound-vs-peec-ai-vs-agent-winnie">Profound vs Peec AI vs Agent Winnie</Link>.
       </p>
 
       <h2>How should you choose between them?</h2>

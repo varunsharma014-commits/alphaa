@@ -18,6 +18,10 @@ const nextConfig = {
       { source: '/briefing/billing', destination: '/dashboard/settings/billing', permanent: false },
       { source: '/briefing/preferences', destination: '/dashboard/settings/business', permanent: false },
       { source: '/briefing/account', destination: '/dashboard/settings/account', permanent: false },
+      // Rename to Agent Winnie (2026-12-09): old "alphaa" comparison URLs keep their links and rankings.
+      { source: '/blog/alphaa-vs-:rest', destination: '/blog/agent-winnie-vs-:rest', permanent: true },
+      { source: '/blog/:rest-vs-alphaa', destination: '/blog/:rest-vs-agent-winnie', permanent: true },
+      { source: '/compare/alphaa-vs-:rest', destination: '/compare/agent-winnie-vs-:rest', permanent: true },
     ]
   },
   // Practise what we check for: the same basic security headers the agent's

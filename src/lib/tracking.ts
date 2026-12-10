@@ -277,7 +277,7 @@ export function tagTracking(t: Tracking | undefined): { ga4?: string; pixel?: st
  * CLICK_CAPTURE_JS in lib/roas/rules.ts), nothing about the visitor, so Agent Winnie can see events fire, and so the Meta Conversions API can
  * send the same event server-side with the same event id (Meta dedupes the pair).
  * ?alphaa_test=<token> on any page fires one test event under its own name (GA4 alphaa_test, Pixel
- * custom AlphaaTest), never a lead or conversion (lib/tracking-health.ts).
+ * custom WinnieTest), never a lead or conversion (lib/tracking-health.ts).
  * Needs id and origin from the enclosing tag.js closure.
  */
 export const TAG_TRACKING_JS = `
@@ -313,12 +313,12 @@ export const TAG_TRACKING_JS = `
         try { if (window.fbq && (t.pixel || t.m) && !gpc) window.fbq('track', lead ? 'Lead' : 'Contact', { method: method }, { eventID: eid }); } catch (e) {}
         beacon(method, eid);
       };
-      // Self-test: its own event names (GA4 alphaa_test, Pixel custom AlphaaTest), so it never counts as a lead or conversion.
+      // Self-test: its own event names (GA4 winnie_test, Pixel custom WinnieTest), so it never counts as a lead or conversion.
       var tok = (location.search.match(/[?&]alphaa_test=([A-Za-z0-9._-]{8,80})/) || [])[1];
       if (tok) setTimeout(function () {
         var eid = 'a' + Date.now().toString(36) + Math.random().toString(36).slice(2, 8);
-        try { if (window.gtag && (t.ga4 || t.g)) window.gtag('event', 'alphaa_test', { debug_mode: true }); } catch (e) {}
-        try { if (window.fbq && (t.pixel || t.m) && !gpc) window.fbq('trackCustom', 'AlphaaTest', {}, { eventID: eid }); } catch (e) {}
+        try { if (window.gtag && (t.ga4 || t.g)) window.gtag('event', 'winnie_test', { debug_mode: true }); } catch (e) {}
+        try { if (window.fbq && (t.pixel || t.m) && !gpc) window.fbq('trackCustom', 'WinnieTest', {}, { eventID: eid }); } catch (e) {}
         beacon('test', eid, tok);
       }, 2500);
       if (!t.events) return;

@@ -43,7 +43,7 @@ export type CrawlOutput = {
 }
 
 const STANDARD_SCHEMA_TYPES = ["LocalBusiness", "WebSite", "BreadcrumbList", "FAQPage", "Article"]
-const USER_AGENT = "AlphaaBot/1.0 (SEO audit; +https://agentwinnie.ai)"
+const USER_AGENT = "AgentWinnieBot/1.0 (SEO audit; +https://agentwinnie.ai)"
 const FETCH_TIMEOUT_MS = 5000
 
 interface PageData {
@@ -599,7 +599,7 @@ export type CrawlOptions = {
   checkLinks?: boolean
   /** Time budget for the extra link checks, ms (default 20s). */
   linkBudgetMs?: number
-  /** Unattended runs (the weekly site check): skip pages robots.txt closes to AlphaaBot (or *). */
+  /** Unattended runs (the weekly site check): skip pages robots.txt closes to AgentWinnieBot or the old AlphaaBot (or *). */
   respectRobots?: boolean
   /** Pause between page fetches, ms (default 0). The weekly check waits a little between pages. */
   pageGapMs?: number

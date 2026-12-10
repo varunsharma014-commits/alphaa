@@ -41,7 +41,7 @@ const ALPHAA_DOES =
 export const COMPARES: Compare[] = [
   // ─── Category 1: the old way of doing things ───────────────────────────
   {
-    slug: "alphaa-vs-seo-agency",
+    slug: "agent-winnie-vs-seo-agency",
     kind: "alternative",
     label: "Agent Winnie vs. SEO agencies",
     left: "SEO agency",
@@ -128,11 +128,11 @@ export const COMPARES: Compare[] = [
     sources: [
       { label: "Ahrefs: SEO pricing survey of 439 providers", url: "https://ahrefs.com/blog/seo-pricing/" },
     ],
-    deepDive: "alphaa-vs-seo-agencies",
+    deepDive: "agent-winnie-vs-seo-agencies",
     priceBlock: true,
   },
   {
-    slug: "alphaa-vs-freelance-seo",
+    slug: "agent-winnie-vs-freelance-seo",
     kind: "alternative",
     label: "Agent Winnie vs. freelance SEOs",
     left: "Freelance SEO",
@@ -595,7 +595,7 @@ export const COMPARES: Compare[] = [
 
   // ─── Category 4: competitor tools ─────────────────────────────────────
   {
-    slug: "alphaa-vs-semrush",
+    slug: "agent-winnie-vs-semrush",
     kind: "tool",
     label: "Agent Winnie vs. Semrush",
     left: "Semrush",
@@ -670,7 +670,7 @@ export const COMPARES: Compare[] = [
     deepDive: "best-aeo-tools-2026",
   },
   {
-    slug: "alphaa-vs-ahrefs",
+    slug: "agent-winnie-vs-ahrefs",
     kind: "tool",
     label: "Agent Winnie vs. Ahrefs",
     left: "Ahrefs",
@@ -740,7 +740,7 @@ export const COMPARES: Compare[] = [
     deepDive: "do-backlinks-matter-for-ai-search",
   },
   {
-    slug: "alphaa-vs-yext",
+    slug: "agent-winnie-vs-yext",
     kind: "tool",
     label: "Agent Winnie vs. Yext",
     left: "Yext",
@@ -797,10 +797,10 @@ export const COMPARES: Compare[] = [
       { label: "Yext Scout", url: "https://www.yext.com/platform/scout" },
       { label: "Yext pricing FAQ", url: "https://www.yext.com/knowledge-center/yext-faq" },
     ],
-    deepDive: "alphaa-vs-yext",
+    deepDive: "agent-winnie-vs-yext",
   },
   {
-    slug: "alphaa-vs-brightlocal",
+    slug: "agent-winnie-vs-brightlocal",
     kind: "tool",
     label: "Agent Winnie vs. BrightLocal",
     left: "BrightLocal",
@@ -849,10 +849,10 @@ export const COMPARES: Compare[] = [
       { label: "BrightLocal pricing", url: "https://www.brightlocal.com/pricing/" },
       { label: "BrightLocal: AI Insights", url: "https://www.brightlocal.com/blog/introducing-ai-insights/" },
     ],
-    deepDive: "alphaa-vs-brightlocal",
+    deepDive: "agent-winnie-vs-brightlocal",
   },
   {
-    slug: "alphaa-vs-whitespark",
+    slug: "agent-winnie-vs-whitespark",
     kind: "tool",
     label: "Agent Winnie vs. Whitespark",
     left: "Whitespark",

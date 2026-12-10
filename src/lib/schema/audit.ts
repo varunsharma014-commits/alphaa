@@ -13,7 +13,7 @@ import { factMismatches, flattenJsonLd, PRODUCT_TYPES, validateBlocks, type Bran
 import { productLdFromShopify } from "@/lib/schema/build"
 
 export const SCHEMA_AUDIT = "schema_audit"
-const UA = "AlphaaBot/1.0 (SEO audit; +https://agentwinnie.ai)"
+const UA = "AgentWinnieBot/1.0 (SEO audit; +https://agentwinnie.ai)"
 const MAX_PAGES = 8
 
 export type PageAudit = {

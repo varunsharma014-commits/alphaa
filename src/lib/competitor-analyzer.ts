@@ -42,7 +42,7 @@ export function siteNameFor(html: string, url: string): string | null {
 async function siteName(url: string): Promise<string | null> {
   try {
     const { safeFetch } = await import("@/lib/safe-fetch")
-    const r = await safeFetch(url, { headers: { "User-Agent": "AlphaaBot/1.0 (SEO audit; +https://agentwinnie.ai)" }, signal: AbortSignal.timeout(6000) })
+    const r = await safeFetch(url, { headers: { "User-Agent": "AgentWinnieBot/1.0 (SEO audit; +https://agentwinnie.ai)" }, signal: AbortSignal.timeout(6000) })
     if (!r.ok) return null
     return siteNameFor((await r.text()).slice(0, 200_000), url)
   } catch { return null }

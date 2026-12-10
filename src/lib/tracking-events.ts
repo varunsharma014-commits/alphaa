@@ -107,13 +107,13 @@ export function testSince(days: EventDay[], since: string): EventDay["lastTest"]
 }
 
 // ── Meta Conversions API ──────────────────────────────────────────────────────────────────────
-const META_NAME: Record<EventKind, string> = { phone: "Contact", email: "Contact", form: "Lead", hubspot: "Lead", typeform: "Lead", calendly: "Lead", test: "AlphaaTest" }
+const META_NAME: Record<EventKind, string> = { phone: "Contact", email: "Contact", form: "Lead", hubspot: "Lead", typeform: "Lead", calendly: "Lead", test: "WinnieTest" }
 
 /**
  * Send one event the browser also sent (same event_id, so Meta keeps one). We only have the
  * visitor's IP and browser string (Meta needs one identifier for website events); nothing is
  * hashed because we hold no email or phone. The self-test never sends a real conversion: with the
- * owner's Test Events code it's a Lead that only shows under Test events, otherwise a custom AlphaaTest.
+ * owner's Test Events code it's a Lead that only shows under Test events, otherwise a custom WinnieTest.
  */
 export async function sendCapi(t: Tracking, ev: { kind: EventKind; eid: string; url?: string; ip?: string | null; ua?: string | null; fbc?: string | null }): Promise<CapiResult | null> {
   if (!t.capi?.token || !t.capi.pixel) return null

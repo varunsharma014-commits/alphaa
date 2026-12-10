@@ -152,7 +152,7 @@ ${codeBox(code)}
 <p style="margin:0">Any questions? Reply to this email. Your reply goes straight to ${esc(replyTo)}.</p>
 <p style="margin:16px 0 0;color:#6e6e73">Thank you,<br>Agent Winnie (on behalf of ${esc(biz)})</p>`
   const plain = (h: string) => h.replace(/&lt;/g, "<").replace(/&gt;/g, ">").replace(/&amp;/g, "&").replace(/&quot;/g, '"')
-  const text = `Hi,\n\n${opener} It is ready to paste and should only take a few minutes.\n\nWHAT IT IS\n${plain(what)}\n\nWHY IT MATTERS\n${plain(reason)}\n\nWHERE IT GOES\n${plain(where)}\n\n${code}\n\nTO CHECK IT\n${plain(check)}\n\nAny questions? Reply to this email. Your reply goes straight to ${replyTo}.\n\nThank you,\nAlphaa (on behalf of ${biz})`
+  const text = `Hi,\n\n${opener} It is ready to paste and should only take a few minutes.\n\nWHAT IT IS\n${plain(what)}\n\nWHY IT MATTERS\n${plain(reason)}\n\nWHERE IT GOES\n${plain(where)}\n\n${code}\n\nTO CHECK IT\n${plain(check)}\n\nAny questions? Reply to this email. Your reply goes straight to ${replyTo}.\n\nThank you,\nWinnie at Agent Winnie (on behalf of ${biz})`
   // One subject for every update type (owner's 2026-10 copy).
   const subject = `${bizKnown || "Our business"}: Website update request.`
   return {

@@ -1,11 +1,11 @@
 // Reads real pages for the content pipeline (gap analysis + briefs): a site's sitemap, one
 // article's title / headings / word count / words, with robots.txt respected for our crawler
-// (AlphaaBot, same user agent as lib/crawler.ts), size and time caps, and SSRF-safe fetches
+// (AgentWinnieBot, same user agent as lib/crawler.ts), size and time caps, and SSRF-safe fetches
 // (lib/safe-fetch.ts). Best effort: a page we may not or cannot read is skipped, never guessed.
 import { safeFetch } from "@/lib/safe-fetch"
 
-export const READER_UA = "AlphaaBot/1.0 (SEO audit; +https://agentwinnie.ai)"
-const AGENT = "alphaabot"
+export const READER_UA = "AgentWinnieBot/1.0 (SEO audit; +https://agentwinnie.ai)"
+const AGENT = "agentwinniebot"
 const PAGE_BYTES = 800_000
 const SITEMAP_BYTES = 3_000_000
 
@@ -36,8 +36,15 @@ export function parseRobotsTxt(txt: string): RobotsGroup[] {
 
 const ruleRe = (p: string) => new RegExp(`^${p.replace(/[.+?^${}()|[\]\\]/g, "\\$&").replace(/\*/g, ".*").replace(/\\\$$/, "$")}`)
 
-/** Google's rules: our own group (else *), the longest matching path wins, a tie goes to Allow. */
-export function robotsAllows(groups: RobotsGroup[], path: string, agent = AGENT): boolean {
+/** Google's rules: our own group (else *), the longest matching path wins, a tie goes to Allow.
+ *  Without an agent: allowed only if both our name and the old one ("alphaabot", before the
+ *  2026-12-09 rename) are allowed, so a site that blocked the old name stays blocked. */
+export function robotsAllows(groups: RobotsGroup[], path: string, agent?: string): boolean {
+  if (!agent) return allowsFor(groups, path, AGENT) && allowsFor(groups, path, "alphaabot")
+  return allowsFor(groups, path, agent)
+}
+
+function allowsFor(groups: RobotsGroup[], path: string, agent: string): boolean {
   const a = agent.toLowerCase()
   const g = groups.find((x) => x.agents.some((n) => n !== "*" && a.includes(n))) ?? groups.find((x) => x.agents.includes("*"))
   if (!g) return true

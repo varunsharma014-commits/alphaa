@@ -219,7 +219,7 @@ export function Body() {
         </a>{" "}
         for tracking several client brands. Its site says it is trusted by more than 3,000 brands and agencies.
         We compared it with a heavier enterprise option in{" "}
-        <Link href="/blog/profound-vs-peec-ai-vs-alphaa">Profound vs Peec AI vs Agent Winnie</Link>.
+        <Link href="/blog/profound-vs-peec-ai-vs-agent-winnie">Profound vs Peec AI vs Agent Winnie</Link>.
       </p>
 
       <h2>What does neither tool do?</h2>
