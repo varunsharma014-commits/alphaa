@@ -11,7 +11,7 @@
 // interval }, lookup keys alphaa_extra_ad_account_<monthly|yearly>_2026_11. Checkout adds it as a
 // second line item with a quantity (lib/stripe.ts isAdAccountAddon keeps it out of planFromPrice).
 //
-// Usage credits (2026-11-27): product "Alphaa credits" (metadata alphaa_credits_product: "1"), one-time
+// Usage credits (2026-11-27): product "Agent Winnie credits" (metadata alphaa_credits_product: "1"), one-time
 // prices 50 credits $25, 120 $50, 300 $100 (+ EUR/GBP/AED from CREDIT_PACKS in src/lib/credit-rules.ts),
 // lookup keys alphaa_credits_<n>_2026_11, metadata { alphaa_credits: "<n>" }. Checkout mode=payment.
 //
@@ -28,9 +28,9 @@ const stripe = new Stripe(process.env.STRIPE_SECRET_KEY)
 const PLAN_STAMP = "2026_12" // lookup key suffix + nickname of the plan prices
 const OLD_STAMP = "2026_11" // the add-on and the credit packs did not change: their 2026-11 prices are reused
 const PLANS = {
-  starter: { product: "Alphaa Starter", monthly: 299, yearly: 3050, local: { eur: 299, gbp: 239, aed: 1109 } },
-  pro: { product: "Alphaa Pro", monthly: 599, yearly: 6110, local: { eur: 599, gbp: 479, aed: 2219 } },
-  growth: { product: "Alphaa Growth", monthly: 999, yearly: 10190, local: { eur: 999, gbp: 799, aed: 3699 } },
+  starter: { product: "Agent Winnie Starter", monthly: 299, yearly: 3050, local: { eur: 299, gbp: 239, aed: 1109 } },
+  pro: { product: "Agent Winnie Pro", monthly: 599, yearly: 6110, local: { eur: 599, gbp: 479, aed: 2219 } },
+  growth: { product: "Agent Winnie Growth", monthly: 999, yearly: 10190, local: { eur: 999, gbp: 799, aed: 3699 } },
 }
 
 // Keep in sync with EXTRA_AD_ACCOUNT_PRICE (src/lib/constants.ts) and EXTRA_AD_ACCOUNT_AMOUNTS (prices.ts).
@@ -101,7 +101,7 @@ async function ensureCreditPrice(pack, product) {
     currency: "usd",
     unit_amount: pack.usd * 100,
     lookup_key,
-    nickname: `Alphaa credits: ${pack.credits} (2026-11)`,
+    nickname: `Agent Winnie credits: ${pack.credits} (2026-11)`,
     metadata: { alphaa_credits: String(pack.credits) },
     currency_options: Object.fromEntries(Object.entries(pack.local).map(([c, n]) => [c, { unit_amount: n * 100 }])),
   })
@@ -110,7 +110,7 @@ async function ensureCreditPrice(pack, product) {
 }
 
 {
-  const product = await productId("Alphaa credits", { alphaa_credits_product: "1" })
+  const product = await productId("Agent Winnie credits", { alphaa_credits_product: "1" })
   for (const pack of CREDIT_PACKS) out[`STRIPE_CREDITS_${pack.credits}_PRICE_ID`] = await ensureCreditPrice(pack, product)
 }
 for (const [addon, c] of Object.entries(ADDONS)) {
