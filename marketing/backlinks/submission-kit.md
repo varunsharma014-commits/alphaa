@@ -171,7 +171,7 @@ How it works: https://alphaa.app/how-it-works
 Support:      hi@alphaa.app
 LinkedIn:     https://www.linkedin.com/company/135966599/
 Facebook:     https://www.facebook.com/61592044887737
-Medium:       https://medium.com/@alphaaaiagent
+Medium:       https://medium.com/@agentwinnie
 X:            none yet (leave blank)
 (Do not link /case-studies until it's rebuilt with real data.)
 

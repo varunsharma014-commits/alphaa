@@ -59,7 +59,7 @@ const orgSchema = {
   logo: "https://agentwinnie.ai/logo.png",
   address: { "@type": "PostalAddress", streetAddress: "1000 Innovation Drive, Suite 500", addressLocality: "Kanata", addressRegion: "ON", postalCode: "K2K 3E7", addressCountry: "CA" },
   areaServed: ["US", "CA", "GB", "DE", "FR", "IT", "AE"],
-  sameAs: ["https://www.linkedin.com/company/135966599/", "https://www.facebook.com/61592044887737", "https://www.instagram.com/agentwinnieai/", "https://medium.com/@alphaaaiagent"],
+  sameAs: ["https://www.linkedin.com/company/135966599/", "https://www.facebook.com/61592044887737", "https://www.instagram.com/agentwinnieai/", "https://medium.com/@agentwinnie"],
 }
 
 const websiteSchema = {
