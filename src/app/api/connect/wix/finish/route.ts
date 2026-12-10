@@ -71,7 +71,7 @@ async function finish(req: NextRequest, tapped: boolean) {
     return res
   } catch (e) {
     console.error("[wix finish]", e instanceof Error ? e.message : e)
-    return done(`/dashboard?ask=site&connect_error=${encodeURIComponent("I couldn’t finish connecting your Wix site. Open Alphaa from your Wix dashboard (Apps) to try again.")}`)
+    return done(`/dashboard?ask=site&connect_error=${encodeURIComponent("I couldn’t finish connecting your Wix site. Open Agent Winnie from your Wix dashboard (Apps) to try again.")}`)
   }
 }
 

@@ -75,7 +75,7 @@ export function wixErrorMessage(status: number, data: unknown): string {
   const said = d.details?.applicationError?.description || d.message || ""
   if (said) console.error(`[Wix] ${status}:`, String(said).slice(0, 500)) // server log only (lib/errors.ts rule)
   return status === 401 || status === 403
-    ? "Wix refused the request. Alphaa may have been removed from the site or is missing a permission. Reconnect Wix."
+    ? "Wix refused the request. Agent Winnie may have been removed from the site or is missing a permission. Reconnect Wix."
     : status === 404
       ? "Wix couldn’t find that item. It may have been deleted in Wix."
       : status === 428
@@ -272,7 +272,7 @@ export async function wixSetup(
     if (!memberId) {
       return {
         error:
-          "Wix needs a blog author for Alphaa’s posts, and we couldn’t find your member profile. Make sure the Wix Blog is added to your site, publish one post from your Wix dashboard, then connect again.",
+          "Wix needs a blog author for Agent Winnie’s posts, and we couldn’t find your member profile. Make sure the Wix Blog is added to your site, publish one post from your Wix dashboard, then connect again.",
       }
     }
     const instanceId = tokens.instanceId || inst.instance?.instanceId

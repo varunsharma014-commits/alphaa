@@ -25,11 +25,11 @@ const esc = (s: string) => s.replace(/[&<>"']/g, (c) => ({ "&": "&amp;", "<": "&
 
 /** Signed-out owners (installs from the Marketplace) have no dashboard to land in: a plain page. */
 function page(title: string, msg: string): NextResponse {
-  const html = `<!doctype html><html lang="en"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1"><meta name="robots" content="noindex"><title>${esc(title)} · Alphaa</title>
+  const html = `<!doctype html><html lang="en"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1"><meta name="robots" content="noindex"><title>${esc(title)} · Agent Winnie</title>
 <style>body{margin:0;font-family:system-ui,-apple-system,"Segoe UI",sans-serif;background:#faf8f5;color:#111114;display:grid;place-items:center;min-height:100vh;padding:16px;box-sizing:border-box}
 main{max-width:440px;background:#fff;border:1px solid #ece7e0;border-radius:20px;padding:32px}h1{font-size:22px;margin:0 0 10px}p{line-height:1.5;color:#45454d;margin:0 0 22px}
 a{display:inline-block;border-radius:999px;padding:11px 18px;font-weight:600;text-decoration:none;margin:0 8px 8px 0}.p{background:#111114;color:#fff}.g{border:1px solid #d9d3ca;color:#111114}</style></head>
-<body><main><h1>${esc(title)}</h1><p>${esc(msg)}</p><a class="p" href="/api/connect/webflow/start">Try again</a><a class="g" href="/">Back to alphaa.app</a></main></body></html>`
+<body><main><h1>${esc(title)}</h1><p>${esc(msg)}</p><a class="p" href="/api/connect/webflow/start">Try again</a><a class="g" href="/">Back to agentwinnie.ai</a></main></body></html>`
   return clearState(new NextResponse(html, { status: 200, headers: { "Content-Type": "text/html; charset=utf-8", "Cache-Control": "no-store" } }))
 }
 
@@ -47,7 +47,7 @@ export async function GET(request: NextRequest) {
   const fail = (msg: string) => (user ? back({ connect_error: msg }, ret) : page("Webflow isn’t connected", msg))
 
   if (oauthError) {
-    if (oauthError === "access_denied") return fail("You cancelled the Webflow connection, so nothing was connected and Alphaa has no access to your site.")
+    if (oauthError === "access_denied") return fail("You cancelled the Webflow connection, so nothing was connected and Agent Winnie has no access to your site.")
     // What Webflow said stays in the server log (lib/errors.ts rule).
     console.error("[Webflow Callback] authorization error:", oauthError.slice(0, 80), (sp.get("error_description") || "").slice(0, 300))
     return fail("Webflow didn’t finish the connection, so nothing was connected. Try connecting again.")

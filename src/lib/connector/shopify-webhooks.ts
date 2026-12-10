@@ -31,7 +31,7 @@ export async function handleShopifyWebhook(req: Request, expected: ShopifyTopic 
 
   if ((topic === "app/uninstalled" || topic === "shop/redact") && isShopDomain(shop)) {
     try {
-      const reason = topic === "app/uninstalled" ? "the Alphaa app was uninstalled in Shopify" : "Shopify asked us to erase the store's data"
+      const reason = topic === "app/uninstalled" ? "the Agent Winnie app was uninstalled in Shopify" : "Shopify asked us to erase the store's data"
       await clearShopifyPaid(shop, reason) // uninstalling cancels the Managed Pricing plan
       await clearShopifyShop(shop, reason)
       // shop/redact also erases the store marker and what the install copied from the store

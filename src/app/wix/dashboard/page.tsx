@@ -17,7 +17,7 @@ import { WixRefresh } from "./WixRefresh"
 // and Wix's own plan page (Wix Billing). Nothing here publishes, charges or changes a setting.
 
 export const dynamic = "force-dynamic"
-export const metadata: Metadata = { title: "Alphaa", robots: { index: false, follow: false } }
+export const metadata: Metadata = { title: "Agent Winnie", robots: { index: false, follow: false } }
 
 const APP = (process.env.NEXT_PUBLIC_APP_URL || "https://alphaa.app").replace(/\/$/, "")
 const btn = "inline-block rounded-full bg-[#0071e3] px-5 py-2.5 text-[15px] font-medium text-white"
@@ -33,7 +33,7 @@ function Shell({ children }: { children: React.ReactNode }) {
         <p className="mb-6 text-[15px] font-semibold tracking-tight">alphaa</p>
         {children}
         <p className="mt-10 text-[13px] text-neutral-500">
-          Questions? Write to <a className="underline" href="mailto:hi@alphaa.app">hi@alphaa.app</a>.{" "}
+          Questions? Write to <a className="underline" href="mailto:hi@agentwinnie.ai">hi@agentwinnie.ai</a>.{" "}
           <a className="underline" href={`${APP}/privacy`} target="_blank" rel="noopener noreferrer">Privacy</a>{" · "}
           <a className="underline" href={`${APP}/terms`} target="_blank" rel="noopener noreferrer">Terms</a>
         </p>
@@ -58,10 +58,10 @@ export default async function WixDashboardPage({ searchParams }: { searchParams:
         <h1 className="mb-3 text-2xl font-semibold">Open this page from your Wix dashboard.</h1>
         <p className="text-neutral-600">
           {check.why === "expired"
-            ? "This page has been open for a while, so I can’t tell which Wix site it belongs to any more. Reload it from your Wix dashboard (Apps → Manage apps → Alphaa)."
+            ? "This page has been open for a while, so I can’t tell which Wix site it belongs to any more. Reload it from your Wix dashboard (Apps → Manage apps → Agent Winnie)."
             : check.why === "anonymous"
-              ? "Only the site’s owner and the people who work on it in Wix can see this page. Sign in to Wix and open Alphaa from the site’s dashboard."
-              : "I couldn’t confirm which Wix site this is, so I’m showing nothing. Open Alphaa from your Wix dashboard (Apps → Manage apps → Alphaa)."}
+              ? "Only the site’s owner and the people who work on it in Wix can see this page. Sign in to Wix and open Agent Winnie from the site’s dashboard."
+              : "I couldn’t confirm which Wix site this is, so I’m showing nothing. Open Agent Winnie from your Wix dashboard (Apps → Manage apps → Agent Winnie)."}
         </p>
       </Shell>
     )
@@ -93,9 +93,9 @@ export default async function WixDashboardPage({ searchParams }: { searchParams:
     const link = `${APP}/api/connect/wix/link?t=${encodeURIComponent(signWixLink({ instanceId, wixUid: uid }))}`
     return (
       <Shell>
-        <h1 className="mb-3 text-2xl font-semibold">You’ve added Alphaa. One step left.</h1>
+        <h1 className="mb-3 text-2xl font-semibold">You’ve added Agent Winnie. One step left.</h1>
         <p className="text-neutral-600">
-          I’m an AI agent that gets your business named by ChatGPT, Gemini, Claude and Perplexity. Create your Alphaa login (or sign in) and I’ll link it to this Wix site. It opens in a new tab and takes about a minute.
+          I’m an AI agent that gets your business named by ChatGPT, Gemini, Claude and Perplexity. Create your Agent Winnie login (or sign in) and I’ll link it to this Wix site. It opens in a new tab and takes about a minute.
         </p>
         <p className="mt-5 flex flex-wrap items-center gap-4">
           <a className={btn} href={link} target="_blank" rel="noopener noreferrer">Finish setting up</a>
@@ -141,7 +141,7 @@ export default async function WixDashboardPage({ searchParams }: { searchParams:
       )}
 
       <p className="mt-5 flex flex-wrap items-center gap-3">
-        <a className={btn} href={`${APP}/dashboard`} target="_blank" rel="noopener noreferrer">Open Alphaa</a>
+        <a className={btn} href={`${APP}/dashboard`} target="_blank" rel="noopener noreferrer">Open Agent Winnie</a>
         {owner && <a className={btn2} href={upgrade} target="_blank" rel="noopener noreferrer">{paid ? "Change plan" : "See plans"}</a>}
       </p>
 
@@ -149,7 +149,7 @@ export default async function WixDashboardPage({ searchParams }: { searchParams:
         <div className={card}>
           <p className="mb-1 text-[13px] text-neutral-500">Your plan</p>
           {!owner ? (
-            <p className="text-[15px] text-neutral-700">Only the site owner sees the plan. Ask them to open Alphaa here.</p>
+            <p className="text-[15px] text-neutral-700">Only the site owner sees the plan. Ask them to open Agent Winnie here.</p>
           ) : paid ? (
             <>
               <p className="text-xl font-semibold">{planName}</p>
@@ -181,7 +181,7 @@ export default async function WixDashboardPage({ searchParams }: { searchParams:
             </>
           ) : (
             <p className="text-[15px] text-neutral-700">
-              {paid ? "Nothing published yet. Your first posts are being written. You’ll find them in Alphaa, waiting for your OK." : "Nothing published yet. I write your first posts once a plan is on."}
+              {paid ? "Nothing published yet. Your first posts are being written. You’ll find them in Agent Winnie, waiting for your OK." : "Nothing published yet. I write your first posts once a plan is on."}
             </p>
           )}
         </div>
@@ -192,7 +192,7 @@ export default async function WixDashboardPage({ searchParams }: { searchParams:
         <ul className="list-disc space-y-1.5 pl-5 text-[15px] leading-relaxed text-neutral-700">
           {(paid ? features.slice(0, 8) : WHAT_I_DO).map((t) => <li key={t}>{t}</li>)}
         </ul>
-        <p className="mt-4 text-[14px] text-neutral-500">Drafts, approvals, reports and settings are in Alphaa. It opens in a new tab.</p>
+        <p className="mt-4 text-[14px] text-neutral-500">Drafts, approvals, reports and settings are in Agent Winnie. It opens in a new tab.</p>
       </div>
     </Shell>
   )

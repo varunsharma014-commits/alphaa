@@ -84,7 +84,7 @@ export async function applyWixPlan(user: BillingUser, instanceId: string, info: 
   const now = wixPlanNow(info)
   const markedHere = wixBilledInstance(user) === instanceId
   if (!now) {
-    if (markedHere) await clearWixPaidUser(user.id, instanceId, "Wix reports no paid Alphaa plan")
+    if (markedHere) await clearWixPaidUser(user.id, instanceId, "Wix reports no paid Agent Winnie plan")
     return false
   }
   if (hasStripePlan(user) || isPausedPlan(user)) return false // already paying us through Stripe

@@ -74,7 +74,7 @@ export async function siteForWix(ownerClerk: string, active: Row, instanceId: st
   return { id: site.id, created: true }
 }
 
-export const WIX_OTHER_LOGIN = "This Wix site is already linked to a different Alphaa login. Sign in with that login, or write to hi@alphaa.app and I’ll help you move it."
+export const WIX_OTHER_LOGIN = "This Wix site is already linked to a different Agent Winnie login. Sign in with that login, or write to hi@agentwinnie.ai and I’ll help you move it."
 
 type AttachUser = NonNullable<Awaited<ReturnType<typeof db.user.findUnique>>>
 export type WixAttachResult =
@@ -88,7 +88,7 @@ export type WixAttachResult =
  * publish yet (not published, or no blog author); the Wix dashboard page tries again on each visit.
  */
 export async function attachWix(user: AttachUser, instanceId: string): Promise<WixAttachResult> {
-  if (!isInstanceId(instanceId)) return { ok: false, error: "Wix didn’t say which site this is, so nothing changed. Open Alphaa from your Wix dashboard to try again." }
+  if (!isInstanceId(instanceId)) return { ok: false, error: "Wix didn’t say which site this is, so nothing changed. Open Agent Winnie from your Wix dashboard to try again." }
   // One Wix site = one Alphaa website. A site linked to someone else's login is never taken over.
   const linked = await wixLinkedRow(instanceId)
   if (linked && linked.owner !== ownerClerkId(user.clerkId)) return { ok: false, error: WIX_OTHER_LOGIN }
@@ -101,7 +101,7 @@ export async function attachWix(user: AttachUser, instanceId: string): Promise<W
     info = await wixAppInstance(instanceId)
   } catch (e) {
     console.error("[wix attach] read install", e instanceof Error ? e.message : e)
-    return { ok: false, error: "I couldn’t read that Wix site, so nothing changed. Open Alphaa from your Wix dashboard (Apps → Manage apps) to try again." }
+    return { ok: false, error: "I couldn’t read that Wix site, so nothing changed. Open Agent Winnie from your Wix dashboard (Apps → Manage apps) to try again." }
   }
 
   // First thing: this row belongs to a Wix site, whatever happens next. A site that isn't ready
@@ -155,7 +155,7 @@ export async function wixRemoved(instanceId: string): Promise<{ disconnected: nu
     const { dropped } = afterWixRemoved(r.settings, instanceId)
     if (!dropped) continue
     await saveAgentSettings(r.userId, { site: undefined, wixInstance: instanceId })
-    await db.mockActivity.create({ data: { userId: r.userId, type: "site_disconnected", title: "Alphaa was removed from your Wix site, so I disconnected it", metadata: { platform: "wix", instanceId, reason: "app removed" } } })
+    await db.mockActivity.create({ data: { userId: r.userId, type: "site_disconnected", title: "Agent Winnie was removed from your Wix site, so I disconnected it", metadata: { platform: "wix", instanceId, reason: "app removed" } } })
     disconnected++
   }
   const unpaid = await clearWixPaid(instanceId, "app removed from the Wix site")

@@ -220,7 +220,7 @@ async function gql<T>(shop: string, token: string, query: string, variables: Rec
   } catch {
     throw new Error("Shopify didn't answer in time. Please try again.")
   }
-  if (res.status === 401 || res.status === 403) throw new Error("Shopify rejected Alphaa's access. Please reconnect your store (the app may have been uninstalled).")
+  if (res.status === 401 || res.status === 403) throw new Error("Shopify rejected Agent Winnie's access. Please reconnect your store (the app may have been uninstalled).")
   if (res.status === 402) throw new Error("This Shopify store is frozen or unpaid, so Shopify won't accept changes right now.")
   if (res.status === 429) throw new Error("Shopify is rate-limiting requests. Please try again in a minute.")
   const data = (await res.json().catch(() => ({}))) as { data?: T; errors?: { message: string }[] | string }
@@ -450,7 +450,7 @@ export const shopify: SiteConnector = {
         title: input.title,
         body: input.html,
         isPublished: true,
-        author: { name: conn.config.author || "Alphaa" },
+        author: { name: conn.config.author || "Agent Winnie" },
       }
       if (input.excerpt) article.summary = input.excerpt
       if (input.slug) article.handle = input.slug
@@ -538,7 +538,7 @@ export const shopify: SiteConnector = {
       return {
         id: "",
         url: input.url,
-        note: "Alphaa can only change SEO titles on Shopify pages and blog posts. For this address, edit the Search engine listing in Shopify admin.",
+        note: "Agent Winnie can only change SEO titles on Shopify pages and blog posts. For this address, edit the Search engine listing in Shopify admin.",
       }
     }
 

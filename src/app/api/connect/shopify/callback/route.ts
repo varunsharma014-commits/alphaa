@@ -22,13 +22,13 @@ export async function GET(req: NextRequest) {
   const q = req.nextUrl.searchParams
   if (q.get("error")) {
     console.error("[shopify callback] Shopify answered", q.get("error"), q.get("error_description"))
-    return fail("Shopify didn’t approve the connection, so nothing changed. Open Alphaa from your Shopify admin to try again.")
+    return fail("Shopify didn’t approve the connection, so nothing changed. Open Agent Winnie from your Shopify admin to try again.")
   }
   if (!platformAvailability().shopify) return back({ connect: "shopify-unavailable" })
 
   const shop = q.get("shop")
   const code = q.get("code")
-  if (!isShopDomain(shop) || !code) return fail("Shopify sent back an incomplete answer. Open Alphaa from your Shopify admin to try again.")
+  if (!isShopDomain(shop) || !code) return fail("Shopify sent back an incomplete answer. Open Agent Winnie from your Shopify admin to try again.")
   if (!verifyShopifyHmac(q)) return fail("I couldn’t confirm that answer came from Shopify. Nothing changed. Try connecting again.")
   // Signed by us, not expired, for this store, and started in this browser. Anything else starts over.
   const state = readShopifyState(q.get("state"), req.cookies.get(SHOPIFY_NONCE_COOKIE)?.value)
@@ -39,7 +39,7 @@ export async function GET(req: NextRequest) {
     tokens = await shopifyExchange(shop, code)
   } catch (e) {
     console.error("[shopify callback] exchange", e instanceof Error ? e.message : e)
-    return fail("I couldn’t finish connecting your Shopify store. Nothing changed. Open Alphaa from your Shopify admin to try again.")
+    return fail("I couldn’t finish connecting your Shopify store. Nothing changed. Open Agent Winnie from your Shopify admin to try again.")
   }
 
   // The website this install was started for, if that login is still the one signed in.
@@ -64,6 +64,6 @@ export async function GET(req: NextRequest) {
     return r.first ? back({ connected: "shopify", payoff: "site" }) : back({}, "/dashboard")
   } catch (e) {
     console.error("[shopify callback]", e instanceof Error ? e.message : e)
-    return fail("I couldn’t finish connecting your Shopify store. Nothing changed. Open Alphaa from your Shopify admin to try again.")
+    return fail("I couldn’t finish connecting your Shopify store. Nothing changed. Open Agent Winnie from your Shopify admin to try again.")
   }
 }

@@ -425,7 +425,7 @@ export async function webflowSetup(
   try {
     const { sites = [] } = await wf<{ sites?: WfSite[] }>(accessToken, "/sites")
     const choice = chooseSite(sites, preferredHost)
-    if (!choice) return { error: "I couldn’t find a Webflow site on that account. Make sure you picked a site when you approved Alphaa." }
+    if (!choice) return { error: "I couldn’t find a Webflow site on that account. Make sure you picked a site when you approved Agent Winnie." }
     const site = choice.site
     const { collections = [] } = await wf<{ collections?: WfCollection[] }>(accessToken, `/sites/${site.id}/collections`)
     if (!collections.length) return { error: `Your Webflow site “${site.displayName ?? site.shortName}” has no CMS collections. Add a Blog collection in Webflow, then connect again.` }
@@ -520,7 +520,7 @@ async function fillRequired(
       }
     }
     if (f.isRequired && fieldData[f.slug] === undefined) {
-      throw new Error(`Your Webflow blog needs “${f.displayName || f.slug}” filled in on every post, and Alphaa can’t choose one for you. Add at least one option for it in Webflow, or make it optional.`)
+      throw new Error(`Your Webflow blog needs “${f.displayName || f.slug}” filled in on every post, and Agent Winnie can’t choose one for you. Add at least one option for it in Webflow, or make it optional.`)
     }
   }
 }

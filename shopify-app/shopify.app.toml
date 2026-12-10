@@ -2,7 +2,7 @@
 # Mirrors the Dev Dashboard settings and adds the webhook subscriptions,
 # which can only be declared here.
 client_id = "44b8e2ff65922ed68243c9e66449d1bf"
-name = "Alphaa"
+name = "Agent Winnie"
 # App handle: used in admin URLs and the Managed Pricing plan page
 # (admin.shopify.com/store/{store}/charges/{handle}/pricing_plans). Must match Railway SHOPIFY_APP_HANDLE.
 handle = "alphaa-ai-agent"

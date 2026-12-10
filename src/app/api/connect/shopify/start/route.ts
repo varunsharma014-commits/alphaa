@@ -27,7 +27,7 @@ export async function GET(req: NextRequest) {
 
   const fromShopify = q.has("hmac")
   // A query that claims to be from Shopify but isn't signed by it is refused, not quietly accepted.
-  if (fromShopify && !verifyShopifyHmac(q)) return new NextResponse("This link wasn’t signed by Shopify. Open Alphaa from your Shopify admin (Apps) and try again.", { status: 400 })
+  if (fromShopify && !verifyShopifyHmac(q)) return new NextResponse("This link wasn’t signed by Shopify. Open Agent Winnie from your Shopify admin (Apps) and try again.", { status: 400 })
 
   const shop = normalizeShop(q.get("shop"))
   const { userId: realClerk } = await realAuth()
@@ -35,9 +35,9 @@ export async function GET(req: NextRequest) {
   if (!fromShopify) {
     // Started inside Alphaa: needs a signed-in owner.
     if (!realClerk) return NextResponse.redirect(new URL(`/login?redirect_url=${encodeURIComponent(req.nextUrl.pathname + req.nextUrl.search)}`, base))
-    if (!shop) return back({ connect_error: "Open Alphaa from your Shopify admin (Apps, then Alphaa) and I’ll connect your store from there." })
+    if (!shop) return back({ connect_error: "Open Agent Winnie from your Shopify admin (Apps, then Agent Winnie) and I’ll connect your store from there." })
   }
-  if (!shop) return new NextResponse("Shopify didn’t say which store this is. Open Alphaa from your Shopify admin (Apps) and try again.", { status: 400 })
+  if (!shop) return new NextResponse("Shopify didn’t say which store this is. Open Agent Winnie from your Shopify admin (Apps) and try again.", { status: 400 })
 
   // Which Alphaa website this store belongs to: the open one, or (opened from Shopify) the store's
   // own website, adding one if the open website is a different business (lib/connector/shopify-sites.ts).

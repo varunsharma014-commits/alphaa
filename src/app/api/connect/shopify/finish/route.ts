@@ -22,7 +22,7 @@ export async function GET(req: NextRequest) {
   }
   const { userId: realClerk } = await realAuth()
   if (!realClerk) return NextResponse.redirect(new URL(pending ? `/signup?redirect_url=${encodeURIComponent(self)}` : "/login", base))
-  if (!pending) return done(`/dashboard?ask=site&connect_error=${encodeURIComponent("That Shopify connection timed out. Open Alphaa from your Shopify admin (Apps) and I’ll connect it again.")}`)
+  if (!pending) return done(`/dashboard?ask=site&connect_error=${encodeURIComponent("That Shopify connection timed out. Open Agent Winnie from your Shopify admin (Apps) and I’ll connect it again.")}`)
 
   // A brand-new sign-up can get here before its account row exists (the Clerk webhook): make it.
   const own = await ensureRow(realClerk)
@@ -46,6 +46,6 @@ export async function GET(req: NextRequest) {
     return res
   } catch (e) {
     console.error("[shopify finish]", e instanceof Error ? e.message : e)
-    return done(`/dashboard?ask=site&connect_error=${encodeURIComponent("I couldn’t finish connecting your Shopify store. Open Alphaa from your Shopify admin (Apps) to try again.")}`)
+    return done(`/dashboard?ask=site&connect_error=${encodeURIComponent("I couldn’t finish connecting your Shopify store. Open Agent Winnie from your Shopify admin (Apps) to try again.")}`)
   }
 }

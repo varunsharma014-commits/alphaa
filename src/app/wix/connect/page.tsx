@@ -33,8 +33,8 @@ export default async function WixConnectPage({ searchParams }: { searchParams: P
     return (
       <Shell>
         <h1 className="text-2xl font-semibold mb-3">That link has timed out.</h1>
-        <p className="text-neutral-600">Nothing was connected. Go back to your Wix dashboard, open Alphaa under Apps, and press “Finish setting up” again. The link works for 30 minutes.</p>
-        <p className="mt-5"><Link href="/dashboard" className="inline-block rounded-full bg-[#0071e3] px-5 py-2.5 text-[15px] font-medium text-white">Open Alphaa</Link></p>
+        <p className="text-neutral-600">Nothing was connected. Go back to your Wix dashboard, open Agent Winnie under Apps, and press “Finish setting up” again. The link works for 30 minutes.</p>
+        <p className="mt-5"><Link href="/dashboard" className="inline-block rounded-full bg-[#0071e3] px-5 py-2.5 text-[15px] font-medium text-white">Open Agent Winnie</Link></p>
       </Shell>
     )
   }
@@ -65,7 +65,7 @@ export default async function WixConnectPage({ searchParams }: { searchParams: P
   return (
     <Shell>
       <p className="text-sm text-neutral-500 mb-2">One last step</p>
-      <h1 className="text-2xl font-semibold mb-3">Connect {siteName ? `“${siteName}”` : "your Wix site"} to Alphaa?</h1>
+      <h1 className="text-2xl font-semibold mb-3">Connect {siteName ? `“${siteName}”` : "your Wix site"} to Agent Winnie?</h1>
       {siteUrl && <p className="text-neutral-600 mb-1">{siteUrl}</p>}
       <p className="text-neutral-600">
         You’re signed in as <strong>{email}</strong>. I’ll link this Wix site to that login as its own business, so nothing I do for another business of yours is mixed in.
@@ -73,7 +73,7 @@ export default async function WixConnectPage({ searchParams }: { searchParams: P
       <ul className="mt-4 list-disc pl-5 text-[15px] leading-relaxed text-neutral-700">
         <li>I write blog posts for this site and publish them to your Wix Blog after your OK.</li>
         <li>Your plan is bought and managed in Wix. You’ll see the plans on the next screen.</li>
-        <li>You can remove Alphaa from your Wix site at any time. Your drafts stay in your account.</li>
+        <li>You can remove Agent Winnie from your Wix site at any time. Your drafts stay in your account.</li>
       </ul>
       <form method="post" action="/api/connect/wix/finish" className="mt-6">
         <button type="submit" className="inline-block rounded-full bg-[#0071e3] px-5 py-2.5 text-[15px] font-medium text-white">Connect this Wix site</button>

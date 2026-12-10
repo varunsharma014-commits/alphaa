@@ -16,14 +16,14 @@ const P = (f) => path.join(here, f)
 for (const d of ["shopify", "webflow", "wix", "icons", "src/html"]) await mkdir(P(d), { recursive: true })
 
 const PILLS = `<div class=pills><span class="pill mk">Social media</span><span class="pill ct">Content</span><span class="pill se">SEO &amp; AI search</span><span class="pill em">Email</span><span class="pill ad">Ads<small>· early access</small></span></div>`
-const LOCK = `<div class=lock><span class=orb></span>alphaa</div>`
+const LOCK = `<div class=lock><span class=orb></span>Agent Winnie</div>`
 const win = (s, url) => `<div class=win><div class=bar><i></i><i></i><i></i><span>${url}</span></div><div class=vp><img src="../shots/${s}.png"></div><span class=exl>EXAMPLE DATA</span></div>`
 const left = (f) => `<div class=l>${LOCK}${f.tag ? `<div class=tag>${f.tag}</div>` : ""}<h1>${f.h}</h1>${f.sub ? `<p class=sub>${f.sub}</p>` : ""}${f.pills ? PILLS : ""}</div>`
 
 const PLANS = `<div class=plans>
-<div class=plan><h3>Starter</h3><div class=pr>$99<small>/month</small></div><span class="badge pill se">AI search</span><ul><li>Weekly checks on ChatGPT, Gemini, Claude and Perplexity</li><li>Wrong facts corrected, website fixes</li><li>2 blog posts a month</li></ul></div>
-<div class="plan rec"><h3>Pro</h3><div class=pr>$499<small>/month</small></div><span class="badge pill em">Everything except ads</span><ul><li>Starter, plus social media posts</li><li>Google Business posts and review replies</li><li>Email to your customers</li><li>4 blog posts a month</li></ul></div>
-<div class=plan><h3>Growth</h3><div class=pr>$799<small>/month</small></div><span class="badge pill ad">Early access</span><ul><li>Pro, plus Google or Meta ads</li><li>Within the monthly limit you set</li></ul></div></div>`
+<div class=plan><h3>Starter</h3><div class=pr>$299<small>/month</small></div><span class="badge pill se">AI search</span><ul><li>Weekly checks on ChatGPT, Gemini, Claude and Perplexity</li><li>Wrong facts corrected, website fixes</li><li>4 blog posts a month</li></ul></div>
+<div class="plan rec"><h3>Pro</h3><div class=pr>$599<small>/month</small></div><span class="badge pill em">Everything except ads</span><ul><li>Starter, plus social media posts</li><li>Google posts and review replies</li><li>Email to your customers</li><li>8 blog posts a month</li></ul></div>
+<div class=plan><h3>Growth</h3><div class=pr>$999<small>/month</small></div><span class="badge pill ad">Early access</span><ul><li>Pro, plus Google or Meta ads (1 ad account)</li><li>Within the monthly limit you set</li></ul></div></div>`
 
 const W = { shopify: [1600, 900, { pad: "90px", gap: "60px", lw: "500px", h: "62px", s: "22px", ww: "1080px", bleed: "130px" }], webflow: [1280, 846, { pad: "60px", gap: "40px", lw: "390px", h: "48px", s: "18px", ww: "880px", bleed: "90px" }], wix: [1600, 1200, { pad: "90px", gap: "56px", lw: "500px", h: "62px", s: "23px", ww: "1080px", bleed: "130px" }] }
 const FRAMES = [
@@ -53,7 +53,7 @@ for (const f of FRAMES) {
   if (ONLY && f.m !== ONLY) continue
   const [w, h, v] = W[f.m]
   const vars = Object.entries(v).map(([k, x]) => `--${k}:${x}`).join(";")
-  const right = f.plans ? PLANS : win(f.shot, "alphaa.app/dashboard")
+  const right = f.plans ? PLANS : win(f.shot, "agentwinnie.ai/dashboard")
   const lw = f.plans ? `--lw:${f.m === "webflow" ? "300px" : "380px"};--bleed:0px` : ""
   const html = `<!doctype html><html><head><meta charset=utf-8><link rel=stylesheet href=../../../../../social/base-color.css><link rel=stylesheet href=../frame.css>
 <style>html,body{width:${w}px;height:${h}px}</style></head><body class="t-${f.tone || "em"}"><div class="f${f.blend ? " blend" : ""}" style="${vars};${lw}">${left(f)}${right}</div></body></html>`
@@ -86,7 +86,7 @@ h2{grid-column:1/-1;font-size:24px;font-weight:800;margin-top:10px}
 figure{grid-column:span 2;background:#fff;border:1px solid var(--line);border-radius:18px;padding:14px;box-shadow:var(--shadow)}figure.sm{grid-column:span 1}
 figure img{display:block;width:100%;border-radius:10px}figcaption{font-size:16px;font-weight:600;color:var(--fg2);margin-top:10px}
 .icons{grid-column:1/-1;display:flex;gap:24px;align-items:flex-end}.icons figure{grid-column:auto;width:180px}
-</style></head><body><div class=s><header><span class=orb></span>alphaa app listings<small>colour system · 2026-11-27 · example data</small></header>
+</style></head><body><div class=s><header><span class=orb></span>Agent Winnie app listings<small>colour system · 2026-11-27 · example data</small></header>
 <h2>Shopify App Store · 1600x900 (feature + 4 screenshots, no prices)</h2>
 ${out.filter((o) => o[1] === "shopify").map((o) => tile(`shopify/${o[2]}.png`, o[2])).join("")}
 <h2>Webflow Marketplace · 1280x846</h2>

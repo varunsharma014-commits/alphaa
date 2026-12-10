@@ -155,7 +155,7 @@ export async function applyShopifySubscriptions(user: BillingUser, shop: string,
     await import("@/lib/welcome").then((m) => m.sendPlanWelcome(user.id, { plan, via: "shopify" })).catch((e) => console.error("[welcome] shopify", e instanceof Error ? e.message : e))
     return true
   }
-  if (markedHere) await clearShopifyPaidUser(user.id, shop, "Shopify reports no active Alphaa plan")
+  if (markedHere) await clearShopifyPaidUser(user.id, shop, "Shopify reports no active Agent Winnie plan")
   return false
 }
 
