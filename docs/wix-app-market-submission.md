@@ -127,46 +127,38 @@ Plans (names are also how the code tells them apart, so keep the words Starter, 
 
 ## 6. Market listing
 
-Voice rules followed: first person, plain words, no "best", no "#1", no promised results, nothing Pro beside the Starter price.
+Live in the Dev Center as of 2026-12-11 (App Profile → App Info). Positioning: Agent Winnie runs the WHOLE marketing; never lead with AI search alone. Wix rejects the word "Wix" in the full description.
 
 | Field | Text |
 |---|---|
-| App name | `Alphaa` |
-| Teaser / tagline (short) | `Get named by ChatGPT, Gemini, Claude and Perplexity` |
-| Category | Marketing → SEO (**UNCONFIRMED:** pick the closest category the form offers) |
+| App name | `Agent Winnie` |
+| Teaser (max 48) | `Your entire marketing, run by Agent Winnie` |
+| Category | Marketing |
 
-**Short description**
-
-```text
-Alphaa is an AI agent that checks what ChatGPT, Gemini, Claude and Perplexity say about your business every week, then writes blog posts that answer what your customers ask and publishes them to your Wix Blog after your OK.
-```
-
-**Full description**
+**Features (4)**
 
 ```text
-More and more customers ask an AI assistant who to hire or where to buy. Alphaa is an AI agent that works on whether those answers name you.
-
-Every week Alphaa asks ChatGPT, Gemini, Claude and Perplexity the questions your customers ask, and shows you the real answers: whether they name your business, and who they name today. Then it does the work that follows. It writes blog posts that answer those questions, using facts from your own website, and publishes them to your Wix Blog once you approve them. It checks your website for things that stop AI assistants and Google from reading it, and tells you what to fix. Every Monday you get a report by email with what was done and what changed.
-
-Nothing is published without your OK. You read each post first, edit it if you like, and approve it. Every published post has Undo, which takes it back to a draft in your Wix Blog. On the Pro plan you can choose to let posts go out on their own, and switch that off at any time.
-
-Alphaa opens in its own tab at alphaa.app, where your drafts, approvals, reports and settings live. The Alphaa page inside your Wix dashboard shows what is connected, your plan and the last post published, and takes you there.
-
-Plans are bought and managed in Wix. Starter covers AI search: the weekly AI checks, website fixes and blog posts. Pro adds social posts, Google posts on your Google listing, replies to your Google reviews and customer emails written for you to send. There is no free plan and no free trial. AI answers and search results change slowly, and Alphaa does not promise a date or a ranking.
-
-Alphaa is AI and can make mistakes. That is why you approve what goes out.
+Social posts, Google posts and blog posts, written for you
+Review replies, review requests and customer emails
+AI search, SEO fixes and lead tracking in one place
+You approve everything, and get a Monday report every week
 ```
 
-**Feature bullets (if the form asks for 4)**
+**Full description (max 1200)**
 
 ```text
-Weekly checks of what four AI assistants say about your business
-Blog posts written from your own facts, published to your Wix Blog after your OK
-Website fixes so AI assistants and Google can read your site
-A Monday report by email with what was done
+Agent Winnie is an AI marketing agent that runs your entire marketing, so you can run your business.
+
+Every week it handles your social posts, Google posts on your Google listing, blog posts published to your blog, replies to your Google reviews and review requests, customer emails for your own email platform, lead tracking and an ad plan. It checks what ChatGPT, Gemini, Claude and Perplexity say about you and fixes what stops AI and Google from reading your site. Every Monday you get a report of what was done and what changed.
+
+Nothing goes out without your OK. You read each draft, edit it if you like, and approve it. Published blog posts can be undone in one tap. On Pro you can turn on Autopilot and turn it off any time.
+
+Built for local businesses such as dentists, clinics, salons, restaurants, contractors and law firms. No technical skills needed.
+
+Requires an Agent Winnie plan. Starter covers AI search: weekly AI checks, website fixes and blog posts. Pro adds social, Google posts, reviews, email and lead tracking. Cancel any time.
 ```
 
-**Images.** App icon: the orb mark from `brand/color` (same file used for the Webflow listing: `brand/apps/listing/color/webflow/Alphaa multicolour orb logo.png`). Screenshots: none exist for Wix yet. Take them during the test run (§7): (1) the Alphaa page inside the Wix dashboard, connected; (2) the Briefing with the four AI cards; (3) a blog draft waiting for approval; (4) the published post on the Wix site. Real screens only, with the test site's own data. No stock or AI-made images, no people.
+**Images.** App icon: must be exactly 1000x1000: `brand/apps/listing/color/wix/agent-winnie-icon-1000.png`. Screenshots: none exist for Wix yet. Take them during the test run (§7): (1) the Alphaa page inside the Wix dashboard, connected; (2) the Briefing with the four AI cards; (3) a blog draft waiting for approval; (4) the published post on the Wix site. Real screens only, with the test site's own data. No stock or AI-made images, no people.
 
 ### Security and privacy form
 
