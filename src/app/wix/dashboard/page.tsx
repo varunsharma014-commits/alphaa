@@ -19,7 +19,7 @@ import { WixRefresh } from "./WixRefresh"
 export const dynamic = "force-dynamic"
 export const metadata: Metadata = { title: "Agent Winnie", robots: { index: false, follow: false } }
 
-const APP = (process.env.NEXT_PUBLIC_APP_URL || "https://alphaa.app").replace(/\/$/, "")
+const APP = (process.env.NEXT_PUBLIC_APP_URL || "https://agentwinnie.ai").replace(/\/$/, "")
 const btn = "inline-block rounded-full bg-[#0071e3] px-5 py-2.5 text-[15px] font-medium text-white"
 const btn2 = "inline-block rounded-full border border-neutral-300 px-5 py-2.5 text-[15px] font-medium text-neutral-900"
 const card = "rounded-2xl border border-neutral-200 p-5"
@@ -30,7 +30,7 @@ function Shell({ children }: { children: React.ReactNode }) {
   return (
     <main className="min-h-screen bg-white px-5 py-8 text-black">
       <div className="mx-auto w-full max-w-3xl">
-        <p className="mb-6 text-[15px] font-semibold tracking-tight">alphaa</p>
+        <p className="mb-6 text-[15px] font-semibold tracking-tight">Agent Winnie</p>
         {children}
         <p className="mt-10 text-[13px] text-neutral-500">
           Questions? Write to <a className="underline" href="mailto:hi@agentwinnie.ai">hi@agentwinnie.ai</a>.{" "}
