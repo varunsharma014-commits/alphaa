@@ -22,6 +22,16 @@ const nextConfig = {
       { source: '/blog/alphaa-vs-:rest', destination: '/blog/agent-winnie-vs-:rest', permanent: true },
       { source: '/blog/:rest-vs-alphaa', destination: '/blog/:rest-vs-agent-winnie', permanent: true },
       { source: '/compare/alphaa-vs-:rest', destination: '/compare/agent-winnie-vs-:rest', permanent: true },
+      // Domain move (2026-12-11): middleware 301s every alphaa.app page, but it never sees static
+      // files (images, xml, txt). These send them too, so Google moves the images and sitemaps.
+      // Left on alphaa.app on purpose: robots.txt (Google must read the old host's), /tag.js and
+      // /llms/* (installed on customers' sites), /apps/* (Wix assets) and the IndexNow key file.
+      ...['/blog-covers/:path*', '/sitemaps/:path*', '/downloads/:path*', '/sitemap.xml', '/llms.txt', '/logo.png', '/favicon.ico', '/icon.png', '/apple-icon.png'].map((source) => ({
+        source,
+        has: [{ type: 'host', value: '(?:www\\.)?alphaa\\.app' }],
+        destination: `https://agentwinnie.ai${source}`,
+        permanent: true,
+      })),
     ]
   },
   // Practise what we check for: the same basic security headers the agent's
