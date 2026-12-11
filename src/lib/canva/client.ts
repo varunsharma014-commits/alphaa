@@ -1,4 +1,3 @@
-import { oauthBase } from "@/lib/oauth-base"
 // Canva Connect API: the owner connects their own Canva account (OAuth 2 + PKCE S256), then I
 // can list their designs, export one as a JPG for a post, upload my image to their Canva so
 // they can edit it there, and fill their brand template (Canva Pro/Teams/Enterprise) with a
@@ -15,7 +14,9 @@ import { canvaScopes, templateScopesGranted } from "./scopes"
 const API = "https://api.canva.com/rest/v1"
 const AUTH = "https://www.canva.com/api/oauth/authorize"
 const APP = () => process.env.NEXT_PUBLIC_APP_URL || "https://agentwinnie.ai"
-export const CANVA_REDIRECT = () => `${oauthBase()}/api/canva/callback`
+// Canva was moved to agentwinnie.ai on 2026-12-11 (both addresses are registered in the Canva
+// developer portal, so links started before the deploy still finish).
+export const CANVA_REDIRECT = () => `${APP().replace(/\/$/, "")}/api/canva/callback`
 export const CANVA_PKCE_COOKIE = "alphaa_canva_pkce"
 // The scope list lives in ./scopes.ts (brand template scopes are opt-in through CANVA_SCOPES).
 export const CANVA_SCOPES = () => canvaScopes()
