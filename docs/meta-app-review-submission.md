@@ -10,7 +10,7 @@ Round 1 (decided 2026-11-19): **5 permissions, Page + Instagram posting only**: 
 "Round 2 additions").
 
 History: prepared 2026-11-18, round 1 submitted 2026-11-19 (submission 29094602640203905). Reviewer
-login: meta-review@alphaa.app (comped via COMP_ACCESS_EMAILS; password held by Varun, entered only
+login: review@agentwinnie.ai (comped via COMP_ACCESS_EMAILS; password held by Varun, entered only
 in "App verification details", rotated after review). Scripts and background:
 `docs/meta-app-review.md`. Status: `docs/growth-platform-applications.md`.
 

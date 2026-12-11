@@ -117,7 +117,7 @@ Light only. Colourful orb logo + pastel blocks (pink, blue, yellow, green, purpl
 - Meta app "Alphaa" 29091869270477242 in business portfolio "GT" 574311160209067. App Review round 1
   (Page + Instagram posting) submitted 2026-11-19. Round 2 = ads + Instagram insights + hashtag
   search (docs/meta-app-review-submission.md). System user for partner access: "alphaaads".
-- Reviewer login for app stores: meta-review@alphaa.app (comped). Never connect real client accounts
+- Reviewer login for app stores: review@agentwinnie.ai (comped; was meta-review@alphaa.app until 2026-12-11, same Clerk user and password). Never connect real client accounts
   or GT's Canva client designs to it.
 - Shopify app and Webflow app: see docs; Shopify prices get updated to $299/$599/$999 only after
   Shopify approves (listing is locked during review). Until then the stores keep the old amounts;

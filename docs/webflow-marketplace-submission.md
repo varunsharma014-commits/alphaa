@@ -275,7 +275,7 @@ Re-record if anything shows: a real customer's data, any client site (FairWayPay
 
 ## 6. Reviewer login
 
-**Recommendation: a dedicated login, `webflow-review@alphaa.app`. Don't reuse `meta-review@alphaa.app`.** An Alphaa login holds one website connection per website. Installing Webflow on the meta-review login would replace whatever that login's open website is connected to, and the Meta, Shopify and Canva reviews are using that login right now. A separate login also keeps reviewers away from any other review's data.
+**Recommendation: a dedicated login, `webflow-review@alphaa.app`. Don't reuse `review@agentwinnie.ai`.** An Alphaa login holds one website connection per website. Installing Webflow on the meta-review login would replace whatever that login's open website is connected to, and the Meta, Shopify and Canva reviews are using that login right now. A separate login also keeps reviewers away from any other review's data.
 
 Steps (Varun; nothing has been created):
 1. Railway, project alphaa.app, service **alphaa**, Variables. Append `,webflow-review@alphaa.app` to `COMP_ACCESS_EMAILS`. It currently holds 7 addresses, including `marketplaceteam@webflow.com`. Railway redeploys; wait for SUCCESS.
