@@ -148,3 +148,13 @@ One ad, taken all the way down.
 - Checks: policy; facts; brand; landing page match; pixel firing
 - Launch: paused → approved → live; budget; end date
 - Judge: after set spend; main number; keep, change or kill; log lesson in hook bank
+
+## 9. Creator-tested ad practices (from research, Dec 2026)
+
+Source notes: research/paid-ads-creators.md. Check each against the platform's own help pages before applying.
+
+- Meta account shape: one campaign; one ad set; many ads; broad targeting; existing customers not excluded by default; engaged audience defined in advertising settings; audience segment breakdown read weekly
+- Meta creative: creator-style video 15 to 30 seconds; several hooks per concept; hook matches landing page headline; wait at least a week before stopping an ad
+- Meta tracking: Conversions API on; same event_id on pixel and server events; deduplication checked; event match quality reviewed
+- Google account shape: few ad groups; few keywords; split a campaign only for a different location, budget, conversion goal or bid strategy; budget for at least 10 clicks a day
+- LinkedIn hygiene: exclude competitors by company name; exclude own employees; exclude current customers; audience size check before launch

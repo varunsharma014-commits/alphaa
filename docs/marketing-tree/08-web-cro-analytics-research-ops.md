@@ -138,3 +138,11 @@
 - Regulated fields: finance; health; legal; housing; jobs; alcohol; extra rules per platform
 - Platform terms: automation limits; contest rules; review rules
 - Accessibility law; contest and giveaway rules; record keeping; legal review list for high-risk pieces
+
+## 8. Creator-tested website and tracking practices (from research, Dec 2026)
+
+Source notes: research/email-local-cro-creators.md.
+
+- Page focus: one job per page; one main button; headline matches the ad or post that sent the visitor; proof near the button
+- Event hygiene: GA4 event names 40 characters or fewer; one naming pattern; same event_id on browser and server events; duplicate events checked
+- Share and phone basics: share title, summary and picture on every page; phone viewport tag; language set; no page hidden from search by mistake

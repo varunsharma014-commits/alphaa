@@ -127,3 +127,29 @@
 - Contract: fee; rights; exclusivity; approval; payment terms
 - Run: ship product; review drafts; post dates; whitelisting for ads
 - Measure: reach; clicks; code use; sales; cost per sale; content reuse value
+
+## 12. Short video playbook (from creator research, Dec 2026)
+
+Source notes: research/social-content-creators.md and the other research files. Hooks come from public write-ups, not from watching each reel.
+
+### 12.1 Hooks
+
+- Hook types to rotate: outcome plus an ordinary person who got it; about-me proof; if I started over; context then a "but" pivot; myth-bust list; unrelated-link surprise; free resource with a one-word comment trigger; teaser inside the trailer
+- Teaching hooks: stop doing X, do Y; numbered list; takes under five minutes; correction of a common tip; your page has one job; steal my template; tier list ranking; "I tested X, here is what happened"
+- Hook build: say the topic in the first 1 to 2 seconds; same words on screen; visual change in second one; no backstory opener; no logo intro
+- Hook testing: write 10 to 15 versions; pick 3; post or test; keep the winner in the hook bank; retire weak types
+
+### 12.2 Ten-second reel format
+
+- Script: about 20 spoken words; one idea; one tip the viewer can use today; spoken CTA; fact check every number
+- Avatar: same avatar every reel; one look per module; same voice; AI label turned on at upload
+- Screen: headline of 4 to 5 words; captions throughout; safe zones clear of buttons; end card with site address
+- Series: one module per look; fixed opening pattern; numbered episodes; pinned best three
+
+### 12.3 Ranking signals and platform rules
+
+- Signals to design for: watch time; likes per reach; sends per reach; saves; replays
+- Originality: no reposted clips from others; no watermarks from other apps; fewer than 10 unoriginal reels in 30 days; own footage or own avatar
+- Hashtags and captions: 3 to 5 relevant tags at most; search words in caption; one clear CTA word; first 100 characters carry the hook on LinkedIn
+- Cadence: fewer, stronger posts over volume; review weekly; re-cut winners with a new hook
+- AI disclosure: Instagram AI label; TikTok AI label; YouTube altered content setting; LinkedIn content credentials; keep a record per post

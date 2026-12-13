@@ -123,3 +123,11 @@
 - Own podcast: concept; guests; recording; editing; show notes; transcripts; distribution; clips
 - Virtual summits and lives: platform; guests; promotion; replay
 - Numbers: registrations; attendance rate; leads; meetings; pipeline; cost per lead
+
+## 8. Creator-tested local practices (from research, Dec 2026)
+
+Source notes: research/email-local-cro-creators.md.
+
+- Google listing category: primary category chosen first; compared with top three rivals; secondary categories added; reviewed each quarter
+- Review asks: every customer asked; no gating by rating; no incentives; direct review link; ask sent within a day of the job
+- Service pages: one page per service; one page per service area where real; each linked from the listing; each with its own FAQ

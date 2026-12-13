@@ -1,5 +1,5 @@
 {
-  "total": 3484,
+  "total": 3610,
   "modules": [
     {
       "key": "aeo",
@@ -29,40 +29,40 @@
       "key": "social",
       "label": "Social media",
       "tone": "mk",
-      "tasks": 430,
-      "groups": 87,
-      "branches": 3
+      "tasks": 494,
+      "groups": 100,
+      "branches": 6
     },
     {
       "key": "ads",
       "label": "Paid ads",
       "tone": "ad",
-      "tasks": 447,
-      "groups": 98,
+      "tasks": 470,
+      "groups": 103,
       "branches": 9
     },
     {
       "key": "email",
       "label": "Email",
       "tone": "em",
-      "tasks": 354,
-      "groups": 79,
+      "tasks": 368,
+      "groups": 82,
       "branches": 16
     },
     {
       "key": "local",
       "label": "Local & reviews",
       "tone": "se",
-      "tasks": 353,
-      "groups": 67,
+      "tasks": 366,
+      "groups": 70,
       "branches": 13
     },
     {
       "key": "web",
       "label": "Website & tracking",
       "tone": "ct",
-      "tasks": 413,
-      "groups": 79,
+      "tasks": 425,
+      "groups": 82,
       "branches": 14
     }
   ]

@@ -144,3 +144,11 @@
 ### 7.8 Retention measurement
 
 - Churn rate; retention by cohort; repeat purchase rate; customer lifetime value; net revenue retention; NPS; time to first value; reasons for leaving
+
+## 8. Creator-tested email practices (from research, Dec 2026)
+
+Source notes: research/email-local-cro-creators.md.
+
+- Flow timing: first welcome email sent at once; abandoned cart at 1 to 4 hours; winback at 60 to 90 days; winback capped at 3 emails
+- Sender rules check: SPF; DKIM; DMARC; one-click unsubscribe header; spam complaint rate under 0.10 percent; Postmaster Tools reviewed
+- Subject line work: five options per email; one tested against another; preview text written to pair with it; winner logged
