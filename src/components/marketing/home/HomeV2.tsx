@@ -17,6 +17,7 @@ import { GROWTH_ON_SALE } from "@/lib/growth"
 import { AUTHOR } from "@/lib/author"
 import { HomePlans } from "./HomePlans"
 import { WithWithout } from "./WithWithout"
+import { HomePlaybook } from "./HomePlaybook"
 import { ToolLogos } from "./ToolLogos"
 import { Frame, Section, ServicePills, HeroShapes, ServiceChapter, FinalCta, Head, NoteRef, SVC_ORDER } from "@/components/marketing/v3"
 import { HOME_NOTE as N } from "./home-notes"
@@ -90,6 +91,11 @@ export function HomeV2() {
             />
           ))}
         </div>
+      </Section>
+
+      {/* The playbook: micro tasks per module, counted from docs/marketing-tree */}
+      <Section center id="playbook" label="The playbook behind the work">
+        <HomePlaybook mark={<NoteRef n={N.playbook} />} />
       </Section>
 
       {/* Agency vs Agent Winnie */}

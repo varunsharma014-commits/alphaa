@@ -1,0 +1,69 @@
+{
+  "total": 3484,
+  "modules": [
+    {
+      "key": "aeo",
+      "label": "AI search",
+      "tone": "se",
+      "tasks": 531,
+      "groups": 109,
+      "branches": 26
+    },
+    {
+      "key": "seo",
+      "label": "SEO",
+      "tone": "se",
+      "tasks": 480,
+      "groups": 87,
+      "branches": 14
+    },
+    {
+      "key": "content",
+      "label": "Content & brand",
+      "tone": "ct",
+      "tasks": 476,
+      "groups": 88,
+      "branches": 17
+    },
+    {
+      "key": "social",
+      "label": "Social media",
+      "tone": "mk",
+      "tasks": 430,
+      "groups": 87,
+      "branches": 3
+    },
+    {
+      "key": "ads",
+      "label": "Paid ads",
+      "tone": "ad",
+      "tasks": 447,
+      "groups": 98,
+      "branches": 9
+    },
+    {
+      "key": "email",
+      "label": "Email",
+      "tone": "em",
+      "tasks": 354,
+      "groups": 79,
+      "branches": 16
+    },
+    {
+      "key": "local",
+      "label": "Local & reviews",
+      "tone": "se",
+      "tasks": 353,
+      "groups": 67,
+      "branches": 13
+    },
+    {
+      "key": "web",
+      "label": "Website & tracking",
+      "tone": "ct",
+      "tasks": 413,
+      "groups": 79,
+      "branches": 14
+    }
+  ]
+}
