@@ -61,6 +61,11 @@ interface PageData {
   internalLinks: string[]
   /** Links to other websites (http/https only). */
   outboundLinks: string[]
+  /** <html lang>, the phone viewport tag, a robots "noindex", and the share-card tags. */
+  hasLang: boolean
+  hasViewport: boolean
+  noindex: boolean
+  missingOg: string[]
 }
 
 function normalizeUrl(rawUrl: string, base: string): string | null {
@@ -214,6 +219,18 @@ function parsePage(url: string, html: string, baseOrigin: string): PageData {
   // Canonical
   const hasCanonical = $('link[rel="canonical"]').length > 0
 
+  // Language, phone viewport, noindex, share card (Open Graph)
+  const hasLang = ($("html").attr("lang") ?? "").trim().length > 0
+  const hasViewport = $('meta[name="viewport"]').length > 0
+  const robotsMeta = $('meta[name="robots"], meta[name="googlebot"]')
+    .map((_: number, el: AnyElement) => ($(el).attr("content") ?? "").toLowerCase())
+    .get()
+    .join(",")
+  const noindex = /\bnoindex\b/.test(robotsMeta)
+  const missingOg = ["og:title", "og:description", "og:image"].filter(
+    (prop) => !($(`meta[property="${prop}"]`).attr("content") ?? "").trim(),
+  )
+
   // Images
   let totalImages = 0
   let imagesWithoutAlt = 0
@@ -261,6 +278,10 @@ function parsePage(url: string, html: string, baseOrigin: string): PageData {
     internalLinksCount: internalLinks.length,
     internalLinks,
     outboundLinks: Array.from(new Set(outboundLinks)),
+    hasLang,
+    hasViewport,
+    noindex,
+    missingOg,
   }
 }
 
@@ -355,6 +376,50 @@ function buildIssues(pages: PageData[]): CrawlIssue[] {
       })
     }
 
+    // Hidden from Google
+    if (page.noindex) {
+      issues.push({
+        type: "noindex_page",
+        severity: "warning",
+        url: page.url,
+        description: "This page carries a noindex tag, which tells Google and AI assistants not to list it. That is right for a thank-you or login page and wrong for a page you want found.",
+        fix: 'If this page should be found, remove "noindex" from its robots meta tag. Most site builders have a "hide from search engines" setting for it.',
+      })
+    }
+
+    // Phone layout
+    if (!page.hasViewport) {
+      issues.push({
+        type: "missing_viewport",
+        severity: "warning",
+        url: page.url,
+        description: "This page has no viewport tag, so phones show it zoomed out like a desktop page. Google ranks the phone version of a site.",
+        fix: 'Add <meta name="viewport" content="width=device-width, initial-scale=1"> to the <head> of this page.',
+      })
+    }
+
+    // Language
+    if (!page.hasLang) {
+      issues.push({
+        type: "missing_lang",
+        severity: "improvement",
+        url: page.url,
+        description: "This page doesn't say what language it is written in. Search engines and screen readers use that to serve the right audience.",
+        fix: 'Add the language to the opening tag, for example <html lang="en">.',
+      })
+    }
+
+    // Share card (Open Graph)
+    if (page.missingOg.length > 0) {
+      issues.push({
+        type: "missing_share_card",
+        severity: "improvement",
+        url: page.url,
+        description: `This page is missing ${page.missingOg.join(", ")}. Without them, a link shared on Facebook, LinkedIn or in a text message shows a blank or random preview.`,
+        fix: "Add og:title, og:description and og:image tags to the <head> of this page. Most site builders call this the social share image and text.",
+      })
+    }
+
     // Image alt text
     if (page.totalImages > 0 && page.imagesWithoutAlt / page.totalImages > 0.2) {
       const missing = page.imagesWithoutAlt
@@ -422,10 +487,14 @@ function buildIssues(pages: PageData[]): CrawlIssue[] {
 const AI_CRAWLERS: { userAgent: string; engine: string }[] = [
   { userAgent: "GPTBot", engine: "ChatGPT" },
   { userAgent: "OAI-SearchBot", engine: "ChatGPT" },
+  { userAgent: "ChatGPT-User", engine: "ChatGPT" },
   { userAgent: "ClaudeBot", engine: "Claude" },
   { userAgent: "anthropic-ai", engine: "Claude" },
+  { userAgent: "Claude-SearchBot", engine: "Claude" },
+  { userAgent: "Claude-User", engine: "Claude" },
   { userAgent: "Google-Extended", engine: "Gemini" },
   { userAgent: "PerplexityBot", engine: "Perplexity" },
+  { userAgent: "Perplexity-User", engine: "Perplexity" },
   { userAgent: "cohere-ai", engine: "Cohere" },
 ]
 
