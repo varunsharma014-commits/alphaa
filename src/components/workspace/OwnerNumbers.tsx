@@ -66,7 +66,8 @@ export function OwnerNumbers() {
   if (failed && !d) return <EmptyState icon={<Glyph name="spark" size={22} />} title="Your numbers are one tap away" text="They didn’t load, and that’s on my side." actions={<Button onClick={() => void load()}>Try again</Button>} />
   if (!d) return <Skeleton kind="tile" />
   const e = d.economics, cur = e.currency
-  const need = [...e.need, ...d.promos.need.filter((x) => !e.need.includes(x))]
+  const topic = (x: string) => x.split(":")[0].trim()
+  const need = [...e.need, ...d.promos.need.filter((x) => !e.need.some((y) => topic(y) === topic(x)))]
 
   return (
     <div>
