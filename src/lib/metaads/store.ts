@@ -157,7 +157,9 @@ export async function saveCampaign(userId: string, c: MetaCampaign): Promise<voi
   await db.mockActivity.updateMany({ where: { id, userId, type: CAMPAIGN }, data: { metadata: rest as object } })
 }
 /** Campaigns that exist on Meta (built, paused or running). */
-export const liveCampaigns = (list: MetaCampaign[]) => list.filter((c) => (c.status === "paused" || c.status === "active") && c.built?.campaignId)
+/** A build Meta refused before any ad was made: an empty paused shell that can never run. Not shown, not counted. */
+export const deadShell = (c: MetaCampaign) => !!c.error && !c.built?.ads?.length && c.status !== "proposed"
+export const liveCampaigns = (list: MetaCampaign[]) => list.filter((c) => (c.status === "paused" || c.status === "active") && c.built?.campaignId && !deadShell(c))
 
 // ── Change log ──────────────────────────────────────────────────────────────
 export type AdsChange = { platform: "meta"; campaignRowId?: string; objectId?: string; what: string; why: string; by: "owner" | "autopilot"; before?: string | number | null; after?: string | number | null; at: string; /** "fatigue" = a note, nothing changed on Meta; "rule" = one of the owner's ad rules (lib/ad-rules). */ kind?: "fatigue" | "rule"; rule?: import("@/lib/ad-rules/run").RuleMark }

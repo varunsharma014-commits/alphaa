@@ -8,7 +8,7 @@ import { z } from "zod"
 import { currentUser } from "@/lib/connector/user"
 import { hasGrowth } from "@/lib/billing"
 import { metaAdsConfigured } from "@/lib/metaads/connect"
-import { getAccess, listCampaigns } from "@/lib/metaads/store"
+import { deadShell, getAccess, listCampaigns } from "@/lib/metaads/store"
 import { forget } from "@/lib/metaads/report"
 import { promoBlocker, promoDefaults, promotePost, startPromotion, stopPromotion, PROMO_DAYS } from "@/lib/metaads/promote"
 import { promotablePosts, splitPicks, MIN_VIEWS_TO_RANK } from "@/lib/promote/posts"
@@ -39,7 +39,7 @@ async function view(user: U) {
   const [picks, access, camps, defaults, liRow, accounts] = await Promise.all([
     promotablePosts(user.id).catch(() => []),
     metaAdsConfigured() ? getAccess(user.id).catch(() => null) : null,
-    listCampaigns(user.id, 50).catch(() => []),
+    listCampaigns(user.id, 50).then((l) => l.filter((c) => !deadShell(c))).catch(() => []),
     promoDefaults(user).catch(() => null),
     getLiAds(user.id).catch(() => null), // read even with LinkedIn Ads switched off, so a stored connection can always be disconnected
     db.mockActivity.findMany({ where: { userId: user.id, type: "social_account" }, select: { id: true, metadata: true } }),

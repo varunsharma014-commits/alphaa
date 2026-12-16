@@ -7,7 +7,7 @@ import { hasGrowth } from "@/lib/billing"
 import { imageUrl } from "@/lib/images"
 import { listAccounts } from "@/lib/social/store"
 import { metaAdsConfigured, metaLoginConfigured, metaPartnerConfigured } from "./connect"
-import { getAccess, latestTune, listCampaigns, listLeads, markLeadsSeen, recentChanges, type MetaCampaign } from "./store"
+import { deadShell, getAccess, latestTune, listCampaigns, listLeads, markLeadsSeen, recentChanges, type MetaCampaign } from "./store"
 import { metaReport, type MetaReport } from "./report"
 import { pct } from "@/lib/ads-kpis"
 import { SUGGESTED_DAILY } from "./plan"
@@ -115,7 +115,7 @@ export async function metaAdsMessages(user: User, note?: string | null): Promise
   out.push(agent(pickBlocks, "ma-picks"))
 
   // ── Campaigns ──────────────────────────────────────────────────────────────
-  const campaigns = (await listCampaigns(user.id, 20)).filter((c) => c.status !== "dismissed")
+  const campaigns = (await listCampaigns(user.id, 20)).filter((c) => c.status !== "dismissed" && !deadShell(c))
   const proposed = campaigns.find((c) => c.status === "proposed")
   if (proposed) out.push(planMessage(proposed, { pixel: !!pixel, site: !!user.websiteUrl?.trim() }))
   for (const c of campaigns.filter((c) => c.status === "paused" || c.status === "active" || c.status === "building" || c.status === "failed").slice(0, 5)) out.push(campaignMessage(c))
