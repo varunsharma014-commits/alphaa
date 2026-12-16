@@ -18,7 +18,8 @@
 // - Permissions: rw_ads (r_ads to read); the member needs an ad-account role (CAMPAIGN_MANAGER or
 //   above) and the Page role ADMINISTRATOR or DIRECT_SPONSORED_CONTENT_POSTER to sponsor its posts.
 // Not verified live (no access yet): bidding fields (costType CPM + optimizationTargetType
-// MAX_IMPRESSION, unitCost left to its auto-bid default). Check them on the first test account.
+// MAX_CLICK, unitCost left to its auto-bid default). MAX_IMPRESSION was refused for ENGAGEMENT on 2026-12-16;
+// if LinkedIn refuses CPM with MAX_CLICK, ops retries once with CPC.
 
 import { liTargetingCriteria, type LiTargetSpec } from "./targeting"
 import { withUtm } from "@/lib/utm"
@@ -73,7 +74,8 @@ export function liPromoRequests(s: LiPromoSpec) {
     campaign: (groupUrn: string) => ({
       account, campaignGroup: groupUrn, associatedEntity: s.orgUrn, name: s.name.slice(0, 190),
       type: "SPONSORED_UPDATES", format: "STANDARD_UPDATE", objectiveType: "ENGAGEMENT",
-      costType: "CPM", optimizationTargetType: "MAX_IMPRESSION",
+      // ENGAGEMENT allows MAX_CLICK (auto bid), not MAX_IMPRESSION: LinkedIn 400 on 2026-12-16.
+      costType: "CPM", optimizationTargetType: "MAX_CLICK",
       dailyBudget: money(s.dailyBudget, s.currency),
       runSchedule: { start: s.startMs, end },
       locale: { country: "US", language: "en" },

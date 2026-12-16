@@ -154,7 +154,12 @@ export async function promoteOnLinkedIn(user: User, o: { socialPostId: string; a
     const g = await liCall(token, `adAccounts/${acct.id}/adCampaignGroups`, { method: "POST", body: req.group })
     p.groupUrn = g.id ? (g.id.startsWith("urn:") ? g.id : `urn:li:sponsoredCampaignGroup:${g.id}`) : undefined
     if (!p.groupUrn) throw new Error("LinkedIn didn’t return the campaign group.")
-    const c = await liCall(token, `adAccounts/${acct.id}/adCampaigns`, { method: "POST", body: req.campaign(p.groupUrn) })
+    const body = req.campaign(p.groupUrn)
+    // LinkedIn's docs disagree on CPM vs CPC for MAX_CLICK: try CPM, then CPC once.
+    const c = await liCall(token, `adAccounts/${acct.id}/adCampaigns`, { method: "POST", body }).catch((err) => {
+      if (!/CostType|OptimizationTargetType/i.test(err instanceof Error ? err.message : "")) throw err
+      return liCall(token, `adAccounts/${acct.id}/adCampaigns`, { method: "POST", body: { ...body, costType: "CPC" } })
+    })
     p.campaignUrn = c.id ? (c.id.startsWith("urn:") ? c.id : `urn:li:sponsoredCampaign:${c.id}`) : undefined
     if (!p.campaignUrn) throw new Error("LinkedIn didn’t return the campaign.")
     const cr = await liCall(token, `adAccounts/${acct.id}/creatives`, { method: "POST", body: req.creative(p.campaignUrn) })
@@ -165,6 +170,8 @@ export async function promoteOnLinkedIn(user: User, o: { socialPostId: string; a
     return { ok: true, said: `It’s built and paused on LinkedIn at ${daily} ${acct.currency} a day for ${o.days} days. Nothing is spending. Turn it on when you’re ready.` }
   } catch (err) {
     p.status = "failed"; p.error = err instanceof Error ? err.message.slice(0, 200) : "LinkedIn said no"
+    // No empty campaign group left behind in the owner's account.
+    if (p.groupUrn && !p.campaignUrn) await liCall(token, `adAccounts/${acct.id}/adCampaignGroups/${idOf(p.groupUrn)}`, { method: "POST", restliMethod: "PARTIAL_UPDATE", body: { patch: { $set: { status: "ARCHIVED" } } } }).catch(() => null)
     await savePromo(user.id, p)
     return { ok: false, error: `LinkedIn didn’t accept it: ${p.error}`, status: 502 }
   }
