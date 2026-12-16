@@ -5,6 +5,7 @@ import { api } from "../oauth"
 import type { Provider, SocialAccount } from "../types"
 import { dec, enc } from "../store"
 import { ProviderError, rawOf } from "../errors"
+import { LI_AD_SCOPES, LI_POST_SCOPES, sharedLinkedInApp } from "@/lib/linkedin-one-login"
 
 // LinkedIn sunsets a version about a year after release ("202509" is gone). Same default as lib/linkedin-ads/api.ts.
 const V = () => process.env.LINKEDIN_VERSION || "202611"
@@ -16,13 +17,13 @@ const escapeCommentary = (s: string) => s.replace(/[\\|{}@[\]()<>#*_~]/g, (c) =>
 
 export const linkedin: Provider = {
   authUrl({ state, redirectUri }) {
-    const scope = ["openid", "profile", "w_member_social", ...(orgScopes() ? ["w_organization_social", "r_organization_social", "rw_organization_admin"] : [])].join(" ")
+    const scope = [...LI_POST_SCOPES(), ...(sharedLinkedInApp() ? LI_AD_SCOPES : [])].join(" ")
     const q = new URLSearchParams({ response_type: "code", client_id: process.env.LINKEDIN_CLIENT_ID!, redirect_uri: redirectUri, state, scope })
     return `https://www.linkedin.com/oauth/v2/authorization?${q}`
   },
 
   async connect({ code, redirectUri }) {
-    const t = await api<{ access_token: string; expires_in: number }>("https://www.linkedin.com/oauth/v2/accessToken", {
+    const t = await api<{ access_token: string; expires_in: number; scope?: string }>("https://www.linkedin.com/oauth/v2/accessToken", {
       method: "POST",
       headers: { "Content-Type": "application/x-www-form-urlencoded" },
       body: new URLSearchParams({ grant_type: "authorization_code", code, redirect_uri: redirectUri, client_id: process.env.LINKEDIN_CLIENT_ID!, client_secret: process.env.LINKEDIN_CLIENT_SECRET! }),
@@ -30,14 +31,14 @@ export const linkedin: Provider = {
     const expiresAt = new Date(Date.now() + t.expires_in * 1000).toISOString()
     const me = await api<{ sub: string; name?: string; picture?: string }>("https://api.linkedin.com/v2/userinfo", { headers: { Authorization: `Bearer ${t.access_token}` } })
     const out: Awaited<ReturnType<Provider["connect"]>> = [
-      { platform: "linkedin", externalId: `urn:li:person:${me.sub}`, name: me.name ?? "Your LinkedIn profile", avatar: me.picture ?? null, tokenEnc: enc(t.access_token), expiresAt, extra: { author: `urn:li:person:${me.sub}`, kind: "person" } },
+      { platform: "linkedin", externalId: `urn:li:person:${me.sub}`, name: me.name ?? "Your LinkedIn profile", avatar: me.picture ?? null, tokenEnc: enc(t.access_token), expiresAt, extra: { author: `urn:li:person:${me.sub}`, kind: "person", scope: t.scope ?? "" } },
     ]
     if (orgScopes()) {
       const acl = await api<{ elements?: { organization: string }[] }>("https://api.linkedin.com/rest/organizationAcls?q=roleAssignee&role=ADMINISTRATOR&state=APPROVED", { headers: rest(t.access_token) }).catch(() => ({ elements: [] }))
       for (const e of acl.elements ?? []) {
         const orgId = e.organization.split(":").pop()
         const org = await api<{ localizedName?: string }>(`https://api.linkedin.com/rest/organizations/${orgId}`, { headers: rest(t.access_token) }).catch(() => ({ localizedName: undefined }))
-        out.push({ platform: "linkedin", externalId: e.organization, name: org.localizedName ?? "Company page", tokenEnc: enc(t.access_token), expiresAt, extra: { author: e.organization, kind: "organization" } })
+        out.push({ platform: "linkedin", externalId: e.organization, name: org.localizedName ?? "Company page", tokenEnc: enc(t.access_token), expiresAt, extra: { author: e.organization, kind: "organization", scope: t.scope ?? "" } })
       }
     }
     return out

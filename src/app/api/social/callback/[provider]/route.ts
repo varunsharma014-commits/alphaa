@@ -13,6 +13,7 @@ import { tiktok } from "@/lib/social/providers/tiktok"
 import { x } from "@/lib/social/providers/x"
 import { forgetReturn, landing, recallReturn } from "@/lib/connect-return"
 import { runPayoffs } from "@/lib/agent/payoff"
+import { shareTokenToAds } from "@/lib/linkedin-one-login"
 import { loginRefusal, ownerError, rawOf } from "@/lib/social/errors"
 
 const P = { meta, linkedin, linkedin_pages: linkedinPages, tiktok, x }
@@ -45,6 +46,9 @@ export async function GET(req: NextRequest, { params }: { params: Promise<{ prov
   try {
     const accounts = await P[provider].connect({ code, redirectUri: redirectUri(provider), verifier: req.cookies.get(PKCE_COOKIE)?.value, userId: user.id })
     for (const a of accounts) await upsertAccount(user.id, a)
+    // Same LinkedIn app as ads: this login cancelled the ads token, so ads take this one (lib/linkedin-one-login.ts).
+    const li = provider === "linkedin" ? accounts[0] : null
+    if (li?.extra?.scope) await shareTokenToAds(user.id, li.tokenEnc, li.extra.scope, li.expiresAt ?? null).catch((err) => console.warn("[social/callback] share li token:", err instanceof Error ? err.message : err))
     // Pays off right away: the posts already written are ready to schedule (lib/agent/payoff.ts; one read).
     await runPayoffs(user.id, ["social"]).catch(() => null)
     return note(`Connected ${accounts.map((a) => a.name).join(", ")}.`, true)

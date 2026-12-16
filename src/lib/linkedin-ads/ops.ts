@@ -17,6 +17,7 @@ import { getGadsAccount } from "@/lib/gads/store"
 import { promotablePosts } from "@/lib/promote/posts"
 import { typeaheadPath } from "./targeting"
 import { resolveLiTargeting, hasTargeting, type LiTargetInput } from "./resolve"
+import { LI_POST_SCOPES, sharedLinkedInApp, shareTokenToPosting } from "@/lib/linkedin-one-login"
 import { hasAdsScopes, idOf, liCall, linkedinAdsOn, liPromoRequests, liStatusPatch, LI_ADS_SCOPES } from "./api"
 
 const ACC = "li_ads_account"
@@ -46,7 +47,7 @@ export function readLiAdsState(raw: string | null): { u: string } | null {
     return Date.now() - s.t < 60 * 60_000 ? { u: s.u } : null
   } catch { return null }
 }
-export const liAdsAuthUrl = (state: string) => `https://www.linkedin.com/oauth/v2/authorization?${new URLSearchParams({ response_type: "code", client_id: CLIENT_ID(), redirect_uri: liAdsRedirect(), state, scope: LI_ADS_SCOPES.join(" ") })}`
+export const liAdsAuthUrl = (state: string) => `https://www.linkedin.com/oauth/v2/authorization?${new URLSearchParams({ response_type: "code", client_id: CLIENT_ID(), redirect_uri: liAdsRedirect(), state, scope: [...LI_ADS_SCOPES, ...(sharedLinkedInApp() ? LI_POST_SCOPES() : [])].join(" ") })}`
 
 export async function connectLiAds(userId: string, code: string): Promise<LiAdsAccess> {
   const r = await fetch("https://www.linkedin.com/oauth/v2/accessToken", { method: "POST", headers: { "Content-Type": "application/x-www-form-urlencoded" }, body: new URLSearchParams({ grant_type: "authorization_code", code, redirect_uri: liAdsRedirect(), client_id: CLIENT_ID(), client_secret: CLIENT_SECRET() }), signal: AbortSignal.timeout(20_000) })
@@ -59,6 +60,7 @@ export async function connectLiAds(userId: string, code: string): Promise<LiAdsA
   const meta = { tokenEnc: encryptSecret(t.access_token), scope, expiresAt: t.expires_in ? new Date(Date.now() + t.expires_in * 1000).toISOString() : null, accounts, pick: accounts.length === 1 ? accounts[0].id : null, connectedAt: new Date().toISOString() }
   await db.mockActivity.deleteMany({ where: { userId, type: ACC } })
   const row = await db.mockActivity.create({ data: { userId, type: ACC, title: "LinkedIn Ads connected", metadata: meta as object } })
+  await shareTokenToPosting(userId, meta.tokenEnc, scope, meta.expiresAt).catch((err) => console.warn("[li-ads] share token:", err instanceof Error ? err.message : err))
   return { ...meta, id: row.id }
 }
 
