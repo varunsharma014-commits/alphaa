@@ -16,7 +16,7 @@ import { promoBlocker, promoDefaults, promotePost, startPromotion, stopPromotion
 import { promotablePosts, splitPicks, MIN_VIEWS_TO_RANK } from "@/lib/promote/posts"
 import { statsLine } from "@/lib/social/stats"
 import { linkedinAdsOn } from "@/lib/linkedin-ads/api"
-import { disconnectLiAds, getLiAds, liAdsUsable, listPromos, pickLiAccount, promoteOnLinkedIn, setLiPromo } from "@/lib/linkedin-ads/ops"
+import { disconnectLiAds, getLiAds, liAdsUsable, listPromos, pickLiAccount, promoteOnLinkedIn, removeFailedLiPromo, setLiPromo } from "@/lib/linkedin-ads/ops"
 import { db } from "@/lib/db"
 import { requireCan } from "@/lib/team/actor"
 
@@ -39,6 +39,7 @@ const body = z.discriminatedUnion("op", [
   z.object({ op: z.literal("li_build"), socialPostId: id, accountId: id, daily: z.number().positive().max(100_000), days: z.number().int(), notPolitical: z.boolean(), targeting: liTargeting.optional() }),
   z.object({ op: z.literal("li_on"), id }),
   z.object({ op: z.literal("li_off"), id }),
+  z.object({ op: z.literal("li_remove"), id }),
   z.object({ op: z.literal("li_pick"), id: z.string().min(1).max(30) }),
   z.object({ op: z.literal("li_disconnect") }),
 ])
@@ -112,6 +113,7 @@ export async function POST(req: Request) {
       case "li_build": r = await promoteOnLinkedIn(user, { ...input, targeting: input.targeting as LiTargetInput | undefined }); break
       case "li_on": r = await setLiPromo(user, input.id, true); break
       case "li_off": r = await setLiPromo(user, input.id, false); break
+      case "li_remove": r = await removeFailedLiPromo(user, input.id); break
       case "li_pick": r = (await pickLiAccount(user.id, input.id)) ? { ok: true, said: "Got it." } : { ok: false, error: "That ad account isn’t on your LinkedIn login." }; break
     }
     if (!r.ok) return NextResponse.json({ error: r.error }, { status: r.status ?? 400 })

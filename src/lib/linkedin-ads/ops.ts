@@ -178,6 +178,14 @@ export async function promoteOnLinkedIn(user: User, o: { socialPostId: string; a
 }
 
 /** The owner's tap: on (restarts its days from now, cap + allowance checked) or pause (never blocked). */
+/** Removes a promotion that never got built on LinkedIn (no campaign there), so a failed card can be cleared. */
+export async function removeFailedLiPromo(user: User, id: string): Promise<LiResult> {
+  const p = (await listPromos(user.id)).find((x) => x.id === id)
+  if (!p || p.campaignUrn || p.status !== "failed") return { ok: false, error: "Only a promotion that didn’t build can be removed here.", status: 409 }
+  await db.mockActivity.deleteMany({ where: { id, userId: user.id, type: CAMP } })
+  return { ok: true, said: "Removed it." }
+}
+
 export async function setLiPromo(user: User, id: string, on: boolean): Promise<LiResult> {
   const a = await getLiAds(user.id)
   const p = (await listPromos(user.id)).find((x) => x.id === id)

@@ -99,6 +99,7 @@ export function LinkedInAds() {
               wrapEnd
               end={!p.error && p.status === "paused" ? <Button size="sm" variant="primary" loading={busy === p.id} onClick={() => void post({ op: "li_on", id: p.id }, p.id)}>Turn it on</Button>
                 : p.status === "active" ? <Button size="sm" loading={busy === p.id} onClick={() => void post({ op: "li_off", id: p.id }, p.id)}>Pause</Button>
+                : p.error ? <span style={{ display: "inline-flex", gap: 8, alignItems: "center" }}><Pill tone="warn">Didn’t build</Pill><Button size="sm" variant="ghost" loading={busy === p.id} onClick={() => void post({ op: "li_remove", id: p.id }, p.id)}>Remove</Button></span>
                 : p.error ? <Pill tone="warn">Didn’t build</Pill> : undefined}
             />
           ))}
