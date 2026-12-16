@@ -5,7 +5,7 @@ import { checkLinks, classify, stateText, type LinkCheck } from "@/lib/seo/links
 import { robotsAllows, robotsRules } from "@/lib/page-reader"
 import { AI_BOTS, robotsFixNote } from "@/lib/ai-bots"
 import { slugProblems } from "@/lib/seo/slug"
-import { deepPages } from "@/lib/seo/link-graph"
+import { deepPages, orphanPages } from "@/lib/seo/link-graph"
 
 type CheerioRoot = ReturnType<typeof load>
 // Use the element type that works with both old @types/cheerio and new cheerio
@@ -677,6 +677,21 @@ export type CrawlOptions = {
   pageGapMs?: number
 }
 
+/** Same-origin page URLs from /sitemap.xml (a plain URL list only; a sitemap index is skipped). */
+async function sitemapUrls(origin: string): Promise<string[]> {
+  const controller = new AbortController()
+  const timer = setTimeout(() => controller.abort(), FETCH_TIMEOUT_MS)
+  try {
+    const res = await safeFetch(`${origin}/sitemap.xml`, { headers: { "User-Agent": USER_AGENT }, signal: controller.signal })
+    if (!res.ok) return []
+    const xml = (await res.text()).slice(0, 2_000_000)
+    if (!/<urlset/i.test(xml) || /<sitemapindex/i.test(xml)) return []
+    return [...xml.matchAll(/<loc>\s*([^<\s]+)\s*<\/loc>/gi)].map((m) => m[1]).filter((u) => { try { return new URL(u).origin === origin } catch { return false } }).slice(0, 500)
+  } finally {
+    clearTimeout(timer)
+  }
+}
+
 export async function crawlWebsite(url: string, maxPages = 40, opts: CrawlOptions = {}): Promise<CrawlOutput> {
   // Users type their site as "growthturbine.com" — without a protocol,
   // `new URL()` throws and every crawl 500s before fetching a single page
@@ -778,6 +793,21 @@ export async function crawlWebsite(url: string, maxPages = 40, opts: CrawlOption
   }
 
   const issues = [...buildIssues(pages), ...linkIssues]
+  // Pages in the sitemap that no crawled page links to. Only when the crawl saw the whole site
+  // (under the page cap), so an unvisited page is never called an orphan.
+  if (pages.length < maxPages) {
+    const listed = await sitemapUrls(baseOrigin).catch(() => [])
+    const graph = pages.map((p) => ({ url: p.url, internalLinks: p.internalLinks }))
+    for (const u of orphanPages(seedUrl, listed, graph).slice(0, 20)) {
+      issues.push({
+        type: "orphan_page",
+        severity: "improvement",
+        url: u,
+        description: "This page is in your sitemap, but none of your other pages link to it. Visitors and crawlers that follow links never reach it.",
+        fix: "Link to it from your menu, your homepage or a related page.",
+      })
+    }
+  }
   // Pages more than 3 clicks from the homepage (lib/seo/link-graph.ts).
   for (const d of deepPages(seedUrl, pages.map((p) => ({ url: p.url, internalLinks: p.internalLinks })))) {
     issues.push({

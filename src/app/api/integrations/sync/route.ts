@@ -5,6 +5,7 @@ import { Prisma } from '@prisma/client'
 import { db } from '@/lib/db'
 import { getTopKeywords } from '@/lib/gsc'
 import { syncPageStats } from '@/lib/seo/page-stats'
+import { syncKeywordMap } from '@/lib/keywords/sync'
 import { getAnalyticsSnapshot } from '@/lib/ga'
 import { getReviewsWithTotals } from '@/lib/gmb'
 import { fillBaselineRating } from '@/lib/proof/baseline'
@@ -179,6 +180,19 @@ export async function POST(request: NextRequest) {
         })
       } catch (err) {
         console.error('[Sync] GSC page stats error:', err)
+        if (isGoogleAuthError(err)) authFailure = true
+      }
+
+      // --- GSC: which page Google shows for each search, and searches two pages compete for ---
+      try {
+        await syncKeywordMap(userId, {
+          accessToken: integration.accessToken,
+          refreshToken: integration.refreshToken,
+          expiresAt: integration.expiresAt,
+          gscSiteUrl: integration.gscSiteUrl,
+        })
+      } catch (err) {
+        console.error('[Sync] GSC keyword map error:', err)
         if (isGoogleAuthError(err)) authFailure = true
       }
     }

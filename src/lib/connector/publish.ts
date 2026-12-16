@@ -6,6 +6,7 @@ import { db } from "@/lib/db"
 import { getAgentSettings } from "@/lib/agent/settings"
 import { wpCall, pingIndexNow, mdToHtml, mdFaq } from "@/lib/connector/wordpress"
 import { imageUrl } from "@/lib/images"
+import { slugFor } from "@/lib/seo/slug"
 import { htmlForPlatform } from "@/lib/connector/html-adapt"
 import { bingSubmitUrls, decryptSecret } from "@/lib/checks/bing-webmaster"
 import type { ContentSnapshot, SiteConnector, SiteConnection } from "@/lib/connector/types"
@@ -83,7 +84,7 @@ async function publishUnmetered(userId: string, input: ContentInput, label: stri
   } else if (s.site) {
     const site = s.site
     // Each platform keeps what its rich text supports (tables/code/images, lib/connector/html-adapt.ts).
-    const r = await onSite(userId, () => CONNECTORS[site.platform].publish(site, { kind: input.kind, title: input.title, html: htmlForPlatform(html, site.platform), excerpt: input.excerpt, jsonld, image }))
+    const r = await onSite(userId, () => CONNECTORS[site.platform].publish(site, { kind: input.kind, title: input.title, html: htmlForPlatform(html, site.platform), excerpt: input.excerpt, slug: slugFor(input.title), jsonld, image }))
     out = { url: r.url, changeId: `${s.site.platform}:${r.id}`, platform: s.site.platform, indexed: await announce(userId, s.site.siteUrl, r.url, false), note: r.note }
   } else {
     throw new Error("Your website isn’t connected yet.")

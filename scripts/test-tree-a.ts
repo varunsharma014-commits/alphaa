@@ -11,6 +11,7 @@ import { cannibalised, keywordMap } from "../src/lib/keywords/map"
 import { slugFor, slugProblems } from "../src/lib/seo/slug"
 import { clickDepths, deepPages, orphanPages } from "../src/lib/seo/link-graph"
 import { recheckTopic } from "../src/lib/seo/topic-recheck"
+import { seoNoteLines } from "../src/lib/agent/seo-notes"
 import { entityTodos } from "../src/lib/agent/entity-todos"
 
 let n = 0
@@ -98,6 +99,18 @@ test("entity todos fit the business", () => {
   const t = entityTodos({ local: true, hasGbp: false, hasReviews: true })
   assert.ok(t.some((x) => x.id === "gbp"))
   assert.ok(!entityTodos({ local: false, hasGbp: false, hasReviews: false }).some((x) => x.id === "gbp"))
+})
+
+test("seo note lines: at most 3, first person, no dashes", () => {
+  const lines = seoNoteLines({
+    rechecks: [{ topic: "t", writtenAt: new Date(), before: null, checkpoints: [], line: "“t”: 2 weeks after the page, 1 of 2 AIs name you (was 0 of 2).", next: "repeat" }],
+    cannibal: [{ query: "drain cost", impressions: 100, owner: "https://x.com/a", others: [{ page: "https://x.com/b", clicks: 1, impressions: 40, position: 8 }], fix: "" }],
+    todos: [{ title: "Claim your Google Business Profile", how: "Search your name on Maps." }],
+  })
+  assert.equal(lines.length, 3)
+  assert.match(lines[1], /Link \/b to \/a/)
+  assert.ok(lines.every((l) => !/ [—–-] /.test(l)))
+  assert.deepEqual(seoNoteLines({ rechecks: [], cannibal: [], todos: [] }), [])
 })
 
 console.log(`${n} passed`)

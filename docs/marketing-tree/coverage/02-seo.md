@@ -217,3 +217,8 @@ Correction: the 12-13 audit rows for Open Graph, html lang, viewport and noindex
 | hreflang, priority score per keyword, sourced outbound links | MISSING | none | not attempted |
 
 Tests: `scripts/test-tree-a.ts`.
+
+### Wiring follow-up 2026-12-15
+- Keyword map and cannibalisation: `keywords/sync.ts` (`syncKeywordMap`, stored as a `keyword_map` activity row) runs from `api/integrations/sync/route.ts` wherever Search Console is connected; shown via `agent/seo-notes.ts`. DONE.
+- Orphan pages: `crawler.ts` now reads `/sitemap.xml` (plain URL list only, not a sitemap index) and raises `orphan_page` only when the crawl stayed under its page cap. DONE.
+- Slugs: `connector/publish.ts` passes `slugFor(title)` to every site connector; Webflow, Shopify and Wix already read `input.slug`. WordPress goes through the plugin and gets no slug. DONE.

@@ -301,3 +301,6 @@ Bullets audited: 107. DONE 15, PARTIAL 74, MISSING 14, HUMAN 4.
 | Rendering, speed, sitemaps, freshness (dateModified), media, review-site and press work, Wikidata, Knowledge Panel | unchanged | none | not attempted on this branch |
 
 Tests: `scripts/test-tree-a.ts`.
+
+### Wiring follow-up 2026-12-15
+`agent/seo-notes.ts` now puts topic re-checks, the top competing-pages line and one owner off-site job (`entityTodos`) into the weekly note (`api/cron/weekly/route.ts`, two lines max), the Briefing (`briefing.ts` `seo`) and the Monday email (`briefing-email.ts`, `BriefingEmail.tsx` `seo`). Topic re-check and entity to-dos are therefore DONE end to end.
