@@ -3,6 +3,9 @@ import { load } from "cheerio"
 import { safeFetch } from "@/lib/safe-fetch"
 import { checkLinks, classify, stateText, type LinkCheck } from "@/lib/seo/links"
 import { robotsAllows, robotsRules } from "@/lib/page-reader"
+import { AI_BOTS, robotsFixNote } from "@/lib/ai-bots"
+import { slugProblems } from "@/lib/seo/slug"
+import { deepPages, orphanPages } from "@/lib/seo/link-graph"
 
 type CheerioRoot = ReturnType<typeof load>
 // Use the element type that works with both old @types/cheerio and new cheerio
@@ -387,6 +390,18 @@ function buildIssues(pages: PageData[]): CrawlIssue[] {
       })
     }
 
+    // URL words (lib/seo/slug.ts)
+    const slugBad = slugProblems(page.url)
+    if (slugBad.length) {
+      issues.push({
+        type: "poor_url_slug",
+        severity: "improvement",
+        url: page.url,
+        description: `This page's web address ${slugBad.join(" and ")}. Short, lowercase addresses made of the words people search for are easier to share and for Google and AI to read.`,
+        fix: "Change the address to a few lowercase words separated by hyphens, and redirect the old address to the new one so no links break.",
+      })
+    }
+
     // Phone layout
     if (!page.hasViewport) {
       issues.push({
@@ -484,19 +499,7 @@ function buildIssues(pages: PageData[]): CrawlIssue[] {
 // reading the content (Disallow: / for their user-agent). This is the single
 // most impactful AEO problem — if blocked, the engine literally can't see them.
 
-const AI_CRAWLERS: { userAgent: string; engine: string }[] = [
-  { userAgent: "GPTBot", engine: "ChatGPT" },
-  { userAgent: "OAI-SearchBot", engine: "ChatGPT" },
-  { userAgent: "ChatGPT-User", engine: "ChatGPT" },
-  { userAgent: "ClaudeBot", engine: "Claude" },
-  { userAgent: "anthropic-ai", engine: "Claude" },
-  { userAgent: "Claude-SearchBot", engine: "Claude" },
-  { userAgent: "Claude-User", engine: "Claude" },
-  { userAgent: "Google-Extended", engine: "Gemini" },
-  { userAgent: "PerplexityBot", engine: "Perplexity" },
-  { userAgent: "Perplexity-User", engine: "Perplexity" },
-  { userAgent: "cohere-ai", engine: "Cohere" },
-]
+const AI_CRAWLERS: { userAgent: string; engine: string }[] = AI_BOTS.filter((b) => b.kind !== "training" || b.engine !== "Common Crawl").map((b) => ({ userAgent: b.agent, engine: b.engine }))
 
 type RobotsGroup = { agents: string[]; disallow: string[]; allow: string[] }
 
@@ -674,6 +677,21 @@ export type CrawlOptions = {
   pageGapMs?: number
 }
 
+/** Same-origin page URLs from /sitemap.xml (a plain URL list only; a sitemap index is skipped). */
+async function sitemapUrls(origin: string): Promise<string[]> {
+  const controller = new AbortController()
+  const timer = setTimeout(() => controller.abort(), FETCH_TIMEOUT_MS)
+  try {
+    const res = await safeFetch(`${origin}/sitemap.xml`, { headers: { "User-Agent": USER_AGENT }, signal: controller.signal })
+    if (!res.ok) return []
+    const xml = (await res.text()).slice(0, 2_000_000)
+    if (!/<urlset/i.test(xml) || /<sitemapindex/i.test(xml)) return []
+    return [...xml.matchAll(/<loc>\s*([^<\s]+)\s*<\/loc>/gi)].map((m) => m[1]).filter((u) => { try { return new URL(u).origin === origin } catch { return false } }).slice(0, 500)
+  } finally {
+    clearTimeout(timer)
+  }
+}
+
 export async function crawlWebsite(url: string, maxPages = 40, opts: CrawlOptions = {}): Promise<CrawlOutput> {
   // Users type their site as "growthturbine.com" — without a protocol,
   // `new URL()` throws and every crawl 500s before fetching a single page
@@ -775,6 +793,31 @@ export async function crawlWebsite(url: string, maxPages = 40, opts: CrawlOption
   }
 
   const issues = [...buildIssues(pages), ...linkIssues]
+  // Pages in the sitemap that no crawled page links to. Only when the crawl saw the whole site
+  // (under the page cap), so an unvisited page is never called an orphan.
+  if (pages.length < maxPages) {
+    const listed = await sitemapUrls(baseOrigin).catch(() => [])
+    const graph = pages.map((p) => ({ url: p.url, internalLinks: p.internalLinks }))
+    for (const u of orphanPages(seedUrl, listed, graph).slice(0, 20)) {
+      issues.push({
+        type: "orphan_page",
+        severity: "improvement",
+        url: u,
+        description: "This page is in your sitemap, but none of your other pages link to it. Visitors and crawlers that follow links never reach it.",
+        fix: "Link to it from your menu, your homepage or a related page.",
+      })
+    }
+  }
+  // Pages more than 3 clicks from the homepage (lib/seo/link-graph.ts).
+  for (const d of deepPages(seedUrl, pages.map((p) => ({ url: p.url, internalLinks: p.internalLinks })))) {
+    issues.push({
+      type: "deep_page",
+      severity: "improvement",
+      url: d.url,
+      description: `This page takes ${d.depth} clicks to reach from your homepage. Pages buried that deep are crawled less often and are less likely to be found or quoted.`,
+      fix: "Link to it from your homepage, a menu or a related page that sits closer to the front of the site.",
+    })
+  }
 
   // robots.txt AI-crawler audit — surfaced first as the most critical finding.
   const aiBlocks = await checkAiCrawlerBlocks(baseOrigin)
@@ -786,7 +829,7 @@ export async function crawlWebsite(url: string, maxPages = 40, opts: CrawlOption
       url: "robots.txt",
       engine,
       description: `Your website is blocking ${engine} from reading your content. This means ${engine} literally cannot see your website, which is why you don't appear in its results.`,
-      fix: `In your robots.txt file, change the "Disallow: /" rule under ${agentList} to "Allow: /" (or remove it). If a developer manages your website, forward them this note.`,
+      fix: `In your robots.txt file, change the "Disallow: /" rule under ${agentList} to "Allow: /" (or remove it). ${robotsFixNote(agents)}`,
     })
   }
 

@@ -194,6 +194,10 @@ Rules: state only what the data shows. If little changed, say what is ready next
     summary = `This week I published ${postsPublished} Google post${postsPublished !== 1 ? "s" : ""} for ${businessName}, and ${reviewsNew} new review${reviewsNew !== 1 ? "s" : ""} came in.`
   }
 
+  // Re-check results, competing pages and the owner's off-site jobs (lib/agent/seo-notes.ts), two lines at most.
+  const seoLines = await import("@/lib/agent/seo-notes").then((m) => m.seoNotes(user.id)).catch(() => [] as string[])
+  if (seoLines.length) summary = `${summary} ${seoLines.slice(0, 2).join(" ")}`.trim()
+
   // 6. Save WeeklyReport
   await db.weeklyReport.create({
     data: {

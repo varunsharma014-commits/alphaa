@@ -206,3 +206,16 @@ Statuses: DONE = real logic or specific prompt plus a check; PARTIAL = some micr
 13. Profile and bio writer (all platforms, founder bios): new `lib/profile-copy.ts`, extends `lib/checks/profiles.ts`.
 14. Exact-phrase variants for CTA, objection and guarantee lines: `lib/phrase-lab.ts` using guardrails.
 15. Brand search check (SERP for brand name) and branded-search trend: extend `lib/keywords/view.ts` and a monthly cron.
+
+## Update 2026-12-15 (branch tree/aeo-seo-content)
+
+| Task group | New status | Evidence | Still missing |
+|---|---|---|---|
+| Brand sentence in every draft | DONE | `brand-sentence.ts`; `content.ts` | none |
+| Page types (comparison, alternatives, best-of, pricing, glossary, statistics, case study, how-to) | DONE in the writer prompt | `page-types.ts`; `content.ts`. Facts-only rules: comparisons name only options in the question, say "not stated here" when unknown | per-type layout templates |
+| CTA (one main, one repeat near the end) | DONE | `content-grade.ts` `ctaCheck`, shown in `gradeContent`; `content.ts` brief bullet | none |
+| Slug on new posts | DONE (helper) | `seo/slug.ts` `slugFor` | not yet used by the connectors |
+| Sourced outbound links | MISSING | the "No other links" rule in `content.ts` is kept on purpose (no invented sources) | needs a verified-source feed |
+| Freshness (dateModified, changelog) | MISSING | `connector/publish.ts` still sets dateModified = publish time | not attempted |
+
+Tests: `scripts/test-tree-a.ts`; regression: test-content-grade, test-guardrails, test-onpage, test-schema-validate, test-content-pipeline all pass.

@@ -202,3 +202,23 @@ Bullets audited: 87. DONE 18, PARTIAL 41, MISSING 23, HUMAN 5.
 13. Rank tracker with a tracked list and competitors, plus a local grid. New `src/lib/seo/rank-track.ts` using `dataforseo.ts`.
 14. Speed fixes: image sizes, formats, preload and lazy-load from CWV diagnostics. Extend `src/lib/seo/cwv.ts` with opportunities and a fix draft.
 15. Case study, statistics and glossary page writers. Add to `src/lib/content.ts` using `proof/` data.
+
+## Update 2026-12-15 (branch tree/aeo-seo-content)
+
+Correction: the 12-13 audit rows for Open Graph, html lang, viewport and noindex are DONE in `crawler.ts` (`missing_share_card`, `missing_lang`, `missing_viewport`, `noindex_page`, with plain-English text in `humanize.ts`).
+
+| Task group | New status | Evidence | Still missing |
+|---|---|---|---|
+| Keyword to URL map | DONE (logic) | `keywords/map.ts` `keywordMap`; `gsc.ts` `getQueryPageRows` (query + page rows) | not yet called from a weekly job or shown in the app |
+| Cannibalisation | DONE (logic) | `keywords/map.ts` `cannibalised` (owner page, other pages, plain fix) | same wiring as above |
+| Slug rules | DONE | `seo/slug.ts` (`slugFor`, `slugProblems`); crawler issue `poor_url_slug` | applying `slugFor` when Winnie picks a slug in connectors |
+| Click depth and orphans | DONE for depth; orphan logic only | `seo/link-graph.ts`; crawler issue `deep_page` (more than 3 clicks) | orphan check needs sitemap URLs passed in; not wired |
+| Topic re-check at 2/4/8 weeks | PARTIAL | `seo/topic-recheck.ts` | surface in weekly report |
+| hreflang, priority score per keyword, sourced outbound links | MISSING | none | not attempted |
+
+Tests: `scripts/test-tree-a.ts`.
+
+### Wiring follow-up 2026-12-15
+- Keyword map and cannibalisation: `keywords/sync.ts` (`syncKeywordMap`, stored as a `keyword_map` activity row) runs from `api/integrations/sync/route.ts` wherever Search Console is connected; shown via `agent/seo-notes.ts`. DONE.
+- Orphan pages: `crawler.ts` now reads `/sitemap.xml` (plain URL list only, not a sitemap index) and raises `orphan_page` only when the crawl stayed under its page cap. DONE.
+- Slugs: `connector/publish.ts` passes `slugFor(title)` to every site connector; Webflow, Shopify and Wix already read `input.slug`. WordPress goes through the plugin and gets no slug. DONE.

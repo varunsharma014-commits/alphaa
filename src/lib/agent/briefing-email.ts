@@ -75,6 +75,7 @@ export async function briefingEmailProps(userId: string, firstName: string | nul
     headline: b.headline,
     lights: b.lights.map((l) => ({ name: l.name, light: l.light })),
     plan: [b.rivalLine, b.planLine].filter(Boolean).join(" ") || null,
+    seo: await import("@/lib/agent/seo-notes").then((m) => m.seoNotes(userId)).catch(() => [] as string[]),
     result,
     asOf: `${b.asOf ? `As of ${weekday(b.asOf)}’s check. ` : ""}I check all four again ${weekday(b.nextCheck)}.`,
     weekPlan: plan?.url ? { url: plan.url, count: plan.count, summary: plan.summary } : null,

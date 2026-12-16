@@ -53,6 +53,8 @@ export type Briefing = {
   milestones: { text: string; at: string }[]
   /** "Auto-approve and post" is on (lib/agent/auto-approve.ts). */
   autoApprove?: boolean
+  /** Re-check results, competing pages and off-site jobs for the owner (lib/agent/seo-notes.ts). */
+  seo?: string[]
 }
 
 /** Next time a scheduler slot fires (UTC): `dows` = days of week (0 = Sun), or every day. */
@@ -298,5 +300,6 @@ export async function buildBriefing(userId: string, opts: { ledgerDays?: number;
     milestones.push({ text: `${ENGINE_NAME[e as EngineKey] ?? e} named you for the first time`, at: f.createdAt.toISOString() })
   }
 
-  return { autoApprove: !!settings.autoApprove, nextUp: { text: soonest.text, at: soonest.at.toISOString() }, milestones, firstName: user.fullName?.trim().split(/\s+/)[0] || null, lights, headline: headlineFor(lights), asOf, rivalLine, planLine, inbox, ledger, nextCheck: nextCheck() }
+  const seo = await import("@/lib/agent/seo-notes").then((m) => m.seoNotes(userId)).catch(() => [] as string[])
+  return { seo, autoApprove: !!settings.autoApprove, nextUp: { text: soonest.text, at: soonest.at.toISOString() }, milestones, firstName: user.fullName?.trim().split(/\s+/)[0] || null, lights, headline: headlineFor(lights), asOf, rivalLine, planLine, inbox, ledger, nextCheck: nextCheck() }
 }

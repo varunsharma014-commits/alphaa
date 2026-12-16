@@ -320,7 +320,7 @@ export async function getSiteHealth(user: User): Promise<SiteHealth> {
     if (!type || LINK_TYPES.has(type)) continue
     if (type === "ai_crawler_blocked") {
       const engine = String(i.engine ?? "An AI assistant")
-      if (!aiBlocks.some((b) => b.engine === engine)) aiBlocks.push({ engine, fix: `In your robots.txt file, allow ${engine} to read your site (change its “Disallow: /” to “Allow: /”, or remove that rule). If someone else manages your site, send them this.` })
+      if (!aiBlocks.some((b) => b.engine === engine)) aiBlocks.push({ engine, fix: `In your robots.txt file, allow ${engine} to read your site (change its “Disallow: /” to “Allow: /”, or remove that rule). If someone else manages your site, send them this.${typeof i.fix === "string" && i.fix.includes("User-agent:") ? `\n\n${i.fix.slice(i.fix.indexOf("User-agent:"))}` : ""}` })
       continue
     }
     const t = issueText(type)

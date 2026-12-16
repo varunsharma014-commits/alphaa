@@ -25,6 +25,8 @@ export interface BriefingEmailProps {
   headline: string
   lights: { name: string; light: "yes" | "no" | "unknown" }[]
   plan?: string | null
+  /** Re-check results, competing pages and the owner's off-site jobs (lib/agent/seo-notes.ts). */
+  seo?: string[]
   result?: string | null
   asOf?: string | null
   /** ONE link that approves every piece of this week's plan still waiting (lib/approve-links.ts). */
@@ -41,7 +43,7 @@ export interface BriefingEmailProps {
 
 const clip = (s: string, n: number) => (s.length > n ? `${s.slice(0, n).trimEnd()}…` : s)
 
-export default function BriefingEmail({ firstName, brand, lead: leadLine, standing, preview, quiet, quietNote, headline, lights, plan, result, asOf, weekPlan, inbox, ledger, dashboardUrl, milestones = [], hoursLine, footer: foot }: BriefingEmailProps) {
+export default function BriefingEmail({ firstName, brand, lead: leadLine, standing, preview, quiet, quietNote, headline, lights, plan, seo = [], result, asOf, weekPlan, inbox, ledger, dashboardUrl, milestones = [], hoursLine, footer: foot }: BriefingEmailProps) {
   // Finished work first; setup steps after it.
   const items = [...inbox].sort((a, b) => Number(!!b.needsOk) - Number(!!a.needsOk))
   const waiting = items.filter((it) => it.needsOk).length
@@ -114,6 +116,7 @@ export default function BriefingEmail({ firstName, brand, lead: leadLine, standi
             </Row>
             <Text style={para}>{standing || headline}</Text>
             {plan && <Text style={para}><b>What I’m doing about it:</b> {plan}</Text>}
+            {seo.map((l) => <Text key={l} style={para}>{l}</Text>)}
             {result && <Text style={{ ...para, fontWeight: 600 }}>{result}</Text>}
             {asOf && <Text style={muted}>{asOf}</Text>}
             {milestones.map((m) => (
