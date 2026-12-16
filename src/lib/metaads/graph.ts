@@ -23,6 +23,7 @@
 // - Ads: tracking_specs [{ "action.type": ["offsite_conversion"], fb_pixel: [pixel_id] }] logs the
 //   pixel's website events against the ad (any objective), so the chosen pixel is always linked.
 import { api } from "@/lib/social/oauth"
+import { ProviderError } from "@/lib/social/errors"
 import { metaAudienceTargeting, placementTargeting, type PlacementKey } from "@/lib/ad-strategy/audiences"
 import { META_URL_TAGS, metaPurchase } from "@/lib/roas/rules"
 import { META_ADS_GRAPH, META_ADS_GRAPH_VERSION } from "@/lib/social/graph-version"
@@ -43,7 +44,15 @@ export async function graph<T>(path: string, token: string, o: { method?: "GET" 
     for (const [k, v] of p) u.searchParams.set(k, v)
     return api<T>(u.toString())
   }
-  return method === "GET" ? api<T>(`${url}?${p}`) : api<T>(url, { method, body: p })
+  const data = await (method === "GET" ? api<T>(`${url}?${p}`) : api<T>(url, { method, body: p }))
+  // Meta sometimes answers 200 with an { error } body (e.g. #31 "pending action"): treat it as a refusal.
+  const e = (data as { error?: { message?: string; code?: number; type?: string; error_subcode?: number; error_user_title?: string; error_user_msg?: string } } | null)?.error
+  if (e && typeof e === "object") {
+    const raw = [e.type, e.code != null ? `(#${e.code}${e.error_subcode != null ? `/${e.error_subcode}` : ""})` : null, e.message, e.error_user_title, e.error_user_msg].filter(Boolean).join(" ")
+    console.error(`[metaads] ${method} refused with 200: ${raw.slice(0, 300)}`)
+    throw new ProviderError("Facebook", 400, raw)
+  }
+  return data
 }
 
 // ── Accounts ────────────────────────────────────────────────────────────────
