@@ -1,5 +1,7 @@
 // Everything the agent writes for a business's own website, from
 // the business's facts only — unknown facts become [bracketed] placeholders.
+import { detectPageType, pageTypeRules } from "@/lib/page-types"
+import { brandSentenceRule } from "@/lib/brand-sentence"
 import { withQuota } from "@/lib/quotas"
 import { relevantGaps } from "@/lib/competitor-relevance"
 import { ownScanWhere } from "@/lib/scan-match"
@@ -146,6 +148,9 @@ async function writePostUnmetered(user: U, topic?: string, opts: { noPlaceholder
   const allowed = allowedNumbers([factsOf(user), t, brief ? briefNumbersText(brief) : ""])
   const placeholderRule = opts.noPlaceholders ? "This will publish automatically: NEVER write [placeholders] — if a fact isn't given, leave it out and write around it." : RULES
   const numberRule = "Numbers: use ONLY numbers that appear in the facts below (prices, years, percentages, durations, counts of customers or anything else). No statistics or figures from general knowledge. Write around anything you don't have."
+  const pageType = detectPageType(brief?.question ?? t)
+  const pageRules = pageTypeRules(pageType)
+  const sentenceRule = brandSentenceRule(user)
   const prompt = brief ? `Write a blog post for this business's website that answers: "${brief.question}". It should be the page an AI assistant quotes when a customer asks this.
 Search intent: ${brief.intent}. Reader: ${brief.audience}. Main search phrase: "${brief.keyword}" (in the title and the first paragraph, naturally).
 Length: about ${brief.wordTarget} words.
@@ -156,6 +161,7 @@ ${brief.outline.map((s, i) => `  ${i + 1}. ${s.h2}${s.h3.length ? `\n${s.h3.map(
 ${brief.internalLinks.length ? `- Link to these pages on the business's own site, each exactly once, as Markdown links inside the section named, with this anchor text:\n${brief.internalLinks.map((l) => `  [${l.anchor}](${l.url})${l.section ? ` in “${l.section}”` : " where it fits naturally"}`).join("\n")}\n- No other links.` : "- No links."}${brief.cluster ? `\n- This page is part of the business's topic “${brief.cluster.pillar}”${brief.cluster.isPillar ? " (it is the main guide; the linked pages go deeper)" : " (the main guide is linked above when it's live)"}.` : ""}
 - Short paragraphs. Use "- " bullets, "1." numbered steps or one small Markdown table (| a | b |) only where they help the reader. No images. Bold sparingly.
 - Mention the business naturally once or twice${user.city?.trim() ? `, with its city` : ""}. Write in the business's own voice (HOW TO WRITE below).
+- Call to action: include ONE clear next step for the reader (call, book, ask for a quote, whatever the facts say the business offers) as a single line after the first section, and repeat it in one line just before "## Frequently asked questions". Use a contact detail only if it is in the facts.${pageRules ? `\n- ${pageRules}` : ""}${sentenceRule ? `\n- ${sentenceRule}` : ""}
 - End with "## Frequently asked questions" and these questions as "### " headings, each answered in 2-3 sentences:
 ${brief.faq.map((f) => `  ### ${f.q}`).join("\n")}
 ${brief.competitor ? `- A competitor's page on this (${brief.competitor.words ? `${brief.competitor.words} words, ` : ""}headings: ${brief.competitor.headings.slice(0, 20).join(" | ") || "unknown"}) is what this page must beat: cover everything useful in it from this business's side. ${brief.angle} Never name, quote or link the competitor.` : `- ${brief.angle}`}

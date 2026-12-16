@@ -6,6 +6,7 @@
 
 // Server-only (fetches + Anthropic). Client code imports the labels from
 // lib/site-check-labels.ts so the SDK never lands in a browser bundle.
+import { ANSWER_BOTS, TRAINING_BOT_NAMES } from "@/lib/ai-bots"
 import { claudeFor } from "@/lib/claude"
 import { safeFetch } from "@/lib/safe-fetch"
 import type { CheckKey } from "@/lib/site-check-labels"
@@ -38,8 +39,8 @@ export interface SiteChecks {
 // Bots that fetch pages to ANSWER a user (blocking them removes you from that
 // assistant's answers) vs bots that only collect TRAINING data (blocking them
 // is a legitimate choice and doesn't hide you from AI search).
-const SEARCH_BOTS = ["OAI-SearchBot", "ChatGPT-User", "Claude-SearchBot", "Claude-User", "PerplexityBot", "Perplexity-User", "Bingbot", "Googlebot"]
-const TRAINING_BOTS = ["GPTBot", "ClaudeBot", "anthropic-ai", "Google-Extended", "Applebot-Extended", "CCBot"]
+const SEARCH_BOTS = ANSWER_BOTS
+const TRAINING_BOTS = TRAINING_BOT_NAMES
 // The user agents the real AI crawlers send. A firewall/CDN that serves them a
 // 403 or a challenge page hides the site from that assistant. We call from our
 // own IPs, so this is reported as "likely" — Cloudflare also checks IPs.

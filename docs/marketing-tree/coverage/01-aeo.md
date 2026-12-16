@@ -285,3 +285,19 @@ Bullets audited: 107. DONE 15, PARTIAL 74, MISSING 14, HUMAN 4.
 13. Per-topic 2, 4, 8 week re-check of the prompt set. New `src/lib/seo/topic-recheck.ts` fed by `questions.ts`.
 14. Prompt research by intent: comparison, alternatives, price and brand prompt sets, ranked by buyer value. Extend `trackedQuestions` in `src/lib/questions.ts`.
 15. Entity work: Wikidata/Knowledge Panel/Crunchbase/Bing Places status checks with a checklist. Extend `src/lib/checks/profiles.ts`.
+
+## Update 2026-12-15 (branch tree/aeo-seo-content)
+
+| Task group | New status | Evidence | Still missing |
+|---|---|---|---|
+| Crawler access (all engines) | DONE for the check; HUMAN for the edit | `ai-bots.ts` (one list: OAI-SearchBot, ChatGPT-User, GPTBot, Claude-SearchBot, Claude-User, ClaudeBot, anthropic-ai, PerplexityBot, Perplexity-User, Googlebot, Google-Extended, Bingbot, Meta, Applebot, CCBot, cohere-ai, each tagged search/user/training); `crawler.ts` and `site-check.ts` read it; the `ai_crawler_blocked` fix now carries a paste-ready robots.txt snippet; `workspace/tracking.ts` repeats it | xAI/Grok has no published agent name, so no rule; server logs per bot; rate limits |
+| llms.txt | DONE for pages Winnie published | `llms-txt.ts` (Markdown link lines with a one-line summary, sections, deduped, max 40), `llms-pages.ts`, `src/app/llms/[id]/route.ts` | llms-full.txt (page bodies are not stored); pages the customer wrote themselves (needs a crawl feed); bot request logging |
+| Entity signals (brand sentence) | DONE for drafting and checking | `brand-sentence.ts` (one standard "X is a [category] in [place]" sentence, `checkBrand`, `consistencyAcross`); `content.ts` adds the rule to every post prompt | wiring `consistencyAcross` to profile bios |
+| Entity signals (off-site) | HUMAN, surfaced | `agent/entity-todos.ts` (Google Business Profile, Bing Places, review-site claims, Crunchbase, Wikidata only if notable, one independent mention, same name/address/phone) | not yet rendered in the Briefing; call `entityTodos()` from the owner to-do list |
+| Page types for AI (comparison, alternatives, best-of, pricing, glossary, statistics, case study, how-to) | DONE in the writer | `page-types.ts` (detection, rules, schema types, title patterns); `content.ts` | per-type templates for the customer's own site pages |
+| CTA placement | DONE | `content-grade.ts` `ctaCheck`; `content.ts` brief | none |
+| Prompt set by buyer intent | DONE | `prompt-intents.ts`; `questions.ts` `trackedQuestions` adds missing price, local, comparison and alternatives questions and ranks by buyer value | per-engine prompt sets |
+| Check (re-run 2, 4, 8 weeks) | PARTIAL | `seo/topic-recheck.ts` compares the scan before a page with the scans 2, 4 and 8 weeks later, per topic, and says repeat/change/leave | not yet shown in the weekly report or Briefing (call `topicRechecks(userId)`) |
+| Rendering, speed, sitemaps, freshness (dateModified), media, review-site and press work, Wikidata, Knowledge Panel | unchanged | none | not attempted on this branch |
+
+Tests: `scripts/test-tree-a.ts`.

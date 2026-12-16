@@ -202,6 +202,29 @@ export function readability(md: string): Readability {
   }
 }
 
+export type CtaCheck = { count: number; main: boolean; repeat: boolean; fix: string | null }
+
+// A line that asks the reader to do one thing with the business ("Call us", "Book a free visit").
+const CTA_LINE = /\b(call|phone|text|book|schedule|contact|email|message|request|get (?:a|your|started)|ask (?:us|for)|talk to|reach out|visit|come in|start (?:today|now|with)|sign up|order)\b[^.!?\n]{0,70}\b(us|today|now|quote|estimate|appointment|consultation|visit|demo|call|team|free|online|here)\b/i
+
+/**
+ * One main call to action in the body and one repeated near the end (before or after the FAQ).
+ * Counts lines, not links. Informs, never blocks.
+ */
+export function ctaCheck(md: string): CtaCheck {
+  const lines = md.split("\n").map((l) => l.trim()).filter((l) => l && !/^#{1,6}\s/.test(l) && !/^\|/.test(l))
+  const hits = lines.map((l, i) => (CTA_LINE.test(l) && l.split(/\s+/).length <= 45 ? i : -1)).filter((i) => i >= 0)
+  const total = lines.length || 1
+  const main = hits.length > 0
+  const repeat = hits.some((i) => i / total >= 0.7) && hits.some((i) => i / total < 0.7 || hits.length > 1)
+  const fix = !main
+    ? "No call to action. Add one line that tells the reader the one next step (call, book, ask for a quote) and where to do it."
+    : !repeat
+      ? "The call to action appears once. Repeat it in one line near the end so a reader who finishes the page knows the next step."
+      : null
+  return { count: hits.length, main, repeat, fix }
+}
+
 const lvl = (good: boolean, ok: boolean): GradeLevel => (good ? "good" : ok ? "ok" : "fix")
 const pts = (l: GradeLevel) => (l === "good" ? 1 : l === "ok" ? 0.6 : 0.2)
 
@@ -238,6 +261,11 @@ export function gradeContent(md: string): ContentGrade {
   if (passiveLevel !== "good") fixes.push({ level: passiveLevel === "fix" ? "fix" : "ok", text: `${r.passive.count} sentences read passive (${Math.round(r.passive.share * 100)}%). Say who does it: “We fix it the same day”, not “It is fixed”. E.g. “${r.passive.examples[0] ?? ""}”` })
   for (const p of r.longParagraphs.slice(0, 2)) fixes.push({ level: "ok", text: `Break up the paragraph starting “${p.start}” (${p.words} words, ${p.sentences} sentences). Keep paragraphs to 2-4 sentences.` })
   if (!checks.length && r.words >= 150) fixes.push({ level: "ok", text: "No headings are phrased as customer questions. Turn a few into the questions people ask (“How much does … cost?”) and answer each one first." })
+
+  if (r.words >= 300) {
+    const cta = ctaCheck(md)
+    if (cta.fix) fixes.push({ level: "ok", text: cta.fix })
+  }
 
   const level: GradeLevel = score >= 80 ? "good" : score >= 60 ? "ok" : "fix"
   return {

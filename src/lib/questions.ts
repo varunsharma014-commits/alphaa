@@ -2,6 +2,7 @@
 // is "named in 23 of 40 answers" across the questions customers actually ask.
 // Also checks what the AIs say *about* the business against known facts, so
 // wrong hours, phone numbers or "permanently closed" get caught.
+import { rankByBuyerValue, seedMissingIntents } from "@/lib/prompt-intents"
 import { db } from "@/lib/db"
 import { safeFetch } from "@/lib/safe-fetch"
 import { claudeFor } from "@/lib/claude"
@@ -98,6 +99,14 @@ Return ONLY a JSON array of strings, nothing else.`,
       // Only real questions; nothing that mentions the business or talks about the task.
       .filter((q) => q.length > 12 && q.length < 200 && q.endsWith("?") && !/^(i('|’)ll|let me|based on|here are)/i.test(q) && (!biz || !q.toLowerCase().includes(biz)))
       .slice(0, n)
+    // Buyer-value cover (lib/prompt-intents.ts): a panel of only "best X" questions misses price and
+    // local ones. Add what's missing from the profile, replacing the last (lowest-value) questions.
+    const seeds = seedMissingIntents(user, qs, { name: nameOf(user) })
+    if (seeds.length && qs.length >= Math.min(5, n)) {
+      const keep = rankByBuyerValue(qs, { name: nameOf(user), city: user.city }).slice(0, Math.max(0, n - seeds.length))
+      qs.length = 0
+      qs.push(...keep, ...seeds)
+    }
     if (qs.length >= Math.min(5, n)) await saveAgentSettings(userId, { questions: qs })
     return qs
   } catch (err) {

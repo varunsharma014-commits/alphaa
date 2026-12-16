@@ -147,3 +147,33 @@ export async function getPageQueries(
     position: row.position ?? 0,
   })).filter((r) => r.query)
 }
+
+export interface QueryPageRow {
+  query: string
+  page: string
+  clicks: number
+  impressions: number
+  position: number
+}
+
+/** Query + page pairs for one window: which page Google shows for which search (keyword map, cannibalisation). */
+export async function getQueryPageRows(
+  integration: StoredIntegration & { gscSiteUrl?: string | null },
+  win: GscWindow,
+  rowLimit = 1000,
+): Promise<QueryPageRow[]> {
+  if (!integration.gscSiteUrl) throw new Error('No GSC site URL configured for this integration')
+  const auth = await getAuthenticatedClient(integration)
+  const webmasters = google.webmasters({ version: 'v3', auth })
+  const response = await webmasters.searchanalytics.query({
+    siteUrl: integration.gscSiteUrl,
+    requestBody: { startDate: win.start, endDate: win.end, dimensions: ['query', 'page'], rowLimit, searchType: 'web' },
+  })
+  return (response.data.rows ?? []).map((row) => ({
+    query: row.keys?.[0] ?? '',
+    page: row.keys?.[1] ?? '',
+    clicks: row.clicks ?? 0,
+    impressions: row.impressions ?? 0,
+    position: row.position ?? 0,
+  })).filter((r) => r.query && r.page)
+}

@@ -1,5 +1,6 @@
 import { db } from "@/lib/db"
 import { generateLlmsTxt } from "@/lib/llms-txt"
+import { publishedPages } from "@/lib/llms-pages"
 
 export const dynamic = "force-dynamic"
 
@@ -21,7 +22,7 @@ export async function GET(
     })
   }
 
-  return new Response(generateLlmsTxt(user), {
+  return new Response(generateLlmsTxt(user, await publishedPages(id)), {
     status: 200,
     headers: { "content-type": "text/plain; charset=utf-8" },
   })
