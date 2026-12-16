@@ -79,6 +79,9 @@ async function main() {
     assert.equal(er.isExpired(e), true)
     assert.equal(er.ownerError(e, "Instagram"), "My access to Instagram ran out. Reconnect Instagram and I’ll pick up where I left off.")
     assert.ok(er.rawOf(e).includes("#190"))
+    // Meta types almost every error "OAuthException": a bad parameter is not a lost login.
+    assert.equal(new er.ProviderError("Facebook", 400, "OAuthException (#100) Invalid parameter").kind, "other")
+    assert.equal(new er.ProviderError("Facebook", 400, "OAuthException (#190/463) Error validating access token").kind, "expired")
     assert.equal(new er.ProviderError("LinkedIn", 429, "throttled").kind, "busy")
     assert.equal(new er.ProviderError("LinkedIn", 403, "ACCESS_DENIED").kind, "permission")
     assert.equal(new er.ProviderError("LinkedIn", 426, "{\"message\":\"Requested version 20250901 is not active\"}").kind, "other")

@@ -24,7 +24,7 @@ export function platformOfUrl(url: string): string {
 /** What kind of refusal this is, from the status and the provider's own words. */
 export function kindOf(status: number, raw: string): ProviderKind {
   const r = raw.toLowerCase()
-  if (status === 401 || /oauthexception|\(#?190\)|code["\s:]+190\b|invalid[_ ](access[_ ])?token|token (has )?expired|expired[_ ]token|session has (expired|been invalidated)|revoked_access_token|invalid_grant|has not authorized application/.test(r)) return "expired"
+  if (status === 401 || /\(#?190[)/]|\(#102[)/]|code["\s:]+190\b|invalid[_ ](access[_ ])?token|token (has )?expired|expired[_ ]token|session has (expired|been invalidated)|revoked_access_token|invalid_grant|has not authorized application/.test(r)) return "expired"
   if (status === 429 || /rate limit|too many|throttl|\(#(4|17|32|613)\)/.test(r)) return "busy"
   if (status === 403 || /permission|not authorized|access_denied|\(#(10|200)\)|insufficient/.test(r)) return "permission"
   return "other"

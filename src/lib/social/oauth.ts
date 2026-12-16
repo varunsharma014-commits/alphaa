@@ -55,10 +55,10 @@ export async function api<T>(url: string, init: RequestInit = {}): Promise<T> {
   let data: unknown = null
   try { data = text ? JSON.parse(text) : null } catch { data = text }
   if (!r.ok) {
-    const d = data as { error?: { message?: string; code?: number; type?: string } | string; message?: string; error_description?: string; detail?: string } | null
+    const d = data as { error?: { message?: string; code?: number; type?: string; error_subcode?: number; error_user_title?: string; error_user_msg?: string } | string; message?: string; error_description?: string; detail?: string } | null
     const e = typeof d?.error === "object" && d.error ? d.error : null
-    const msg = (e ? [e.type, e.code != null ? `(#${e.code})` : null, e.message].filter(Boolean).join(" ") : d?.error_description ?? d?.detail ?? d?.message ?? (typeof d?.error === "string" ? d.error : null)) || `HTTP ${r.status}`
-    const raw = String(msg).slice(0, 300)
+    const msg = (e ? [e.type, e.code != null ? `(#${e.code}${e.error_subcode != null ? `/${e.error_subcode}` : ""})` : null, e.message, e.error_user_title, e.error_user_msg].filter(Boolean).join(" ") : d?.error_description ?? d?.detail ?? d?.message ?? (typeof d?.error === "string" ? d.error : null)) || `HTTP ${r.status}`
+    const raw = String(msg).slice(0, 600)
     let path = ""
     try { path = new URL(url).pathname.replace(/\/\d{5,}/g, "/:id") } catch { /* no path */ }
     console.error(`[social/api] ${platform} ${init.method ?? "GET"} ${path} ${r.status}: ${raw}`)
