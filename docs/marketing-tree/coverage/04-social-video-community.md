@@ -185,3 +185,20 @@ Tests: `scripts/test-marketing-checks.ts`.
 - `lib/social/engage.ts` DONE (module): classifies comments and messages (lead, complaint, question, praise, spam), drafts replies, complaints move to private, reply-late alerts, complaint causes. Not wired to a live inbox read.
 - `lib/social/profile-copy.ts` DONE (module): bio limits per platform and bio check.
 Not reached: social listening spec, creator brief and FTC disclosure, community/group tasks, Reels/video scripts changes, wiring engage into the home screen. HUMAN stays HUMAN: filming video, joining groups, signing in to platforms.
+
+## Build status 2026-12-16
+
+Branch `gaps/social`. Pure modules are tested in `scripts/test-social-gaps.ts`. Nothing posts or sends; the owner approves and does every join, post and send.
+
+DONE and wired:
+- Social listening (web mentions only): `src/lib/social/listen.ts`. DataForSEO Standard (queued) from the weekly run, quoted business name plus up to 3 rivals, own site and social platforms dropped, each mention sorted reply / thank / log with a draft. Saved as `mockActivity` type `mentions_scan` (hidden from the feed). Weekly note line in `week.ts` (Pro and up). Chat tool `social_help` what=`mentions`.
+- Creator brief and disclosure checker: `src/lib/creators/brief.ts`. Message, must-say, must-not-say, deliverables, per-platform disclosure (#ad / paid partnership label), usage rights; missing facts become to-dos. `disclosureProblems` checks a draft caption (buried, lost in tags, no label, not spoken or shown on video, health or income claims). Chat tool `social_help` what=`creator_brief` / `check_disclosure`.
+- Community tasks: `src/lib/social/community.ts`. Six task types with search links and one rule each, three per week rotated, plus an answer shell with [brackets] for what only the owner knows. Weekly note line; chat tool what=`community` / `community_answer`.
+- Reels: `src/lib/creative/reel.ts` and `repurpose.ts`. Script now has a 4-5 word headline, spoken and on-screen CTA, and a 4 s end card line (site or phone from facts). `reelProblems` checks it; one retry, then it goes as is.
+- Engagement sorting on the home screen: `src/lib/social/inbox.ts` sorts waiting Google reviews and web mentions with `engage.ts` (complaints and buyers first, late-reply flag). One Briefing card "N things need your answer today" (Pro and up).
+
+Not built (HUMAN or out of V1):
+- Reading social comments or DMs (needs platform access and review; out of scope).
+- Joining groups, filming, signing creator agreements, paying creators.
+- AI-label disclosure record per video; creator discovery and outreach.
+- No schema change or migration.

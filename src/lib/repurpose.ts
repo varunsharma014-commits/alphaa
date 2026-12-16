@@ -30,6 +30,7 @@ import { allowedNumbers, numberProblems, dropSentencesWith } from "@/lib/content
 import { imageUrl } from "@/lib/images"
 import { GuardrailError, enforce, finishSocial } from "@/lib/guardrails"
 import { BODY_RULES, VIDEO_RULES } from "@/lib/creative/hooks"
+import { REEL_RULES, reelProblems, reelText } from "@/lib/creative/reel"
 import { isBroetry, numbersFrom, scriptProblems } from "@/lib/creative/checks"
 
 const anthropic = claudeFor("repurpose")
@@ -66,7 +67,10 @@ const LinkedInSchema = z.object({ text: z.string().describe("The LinkedIn post, 
 const VideoSchema = z.object({
   hook: z.string().describe("What is said at 0.0s, mid-tension, under 12 words. No greeting, no intro"),
   scenes: z.array(z.object({ seconds: z.number().int(), onScreen: z.string().describe("Text on screen, under 8 words"), voiceover: z.string().describe("What is said, numbers written as spoken"), shot: z.string().describe("What to film, simple, no actors needed") })).describe("3-5 scenes, 15-30 seconds in total"),
+  headline: z.string().describe("On-screen headline for the whole reel, 4 or 5 words, same idea as the hook"),
   cta: z.string().describe("The one call to action, said at the end"),
+  onScreenCta: z.string().describe("The same call to action as it shows on screen, under 6 words"),
+  endCardLine: z.string().describe("The end card's second line: the site address or phone from the facts, nothing else"),
   caption: z.string().describe("Post caption, under 40 words, at most 3 hashtags"),
 })
 
@@ -101,7 +105,7 @@ async function videoScript(user: User, m: PostMeta): Promise<{ text: string; scr
     const allowed = allowedNumbers([factsOf(user), m.markdown, m.title])
     const prompt = `Write a vertical short-video script (Reels / Shorts) for this business, from its new article. The owner films it on a phone: simple shots of the place, the work, hands or the screen, no actors and no AI video. One idea, the most useful point first. Use only what the article and facts say; the only numbers allowed are ones in them. No "best", "#1" or "leading". No clarifying questions.
 SCRIPT RULES (the hook, every voice-over and the call to action together are the spoken words):
-${VIDEO_RULES.map((r, i) => `${i + 1}. ${r}`).join("\n")}
+${[...VIDEO_RULES, ...REEL_RULES].map((r, i) => `${i + 1}. ${r}`).join("\n")}
 
 THE ARTICLE
 ${digest(m)}
@@ -112,12 +116,14 @@ ${factsOf(user, voice)}`
       const msg = await anthropic.messages.parse({ model: MODEL, max_tokens: 1500, output_config: { format: zodOutputFormat(VideoSchema) }, messages: [{ role: "user", content: prompt }] })
       const s = msg.parsed_output
       if (!s?.scenes?.length) continue
-      const all = [s.hook, s.cta, s.caption, ...s.scenes.flatMap((x) => [x.onScreen, x.voiceover])].join("\n")
+      const all = [s.hook, s.headline, s.cta, s.onScreenCta, s.endCardLine, s.caption, ...s.scenes.flatMap((x) => [x.onScreen, x.voiceover])].join("\n")
       if (numberProblems(all, allowed).length && attempt === 0) continue
       // 40-70 spoken words, zero runway, spoken numbers only from the facts (one retry, then it goes as is).
       const spoken = [s.hook, ...s.scenes.map((x) => x.voiceover), s.cta].join(" ")
       if (scriptProblems(spoken, s.hook, { allowed: numbersFrom(factsOf(user), m.markdown, m.title) }).length && attempt === 0) continue
-      const text = [`Hook (0-2s): ${s.hook}`, ...s.scenes.map((x, i) => `${i + 1}. (${x.seconds}s) Film: ${x.shot}\n   On screen: ${x.onScreen}\n   Say: ${x.voiceover}`), `End: ${s.cta}`, `Caption: ${s.caption}`].join("\n")
+      // Headline, matching spoken + on-screen CTA and an end card (lib/creative/reel.ts): one retry, then it goes as is.
+      if (reelProblems(s).length && attempt === 0) continue
+      const text = reelText(s, s.caption)
       return { text, script: s }
     }
     throw new Error("no video script")
