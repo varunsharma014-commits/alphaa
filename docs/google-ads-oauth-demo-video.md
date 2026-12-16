@@ -9,14 +9,27 @@ Connect Google Ads". Since 2026-11-29 that button opens the manager link card (a
 Google sign in), so a reviewer following it never reaches a consent screen. This script starts
 from the sign in link on that card.
 
+
+## Status (2026-12-16)
+
+- **Dec 11:** Google asked for a video that shows the requested scopes on the consent screen,
+  revealed by clicking "# services". That is the only open item on the email thread
+  "[Action Needed] OAuth Verification Request Acknowledgement" (Varun's Gmail). Reply on that
+  thread, never a new request.
+- **Verification Center (Dec 10 review):** branding passed. Homepage failed with "Your home page
+  website is not registered to you". Fixed 2026-12-16: agentwinnie.ai added as a Domain property
+  in Search Console on the project owner's Google account (auto verified through the domain
+  provider). Google asks for 24 hours before the next check.
+- Consent screen branding already reads Agent Winnie, https://agentwinnie.ai/, /privacy, /terms.
+
 ## What must be on before recording
 
 - **The sign in path is gated.** The link "Sign in with Google instead" shows only when
   `gadsOAuthAvailable` is true: the Google OAuth client is configured AND (`GOOGLE_ADS_ENABLED`
   is `1` OR the login is on the comp list). Until Google verifies the scope, keep
   `GOOGLE_ADS_ENABLED` unset and record with a comp list login.
-- **Reviewer login.** Do not use `meta-review@alphaa.app`. Owner to do: create a neutral
-  reviewer login, for example `google-review@alphaa.app`, and add it to the comp list
+- **Reviewer login.** Do not use `meta-review@agentwinnie.ai`. Owner to do: create a neutral
+  reviewer login, for example `google-review@agentwinnie.ai`, and add it to the comp list
   (`COMP_ACCESS_EMAILS`). A comp list login passes the Growth plan gate and the sign in gate,
   and gets transactional email only. Give that login a brand with a real profile: name, city,
   website, services.
@@ -28,7 +41,7 @@ from the sign in link on that card.
   manager account, not a client's). Keep a second tab open on ads.google.com, Campaigns.
 - **Fresh grant.** On this brand, Google Ads must not be connected and no manager link request
   may be waiting (the sign in link is hidden while a request waits). For shot 12, the reviewer
-  login must have **no other Google connection** in Alphaa (no Google listing, no Drive), or
+  login must have **no other Google connection** in Agent Winnie (no Google listing, no Drive), or
   the grant is shared and is not revoked on disconnect.
 - **English.** Set the Google account language to English (United States) so the consent
   screen is in English.
@@ -41,13 +54,13 @@ from the sign in link on that card.
 
 ## Shot list
 
-1. **Intro (15s).** alphaa.app. Say: "Alphaa is a marketing agent for small businesses. Most
-   owners link their Google Ads account to Alphaa's manager account. Owners who can't do that
+1. **Intro (15s).** agentwinnie.ai. Say: "Agent Winnie is a marketing agent for small businesses. Most
+   owners link their Google Ads account to Agent Winnie's manager account. Owners who can't do that
    sign in with Google instead. This video shows that sign in and everything the Google Ads
    scope is used for."
 
-2. **Open the card (20s).** Sign in to Alphaa as the reviewer login. Go to
-   `https://alphaa.app/dashboard/ads?connect=google`. The page scrolls to the **Google Ads**
+2. **Open the card (20s).** Sign in to Agent Winnie as the reviewer login. Go to
+   `https://agentwinnie.ai/dashboard/ads?connect=google`. The page scrolls to the **Google Ads**
    card, pill "Ready to connect", text "Link your account the way you'd add an agency, with no
    sign in and no password." Point at the three steps (**Give me your Google Ads account ID**,
    **Accept it in Google Ads**, **Come back and tap "I accepted"**) and say this is the manager
@@ -58,17 +71,19 @@ from the sign in link on that card.
    - Hold 3 seconds on the **URL bar**. Read out that the address is accounts.google.com and
      point at `client_id=` in it, and at `scope=` holding only
      `https://www.googleapis.com/auth/adwords`.
-   - Show the app name "Alphaa" and the single permission. Expand it so the text is readable:
+   - Show the app name "Agent Winnie". **Click the "# services" link** (for example "1 service")
+     so the scope list opens, then expand the permission so the text is readable. Google's
+     Dec 11 reply rejected round 3 for exactly this: the scopes were not revealed on camera.
      "See, edit, create, and delete your Google Ads accounts and data". Hold 3 seconds.
    - Say: "This is the only scope requested here. The Google Ads API has one scope. There is no
      read only or narrower one."
    - Click **Continue** (or **Allow**).
 
-4. **Account pick (20s).** Google returns to Alphaa and the Ads chat opens
+4. **Account pick (20s).** Google returns to Agent Winnie and the Ads chat opens
    (`/dashboard?ask=ads`). If it asks "Where should I run your ads?", tap **Google**. With one
    ad account it is picked for you and the chat says "Connected to (account name)." With
    several, the chat asks "Which ad account should I use?" and lists each as
-   "(name) (currency)". Tap yours. Say: "Alphaa read the accounts this login can reach, their
+   "(name) (currency)". Tap yours. Say: "Agent Winnie read the accounts this login can reach, their
    names and currencies. Manager accounts are left out." (Read.)
 
 5. **Plan (45s).** Tap **Plan my first campaign**. If it asks for a city, add it. Show the
@@ -83,14 +98,14 @@ from the sign in link on that card.
    Show the new campaign with status **Paused**. Open it and show its keywords, negative
    keywords, ad and location. (Write.)
 
-7. **Turn on and pause, shown in Google Ads (40s).** In Alphaa the chat says "(campaign name)
+7. **Turn on and pause, shown in Google Ads (40s).** In Agent Winnie the chat says "(campaign name)
    is ready and paused." Tap **Turn it on**. Refresh Google Ads and show **Enabled**. Back in
-   Alphaa tap **Pause it**. Refresh Google Ads and show **Paused**. (Write.)
+   Agent Winnie tap **Pause it**. Refresh Google Ads and show **Paused**. (Write.)
 
 8. **Results and return on ad spend (40s).** In the Ads chat show the block "Your Google Ads,
    from (account name)" with the rows "Last 7 days" and "Last 30 days". Then open the Ads page,
    tab **Results**: the tiles, **Return on ad spend** with the 7 and 30 day switch, and **By
-   campaign**. Say: "Alphaa reads cost, clicks, impressions, conversions and conversion value
+   campaign**. Say: "Agent Winnie reads cost, clicks, impressions, conversions and conversion value
    for the account and each campaign, and the account's conversion actions, to tell tracked
    sales from a default value." (Read.) A campaign made minutes ago shows zeros or "No clicks
    yet". That is expected. Say so. Do not use an account with numbers that aren't yours.
@@ -98,7 +113,7 @@ from the sign in link on that card.
 9. **Owner rules: pause and budget, with Undo (60s).** Ads page, tab **Automations**. Tap
    **New rule**, then **Start from one of mine**, pick "Pause a campaign that spends with no
    leads", tap **Save rule**. Tap **Check now** and show "If I checked now". Say: "Each day
-   Alphaa reads the campaign's numbers and applies the owner's rules. On Google a rule can
+   Agent Winnie reads the campaign's numbers and applies the owner's rules. On Google a rule can
    pause the campaign or move its daily budget by 1 to 50 percent, at most one change per
    campaign per day and never past the monthly limit." Under **What I changed**, show a change
    row and tap **Undo**, then show the campaign in Google Ads back as it was. (Read and write.)
@@ -111,23 +126,23 @@ from the sign in link on that card.
 10. **Weekly tune up and undo (45s).** In the Ads chat, if a tune up is waiting it shows
     **What I'd change, and why** with the chips **Make these changes** and **Leave it as is**.
     Tap **Make these changes**, show the negative keyword or the paused keyword in Google Ads,
-    then tap **Undo these changes** and show it gone or enabled again. Say: "Once a week Alphaa
+    then tap **Undo these changes** and show it gone or enabled again. Say: "Once a week Agent Winnie
     reads search terms and keywords and suggests adding a negative, pausing a keyword or
     lowering the budget. The tune up never raises a budget and never turns a campaign on."
     (Read and write.) If no tune up exists yet, say that sentence over the chat and move on.
 
 11. **Offline sales switch (20s, optional).** Ads page, **Results**, open **Teach Google and
     Meta which clicks became customers** and point at the **Google Ads** switch. Say: "When the
-    owner switches this on and marks a lead won, Alphaa prepares a click conversion upload into
+    owner switches this on and marks a lead won, Agent Winnie prepares a click conversion upload into
     an import conversion action that already exists in the account. Today these are sent as
     validation only, so nothing is recorded in Google Ads." Do not claim live uploads.
 
 12. **Disconnect and revoke (30s).** In the Ads chat tap **Disconnect Google Ads**. The chat
     says "Disconnected. Your campaign stays in your Google Ads account as it is; I won't touch
     it again." Open `https://myaccount.google.com/connections` in the same Google login and
-    show that Alphaa is no longer listed. Say: "Alphaa deletes the encrypted token and revokes
-    the grant at Google when this was the login's last Google sign in with Alphaa. The campaign
-    is left untouched." Point to alphaa.app/privacy.
+    show that Agent Winnie is no longer listed. Say: "Agent Winnie deletes the encrypted token and revokes
+    the grant at Google when this was the login's last Google sign in with Agent Winnie. The campaign
+    is left untouched." Point to agentwinnie.ai/privacy.
 
 ## Scope use, one line each (for the reply)
 
@@ -145,11 +160,11 @@ from the sign in link on that card.
 
 ## Reviewer question: "Most customers use the manager link. Why do you need the scope?"
 
-> Most Alphaa customers will link their Google Ads account to our manager account and never see
+> Most Agent Winnie customers will link their Google Ads account to our manager account and never see
 > this consent screen. We still need the adwords scope for three reasons.
 > 1. Some owners cannot accept a manager link. Accepting one needs admin access to the ad
 >    account. An owner whose account was set up by a past agency or a freelancer often has
->    Standard access only. They can sign in with Google and use Alphaa on their own account,
+>    Standard access only. They can sign in with Google and use Agent Winnie on their own account,
 >    with exactly the access their Google login already has.
 > 2. Some owners do not want to add a manager to their account. Signing in with Google gives
 >    them the same features with a grant they can remove in their own Google Account settings.
@@ -159,15 +174,17 @@ from the sign in link on that card.
 
 ## Reply to Google (paste with the new video link)
 
-> Thank you for the review. We've recorded a new video that shows every feature using the
+> Thank you for the review. Our app is now Agent Winnie at agentwinnie.ai (formerly Alphaa),
+> and agentwinnie.ai is verified in Search Console. We've recorded a new video that shows every feature using the
 > https://www.googleapis.com/auth/adwords scope:
 > 1. Where the sign in starts in our app, and the consent screen in English with the URL bar,
->    the client ID and the single scope (0:xx).
+>    the client ID and the single scope, revealed by clicking "1 service" as you asked on
+>    Dec 11 (0:xx).
 > 2. Reading the user's accessible Google Ads accounts (0:xx) and Keyword Planner search
 >    volumes (0:xx).
 > 3. Creating a paused Search campaign, then the same campaign in the user's Google Ads account
 >    (0:xx).
-> 4. Enabling and pausing it from Alphaa, with each status change shown in Google Ads (0:xx).
+> 4. Enabling and pausing it from Agent Winnie, with each status change shown in Google Ads (0:xx).
 > 5. Reading performance, conversion value and conversion actions for the results and return
 >    on ad spend screens (0:xx).
 > 6. The owner's own rules, which can pause the campaign or change its daily budget, with Undo
@@ -184,8 +201,8 @@ from the sign in link on that card.
 > While verification is pending, the sign in is offered only to our internal test logins, not
 > to production users.
 >
-> Test login: alphaa.app, Sign in, [reviewer login] / [password]. No phone or card step. Steps:
-> open https://alphaa.app/dashboard/ads?connect=google, click "Sign in with Google instead"
+> Test login: agentwinnie.ai, Sign in, [reviewer login] / [password]. No phone or card step. Steps:
+> open https://agentwinnie.ai/dashboard/ads?connect=google, click "Sign in with Google instead"
 > under the three steps, sign in with a Google account that has a Google Ads account, then in
 > the chat: Plan my first campaign, Create it (paused).
 
