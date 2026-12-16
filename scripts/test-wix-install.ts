@@ -4,7 +4,7 @@ import assert from "node:assert/strict"
 import { createHmac, createSign, generateKeyPairSync } from "node:crypto"
 import {
   INSTANCE_MAX_AGE_MS, afterWixRemoved, isInstanceId, openWixPending, readWixInstance, readWixLink, readWixState, sealWixPending,
-  signWixLink, signWixState, verifyWixWebhook, wixDashboardUrl, wixEventKind, wixIsPaid, wixPlanFor, wixPlanNow, wixPublicKeyPem, wixUpgradeUrl,
+  signWixLink, signWixState, verifyWixWebhook, wixDashboardUrl, wixEventKind, wixIsPaid, wixPlanFor, wixPlanNow, wixPublicKeyPem, wixUpgradeUrl, wixBlogMissing, WIX_BLOG_APP_ID,
 } from "@/lib/connector/wix-app"
 import { storeBilled, hasStripePlan, hasPaidPlan, wixBilledInstance, wixSubMarker, shopifyBilledShop } from "@/lib/billing"
 import { routePolicy } from "@/lib/team/routes"
@@ -263,6 +263,17 @@ assert.equal(wixDashboardUrl(INSTANCE, "app-123"), `https://www.wix.com/my-accou
   assert.equal(safeNext("/api/connect/wix/finish", "/dashboard"), "/api/connect/wix/finish")
   assert.equal(safeNext("/wix/dashboard", "/dashboard"), "/dashboard", "the framed page is never a sign-in destination")
   assert.equal(safeNext("https://evil.example/wix/connect", "/dashboard"), "/dashboard")
+}
+
+// --- Wix Blog required-app check: only warns when the list is readable and Blog is absent ---
+{
+  const mk = (apps: unknown) => ({ site: { installedWixApps: apps } }) as Parameters<typeof wixBlogMissing>[0]
+  assert.equal(wixBlogMissing(null), false)
+  assert.equal(wixBlogMissing(mk(undefined)), false, "no list = say nothing")
+  assert.equal(wixBlogMissing(mk([])), false, "empty list = say nothing")
+  assert.equal(wixBlogMissing(mk(["Wix Blog"])), false, "names, not ids = say nothing")
+  assert.equal(wixBlogMissing(mk(["1380b703-ce81-ff05-f115-39571d94dfcd"])), true, "ids without Blog = missing")
+  assert.equal(wixBlogMissing(mk(["1380b703-ce81-ff05-f115-39571d94dfcd", WIX_BLOG_APP_ID.toUpperCase()])), false, "Blog present")
 }
 
 console.log("wix install + billing + webhooks: all checks passed")
