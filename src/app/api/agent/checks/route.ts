@@ -6,7 +6,7 @@ import { NextResponse } from "next/server"
 import { currentUser } from "@/lib/connector/user"
 import { cachedCheck, runCheck, type CheckKind } from "@/lib/checks/run"
 
-const KINDS: CheckKind[] = ["security", "profiles", "listings", "bing"]
+const KINDS: CheckKind[] = ["security", "profiles", "listings", "bing", "cro"]
 
 // POST /api/agent/checks?kind=security[&force=1] — cached for a day.
 export async function POST(req: Request) {

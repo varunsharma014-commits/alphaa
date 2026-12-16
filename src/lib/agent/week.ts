@@ -19,6 +19,7 @@ import { latestInsights, insightsFresh, buildInsights, numbers, type Insights } 
 import { trendsFor, type Trend } from "@/lib/trends"
 import { nicheFacts, trendFacts } from "@/lib/niche-posts"
 import { writePost, writeSocial } from "@/lib/content"
+import { checkPost, postFixes } from "@/lib/social/post-checks"
 import { nextClusterArticle } from "@/lib/clusters"
 import { blogCoverFor } from "@/lib/blog-cover"
 import { generateGbpPost, containsPlaceholders } from "@/lib/gbp-poster"
@@ -55,6 +56,8 @@ export type WeekItem = {
   socialId?: string
   socialStatus?: "draft" | "scheduled"
   socialWhere?: string[]
+  /** Social: things to fix before it goes out (lib/social/post-checks.ts). */
+  flags?: string[]
   /** Blog: the Topic plan article it is (lib/clusters.ts), and that article's competitor gap. */
   cluster?: string | null
   gapId?: string | null
@@ -251,6 +254,8 @@ async function runWeek(userId: string, id: string, run: WeekRun, opts: { draftOn
           const auto = !opts.draftOnly && s.autopilot?.social === "auto"
           const when = dateFor(it.day, accounts.map((a) => a.platform), times)
           const q = await createPost(userId, { text: sp.text, imageId: card?.id ?? null, accountIds: accounts.map((a) => a.id), status: auto ? "scheduled" : "draft", scheduledFor: when.toISOString(), source: "week", title: sp.headline, texts: sp.texts ?? null, creative: sp.creative ?? null })
+          const flags = Array.from(new Set(accounts.flatMap((a) => postFixes(checkPost({ platform: a.platform, text: (sp.texts as Partial<Record<string, string>> | null | undefined)?.[a.platform] ?? sp.text, headline: sp.headline, hasImage: !!card })).map((x) => x.text))))
+          if (flags.length) Object.assign(it, { flags })
           Object.assign(it, { socialId: q.id, socialStatus: auto ? "scheduled" : "draft", socialWhere: Array.from(new Set(accounts.map((a) => PLATFORM_NAME[a.platform]))), status: auto ? "scheduled" : "ready" })
         }
       }

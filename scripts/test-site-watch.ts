@@ -40,8 +40,8 @@ async function pure() {
   const { newProblems, pagesToFix, problemKey, linkProblems } = await import("../src/lib/seo/site-watch")
   await t("checks dedupe: nothing stored = every kind runs; stored kinds are skipped (resume after a cut-off run)", () => {
     assert.deepEqual(dueSteps([]), CHECK_STEPS)
-    assert.deepEqual(dueSteps(["check_security", "check_profiles"]), ["listings", "bing", "site"])
-    assert.deepEqual(dueSteps(["check_security", "check_profiles", "check_listings", "check_bing", "site_check"]), [])
+    assert.deepEqual(dueSteps(["check_security", "check_profiles"]), ["listings", "bing", "cro", "site"])
+    assert.deepEqual(dueSteps(["check_security", "check_profiles", "check_listings", "check_bing", "check_cro", "site_check"]), [])
     assert.deepEqual(dueSteps(["site_links", "post_image"]), CHECK_STEPS)
   })
   const a = { type: "broken_internal_link" as const, target: "https://x.com/a/", status: 404, sources: ["https://x.com/p1"] }
