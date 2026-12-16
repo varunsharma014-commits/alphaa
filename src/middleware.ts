@@ -1,5 +1,5 @@
 import { clerkMiddleware, createRouteMatcher } from "@clerk/nextjs/server"
-import { NextResponse } from "next/server"
+import { NextResponse, type NextFetchEvent, type NextRequest } from "next/server"
 import { safeNext } from "@/lib/auth-redirect"
 
 const isPublicRoute = createRouteMatcher([
@@ -67,7 +67,7 @@ const isPublicRoute = createRouteMatcher([
 
 const isAuthRoute = createRouteMatcher(["/login(.*)", "/signup(.*)"])
 
-export default clerkMiddleware(async (auth, req) => {
+const clerk = clerkMiddleware(async (auth, req) => {
   // One canonical host, path and query kept: www.* → bare host, and once CANONICAL_HOST is set
   // (agentwinnie.ai, 2026-12-09 rename) every page GET on the old alphaa.app goes there too.
   // The old host keeps serving /api (webhooks, OAuth callbacks already registered there),
@@ -141,8 +141,34 @@ export default clerkMiddleware(async (auth, req) => {
   return next()
 })
 
+// Agent Winnie Studio (custom AI websites) lives at /studio since 2026-12-16. It is its own app
+// on Railway (repo alphaa-studio); every /studio path, files included, is passed through to it
+// untouched, before Clerk, with x-winnie-proxy so it serves instead of 301ing back here.
+const STUDIO_ORIGIN = "https://studio.agentwinnie.ai"
+const isStudio = (p: string) => p === "/studio" || p.startsWith("/studio/")
+
+export default function middleware(req: NextRequest, ev: NextFetchEvent) {
+  const p = req.nextUrl.pathname
+  if (isStudio(p)) {
+    const headers = new Headers(req.headers)
+    headers.delete("host")
+    headers.set("x-winnie-proxy", "1")
+    return NextResponse.rewrite(new URL(p + req.nextUrl.search, STUDIO_ORIGIN), { request: { headers } })
+  }
+  // next.config skipTrailingSlashRedirect is on so Studio keeps its preview folders (/studio/p/x/);
+  // every other path still drops a trailing slash, as Next did before.
+  if (p.length > 1 && p.endsWith("/")) {
+    const url = new URL(req.url) // not nextUrl.clone(): NextURL puts the trailing slash back
+    url.pathname = p.replace(/\/+$/, "") || "/"
+    return NextResponse.redirect(url, 308)
+  }
+  return clerk(req, ev)
+}
+
 export const config = {
   matcher: [
+    "/studio",
+    "/studio/:path*",
     "/((?!_next|[^?]*\\.(?:html?|css|js(?!on)|jpe?g|webp|png|gif|svg|ttf|woff2?|ico|csv|docx?|xlsx?|zip|webmanifest|txt|xml)).*)",
     "/(api|trpc)(.*)",
   ],

@@ -3,6 +3,9 @@ const WIX_FRAME_ANCESTORS = "frame-ancestors 'self' https://*.wix.com https://*.
 
 /** @type {import('next').NextConfig} */
 const nextConfig = {
+  // Studio (/studio, proxied in src/middleware.ts) needs its trailing slashes; the middleware
+  // still 308s every other trailing-slash URL to the bare one, as Next's default did.
+  skipTrailingSlashRedirect: true,
   // Native renderer for social post images (lib/social-card.ts).
   serverExternalPackages: ['@resvg/resvg-js'],
   images: {
