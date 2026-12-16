@@ -8,6 +8,7 @@
 import { createHmac, timingSafeEqual } from "crypto"
 import { db } from "@/lib/db"
 import { decryptSecret } from "@/lib/checks/bing-webmaster"
+import { leadCustomData } from "@/lib/roas/payloads"
 import type { Tracking } from "@/lib/tracking"
 import { META_ADS_GRAPH } from "@/lib/social/graph-version"
 
@@ -115,7 +116,7 @@ const META_NAME: Record<EventKind, string> = { phone: "Contact", email: "Contact
  * hashed because we hold no email or phone. The self-test never sends a real conversion: with the
  * owner's Test Events code it's a Lead that only shows under Test events, otherwise a custom WinnieTest.
  */
-export async function sendCapi(t: Tracking, ev: { kind: EventKind; eid: string; url?: string; ip?: string | null; ua?: string | null; fbc?: string | null }): Promise<CapiResult | null> {
+export async function sendCapi(t: Tracking, ev: { kind: EventKind; eid: string; url?: string; ip?: string | null; ua?: string | null; fbc?: string | null; /** Expected value of one lead (lib/ad-strategy/economics leadEventValue) + currency; sent only when both are set. */ value?: number | null; currency?: string | null }): Promise<CapiResult | null> {
   if (!t.capi?.token || !t.capi.pixel) return null
   let token: string
   try {
@@ -132,7 +133,7 @@ export async function sendCapi(t: Tracking, ev: { kind: EventKind; eid: string; 
       action_source: "website",
       ...(ev.url ? { event_source_url: ev.url } : {}),
       user_data: { ...(ev.ip ? { client_ip_address: ev.ip } : {}), ...(ev.ua ? { client_user_agent: ev.ua } : {}), ...(ev.fbc ? { fbc: ev.fbc } : {}) },
-      custom_data: { method: ev.kind },
+      custom_data: leadCustomData(ev.kind, test ? null : ev.value ?? null, ev.currency ?? null),
     }],
     ...(test && t.capi.testCode ? { test_event_code: t.capi.testCode } : {}),
   }

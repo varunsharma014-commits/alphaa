@@ -57,7 +57,7 @@ export function googleUploadBody(o: { customerId: string; conversionAction: stri
   }
 }
 
-export function metaSaleEvent(o: { leadId?: string | null; fbc?: string | null; sale: SaleInput; nowMs?: number }) {
+export function metaSaleEvent(o: { leadId?: string | null; fbc?: string | null; sale: SaleInput; nowMs?: number; contact?: Contact }) {
   if (!o.leadId && !o.fbc) throw new Error("No Meta lead id or click id on this lead.")
   if (!(o.sale.value > 0) || !currencyOk(o.sale.currency)) throw new Error("A sale needs an amount and a currency.")
   const t = Math.floor(Math.min(Date.parse(o.sale.at), o.nowMs ?? Date.now()) / 1000)
@@ -67,7 +67,7 @@ export function metaSaleEvent(o: { leadId?: string | null; fbc?: string | null; 
       event_time: t,
       event_id: `won_${o.sale.ref}`.slice(0, 100),
       action_source: "system_generated",
-      user_data: o.leadId ? { lead_id: o.leadId } : { fbc: o.fbc },
+      user_data: { ...(o.leadId ? { lead_id: o.leadId } : { fbc: o.fbc }), ...(o.contact ? metaMatchKeys(o.contact) : {}) },
       custom_data: { value: money(o.sale.value), currency: o.sale.currency, event_source: "crm", lead_event_source: "Agent Winnie" },
     }],
   }
@@ -86,4 +86,48 @@ export function uploadPlan(o: { settings: UploadSettings | undefined; gpc?: bool
   const google = !s.google ? "off" : o.gpc ? "The visitor asked not to be tracked." : !googleClickId(o.click) ? "No Google click on this lead." : !o.googleConnected ? "Google Ads isn’t connected." : !s.googleAction ? "Pick the Google Ads conversion action first." : null
   const meta = !s.meta ? "off" : o.gpc ? "The visitor asked not to be tracked." : !o.leadId && !o.click?.fbc ? "No Meta click on this lead." : !o.capi ? "Add your Meta Conversions API token first." : null
   return { google, meta }
+}
+
+// ── Enhanced conversions + lead value ─────────────────────────────────────
+// Checked 2026-12: Google Ads ConversionAdjustmentUploadService.UploadConversionAdjustments:
+// POST /v26/customers/{id}:uploadConversionAdjustments { conversionAdjustments: [{ adjustmentType
+// "ENHANCEMENT", conversionAction, adjustmentDateTime, orderId (must match the original), userIdentifiers:
+// [{ hashedEmail }, { hashedPhoneNumber }], userAgent? }], partialFailure: true, validateOnly }.
+// Enhanced conversions for leads: the hashed email goes on the upload itself (userIdentifiers on a
+// ClickConversion). Only hashed values (SHA-256, lowercased + trimmed) are ever built here.
+import { hashEmail, hashPhone } from "@/lib/ad-strategy/audiences"
+
+export type Contact = { email?: string | null; phone?: string | null }
+
+/** Google userIdentifiers from a contact; empty when we hold neither (then no adjustment is sent). */
+export function googleUserIdentifiers(c: Contact): Record<string, string>[] {
+  const out: Record<string, string>[] = []
+  if (c.email?.includes("@")) out.push({ hashedEmail: hashEmail(c.email) })
+  const p = c.phone ? hashPhone(c.phone) : null
+  if (p) out.push({ hashedPhoneNumber: p })
+  return out
+}
+
+export function googleEnhancementBody(o: { customerId: string; conversionAction: string; orderId: string; at: string; contact: Contact; validateOnly: boolean }) {
+  if (!/^customers\/\d+\/conversionActions\/\d+$/.test(o.conversionAction)) throw new Error("That isn’t a Google Ads conversion action.")
+  const ids = googleUserIdentifiers(o.contact)
+  if (!ids.length) throw new Error("No email or phone to match on.")
+  return {
+    path: `/customers/${o.customerId.replace(/\D/g, "")}:uploadConversionAdjustments`,
+    body: { conversionAdjustments: [{ adjustmentType: "ENHANCEMENT", conversionAction: o.conversionAction, adjustmentDateTime: googleDateTime(o.at), orderId: o.orderId.slice(0, 64), userIdentifiers: ids }], partialFailure: true, validateOnly: o.validateOnly },
+  }
+}
+
+/** Meta user_data match keys (hashed em / ph) to add beside lead_id or fbc: raises event match quality. */
+export function metaMatchKeys(c: Contact): Record<string, string[]> {
+  const out: Record<string, string[]> = {}
+  if (c.email?.includes("@")) out.em = [hashEmail(c.email)]
+  const p = c.phone ? hashPhone(c.phone) : null
+  if (p) out.ph = [p]
+  return out
+}
+
+/** custom_data for a lead event: expected value of one lead (customer value x close rate), only when the owner gave both. */
+export function leadCustomData(method: string, value: number | null, currency: string | null) {
+  return { method, ...(value && value > 0 && currency && currencyOk(currency) ? { value: money(value), currency } : {}) }
 }

@@ -27,7 +27,7 @@ function LoadFailed({ what, onRetry }: { what: string; onRetry: () => void }) {
 const fmtDay = (iso: string) => new Date(iso).toLocaleDateString("en-US", { month: "short", day: "numeric" })
 
 // ── Automations (the owner's ad rules) ──────────────────────────────────────
-type RulesData = { rules: (AdRule & { text: string })[]; presets: { key: string; label: string; rule: Omit<AdRule, "id" | "createdAt" | "on" | "campaign"> }[]; lastRun: string | null; currency: string; campaigns: { key: string; label: string; platform: "meta" | "google" }[]; canChangeBudget: boolean; hasLimit: boolean; googleOn: boolean; preview?: { ruleId: string; kind: string; why: string }[]; waiting?: number; errors?: string[] }
+type RulesData = { rules: (AdRule & { text: string })[]; presets: { key: string; label: string; rule: Omit<AdRule, "id" | "createdAt" | "on" | "campaign"> }[]; lastRun: string | null; currency: string; campaigns: { key: string; label: string; platform: "meta" | "google" }[]; economics?: { marginPct?: number; closeRatePct?: number; customerValue?: number }; breakEvenRoas?: number | null; canChangeBudget: boolean; hasLimit: boolean; googleOn: boolean; preview?: { ruleId: string; kind: string; why: string }[]; waiting?: number; errors?: string[] }
 type Draft = Partial<AdRule> & { budgetDir?: "up" | "down" }
 
 const METRICS: { v: RuleMetric; label: string; unit: "money" | "pct" | "n" | "x" }[] = [
@@ -97,6 +97,18 @@ export function AdRulesPanel() {
           </span>
         ) : undefined}
       />
+      <section className="ax-card x3-pad" aria-label="Your numbers">
+        <b>Your numbers</b>
+        <div className="ax-t11">Tell me your margin and I show the return you need to break even next to your return on ad spend. I never guess these.</div>
+        <div className="x3-acts">
+          {([["marginPct", "Margin %"], ["closeRatePct", "Leads that become customers %"], ["customerValue", `What a customer is worth (${d.currency})`]] as const).map(([k, label]) => (
+            <Field key={k} label={label}>
+              <TextInput type="number" defaultValue={d.economics?.[k] ?? ""} onBlur={(e) => { const v = e.target.value.trim(); const n = v === "" ? null : Number(v); if (n !== null && !Number.isFinite(n)) return; if ((d.economics?.[k] ?? null) !== n) void post({ op: "economics", [k]: n }, "economics") }} />
+            </Field>
+          ))}
+        </div>
+        {d.breakEvenRoas ? <div className="ax-t11">You need {d.breakEvenRoas}x back on ad spend to break even.</div> : null}
+      </section>
       {!d.canChangeBudget && <p className="ax-note x3-flat">Pause and “tell me” rules work right away. Budget rules tell you first, and act once Autopilot is on.</p>}
       {d.canChangeBudget && !d.hasLimit && <p className="ax-note x3-flat">Save your monthly limit and budget rules can act. I never raise a budget without one.</p>}
 

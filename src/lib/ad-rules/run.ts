@@ -4,6 +4,7 @@
 // run from the Ads page ("Check my rules now" never changes anything).
 // Every change: counted as `ad_change` (lib/quotas.ts), logged as an `ads_change` row with a
 // rule mark (Ads → What I changed + Briefing ledger) and undoable from there.
+import { breakEvenRoas } from "@/lib/ad-strategy/economics"
 import type { User } from "@prisma/client"
 import { db } from "@/lib/db"
 import { hasGrowth } from "@/lib/billing"
@@ -330,6 +331,8 @@ export async function rulesView(user: User) {
   return {
     rules: (s.adRules ?? []).map((r) => ({ ...r, text: describeRule(r, currency) })),
     lastRun: s.adRulesRun?.at ?? null,
+    economics: s.economics ?? {},
+    breakEvenRoas: breakEvenRoas(s.economics?.marginPct ?? null),
     currency,
     campaigns,
     canChangeBudget: hasGrowth(user) && consentCurrent(s),

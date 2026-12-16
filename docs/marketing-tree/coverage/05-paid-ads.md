@@ -185,6 +185,40 @@ Platform reality: Google Search and Meta (leads, traffic, promote-a-post) are bu
 
 Totals (bullets): DONE 16, PARTIAL 46, MISSING 33, HUMAN 3 (98 bullets).
 
+## Update 2026-12-15 (branch ads/meta-google-linkedin)
+
+Built as pure, tested modules (`scripts/test-ads-gaps.ts`, 12 tests, no network or database). "Wired" = a live code path now uses it. "Module" = the builder and tests exist, no cron or screen calls it yet.
+
+| Task group | New status | Evidence | Still missing |
+|---|---|---|---|
+| 1.1 Economics | PARTIAL (module) | `lib/ad-strategy/economics.ts`: break-even ROAS, target cost per customer and per lead, lead event value, payback, learning budget; null when an input is missing, never guessed | owner screen to enter margin, close rate; `settings.leadValue` is stored but nothing sets it yet |
+| 1.1 Audience plan | PARTIAL (module) | `lib/ad-strategy/audiences.ts` audiencePlan: cold, warm, hot, customer layers, windows 7/30/90/180, exclusions | a screen and a build step that creates the audiences |
+| 1.1 Offer | PARTIAL (module) | `economics.ts` checkOffer (what, who for, fake urgency, past deadline) | the plan does not choose an offer; owner supplies it |
+| 1.1 Funnel | PARTIAL (module) | `economics.ts` checkFunnel (one landing page, one CTA per campaign) | call from the build step |
+| 1.2 Server-side events | PARTIAL (wired) | `lib/roas/payloads.ts` googleEnhancementBody (uploadConversionAdjustments ENHANCEMENT, hashed email and phone, validateOnly), metaSaleEvent match keys | no caller for the Google enhancement upload yet; event match quality read-back |
+| 1.2 Events | PARTIAL (wired) | `lib/tracking-events.ts` sendCapi sends value and currency from `settings.leadValue` (owner-set only); `app/api/tag/event/route.ts` | page view, add to cart, checkout events |
+| 1.2 UTMs | DONE (wired) | `lib/utm.ts`; Google final URL in `lib/gads/create.ts`; LinkedIn `liLandingUrl` in `lib/linkedin-ads/api.ts`; Meta unchanged | none |
+| 1.3 Concepts | PARTIAL (module) | `lib/ad-strategy/concepts.ts`: 9 concepts, pickConcepts (3 to 5, only those the owner has material for), hookVariants (3 per concept) | `generate.ts` still writes two angles |
+| 1.3 Sizes | PARTIAL (module) | `concepts.ts` PLACEMENT_SIZES with ratio, pixels, safe zone per placement | captions-on check |
+| 1.3 Policy check | PARTIAL (module) | `concepts.ts` policyIssues (personal attributes, before and after, absolutes, superlatives, all caps, owner-named trademarks) | call from the build step |
+| 1.4 Message match | PARTIAL (module) | `concepts.ts` landingMatch and pageFacts (headline and offer words on the page, viewport, form length, long menu) | fetch the page and block launch under 0.5 |
+| 1.5 Daily | PARTIAL (module) | `lib/ad-strategy/run-rules.ts` dailyChecks (disapprovals, broken links, spend over twice budget, unanswered comments) | cron reads statuses and calls it |
+| 1.5 Weekly | PARTIAL (module) | `run-rules.ts` weeklyReview (one week of patience, scale 20% proposals, frequency, negatives and winning terms) | cron wiring |
+| 1.5 Monthly | PARTIAL (module) | `run-rules.ts` monthlyShift (across platforms, max 20% of weakest, total unchanged), monthlyRefresh (audiences older than 30 days, offer test) | cron wiring; owner approves every shift |
+| 1.6 Cuts | PARTIAL (module) | `lib/ad-report/cuts.ts` cutBy (campaign, audience, creative, placement, device, day, platform; ROAS first) | rows fetched per dimension in `lib/ad-report/data.ts` |
+| 1.6 Waste | PARTIAL (module) | `cuts.ts` wasteFindings (no-conversion spend, bad placements, low ROAS, audience overlap) | feed it platform rows |
+| 1.6 Incrementality | PARTIAL (module) | `cuts.ts` pauseTestLift, geoHoldoutPlan | owner runs the test; nothing automatic |
+| 2 Audiences | PARTIAL (wired) | `audiences.ts` metaWebsiteAudience, metaCustomerListPayload (hashed only), metaLookalike (1%), metaAudienceTargeting (exclusions win); `lib/metaads/graph.ts` targetingFor accepts audience | creating audiences through the API (needs ads_management on live data) |
+| 2 Placements | PARTIAL (wired) | `audiences.ts` placementTargeting; `targetingFor` accepts placement | per-placement creative build |
+| 2 Retargeting | PARTIAL (module) | `audiences.ts` windows and message sequence | build and screen |
+| 4 Targeting | PARTIAL (wired) | `lib/linkedin-ads/targeting.ts` liTargetingCriteria (titles, seniority, function, company size, industry, matched audiences, employer and segment exclusions); `LiPromoSpec.targeting` in `api.ts`; competitorExclusions, audienceSizeCheck (min 300) | typeahead lookups in the UI; company lists |
+| 4 Bidding | PARTIAL (module) | `targeting.ts` liBidding (max delivery until 15 conversions) | wire into campaign body |
+| 4 Lead forms | PARTIAL (module) | `targeting.ts` leadFormCheck (3 to 5 fields, email required) | form creation |
+| 7 Exclusions, first-party lists, sequencing | PARTIAL (module) | `audiences.ts` | owner list upload screen |
+| 8 Judge | PARTIAL (module) | `run-rules.ts` lessonFrom (winner or loser lesson once judged) | write to hook bank |
+
+Honest total change: 1 group moved to DONE (UTMs), about 24 moved from MISSING or PARTIAL to PARTIAL with a tested module, 8 of those are wired into a live path. Nothing here spends money, and every campaign stays PAUSED.
+
 ## Top 15 gaps to build first
 
 1. Retargeting and custom audiences (site visitors, engagers, exclusions): add `lib/metaads/audiences.ts` that creates custom audiences from the pixel and excludes converters in `buildPaused`.
@@ -202,3 +236,12 @@ Totals (bullets): DONE 16, PARTIAL 46, MISSING 33, HUMAN 3 (98 bullets).
 13. Performance Max and Demand Gen: new `lib/gads/pmax.ts` building asset groups from the existing ad-strategy copy.
 14. Incrementality (pause test, geo holdout) and cuts by placement, device and day: extend `lib/ad-report/data.ts`.
 15. Lesson write-back into the hook bank after each judged ad: store winner and loser hooks from `lib/metaads/tune.ts` into `lib/creative/hooks.ts` data.
+
+### Update 2026-12-15 (wiring, branch ads/meta-google-linkedin)
+| Item | Status |
+|---|---|
+| Run-rules (weekly/monthly), cuts and waste in the ad report | WIRED as proposals only (`lib/ad-report/recommend.ts`, `AdReport.recommendations`, shown read-only on /w/ads). Never applies or raises a budget. Daily checks (`dailyChecks`) stay a module: no disapproval/link feed in the report path yet |
+| Break-even ROAS next to ROAS | WIRED (report tile, summary sentence, Ads page). Owner sets margin, close rate, customer value under "Your numbers" (settings JSON `economics`, no schema change) |
+| Lead value on lead events | WIRED (`/api/tag/event` passes `settings.leadValue`; the economics op fills it from customer value x close rate when both are set) |
+| Google enhanced-conversion upload | WIRED behind `ROAS_UPLOADS` (validate-only unless `live`); contact typed when marking a lead won, never stored. Meta gets hashed match keys the same way |
+| LinkedIn targeting in promote route/UI | NOT WIRED. Needs new route fields and UI; module `lib/linkedin-ads/targeting.ts` is used by `liPromoRequests` once a spec carries `targeting` |

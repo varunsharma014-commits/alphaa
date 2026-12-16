@@ -12,6 +12,8 @@ import { fromMicros, gaqlString } from "@/lib/gads/api"
 import { gadsAvailable } from "@/lib/gads/oauth"
 import { periodPhrase, type ReportLink } from "./token"
 import { metaPurchase } from "@/lib/roas/rules"
+import { getAgentSettings } from "@/lib/agent/settings"
+import { recommend, type Recommendation } from "./recommend"
 import { trackedOwnValues } from "./revenue"
 import { reportKpis, summarize, totalsOf, type ReportKpis, type ReportRow, type Totals } from "./summary"
 
@@ -28,6 +30,8 @@ export type AdReport = {
   topAds: TopAd[]
   changes: ChangeLine[]
   summary: string[]
+  /** Proposals only (pause / scale / shift). I never apply them; the owner approves. Empty when nothing stands out or currencies are mixed. */
+  recommendations: Recommendation[]
   /** What I couldn't read (shown, never hidden). */
   gaps: string[]
   at: string
@@ -120,17 +124,22 @@ async function build(userId: string, link: Pick<ReportLink, "from" | "to" | "lab
   const one = currencies.length <= 1
   const totals = one ? totalsOf(rows) : null
   const period = periodPhrase(link)
+  const econ = (await getAgentSettings(userId).catch(() => null))?.economics
+  const marginPct = econ?.marginPct ?? null
+  const days = Math.round((Date.parse(`${link.to}T00:00:00Z`) - Date.parse(`${link.from}T00:00:00Z`)) / 86_400_000) + 1
+  const recommendations = one ? recommend({ rows, ads: topAds, days, economics: econ }) : []
   const ranked = topAds.sort((a, b) => b.conversions - a.conversions || b.clicks - a.clicks || a.spend - b.spend).slice(0, 5)
   return {
     business: user?.businessName?.trim() || "Your business",
     range: { from: link.from, to: link.to, label: link.label, period },
     currencies,
     totals,
-    kpis: totals ? reportKpis(totals) : null,
+    kpis: totals ? reportKpis(totals, marginPct) : null,
     rows: rows.sort((a, b) => b.spend - a.spend),
     topAds: ranked,
     changes,
-    summary: summarize({ period, rows, changes: changes.length, currencies }),
+    summary: summarize({ period, rows, changes: changes.length, currencies, marginPct }),
+    recommendations,
     gaps,
     at: new Date().toISOString(),
   }

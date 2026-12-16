@@ -43,6 +43,10 @@ export type AgentSettings = {
   /** Pro: publish blog posts without asking (only drafts with no [placeholders]). */
   autoPublishPosts?: boolean
   /** What one new customer is worth: my estimate until the owner edits it (lib/customer-value.ts). */
+  /** Owner-set expected value of one lead (customer value x close rate, lib/ad-strategy/economics.ts); sent as `value` on lead events. Never estimated. */
+  leadValue?: { amount: number; currency: string }
+  /** Owner-set economics for the ad plan (lib/ad-strategy/economics.ts): margin gives break-even ROAS; never estimated. */
+  economics?: { marginPct?: number; closeRatePct?: number; customerValue?: number }
   customerValue?: { amount: number; source: "estimate" | "owner"; basis?: string; at: string }
   /** ROAS: telling Google / Meta about won sales, owner opt-in per platform (lib/roas/uploads.ts). */
   roas?: { uploads?: import("@/lib/roas/payloads").UploadSettings & { googleActionName?: string | null; at?: string } }

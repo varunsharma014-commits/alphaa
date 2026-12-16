@@ -254,7 +254,7 @@ async function main() {
     assert.equal(e.event_name, "Purchase")
     assert.equal(e.action_source, "system_generated")
     assert.deepEqual(e.user_data, { lead_id: "1234567890" })
-    assert.deepEqual(e.custom_data, { value: 1250.46, currency: "USD", event_source: "crm", lead_event_source: "Alphaa" })
+    assert.deepEqual(e.custom_data, { value: 1250.46, currency: "USD", event_source: "crm", lead_event_source: "Agent Winnie" })
     assert.equal(e.event_id, "won_m_abc123")
     assert.equal(e.event_time, Math.floor(Date.parse(sale.at) / 1000))
     assert.deepEqual(metaSaleEvent({ fbc: "fb.1.1764340000000.IwAR2xyz_123", sale }).data[0].user_data, { fbc: "fb.1.1764340000000.IwAR2xyz_123" })
