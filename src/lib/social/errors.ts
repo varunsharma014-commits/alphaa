@@ -39,7 +39,7 @@ export function providerSentence(platform: string, kind: ProviderKind): string {
   if (kind === "permission") return `${platform} didn’t let me do that with the access I have. Reconnect ${platform} and allow everything it asks for.`
   if (kind === "billing") return `${platform} needs a payment method on that ad account first. Add one in Meta’s Billing and payments, then ask me to build it again. Nothing spends until you turn it on.`
   if (kind === "budget") return `${platform} needs a higher daily budget on that ad account. Raise it a little and build it again. Nothing spends until you turn it on.`
-  if (kind === "checkpoint") return `${platform} wants you to confirm it’s you first. Open ${platform}, finish its security check, then try again. Nothing was spent.`
+  if (kind === "checkpoint") return `${platform} wants you to confirm it’s you first. Open ${platform === "Facebook" ? "Meta Ads Manager" : platform}, finish its account check, then try again. Nothing was spent.`
   if (kind === "busy") return `${platform} asked me to slow down. Nothing was lost. I’ll try again shortly.`
   return `${platform} didn’t accept that just now. Nothing changed. Try again in a minute.`
 }
