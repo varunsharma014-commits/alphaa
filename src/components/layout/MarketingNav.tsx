@@ -14,6 +14,7 @@ const navLinks = [
   { href: "/how-it-works", label: "How it Works" },
   { href: "/case-studies", label: "Case Studies" },
   { href: "/pricing", label: "Pricing" },
+  { href: "/studio", label: "Studio" },
 ]
 
 export function MarketingNav() {
@@ -47,7 +48,10 @@ export function MarketingNav() {
             agent winnie
           </Link>
           <nav className="v3-nav__links" aria-label="Main">
-            {navLinks.map((link) => (
+            {navLinks.map((link) => link.href === "/studio" ? (
+              // /studio is a separate app behind the proxy: plain <a> for a full page load, not a Next route
+              <a key={link.href} href={link.href}>{link.label}</a>
+            ) : (
               <Link key={link.href} href={link.href} aria-current={pathname === link.href ? "page" : undefined}>
                 {link.label}
               </Link>
@@ -77,7 +81,7 @@ export function MarketingNav() {
               <li key={slug} className={`v3-c-${SVC[slug].key}`}><Link className="v3-pill" href={`/services/${slug}`}>{SVC[slug].pill}</Link></li>
             ))}
           </ul>
-          {navLinks.map((link) => <Link key={link.href} href={link.href}>{link.label}</Link>)}
+          {navLinks.map((link) => link.href === "/studio" ? <a key={link.href} href={link.href}>{link.label}</a> : <Link key={link.href} href={link.href}>{link.label}</Link>)}
           <Link href={account.href}>{account.label}</Link>
           <Link href="/start" className="v3-btn">Get started →</Link>
         </div>

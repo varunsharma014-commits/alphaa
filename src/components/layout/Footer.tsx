@@ -16,6 +16,7 @@ const footerLinks = {
     { href: "/how-it-works", label: "How it works" },
     { href: "/case-studies", label: "Case studies" },
     { href: "/pricing", label: "Pricing" },
+    { href: "/studio", label: "Studio" },
     { href: "/compare", label: "Compare" },
     { href: "/integrations", label: "Connections" },
     { href: "/start", label: "Get started" },
@@ -85,7 +86,7 @@ export function Footer() {
               <h3>{section}</h3>
               <ul>
                 {links.map((link) => (
-                  <li key={link.href}><Link href={link.href}>{link.label}</Link></li>
+                  <li key={link.href}>{link.href === "/studio" ? <a href={link.href}>{link.label}</a> : <Link href={link.href}>{link.label}</Link>}</li>
                 ))}
                 {section === "Company" && (
                   <><li><CookieSettingsLink /></li><li><PrivacyChoicesLink /></li></>

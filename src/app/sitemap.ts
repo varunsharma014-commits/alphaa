@@ -74,8 +74,13 @@ export default function sitemap(): MetadataRoute.Sitemap {
     ...SERVICES.map((s) => ({ url: `${BASE_URL}/services/${s.slug}`, lastModified: new Date(SERVICES_UPDATED), changeFrequency: "monthly" as const, priority: 0.9 })),
   ]
 
+  // Agent Winnie Studio (custom AI websites) is a separate app proxied at /studio (src/middleware.ts).
+  const studioPages = ["", ...["home-services", "clinics-healthcare", "legal", "accounting-finance", "real-estate", "ecommerce-retail", "manufacturing-logistics", "professional-services"].map((s) => `/industries/${s}`)]
+    .map((p) => ({ url: `${BASE_URL}/studio${p}`, lastModified: new Date("2026-12-16"), changeFrequency: "monthly" as const, priority: p ? 0.7 : 0.8 }))
+
   return [
     ...servicePages,
+    ...studioPages,
     ...comparePages,
     ...integrationPages,
     {
