@@ -79,7 +79,7 @@ export async function metaAdsMessages(user: User, note?: string | null): Promise
   if (!acct) {
     out.push(agent([
       { kind: "text", text: "Which ad account should I use? Your ads are billed to it by Meta." },
-      { kind: "chips", items: access.adAccounts.slice(0, 8).map((a, i) => op({ op: "pick", key: "adAccount", value: a.id }, `${a.name} (${a.currency})${a.account_status === 1 ? "" : " · not active"}`, i === 0)) },
+      { kind: "chips", items: [...access.adAccounts].sort((x, y) => Number(y.account_status === 1) - Number(x.account_status === 1)).slice(0, 12).map((a, i) => op({ op: "pick", key: "adAccount", value: a.id }, `${a.name} (${a.currency})${a.account_status === 1 ? "" : " · not active"}`, i === 0)) },
     ], "ma-picks"))
     return out
   }
