@@ -20,6 +20,9 @@
 // Not verified live (no access yet): bidding fields (costType CPM + optimizationTargetType
 // MAX_IMPRESSION, unitCost left to its auto-bid default). Check them on the first test account.
 
+import { liTargetingCriteria, type LiTargetSpec } from "./targeting"
+import { withUtm } from "@/lib/utm"
+
 export const LI_ADS_VERSION = () => process.env.LINKEDIN_ADS_VERSION || "202611"
 export const LI_ADS_SCOPES = ["r_ads", "rw_ads", "r_ads_reporting"] as const
 export const LI = "https://api.linkedin.com/rest"
@@ -49,7 +52,12 @@ export type LiPromoSpec = {
   /** The owner ticked "This isn't political advertising". */
   notPolitical: boolean
   startMs: number
+  /** Optional B2B targeting + the standing exclusions (competitors, our staff, customers). */
+  targeting?: Omit<LiTargetSpec, "geoUrns" | "locale">
 }
+
+/** A landing URL for a LinkedIn ad that goes to a website (lead gen forms and Page posts have none), with UTMs. */
+export const liLandingUrl = (url: string, campaign: string, content?: string) => withUtm(url, { platform: "linkedin", campaign, content })
 
 const money = (n: number, currency: string) => ({ amount: (Math.round(n * 100) / 100).toFixed(2), currencyCode: currency })
 
@@ -71,10 +79,7 @@ export function liPromoRequests(s: LiPromoSpec) {
       locale: { country: "US", language: "en" },
       status: "PAUSED", offsiteDeliveryEnabled: false, audienceExpansionEnabled: false,
       politicalIntent: s.notPolitical ? "NOT_POLITICAL" : "NOT_DECLARED",
-      targetingCriteria: { include: { and: [
-        { or: { "urn:li:adTargetingFacet:locations": s.geoUrns } },
-        { or: { "urn:li:adTargetingFacet:interfaceLocales": ["urn:li:locale:en_US"] } },
-      ] } },
+      targetingCriteria: liTargetingCriteria({ ...(s.targeting ?? {}), geoUrns: s.geoUrns }),
     }),
     creative: (campaignUrn: string) => ({ campaign: campaignUrn, content: { reference: s.postUrn }, intendedStatus: "ACTIVE" }),
   }

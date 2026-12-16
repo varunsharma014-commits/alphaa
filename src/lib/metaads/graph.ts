@@ -23,6 +23,7 @@
 // - Ads: tracking_specs [{ "action.type": ["offsite_conversion"], fb_pixel: [pixel_id] }] logs the
 //   pixel's website events against the ad (any objective), so the chosen pixel is always linked.
 import { api } from "@/lib/social/oauth"
+import { metaAudienceTargeting, placementTargeting, type PlacementKey } from "@/lib/ad-strategy/audiences"
 import { META_URL_TAGS, metaPurchase } from "@/lib/roas/rules"
 import { META_ADS_GRAPH, META_ADS_GRAPH_VERSION } from "@/lib/social/graph-version"
 
@@ -134,6 +135,10 @@ export type CampaignSpec = {
   privacyUrl?: string | null // lead form
   city: GeoCity | null
   radiusMiles: number
+  /** Custom audiences to include / keep out (ids from lib/ad-strategy/audiences.ts builders). */
+  audience?: { include?: string[]; exclude?: string[] }
+  /** Default (omitted) = Advantage+ placements. */
+  placement?: PlacementKey
   ads: (AdCopy & { jpegB64: string })[]
 }
 
@@ -174,7 +179,7 @@ export const trackingSpecs = (pixelId: string | null | undefined) =>
  * Pure: the local audience. The business's city with a radius (at least 15 miles for special
  * categories, else 5, at most 50), adults 18+ (18-65 for special categories), Advantage audience off.
  */
-export function targetingFor(s: Pick<CampaignSpec, "special" | "city" | "country" | "radiusMiles">): Record<string, unknown> {
+export function targetingFor(s: Pick<CampaignSpec, "special" | "city" | "country" | "radiusMiles"> & Pick<Partial<CampaignSpec>, "audience" | "placement">): Record<string, unknown> {
   const special = s.special !== "NONE"
   const radius = Math.max(special ? 15 : 5, Math.min(50, Math.round(s.radiusMiles)))
   const geo = s.city
@@ -186,6 +191,8 @@ export function targetingFor(s: Pick<CampaignSpec, "special" | "city" | "country
     age_min: 18,
     ...(special ? { age_max: 65 } : {}),
     targeting_automation: { advantage_audience: 0 },
+    ...(s.audience ? metaAudienceTargeting(s.audience) : {}),
+    ...(s.placement ? placementTargeting(s.placement) : {}),
   }
 }
 

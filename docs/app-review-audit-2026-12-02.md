@@ -65,7 +65,7 @@ with a video, add `drive.file`), one justification per scope, Business Profile A
 | M3 | Instagram publishing when the Page role comes only through a Business portfolio needs `ads_management` + `ads_read`. | OWNER: test with such a Page before submitting |
 | M4 | Disconnect leaves the same token in the `meta_ads_account` row; no revoke; no deauthorize or data-deletion callback. | FIXED: disconnect clears + revokes; `/api/webhooks/meta/deauthorize` and `/api/webhooks/meta/data-deletion`. OWNER: register both URLs in the Meta dashboard |
 | M5 | Legal entity mismatch: "18355355 Canada Inc." (Data Handling draft) vs "9629033 Canada INC" (privacy) vs portfolio "GT". | OWNER: one name everywhere |
-| M6 | Graph versions: `v27.0` (not listed) and `v21.0` (expires 2027-01-21). | FIXED for posting (`lib/social/graph-version.ts`, v24.0, `META_GRAPH_VERSION`). OPEN: `v27.0` in `lib/metaads/graph.ts` + `promote.ts`, `v21.0` in `tracking-events.ts` + `niche-posts.ts` |
+| M6 | Graph versions: `v27.0` (not listed) and `v21.0` (expires 2027-01-21). | FIXED, verified 2026-12-15. Posting uses `META_GRAPH_VERSION` (v24.0); ads, promote, tracking events and niche posts use `META_ADS_GRAPH_VERSION` (v26.0, `lib/social/graph-version.ts`). No `v27.0` or `v21.0` left in code. Meta's version list shows v26.0 as newest (v24.0 expires 2028-02-18, v25.0 2028-07-29) |
 | M7 | Privacy §6a misses insights, follower snapshots, competitors' Instagram counts, hashtag data, retention after disconnect; names an old menu; lists TikTok. | OWNER approves wording |
 | M8 | Raw provider text reaches owners; `/me/accounts` unpaged. | FIXED (`lib/social/errors.ts`). OPEN: `lib/agent/social-narration.ts` still prints an old stored error |
 
@@ -76,7 +76,7 @@ with a video, add `drive.file`), one justification per scope, Business Profile A
 | L1 | Default API version `202509` is sunset: company Page connect fails. | FIXED (default 202611). OWNER: set `LINKEDIN_VERSION` if it is set to an old value on Railway |
 | L2 | A rejected Community Management app can't be re-reviewed: new app, @alphaa.app email, legal name, Page super admin verification. | OWNER |
 | L3 | Standard-tier screencast misses "no member comments / commenter data shown" and test credentials; use-case text says "never posts to personal profiles" (it does). | Docs FIXED |
-| L4 | Storage limits (profile data 8 weeks, social activity 6 months, reporting 1 year) not enforced; no LinkedIn Ads disconnect. | `disconnectLiAds` written (`lib/linkedin-ads/ops.ts`); OPEN: wire it to a button (`/api/workspace/promote` op `li_disconnect`). Limits: OPEN |
+| L4 | Storage limits (profile data 8 weeks, social activity 6 months, reporting 1 year) not enforced; no LinkedIn Ads disconnect. | FIXED, verified 2026-12-15: `disconnectLiAds` (`lib/linkedin-ads/ops.ts`) is wired to op `li_disconnect` in `app/api/workspace/promote/route.ts` and a Disconnect button with confirm in `components/workspace/AdsExtras.tsx`. Storage limits: still OPEN |
 | L5 | Advertising API doc relies on `LINKEDIN_ORG_SCOPES=1`. | Docs FIXED |
 
 ## Webflow

@@ -6,6 +6,7 @@ import { gadsFor } from "./client"
 import { getTune, logChange, saveGadsAccount, savePlan, saveTune, type GadsCampaign } from "./store"
 import type { AdPlan } from "./plan-types"
 import { money } from "./plan"
+import { withUtm } from "@/lib/utm"
 
 /** Budget + campaign (PAUSED) + location + language + negatives + ad groups + keywords + ads, in one atomic request. */
 export async function createFromPlan(userId: string, plan: AdPlan, daily: number): Promise<GadsCampaign> {
@@ -17,7 +18,8 @@ export async function createFromPlan(userId: string, plan: AdPlan, daily: number
     name: plan.campaignName,
     dailyBudget: daily,
     bidding: plan.bidding,
-    finalUrl: plan.finalUrl,
+    // UTMs on the final URL so GA4 and the store can tie sales to this campaign (lib/utm.ts); ValueTrack fills {keyword} and {creative}.
+    finalUrl: withUtm(plan.finalUrl, { platform: "google", campaign: plan.campaignName }),
     location: { cityName: plan.location.cityName, provinceCode: plan.location.provinceCode, postalCode: plan.location.postalCode, countryCode: plan.location.countryCode, radius: plan.location.radius, units: plan.location.units },
     language: plan.language,
     negatives: plan.negatives.flatMap((n) => n.keywords),
