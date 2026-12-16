@@ -15,7 +15,7 @@ import { inWindow, platformOf, type Click, type Utm } from "./rules"
 export const SITE_LEAD = "ad_site_lead"
 const PER_DAY = 300
 
-export type UploadResult = { ok: boolean; mode: "live" | "dry_run"; at: string; error?: string; skipped?: string }
+export type UploadResult = { ok: boolean; mode: "live" | "dry_run"; at: string; error?: string; skipped?: string; /** Google enhanced-conversion adjustment sent after the click upload (same mode). */ enhanced?: { ok: boolean; error?: string } }
 export type Won = { amount: number; currency: string; at: string; valueFrom: "owner" | "customer_value"; uploads?: { google?: UploadResult; meta?: UploadResult } }
 export type SiteLead = { kind: EventKind; at: string; page?: string; click: Click; utm: Utm; eid?: string; won?: Won | null }
 

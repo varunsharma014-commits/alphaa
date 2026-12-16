@@ -236,3 +236,12 @@ Honest total change: 1 group moved to DONE (UTMs), about 24 moved from MISSING o
 13. Performance Max and Demand Gen: new `lib/gads/pmax.ts` building asset groups from the existing ad-strategy copy.
 14. Incrementality (pause test, geo holdout) and cuts by placement, device and day: extend `lib/ad-report/data.ts`.
 15. Lesson write-back into the hook bank after each judged ad: store winner and loser hooks from `lib/metaads/tune.ts` into `lib/creative/hooks.ts` data.
+
+### Update 2026-12-15 (wiring, branch ads/meta-google-linkedin)
+| Item | Status |
+|---|---|
+| Run-rules (weekly/monthly), cuts and waste in the ad report | WIRED as proposals only (`lib/ad-report/recommend.ts`, `AdReport.recommendations`, shown read-only on /w/ads). Never applies or raises a budget. Daily checks (`dailyChecks`) stay a module: no disapproval/link feed in the report path yet |
+| Break-even ROAS next to ROAS | WIRED (report tile, summary sentence, Ads page). Owner sets margin, close rate, customer value under "Your numbers" (settings JSON `economics`, no schema change) |
+| Lead value on lead events | WIRED (`/api/tag/event` passes `settings.leadValue`; the economics op fills it from customer value x close rate when both are set) |
+| Google enhanced-conversion upload | WIRED behind `ROAS_UPLOADS` (validate-only unless `live`); contact typed when marking a lead won, never stored. Meta gets hashed match keys the same way |
+| LinkedIn targeting in promote route/UI | NOT WIRED. Needs new route fields and UI; module `lib/linkedin-ads/targeting.ts` is used by `liPromoRequests` once a spec carries `targeting` |

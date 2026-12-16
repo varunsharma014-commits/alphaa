@@ -50,6 +50,7 @@ export default async function AdReportPage({ params }: { params: Promise<{ t: st
     { k: "Click rate (CTR)", v: pct(r.kpis.ctr) },
     { k: "Cost per click", v: m(r.kpis.cpc) },
     { k: "Return on ad spend", v: r.kpis.roas === null ? "—" : `${r.kpis.roas}x` },
+    ...(r.kpis.breakEvenRoas !== null ? [{ k: "Break-even return", v: `${r.kpis.breakEvenRoas}x` }] : []),
   ] : []
 
   return (
@@ -114,6 +115,15 @@ export default async function AdReportPage({ params }: { params: Promise<{ t: st
                 <tbody>{r.topAds.map((a, i) => <tr key={i}><td>{a.label}<div className="text-xs text-neutral-500">{a.platform}</div></td><td>{a.campaign}</td><td className="num">{m(a.spend, a.currency)}</td><td className="num">{n(a.clicks)}</td><td className="num">{n(a.conversions)}</td></tr>)}</tbody>
               </table>
             </div>
+          </>
+        )}
+
+        {r.recommendations.length > 0 && (
+          <>
+            <h2>What I would do next</h2>
+            <ul className="space-y-2">
+              {r.recommendations.map((x, i) => <li key={i} className="border-b border-neutral-100 pb-2"><div>{x.why}</div><div className="text-xs text-neutral-500">A suggestion. I change nothing until you approve it.</div></li>)}
+            </ul>
           </>
         )}
 

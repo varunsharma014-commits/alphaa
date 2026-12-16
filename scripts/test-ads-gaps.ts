@@ -11,6 +11,8 @@ import { pickConcepts, hookVariants, policyIssues, landingMatch } from "../src/l
 import { cutBy, wasteFindings, pauseTestLift, geoHoldoutPlan, type Row } from "../src/lib/ad-report/cuts"
 import { dailyChecks, weeklyReview, monthlyShift, monthlyRefresh, lessonFrom } from "../src/lib/ad-strategy/run-rules"
 import { googleEnhancementBody, metaSaleEvent, leadCustomData, googleUserIdentifiers } from "../src/lib/roas/payloads"
+import { recommend, judgeSpendFor } from "../src/lib/ad-report/recommend"
+import { reportKpis, summarize, totalsOf } from "../src/lib/ad-report/summary"
 import { buildCampaignOps } from "../src/lib/gads/api"
 import { targetingFor } from "../src/lib/metaads/graph"
 import { META_ADS_GRAPH_VERSION } from "../src/lib/social/graph-version"
@@ -143,6 +145,21 @@ test("enhanced conversions + lead value + event_id dedupe", () => {
   assert.deepEqual(Object.keys(ev.data[0].user_data).sort(), ["em", "lead_id"]); assert.equal(ev.data[0].event_id, "won_r")
   assert.deepEqual(leadCustomData("form", 500, "USD"), { method: "form", value: 500, currency: "USD" })
   assert.deepEqual(leadCustomData("form", null, "USD"), { method: "form" })
+})
+
+test("report recommendations are proposals only; break-even shows with a margin", () => {
+  const row = (name: string, spend: number, conversions: number, revenue: number | null) => ({ platform: "Facebook & Instagram" as const, name, status: "Running", currency: "USD", spend, impressions: 1000, clicks: 50, conversions, revenue })
+  const rows = [row("A", 300, 0, 0), row("B", 300, 10, 900)]
+  const recs = recommend({ rows, ads: [], days: 14, economics: { marginPct: 40 } })
+  assert.ok(recs.every((r) => r.needsApproval === true))
+  assert.ok(recs.some((r) => r.kind === "pause" && r.target === "campaign:A"))
+  const sc = recs.find((r) => r.kind === "scale")
+  assert.ok(sc && sc.target === "campaign:B" && sc.pct === 20 && /won’t change it myself/.test(sc.why))
+  assert.deepEqual(recommend({ rows: [row("A", 0, 0, null)], ads: [], days: 14 }), [])
+  const k = reportKpis(totalsOf(rows), 40)
+  assert.equal(k.breakEvenRoas, 2.5); assert.equal(reportKpis(totalsOf(rows)).breakEvenRoas, null)
+  assert.ok(summarize({ period: "In December", rows, changes: 0, currencies: ["USD"], marginPct: 40 }).some((x) => /2\.5 times to break even/.test(x)))
+  assert.ok(judgeSpendFor({ customerValue: 1000, marginPct: 50, closeRatePct: 10 }) >= 10)
 })
 
 console.log(`\n${n} tests passed`)

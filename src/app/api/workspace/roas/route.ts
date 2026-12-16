@@ -14,7 +14,7 @@ import { setUploads, uploadWon } from "@/lib/roas/uploads"
 import { requireCan } from "@/lib/team/actor"
 
 const body = z.discriminatedUnion("op", [
-  z.object({ op: z.literal("won"), ref: z.string().regex(/^[ms]:[a-z0-9]{10,40}$/i), amount: z.coerce.number().positive().max(10_000_000) }),
+  z.object({ op: z.literal("won"), ref: z.string().regex(/^[ms]:[a-z0-9]{10,40}$/i), amount: z.coerce.number().positive().max(10_000_000), email: z.string().email().max(200).optional(), phone: z.string().max(30).optional() }),
   z.object({ op: z.literal("unwon"), ref: z.string().regex(/^[ms]:[a-z0-9]{10,40}$/i) }),
   z.object({ op: z.literal("uploads"), google: z.boolean().optional(), meta: z.boolean().optional() }),
 ])
@@ -45,6 +45,6 @@ export async function POST(req: Request) {
   const valueFrom = s.customerValue && Math.abs(s.customerValue.amount - input.amount) < 0.005 ? "customer_value" : "owner"
   const won = await setWon(user.id, input.ref, { amount: input.amount, currency, valueFrom })
   forgetRoas(user.id)
-  const uploads = await uploadWon(user.id, input.ref).catch(() => ({}))
+  const uploads = await uploadWon(user.id, input.ref, input.op === "won" ? { email: input.email, phone: input.phone } : undefined).catch(() => ({}))
   return NextResponse.json({ ok: true, won: { ...won, uploads } })
 }

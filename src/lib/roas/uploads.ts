@@ -9,7 +9,7 @@ import { callOpts } from "@/lib/gads/client"
 import { getGadsAccount } from "@/lib/gads/store"
 import { decryptSecret } from "@/lib/checks/bing-webmaster"
 import { META_GRAPH } from "@/lib/tracking-events"
-import { googleUploadBody, metaSaleEvent, uploadPlan } from "./payloads"
+import { googleEnhancementBody, googleUploadBody, googleUserIdentifiers, metaSaleEvent, uploadPlan, type Contact } from "./payloads"
 import { listAdLeads, saveUploads, type UploadResult } from "./leads"
 
 export const uploadMode = (): "live" | "dry_run" => (process.env.ROAS_UPLOADS === "live" ? "live" : "dry_run")
@@ -17,7 +17,12 @@ export const uploadMode = (): "live" | "dry_run" => (process.env.ROAS_UPLOADS ==
 export type UploadOutcome = { google?: UploadResult; meta?: UploadResult }
 
 /** Send one won lead to the platforms the owner turned on. Stores and returns what happened. */
-export async function uploadWon(userId: string, ref: string): Promise<UploadOutcome> {
+/**
+ * `contact` is what the owner typed when marking the lead won (never stored). With it, a Google
+ * enhanced-conversion adjustment follows the click upload and Meta gets hashed match keys. Both
+ * follow the same ROAS_UPLOADS gate: anything but "live" is validate-only / not sent.
+ */
+export async function uploadWon(userId: string, ref: string, contact?: Contact): Promise<UploadOutcome> {
   const [s, leads, gacc] = await Promise.all([getAgentSettings(userId), listAdLeads(userId, 90, 500), getGadsAccount(userId).catch(() => null)])
   const lead = leads.find((l) => l.ref === ref)
   if (!lead?.won) return {}
@@ -32,6 +37,15 @@ export async function uploadWon(userId: string, ref: string): Promise<UploadOutc
       const { path, body } = googleUploadBody({ customerId: gacc!.customerId!, conversionAction: s.roas!.uploads!.googleAction!, click: lead.click, sale, validateOnly: mode !== "live" })
       const r = await gadsCall<{ partialFailureError?: { message?: string } }>(path, { method: "POST", body }, await callOpts(userId, gacc))
       out.google = r?.partialFailureError?.message ? { ok: false, mode, at, error: r.partialFailureError.message.slice(0, 300) } : { ok: true, mode, at }
+      if (out.google.ok && contact && googleUserIdentifiers(contact).length) {
+        try {
+          const e = googleEnhancementBody({ customerId: gacc!.customerId!, conversionAction: s.roas!.uploads!.googleAction!, orderId: `alphaa-${sale.ref}`, at: sale.at, contact, validateOnly: mode !== "live" })
+          const er = await gadsCall<{ partialFailureError?: { message?: string } }>(e.path, { method: "POST", body: e.body }, await callOpts(userId, gacc))
+          out.google.enhanced = er?.partialFailureError?.message ? { ok: false, error: er.partialFailureError.message.slice(0, 300) } : { ok: true }
+        } catch (err) {
+          out.google.enhanced = { ok: false, error: (err instanceof GadsError || err instanceof Error ? err.message : "failed").slice(0, 300) }
+        }
+      }
     } catch (err) {
       out.google = { ok: false, mode, at, error: (err instanceof GadsError || err instanceof Error ? err.message : "failed").slice(0, 300) }
     }
@@ -39,7 +53,7 @@ export async function uploadWon(userId: string, ref: string): Promise<UploadOutc
 
   if (plan.meta === null) {
     try {
-      const body = metaSaleEvent({ leadId: lead.leadId, fbc: lead.click?.fbc, sale })
+      const body = metaSaleEvent({ leadId: lead.leadId, fbc: lead.click?.fbc, sale, contact })
       if (mode !== "live") out.meta = { ok: true, mode, at }
       else {
         const token = decryptSecret(s.tracking!.capi!.token)
