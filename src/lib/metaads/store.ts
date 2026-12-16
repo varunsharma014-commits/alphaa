@@ -27,6 +27,8 @@ export type MetaAdsAccess = {
   /** "partner" = agency-style access through our Business portfolio (lib/metaads/partner.ts): no stored token, our system user token is used. Unset = the owner's Facebook login. */
   kind?: "partner" | "login"
   partner?: PartnerInfo
+  /** Custom audiences I made on each ad account (lib/metaads/audiences.ts), so a second build reuses them. */
+  audiences?: Record<string, import("./audiences").AudienceIds>
 }
 /** What the owner shared with our Business portfolio and I checked at connect time. Ids only, never a token. */
 export type PartnerInfo = {
@@ -57,6 +59,8 @@ export type MetaPlan = {
   ads: PlannedAd[]
   /** Brand guardrail notes for the owner (e.g. the disclaimer didn't fit). */
   notes?: string[]
+  /** Custom audience ids made when the owner approved (lib/metaads/audiences.ts). */
+  audiences?: import("./audiences").AudienceIds
 }
 export type CampaignStatus = "proposed" | "building" | "paused" | "active" | "failed" | "dismissed"
 export type MetaCampaign = {

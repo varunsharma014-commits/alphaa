@@ -5,6 +5,8 @@ import { friendlyError } from "@/lib/errors"
 import { apiError } from "@/lib/api-error"
 import { NextResponse } from "next/server"
 import { z } from "zod"
+import type { LiTargetInput } from "@/lib/linkedin-ads/resolve"
+import { MAX_PER_FIELD, SENIORITY_KEYS, SIZE_KEYS } from "@/lib/linkedin-ads/resolve"
 import { currentUser } from "@/lib/connector/user"
 import { hasGrowth } from "@/lib/billing"
 import { metaAdsConfigured } from "@/lib/metaads/connect"
@@ -21,12 +23,20 @@ import { requireCan } from "@/lib/team/actor"
 // Ads → Promote a post: the owner's best published posts (ranked by real stats where we have
 // them, else "recent"), and the paused-then-approve promotion flow on Meta (and LinkedIn once
 // LinkedIn grants ads access and LINKEDIN_ADS=1). Google has no promote.
+const names = z.array(z.string().trim().min(1).max(80)).max(MAX_PER_FIELD)
+// Who sees the LinkedIn ad. Words from the owner; resolve.ts turns them into LinkedIn ids and refuses a name it can't match.
+const liTargeting = z.object({
+  titles: names, functions: names, industries: names, locations: names, excludeCompanies: names,
+  seniority: z.array(z.enum(SENIORITY_KEYS as [string, ...string[]])).max(10),
+  sizes: z.array(z.enum(SIZE_KEYS as [string, ...string[]])).max(10),
+}).partial()
+
 const id = z.string().min(5).max(40)
 const body = z.discriminatedUnion("op", [
   z.object({ op: z.literal("meta_build"), socialPostId: id, accountId: id, daily: z.number().positive().max(100_000), days: z.number().int() }),
   z.object({ op: z.literal("meta_on"), id }),
   z.object({ op: z.literal("meta_off"), id }),
-  z.object({ op: z.literal("li_build"), socialPostId: id, accountId: id, daily: z.number().positive().max(100_000), days: z.number().int(), notPolitical: z.boolean() }),
+  z.object({ op: z.literal("li_build"), socialPostId: id, accountId: id, daily: z.number().positive().max(100_000), days: z.number().int(), notPolitical: z.boolean(), targeting: liTargeting.optional() }),
   z.object({ op: z.literal("li_on"), id }),
   z.object({ op: z.literal("li_off"), id }),
   z.object({ op: z.literal("li_pick"), id: z.string().min(1).max(30) }),
@@ -99,7 +109,7 @@ export async function POST(req: Request) {
       case "meta_build": r = await promotePost(user, input); break
       case "meta_on": r = await startPromotion(user, input.id); break
       case "meta_off": r = await stopPromotion(user, input.id); break
-      case "li_build": r = await promoteOnLinkedIn(user, input); break
+      case "li_build": r = await promoteOnLinkedIn(user, { ...input, targeting: input.targeting as LiTargetInput | undefined }); break
       case "li_on": r = await setLiPromo(user, input.id, true); break
       case "li_off": r = await setLiPromo(user, input.id, false); break
       case "li_pick": r = (await pickLiAccount(user.id, input.id)) ? { ok: true, said: "Got it." } : { ok: false, error: "That ad account isn’t on your LinkedIn login." }; break

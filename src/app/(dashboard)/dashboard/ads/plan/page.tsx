@@ -10,6 +10,7 @@ import { getAgentSettings } from "@/lib/agent/settings"
 import { getAccess } from "@/lib/metaads/store"
 import { pageTitle } from "@/lib/page-title"
 import { AdPlanView } from "@/components/ad-plan/AdPlanView"
+import { linkedinAdsOn } from "@/lib/linkedin-ads/api"
 import { AdsTabs } from "@/components/workspace/AdsTabs"
 import { Button, EmptyState, PageHeader, Pill, PlanGate } from "@/components/workspace/ui"
 import { AI_RULES, LEGAL, MUSIC, SPECS, THRESHOLDS } from "@/lib/ad-strategy/playbook"
@@ -29,7 +30,7 @@ export default async function AdPlanPage({ searchParams }: { searchParams: Promi
       title={growth ? "Ads" : "Your ad plan"}
       sub={sub}
       pill={growth ? <Pill tone="info">Growth · early access</Pill> : undefined}
-      tabs={growth ? <AdsTabs value="plan" /> : undefined}
+      tabs={growth ? <AdsTabs value="plan" linkedin={linkedinAdsOn()} /> : undefined}
     />
   )
   if (!hasPro(user)) {

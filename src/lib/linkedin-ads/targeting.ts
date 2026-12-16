@@ -44,7 +44,7 @@ export function liTargetingCriteria(t: LiTargetSpec) {
 }
 
 /** Typeahead request path for turning a company or title name into a URN (facet + text query). */
-export const typeaheadPath = (facet: "employers" | "titles" | "industries" | "jobFunctions", q: string) => `adTargetingEntities?q=typeahead&facet=${encodeURIComponent(F(facet))}&query=${encodeURIComponent(q.slice(0, 80))}`
+export const typeaheadPath = (facet: "employers" | "titles" | "industries" | "jobFunctions" | "locations", q: string) => `adTargetingEntities?q=typeahead&facet=${encodeURIComponent(F(facet))}&query=${encodeURIComponent(q.slice(0, 80))}`
 
 /** Competitor names from the owner's competitor list, de-duplicated, never our own name. */
 export function competitorExclusions(names: string[], own: string): string[] {

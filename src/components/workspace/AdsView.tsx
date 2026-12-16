@@ -7,6 +7,8 @@ import { askAlphaa, toast } from "@/lib/workspace/events"
 import { Button, EmptyState, Glyph, ListRow, List, PageHeader, Pill, PlanGate, SectionHeader, Segmented, Spinner, StatRow, StatTile, Timeline, PlatformIcons, ChannelMark, useInspector, type Channel } from "./ui"
 import { RoasCampaigns, RoasKpis, RoasLeads } from "./RoasPanel"
 import { AdRulesPanel, PromotePanel, ReportPanel } from "./AdsExtras"
+import { LinkedInAds } from "./LinkedInAds"
+import { AudiencesPanel } from "./AudiencesPanel"
 import { AdPreview } from "./AdPreview"
 import { CreativeWhy } from "./CreativeWhy"
 import { LimitCard } from "./LimitCard"
@@ -20,7 +22,7 @@ import "./p3.css"
 // read-only report link); Your plan (/dashboard/ads/plan). Promote a post sits under Ads.
 
 const LEGACY: Record<string, AdsTab> = { f: "ads", a: "ads", r: "results", t: "auto", x: "auto", p: "promote", s: "share" }
-const KEYS: AdsTab[] = ["ads", "results", "auto", "share", "promote"]
+const KEYS: AdsTab[] = ["ads", "results", "auto", "share", "promote", "linkedin"]
 
 // What I always keep to, in plain words (the code enforces each one).
 const GUARDRAILS = [
@@ -254,7 +256,7 @@ export function AdsView({ data, initialTab, note, connect = null, connectPreview
 
   return (
     <>
-      <PageHeader title="Ads" sub="I write your ads from your ad plan and run them inside your monthly limit. Results, my changes and a report you can share are one tab away." pill={pill} tabs={<AdsTabs value={tab} onChange={setTab} />} />
+      <PageHeader title="Ads" sub="I write your ads from your ad plan and run them inside your monthly limit. Results, my changes and a report you can share are one tab away." pill={pill} tabs={<AdsTabs value={tab} onChange={setTab} linkedin={!!data.linkedinOn} />} />
 
       {tab === "ads" && (
         <div className="x3-adsgrid">
@@ -266,6 +268,7 @@ export function AdsView({ data, initialTab, note, connect = null, connectPreview
               {data.plan && <ListRow lead={<span className="xd-row__ic"><Glyph name="spark" size={16} /></span>} title="See your full ad plan" meta="Every script, opening line and ad these came from, plus the budget split" href="/dashboard/ads/plan" />}
               <ListRow lead={<span className="xd-row__ic"><Glyph name="link" size={16} /></span>} title="Promote a post you already published" meta="Put your best post in front of more people nearby. It starts paused, on your OK." onClick={() => setTab("promote")} />
             </List>
+            {data.metaConnected && <AudiencesPanel />}
           </div>
           <LimitCard budget={data.budget} inputs={data.planInputs} />
         </div>
@@ -278,6 +281,8 @@ export function AdsView({ data, initialTab, note, connect = null, connectPreview
           <PromotePanel note={note} />
         </>
       )}
+
+      {tab === "linkedin" && data.linkedinOn && <LinkedInAds />}
 
       {tab === "results" && <div className="x3-col x3-top">{results}</div>}
 

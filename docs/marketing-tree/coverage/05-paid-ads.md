@@ -258,3 +258,10 @@ Honest total change: 1 group moved to DONE (UTMs), about 24 moved from MISSING o
 Tests: `scripts/test-ads-gaps.ts` (15, adds concepts/policy and GA4 import; fixtures only, no Google calls). Meta, strategy and ROAS tests pass.
 
 Skipped (not small or code-only): audiences creation through the API (needs ads_management on live data), landing-page fetch and launch block, daily/weekly cron wiring, LinkedIn promote route/UI fields, owner screens. No schema change.
+
+Follow-up (branch gaps/adsx): Meta audiences and the LinkedIn ad screens are built.
+- Meta: on "Approve and build it (paused)" I make "Winnie · ..." audiences first (src/lib/metaads/audiences.ts, audience-ops.ts): site visitors 30 and 180 days from the pixel, a customer-list audience only from a list the owner gave (SHA-256 hashes only are stored), and a 1% lookalike once the source has 100+ people. Ids are recorded on the plan and the account, reused on a later build, and the customers audience is excluded on the ad set. Skipped on special ad categories. If anything fails the ads still build without audiences and the owner gets one plain line (custom audience terms not accepted, or the #31 checkpoint). Owner UI: "Your audiences" card under Ads, route /api/workspace/meta-audiences.
+- Needs on Meta's side: ads_management on the token, and the account owner must accept the custom audience terms in Ads Manager (Audiences). I do not work around that.
+- LinkedIn: new LinkedIn tab under Ads, shown only when LINKEDIN_ADS is on (src/components/workspace/LinkedInAds.tsx). It uses the existing promote route (li_build now takes titles, functions, seniority, company size, industries, places, excluded companies via src/lib/linkedin-ads/resolve.ts). A name LinkedIn can't match stops the build. Always built PAUSED; Turn it on is a separate tap. Needs rw_ads on the LinkedIn login.
+- Still skipped: LinkedIn audience size check, typeahead suggestions in the form, retargeting audiences attached to ad sets.
+- Tests: scripts/test-adsx.ts (mocked fetch).

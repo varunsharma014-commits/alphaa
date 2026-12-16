@@ -10,6 +10,7 @@ import { ProviderError } from "@/lib/social/errors"
 import { partnerPageToken } from "./partner"
 import { decToken, getAccess, getCampaign, listCampaigns, liveCampaigns, logChange, saveCampaign, type MetaCampaign } from "./store"
 import { dailyFromMonthly, metaMonthlyCap } from "./plan"
+import { prepareAudiences } from "./audience-ops"
 
 export type OpResult = { ok: true; said: string; campaign?: MetaCampaign } | { ok: false; error: string }
 
@@ -70,11 +71,13 @@ export async function approveAndBuild(userId: string, id: string, input: { daily
   await logChange(userId, { campaignRowId: c.id, what: `approved “${c.name}” at ${daily} ${acct.currency} a day`, why: "You approved the plan.", by: "owner", after: daily })
 
   const token = decToken(access)
+  // Audiences first (free, never spends). If it fails the build goes on without them, with one line for the owner.
+  const aud = await prepareAudiences(userId, c, access, token)
   try {
     const built = await buildPaused(token, {
       adAccountId: c.adAccountId, currency: acct.currency, name: c.name, goal: c.plan.goal, special: c.plan.special, country: c.plan.country,
       dailyBudget: daily, pageId: c.pageId, pageToken: access.kind === "partner" ? await partnerPageToken(c.pageId) : page ? dec(page.tokenEnc) : null, igUserId: access.picks.igUserId ?? null, pixelId, leadsOn,
-      website: site, privacyUrl, city: c.plan.city, radiusMiles: c.plan.radiusMiles, ads,
+      website: site, privacyUrl, city: c.plan.city, radiusMiles: c.plan.radiusMiles, ads, ...(aud.audience ? { audience: aud.audience } : {}),
     }, async (what, objectId) => {
       tallyUsage(userId, "ads_op")
       if (what === "campaign") c.built = { ...c.built, campaignId: objectId }
@@ -86,7 +89,7 @@ export async function approveAndBuild(userId: string, id: string, input: { daily
     c.built = built
     c.status = "paused"
     await saveCampaign(userId, c)
-    return { ok: true, said: "It’s built and paused on Meta. Nothing is spending yet. Turn it on when you’re ready.", campaign: c }
+    return { ok: true, said: `It’s built and paused on Meta. Nothing is spending yet. Turn it on when you’re ready.${aud.note ? ` ${aud.note}` : ""}`, campaign: c }
   } catch (err) {
     const msg = err instanceof Error ? err.message : "Meta said no"
     console.error("[metaads] build", msg)
