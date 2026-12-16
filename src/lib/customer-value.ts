@@ -44,3 +44,35 @@ Reply with JSON only: {"amount": <whole number>, "basis": "<under 12 words, e.g.
     return null
   }
 }
+
+// ── CAC, LTV and payback from the owner's own numbers (maths: customer-value-rules.ts) ──
+import { customerEconomics, economicsLines, type CustomerEconomics } from "@/lib/customer-value-rules"
+export { customerEconomics, economicsLines, type CustomerEconomics, type EconomicsInput } from "@/lib/customer-value-rules"
+
+export type UnitEconomics = { e: CustomerEconomics; lines: string[]; currency: string; days: 30; spendFrom: "ad_accounts" | "owner" | null; customersFrom: "tracked_sales" | "owner" | null }
+
+/**
+ * Last 30 days. Ad spend comes from the connected ad accounts (one currency only), else the owner's
+ * own figure; customers come from leads marked won, else the owner's own count. My customer-value
+ * estimate is never used: only a figure the owner gave.
+ */
+export async function getUnitEconomics(user: { id: string }): Promise<UnitEconomics> {
+  const s = await getAgentSettings(user.id)
+  const ec = s.economics ?? {}
+  let spend: number | null = null
+  let customers: number | null = null
+  let currency = "USD"
+  let spendFrom: UnitEconomics["spendFrom"] = null
+  let customersFrom: UnitEconomics["customersFrom"] = null
+  try {
+    const { getRoas } = await import("@/lib/roas/sources")
+    const o = (await getRoas(user)).windows[30].overall
+    if (o.spend > 0 && o.currency) { spend = o.spend; currency = o.currency; spendFrom = "ad_accounts" }
+    if (o.sales && o.sales > 0 && spendFrom) { customers = o.sales; customersFrom = "tracked_sales" }
+  } catch { /* ads not connected: the owner's own figures below */ }
+  if (spend === null && ec.adSpend30) { spend = ec.adSpend30; spendFrom = "owner" }
+  if (ec.newCustomers30) { customers = ec.newCustomers30; customersFrom = "owner" }
+  const owner = s.customerValue?.source === "owner" ? s.customerValue.amount : null
+  const e = customerEconomics({ adSpend: spend, newCustomers: customers, customerValue: ec.customerValue ?? owner, monthlyRevenue: ec.monthlyRevenue ?? null, marginPct: ec.marginPct ?? null, monthlyChurnPct: ec.monthlyChurnPct ?? null })
+  return { e, lines: economicsLines(e, currency), currency, days: 30, spendFrom, customersFrom }
+}

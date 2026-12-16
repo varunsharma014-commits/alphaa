@@ -106,3 +106,14 @@ t("lead handling", () => {
   assert.equal(closeRate([{ id: "a", at: "", stage: "won" }]).rate, null)
 })
 console.log(`\n${n} passed`)
+
+// Share, language and noindex basics (doc 08 §8)
+{
+  const bad = checkPage(`<html><head><meta name="robots" content="noindex"></head><body><h1>Hi</h1></body></html>`, {})
+  const codes = bad.map((i) => i.code)
+  assert.ok(codes.includes("no_share_tags") && codes.includes("no_lang") && codes.includes("noindex"))
+  const good = checkPage(`<html lang="en"><head><meta property="og:title" content="Acme plumbing"><meta property="og:description" content="Fast local plumbers"><meta property="og:image" content="https://a.com/x.jpg"></head><body><h1>Hi</h1></body></html>`, {})
+  const gc = good.map((i) => i.code)
+  assert.ok(!gc.includes("no_share_tags") && !gc.includes("no_lang") && !gc.includes("noindex"))
+  console.log("ok share/lang/noindex checks")
+}

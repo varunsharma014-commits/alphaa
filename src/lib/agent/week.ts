@@ -43,6 +43,10 @@ import { latestMentions } from "@/lib/backlinks/mentions"
 import { cachedCheck, type ListingsResult } from "@/lib/checks/run"
 import { listTestimonials } from "@/lib/reputation/testimonials"
 import { reputationNotes } from "@/lib/reputation/notes"
+import { getUnitEconomics } from "@/lib/customer-value"
+import { getPromoPlan } from "@/lib/calendar/promos-server"
+import { promoLines } from "@/lib/calendar/promos"
+import { refreshCompetitorOffers } from "@/lib/competitor-offers"
 
 const anthropic = claudeFor("week-run")
 
@@ -316,6 +320,21 @@ async function runWeek(userId: string, id: string, run: WeekRun, opts: { draftOn
     const [listings, mentions, quotes] = await Promise.all([cachedCheck<ListingsResult>(userId, "listings", 30 * DAY), latestMentions(userId), listTestimonials(userId, 60)])
     run.notes.push(...reputationNotes({ duplicates: listings?.data.duplicates ?? [], mentions: mentions && Date.now() - new Date(mentions.at).getTime() < 45 * DAY ? mentions.unlinked.length : 0, quotes }))
   } catch (e) { console.error("[week] reputation notes", e instanceof Error ? e.message : e) }
+  // Owner numbers (cost per customer, lifetime value, payback) and the next shopping date with its discount ceiling.
+  // Said only from numbers the owner gave or real tracked sales; nothing here is estimated, and no nagging when nothing is known.
+  try {
+    const u = await getUnitEconomics(user)
+    if (u.e.cac !== null || u.e.ltv !== null) run.notes.push(u.lines.slice(0, 3).join(" "))
+    const pp = await getPromoPlan(userId)
+    if (pp.slots.length) run.notes.push(promoLines(pp, 1).join(" "))
+  } catch (e) { console.error("[week] economics", e instanceof Error ? e.message : e) }
+  // What competitors' own pages changed this week (one plain page read each, queued here, never a live search).
+  if (growth) {
+    try {
+      const seen = await Promise.race([refreshCompetitorOffers(userId), new Promise<null>((r) => setTimeout(() => r(null), 45_000))])
+      for (const r of (seen ?? []).slice(0, 2)) { const t = r.changes[0] ?? r.lacking[0]; if (t) run.notes.push(t) }
+    } catch (e) { console.error("[week] competitor offers", e instanceof Error ? e.message : e) }
+  }
   // Google posts are Pro and up (2026-11-26): only nudge Pro users to connect.
   if (!google && growth) run.notes.push("Connect your Google listing and I’ll add 4 Google posts every week, so you show up when people nearby search for what you do.")
   if (!growth) run.notes.push("Want me to post on your social media and Google listing, reply to your reviews and email your past customers too? That’s the Pro plan.")

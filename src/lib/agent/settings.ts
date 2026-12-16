@@ -46,7 +46,7 @@ export type AgentSettings = {
   /** Owner-set expected value of one lead (customer value x close rate, lib/ad-strategy/economics.ts); sent as `value` on lead events. Never estimated. */
   leadValue?: { amount: number; currency: string }
   /** Owner-set economics for the ad plan (lib/ad-strategy/economics.ts): margin gives break-even ROAS; never estimated. */
-  economics?: { marginPct?: number; closeRatePct?: number; customerValue?: number }
+  economics?: { marginPct?: number; closeRatePct?: number; customerValue?: number; /** Owner figures for CAC/LTV/payback (lib/customer-value-rules.ts) and the promotion floor (lib/calendar/promos.ts). Never estimated. */ monthlyRevenue?: number; monthlyChurnPct?: number; newCustomers30?: number; adSpend30?: number; marginFloorPct?: number }
   customerValue?: { amount: number; source: "estimate" | "owner"; basis?: string; at: string }
   /** ROAS: telling Google / Meta about won sales, owner opt-in per platform (lib/roas/uploads.ts). */
   roas?: { uploads?: import("@/lib/roas/payloads").UploadSettings & { googleActionName?: string | null; ga4Import?: { resourceName: string; name: string; primary: boolean } | null; at?: string } }

@@ -11,6 +11,7 @@ import { useRouter } from "next/navigation"
 import { ActButton, Button, ChannelMark, ConnectionRow, EmptyState, Glyph, IssueList, List, ListRow, PageHeader, Pill, SectionHeader, StaleBadge, StatRow, StatTile, StatusDot, Tabs, When, useInspector, type ConnState } from "./ui"
 import { SiteUpkeep } from "./SiteUpkeep"
 import { SiteVitals } from "./SiteVitals"
+import { HomePageCheck } from "./HomePageCheck"
 import "./p3.css"
 
 // Tracking & Setup, two tabs. Connections (owner decision 2026-11-29, one card at a time, never a
@@ -187,15 +188,7 @@ export function TrackingView({ data, health, upkeep, vitals, initialTab }: { dat
             </section>
           )}
 
-          {data.cro && (data.cro.fixes.length > 0 || data.cro.tips.length > 0) && (
-            <section>
-              <SectionHeader title="Your home page, for visitors" sub={<>Checked <When at={data.cro.at} mode="ago" fallback={new Date(data.cro.at).toLocaleDateString("en-US", { month: "short", day: "numeric" })} />. What stops people from calling or buying.</>} />
-              <List card label="Home page checks">
-                {data.cro.fixes.map((t, i) => <ListRow key={`f${i}`} lead={<StatusDot tone="warn" />} title={t} />)}
-                {data.cro.tips.map((t, i) => <ListRow key={`t${i}`} lead={<StatusDot tone="idle" />} title={t} />)}
-              </List>
-            </section>
-          )}
+          <HomePageCheck cro={data.cro ?? null} />
 
           {data.health.length > 0 && (
             <section>

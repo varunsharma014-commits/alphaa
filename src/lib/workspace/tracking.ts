@@ -46,7 +46,7 @@ export type TrackingData = {
   conns: Conn[]
   health: HealthItem[]
   /** The last home page check (lib/checks/run.ts cro): what to fix first. null = not run yet. */
-  cro?: { fixes: string[]; tips: string[]; at: string } | null
+  cro?: { fixes: string[]; tips: string[]; questions: string[]; at: string } | null
   trackingOn: boolean
   signals: Signal[]
   growth: boolean
@@ -69,7 +69,7 @@ async function croCard(userId: string): Promise<TrackingData["cro"]> {
   const row = await db.mockActivity.findFirst({ where: { userId, type: "check_cro" }, orderBy: { createdAt: "desc" }, select: { metadata: true } }).catch(() => null)
   const r = row?.metadata as unknown as import("@/lib/checks/run").CroResult | null | undefined
   if (!r?.issues) return null
-  return { fixes: r.issues.filter((i) => i.level === "fix").map((i) => i.text).slice(0, 4), tips: r.issues.filter((i) => i.level === "tip").map((i) => i.text).slice(0, 3), at: r.at }
+  return { fixes: r.issues.filter((i) => i.level === "fix").map((i) => i.text).slice(0, 4), tips: r.issues.filter((i) => i.level === "tip").map((i) => i.text).slice(0, 4), questions: (r.questions ?? []).slice(0, 5), at: r.at }
 }
 
 export async function getTrackingData(user: User, opts: { wait?: boolean } = {}): Promise<TrackingData> {

@@ -63,7 +63,7 @@ export async function buildFeed(userId: string): Promise<FeedData | null> {
   const [evidence, weekActivity] = await Promise.all([
     getEngineEvidence({ id: user.id, email: user.email }),
     db.mockActivity.findMany({
-      where: { userId: user.id, createdAt: { gte: new Date(Date.now() - 7 * 86_400_000) }, type: { notIn: ["event", "retention", "sandbox_query", "agent_settings", "question_scan_started", "ai_visit", "site_check", "citation_scan", "check_security", "check_cro", "link_mentions", "testimonial", "check_profiles", "check_listings", "check_bing", "mentions_scan", "market_customer", "post_revision", "gsc_pages", "image_source", "topic_clusters", "chat_tool", "chat_thread"] } },
+      where: { userId: user.id, createdAt: { gte: new Date(Date.now() - 7 * 86_400_000) }, type: { notIn: ["event", "retention", "sandbox_query", "agent_settings", "question_scan_started", "ai_visit", "site_check", "citation_scan", "check_security", "check_cro", "competitor_offers", "link_mentions", "testimonial", "check_profiles", "check_listings", "check_bing", "mentions_scan", "market_customer", "post_revision", "gsc_pages", "image_source", "topic_clusters", "chat_tool", "chat_thread"] } },
       orderBy: { createdAt: "desc" },
       take: 30,
     }),

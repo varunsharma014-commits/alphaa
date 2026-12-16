@@ -37,6 +37,12 @@ export function checkPage(html: string, o: { mobileCall?: boolean } = {}): PageI
   if (!/<title>[^<]{5,}/i.test(h)) add("fix", "no_title", "The page has no title.")
   if (!/<meta[^>]+name=["']description["'][^>]+content=["'][^"']{20,}/i.test(h)) add("tip", "no_meta", "No search description. Write one sentence of what you do and where.")
   if (/<a\b[^>]*href=["']#["']/i.test(h)) add("tip", "dead_link", "A link goes nowhere (#).")
+  // Share and phone basics (doc 08 §8): what shows when the page is shared, the page language, and no accidental hide from search.
+  const og = (k: string) => new RegExp(`<meta[^>]+property=["']og:${k}["'][^>]+content=["'][^"']{3,}|<meta[^>]+content=["'][^"']{3,}["'][^>]+property=["']og:${k}["']`, "i").test(h)
+  const missingShare = ["title", "description", "image"].filter((k) => !og(k))
+  if (missingShare.length) add("tip", "no_share_tags", `When someone shares this page, it has no ${missingShare.join(", ")} set. A share title, summary and picture get more clicks.`)
+  if (!/<html\b[^>]*\blang=["'][a-z]{2}/i.test(h)) add("tip", "no_lang", "The page doesn't say what language it is in. Set it so search and screen readers get it right.")
+  if (/<meta[^>]+name=["']robots["'][^>]+content=["'][^"']*noindex/i.test(h)) add("fix", "noindex", "This page tells search engines to skip it (noindex). If that isn't on purpose, people can't find you on Google.")
   if (o.mobileCall && !tel) add("fix", "no_tel_service", "A service business with no tap-to-call link loses calls.")
   return out
 }
