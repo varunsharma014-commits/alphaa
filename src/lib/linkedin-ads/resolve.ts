@@ -31,9 +31,10 @@ export const hasTargeting = (t: LiTargetInput | undefined) => !!t && !!(tidy(t.t
 
 type Facet = Parameters<typeof typeaheadPath>[0]
 
+// A LinkedIn error is not "unknown name": it throws, so the owner sees what LinkedIn said.
 async function urnFor(token: string, facet: Facet, name: string, fetchImpl?: LiFetch): Promise<string | null> {
-  const r = await liCall(token, typeaheadPath(facet, name), { fetchImpl }).catch(() => null)
-  const els = (r?.data.elements as { urn?: string; name?: string }[] | undefined) ?? []
+  const r = await liCall(token, typeaheadPath(facet, name), { fetchImpl })
+  const els = (r.data.elements as { urn?: string; name?: string }[] | undefined) ?? []
   const want = name.toLowerCase()
   return (els.find((e) => e.name?.toLowerCase() === want) ?? els[0])?.urn ?? null
 }
@@ -41,7 +42,11 @@ async function urnFor(token: string, facet: Facet, name: string, fetchImpl?: LiF
 async function urnsFor(token: string, facet: Facet, names: string[], what: string, fetchImpl?: LiFetch): Promise<{ urns: string[] } | { error: string }> {
   const urns: string[] = []
   for (const n of names) {
-    const u = await urnFor(token, facet, n, fetchImpl)
+    let u: string | null
+    try { u = await urnFor(token, facet, n, fetchImpl) } catch (err) {
+      console.warn(`[li-targeting] ${facet} lookup failed: ${err instanceof Error ? err.message : String(err)}`)
+      return { error: `LinkedIn couldn’t look up the ${what} “${n.slice(0, 60)}” just now. ${err instanceof Error ? err.message.slice(0, 160) : ""}`.trim() }
+    }
     if (!u) return { error: `LinkedIn doesn’t know the ${what} “${n.slice(0, 60)}”. Try a simpler or more common name.` }
     urns.push(u)
   }
