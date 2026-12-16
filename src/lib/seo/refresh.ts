@@ -318,7 +318,7 @@ export async function publishRefreshDraft(userId: string, draftId: string): Prom
   if (!row || !m?.refresh?.url) return { ok: false, error: "That draft isn’t here any more." }
   if (m.status === "published") return { ok: true, url: m.url ?? m.refresh.url }
   try {
-    const r = await updateContentOnSite(userId, { url: m.refresh.url, title: m.title, html: m.html, excerpt: m.excerpt || undefined }, m.refresh.kind === "links" ? `Fixed the links on “${m.title}”` : `Refreshed “${m.title}” on your site`)
+    const r = await updateContentOnSite(userId, { url: m.refresh.url, title: m.title, html: m.html, excerpt: m.excerpt || undefined, changeNote: m.refresh.kind === "links" ? "fixed the links on this page" : "refreshed the content" }, m.refresh.kind === "links" ? `Fixed the links on “${m.title}”` : `Refreshed “${m.title}” on your site`)
     const cur = await db.mockActivity.findUnique({ where: { id: row.id } })
     await db.mockActivity.update({ where: { id: row.id }, data: { metadata: { ...((cur?.metadata ?? m) as object), status: "published", url: r.url, changeId: r.changeId, publishedAt: new Date().toISOString() } } })
     return { ok: true, url: r.url, changeId: r.changeId, note: r.note }

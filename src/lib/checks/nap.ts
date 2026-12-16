@@ -20,6 +20,10 @@ export type NapFinding = {
   phoneMatches: boolean | null
   addressMatches: boolean | null
   issue: string | null
+  /** The business name as this page's own structured data spells it (when it has any). */
+  nameOnPage?: string | null
+  /** The address as this page's own structured data gives it (when it has any). */
+  addressOnPage?: string | null
 }
 
 const UA =
@@ -216,6 +220,8 @@ async function checkOne(url: string, facts: NapFacts): Promise<NapFinding> {
     let phoneMatches: boolean | null = null
     let addressMatches: boolean | null = null
     let nameFound = ld.length > 0
+    const nameOnPage = ld.find((b) => b.name)?.name ?? null
+    const addressOnPage = ld.find((b) => b.address)?.address ?? null
 
     if (ld.length) {
       const tels = ld.map((b) => b.telephone).filter((t): t is string => !!t && last10(t).length === 10)
@@ -267,7 +273,7 @@ async function checkOne(url: string, facts: NapFacts): Promise<NapFinding> {
       issue = `${site} shows a different address. Yours is ${where}`
     }
 
-    return { url, domain, readable: true, nameFound: true, phoneOnPage: pagePhone, phoneMatches, addressMatches, issue }
+    return { url, domain, readable: true, nameFound: true, phoneOnPage: pagePhone, phoneMatches, addressMatches, issue, nameOnPage, addressOnPage }
   } catch {
     return base
   }
@@ -325,3 +331,37 @@ export function napSummary(f: NapFinding[]): { checked: number; mismatched: numb
 
   return { checked: readable.length, mismatched: bad.length, lines }
 }
+
+// ---------------------------------------------------------------------------
+// Duplicate listing watch: the same business showing up twice on one directory, or under a
+// different name, address or phone on several. Pure over findings (no fetching). Winnie only
+// reports; the owner claims, merges or asks for removal on each directory.
+
+export type DuplicateFlag = { kind: "same_site_twice" | "other_name" | "other_phone" | "other_address"; sites: string[]; text: string }
+
+const norm = (s: string) => s.toLowerCase().replace(/&/g, " and ").replace(/[^a-z0-9]+/g, " ").replace(/\b(llc|inc|ltd|co|corp|the)\b/g, " ").replace(/\s+/g, " ").trim()
+const pathKey = (u: string) => { try { const x = new URL(u); return `${x.hostname.replace(/^www\./, "")}${x.pathname.replace(/\/+$/, "")}`.toLowerCase() } catch { return u } }
+
+export function duplicateWatch(findings: NapFinding[], facts: Pick<NapFacts, "name" | "street">): DuplicateFlag[] {
+  const found = findings.filter((f) => f.readable && f.nameFound)
+  const out: DuplicateFlag[] = []
+  // 1) Two different pages of one directory both carrying the business.
+  const byDomain = new Map<string, Set<string>>()
+  for (const f of found) {
+    const d = f.domain.replace(/^www\./, "")
+    byDomain.set(d, (byDomain.get(d) ?? new Set()).add(pathKey(f.url)))
+  }
+  for (const [d, paths] of byDomain) if (paths.size > 1) out.push({ kind: "same_site_twice", sites: [siteLabel(d)], text: `${siteLabel(d)} seems to have ${paths.size} pages for you. Claim the right one and ask ${siteLabel(d)} to merge or remove the other.` })
+  // 2) The name spelled differently from the one you use.
+  const ours = norm(facts.name)
+  const names = found.filter((f) => f.nameOnPage && norm(f.nameOnPage) !== ours && ours)
+  if (names.length) out.push({ kind: "other_name", sites: names.map((f) => siteLabel(f.domain)), text: `${names.map((f) => `${siteLabel(f.domain)} lists you as “${f.nameOnPage}”`).join("; ")}. Yours is “${facts.name}”.` })
+  // 3) A phone that isn't yours.
+  const phones = found.filter((f) => f.phoneMatches === false && f.phoneOnPage)
+  if (phones.length) out.push({ kind: "other_phone", sites: phones.map((f) => siteLabel(f.domain)), text: `${phones.map((f) => `${siteLabel(f.domain)} shows ${f.phoneOnPage}`).join("; ")}. This can mean an old or duplicate listing.` })
+  // 4) An address that isn't yours.
+  const addrs = found.filter((f) => f.addressMatches === false)
+  if (addrs.length) out.push({ kind: "other_address", sites: addrs.map((f) => siteLabel(f.domain)), text: `${addrs.map((f) => siteLabel(f.domain)).join(", ")} ${addrs.length === 1 ? "shows" : "show"} a different address${f_street(facts)}.` })
+  return out
+}
+const f_street = (f: Pick<NapFacts, "street">) => (f.street ? ` from ${f.street}` : "")
