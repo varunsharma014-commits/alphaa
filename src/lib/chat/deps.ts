@@ -209,8 +209,42 @@ async function rule(user: User, op: "add" | "remove", list: "banned_word" | "alw
   return { ok: true, changed: true, items: saved[key] }
 }
 
+async function social(user: User, i: import("./tools").ToolInput<"social_help">): Promise<{ data: unknown; blocks: Block[] }> {
+  const copy = (text: string): Block => ({ kind: "chips", items: [{ label: "Copy it", action: { type: "copy", text, done: "Copied." }, primary: true }] })
+  const facts = { business: user.businessName ?? "", owner: user.fullName?.split(" ")[0] ?? null, what: null, website: user.websiteUrl, city: user.city }
+  if (i.what === "mentions") {
+    const { latestMentions } = await import("@/lib/social/listen")
+    const m = await latestMentions(user.id, 14)
+    if (!m) return { data: { found: false, note: "I haven't searched the web for mentions yet. My weekly check does it; nothing found so far." }, blocks: [] }
+    const top = m.mentions.slice(0, 8)
+    return { data: { at: m.at, mentions: top.map((x) => ({ page: x.host, title: x.title, about: x.about === "you" ? "you" : `a rival (${x.who})`, do: x.action, why: x.why, draft: x.draft })) }, blocks: top.length ? [{ kind: "receipt", title: "Where you were named", sub: "on the web, not social comments", items: top.map((x) => `${x.host}: ${clip(x.title, 70)} (${x.action === "reply" ? "reply" : x.action === "thank" ? "thank them" : "just logged"})`) }] : [] }
+  }
+  if (i.what === "creator_brief") {
+    const { creatorBrief } = await import("@/lib/creators/brief")
+    if (!i.creator || !i.platform || !i.deal || !i.message) return { data: { error: "I need the creator's name, the platform, the kind of deal (paid, free product, affiliate or ambassador) and the one message. Ask for what is missing." }, blocks: [] }
+    const b = creatorBrief(facts, { creator: i.creator, platform: i.platform, deal: i.deal, message: i.message, deliverables: i.deliverables ?? undefined })
+    return { data: { title: b.title, todo: b.todo }, blocks: [{ kind: "doc", title: b.title, meta: "draft · I never send it, you do", text: b.body }, copy(b.body)] }
+  }
+  if (i.what === "check_disclosure") {
+    const { disclosureProblems } = await import("@/lib/creators/brief")
+    if (!i.text) return { data: { error: "Ask the owner to paste the creator's caption." }, blocks: [] }
+    const p = disclosureProblems(i.text, { business: user.businessName ?? undefined, video: i.platform === "tiktok" || i.platform === "youtube" })
+    return { data: { ok: !p.some((x) => x.level === "fix"), problems: p }, blocks: [{ kind: "receipt", title: p.length ? "Fix before it goes live" : "Disclosure looks clear", items: p.length ? p.map((x) => x.text) : ["A clear label near the start of the caption."] }] }
+  }
+  const c = await import("@/lib/social/community")
+  const cf = { business: user.businessName ?? "", type: user.businessType, city: user.city, state: user.state }
+  if (i.what === "community") {
+    const t = c.weeklyCommunity(cf)
+    return { data: { tasks: t.map((x) => ({ where: x.where, what: x.what, search: x.search?.url ?? null, rule: x.rule })), you_do_the_joining: true }, blocks: [{ kind: "receipt", title: "In the groups this week", sub: "you join and answer; I did the searching", items: t.map((x) => `${x.where}: ${x.what}`) }, { kind: "chips", items: t.filter((x) => x.search).map((x) => ({ label: `${x.where}: ${x.search!.label}`, action: { type: "link" as const, href: x.search!.url } })) }] }
+  }
+  if (!i.text) return { data: { error: "Ask the owner to paste the group's question." }, blocks: [] }
+  const a = c.answerShell(i.text, cf)
+  return { data: { draft: a.draft, todo: a.todo }, blocks: [{ kind: "doc", title: "Answer for the group", meta: "draft · you post it", text: a.draft }, copy(a.draft)] }
+}
+
 export function realDeps(user: User): Deps {
   return {
+    social: (i) => social(user, i),
     numbers: (topic) => numbers(user, topic),
     waiting: () => waiting(user),
     write: (kind, topic) => write(user, kind, topic),

@@ -37,6 +37,8 @@ import { tagLinks } from "@/lib/utm"
 import { checkGbp } from "@/lib/local/gbp-checks"
 import { reviewAlerts } from "@/lib/local/review-alerts"
 import { getLocationInfo } from "@/lib/gmb"
+import { scanMentions, mentionLine } from "@/lib/social/listen"
+import { communityLine, weeklyCommunity } from "@/lib/social/community"
 
 const anthropic = claudeFor("week-run")
 
@@ -294,6 +296,16 @@ async function runWeek(userId: string, id: string, run: WeekRun, opts: { draftOn
         if (found[0]) run.notes.push(`On your Google listing: ${found[0].text}`)
       }
     } catch (e) { console.error("[week] local checks", e instanceof Error ? e.message : e) }
+  }
+  // Social listening (web mentions of the business, standard queued search) and this week's community tasks. Nothing is posted.
+  if (growth) {
+    try {
+      const scan = await scanMentions({ id: userId, businessName: user.businessName, websiteUrl: user.websiteUrl, city: user.city, state: user.state }, { mode: "standard" })
+      const ml = scan ? mentionLine(scan.mentions) : null
+      if (ml) run.notes.push(ml)
+      const cl = communityLine(weeklyCommunity({ business: user.businessName ?? "", type: user.businessType, city: user.city, state: user.state }))
+      if (cl && user.businessName) run.notes.push(cl)
+    } catch (e) { console.error("[week] listening", e instanceof Error ? e.message : e) }
   }
   // Google posts are Pro and up (2026-11-26): only nudge Pro users to connect.
   if (!google && growth) run.notes.push("Connect your Google listing and I’ll add 4 Google posts every week, so you show up when people nearby search for what you do.")

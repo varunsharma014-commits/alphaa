@@ -39,6 +39,7 @@ async function main() {
       hold: async (kind, id, op) => { calls.push(`hold:${kind}:${id}:${op}`); return { ok: true } },
       move: async (kind, id, at) => { calls.push(`move:${kind}:${id}`); return { ok: true, at } },
       rule: async (op, list, value) => { calls.push(`rule:${op}:${list}:${value}`); return { ok: true, changed: true, items: [value] } },
+      social: async () => ({ data: {}, blocks: [] }),
       log: async () => {},
     }
     return { deps, calls }

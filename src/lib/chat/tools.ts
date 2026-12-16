@@ -21,6 +21,7 @@ export type NumberTopic = (typeof NUMBER_TOPICS)[number]
 export const DRAFT_KINDS = ["social", "google", "blog", "email"] as const
 export const ITEM_KINDS = ["social", "google", "blog", "review", "email"] as const
 export type ItemKind = (typeof ITEM_KINDS)[number]
+export const SOCIAL_HELP = ["mentions", "creator_brief", "check_disclosure", "community", "community_answer"] as const
 export const RULE_LISTS = ["banned_word", "always_say", "hashtag"] as const
 export const MEMORY_KINDS = ["fact", "preference"] as const
 
@@ -66,6 +67,16 @@ export const INPUT = {
   remember: z.object({ kind: z.enum(MEMORY_KINDS), text: z.string().min(4).max(300), replaces: z.string().max(40).nullish() }),
   open_page: z.object({ page: z.enum(Object.keys(PAGES) as [PageKey, ...PageKey[]]).nullish(), thread: z.enum(THREADS).nullish() }),
   ask_ais: z.object({ question: z.string().min(8).max(200) }),
+  social_help: z.object({
+    what: z.enum(SOCIAL_HELP),
+    creator: z.string().max(80).nullish(),
+    platform: z.enum(["instagram", "tiktok", "youtube", "facebook", "linkedin", "x"]).nullish(),
+    deal: z.enum(["paid", "free_product", "affiliate", "ambassador"]).nullish(),
+    message: z.string().max(400).nullish(),
+    deliverables: z.string().max(300).nullish(),
+    /** A draft caption to check (what = check_disclosure) or a group question to answer (what = community_answer). */
+    text: z.string().max(2000).nullish(),
+  }),
 } as const
 export type ToolName = keyof typeof INPUT
 export type ToolInput<T extends ToolName> = z.infer<(typeof INPUT)[T]>
@@ -128,12 +139,26 @@ export const TOOL_DEFS: ToolDef[] = [
     description: "Offer a button that asks ChatGPT, Gemini, Claude and Perplexity one customer question right now and shows who they name. Use when the owner wants a live check.",
     input_schema: obj({ question: { type: "string", description: "The question a customer would ask, 8 to 200 characters." } }, ["question"]),
   },
+  {
+    name: "social_help",
+    description:
+      "Social and community helpers that only READ or WRITE TEXT; nothing is posted or sent. what 'mentions': where the business name shows up on the web (news, blogs, forums, review pages) from my latest weekly search, sorted into reply, thank or log; it does not read social comments or DMs. 'creator_brief': write a brief for an influencer or creator with the legal disclosure rules (#ad, paid partnership) (needs creator, platform, deal, message; deliverables if given). 'check_disclosure': check a creator's draft caption in `text` for a clear #ad or paid-partnership label (give platform if known). 'community': this week's groups and forums the owner could join and answer in; the owner joins, I can't. 'community_answer': draft a helpful, no-pitch answer to a question the owner pasted in `text`. Never invent facts, prices or results; leave a [bracket] for what only the owner knows.",
+    input_schema: obj({
+      what: { type: "string", enum: [...SOCIAL_HELP] },
+      creator: { type: ["string", "null"], description: "The creator's name or handle." },
+      platform: { type: ["string", "null"], enum: ["instagram", "tiktok", "youtube", "facebook", "linkedin", "x", null] },
+      deal: { type: ["string", "null"], enum: ["paid", "free_product", "affiliate", "ambassador", null] },
+      message: { type: ["string", "null"], description: "The one message for the creator, in the owner's words." },
+      deliverables: { type: ["string", "null"] },
+      text: { type: ["string", "null"], description: "A draft caption to check, or a question from a group." },
+    }, ["what"]),
+  },
 ]
 
 /** The team action a tool call needs (lib/team/permissions.ts). */
 export function actionFor(name: ToolName, input: unknown): Action {
   if (name === "brand_rule" || name === "remember") return "settings"
-  if (name === "write_draft" || name === "update_draft" || name === "ask_ais") return "create"
+  if (name === "write_draft" || name === "update_draft" || name === "ask_ais" || name === "social_help") return "create"
   if (name === "schedule_item") {
     const a = (input as { action?: string } | null)?.action
     // Approve: anyone who can send work on may ask; the confirm tap then follows their role
@@ -157,6 +182,7 @@ export function gate(name: ToolName, input: unknown, who: Who): string | null {
     if (!p.paid) return "Writing comes with every paid plan."
     if (i.kind === "email" && !p.pro) return `Email to your customers ${PRO}`
   }
+  if (name === "social_help" && !p.pro) return `Social listening and creator briefs ${PRO_MANY}`
   if (name === "update_draft" && !p.pro) return i.kind === "social" ? `Social media ${PRO}` : `Google posts and review replies ${PRO_MANY}`
   if (name === "schedule_item") {
     if (i.kind === "social" && !p.pro) return `Social media ${PRO}`

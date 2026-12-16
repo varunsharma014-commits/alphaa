@@ -56,6 +56,7 @@ async function main() {
       rewriteRoom: async () => (o.noRoom ? "I’ve done all the rewrites your plan covers for now." : null),
       hold: async (kind, id, op) => { calls.push(`hold:${kind}:${id}:${op}`); return { ok: true } },
       move: async (kind, id, at) => { calls.push(`move:${kind}:${id}`); return id.includes("early") ? { ok: false, error: "That is inside the stop window.", needsOk: true } : { ok: true, at } },
+      social: async (i) => { calls.push(`social:${i.what}`); return { data: { ok: true }, blocks: [] } },
       rule: async (op, list, value) => { calls.push(`rule:${op}:${list}:${value}`); return { ok: true, changed: true, items: [value] } },
       log: async (e) => { logs.push({ tool: e.tool, ok: e.ok, summary: e.summary }) },
     }

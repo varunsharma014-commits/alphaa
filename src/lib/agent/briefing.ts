@@ -7,6 +7,7 @@
 // Shared by the dashboard (components/agent/Briefing.tsx) and the weekly
 // briefing email. Every line comes from a database row; nothing is invented.
 
+import { answerLine, answerQueue } from "@/lib/social/inbox"
 import { draftKey, uniqueBy } from "@/lib/draft-dedupe"
 import { db } from "@/lib/db"
 import { getEngineEvidence, type EngineKey } from "@/lib/engine-evidence"
@@ -227,6 +228,14 @@ export async function buildBriefing(userId: string, opts: { ledgerDays?: number;
   // Once: show the owner how I'll sound, learned from their own words, with options to change it.
   if (hasPaidPlan(user) && !settings.voice?.pickedAt) inbox.push({ kind: "fix", id: "voice", title: "Everything I post will sound like you", text: "I read your website and the replies you’ve written to customers, and found your logo and colours. Your customers won’t be able to tell it wasn’t you. Want to fine-tune it?", topic: "voice", cta: "See how I’ll sound" })
   if (!user.integration) inbox.push({ kind: "connect", id: "google", title: "Connect your Google listing", text: "Then I can reply to your reviews and post updates to Google for you. It takes about a minute.", href: "/api/integrations/google/connect?go=1&want=listing", cta: "Connect my Google listing" })
+
+  // Engagement sorting (lib/social/engage.ts): unhappy customers and buyers first, one roll-up on the home screen.
+  if (hasPaidPlan(user)) {
+    try {
+      const line = answerLine(await answerQueue(userId, { business: user.businessName ?? "the business", ownerName: user.fullName?.split(" ")[0] ?? null }))
+      if (line) inbox.unshift({ kind: "fix", id: "answers", title: line.title, text: line.text, topic: "reviews", cta: "Show me" })
+    } catch (e) { console.error("[briefing] answers", e instanceof Error ? e.message : e) }
+  }
 
   if (opts.v2) {
     // This week's social drafts, approved together. Newest first in the queue; shown in posting order.
