@@ -5,7 +5,8 @@ import { db } from "@/lib/db"
 import { tallyUsage } from "@/lib/usage"
 import { listAccounts } from "@/lib/social/store"
 import { dec } from "@/lib/social/store"
-import { buildPaused, setStatus, type CampaignSpec } from "./graph"
+import { buildPaused, graph, setStatus, type CampaignSpec } from "./graph"
+import { ProviderError } from "@/lib/social/errors"
 import { partnerPageToken } from "./partner"
 import { decToken, getAccess, getCampaign, listCampaigns, liveCampaigns, logChange, saveCampaign, type MetaCampaign } from "./store"
 import { dailyFromMonthly, metaMonthlyCap } from "./plan"
@@ -89,11 +90,25 @@ export async function approveAndBuild(userId: string, id: string, input: { daily
   } catch (err) {
     const msg = err instanceof Error ? err.message : "Meta said no"
     console.error("[metaads] build", msg)
-    // A half-built campaign stays paused on Meta; keep what was made so it can be paused/cleaned up.
-    c.status = c.built?.campaignId ? "paused" : "failed"
-    c.error = msg
+    // Meta names the minimum in its own words ("must be more than CA$1.45"): pass that one number on.
+    const min = err instanceof ProviderError && err.kind === "budget" ? err.raw.match(/more than ([^\s]*\d[\d.,]*)/i)?.[1] : null
+    const said = min ? `${msg} Meta’s minimum here is more than ${min} a day.` : msg
+    // Nothing reached people yet (no ads made): remove the empty paused shell on Meta and keep the
+    // plan waiting, so the owner can fix the budget or billing and tap build again.
+    if (!c.built?.ads?.length) {
+      if (c.built?.campaignId) await graph(c.built.campaignId, token, { method: "DELETE" }).catch(() => null)
+      c.status = "proposed"
+      c.built = undefined
+      c.approvedAt = null
+      c.error = said
+      await saveCampaign(userId, c)
+      return { ok: false, error: `Meta didn’t accept it: ${said}` }
+    }
+    // A half-built campaign (some ads made) stays paused on Meta; keep what was made so it can be paused/cleaned up.
+    c.status = "paused"
+    c.error = said
     await saveCampaign(userId, c)
-    return { ok: false, error: `Meta didn’t accept it: ${msg}` }
+    return { ok: false, error: `Meta didn’t accept it: ${said}` }
   }
 }
 

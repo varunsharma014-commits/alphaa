@@ -83,6 +83,7 @@ async function main() {
     assert.equal(new er.ProviderError("Facebook", 400, "OAuthException (#100) Invalid parameter").kind, "other")
     assert.equal(new er.ProviderError("Facebook", 400, "OAuthException (#190/463) Error validating access token").kind, "expired")
     assert.equal(new er.ProviderError("Facebook", 400, "OAuthException (#100/1359188) Invalid parameter No Payment Method Update payment method").kind, "billing")
+    assert.equal(new er.ProviderError("Facebook", 400, "OAuthException (#100/1885272) Invalid parameter Budget Is Too Low Your ad set budget must be more than CA$1.45 or your ads may not deliver.").kind, "budget")
     assert.equal(new er.ProviderError("LinkedIn", 429, "throttled").kind, "busy")
     assert.equal(new er.ProviderError("LinkedIn", 403, "ACCESS_DENIED").kind, "permission")
     assert.equal(new er.ProviderError("LinkedIn", 426, "{\"message\":\"Requested version 20250901 is not active\"}").kind, "other")
