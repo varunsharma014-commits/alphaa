@@ -116,7 +116,7 @@ async function main() {
   })
 
   await test("ownership: an asset another brand holds is refused; the same brand may re-check its own", () => {
-    assert.match(claimBlocker(claims, "brandC", { adAccountId: "act_1111111111" })!, /already connected to another Alphaa business/)
+    assert.match(claimBlocker(claims, "brandC", { adAccountId: "act_1111111111" })!, /already connected to another Agent Winnie business/)
     assert.match(claimBlocker(claims, "brandC", { pageId: "501" })!, /Facebook Page is already connected/)
     assert.equal(claimBlocker(claims, "brandA", { adAccountId: "act_1111111111", pageId: "501" }), null)
     assert.equal(claimBlocker(claims, "brandC", { adAccountId: "act_2222222222", pageId: "502" }), null)
