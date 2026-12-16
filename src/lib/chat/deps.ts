@@ -85,6 +85,22 @@ async function numbers(user: User, topic: NumberTopic): Promise<{ data: unknown;
       blocks: [stat(mean ? `${mean} ★` : String(count), mean ? `average over ${count} Google ${count === 1 ? "review" : "reviews"}` : "Google reviews"), ...(waiting ? [stat(String(waiting), waiting === 1 ? "review waiting for a reply" : "reviews waiting for a reply")] : [])],
     }
   }
+  if (topic === "customer_economics") {
+    const { getUnitEconomics } = await import("@/lib/customer-value")
+    const u = await getUnitEconomics(user)
+    return { data: { cost_per_customer: u.e.cac, lifetime_value: u.e.ltv, ltv_to_cac: u.e.ltvToCac, payback_months: u.e.paybackMonths, currency: u.currency, i_still_need: u.e.need, plain_lines: u.lines }, blocks: u.lines.length ? [{ kind: "receipt" as const, title: "Your customer numbers", items: u.lines.slice(0, 5) }] : [] }
+  }
+  if (topic === "promotions") {
+    const [{ getPromoPlan }, { promoLines }] = await Promise.all([import("@/lib/calendar/promos-server"), import("@/lib/calendar/promos")])
+    const p = await getPromoPlan(user.id)
+    const lines = promoLines(p, 4)
+    return { data: { dates: p.slots.slice(0, 6), i_still_need: p.need, margin_pct: p.marginPct, margin_floor_pct: p.floorPct }, blocks: lines.length ? [{ kind: "receipt" as const, title: "Coming up", items: lines }] : [] }
+  }
+  if (topic === "competitor_offers") {
+    const { lastOfferChanges } = await import("@/lib/competitor-offers")
+    const rows = await lastOfferChanges(user.id)
+    return { data: { competitors: rows, note: rows.length ? "Only what their own pages show on the date read; no price comparison is made." : "I haven't read any competitor price or offer pages yet. I do it once a week." }, blocks: [] }
+  }
   if (topic === "ads") {
     const [{ getAdsData }, { getRoas, roasLine }] = await Promise.all([import("@/lib/workspace/ads"), import("@/lib/roas/sources")])
     const [ads, roas] = await Promise.all([within(getAdsData(user), 25_000), within(getRoas(user), 25_000)])

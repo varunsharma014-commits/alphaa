@@ -37,6 +37,10 @@ import { tagLinks } from "@/lib/utm"
 import { checkGbp } from "@/lib/local/gbp-checks"
 import { reviewAlerts } from "@/lib/local/review-alerts"
 import { getLocationInfo } from "@/lib/gmb"
+import { getUnitEconomics } from "@/lib/customer-value"
+import { getPromoPlan } from "@/lib/calendar/promos-server"
+import { promoLines } from "@/lib/calendar/promos"
+import { refreshCompetitorOffers } from "@/lib/competitor-offers"
 
 const anthropic = claudeFor("week-run")
 
@@ -294,6 +298,21 @@ async function runWeek(userId: string, id: string, run: WeekRun, opts: { draftOn
         if (found[0]) run.notes.push(`On your Google listing: ${found[0].text}`)
       }
     } catch (e) { console.error("[week] local checks", e instanceof Error ? e.message : e) }
+  }
+  // Owner numbers (cost per customer, lifetime value, payback) and the next shopping date with its discount ceiling.
+  // Said only from numbers the owner gave or real tracked sales; nothing here is estimated, and no nagging when nothing is known.
+  try {
+    const u = await getUnitEconomics(user)
+    if (u.e.cac !== null || u.e.ltv !== null) run.notes.push(u.lines.slice(0, 3).join(" "))
+    const pp = await getPromoPlan(userId)
+    if (pp.slots.length) run.notes.push(promoLines(pp, 1).join(" "))
+  } catch (e) { console.error("[week] economics", e instanceof Error ? e.message : e) }
+  // What competitors' own pages changed this week (one plain page read each, queued here, never a live search).
+  if (growth) {
+    try {
+      const seen = await Promise.race([refreshCompetitorOffers(userId), new Promise<null>((r) => setTimeout(() => r(null), 45_000))])
+      for (const r of (seen ?? []).slice(0, 2)) { const t = r.changes[0] ?? r.lacking[0]; if (t) run.notes.push(t) }
+    } catch (e) { console.error("[week] competitor offers", e instanceof Error ? e.message : e) }
   }
   // Google posts are Pro and up (2026-11-26): only nudge Pro users to connect.
   if (!google && growth) run.notes.push("Connect your Google listing and I’ll add 4 Google posts every week, so you show up when people nearby search for what you do.")

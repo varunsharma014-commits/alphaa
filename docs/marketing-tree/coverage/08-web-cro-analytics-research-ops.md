@@ -208,3 +208,14 @@ Tests: `scripts/test-marketing-checks.ts`.
 - `lib/leads/handling.ts` DONE (module): slow-lead alert, median reply time, qualifying questions, stages, close rate.
 - `lib/utm.ts` shared with 04.
 Not reached: CAC/LTV/payback in `customer-value.ts`, promotion calendar with margin rules, competitor offer/price diff, research ops, e-commerce and app-store sections (other agents). UI for the `cro` result is not built.
+
+## Build status 2026-12-16
+Built (branch gaps/cro):
+- CAC, LTV, payback: `lib/customer-value-rules.ts` (pure) + `getUnitEconomics` in `lib/customer-value.ts`. Spend and customers from connected ad accounts and tracked sales, else the owner's own figures; value and churn only from the owner. Missing input returns "I need X", never a guess. Owner inputs saved in AgentSettings.economics JSON (no Prisma change) through `/api/workspace/economics`.
+- Promotion calendar with margin rules: `lib/calendar/promos.ts` (+ `promos-server.ts`). Dates come from the existing season moments and the owner's key dates; each slot carries the biggest discount that keeps the owner's margin floor; `checkDiscount` refuses anything below it.
+- Competitor offer and price diff: `lib/competitor-offers-rules.ts` + `lib/competitor-offers.ts`. Plain page reads (home, pricing, offers) with safeFetch, up to 5 competitors once a week from the weekly run (queued, no Live call, no DataForSEO needed). Snapshots stored as `competitor_offers` activity (hidden from the feed). First read is a baseline; only what the page shows is reported, names in plain text.
+- Home page card: `components/workspace/HomePageCheck.tsx` in Tracking, with Check again button, fixes, tips and visitor questions.
+- Research ops: share title/summary/picture, page language and accidental noindex added to `cro/page-check.ts`.
+Wired: weekly run notes (`agent/week.ts`), chat `get_numbers` topics customer_economics, promotions, competitor_offers, team route table.
+Tests: scripts/test-customer-economics.ts, test-competitor-offers.ts, extended test-marketing-checks.ts; test-chat-tools, test-calendar, test-weekly-note pass.
+Skipped: e-commerce and app-store sections; a UI form for entering the owner numbers (API only); Briefing card. test-team.ts already fails on main for `/api/workspace/email-flows` (unclassified route), not from this work.

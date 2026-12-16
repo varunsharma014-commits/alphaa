@@ -106,6 +106,7 @@ export const ROUTE_POLICY: Entry[] = [
   entry("POST", "/api/workspace/ad-report", "ads"), // shareable ad report links + the monthly report email
   entry("POST", "/api/workspace/ad-rules", "self"), // check (dry run) = create; save/delete/toggle/undo = ads
   entry("POST", "/api/workspace/approve-plan", "publish"),
+  entry("POST", "/api/workspace/economics", "settings"), // the owner's own numbers: margin, floor, customers, churn
   entry("POST", "/api/workspace/backlinks", "create"), // refresh who links to you (paid data, max once a day)
   entry("POST", "/api/workspace/calendar", "self"), // move = publish; tz = settings
   entry("POST", "/api/workspace/clusters", "create"), // rebuild the topic plan

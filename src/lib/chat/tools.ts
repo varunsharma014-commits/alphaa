@@ -15,7 +15,7 @@ import { can, roleMessage, type Action, type Role } from "@/lib/team/permissions
 export type PlanFlags = { /** Any paid plan (or a comped account). */ paid: boolean; pro: boolean; growth: boolean }
 export type Who = { role: Role; plan: PlanFlags }
 
-export const NUMBER_TOPICS = ["calls_leads", "ai_answers", "rankings", "reviews", "ads", "scheduled", "done_this_week"] as const
+export const NUMBER_TOPICS = ["calls_leads", "ai_answers", "rankings", "reviews", "ads", "scheduled", "done_this_week", "customer_economics", "promotions", "competitor_offers"] as const
 export type NumberTopic = (typeof NUMBER_TOPICS)[number]
 
 export const DRAFT_KINDS = ["social", "google", "blog", "email"] as const
@@ -81,7 +81,7 @@ export const TOOL_DEFS: ToolDef[] = [
   {
     name: "get_numbers",
     description:
-      "Read this business's real numbers. Call it before stating any number; never answer a numbers question from memory. Topics: calls_leads (calls and leads over 30 days), ai_answers (the primary number, AI answers that name you (N of M), from my newest weekly check, then per AI: which of the four name the business, the question asked and who they name instead; always lead with the primary number and call it exactly that), rankings (Google searches from Search Console: clicks, impressions, position), reviews (count, average, how many wait for a reply), ads (spend, leads, return on ad spend), scheduled (what is going out soon, with ids), done_this_week (what I did in the last 7 days). The owner sees the numbers as tiles, so add one sentence of meaning, not a list of the same numbers.",
+      "Read this business's real numbers. Call it before stating any number; never answer a numbers question from memory. Topics: calls_leads (calls and leads over 30 days), ai_answers (the primary number, AI answers that name you (N of M), from my newest weekly check, then per AI: which of the four name the business, the question asked and who they name instead; always lead with the primary number and call it exactly that), rankings (Google searches from Search Console: clicks, impressions, position), reviews (count, average, how many wait for a reply), ads (spend, leads, return on ad spend), scheduled (what is going out soon, with ids), done_this_week (what I did in the last 7 days), customer_economics (cost per customer, lifetime value and payback from the owner's own numbers, or what I still need from them), promotions (the next shopping dates and the biggest discount that keeps their margin floor), competitor_offers (price and offer changes seen on competitors' own sites). The owner sees the numbers as tiles, so add one sentence of meaning, not a list of the same numbers.",
     input_schema: obj({ topic: { type: "string", enum: [...NUMBER_TOPICS] } }, ["topic"]),
   },
   {
