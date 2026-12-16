@@ -24,3 +24,12 @@ export function utmProblems(url: string): string[] {
   for (const k of keys) { const v = u.searchParams.get(k) ?? ""; if (v !== v.toLowerCase()) p.push(`${k} has capitals`); if (/\s/.test(v)) p.push(`${k} has a space`) }
   return p
 }
+
+/** Tags every link in a piece of text. Links the owner already tagged are left alone; text without links is returned as written. */
+export function tagLinks(text: string, o: { source: string; medium: UtmInput["medium"]; campaign: string }): string {
+  return text.replace(/https?:\/\/[^\s)]+/g, (m) => {
+    const tail = m.match(/[.,;!?]+$/)?.[0] ?? ""
+    const url = tail ? m.slice(0, -tail.length) : m
+    return (withUtm({ url, ...o }) ?? url) + tail
+  })
+}

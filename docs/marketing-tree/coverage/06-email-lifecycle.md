@@ -220,3 +220,7 @@ Built, pure and fixture-tested (`scripts/test-email-qa.ts`, `scripts/test-email-
 - Gap 5 DONE inside flows (two subjects per email, ~45 characters); gap 8 DONE inside flows (PS only where the spec allows and the facts give a dated reason). The monthly email in `write.ts` is unchanged.
 - Gap 14 DONE (module): `lib/sms/write.ts` (welcome, appointment, cart, flash sale with owner-given offer, shipping, follow-up; STOP wording, one link, quiet hours, 10DLC note).
 Not reached: wiring flow writing into the cron/UI (`EmailView.tsx`), gap 1 (read results back), gap 10 (promotion types), gap 13 (segments), handoff of flow drafts through `pushCampaign`, consent and list-growth items. QA and DNS check are not yet called from `scheduleCampaign`.
+
+### Wired (phase 2)
+- QA, sender and DNS checks run inside pushCampaign and scheduleCampaign (lib/email-campaigns/preflight.ts): fixes block with a plain message; tips and partial DNS only show.
+- Flows: /api/workspace/email-flows (write, push as draft) and an "Emails that run themselves" card on Email & Flows.

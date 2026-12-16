@@ -11,6 +11,7 @@
 //
 // TODO(google-ads): import GA4 generate_lead as a Google Ads conversion once we have Google Ads
 // API access (developer token + the owner's Ads account). Not built yet on purpose.
+import { checkHygiene } from "@/lib/analytics/hygiene"
 import { google } from "googleapis"
 import type { User } from "@prisma/client"
 import { db } from "@/lib/db"
@@ -202,6 +203,16 @@ export function healthItems(s: AgentSettings, check: TrackingCheck | undefined, 
     if (t.ga4) out.push({ key: "ga4-test", name: "Google Analytics receiving leads", status: r.ga4?.state === "yes" ? `Yes (tested ${when})` : r.ga4?.state === "no" ? "No" : "Not checked", ok: r.ga4?.state === "yes", detail: r.ga4?.state === "yes" ? undefined : r.ga4?.why })
     if (t.pixel && t.capi) out.push({ key: "meta-test", name: "Meta receiving leads", status: r.meta?.state === "yes" ? `Yes (tested ${when})` : r.meta?.state === "no" ? "No" : "Not checked", ok: r.meta?.state === "yes", detail: r.meta?.state === "yes" ? undefined : r.meta?.why })
   }
+  // Is the set-up one the reports can be trusted on? (lib/analytics/hygiene.ts judges it; fixes show as lines to fix, tips as soft lines.)
+  const hy = checkHygiene({
+    hasAnalytics: !!t.ga4,
+    hasConversionEvent: !!t.events && !!leads && (leads.phone + leads.email + leads.forms + leads.embeds.length) > 0,
+    hasPixel: !!t.pixel,
+    hasUtmLinks: true, // I tag the links in what I write (lib/utm.ts)
+    hasCallTracking: !!t.events && (leads?.phone ?? 0) > 0,
+    // Consent and cross-domain are not read from the site, so they are not judged here.
+  }).filter((h) => h.code === "no_conversion" || h.code === "call_tracking")
+  for (const h of hy) out.push({ key: `hy-${h.code}`, name: h.code === "call_tracking" ? "Call tracking" : "A result I can report", status: h.level === "fix" ? "Needs one" : "Not on yet", ok: false, soft: h.level === "tip", detail: h.text })
   return out
 }
 

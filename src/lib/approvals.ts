@@ -132,7 +132,7 @@ export async function approveGbpPost(userId: string, postId: string, text?: stri
   const q = await checkQuota(userId, "publish:gbp")
   if (!q.allowed) return { ok: false, error: q.message ?? "I've posted all the Google posts your plan covers for now.", quota: true }
   const accessToken = await resolveAccessToken(integration)
-  const result = await postToGmb(accessToken, integration.gmbAccountId, integration.gmbLocationId, content, post.postType)
+  const result = await postToGmb(accessToken, integration.gmbAccountId, integration.gmbLocationId, content, post.postType, (await db.user.findUnique({ where: { id: userId }, select: { websiteUrl: true } }))?.websiteUrl)
   if (!result.success) {
     refundQuota(userId, "publish:gbp")
     await db.gbpPost.update({ where: { id: post.id }, data: { status: "failed" } })

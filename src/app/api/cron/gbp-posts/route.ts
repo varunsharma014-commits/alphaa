@@ -86,6 +86,7 @@ type CronUser = {
   businessName: string | null
   businessType: string | null
   city: string | null
+  websiteUrl?: string | null
   integration: Integration | null
 }
 
@@ -164,7 +165,8 @@ async function processUser(user: CronUser): Promise<{ status: "draft" | "posted"
     user.integration.gmbAccountId!,
     user.integration.gmbLocationId!,
     content,
-    "UPDATE"
+    "UPDATE",
+    user.websiteUrl
   )
 
   const status = result.success ? "posted" : "failed"
@@ -232,6 +234,7 @@ export async function GET(req: NextRequest): Promise<NextResponse> {
         businessName: true,
         businessType: true,
         city: true,
+        websiteUrl: true,
         integration: {
           select: {
             accessToken: true,

@@ -187,6 +187,16 @@ export function TrackingView({ data, health, upkeep, vitals, initialTab }: { dat
             </section>
           )}
 
+          {data.cro && (data.cro.fixes.length > 0 || data.cro.tips.length > 0) && (
+            <section>
+              <SectionHeader title="Your home page, for visitors" sub={<>Checked <When at={data.cro.at} mode="ago" fallback={new Date(data.cro.at).toLocaleDateString("en-US", { month: "short", day: "numeric" })} />. What stops people from calling or buying.</>} />
+              <List card label="Home page checks">
+                {data.cro.fixes.map((t, i) => <ListRow key={`f${i}`} lead={<StatusDot tone="warn" />} title={t} />)}
+                {data.cro.tips.map((t, i) => <ListRow key={`t${i}`} lead={<StatusDot tone="idle" />} title={t} />)}
+              </List>
+            </section>
+          )}
+
           {data.health.length > 0 && (
             <section>
               <SectionHeader title="Lead tracking checks" sub="What I saw on your live site the last time I tested it." end={<Button size="sm" onClick={() => askAlphaa({ topic: "tracking", label: "Check my tracking now" })}>Check now</Button>} />

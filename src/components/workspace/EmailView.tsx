@@ -9,6 +9,7 @@ import type { Need } from "@/lib/needs-rules"
 import { useCan } from "./role"
 import { Button, EmptyState, Glyph, List, ListRow, PageHeader, Pill, PlanGate, SectionHeader, Skeleton, Tabs, useInspector, useTabParam } from "./ui"
 import { CopyEmail, HandOffButton, YourPlatform } from "./EmailSetup"
+import { EmailFlows } from "./EmailFlows"
 import { DraftFeedback } from "./learning/DraftFeedback"
 import { NeedConnection } from "./NeedConnection"
 import "./p3.css"
@@ -160,6 +161,8 @@ export function EmailView({ data }: { data: EmailData | null }) {
           </section>
 
           <YourPlatform data={data} />
+
+          <EmailFlows />
 
           <div className="x3-next"><Glyph name="clock" size={16} /><span><b>Coming next:</b> a welcome email for every new customer, and a win back email for the ones you haven’t seen in a while.</span></div>
         </div>
