@@ -4,7 +4,7 @@ import { PLAN_NAMES } from "@/lib/constants"
 import { hasPaidPlan } from "@/lib/billing"
 import { PRO_FEATURES, STARTER_FEATURES, GROWTH_FEATURES } from "@/lib/plan-features"
 import { wixAppInstance } from "@/lib/connector/wix"
-import { readWixInstance, signWixLink, wixPlanNow, wixUpgradeUrl, type WixInstanceInfo } from "@/lib/connector/wix-app"
+import { readWixInstance, signWixLink, wixBlogMissing, wixPlanNow, wixUpgradeUrl, type WixInstanceInfo } from "@/lib/connector/wix-app"
 import { attachWix, wixLinkedRow } from "@/lib/connector/wix-attach"
 import { applyWixPlan } from "@/lib/connector/wix-billing"
 import { WixRefresh } from "./WixRefresh"
@@ -29,7 +29,7 @@ const day = (d: Date) => d.toLocaleDateString("en-US", { month: "short", day: "n
 function Shell({ children }: { children: React.ReactNode }) {
   return (
     <main className="min-h-screen bg-white px-5 py-8 text-black">
-      <div className="mx-auto w-full max-w-3xl">
+      <div className="mx-auto w-full max-w-5xl">
         <p className="mb-6 text-[15px] font-semibold tracking-tight">Agent Winnie</p>
         {children}
         <p className="mt-10 text-[13px] text-neutral-500">
@@ -49,8 +49,10 @@ const WHAT_I_DO = [
   "You get a Monday report by email with what I did and what changed.",
 ]
 
-export default async function WixDashboardPage({ searchParams }: { searchParams: Promise<{ instance?: string }> }) {
-  const { instance: signed } = await searchParams
+export default async function WixDashboardPage({ searchParams }: { searchParams: Promise<{ instance?: string; preview?: string }> }) {
+  const { instance: signed, preview } = await searchParams
+  // Listing screenshots only: sample data, never in production, no instance needed.
+  if (preview === "1" && process.env.NODE_ENV !== "production") return <Preview />
   const check = readWixInstance(signed)
   if (!check.ok) {
     return (
@@ -68,7 +70,10 @@ export default async function WixDashboardPage({ searchParams }: { searchParams:
   }
   const { instanceId, owner, uid } = check.instance
 
+  const origin = check.instance.originInstanceId
   let linked = await wixLinkedRow(instanceId).catch(() => null)
+  // A duplicated site gets a new instance id; if the original is already one of ours, say so.
+  const copyOf = !linked && origin ? await wixLinkedRow(origin).catch(() => null) : null
   let info: WixInstanceInfo | null = null
   let note: string | null = null
   if (linked) {
@@ -97,6 +102,11 @@ export default async function WixDashboardPage({ searchParams }: { searchParams:
         <p className="text-neutral-600">
           I’m an AI agent that gets your business named by ChatGPT, Gemini, Claude and Perplexity. Create your Agent Winnie login (or sign in) and I’ll link it to this Wix site. It opens in a new tab and takes about a minute.
         </p>
+        {copyOf && (
+          <p className="mt-3 rounded-2xl border border-neutral-200 p-4 text-[15px] leading-relaxed text-neutral-700">
+            This site looks like a copy of one I already work on. Sign in with the same Agent Winnie login, and I’ll link this copy to it as its own site, with its own plan.
+          </p>
+        )}
         <p className="mt-5 flex flex-wrap items-center gap-4">
           <a className={btn} href={link} target="_blank" rel="noopener noreferrer">Finish setting up</a>
           <WixRefresh auto />
@@ -136,6 +146,13 @@ export default async function WixDashboardPage({ searchParams }: { searchParams:
       {note && (
         <div className="mt-5 rounded-2xl border border-amber-300 bg-amber-50 p-4 text-[15px] leading-relaxed text-neutral-800">
           <p>{note}</p>
+          <p className="mt-2"><WixRefresh /></p>
+        </div>
+      )}
+
+      {wixBlogMissing(info) && (
+        <div className="mt-5 rounded-2xl border border-amber-300 bg-amber-50 p-4 text-[15px] leading-relaxed text-neutral-800">
+          <p>Agent Winnie publishes to the Wix Blog, and this site doesn’t have it yet. Add Wix Blog from the Wix App Market, then I can publish your posts here.</p>
           <p className="mt-2"><WixRefresh /></p>
         </div>
       )}
@@ -191,6 +208,41 @@ export default async function WixDashboardPage({ searchParams }: { searchParams:
         <p className="mb-3 text-[15px] font-semibold">{paid ? `What your ${planName} plan includes` : "What I do once a plan is on"}</p>
         <ul className="list-disc space-y-1.5 pl-5 text-[15px] leading-relaxed text-neutral-700">
           {(paid ? features.slice(0, 8) : WHAT_I_DO).map((t) => <li key={t}>{t}</li>)}
+        </ul>
+        <p className="mt-4 text-[14px] text-neutral-500">Drafts, approvals, reports and settings are in Agent Winnie. It opens in a new tab.</p>
+      </div>
+    </Shell>
+  )
+}
+
+// Sample connected state for the listing screenshot (development only, see `preview` above).
+function Preview() {
+  const features = STARTER_FEATURES.slice(0, 8)
+  return (
+    <Shell>
+      <p className="mb-1 text-sm text-neutral-500">Connected</p>
+      <h1 className="mb-2 text-2xl font-semibold">Example Dental</h1>
+      <p className="text-neutral-600">exampledental.wixsite.com/example</p>
+      <p className="mt-5 flex flex-wrap items-center gap-3">
+        <span className={btn}>Open Agent Winnie</span>
+        <span className={btn2}>Change plan</span>
+      </p>
+      <div className="mt-8 grid gap-4 sm:grid-cols-2">
+        <div className={card}>
+          <p className="mb-1 text-[13px] text-neutral-500">Your plan</p>
+          <p className="text-xl font-semibold">Starter</p>
+          <p className="mt-1 text-[14px] text-neutral-600">Paid through Wix, billed monthly. Invoices and changes are in Wix.</p>
+        </div>
+        <div className={card}>
+          <p className="mb-1 text-[13px] text-neutral-500">Last post I published here</p>
+          <p className="text-[15px] font-medium">What to expect at your first visit</p>
+          <p className="mt-1 text-[14px] text-neutral-600">Example data</p>
+        </div>
+      </div>
+      <div className={`${card} mt-4`}>
+        <p className="mb-3 text-[15px] font-semibold">What your Starter plan includes</p>
+        <ul className="list-disc space-y-1.5 pl-5 text-[15px] leading-relaxed text-neutral-700">
+          {features.map((t) => <li key={t}>{t}</li>)}
         </ul>
         <p className="mt-4 text-[14px] text-neutral-500">Drafts, approvals, reports and settings are in Agent Winnie. It opens in a new tab.</p>
       </div>

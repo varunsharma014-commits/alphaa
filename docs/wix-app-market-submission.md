@@ -1,4 +1,6 @@
-# Wix App Market submission: Alphaa
+# Wix App Market submission: Agent Winnie
+
+> **STATUS 2026-12-15 (read this first).** Built and live on main: dashboard page extension, install with no dead end, Wix Billing mapping (Starter / Pro by plan name; yearly vs monthly read from `billingCycle`), 7 webhooks, uninstall cleanup. Added 12-15: Wix Blog required-app notice (§11 #120), duplicated-site hint (#122), 5th listing screenshot of the dashboard page, 540x360 banner, requirement table (§11) and the live-test checklist (§12). Dev Center: dashboard page, permissions, 7 webhooks, listing copy and icon are set (12-02 / 12-11). **Still open: a real run on a Wix test site with a blog and a plan (§12), pricing plans + payout account, the 7 listing blockers, reviewer login, video, upload screenshots, Submit & Publish.** Customer-facing text on the Wix pages now says Agent Winnie; internal identifiers keep "alphaa". The §2/§6 tables below that still say `Alphaa` for the page name should be entered as **Agent Winnie** (the listing is already renamed).
 
 Prepared 2026-12-02 against Wix's developer docs as read that day (links in §9). Everything below is paste-ready. Nothing has been submitted, and **nothing here has been run against a real Wix app yet**: the code was written from the docs and tested with pure tests only (`scripts/test-wix-install.ts`). Lines marked **UNCONFIRMED** are things the docs did not settle; check each one in the Dev Center or on the first real install (§8 lists them all).
 
@@ -286,3 +288,78 @@ Reviewer login: create `wix-review@alphaa.app` in Clerk. Do **not** add it to `C
 | Test | `CONNECTOR_SECRET=test-only-key npx tsx scripts/test-wix-install.ts` |
 
 Env vars: `WIX_APP_ID`, `WIX_APP_SECRET` (existing), `WIX_SHARE_URL_ID` (existing, only while unlisted), **`WIX_PUBLIC_KEY`** (new, required for webhooks), `WIX_PLAN_IDS` (new, optional), `NEXT_PUBLIC_WIX_LISTING_URL` (new, optional). State and link signatures use `WIX_APP_SECRET`, else `CRON_SECRET`; the parked install is encrypted with `CONNECTOR_SECRET` (else `CLERK_SECRET_KEY`).
+
+
+---
+
+## 11. Requirements check (Wix App Market guidelines + technical review checklist, read 2026-12-15)
+
+Sources: app-market-guidelines, submit-your-first-app-version, add-your-media, and Wix's `APP_MARKET_REVIEW.md` (item numbers are theirs).
+
+| Requirement | Status |
+|---|---|
+| Dashboard page extension, not blank, full width (#54, #160, guidelines: width at least 1200px, responsive) | MET. `/wix/dashboard`, container now `max-w-5xl`, responsive grid. Live render proven on "Dev site 1" 12-02. |
+| Identify by `instanceId`, verify signed instance server-side, reject `signDate` over 1 day (#74, #76, #115) | MET. HMAC with app secret, 24h, owner-only plan view. |
+| Log users in automatically from Manage Apps (#118) | PARTIAL by design. The dashboard page needs no login; the workspace on agentwinnie.ai needs the owner's Agent Winnie login (explained in reviewer notes). A one-tap owner-only sign-in link is a product decision, not built. Biggest rejection risk: see §8 #12. |
+| One account per site / multi-site (#117, #116) | MET. One Wix install = one website row with its own plan. |
+| Site duplication links `originInstanceId`, copy settings (#122, #51) | PARTIAL. The signed instance carries `originInstanceId` and the dashboard now says "this looks like a copy of a site I already work on" and links it as its own site under the same login. Settings are not auto-copied; the owner re-confirms. |
+| Required Wix apps: check and notify (#120) | MET 12-15. Dependency set to Wix Blog in the Dev Center; the dashboard shows "this site doesn't have the Wix Blog yet" when the site's app list is readable and lacks Blog. The Blog app id is **UNCONFIRMED** (`WIX_BLOG_APP_ID`); the check stays silent unless the list is made of app ids. |
+| Wix Billing for all money, no other purchase links (#25, #29, #30) | MET. Every plan button on a Wix-billed site opens Wix's plan page; no Stripe, no credits purchase. Plans: Starter $299/mo or $3,050/yr, Pro $599/mo or $6,110/yr (Growth $999/$10,190 only when it goes on sale). Mapped in `wix-app.ts wixPlanFor` by plan name or `WIX_PLAN_IDS`. |
+| Test checkout for each plan (#33), no direct downgrade through pricing page (#35) | OPEN: Varun buys each plan on a test site (§12). Downgrades go through Wix's plan page; our own pages never offer one. |
+| Payout account complete before publishing a paid app | OPEN (Varun, Dev Center). |
+| Webhooks return 200; Installed + Removed for provisioning/cleanup (#113, #114) | MET. 7 events to `/api/webhooks/wix`, RS256 verified, 200 on receipt, 500 only on our failure. |
+| Permissions minimal, no redundant (#62, #111, #112) | OPEN check: Dev Center has Manage Blog, Media Manager, Manage SEO Settings, Read Members, site/business/email details, Manage Your App. Drop "Read Draft Blog Posts" if Wix says it is redundant. |
+| HTTPS, secrets server-side, tokens encrypted, no sensitive data in cookies (#65, #69, #72) | MET (no cookies on the dashboard page; tokens made per call, stored AES-GCM). |
+| XSS/CSRF (#64) | MET for the Wix pages: React escaping, signed state + nonce cookie on the install flow, framing limited to Wix hosts by CSP. |
+| No forced login / personal data beyond need (#66) | MET. The dashboard page asks for nothing. The Agent Winnie login is needed because the workspace spans social, email and several businesses (reviewer note). |
+| External links open in a new tab (#162), no `alert()`/`confirm()` (#45) | MET on the Wix pages (all `target="_blank"`, no dialogs). |
+| No ads to site owners / visitors (#46, #47) | MET. Nothing is added to the live Wix site. |
+| Demo data on first install (#37) | PARTIAL. Before setup the page shows what the agent does, no lorem ipsum; example data lives in the listing screenshots only. |
+| Privacy policy + terms, support email, demo account kept active | Policy and terms live; support hi@agentwinnie.ai. Reviewer login still to create (§7). |
+| Setup UI (#107), no localhost URLs (#108) | MET. Dashboard page is the setup UI; all URLs are production. |
+| Listing: icon 1000x1000, 5-6 images at least 1200x900 4:3 JPG/PNG, first = main image with name + tagline, dashboard apps show 3-4 feature images, no sales text, video (YouTube), banner 540x360 JPG optional | MET in files (below). Video still to record. |
+| Don't promote other platforms; no "Wix" in description | MET in the copy; screenshots show agentwinnie.ai only. |
+
+### Assets (all in `brand/apps/listing/color/wix/`)
+
+| File | Use |
+|---|---|
+| `agent-winnie-icon-1000.png` | App icon (1000x1000) |
+| `alphaa-wix-1.png` (main image: name + tagline) | Listing image 1 |
+| `alphaa-wix-2-ai-answers.png`, `alphaa-wix-3-content.png`, `alphaa-wix-4-social.png` | Listing images 2 to 4 (sample data, labelled EXAMPLE DATA) |
+| `alphaa-wix-5-dashboard.png` | Listing image 5: the page inside the Wix dashboard (sample data from `/wix/dashboard?preview=1`, development builds only) |
+| `agent-winnie-banner-540x360.jpg` | Optional promotional banner (colour only, no text, no logo, as Wix asks) |
+
+All 1600x1200 PNG (4:3). Rebuild image 5: `npx next dev -p 3219`, then Chrome headless on `http://localhost:3219/wix/dashboard?preview=1` at 1440x900 @2x into `src/shots/wixdash.png`, then render `src/html/alphaa-wix-5-dashboard.html` at 1600x1200.
+
+## 12. Live-test checklist for a Wix test site (Varun, about 45 minutes)
+
+Prepare: a free Wix site, add **Wix Blog**, publish the site, publish one blog post. Install through the app's test/share link (Dev Center → Test your app). Deploy main to production first. Use a private window signed out of Agent Winnie for 1 to 3.
+
+1. Install: Wix consent screen lists the permissions in §3 only. Click Agree & Add. PASS = you land on the Agent Winnie page inside the Wix dashboard: "You've added Agent Winnie. One step left."
+2. Dashboard page: no blank area, no scrollbar trap, readable at full width and at a narrow window. In the Dev Center webhook log, App Installed shows SUCCESS (write down the exact `eventType`).
+3. Click **Finish setting up**: new tab, sign up with a test email, click **Connect this Wix site**. PASS = redirected to Wix's plan page for Agent Winnie.
+4. Plans: Starter and Pro both listed, monthly and yearly. Buy **Starter monthly** (test purchase), come back to the dashboard tab: plan shows Starter, "Paid through Wix, billed monthly". On agentwinnie.ai Settings → Plan & billing says "Billed through Wix" with no Stripe button. Note the webhook `eventType` and whether Wix sent a plan id or name.
+5. Change to **Pro yearly** from "Change plan": plan shows Pro, "billed yearly". Then repeat on a second test site for **Starter yearly** and **Pro monthly** (Wix asks each plan be tested). If a plan shows as the wrong tier, set `WIX_PLAN_IDS` (§5).
+6. Open Agent Winnie from the button: first drafts appear within a few minutes; approve a blog draft, check it on the site's Wix Blog, tap Undo, check it is a draft again.
+7. Wix Blog missing: on a site without Wix Blog, the dashboard should show the "add Wix Blog" notice (if it does not, the Blog app id in `WIX_BLOG_APP_ID` is wrong; send the site's `installedWixApps` list and it gets fixed).
+8. Collaborator: open the page as a site collaborator: no plan and no plan button.
+9. Duplicate the site in Wix, install on the copy: page says it looks like a copy and links it as its own site.
+10. Remove the app: webhook delivered with 200, Settings → Your website shows not connected, the account still opens. Add it again: same business, connected, drafts intact.
+11. Direct open of `https://agentwinnie.ai/wix/dashboard` with no `instance`: only "Open this page from your Wix dashboard".
+12. Headers: `/wix/dashboard` returns `Content-Security-Policy: frame-ancestors` with the Wix hosts and renders inside Wix.
+13. Browser console on the dashboard page: no errors. Page loads quickly (Wix asks for about 400ms start).
+14. Record what differed from this doc in §8.
+
+## 13. Exact Dev Center steps left for Varun
+
+1. App Profile → App Info: name Agent Winnie, teaser, description, category (already live 12-11); add keywords, company info, 3 contact emails + phone (these were the listing blockers on 12-02).
+2. App Profile → Media: upload the icon, the 5 images in the order above (image 1 is the main image), optional banner, and the video link (YouTube, a promotional overview, not a tutorial; the demo video for reviewers goes in the review notes, §7).
+3. Extensions → Dashboard page: change the page name shown to the owner from `Alphaa` to `Agent Winnie` (URL stays `https://alphaa.app/wix/dashboard` until the domain move is done; update it then).
+4. Pricing: Premium model, Wix pricing page, Starter and Pro (monthly + yearly, §5). Growth only when on sale. Set `WIX_PLAN_IDS` on Railway if plan ids are opaque.
+5. Payout account details.
+6. Permissions: remove any Wix flags as redundant (§11).
+7. Dependencies: Wix Blog required.
+8. Create the reviewer login (§7), keep the test site and login unchanged during review.
+9. Run §12, fix anything, then **Submit & Publish** yourself. Wix's automated review lists new blockers in the dashboard; fix and resubmit.
+10. After approval: `NEXT_PUBLIC_WIX_LISTING_URL`, remove `WIX_SHARE_URL_ID`, switch `/integrations/wix` from "coming soon" to live.

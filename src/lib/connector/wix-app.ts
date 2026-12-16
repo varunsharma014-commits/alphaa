@@ -217,6 +217,22 @@ export function wixPlanFor(packageName: string | null | undefined, map: Record<s
 /** Is this install paying (a free trial counts: Wix reports it as paid)? */
 export const wixIsPaid = (info: WixInstanceInfo | null | undefined): boolean => !!info?.instance && info.instance.isFree === false && !!info.instance.billing?.packageName
 
+/** Wix Blog's app definition id (UNCONFIRMED against a live site: check once in the Dev Center / first install). */
+export const WIX_BLOG_APP_ID = "14bcded7-0066-7c35-14d7-466cb3f09103"
+
+/**
+ * Is Wix Blog on this site? Wix's Get App Instance lists the site's apps in `site.installedWixApps`.
+ * Returns false only when that list is there, holds app ids, and Blog is not among them: an empty or
+ * unreadable list says nothing, so a site is never wrongly told it lacks the Blog.
+ */
+export function wixBlogMissing(info: WixInstanceInfo | null | undefined): boolean {
+  const apps = info?.site?.installedWixApps
+  if (!Array.isArray(apps) || apps.length === 0) return false
+  const ids = apps.map((a) => String(typeof a === "string" ? a : (a as { appDefId?: string })?.appDefId ?? "").toLowerCase())
+  if (!ids.every((a) => /^[0-9a-f]{8}-[0-9a-f]{4}-[0-9a-f]{4}-[0-9a-f]{4}-[0-9a-f]{12}$/.test(a))) return false
+  return !ids.includes(WIX_BLOG_APP_ID)
+}
+
 const NAME: Record<StorePlan, string> = { starter: "Starter", pro: "Pro", growth: "Growth" }
 
 /** What Wix says this site pays for now, or null when it pays for nothing. Wix's API carries no price or currency, so none is shown (Wix's own page has them). */
