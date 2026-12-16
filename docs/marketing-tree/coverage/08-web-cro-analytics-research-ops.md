@@ -198,3 +198,13 @@ Bullets: 79. DONE 12 | PARTIAL 38 | MISSING 27 | HUMAN 2.
 13. Uptime and form-submission alerts: `app/api/cron/site-vitals` extension plus a test submit check in `lib/tracking-health.ts`.
 14. Booking and pop-up tooling via the Winnie tag: `lib/connector/script.ts` and `app/tag.js/route.ts`.
 15. Promotion calendar with margin rules: `lib/calendar/*` extension plus OFFER post generation in `lib/gbp-poster.ts`.
+
+## Build status (branch tree/social-email-local-cro, 2026-12-15)
+
+Tests: `scripts/test-marketing-checks.ts`.
+- `lib/cro/page-check.ts` DONE and WIRED: new weekly check kind `cro` in `lib/checks/run.ts` (also `CHECK_STEPS`, the cron and `/api/agent/checks`): H1, button in the first screen, tap-to-call, form length/labels/submit, alt text, trust proof, viewport, title, search description, dead links. Result stored as `check_cro` with the lead qualifying questions for the business type.
+- `lib/cro/experiments.ts` DONE (module): sample size, A/B verdict that never calls a winner early.
+- `lib/analytics/hygiene.ts` DONE (module): conversion event, event naming, consent for EU, cross-domain, UTM, call tracking; marks owner-only fixes. Not yet fed from `tracking-health.ts`.
+- `lib/leads/handling.ts` DONE (module): slow-lead alert, median reply time, qualifying questions, stages, close rate.
+- `lib/utm.ts` shared with 04.
+Not reached: CAC/LTV/payback in `customer-value.ts`, promotion calendar with margin rules, competitor offer/price diff, research ops, e-commerce and app-store sections (other agents). UI for the `cro` result is not built.

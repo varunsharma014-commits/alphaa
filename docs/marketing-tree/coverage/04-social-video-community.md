@@ -176,3 +176,12 @@ Statuses: DONE = real logic or specific prompt plus a check; PARTIAL = some micr
 13. TikTok video upload and caption keywords once enabled: extend `lib/social/providers/tiktok.ts`.
 14. Pinterest and Threads publishing (cheap cross-posts from existing images): new providers under `lib/social/providers/`.
 15. Creator discovery and brief generator for influencers: new `lib/creators/find.ts` and `lib/creators/brief.ts`.
+
+## Build status (branch tree/social-email-local-cro, 2026-12-15)
+
+Tests: `scripts/test-marketing-checks.ts`.
+- `lib/social/post-checks.ts` DONE and WIRED: per-platform checks (X 280 and 2 hashtags, Instagram 3 to 5 hashtags and media, LinkedIn link-in-first-comment, TikTok video, headline 4 to 5 words, hook length, CTA, tracking link). `lib/agent/week.ts` now stores blocking problems on `WeekItem.flags` for each queued social post. Also `weakFormats` (stop a format after 3 weak posts) and `hookBank` (top-quarter hooks) as pure helpers, not yet fed from live stats.
+- `lib/utm.ts` DONE: one naming rule for tracking links (`withUtm`, `utmProblems`), used by the checks. Not yet applied when posts are written.
+- `lib/social/engage.ts` DONE (module): classifies comments and messages (lead, complaint, question, praise, spam), drafts replies, complaints move to private, reply-late alerts, complaint causes. Not wired to a live inbox read.
+- `lib/social/profile-copy.ts` DONE (module): bio limits per platform and bio check.
+Not reached: social listening spec, creator brief and FTC disclosure, community/group tasks, Reels/video scripts changes, wiring engage into the home screen. HUMAN stays HUMAN: filming video, joining groups, signing in to platforms.

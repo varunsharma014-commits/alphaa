@@ -9,10 +9,13 @@ import { checkNap, napSummary, type NapFinding } from "./nap"
 import { outsideReviews, reviewSites, type OutsideReview } from "./reviews-elsewhere"
 import { bingSummary, decryptSecret } from "./bing-webmaster"
 import { ownerRequest } from "@/lib/usage"
+import { checkPage, type PageIssue } from "@/lib/cro/page-check"
+import { qualifyingQuestions } from "@/lib/leads/handling"
 
-export type CheckKind = "security" | "profiles" | "listings" | "bing"
+export type CheckKind = "security" | "profiles" | "listings" | "bing" | "cro"
 export type ProfilesResult = { findings: ProfileFinding[]; missing: ProfileNetwork[] }
 export type ListingsResult = { nap: NapFinding[]; summary: ReturnType<typeof napSummary>; reviews: OutsideReview[] }
+export type CroResult = { issues: PageIssue[]; questions: string[]; at: string }
 export type BingResult = Exclude<Awaited<ReturnType<typeof bingSummary>>, { error: string }> | { error: string }
 
 const DAY = 86_400_000
@@ -70,6 +73,17 @@ export async function runCheck(userId: string, kind: CheckKind): Promise<unknown
     ])
     const r: ListingsResult = { nap, summary: napSummary(nap), reviews }
     await save(userId, kind, `Checked your details on ${nap.length} listings`, r)
+    return r
+  }
+
+  if (kind === "cro") {
+    // Is the next step easy to find, do and trust on the home page? Plain fetch, 8 s, 1.5 MB cap.
+    if (!user.websiteUrl) return null
+    const html = await fetch(site(user.websiteUrl), { signal: AbortSignal.timeout(8000), headers: { "user-agent": "AgentWinnieBot/1.0" }, redirect: "follow" }).then((r) => (r.ok ? r.text() : "")).catch(() => "")
+    if (!html) return null
+    const service = /plumb|electric|hvac|roof|clean|paint|landscap|contract|repair|dent|clinic|vet|salon|law|account|realt|insur/i.test(user.businessType ?? "")
+    const r: CroResult = { issues: checkPage(html.slice(0, 1_500_000), { mobileCall: service }), questions: qualifyingQuestions(user.businessType ?? ""), at: new Date().toISOString() }
+    await save(userId, kind, `Checked your home page: ${r.issues.filter((i) => i.level === "fix").length} to fix`, r)
     return r
   }
 

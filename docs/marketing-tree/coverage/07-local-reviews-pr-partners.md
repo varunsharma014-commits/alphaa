@@ -183,3 +183,11 @@ Bullets: 67. DONE 5 | PARTIAL 21 | MISSING 33 | HUMAN 8.
 13. Location pages: draft unique pages per location via `lib/connector/publish.ts`; `lib/local/location-pages.ts`.
 14. Crisis plan and holding statement template: generated once from brand voice; `lib/reputation/crisis.ts`.
 15. Webinar kit: topic, landing copy, promo and reminder email drafts, handed to the owner's email platform; `lib/events/webinar.ts` using `lib/email-campaigns/write.ts`.
+
+## Build status (branch tree/social-email-local-cro, 2026-12-15)
+
+Tests: `scripts/test-marketing-checks.ts`.
+- `lib/local/gbp-checks.ts` DONE (module): completeness check (description, categories, hours, holiday hours, services, photos, logo, cover, Q&A, post freshness, website, phone, duplicate) with `winnieWrites` marking what Winnie drafts vs what the owner uploads; `postBody` builds a Google post with a call-to-action link. NOT yet wired into `gbp-poster.ts` or fed from `gmb.ts`.
+- `lib/local/review-alerts.ts` DONE (module): new low review alert, unanswered alert, who to ask next (neutral ask, 90 day gap). Not yet called from the review fetch.
+- `lib/pr/kit.ts` DONE (module): press release, partner pitch, referral ask, webinar plan, testimonial permission ask, crisis reply. Facts only; missing facts become owner to-dos; Winnie sends nothing.
+Not reached: wiring any of these into the weekly run or the UI, testimonial store, backlink mention search, duplicate listing watch in `nap.ts`. HUMAN: sending kits, replying publicly, legal check on a crisis, consent for recordings.

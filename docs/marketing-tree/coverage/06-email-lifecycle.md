@@ -209,3 +209,18 @@ Totals (bullets): DONE 7, PARTIAL 17, MISSING 47, HUMAN 6 (77 bullets).
 13. Segment-aware copy via platform segment read (new, engaged, lapsed): extend `lib/email-integrations/client.ts` with remoteSegments.
 14. SMS pack beyond review ask (appointment reminder, cart reminder, flash sale text): extend `lib/learning/review-ask.ts` into `lib/sms/write.ts`.
 15. Survey and NPS email with a response form link: `lib/email-campaigns/flows/survey.ts`.
+
+## Build status (branch tree/social-email-local-cro, 2026-12-15)
+
+Built, pure and fixture-tested (`scripts/test-email-qa.ts`, `scripts/test-email-flows.ts`):
+- Gap 9 DONE (module): `lib/email-campaigns/qa.ts` (subject, preview, spam words, link domain/shortener/http, alt text, text-to-image, dark mode, unsafe markup, unsubscribe, address, PS) and `checkSender` (free-mail from, no-reply, from-name, other domain).
+- Gap 11 DONE (module): `lib/email-campaigns/dns-check.ts` (SPF, DKIM selectors, DMARC lookup, injectable resolver). HUMAN: the owner edits DNS; the module returns the exact record to add.
+- Gap 12 DONE (module): `lib/email-campaigns/timing.ts` (day, hour, frequency, avoid list; own data first, typical otherwise).
+- Gaps 2, 3, 4, 6, 7, 15 DONE (module): `lib/email-campaigns/flows/specs.ts` (welcome 4, nurture 4, post-purchase 3, abandoned cart 3, browse 2, win-back 3, re-engagement 2, survey 1, appointment 2), `flows/write.ts` (Claude writer, stored as `email_flow` rows, NeedsOwnerNote when facts are thin), `flows/rules.ts` (validator: numbers, offers, filler, dashes, placeholders, button, A/B subjects, QA). Owner wires the trigger and delays in their own platform (the pack carries a plain how-to).
+- Gap 5 DONE inside flows (two subjects per email, ~45 characters); gap 8 DONE inside flows (PS only where the spec allows and the facts give a dated reason). The monthly email in `write.ts` is unchanged.
+- Gap 14 DONE (module): `lib/sms/write.ts` (welcome, appointment, cart, flash sale with owner-given offer, shipping, follow-up; STOP wording, one link, quiet hours, 10DLC note).
+Not reached: wiring flow writing into the cron/UI (`EmailView.tsx`), gap 1 (read results back), gap 10 (promotion types), gap 13 (segments), handoff of flow drafts through `pushCampaign`, consent and list-growth items. QA and DNS check are not yet called from `scheduleCampaign`.
+
+### Wired (phase 2)
+- QA, sender and DNS checks run inside pushCampaign and scheduleCampaign (lib/email-campaigns/preflight.ts): fixes block with a plain message; tips and partial DNS only show.
+- Flows: /api/workspace/email-flows (write, push as draft) and an "Emails that run themselves" card on Email & Flows.

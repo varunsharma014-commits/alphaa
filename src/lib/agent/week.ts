@@ -19,6 +19,7 @@ import { latestInsights, insightsFresh, buildInsights, numbers, type Insights } 
 import { trendsFor, type Trend } from "@/lib/trends"
 import { nicheFacts, trendFacts } from "@/lib/niche-posts"
 import { writePost, writeSocial } from "@/lib/content"
+import { checkPost, postFixes } from "@/lib/social/post-checks"
 import { nextClusterArticle } from "@/lib/clusters"
 import { blogCoverFor } from "@/lib/blog-cover"
 import { generateGbpPost, containsPlaceholders } from "@/lib/gbp-poster"
@@ -32,6 +33,10 @@ import { bestFor, nextOnWeekday, type BestTimes, type Channel } from "@/lib/cale
 import { getBestTimes } from "@/lib/calendar/best-time-data"
 import { plannerExtras } from "@/lib/learning/planner"
 import { primeFacts } from "@/lib/learning/facts"
+import { tagLinks } from "@/lib/utm"
+import { checkGbp } from "@/lib/local/gbp-checks"
+import { reviewAlerts } from "@/lib/local/review-alerts"
+import { getLocationInfo } from "@/lib/gmb"
 
 const anthropic = claudeFor("week-run")
 
@@ -55,6 +60,8 @@ export type WeekItem = {
   socialId?: string
   socialStatus?: "draft" | "scheduled"
   socialWhere?: string[]
+  /** Social: things to fix before it goes out (lib/social/post-checks.ts). */
+  flags?: string[]
   /** Blog: the Topic plan article it is (lib/clusters.ts), and that article's competitor gap. */
   cluster?: string | null
   gapId?: string | null
@@ -240,7 +247,10 @@ async function runWeek(userId: string, id: string, run: WeekRun, opts: { draftOn
         const post = await db.gbpPost.create({ data: { userId, content: g.content, postType: "UPDATE", status: ok ? "scheduled" : "draft", scheduledFor: ok ? dateFor(it.day, ["google"], times) : null } })
         Object.assign(it, { text: g.content, postId: post.id, status: ok ? "scheduled" : "ready" })
       } else {
-        const sp = await writeSocial(user, it.title, it.why)
+        const sp0 = await writeSocial(user, it.title, it.why)
+        // Links in the post carry tracking at write time, so the owner can see which post brought the visit.
+        const tag = (t: string) => tagLinks(t, { source: "social", medium: "social", campaign: it.title })
+        const sp = { ...sp0, text: tag(sp0.text), ...(sp0.texts ? { texts: Object.fromEntries(Object.entries(sp0.texts as Record<string, string>).map(([k, v]) => [k, typeof v === "string" ? tag(v) : v])) } : {}) } as typeof sp0
         // In the owner's image style (text card / their photos / AI picture / Canva), text card as the fallback.
         const card = await postImageFor(userId, { headline: sp.headline, topic: it.title }).catch(() => renderSocialCard(userId, { headline: sp.headline, businessName: user.businessName, brand }).catch(() => null))
         await db.mockActivity.create({ data: { userId, type: "draft_written", title: `Wrote a social post: “${it.title}”`, metadata: { topic: it.title, text: sp.text, kind: "social", imageId: card?.id ?? null, week: id, day: it.day } } })
@@ -251,6 +261,8 @@ async function runWeek(userId: string, id: string, run: WeekRun, opts: { draftOn
           const auto = !opts.draftOnly && s.autopilot?.social === "auto"
           const when = dateFor(it.day, accounts.map((a) => a.platform), times)
           const q = await createPost(userId, { text: sp.text, imageId: card?.id ?? null, accountIds: accounts.map((a) => a.id), status: auto ? "scheduled" : "draft", scheduledFor: when.toISOString(), source: "week", title: sp.headline, texts: sp.texts ?? null, creative: sp.creative ?? null })
+          const flags = Array.from(new Set(accounts.flatMap((a) => postFixes(checkPost({ platform: a.platform, text: (sp.texts as Partial<Record<string, string>> | null | undefined)?.[a.platform] ?? sp.text, headline: sp.headline, hasImage: !!card })).map((x) => x.text))))
+          if (flags.length) Object.assign(it, { flags })
           Object.assign(it, { socialId: q.id, socialStatus: auto ? "scheduled" : "draft", socialWhere: Array.from(new Set(accounts.map((a) => PLATFORM_NAME[a.platform]))), status: auto ? "scheduled" : "ready" })
         }
       }
@@ -268,6 +280,21 @@ async function runWeek(userId: string, id: string, run: WeekRun, opts: { draftOn
   // 6. Notes and summary
   const reviews = google ? await db.gmbReview.count({ where: { userId, reply: null, publishedAt: { gte: new Date(Date.now() - 60 * DAY) } } }) : 0
   if (reviews) run.notes.push(s.autopilot?.reviews && s.autopilot.reviews !== "ask" ? `I’m replying to your ${reviews} new ${reviews === 1 ? "review" : "reviews"} overnight, the way you told me to.` : `${reviews} new ${reviews === 1 ? "review is" : "reviews are"} waiting for a reply. I’ve written them; they’re on your home screen.`)
+  // Local: a low review needs the owner within a day; the listing is checked for the basics I can read (categories, website, phone, a recent post).
+  if (google && user.integration) {
+    try {
+      const rows = await db.gmbReview.findMany({ where: { userId, publishedAt: { gte: new Date(Date.now() - 30 * DAY) } }, select: { id: true, rating: true, comment: true, reply: true, publishedAt: true }, take: 60 })
+      const alerts = reviewAlerts(rows.map((r) => ({ id: r.id, stars: r.rating, text: r.comment, at: r.publishedAt.toISOString(), replied: !!r.reply, source: "Google" })))
+      for (const a of alerts.filter((x) => x.kind === "new_low").slice(0, 2)) run.notes.push(a.text)
+      const [info, lastPost] = await Promise.all([getLocationInfo(user.integration).catch(() => null), db.gbpPost.findFirst({ where: { userId, status: "posted" }, orderBy: { postedAt: "desc" }, select: { postedAt: true } })])
+      if (info) {
+        // Only what Google's location read returns; hours, photos and Q&A are not read, so they are not judged.
+        const seen = new Set(["category", "category_more", "website", "phone", "posts"])
+        const found = checkGbp({ categories: info.categories, websiteUrl: info.website, phone: info.phone, lastPostDaysAgo: lastPost?.postedAt ? Math.floor((Date.now() - lastPost.postedAt.getTime()) / DAY) : null }).filter((f) => seen.has(f.code) && f.code !== "posts")
+        if (found[0]) run.notes.push(`On your Google listing: ${found[0].text}`)
+      }
+    } catch (e) { console.error("[week] local checks", e instanceof Error ? e.message : e) }
+  }
   // Google posts are Pro and up (2026-11-26): only nudge Pro users to connect.
   if (!google && growth) run.notes.push("Connect your Google listing and I’ll add 4 Google posts every week, so you show up when people nearby search for what you do.")
   if (!growth) run.notes.push("Want me to post on your social media and Google listing, reply to your reviews and email your past customers too? That’s the Pro plan.")

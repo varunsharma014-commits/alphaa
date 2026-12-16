@@ -1,3 +1,5 @@
+import { postBody } from "@/lib/local/gbp-checks"
+import { tagUrl } from "@/lib/utm"
 import { withQuotaHere } from "@/lib/quotas"
 import { currentBrandId } from "@/lib/usage"
 import { enforce, finishGoogle, guardrailPromptHere } from "@/lib/guardrails"
@@ -202,13 +204,15 @@ export async function postToGmb(
   accountId: string,
   locationId: string,
   content: string,
-  postType: string
+  postType: string,
+  siteUrl?: string | null
 ): Promise<{ success: boolean; gmbPostId?: string; error?: string }> {
   const url = `https://mybusiness.googleapis.com/v4/accounts/${accountId}/locations/${locationId}/localPosts`
 
+  // A "Learn more" button to the owner's own site, tagged so their analytics can tell which post earned the visit.
+  const link = siteUrl ? tagUrl({ url: siteUrl, source: "google", medium: "gbp", campaign: "google-post" }) : null
   const body: Record<string, unknown> = {
-    languageCode: "en",
-    summary: content,
+    ...postBody(content, { ctaUrl: link, ctaType: "LEARN_MORE" }),
     topicType: postType === "OFFER" ? "OFFER" : postType === "EVENT" ? "EVENT" : "STANDARD",
   }
 

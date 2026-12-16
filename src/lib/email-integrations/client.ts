@@ -15,6 +15,7 @@ import { EMAIL_RE } from "./platforms/common"
 import { getIntegration, listIntegrations, providerConfigured, saveIntegration, type EmailIntegration } from "./store"
 import { PLATFORMS, PROVIDER_NAME, scheduleProblem, type Provider, type PushInput, type RemoteList, type RemoteSender } from "./types"
 import { track } from "@/lib/track"
+import { preflight } from "@/lib/email-campaigns/preflight"
 
 export type { R }
 
@@ -175,7 +176,7 @@ export function pushInput(c: Parameters<typeof render>[0], s: Sender & { replyEm
 
 const pushing = new Set<string>()
 
-export async function pushCampaign(userId: string, p: Provider, campaignId: string, when?: string): Promise<R<{ url: string | null; scheduledFor?: string; listName: string }>> {
+export async function pushCampaign(userId: string, p: Provider, campaignId: string, when?: string): Promise<R<{ url: string | null; scheduledFor?: string; listName: string; warnings?: string[] }>> {
   if (pushing.has(campaignId)) return { ok: false, error: "I’m already adding that email. Give me a moment." }
   pushing.add(campaignId)
   try {
@@ -186,6 +187,10 @@ export async function pushCampaign(userId: string, p: Provider, campaignId: stri
     if (!row || row.c.status !== "draft" || row.c.via) return { ok: false, error: "That email isn’t a draft any more." }
     if (!s) return { ok: false, error: "I need your business mailing address first. The law requires it on every marketing email." }
     if (when) { const bad = scheduleProblem(when); if (bad) return { ok: false, error: bad } }
+    // The email, the From address and the sending domain are checked first. A fix blocks; a tip only shows.
+    const owner = await db.user.findUnique({ where: { id: userId }, select: { websiteUrl: true } })
+    const pre = await preflight(row.c, { fromName: s.biz, fromEmail: i.fromEmail, replyTo: s.replyEmail, siteUrl: owner?.websiteUrl, businessName: s.biz })
+    if (pre.block) return { ok: false, error: pre.block }
     const list = i.list
     const input = pushInput(row.c, s, p, list.id, { email: i.fromEmail, id: i.senderId })
     const made = await run(userId, p, (c) => ADAPTERS[p].draft(c, input))
@@ -196,9 +201,9 @@ export async function pushCampaign(userId: string, p: Provider, campaignId: stri
     if (when) {
       const sch = await scheduleCampaign(userId, p, campaignId, when)
       if (!sch.ok) return { ok: false, error: `It’s in ${PROVIDER_NAME[p]} as a draft, but scheduling didn’t work: ${sch.error}` }
-      return { ok: true, url: made.url, scheduledFor: sch.scheduledFor, listName: list.name }
+      return { ok: true, url: made.url, scheduledFor: sch.scheduledFor, listName: list.name, warnings: pre.warnings }
     }
-    return { ok: true, url: made.url, listName: list.name }
+    return { ok: true, url: made.url, listName: list.name, warnings: pre.warnings }
   } finally {
     pushing.delete(campaignId)
   }
@@ -212,6 +217,9 @@ export async function scheduleCampaign(userId: string, p: Provider, campaignId: 
   if (!row?.c.via || row.c.via.provider !== p) return { ok: false, error: `Put it in ${PROVIDER_NAME[p]} first.` }
   if (row.c.via.scheduledFor) return { ok: false, error: `It’s already scheduled. Change it in ${PROVIDER_NAME[p]}.` }
   const via = row.c.via
+  const [i, owner] = await Promise.all([getIntegration(userId, p), db.user.findUnique({ where: { id: userId }, select: { websiteUrl: true, businessName: true } })])
+  const pre = await preflight(row.c, { fromName: owner?.businessName?.trim() || "", fromEmail: i?.fromEmail, siteUrl: owner?.websiteUrl, businessName: owner?.businessName })
+  if (pre.block) return { ok: false, error: pre.block }
   const r = await run(userId, p, (c) => ADAPTERS[p].schedule(c, via.remoteId, when))
   if (!r.ok) return r
   await updateCampaign(campaignId, { via: { ...via, scheduledFor: r.scheduledFor }, sentAt: r.scheduledFor })

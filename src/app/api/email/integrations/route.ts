@@ -90,7 +90,7 @@ export async function POST(req: Request) {
     case "push": {
       const r = await pushCampaign(user.id, p, input.id, input.when)
       if (!r.ok) return err(r.error)
-      return done({ url: r.url, note: r.scheduledFor ? `It’s in ${name} and goes out to “${r.listName}” at the time you picked. ${name} sends it.` : `It’s in ${name} as a draft for “${r.listName}”. Nothing goes out until you send or schedule it there.` })
+      return done({ url: r.url, note: r.scheduledFor ? `It’s in ${name} and goes out to “${r.listName}” at the time you picked. ${name} sends it.` : `It’s in ${name} as a draft for “${r.listName}”. Nothing goes out until you send or schedule it there.${r.warnings?.length ? ` Worth a look: ${r.warnings.slice(0, 3).join(" ")}` : ""}` })
     }
     case "schedule": {
       const r = await scheduleCampaign(user.id, p, input.id, input.when)

@@ -77,7 +77,8 @@ export async function POST(
       integration.gmbAccountId,
       integration.gmbLocationId,
       post.content,
-      post.postType
+      post.postType,
+      user.websiteUrl
     )
 
     if (!result.success) {

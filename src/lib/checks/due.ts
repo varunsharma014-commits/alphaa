@@ -4,7 +4,7 @@
 import type { CheckKind } from "./run"
 
 export type CheckStep = CheckKind | "site"
-export const CHECK_STEPS: CheckStep[] = ["security", "profiles", "listings", "bing", "site"]
+export const CHECK_STEPS: CheckStep[] = ["security", "profiles", "listings", "bing", "cro", "site"]
 
 /** `recentTypes` = MockActivity types stored for the brand in the last 5 days. */
 export function dueSteps(recentTypes: string[]): CheckStep[] {
