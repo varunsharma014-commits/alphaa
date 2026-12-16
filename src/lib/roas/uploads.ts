@@ -10,6 +10,7 @@ import { getGadsAccount } from "@/lib/gads/store"
 import { decryptSecret } from "@/lib/checks/bing-webmaster"
 import { META_GRAPH } from "@/lib/tracking-events"
 import { googleEnhancementBody, googleUploadBody, googleUserIdentifiers, metaSaleEvent, uploadPlan, type Contact } from "./payloads"
+import { findGa4Import } from "./ga4-import"
 import { listAdLeads, saveUploads, type UploadResult } from "./leads"
 
 export const uploadMode = (): "live" | "dry_run" => (process.env.ROAS_UPLOADS === "live" ? "live" : "dry_run")
@@ -99,6 +100,8 @@ export async function setUploads(userId: string, o: { google?: boolean; meta?: b
         if (!a?.resourceName) return { ok: false, error: "Your Google Ads account needs a conversion action for imported sales first. In Google Ads: Goals, Conversions, New conversion action, Import, “Track conversions from clicks”. Then turn this on again." }
         next.googleAction = a.resourceName
         next.googleActionName = a.name ?? null
+        // GA4 lead import is read-only (Google lets nobody create it by API); remember it so Tracking can say so.
+        next.ga4Import = await findGa4Import(userId).catch(() => null)
         if (rows.length > 1) note = `I’ll use “${a.name}”, the first one in your account.`
       } catch (err) {
         return { ok: false, error: err instanceof Error ? `Google Ads said: ${err.message.slice(0, 200)}` : "I couldn’t reach Google Ads." }

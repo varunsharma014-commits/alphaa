@@ -18,6 +18,7 @@ import { runAsUser } from "@/lib/usage"
 import { countryOf } from "@/lib/metaads/rules"
 import { competitorAds } from "./competitor-ads"
 import { HOOK_TYPES, LIMITS, PLAYBOOK_VERSION, VERTICALS, VERTICAL_RULES, playbookBrief, type Vertical } from "./playbook"
+import { conceptBrief, conceptPromptText, googleLinePolicyOk, linkedinLinePolicyOk, metaLinePolicyOk, CONCEPTS } from "./concepts"
 import { allowedNumbers, keepLines, scriptLines, testingPlan } from "./rules"
 import { AD_STRATEGY, type AdStrategy, type Script } from "./types"
 import { judgeAdCopy, judgeScripts } from "./creative"
@@ -26,6 +27,7 @@ import { scriptProblems } from "@/lib/creative/checks"
 
 const anthropic = claudeFor("ad-strategy")
 const MODEL = "claude-opus-5-5"
+const CONCEPT_KEYS = CONCEPTS.map((c) => c.key) as unknown as [string, ...string[]]
 const HOOK_KEYS = HOOK_TYPES.map((h) => h.key) as [string, ...string[]]
 
 const PlanSchema = z.object({
@@ -38,8 +40,9 @@ const PlanSchema = z.object({
   })).describe("Exactly 2 angles, strongest first"),
   cliches: z.array(z.string()).describe("3-5 things competitors' ads all do that this business should avoid. Empty if no competitor ads were given"),
   gaps: z.array(z.string()).describe("2-4 openings competitors leave that this business can take. Empty if no competitor ads were given"),
-  hooks: z.array(z.object({ type: z.enum(HOOK_KEYS), line: z.string().describe("The opening line, under 90 characters") })).describe("24 opening lines, spread over the hook types in priority order"),
+  hooks: z.array(z.object({ type: z.enum(HOOK_KEYS), concept: z.enum(CONCEPT_KEYS).optional().describe("Which concept below this line belongs to"), line: z.string().describe("The opening line, under 90 characters") })).describe("24 opening lines, spread over the hook types in priority order"),
   meta: z.array(z.object({
+    concept: z.enum(CONCEPT_KEYS).optional().describe("Which concept below this ad is written to"),
     primary: z.string().describe(`Primary text under ${LIMITS.metaPrimary} characters`),
     headline: z.string().describe(`Under ${LIMITS.metaHeadline} characters`),
     imageHeadlines: z.array(z.string()).describe("3 options for the 4-5 words drawn on the image, each a different hook type from the creative playbook"),
@@ -112,6 +115,7 @@ async function build(user: U, rowId: string): Promise<AdStrategy> {
     ? comp.keywords.map((k) => `- "${k.keyword}"${k.volume !== null ? `, ${k.volume} searches a month` : ""}${k.cpc !== null ? `, about $${k.cpc} a click` : ""} (${k.competitors.join(", ")})`).join("\n")
     : "Not known."
 
+  const concepts = conceptBrief(facts)
   const who = `${display ?? "this business"}${user.businessType ? `, a ${user.businessType}` : ""}${user.city ? ` in ${user.city}${user.state ? `, ${user.state}` : ""}` : ""}`
   const planPrompt = `You are writing a personal ad plan for ${who}.
 
@@ -122,7 +126,10 @@ ${RULES}
 CREATIVE PLAYBOOK (image headlines, primary text first lines, Google headlines)
 ${hookPlaybookText(businessKind(user.businessType), { headline: "image headline" })}
 
-Pick the two strongest angles for THIS business from its real facts (for example: the price next to the costlier alternative customers know, showing the real work, a local reason, a specific service). Then write the hooks and static ads using those angles. Read the competitor ads: name the clichés they share and the openings they leave. ${hasSocial ? "Facebook/Instagram and LinkedIn ads are given as my paraphrase of their angle; ones running 30+ days are probably working, so beat those angles rather than copy them." : "They are Google search ads only: competitors' Facebook and Instagram ads can't be seen, so for Meta lean on the playbook's hook types in their priority order."} Write the Google headlines for the searches competitors bid on (below) that fit this business, never using a competitor's name.
+Pick the two strongest angles for THIS business from its real facts (for example: the price next to the costlier alternative customers know, showing the real work, a local reason, a specific service). Then write the hooks and static ads using those angles, each written to one of the CONCEPTS below (tag it with the concept key) so every concept gets tested with different hooks over the same body. Read the competitor ads: name the clichés they share and the openings they leave. ${hasSocial ? "Facebook/Instagram and LinkedIn ads are given as my paraphrase of their angle; ones running 30+ days are probably working, so beat those angles rather than copy them." : "They are Google search ads only: competitors' Facebook and Instagram ads can't be seen, so for Meta lean on the playbook's hook types in their priority order."} Write the Google headlines for the searches competitors bid on (below) that fit this business, never using a competitor's name.
+
+CONCEPTS (only those this business has material for; the first hook type is the concept's own)
+${conceptPromptText(concepts)}
 
 FACTS
 ${facts}
@@ -137,6 +144,11 @@ ${kwText}`
   const plan = p.parsed_output
   if (!plan) throw new Error("no plan")
 
+  // Platform policy (concepts.ts policyIssues): a line a platform would reject never reaches the plan.
+  plan.meta = plan.meta.filter((m) => metaLinePolicyOk(m.primary, m.headline, ...m.imageHeadlines))
+  plan.linkedin = plan.linkedin.filter((l) => linkedinLinePolicyOk(l.intro, l.headline))
+  plan.googleHeadlines = plan.googleHeadlines.filter((t) => googleLinePolicyOk(t))
+  plan.googleDescriptions = plan.googleDescriptions.filter((t) => googleLinePolicyOk(t))
   const hooks = keepLines(plan.hooks, (h) => [{ text: h.line, max: 90 }], allowed, brand)
   const meta0 = keepLines(plan.meta, (m) => [{ text: m.primary, max: LIMITS.metaPrimary }, { text: m.headline, max: LIMITS.metaHeadline, headline: true }], allowed, brand)
   const li = keepLines(plan.b2b ? plan.linkedin : [], (l) => [{ text: l.intro, max: LIMITS.linkedinIntro }, { text: l.headline, max: LIMITS.linkedinHeadline, headline: true }], allowed, brand)
@@ -217,6 +229,7 @@ ${facts}`
     v: 1, status: "ready", at: new Date().toISOString(), playbook: PLAYBOOK_VERSION,
     business: { name: display ?? "Your business", vertical: plan.vertical, b2b: plan.b2b, local, markets: [user.city, user.state].filter(Boolean).join(", ") || (country === "CA" ? "Canada" : "United States") },
     angles: plan.angles.slice(0, 2),
+    concepts: concepts.map((c) => ({ key: c.key, name: c.name, hooks: c.hooks })),
     competitors: { looked: comp.looked, ads: comp.ads.slice(0, 12), cliches: worded.length ? plan.cliches.slice(0, 5) : [], gaps: worded.length ? plan.gaps.slice(0, 4) : [], note: comp.note, ...(comp.keywords.length ? { keywords: comp.keywords.slice(0, 15).map((k) => ({ keyword: k.keyword, volume: k.volume, cpc: k.cpc, competitors: k.competitors })) } : {}) },
     hooks: hooks.ok.slice(0, 30),
     scripts: scripts.ok,

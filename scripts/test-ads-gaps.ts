@@ -7,7 +7,7 @@ import { breakEvenRoas, targetCostPerCustomer, targetCostPerLead, leadEventValue
 import { audiencePlan, metaWebsiteAudience, metaCustomerListPayload, metaLookalike, metaAudienceTargeting, placementTargeting, hashEmail, hashPhone } from "../src/lib/ad-strategy/audiences"
 import { liTargetingCriteria, audienceSizeCheck, leadFormCheck, competitorExclusions, liBidding } from "../src/lib/linkedin-ads/targeting"
 import { liPromoRequests, liLandingUrl } from "../src/lib/linkedin-ads/api"
-import { pickConcepts, hookVariants, policyIssues, landingMatch } from "../src/lib/ad-strategy/concepts"
+import { conceptBrief, conceptPromptText, haveFromFacts, metaLinePolicyOk, googleLinePolicyOk, pickConcepts, hookVariants, policyIssues, landingMatch } from "../src/lib/ad-strategy/concepts"
 import { cutBy, wasteFindings, pauseTestLift, geoHoldoutPlan, type Row } from "../src/lib/ad-report/cuts"
 import { dailyChecks, weeklyReview, monthlyShift, monthlyRefresh, lessonFrom } from "../src/lib/ad-strategy/run-rules"
 import { googleEnhancementBody, metaSaleEvent, leadCustomData, googleUserIdentifiers } from "../src/lib/roas/payloads"
@@ -15,6 +15,7 @@ import { recommend, judgeSpendFor } from "../src/lib/ad-report/recommend"
 import { reportKpis, summarize, totalsOf } from "../src/lib/ad-report/summary"
 import { buildCampaignOps } from "../src/lib/gads/api"
 import { targetingFor } from "../src/lib/metaads/graph"
+import { pickGa4Import, ga4ImportStatus, ga4ImportItem } from "../src/lib/roas/ga4-import"
 import { META_ADS_GRAPH_VERSION } from "../src/lib/social/graph-version"
 
 let n = 0
@@ -160,6 +161,34 @@ test("report recommendations are proposals only; break-even shows with a margin"
   assert.equal(k.breakEvenRoas, 2.5); assert.equal(reportKpis(totalsOf(rows)).breakEvenRoas, null)
   assert.ok(summarize({ period: "In December", rows, changes: 0, currencies: ["USD"], marginPct: 40 }).some((x) => /2\.5 times to break even/.test(x)))
   assert.ok(judgeSpendFor({ customerValue: 1000, marginPct: 50, closeRatePct: 10 }) >= 10)
+})
+
+test("concepts drive the ad writer: only material the owner has (2 with none, up to 5), policy filter", () => {
+  const none = conceptBrief("We fix leaking taps in Ottawa.")
+  assert.ok(none.length >= 2 && none.length <= 5, "pain + outcome need no material")
+  assert.ok(!none.some((c) => c.key === "price" || c.key === "proof"), "no price/proof without facts")
+  const priced = conceptBrief("Tap repair from $89. Rated 4.9 stars by customers.", 5)
+  assert.ok(priced.some((c) => c.key === "price") === true || priced.length === 5)
+  assert.equal(haveFromFacts("From $89").includes("a real price"), true)
+  assert.ok(conceptBrief("x").every((c) => c.hooks.length === 3 && new Set(c.hooks).size === 3))
+  assert.match(conceptPromptText(none), /\[pain\]/)
+  assert.equal(metaLinePolicyOk("Fast, honest plumbing"), true)
+  assert.equal(metaLinePolicyOk("Guaranteed results"), false)
+  assert.equal(googleLinePolicyOk("Click here now"), false)
+})
+
+test("GA4 conversion import: pick lead action, status, health line, no Google call", () => {
+  const rows = [{ conversionAction: { resourceName: "customers/1/conversionActions/9", name: "page_view (GA4)", status: "ENABLED" } }, { conversionAction: { resourceName: "customers/1/conversionActions/7", name: "generate_lead (GA4)", status: "ENABLED", primaryForGoal: true } }]
+  const pick = pickGa4Import(rows)
+  assert.equal(pick?.name, "generate_lead (GA4)")
+  assert.equal(pickGa4Import([rows[0]]), null)
+  assert.equal(ga4ImportStatus({ ga4: false, googleConnected: true, uploadsOn: true }).state, "off")
+  assert.equal(ga4ImportStatus({ ga4: true, googleConnected: true, imported: null, uploadsOn: true }).state, "not_imported")
+  assert.match(ga4ImportStatus({ ga4: true, googleConnected: true, imported: pick, uploadsOn: true }).detail ?? "", /Secondary/)
+  assert.equal(ga4ImportItem({ ga4: "G-1", googleOn: true, imported: null })?.ok, false)
+  assert.equal(ga4ImportItem({ ga4: "G-1", googleOn: true, imported: pick })?.ok, true)
+  assert.equal(ga4ImportItem({ ga4: "G-1", googleOn: false, imported: pick }), null)
+  assert.equal(ga4ImportItem({ ga4: null, googleOn: true }), null)
 })
 
 console.log(`\n${n} tests passed`)

@@ -19,9 +19,9 @@ export type Script = {
   /** The review of its opening line and hook swaps (lib/creative). */
   creative?: CreativeReview | null
 }
-export type Hook = { type: string; line: string }
+export type Hook = { type: string; line: string; concept?: string }
 export type Angle = { name: string; why: string }
-export type MetaStatic = { primary: string; headline: string; imageHeadline: string; imageId?: string | null; /** The review that picked the image headline; its options are the "Try another headline" swaps. */ creative?: CreativeReview | null }
+export type MetaStatic = { concept?: string; primary: string; headline: string; imageHeadline: string; imageId?: string | null; /** The review that picked the image headline; its options are the "Try another headline" swaps. */ creative?: CreativeReview | null }
 export type LinkedInStatic = { intro: string; headline: string }
 
 export type PlatformPlan = { platform: "Facebook & Instagram" | "Google" | "LinkedIn"; monthly: number | null; daily: number | null; judge: number | null; launch: string; optimise: string }
@@ -35,6 +35,8 @@ export type AdStrategy = {
   error?: string
   business?: { name: string; vertical: Vertical; b2b: boolean; local: boolean; markets: string }
   angles?: Angle[]
+  /** The 3 to 5 concepts this plan was written to (concepts.ts), with the hook types tested for each. */
+  concepts?: { key: string; name: string; hooks: string[] }[]
   competitors?: { looked: string[]; ads: CompetitorAd[]; cliches: string[]; gaps: string[]; /** What I couldn't look at (competitors' Meta ads). */ note?: string
     /** Google searches competitors bid on (DataForSEO Labs, lib/competitor-intel.ts), brand names removed. */
     keywords?: { keyword: string; volume: number | null; cpc: number | null; competitors: string[] }[] }

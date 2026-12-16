@@ -9,8 +9,8 @@
 //     fires one test lead, beacons us, and we confirm (a) the beacon, (b) GA4 via the Data API
 //     realtime report, (c) Meta via the Conversions API answer.
 //
-// TODO(google-ads): import GA4 generate_lead as a Google Ads conversion once we have Google Ads
-// API access (developer token + the owner's Ads account). Not built yet on purpose.
+// GA4 -> Google Ads conversion import is read-only (lib/roas/ga4-import.ts): Google lets nobody create
+// it by API, so the list says whether the owner has imported it and how to, behind the ROAS_UPLOADS opt-in.
 import { checkHygiene } from "@/lib/analytics/hygiene"
 import { google } from "googleapis"
 import type { User } from "@prisma/client"
@@ -22,6 +22,7 @@ import {
   inspectSite, loadedElsewhere, siteHref, skipFor, versionAtLeast, WP_BEACON_VERSION, WP_TRACKING_VERSION,
   type EmbedKind, type TestResult, type Tracking, type TrackingCheck,
 } from "@/lib/tracking"
+import { ga4ImportItem } from "@/lib/roas/ga4-import"
 import { eventDays, makeTestToken, sumCounts, testSince, type EventDay } from "@/lib/tracking-events"
 
 export const siteUrlOf = (s: AgentSettings, user: Pick<User, "websiteUrl">) => s.wp?.siteUrl ?? s.site?.siteUrl ?? user.websiteUrl ?? null
@@ -196,6 +197,10 @@ export function healthItems(s: AgentSettings, check: TrackingCheck | undefined, 
       detail: sent || failed ? `${sent} sent${failed ? `, ${failed} refused` : ""} in the last 30 days${failed && capiDays.find((d) => d.lastError)?.lastError ? `. Meta said: ${capiDays.find((d) => d.lastError)?.lastError}` : ""}` : undefined,
     })
   }
+
+  // Google Ads counting leads from Analytics (only once the owner opted into Google uploads, which needs Google Ads connected).
+  const gi = ga4ImportItem({ ga4: t.ga4, googleOn: s.roas?.uploads?.google, imported: s.roas?.uploads?.ga4Import })
+  if (gi) out.push(gi)
 
   const r = t.test?.result
   if (r) {

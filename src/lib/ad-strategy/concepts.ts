@@ -97,3 +97,30 @@ export function landingMatch(ad: { headline: string; offer?: string }, html: str
   if (f.navLinks > 6) issues.push("The page has a long menu that lets people leave. Use a short header on ad pages.")
   return { score, ok: hs >= 0.5 && os >= 0.5, issues }
 }
+
+// ── Concepts in the ad writer (generate.ts) ───────────────────────────────
+/**
+ * What material the owner's facts really contain, as the `needs` strings pickConcepts reads.
+ * Conservative: a price needs a $ amount, proof/customer voice need an explicit review, testimonial
+ * or quote; footage, stories and the owner on camera are never assumed (the owner adds them).
+ */
+export function haveFromFacts(facts: string): string[] {
+  const have: string[] = []
+  if (/\$\s?\d/.test(facts)) have.push("a real price")
+  if (/\b(review|testimonial|rated|stars?)\b/i.test(facts)) have.push("a real review, result or number from the owner")
+  if (/\b(testimonial|customer (said|wrote)|quote)\b/i.test(facts)) have.push("a customer quote with permission")
+  return have
+}
+
+/** The concepts one plan is written to, each with its hook types (first = the concept's own, then two more to test). */
+export function conceptBrief(facts: string, n = 4): { key: ConceptKey; name: string; brief: string; hooks: string[] }[] {
+  return pickConcepts(haveFromFacts(facts), n).map((c) => ({ key: c.key, name: c.name, brief: c.brief, hooks: hookVariants(c.key, 3) }))
+}
+
+export const conceptPromptText = (b: ReturnType<typeof conceptBrief>) =>
+  b.map((c, i) => `${i + 1}. ${c.name} [${c.key}]: ${c.brief} Test these hook types over the same body: ${c.hooks.join(", ")}.`).join("\n")
+
+/** Lines the platforms would reject (policyIssues), so they never reach the owner's plan. */
+export const metaLinePolicyOk = (...texts: string[]) => texts.every((t) => !policyIssues(t, "meta").length)
+export const googleLinePolicyOk = (...texts: string[]) => texts.every((t) => !policyIssues(t, "google").length)
+export const linkedinLinePolicyOk = (...texts: string[]) => texts.every((t) => !policyIssues(t, "linkedin").length)

@@ -245,3 +245,16 @@ Honest total change: 1 group moved to DONE (UTMs), about 24 moved from MISSING o
 | Lead value on lead events | WIRED (`/api/tag/event` passes `settings.leadValue`; the economics op fills it from customer value x close rate when both are set) |
 | Google enhanced-conversion upload | WIRED behind `ROAS_UPLOADS` (validate-only unless `live`); contact typed when marking a lead won, never stored. Meta gets hashed match keys the same way |
 | LinkedIn targeting in promote route/UI | NOT WIRED. Needs new route fields and UI; module `lib/linkedin-ads/targeting.ts` is used by `liPromoRequests` once a spec carries `targeting` |
+
+## Build status 2026-12-16 (branch gaps/ads)
+
+| Item | Status | Where |
+|---|---|---|
+| 1.3 Concepts drive the ad writer | WIRED | `generate.ts` picks 3 to 5 concepts from the owner's facts (`conceptBrief`: 2 with no extra material, more only when a real price, review or quote is in the facts), puts them and their hook types in the plan prompt, tags hooks and statics with `concept`, saves `AdStrategy.concepts`. It still writes two angles. |
+| 1.3 Policy check | WIRED (writer) | `policyIssues` now filters Meta, LinkedIn and Google lines before the claims check; flagged lines never reach the plan |
+| 1.2 Google enhanced conversions | Already wired 12-15 (`roas/uploads.ts`), unchanged; still `ROAS_UPLOADS=live` to send, validate-only otherwise |
+| GA4 conversion import (TODO in `tracking-health.ts`) | DONE read-only | `lib/roas/ga4-import.ts`: finds the owner's GA4-imported lead action (Google lets nobody create it by API), stored at Turn-on in `settings.roas.uploads.ga4Import`, shown as "Google Ads counting leads" in the Tracking list, warns to keep sale uploads Secondary so a customer is not counted twice. Only after the owner opts into Google uploads. |
+
+Tests: `scripts/test-ads-gaps.ts` (15, adds concepts/policy and GA4 import; fixtures only, no Google calls). Meta, strategy and ROAS tests pass.
+
+Skipped (not small or code-only): audiences creation through the API (needs ads_management on live data), landing-page fetch and launch block, daily/weekly cron wiring, LinkedIn promote route/UI fields, owner screens. No schema change.
