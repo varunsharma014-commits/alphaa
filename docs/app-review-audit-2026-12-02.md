@@ -27,8 +27,8 @@ does not allow us to select other plans."
 | S11 | OAuth state unsigned, nonce never checked; bad hmac on /start ignored. | security | FIXED: HMAC-signed state + nonce cookie + 60 min expiry; an unsigned hmac is refused |
 | S12 | Reinstall on a custom-domain store creates a new empty website each time. | 1.2.2 | FIXED: settings `shopifyShop` survives an uninstall and `siteForShop` matches on it |
 | S13 | Failed connect (no blog, token error) falls through to Stripe onboarding. | 1.2.1 | FIXED: the row is marked as this store's before setup, so a failed connect goes to Shopify's plan page, never Stripe. Still OPEN: a store with no blog gets the "add a blog" message |
-| S14 | `shop/redact` leaves store name, city, description on the row. | privacy | OPEN |
-| S15 | API version 2026-07 is supported, not latest. | polish | OPEN (bump with the next `shopify app deploy`) |
+| S14 | `shop/redact` leaves store name, city, description on the row. | privacy | FIXED: `redactShopifyShop` (`lib/connector/shopify-redact*.ts`, tested in `test-shopify-install.ts`); re-checked 2026-12-15 |
+| S15 | API version 2026-07 is supported, not latest. | polish | FIXED in code: `SHOPIFY_API_VERSION` and toml `api_version` = 2026-10, the latest stable on shopify.dev (2027-01 is a release candidate until 2027-01-01; bump then). Re-checked 2026-12-15. Reaches Shopify only with `shopify app deploy` (OWNER) |
 
 Dev stores since April 2026: subscriptions have price 0 and `test: false`, so plans are matched by
 NAME first. Shopify redirects to each plan's "welcome link" after approval, with `plan_handle` and
@@ -179,3 +179,7 @@ test-wp-connect, test-meta-callbacks, test-meta-insights, test-team. The plugin 
   category, keywords), reviewer login, video.
 - **Legal name**: Shopify and the site say "9629033 Canada INC"; older Meta/LinkedIn docs say
   "18355355 Canada Inc.". DECIDED 2026-12-02: 9629033 Canada Inc. everywhere.
+
+## Shopify re-check 2026-12-15
+
+S1-S9, S11-S15 re-read in code: all FIXED (S13 still shows the "add a blog" message only if `ensureBlog` fails). S10 stays OWNER: support question drafted in `docs/shopify-resubmission-2026-12-15.md`. Tests: `test-shopify-install.ts` and new `test-shopify-webhooks.ts`.
