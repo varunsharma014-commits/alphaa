@@ -4,17 +4,17 @@ Prepared 2026-12-15. Not sent. Owner: Varun. Company: 9629033 Canada Inc, produc
 
 ## Before sending
 
-- Advertising API product approved on the main app, `LINKEDIN_ADS=1` and the ads client id and secret set on Railway, redirect URL `https://alphaa.app/api/linkedin-ads/callback` added (Varun).
+- Advertising API product approved on the main app, `LINKEDIN_ADS=1` and the ads client id and secret set on Railway, redirect URL `https://agentwinnie.ai/api/linkedin-ads/callback` added. DONE 2026-12-16: Advertising API (Development tier) is on the Agent Winnie app, LINKEDIN_ADS=1 on Railway, the app uses LINKEDIN_CLIENT_ID (same app), the redirect and the r_ads/rw_ads/r_ads_reporting scopes are listed.
 - LinkedIn Company Pages need their own app (Community Management API must be the only product on it). If the pages app was rejected, a new app is needed; that is separate from this ticket.
 - A test ad account built and the first paused campaign checked in Campaign Manager. Verify the bidding fields live: CPM cost type and MAX_IMPRESSION optimization are not yet checked against a real account.
 - `LINKEDIN_ADS_VERSION` on Railway should be unset or `202611`. If an older value is set, remove it.
 - Give the reviewer a test login in the ticket's private field only. Rotate after review.
 
-- **Not yet in the product:** the targeting step (titles, seniority, size, exclusions) and the audience size check exist as tested builders (`src/lib/linkedin-ads/targeting.ts`, `LiPromoSpec.targeting`) but no screen or API route passes them yet. Either build that step before recording, or delete step 4 of the script and the targeting sentence in the ticket. Do not claim it until it is on screen.
+- **Targeting is in the product since 2026-12-16** (Ads > LinkedIn tab, li_build takes the targeting fields). Earlier note, now resolved: the targeting step (titles, seniority, size, exclusions) and the audience size check exist as tested builders (`src/lib/linkedin-ads/targeting.ts`, `LiPromoSpec.targeting`) but no screen or API route passes them yet. Either build that step before recording, or delete step 4 of the script and the targeting sentence in the ticket. Do not claim it until it is on screen.
 
 ## Ticket text (paste)
 
-> **Subject:** Advertising API, request upgrade from Development to Standard tier. Client ID: [paste the ads app client id]
+> **Subject:** Advertising API, request upgrade from Development to Standard tier. Client ID: 86xpmyxap73oxg (app "Agent Winnie", app id 264295075)
 >
 > Hello. We are 9629033 Canada Inc, operating Agent Winnie, an AI marketing assistant for small businesses. Please review our app for the Standard tier of the Advertising API.
 >
@@ -36,7 +36,7 @@ Prepared 2026-12-15. Not sent. Owner: Varun. Company: 9629033 Canada Inc, produc
 4. Targeting step: set locations, a job title list and seniority, company size, then add an exclusion (own employees, competitor companies). Show the audience size check; with too few people the build is blocked, with enough it passes.
 5. Set daily budget and end date (3, 7 or 14 days). Tick the not-political confirmation. Press "Build it paused".
 6. Open Campaign Manager: campaign group ACTIVE, campaign PAUSED, creative references the post, budget and end date correct, targeting facets and exclusions shown. Landing URL (if the post links out) shows UTM parameters.
-7. Back in the app "Turn it on". Campaign Manager shows Active. Then "Pause it". Campaign Manager shows Paused.
+7. Back in the app "Turn it on". Campaign Manager shows Active. Then "Pause it". Campaign Manager shows Paused. (Turning on can spend: only with Varun's OK for that recording. Otherwise skip and say in the ticket that the test stayed paused.)
 8. Results card: spend, impressions, clicks, same as Campaign Manager.
 9. Disconnect: confirm dialog, then show promotions paused, account removed from the app.
 Captions to show: "Created paused. Spends only after the owner turns it on. Owner can pause or disconnect at any time."
