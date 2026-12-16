@@ -4,7 +4,7 @@
 // ("I" voice, what is safe, one next step, no dashes), through lib/errors.ts `friendlyError`.
 import { friendlyError } from "@/lib/errors"
 
-export type ProviderKind = "expired" | "permission" | "busy" | "other"
+export type ProviderKind = "expired" | "permission" | "busy" | "billing" | "other"
 
 const HOSTS: [RegExp, string][] = [
   [/(^|\.)instagram\.com$/, "Instagram"],
@@ -25,6 +25,7 @@ export function platformOfUrl(url: string): string {
 export function kindOf(status: number, raw: string): ProviderKind {
   const r = raw.toLowerCase()
   if (status === 401 || /\(#?190[)/]|\(#102[)/]|code["\s:]+190\b|invalid[_ ](access[_ ])?token|token (has )?expired|expired[_ ]token|session has (expired|been invalidated)|revoked_access_token|invalid_grant|has not authorized application/.test(r)) return "expired"
+  if (/no payment method|\/1359188\)|payment method/.test(r)) return "billing"
   if (status === 429 || /rate limit|too many|throttl|\(#(4|17|32|613)\)/.test(r)) return "busy"
   if (status === 403 || /permission|not authorized|access_denied|\(#(10|200)\)|insufficient/.test(r)) return "permission"
   return "other"
@@ -34,6 +35,7 @@ export function kindOf(status: number, raw: string): ProviderKind {
 export function providerSentence(platform: string, kind: ProviderKind): string {
   if (kind === "expired") return `My access to ${platform} ran out. Reconnect ${platform} and I’ll pick up where I left off.`
   if (kind === "permission") return `${platform} didn’t let me do that with the access I have. Reconnect ${platform} and allow everything it asks for.`
+  if (kind === "billing") return `${platform} needs a payment method on that ad account first. Add one in Meta’s Billing and payments, then ask me to build it again. Nothing spends until you turn it on.`
   if (kind === "busy") return `${platform} asked me to slow down. Nothing was lost. I’ll try again shortly.`
   return `${platform} didn’t accept that just now. Nothing changed. Try again in a minute.`
 }
