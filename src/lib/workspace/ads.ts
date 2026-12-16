@@ -1,6 +1,7 @@
 // Ads: real results from the owner's connected Meta and Google Ads accounts (only campaigns I
 // built on Meta; the whole account on Google), the monthly limit they set, the campaigns and the
 // changes I made. No forecasts: "what if" numbers would be made up.
+import { linkedinAdsOn } from "@/lib/linkedin-ads/api"
 import { checkQuota } from "@/lib/quotas"
 import type { User } from "@prisma/client"
 import { getAgentSettings } from "@/lib/agent/settings"
@@ -39,6 +40,8 @@ export type WatchedAd = { page: string; text: string; days: number | null; url: 
 export type AdsData = {
   metaConnected: boolean
   googleConnected: boolean
+  /** LINKEDIN_ADS flag (plus client keys): the LinkedIn tab shows only when this is true. */
+  linkedinOn?: boolean
   /** "Where should I run your ads?" (settings adsPlatforms): only the chosen platform's connect card shows. */
   adsChoice?: import("@/lib/needs-rules").AdsChoice | null
   /** Ad accounts the plan covers in total, Google or Meta (lib/ad-accounts.ts); null = no limit (founder accounts). */
@@ -213,6 +216,7 @@ export async function getAdsData(user: User): Promise<AdsData> {
     planInputs: { b2b: !!plan?.business?.b2b, local: plan?.business?.local ?? true, currency: cur },
     watching, beatIt: (plan?.competitors?.gaps ?? []).slice(0, 3), sevenDays, fetchFailed, tired,
     metaConnected: !!access,
+    linkedinOn: linkedinAdsOn(),
     googleConnected: !!gacc?.customerId,
     adsChoice: settings.adsPlatforms?.choice ?? null,
     adAllowed: await import("@/lib/ad-accounts").then((m) => m.adAccountAllowance(user)).then((n) => (Number.isFinite(n) ? n : null)).catch(() => 1),

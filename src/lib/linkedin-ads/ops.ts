@@ -15,6 +15,8 @@ import { dailyFromMonthly, monthlyFromDaily } from "@/lib/gads/rules"
 import { metaMonthlyCommitment } from "@/lib/metaads/plan"
 import { getGadsAccount } from "@/lib/gads/store"
 import { promotablePosts } from "@/lib/promote/posts"
+import { typeaheadPath } from "./targeting"
+import { resolveLiTargeting, hasTargeting, type LiTargetInput } from "./resolve"
 import { hasAdsScopes, idOf, liCall, linkedinAdsOn, liPromoRequests, liStatusPatch, LI_ADS_SCOPES } from "./api"
 
 const ACC = "li_ads_account"
@@ -111,7 +113,7 @@ async function allowanceOk(user: User, accountId: string): Promise<string | null
 export type LiResult = { ok: true; said: string } | { ok: false; error: string; status?: number }
 
 /** Build a Sponsored Content campaign from a company Page post, PAUSED. */
-export async function promoteOnLinkedIn(user: User, o: { socialPostId: string; accountId: string; daily: number; days: number; notPolitical: boolean }): Promise<LiResult> {
+export async function promoteOnLinkedIn(user: User, o: { socialPostId: string; accountId: string; daily: number; days: number; notPolitical: boolean; targeting?: LiTargetInput }): Promise<LiResult> {
   const a = await getLiAds(user.id)
   if (!liAdsUsable(a) || !a) return { ok: false, error: "LinkedIn Ads aren’t connected.", status: 409 }
   const acct = a.accounts.find((x) => x.id === a.pick)
@@ -134,11 +136,16 @@ export async function promoteOnLinkedIn(user: User, o: { socialPostId: string; a
   if (!q.allowed) return { ok: false, error: q.message ?? "Out of ad changes for today.", status: 429 }
 
   const token = decryptSecret(a.tokenEnc)
-  const geo = await liCall(token, `adTargetingEntities?q=typeahead&facet=${encodeURIComponent("urn:li:adTargetingFacet:locations")}&query=${encodeURIComponent(user.city)}`).catch(() => null)
-  const geoUrns = ((geo?.data.elements as { urn?: string }[] | undefined) ?? []).map((e) => e.urn).filter((u): u is string => !!u).slice(0, 1)
+  const tgt = await resolveLiTargeting(token, o.targeting ?? {})
+  if (!tgt.ok) return { ok: false, error: tgt.error, status: 409 }
+  let geoUrns = tgt.spec.geoUrns
+  if (!geoUrns.length) {
+    const geo = await liCall(token, typeaheadPath("locations", user.city)).catch(() => null)
+    geoUrns = ((geo?.data.elements as { urn?: string }[] | undefined) ?? []).map((e) => e.urn).filter((u): u is string => !!u).slice(0, 1)
+  }
   const name = `${(user.businessName ?? "Agent Winnie").slice(0, 50)} · promoted post · ${new Date().toISOString().slice(0, 10)}`
   let req: ReturnType<typeof liPromoRequests>
-  try { req = liPromoRequests({ adAccountId: acct.id, currency: acct.currency, name, orgUrn, postUrn: pick.externalId, dailyBudget: daily, days: o.days, geoUrns, notPolitical: o.notPolitical, startMs: Date.now() }) } catch (err) { return { ok: false, error: err instanceof Error ? err.message : "That post can’t be promoted.", status: 409 } }
+  try { req = liPromoRequests({ adAccountId: acct.id, currency: acct.currency, name, orgUrn, postUrn: pick.externalId, dailyBudget: daily, days: o.days, geoUrns, notPolitical: o.notPolitical, startMs: Date.now(), ...(hasTargeting(o.targeting) ? { targeting: (({ geoUrns: _g, ...rest }) => rest)(tgt.spec) } : {}) }) } catch (err) { return { ok: false, error: err instanceof Error ? err.message : "That post can’t be promoted.", status: 409 } }
   const row = await db.mockActivity.create({ data: { userId: user.id, type: CAMP, title: `Promoted LinkedIn post: ${name}`.slice(0, 190), metadata: { status: "paused", name, adAccountId: acct.id, currency: acct.currency, daily, days: o.days, postUrn: pick.externalId, socialPostId: pick.socialPostId, createdAt: new Date().toISOString() } as object } })
   const p: LiPromo = { id: row.id, status: "paused", name, adAccountId: acct.id, currency: acct.currency, daily, days: o.days, postUrn: pick.externalId, socialPostId: pick.socialPostId, createdAt: new Date().toISOString() }
   try {
