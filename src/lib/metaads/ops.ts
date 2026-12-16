@@ -126,8 +126,15 @@ export async function setLive(userId: string, id: string, on: boolean): Promise<
   const token = decToken(access)
   const status = on ? "ACTIVE" : "PAUSED"
   // Turn on: ads, then ad set, then campaign. Pause: the campaign stops everything under it.
-  const ids = on ? [...(c.built.ads ?? []).map((a) => a.adId), c.built.adSetId, c.built.campaignId] : [c.built.campaignId]
   try {
+    // The ads under the ad set come from Meta itself, so a missing stored ad id can't block turning on.
+    let adIds = (c.built.ads ?? []).map((a) => a.adId).filter((x): x is string => !!x)
+    if (on) {
+      const listed = await graph<{ data?: { id: string }[] }>(`${c.built.adSetId}/ads`, token, { params: { fields: "id", limit: "50" } }).catch(() => null)
+      if (listed?.data?.length) adIds = listed.data.map((a) => a.id)
+      else if ((c.built.ads ?? []).some((a) => !a.adId)) console.error("[metaads] setLive: stored ad without an id", c.id)
+    }
+    const ids = (on ? [...adIds, c.built.adSetId, c.built.campaignId] : [c.built.campaignId]).filter((x): x is string => !!x)
     for (const oid of ids) {
       await setStatus(token, oid, status)
       tallyUsage(userId, "ads_op")
