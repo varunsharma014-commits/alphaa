@@ -39,6 +39,10 @@ import { reviewAlerts } from "@/lib/local/review-alerts"
 import { getLocationInfo } from "@/lib/gmb"
 import { scanMentions, mentionLine } from "@/lib/social/listen"
 import { communityLine, weeklyCommunity } from "@/lib/social/community"
+import { latestMentions } from "@/lib/backlinks/mentions"
+import { cachedCheck, type ListingsResult } from "@/lib/checks/run"
+import { listTestimonials } from "@/lib/reputation/testimonials"
+import { reputationNotes } from "@/lib/reputation/notes"
 
 const anthropic = claudeFor("week-run")
 
@@ -307,6 +311,11 @@ async function runWeek(userId: string, id: string, run: WeekRun, opts: { draftOn
       if (cl && user.businessName) run.notes.push(cl)
     } catch (e) { console.error("[week] listening", e instanceof Error ? e.message : e) }
   }
+  // Reputation and off-site: what my stored checks already show (no new search): duplicate listings, pages that name you without a link, quotes waiting for a customer's OK.
+  try {
+    const [listings, mentions, quotes] = await Promise.all([cachedCheck<ListingsResult>(userId, "listings", 30 * DAY), latestMentions(userId), listTestimonials(userId, 60)])
+    run.notes.push(...reputationNotes({ duplicates: listings?.data.duplicates ?? [], mentions: mentions && Date.now() - new Date(mentions.at).getTime() < 45 * DAY ? mentions.unlinked.length : 0, quotes }))
+  } catch (e) { console.error("[week] reputation notes", e instanceof Error ? e.message : e) }
   // Google posts are Pro and up (2026-11-26): only nudge Pro users to connect.
   if (!google && growth) run.notes.push("Connect your Google listing and I’ll add 4 Google posts every week, so you show up when people nearby search for what you do.")
   if (!growth) run.notes.push("Want me to post on your social media and Google listing, reply to your reviews and email your past customers too? That’s the Pro plan.")

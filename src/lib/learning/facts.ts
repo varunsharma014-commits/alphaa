@@ -8,6 +8,8 @@ import { db } from "@/lib/db"
 import { claudeFor } from "@/lib/claude"
 import { getAgentSettings, saveAgentSettings } from "@/lib/agent/settings"
 import { readSiteFacts, siteFactsText } from "@/lib/site-facts"
+import { listTestimonials } from "@/lib/reputation/testimonials"
+import { testimonialsBlock } from "@/lib/reputation/testimonials-rules"
 import { EMPTY_STORE, FACT_KINDS, bracketFills, factsBlock, factsNumbersText, kindOf, upsertFact, verifiedSiteFacts, type Fact, type FactInput, type FactKind, type FactStore } from "./facts-rules"
 
 const anthropic = claudeFor("facts")
@@ -53,7 +55,10 @@ export async function primeFacts(userId: string | null | undefined): Promise<str
   if (hit && Date.now() - hit.at < TTL) return hit.block
   try {
     const store = await getFactStore(userId)
-    const block = factsBlock(store)
+    // Customer quotes saved with the customer's OK are the only customer words a writer may quote.
+    const quotes = testimonialsBlock(await listTestimonials(userId, 40).catch(() => []))
+    const base = factsBlock(store)
+    const block = base ? `${base}\n\n${quotes}` : quotes
     if (cache.size > 2000) cache.clear()
     cache.set(userId, { at: Date.now(), block, numbers: factsNumbersText(store) })
     return block

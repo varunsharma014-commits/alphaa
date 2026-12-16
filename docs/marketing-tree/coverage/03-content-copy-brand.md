@@ -219,3 +219,12 @@ Statuses: DONE = real logic or specific prompt plus a check; PARTIAL = some micr
 | Freshness (dateModified, changelog) | MISSING | `connector/publish.ts` still sets dateModified = publish time | not attempted |
 
 Tests: `scripts/test-tree-a.ts`; regression: test-content-grade, test-guardrails, test-onpage, test-schema-validate, test-content-pipeline all pass.
+
+## Build status 2026-12-16
+
+Content freshness built (no schema change):
+- `lib/connector/freshness.ts` (pure): content hash of the readable words, `freshness()` (datePublished = first publish, never invented; dateModified moves only when the words changed), `withUpdatedNote()` puts one visible "Updated <date>: <note>" line on top and a small "Changes to this page" list once there is more than one entry.
+- `connector/publish.ts`: new posts store `firstPublishedAt` and the hash on the site_change row. `updateContentOnSite` reads the page history, bumps dateModified and adds the line only on a real change, and re-emits Article JSON-LD (WordPress path) with the original datePublished. Refresh and link-fix drafts pass a short `changeNote`.
+- Tests: `scripts/test-freshness.ts`; test-schema-validate and test-content-pipeline still pass.
+
+Not done: Webflow/Shopify/Wix update paths get the visible line and changelog but no re-emitted JSON-LD (those connectors take html only). `scripts/test-refresh-local.ts` needs a local database and was not run.

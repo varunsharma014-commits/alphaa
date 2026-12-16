@@ -23,6 +23,8 @@ export const ITEM_KINDS = ["social", "google", "blog", "review", "email"] as con
 export type ItemKind = (typeof ITEM_KINDS)[number]
 export const SOCIAL_HELP = ["mentions", "creator_brief", "check_disclosure", "community", "community_answer"] as const
 export const RULE_LISTS = ["banned_word", "always_say", "hashtag"] as const
+export const REPUTATION_TOPICS = ["testimonials", "link_requests", "pr_kit"] as const
+export const PR_KITS = ["press_release", "partner_pitch", "referral_ask", "webinar_plan", "testimonial_ask", "crisis_reply"] as const
 export const MEMORY_KINDS = ["fact", "preference"] as const
 
 /** Pages and threads the chat can open (existing topic chips and workspace pages only). */
@@ -66,6 +68,13 @@ export const INPUT = {
   brand_rule: z.object({ op: z.enum(["add", "remove"]), list: z.enum(RULE_LISTS), value: z.string().min(1).max(200) }),
   remember: z.object({ kind: z.enum(MEMORY_KINDS), text: z.string().min(4).max(300), replaces: z.string().max(40).nullish() }),
   open_page: z.object({ page: z.enum(Object.keys(PAGES) as [PageKey, ...PageKey[]]).nullish(), thread: z.enum(THREADS).nullish() }),
+  reputation: z.object({
+    topic: z.enum(REPUTATION_TOPICS),
+    /** pr_kit only: which kit. */
+    kit: z.enum(PR_KITS).nullish(),
+    /** pr_kit only: the news in the owner's words, a partner's name, or a webinar topic. */
+    detail: z.string().max(300).nullish(),
+  }),
   ask_ais: z.object({ question: z.string().min(8).max(200) }),
   social_help: z.object({
     what: z.enum(SOCIAL_HELP),
@@ -135,6 +144,12 @@ export const TOOL_DEFS: ToolDef[] = [
     input_schema: obj({ page: { type: ["string", "null"], enum: [...Object.keys(PAGES), null] }, thread: { type: ["string", "null"], enum: [...THREADS, null] } }, []),
   },
   {
+    name: "reputation",
+    description:
+      "Reputation and off-site help, read-only. topic 'testimonials': the customer quotes the owner has saved, with the customer's consent state; only quotes marked consented may be used in copy or ads, and they are quoted word for word. 'link_requests': pages that name the business without linking to its site (from my last search) with a polite request draft for the owner to send. 'pr_kit': a plain-text kit built only from facts I hold (kit: press_release, partner_pitch, referral_ask, webinar_plan, testimonial_ask, crisis_reply; detail: the news, partner or webinar topic in the owner's words). I never send any of it; the owner does. Never invent a quote, review or fact.",
+    input_schema: obj({ topic: { type: "string", enum: [...REPUTATION_TOPICS] }, kit: { type: ["string", "null"], enum: [...PR_KITS, null] }, detail: { type: ["string", "null"], description: "Owner's words for the kit." } }, ["topic"]),
+  },
+  {
     name: "ask_ais",
     description: "Offer a button that asks ChatGPT, Gemini, Claude and Perplexity one customer question right now and shows who they name. Use when the owner wants a live check.",
     input_schema: obj({ question: { type: "string", description: "The question a customer would ask, 8 to 200 characters." } }, ["question"]),
@@ -178,6 +193,7 @@ export function gate(name: ToolName, input: unknown, who: Who): string | null {
     if (i.topic === "ads" && !p.growth) return "Ads come with the Growth plan."
     if (i.topic === "reviews" && !p.pro) return `Review replies ${PRO_MANY}`
   }
+  if (name === "reputation" && !p.paid) return "Reputation help comes with every paid plan."
   if (name === "write_draft") {
     if (!p.paid) return "Writing comes with every paid plan."
     if (i.kind === "email" && !p.pro) return `Email to your customers ${PRO}`

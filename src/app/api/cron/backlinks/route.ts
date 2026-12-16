@@ -6,6 +6,7 @@ import { db } from "@/lib/db"
 import { activeUsers, authorized } from "@/lib/cron/users"
 import { asUser } from "@/lib/usage"
 import { refreshBacklinks } from "@/lib/backlinks/run"
+import { refreshMentions } from "@/lib/backlinks/mentions"
 import { refreshKeywordData } from "@/lib/keywords/view"
 
 // Monthly SEO data (1st 10:00 UTC, re-hit hourly until the 3rd ends by lib/cron-scheduler.ts):
@@ -35,6 +36,9 @@ export async function GET(req: Request) {
         const key = b.snapshot ? "done" : b.skipped ?? "skipped"
         tally[key] = (tally[key] ?? 0) + 1
         if (b.skipped === "plan") continue
+        // Pages that name the brand without a link (standard/queued search, never live in a cron).
+        const m = await refreshMentions(user, "cron").catch((err) => { console.error(`[cron/backlinks] mentions ${u.id}`, err instanceof Error ? err.message : err); return null })
+        if (m?.snapshot) tally.mentions = (tally.mentions ?? 0) + 1
         const k = await refreshKeywordData(user).catch((err) => { console.error(`[cron/backlinks] keywords ${u.id}`, err instanceof Error ? err.message : err); return null })
         if (k) tally.keywords = (tally.keywords ?? 0) + 1
       }

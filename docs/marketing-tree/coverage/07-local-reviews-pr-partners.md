@@ -191,3 +191,17 @@ Tests: `scripts/test-marketing-checks.ts`.
 - `lib/local/review-alerts.ts` DONE (module): new low review alert, unanswered alert, who to ask next (neutral ask, 90 day gap). Not yet called from the review fetch.
 - `lib/pr/kit.ts` DONE (module): press release, partner pitch, referral ask, webinar plan, testimonial permission ask, crisis reply. Facts only; missing facts become owner to-dos; Winnie sends nothing.
 Not reached: wiring any of these into the weekly run or the UI, testimonial store, backlink mention search, duplicate listing watch in `nap.ts`. HUMAN: sending kits, replying publicly, legal check on a crisis, consent for recordings.
+
+## Build status 2026-12-16
+
+Built (branch gaps/local, no schema change; data lives in MockActivity):
+- Testimonial store: `lib/reputation/testimonials-rules.ts` (pure) + `testimonials.ts` (type "testimonial"). Quote, source, date, consent (granted / asked / none), withdrawn flag. Writers see ONLY consented, non-withdrawn quotes through `primeFacts` (`learning/facts.ts`), and the block tells them not to invent others. `unstoredQuotes` catches a quote that is not in the store. API: `/api/workspace/testimonials` (GET, POST save, POST consent).
+- Unlinked brand mentions: `lib/backlinks/mentions(-rules).ts`. DataForSEO search in Standard mode from the monthly backlinks cron, Live only when the owner asks. Checks each page for a link to the site and drafts a polite link request. The owner sends it; Winnie never emails a site.
+- Duplicate listing watch: `duplicateWatch` in `checks/nap.ts`, run inside the listings check (`ListingsResult.duplicates`). Flags a directory listed twice, another spelling of the name, another phone, another address.
+- Wiring: weekly run notes (`reputation/notes.ts` in `agent/week.ts`), cron route `/api/cron/backlinks`, chat tool `reputation` (topics testimonials, link_requests, pr_kit; kits from `pr/kit.ts`), read-only, paid plans, drafts only.
+- Tests: `scripts/test-reputation.ts`.
+
+Not built / flagged:
+- No dashboard or Briefing card UI for testimonials, link requests or the PR kits yet; they show in chat and the weekly notes only.
+- Saving a testimonial is an API call, not a chat tool (chat never writes without a confirm tap).
+- Owner-triggered Live mention refresh has no route or button yet (the function supports it).

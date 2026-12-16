@@ -5,7 +5,7 @@ import { getAgentSettings } from "@/lib/agent/settings"
 import { getLocationInfo } from "@/lib/gmb"
 import { checkSecurity, type SecurityCheck } from "./security"
 import { checkProfiles, findProfileUrls, missingNetworks, networkOf, type ProfileFinding, type ProfileNetwork } from "./profiles"
-import { checkNap, napSummary, type NapFinding } from "./nap"
+import { checkNap, napSummary, duplicateWatch, type NapFinding, type DuplicateFlag } from "./nap"
 import { outsideReviews, reviewSites, type OutsideReview } from "./reviews-elsewhere"
 import { bingSummary, decryptSecret } from "./bing-webmaster"
 import { ownerRequest } from "@/lib/usage"
@@ -14,7 +14,7 @@ import { qualifyingQuestions } from "@/lib/leads/handling"
 
 export type CheckKind = "security" | "profiles" | "listings" | "bing" | "cro"
 export type ProfilesResult = { findings: ProfileFinding[]; missing: ProfileNetwork[] }
-export type ListingsResult = { nap: NapFinding[]; summary: ReturnType<typeof napSummary>; reviews: OutsideReview[] }
+export type ListingsResult = { nap: NapFinding[]; summary: ReturnType<typeof napSummary>; reviews: OutsideReview[]; duplicates?: DuplicateFlag[] }
 export type CroResult = { issues: PageIssue[]; questions: string[]; at: string }
 export type BingResult = Exclude<Awaited<ReturnType<typeof bingSummary>>, { error: string }> | { error: string }
 
@@ -71,7 +71,10 @@ export async function runCheck(userId: string, kind: CheckKind): Promise<unknown
       urls.length ? checkNap(urls, facts) : Promise.resolve([]),
       outsideReviews(urls, facts.name, { user: ratingUser, googleConnected: !!loc, waitMs }),
     ])
-    const r: ListingsResult = { nap, summary: napSummary(nap), reviews }
+    const duplicates = duplicateWatch(nap, facts)
+    const summary = napSummary(nap)
+    summary.lines.push(...duplicates.map((d) => d.text))
+    const r: ListingsResult = { nap, summary, reviews, duplicates }
     await save(userId, kind, `Checked your details on ${nap.length} listings`, r)
     return r
   }

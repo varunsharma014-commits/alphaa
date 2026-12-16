@@ -24,7 +24,11 @@ import { checkQuota } from "@/lib/quotas"
 import { once } from "@/lib/draft-dedupe"
 import { ctxActor } from "@/lib/usage"
 import type { Deps, GoKind, ItemState, WaitingItem, Written } from "./exec"
-import type { NumberTopic } from "./tools"
+import type { NumberTopic, ToolInput } from "./tools"
+import { listTestimonials } from "@/lib/reputation/testimonials"
+import { citeLine, usable } from "@/lib/reputation/testimonials-rules"
+import { latestMentions, requestsFor } from "@/lib/backlinks/mentions"
+import { pressRelease, partnerPitch, referralAsk, webinarPlan, testimonialAsk, crisisReply, type Kit, type KitFacts } from "@/lib/pr/kit"
 
 const DAY = 86_400_000
 const clip = (s: string, n: number) => (s.length > n ? `${s.slice(0, n).trimEnd()}…` : s)
@@ -242,10 +246,42 @@ async function social(user: User, i: import("./tools").ToolInput<"social_help">)
   return { data: { draft: a.draft, todo: a.todo }, blocks: [{ kind: "doc", title: "Answer for the group", meta: "draft · you post it", text: a.draft }, copy(a.draft)] }
 }
 
+async function reputation(user: User, i: ToolInput<"reputation">): Promise<{ data: unknown; blocks: Block[] }> {
+  if (i.topic === "testimonials") {
+    const all = await listTestimonials(user.id, 50)
+    const ok = usable(all)
+    return {
+      data: { saved: all.length, usable: ok.map((t) => ({ id: t.id, quote: t.quote, line: citeLine(t) })), waiting_for_consent: all.filter((t) => t.consent !== "granted" && !t.withdrawn).map((t) => ({ id: t.id, consent: t.consent, quote: clip(t.quote, 160) })) },
+      blocks: ok.length ? [{ kind: "receipt", title: "Customer quotes I can use", sub: `${ok.length} with the customer’s OK`, items: ok.slice(0, 6).map((t) => clip(citeLine(t), 140)) }] : [],
+    }
+  }
+  if (i.topic === "link_requests") {
+    const snap = await latestMentions(user.id)
+    if (!snap) return { data: { note: "I haven’t searched for mentions yet. It runs monthly." }, blocks: [] }
+    const reqs = requestsFor(user, snap)
+    return {
+      data: { searched: snap.at.slice(0, 10), pages_checked: snap.checked, unlinked: snap.unlinked.length, requests: reqs.map((r) => ({ page: r.mention.url, subject: r.subject, body: r.body, todo: r.todo })), notes: snap.notes },
+      blocks: reqs.slice(0, 3).map((r) => ({ kind: "doc" as const, title: `Link request: ${r.mention.host}`, meta: "draft · you send it, I never email a site", text: r.body })),
+    }
+  }
+  const f: KitFacts = { business: user.businessName ?? "our business", owner: user.fullName, city: user.city, website: user.websiteUrl, news: i.kit === "press_release" ? i.detail : null }
+  const kit: Kit | null =
+    i.kit === "press_release" ? pressRelease(f)
+    : i.kit === "partner_pitch" ? partnerPitch(f, i.detail?.trim() || "[partner]")
+    : i.kit === "referral_ask" ? referralAsk(f)
+    : i.kit === "webinar_plan" ? webinarPlan(f, i.detail?.trim() || "[topic]")
+    : i.kit === "testimonial_ask" ? testimonialAsk(f)
+    : i.kit === "crisis_reply" ? crisisReply(f)
+    : null
+  if (!kit) return { data: { error: "Say which kit: press_release, partner_pitch, referral_ask, webinar_plan, testimonial_ask or crisis_reply." }, blocks: [] }
+  return { data: { title: kit.title, todo: kit.todo }, blocks: [{ kind: "doc", title: kit.title, meta: "draft · you send it, I never do", text: kit.body }] }
+}
+
 export function realDeps(user: User): Deps {
   return {
     social: (i) => social(user, i),
     numbers: (topic) => numbers(user, topic),
+    reputation: (i) => reputation(user, i),
     waiting: () => waiting(user),
     write: (kind, topic) => write(user, kind, topic),
     item: (kind, id) => item(user, kind, id),
