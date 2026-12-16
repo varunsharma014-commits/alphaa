@@ -18,7 +18,7 @@ We do NOT: create ads for anyone who didn't connect their own ad account, manage
    **Standard tier is not a button in the portal: it is requested by a support ticket** (LinkedIn Developer Support → "Advertising API" → ask for the Standard tier upgrade, with the app's client id, the use case below, a short screen recording of the flow in Development tier and the test steps). Until that ticket is approved the app only works for the few ad accounts allowed in Development tier, so customers can't use it.
 2. Scopes we request: `r_ads` (read ad accounts and campaigns), `rw_ads` (create and change campaigns, campaign groups and creatives), `r_ads_reporting` (results for the owner's report).
 3. Separate app: LinkedIn requires the **Community Management API** (company Pages) to be the **only** product on its app. A rejected Community Management application can't be re-reviewed or appealed on the same app: it needs a new app, a business email on the company domain and Page verification by a super admin (`docs/linkedin-standard-tier-screencast.md`). So the Advertising API goes on the main app (`LINKEDIN_CLIENT_ID`), or on a third app. The code reads `LINKEDIN_ADS_CLIENT_ID` / `LINKEDIN_ADS_CLIENT_SECRET` first and falls back to `LINKEDIN_CLIENT_ID` / `LINKEDIN_CLIENT_SECRET`.
-4. Redirect URL to add on that app (Auth tab): `https://alphaa.app/api/linkedin-ads/callback`.
+4. Redirect URL to add on that app (Auth tab): `https://agentwinnie.ai/api/linkedin-ads/callback`.
 
 ## Use-case text (paste into the application)
 
@@ -27,8 +27,8 @@ We do NOT: create ads for anyone who didn't connect their own ad account, manage
 ## Steps for Varun
 
 1. developer.linkedin.com → My apps → open the main Alphaa app (not the Pages app).
-2. Products → **Advertising API** → Request access. Fill the form with the use-case text above; company 9629033 Canada INC; website alphaa.app; privacy policy alphaa.app/privacy; terms alphaa.app/terms.
-3. Auth → add redirect URL `https://alphaa.app/api/linkedin-ads/callback`. Confirm `r_ads`, `rw_ads`, `r_ads_reporting` appear under OAuth scopes once access is granted.
+2. Products → **Advertising API** → Request access. Fill the form with the use-case text above; company 9629033 Canada INC; website agentwinnie.ai; privacy policy agentwinnie.ai/privacy; terms agentwinnie.ai/terms.
+3. Auth → add redirect URL `https://agentwinnie.ai/api/linkedin-ads/callback`. Confirm `r_ads`, `rw_ads`, `r_ads_reporting` appear under OAuth scopes once access is granted.
 4. While in Development tier: create a LinkedIn **test ad account** (Campaign Manager → create account; the app's admins can use it) to verify the first build. Make sure your LinkedIn member has a role on the ad account (CAMPAIGN_MANAGER or ACCOUNT_MANAGER) and is ADMINISTRATOR (or DIRECT_SPONSORED_CONTENT_POSTER) on the company Page.
 5. When granted, set on Railway (service `alphaa`): `LINKEDIN_ADS=1` (+ `LINKEDIN_ADS_CLIENT_ID` / `LINKEDIN_ADS_CLIENT_SECRET` if it's a separate app). Optional `LINKEDIN_ADS_VERSION` (default `202611`).
 6. Company Page posts must be connectable first: Community Management API approved on the Pages app and `LINKEDIN_PAGES_CLIENT_ID` / `LINKEDIN_PAGES_CLIENT_SECRET` set (provider `linkedin_pages`). **Not `LINKEDIN_ORG_SCOPES`**: that is the retired single-app path and stays unset. A promotion needs a Page post URN, and the ranking needs Page post stats.
