@@ -205,3 +205,8 @@ Not built / flagged:
 - No dashboard or Briefing card UI for testimonials, link requests or the PR kits yet; they show in chat and the weekly notes only.
 - Saving a testimonial is an API call, not a chat tool (chat never writes without a confirm tap).
 - Owner-triggered Live mention refresh has no route or button yet (the function supports it).
+
+Screens added (gaps/screens):
+- Customer quotes: `components/workspace/TestimonialsPanel.tsx` on `/dashboard/reviews` (list with consent state, source and date; add a quote; "They said yes"; Withdraw). Uses `/api/workspace/testimonials`.
+- Link requests: `components/workspace/MentionsPanel.tsx` under `/dashboard/research?tab=links` (pages naming you without a link, drafted request with Copy, last searched, "Search again"). New route `/api/workspace/mentions` (GET stored; POST runs the Live mention search for the signed-in user, paid plans, once per 24 hours from the stored search time). View logic in `lib/backlinks/mentions-view.ts`, tests in `scripts/test-mentions-view.ts`.
+- Still not built: PR kit screen and a Briefing card.

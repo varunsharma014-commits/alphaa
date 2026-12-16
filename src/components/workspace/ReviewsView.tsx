@@ -6,6 +6,7 @@ import { useRouter } from "next/navigation"
 import { toast } from "@/lib/workspace/events"
 import { Button, EmptyState, Glyph, PageHeader, Pill, PlanGate, SectionHeader, StatRow, StatTile, TextArea, When } from "./ui"
 import { GoogleListingConnect } from "./GoogleListingConnect"
+import { TestimonialsPanel } from "./TestimonialsPanel"
 import { NeedConnection } from "./NeedConnection"
 import type { Need } from "@/lib/needs-rules"
 import { DraftFeedback } from "./learning/DraftFeedback"
@@ -151,12 +152,15 @@ export function ReviewsView({ data, action }: { data: ReviewsData; action?: Reac
 
   if (!data.connected && !(need && data.canReply && data.reviews.some((r) => !r.reply))) {
     return (
-      <GoogleListingConnect
-        kind="review"
-        title="Reviews"
-        sub="Connect your Google listing and every review lands here, with a reply ready for each one."
-        what={["Every new review, brought in daily", "A warm reply ready for each one", "Your rating and replies, tracked"]}
-      />
+      <>
+        <GoogleListingConnect
+          kind="review"
+          title="Reviews"
+          sub="Connect your Google listing and every review lands here, with a reply ready for each one."
+          what={["Every new review, brought in daily", "A warm reply ready for each one", "Your rating and replies, tracked"]}
+        />
+        <TestimonialsPanel />
+      </>
     )
   }
 
@@ -221,6 +225,7 @@ export function ReviewsView({ data, action }: { data: ReviewsData; action?: Reac
       {/* Reviews as content + the review request kit (lib/learning). Pro and up; each hides itself otherwise. */}
       {data.canReply && <ReviewContent />}
       {data.canReply && <ReviewAsk />}
+      <TestimonialsPanel />
     </>
   )
 }

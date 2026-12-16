@@ -16,6 +16,7 @@ import { ReadySheet, type ReadySource } from "./ReadySheet"
 import { TopicPlan } from "./TopicPlan"
 import { KeywordsPanel } from "./KeywordsPanel"
 import { BacklinksPanel } from "./BacklinksPanel"
+import { MentionsPanel } from "./MentionsPanel"
 import { TrendingPanel } from "./TrendingPanel"
 import { CompetitorPaidPanel } from "./CompetitorPaidPanel"
 import type { WorkingCard } from "@/lib/workspace/research"
@@ -260,7 +261,7 @@ export function ResearchView({ data }: { data: ResearchData }) {
         </>
       )}
       {tab === "keywords" && <KeywordsPanel autopilot={data.autopilot} siteConnected={data.siteConnected} />}
-      {tab === "links" && <BacklinksPanel />}
+      {tab === "links" && <><BacklinksPanel /><div className="ax-kw-top"><MentionsPanel /></div></>}
 
       {tab === "competitors" && (
         <>

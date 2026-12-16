@@ -12,6 +12,7 @@ import { ActButton, Button, ChannelMark, ConnectionRow, EmptyState, Glyph, Issue
 import { SiteUpkeep } from "./SiteUpkeep"
 import { SiteVitals } from "./SiteVitals"
 import { HomePageCheck } from "./HomePageCheck"
+import { OwnerNumbers } from "./OwnerNumbers"
 import "./p3.css"
 
 // Tracking & Setup, two tabs. Connections (owner decision 2026-11-29, one card at a time, never a
@@ -23,7 +24,7 @@ import "./p3.css"
 // pages losing Google traffic, speed for real visitors and structured data. /dashboard/audit and
 // /dashboard/speed redirect here (?tab=health).
 
-type Tab = "conn" | "health"
+type Tab = "conn" | "health" | "numbers"
 const HEALTH_HASHES = ["#health", "#vitals", "#structured-data", "#links", "#refresh"]
 
 function logoFor(key: string): ReactNode {
@@ -38,14 +39,14 @@ function logoFor(key: string): ReactNode {
 
 export function TrackingView({ data, health, upkeep, vitals, initialTab }: { data: TrackingData; health?: SiteHealth | null; upkeep?: Upkeep | null; vitals?: VitalsData | null; initialTab?: string | null }) {
   const { node, open } = useInspector()
-  const [tab, setTabState] = useState<Tab>(initialTab === "health" ? "health" : "conn")
+  const [tab, setTabState] = useState<Tab>(initialTab === "health" ? "health" : initialTab === "numbers" ? "numbers" : "conn")
   const [checking, setChecking] = useState(false)
   const setTab = (k: Tab) => {
     setTabState(k)
     try {
       const url = new URL(window.location.href)
       if (k === "conn") url.searchParams.delete("tab")
-      else url.searchParams.set("tab", "health")
+      else url.searchParams.set("tab", k)
       window.history.replaceState(window.history.state, "", `${url.pathname}${url.search}${url.hash}`)
     } catch { /* URL sync is a convenience */ }
   }
@@ -98,7 +99,7 @@ export function TrackingView({ data, health, upkeep, vitals, initialTab }: { dat
         title="Tracking & Setup"
         sub="Each connection lets me do more of the work for you, and the results land in your Briefing. Site health is my weekly check of your website."
         pill={<Pill tone={data.needs ? "warn" : "ok"} dot>{data.needs ? `${data.needs} ready to go once connected` : ok.length ? `${ok.length} connected` : "Ready when you are"}</Pill>}
-        tabs={<Tabs<Tab> label="Tracking sections" value={tab} onChange={setTab} tabs={[{ key: "conn", label: "Connections", count: data.needs || undefined }, { key: "health", label: "Site health" }]} />}
+        tabs={<Tabs<Tab> label="Tracking sections" value={tab} onChange={setTab} tabs={[{ key: "conn", label: "Connections", count: data.needs || undefined }, { key: "health", label: "Site health" }, { key: "numbers", label: "Your numbers" }]} />}
       />
 
       {tab === "conn" && (
@@ -244,6 +245,7 @@ export function TrackingView({ data, health, upkeep, vitals, initialTab }: { dat
           {vitals && <SiteVitals data={vitals} />}
         </div>
       )}
+      {tab === "numbers" && <OwnerNumbers />}
       {node}
     </>
   )

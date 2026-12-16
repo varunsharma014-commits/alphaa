@@ -15,13 +15,16 @@ import { requireCan } from "@/lib/team/actor"
 // Nothing is estimated: a missing number comes back as what I need.
 const num = (max: number, min = 0) => z.number().min(min).max(max).nullable().optional()
 const body = z.discriminatedUnion("op", [
-  z.object({ op: z.literal("save"), monthlyRevenue: num(10_000_000, 1), monthlyChurnPct: num(100, 0.1), newCustomers30: num(1_000_000, 1), adSpend30: num(100_000_000, 1), marginPct: num(100, 1), marginFloorPct: num(99, 1) }),
+  z.object({ op: z.literal("save"), monthlyRevenue: num(10_000_000, 1), monthlyChurnPct: num(100, 0.1), newCustomers30: num(1_000_000, 1), adSpend30: num(100_000_000, 1), marginPct: num(100, 1), customerValue: num(10_000_000, 1), marginFloorPct: num(99, 1) }),
   z.object({ op: z.literal("discount"), discountPct: z.number().min(0.1).max(100) }),
 ])
 
 async function view(user: { id: string }) {
-  const [e, promos] = await Promise.all([getUnitEconomics(user), getPromoPlan(user.id)])
-  return { economics: { cac: e.e.cac, ltv: e.e.ltv, ltvToCac: e.e.ltvToCac, paybackMonths: e.e.paybackMonths, need: e.e.need, lines: e.lines, currency: e.currency }, promos }
+  const [e, promos, s] = await Promise.all([getUnitEconomics(user), getPromoPlan(user.id), getAgentSettings(user.id)])
+  const ec = s.economics ?? {}
+  // The numbers the owner typed (as saved), so the form can show them. Ad spend and customers may also come from connected accounts.
+  const inputs = { adSpend30: ec.adSpend30 ?? null, newCustomers30: ec.newCustomers30 ?? null, customerValue: ec.customerValue ?? null, monthlyRevenue: ec.monthlyRevenue ?? null, marginPct: ec.marginPct ?? null, monthlyChurnPct: ec.monthlyChurnPct ?? null, marginFloorPct: ec.marginFloorPct ?? null }
+  return { inputs, spendFrom: e.spendFrom, customersFrom: e.customersFrom, economics: { cac: e.e.cac, ltv: e.e.ltv, ltvToCac: e.e.ltvToCac, paybackMonths: e.e.paybackMonths, need: e.e.need, lines: e.lines, currency: e.currency }, promos }
 }
 
 export async function GET() {
@@ -43,7 +46,7 @@ export async function POST(req: Request) {
     return NextResponse.json({ check: checkDiscount(input.discountPct, s.economics?.marginPct ?? null, s.economics?.marginFloorPct ?? null) })
   }
   const next: Record<string, number> = { ...(s.economics ?? {}) } as Record<string, number>
-  for (const k of ["monthlyRevenue", "monthlyChurnPct", "newCustomers30", "adSpend30", "marginPct", "marginFloorPct"] as const) {
+  for (const k of ["monthlyRevenue", "monthlyChurnPct", "newCustomers30", "adSpend30", "marginPct", "customerValue", "marginFloorPct"] as const) {
     const v = input[k]
     if (v === null) delete next[k]
     else if (v !== undefined) next[k] = v

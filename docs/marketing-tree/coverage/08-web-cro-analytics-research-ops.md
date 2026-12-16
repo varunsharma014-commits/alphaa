@@ -219,3 +219,5 @@ Built (branch gaps/cro):
 Wired: weekly run notes (`agent/week.ts`), chat `get_numbers` topics customer_economics, promotions, competitor_offers, team route table.
 Tests: scripts/test-customer-economics.ts, test-competitor-offers.ts, extended test-marketing-checks.ts; test-chat-tools, test-calendar, test-weekly-note pass.
 Skipped: e-commerce and app-store sections; a UI form for entering the owner numbers (API only); Briefing card. test-team.ts already fails on main for `/api/workspace/email-flows` (unclassified route), not from this work.
+
+Screens added (gaps/screens): owner numbers form `components/workspace/OwnerNumbers.tsx` on `/dashboard/tracking?tab=numbers` ("Your numbers" tab). Edits ad spend, new customers, average sale, monthly payment, margin, churn and the promotion margin floor; shows cost per customer, worth, ratio, payback and "I need" lines. `/api/workspace/economics` now also accepts `customerValue` (average sale) and returns the saved `inputs`. `POST /api/workspace/email-flows` is now classified (publish), so test-team passes.

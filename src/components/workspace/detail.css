@@ -184,3 +184,4 @@
 .ax .xp-mini-steps li::marker { color: var(--x-ter); font-weight: 600; }
 .ax .xp-h1 { display: inline-flex; align-items: center; gap: 12px; }
 .ax .xp-h1 > .xp-mark { display: inline-flex; height: 44px; width: 44px; align-self: center; }
+.ax .xp-tform { padding: 16px; display: grid; gap: 12px; margin-bottom: 12px; }
