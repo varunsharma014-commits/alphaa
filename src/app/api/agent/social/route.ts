@@ -7,7 +7,7 @@ import { NextResponse } from "next/server"
 import { z } from "zod"
 import { currentUser } from "@/lib/connector/user"
 import { hasPro } from "@/lib/billing"
-import { deletePost, getPost, removeAccount, savePost } from "@/lib/social/store"
+import { createPost, deletePost, getPost, listAccounts, removeAccount, savePost } from "@/lib/social/store"
 import { publishPost } from "@/lib/social/publish"
 import { socialThread as thread } from "@/lib/social/thread"
 import { agent } from "@/lib/agent/types"
@@ -16,6 +16,8 @@ import { requireCan } from "@/lib/team/actor"
 import { track } from "@/lib/track"
 
 const body = z.object({ op: z.enum(["approve", "post_now", "unschedule", "delete", "disconnect"]), id: z.string().min(5).max(40) })
+/** The owner's own words, as a draft for the accounts they pick (no rewrite, no picture). It still waits for their OK. */
+const write = z.object({ op: z.literal("write"), text: z.string().trim().min(2).max(3000), accountIds: z.array(z.string().min(5).max(40)).min(1).max(20) })
 
 export async function GET() {
   const user = await currentUser()
@@ -27,8 +29,22 @@ export async function POST(req: Request) {
   const user = await currentUser()
   if (!user) return apiError("signed_out")
   if (!hasPro(user)) return NextResponse.json({ error: "Social media comes with the Pro plan." }, { status: 403 })
+  const raw = await req.json().catch(() => null)
+  if (raw?.op === "write") {
+    const w = write.safeParse(raw)
+    if (!w.success) return NextResponse.json({ error: "That doesn’t look right." }, { status: 400 })
+    const denied = await requireCan("publish")
+    if (denied) return denied
+    const hit = await ownerBannedHit(user.id, [w.data.text])
+    if (hit) return NextResponse.json(...bannedBody(hit))
+    const mine = new Set((await listAccounts(user.id)).filter((a) => a.status === "active").map((a) => a.id))
+    const accountIds = w.data.accountIds.filter((id) => mine.has(id))
+    if (!accountIds.length) return NextResponse.json({ error: "Pick one of your connected accounts." }, { status: 400 })
+    const post = await createPost(user.id, { text: w.data.text, imageId: null, videoAssetId: null, accountIds, status: "draft", scheduledFor: null, source: "manual", title: w.data.text.split("\n")[0].slice(0, 120) })
+    return NextResponse.json({ id: post.id, messages: [agent([{ kind: "text", text: "Saved as a draft. It waits for your OK." }]), ...(await thread(user))] })
+  }
   let input: z.infer<typeof body>
-  try { input = body.parse(await req.json()) } catch { return NextResponse.json({ error: "That doesn’t look right." }, { status: 400 }) }
+  try { input = body.parse(raw) } catch { return NextResponse.json({ error: "That doesn’t look right." }, { status: 400 }) }
   const denied = await requireCan(input.op === "disconnect" ? "connect" : "publish")
   if (denied) return denied
   let said = "Done."
