@@ -133,6 +133,7 @@ export async function setLive(userId: string, id: string, on: boolean): Promise<
       const listed = await graph<{ data?: { id: string }[] }>(`${c.built.adSetId}/ads`, token, { params: { fields: "id", limit: "50" } }).catch(() => null)
       if (listed?.data?.length) adIds = listed.data.map((a) => a.id)
       else if ((c.built.ads ?? []).some((a) => !a.adId)) console.error("[metaads] setLive: stored ad without an id", c.id)
+      if (!adIds.length) return { ok: false, error: "Meta has no ads in this campaign, so there’s nothing to turn on. Ask me to build it again." }
     }
     const ids = (on ? [...adIds, c.built.adSetId, c.built.campaignId] : [c.built.campaignId]).filter((x): x is string => !!x)
     for (const oid of ids) {

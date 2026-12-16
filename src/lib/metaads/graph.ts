@@ -275,6 +275,10 @@ export async function buildPaused(token: string, s: CampaignSpec, onStep?: (what
         ...(delivery.form ? {} : { url_tags: META_URL_TAGS }),
       },
     })
+    if (!creative?.id) {
+      console.error("[metaads] create creative: no id in Meta's reply", JSON.stringify(creative ?? null).slice(0, 300))
+      throw new Error("Meta didn’t create the ad. Try again in a minute.")
+    }
     await step("creative", creative.id)
     const ad = await graph<{ id: string }>(`${s.adAccountId}/ads`, token, {
       method: "POST",
@@ -286,6 +290,11 @@ export async function buildPaused(token: string, s: CampaignSpec, onStep?: (what
         status: "PAUSED",
       },
     })
+    // Meta must hand back the new ad's id; without it the ad doesn't exist and turning on would run an empty ad set.
+    if (!ad?.id) {
+      console.error("[metaads] create ad: no id in Meta's reply", JSON.stringify(ad ?? null).slice(0, 300))
+      throw new Error("Meta didn’t create the ad. Try again in a minute.")
+    }
     await step("ad", ad.id)
     ads.push({ adId: ad.id, creativeId: creative.id, imageHash: hash })
   }
