@@ -25,7 +25,7 @@ import type { Action } from "@/lib/team/permissions"
 const id = z.string().min(5).max(40)
 const body = z.discriminatedUnion("op", [
   z.object({ op: z.literal("pick"), key: z.enum(["adAccount", "page", "instagram", "pixel"]), value: z.string().max(60) }),
-  z.object({ op: z.literal("plan") }),
+  z.object({ op: z.literal("plan"), goal: z.enum(["OUTCOME_LEADS", "OUTCOME_TRAFFIC"]).optional() }),
   z.object({ op: z.literal("approve"), id, dailyBudget: z.union([z.string(), z.number()]), privacyUrl: z.string().max(500).optional() }),
   z.object({ op: z.literal("dismiss"), id }),
   z.object({ op: z.literal("leads_on"), id, value: z.enum(["form", "website"]) }),
@@ -88,7 +88,7 @@ export async function POST(req: Request) {
       if (!user.city?.trim()) return NextResponse.json({ messages: askCityMessages("metaads", user.state) })
       const q = await checkQuota(user, "ad_plan")
       if (!q.allowed) return fail(q.message ?? "", 429)
-      const r = await proposePlan(user.id)
+      const r = await proposePlan(user.id, input.goal)
       if (!r.ok) return fail(r.reason, 409)
       said = "Here’s my plan. Nothing is built until you approve it."
       break

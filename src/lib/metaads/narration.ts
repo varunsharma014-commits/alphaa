@@ -125,7 +125,7 @@ export async function metaAdsMessages(user: User, note?: string | null): Promise
   if (!proposed) {
     out.push(agent([
       { kind: "text", text: campaigns.length ? "Want another campaign? I’ll plan it from what’s working for you." : "Ready when you are. I’ll plan your first campaign from your website and what’s working for you, and you approve it before anything is built." },
-      { kind: "chips", items: [op({ op: "plan" }, campaigns.length ? "Plan another campaign" : "Plan my first campaign", !campaigns.length)] },
+      { kind: "chips", items: [op({ op: "plan" }, campaigns.length ? "Plan another campaign" : "Plan my first campaign", !campaigns.length), op({ op: "plan", goal: "OUTCOME_LEADS" }, "Plan ads that collect leads")] },
     ], "ma-plan-cta"))
   }
 
@@ -190,7 +190,8 @@ function planMessage(c: MetaCampaign, can: { pixel: boolean; site: boolean }): M
       ...(pl.goal === "OUTCOME_LEADS" && can.pixel && can.site
         ? [pl.leadsOn === "website" ? op({ op: "leads_on", id: c.id, value: "form" }, "Use the Facebook form instead") : op({ op: "leads_on", id: c.id, value: "website" }, "Collect leads on my website (pixel)")]
         : []),
-      op({ op: "plan" }, "Write a different plan"),
+      op({ op: "plan", goal: pl.goal }, "Write a different plan"),
+      ...(pl.goal === "OUTCOME_LEADS" ? (can.site ? [op({ op: "plan", goal: "OUTCOME_TRAFFIC" }, "Send people to my website instead")] : []) : [op({ op: "plan", goal: "OUTCOME_LEADS" }, "Collect leads instead")]),
       op({ op: "dismiss", id: c.id }, "Not now"),
     ] },
   ]

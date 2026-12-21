@@ -75,11 +75,11 @@ async function factLines(user: U): Promise<{ key: string; text: string }[]> {
 export type PlanResult = { ok: true; campaign: MetaCampaign } | { ok: false; reason: string }
 
 /** Under the brand's guardrails (lib/guardrails.ts): banned words drop ads, the ads disclaimer is added where it fits. */
-export function proposePlan(userId: string): Promise<PlanResult> {
-  return withRules(userId, "ads", () => proposePlanUnruled(userId))
+export function proposePlan(userId: string, wanted?: Goal): Promise<PlanResult> {
+  return withRules(userId, "ads", () => proposePlanUnruled(userId, wanted))
 }
 
-async function proposePlanUnruled(userId: string): Promise<PlanResult> {
+async function proposePlanUnruled(userId: string, wanted?: Goal): Promise<PlanResult> {
   const [user, access, existing] = await Promise.all([db.user.findUnique({ where: { id: userId } }), getAccess(userId), listCampaigns(userId, 50)])
   if (!user) return { ok: false, reason: "I couldn’t find your account." }
   if (!access?.picks.adAccountId || !access.picks.pageId) return { ok: false, reason: "Pick your ad account and Facebook Page first." }
@@ -106,7 +106,7 @@ async function proposePlanUnruled(userId: string): Promise<PlanResult> {
 
   const prompt = `You plan one Facebook and Instagram ad campaign for ${user.businessName ?? "a local business"}${user.businessType ? `, a ${user.businessType}` : ""} in ${user.city}${user.state ? `, ${user.state}` : ""}. The ads only show to adults near the business.
 
-Pick the goal: OUTCOME_LEADS (an instant form on Facebook/Instagram collects name, email and phone, good when customers book, ask for a quote or call) or OUTCOME_TRAFFIC (people visit the website, good when they buy or book online).${site ? "" : " The business has no website: use OUTCOME_LEADS."}
+Pick the goal: OUTCOME_LEADS (an instant form on Facebook/Instagram collects name, email and phone, good when customers book, ask for a quote or call) or OUTCOME_TRAFFIC (people visit the website, good when they buy or book online).${site ? "" : " The business has no website: use OUTCOME_LEADS."}${wanted && site ? ` The owner asked for ${wanted}: use it and write the ads for it.` : ""}
 Write 2 or 3 different ads, each a different angle (a service, a customer question, a local reason). Use only facts given below. Never mention prices, discounts, offers, hours, years, ratings, awards or guarantees unless they appear in the facts. Never say "best", "#1", "leading", "top-rated" or "cheapest". No hashtags, no dashes. No claims about the reader's personal traits (age, health, finances, religion, etc.). Speak to the customer.
 Set special to HOUSING, EMPLOYMENT or FINANCIAL_PRODUCTS_SERVICES when the business advertises housing, jobs, or credit, loans, insurance or other financial products. Otherwise NONE.
 In "why", use only numbers that appear in the facts you cite in "keys".
@@ -127,7 +127,7 @@ ${facts.map((f) => `${f.key}: ${f.text}`).join("\n")}`
   const allowed = new Set(keys.flatMap((k) => numbers(byKey.get(k)!)))
   const why = keys.length && !numbers(out.why).some((n) => !allowed.has(n)) && !BANNED.test(out.why) ? clean(out.why, 300) : "Ads near you, written from what your website says you do."
   const special: SpecialCategory = out.special !== "NONE" ? out.special : specialFor(user.businessType)
-  const goal: Goal = site ? out.goal : "OUTCOME_LEADS"
+  const goal: Goal = site ? wanted ?? out.goal : "OUTCOME_LEADS"
   const country = countryOf(user.state)
   const token = decToken(access)
   const city = await findCity(token, user.city, country).catch(() => null)
