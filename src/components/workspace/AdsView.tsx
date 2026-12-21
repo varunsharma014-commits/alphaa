@@ -210,7 +210,7 @@ export function AdsView({ data, initialTab, note, connect = null, connectPreview
                     <StatTile soft label="Click rate" value={x.ctr} empty="Needs more views" />
                     <StatTile soft label="Cost per click" value={x.cpc} empty="Needs a first click" />
                     <StatTile soft label="Per 1,000 views" value={x.cpm} empty="Needs more views" />
-                    <StatTile soft label={`Clicks that became ${conv}s`} value={x.convRate} empty="Needs a first click" />
+                    <StatTile soft label={`Clicks that became ${conv}s`} value={x.convRate} empty={x.clicks === "0" ? "Needs a first click" : `Waiting on the first ${conv}`} />
                   </StatRow>
                 </details>
               ) : <div className="ax-t11">{r.clicks} clicks</div>}
