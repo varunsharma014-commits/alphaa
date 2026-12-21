@@ -7,7 +7,7 @@
 
 .v3 {
   --v-bg: #ffffff; --v-fg: #111114; --v-fg2: #3a3a40; --v-muted: #5f6068; --v-line: #ececf0; --v-line2: #dcdce2;
-  --v-soft: #f6f6f8; --v-card: #ffffff; --v-ink: #000000; --v-inkfg: #ffffff; --v-blue: #1667ff;
+  --v-soft: #f6f6f8; --v-card: #ffffff; --v-ink: #000000; --v-inkfg: #ffffff; --v-blue: #1153ce;
   --v-shadow: 0 1px 2px rgba(0,0,0,.04), 0 12px 34px rgba(0,0,0,.07);
   --v-good: #17803f; --v-bad: #d1343a;
   /* Service colours (same as the dashboard rail). --x = accent (large text, shapes),
@@ -17,6 +17,8 @@
   --ct: #b07a00; --ct-ink: #8a5f00; --ct-bg: #fffaeb; --ct-2: #ffedb3;
   --se: #1f9d55; --se-ink: #17803f; --se-bg: #effaf3; --se-2: #c9efd8;
   --em: #7a4fd6; --em-ink: #7a4fd6; --em-bg: #f5f0ff; --em-2: #e1d4ff;
+  /* Text shades: pass WCAG AA (4.5:1) on the -2 pill tints, -bg panels and white */
+  --mk-t: #ab335a; --ad-t: #275ebc; --ct-t: #8c6100; --se-t: #16723e; --em-t: #6b45bc;
   --v-font: var(--font-apple, -apple-system, BlinkMacSystemFont, "SF Pro Display", "Inter", system-ui, sans-serif);
   /* Older homepage pieces (HomeV2Client) read --hv-*; map them so they follow these tokens. */
   --hv-bg: var(--v-bg); --hv-bg2: var(--v-soft); --hv-card: var(--v-card); --hv-fg: var(--v-fg); --hv-fg2: var(--v-fg2);
@@ -38,6 +40,7 @@
     --ct: #f0b429; --ct-bg: #2a2210; --ct-2: #4a3a10;
     --se: #3ccf7a; --se-bg: #0f2619; --se-2: #1a4a2e;
     --em: #a98bff; --em-bg: #1e1533; --em-2: #352361;
+    --mk-t: var(--mk); --ad-t: var(--ad); --ct-t: var(--ct); --se-t: var(--se); --em-t: var(--em);
   }
 }
 .v3 *, .v3 *::before, .v3 *::after { box-sizing: border-box; }
@@ -99,11 +102,11 @@
 a.v3-pill:hover { filter: brightness(.97); }
 
 /* Colour scopes: put one on any element to colour its pills, chapters, tabs */
-.v3-c-mk { --cc: var(--mk); --ci: var(--mk-ink); --cb: var(--mk-bg); --c2: var(--mk-2); }
-.v3-c-ad { --cc: var(--ad); --ci: var(--ad-ink); --cb: var(--ad-bg); --c2: var(--ad-2); }
-.v3-c-ct { --cc: var(--ct); --ci: var(--ct-ink); --cb: var(--ct-bg); --c2: var(--ct-2); }
-.v3-c-se { --cc: var(--se); --ci: var(--se-ink); --cb: var(--se-bg); --c2: var(--se-2); }
-.v3-c-em { --cc: var(--em); --ci: var(--em-ink); --cb: var(--em-bg); --c2: var(--em-2); }
+.v3-c-mk { --cc: var(--mk-t); --ci: var(--mk-ink); --cb: var(--mk-bg); --c2: var(--mk-2); }
+.v3-c-ad { --cc: var(--ad-t); --ci: var(--ad-ink); --cb: var(--ad-bg); --c2: var(--ad-2); }
+.v3-c-ct { --cc: var(--ct-t); --ci: var(--ct-ink); --cb: var(--ct-bg); --c2: var(--ct-2); }
+.v3-c-se { --cc: var(--se-t); --ci: var(--se-ink); --cb: var(--se-bg); --c2: var(--se-2); }
+.v3-c-em { --cc: var(--em-t); --ci: var(--em-ink); --cb: var(--em-bg); --c2: var(--em-2); }
 .v3-c-ink { --cc: var(--v-fg); --ci: var(--v-ink); --cb: var(--v-soft); --c2: var(--v-line); }
 
 /* Hero */
@@ -322,7 +325,7 @@ a.v3-card:hover { transform: translateY(-2px); box-shadow: var(--v-shadow); }
     radial-gradient(40% 60% at 0% 100%, var(--ct-2), transparent 72%),
     linear-gradient(135deg, var(--mk-bg), var(--em-bg) 50%, var(--ad-bg)); }
 .v3-final h2 { color: var(--v-fg); font-size: clamp(32px, 5vw, 56px); font-weight: 700; }
-.v3-final h2 span { color: var(--em); }
+.v3-final h2 span { color: var(--em-t); }
 .v3-final p { color: var(--v-fg2); margin-top: 14px; }
 .v3-final p a { color: var(--v-fg); text-decoration: underline; text-underline-offset: 2px; }
 .v3-final .v3-btn { margin-top: 26px; }

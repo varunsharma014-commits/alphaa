@@ -760,7 +760,7 @@ body:has(> [data-agent][data-theme="dark"]) { background-color: #000000; }
 .ag-work__list { list-style: none; margin: 0; padding: 0; }
 .ag-work__step { display: flex; align-items: flex-start; gap: 12px; padding: 7px 0; font-size: 15px; line-height: 1.4; color: #1d1d1f; transition: color .3s ease, opacity .3s ease; }
 .ag-work__step + .ag-work__step { border-top: 1px solid rgb(0 0 0 / 0.05); }
-.ag-work__step--todo { color: #a1a1a6; }
+.ag-work__step--todo { color: #6e6e73; }
 .ag-work__step--run { font-weight: 500; }
 .ag-work__mark { flex: none; width: 18px; height: 18px; margin-top: 1px; border-radius: 50%; border: 1.5px solid #d2d2d7; display: grid; place-items: center; }
 .ag-work__step--done .ag-work__mark { background: #1d1d1f; border-color: #1d1d1f; color: #fff; }
