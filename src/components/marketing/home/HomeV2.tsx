@@ -1,10 +1,14 @@
+"use client"
+
 // Homepage v3 (approved mockup, 2026-11-18): framed column, coloured service pills, hero with
 // drifting shapes, one colour chapter per service, a proof mosaic of TRUE facts,
 // the real agent in the prompt box (straight under the hero) and a black final panel.
 // Only what works today is sold: social posts are ready to publish in one tap (direct posting
 // waits on Meta/LinkedIn approval). Plans (2026-11-26): Starter = AI search, Pro = everything
 // except ads, Growth = Pro + ads (early access, waitlist until Google and Meta approve ads).
-// Server-rendered so every word is crawlable; the interactive pieces are small client islands.
+// A client component on purpose: it is still server-rendered, so every word is in the HTML, but Next
+// doesn't repeat the markup in the page's data payload. That second copy made the page too heavy for
+// Gemini to read (2026-12-21). Pass no markup in as props, or it comes back.
 // Rules: sell the outcome, not the mechanics. No invented ratings, quotes or results: every
 // example business, number and answer is labelled as an example.
 import Link from "next/link"

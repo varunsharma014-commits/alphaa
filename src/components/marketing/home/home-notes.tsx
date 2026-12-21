@@ -1,3 +1,5 @@
+"use client"
+
 // The homepage's small print, in one numbered "Notes" block just above the footer (2026-11-26).
 // Each claim it qualifies carries a superscript marker (<NoteRef n={…} />) that links here, so
 // the disclosure stays on the same page and visibly tied to its claim. Numbers follow the order

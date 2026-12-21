@@ -1,7 +1,8 @@
-import { getAllPosts } from "@/content/blog"
+import { blogRows } from "@/lib/blog-rows"
+import built from "@/content/blog-rows.json"
 import { pageMeta } from "@/lib/seo"
 import { V3Page, Frame, Section } from "@/components/marketing/v3"
-import { BlogList, type BlogRow } from "@/components/marketing/v3/pages/BlogList"
+import { BlogList } from "@/components/marketing/v3/pages/BlogList"
 import "@/components/marketing/v3/pages/article.css"
 
 export const metadata = {
@@ -14,17 +15,11 @@ export const metadata = {
   alternates: { canonical: "/blog", types: { "application/rss+xml": "https://agentwinnie.ai/blog/rss.xml" } },
 }
 
-function formatDate(iso: string): string {
-  return new Date(iso + "T00:00:00Z").toLocaleDateString("en-US", {
-    month: "long",
-    day: "numeric",
-    year: "numeric",
-    timeZone: "UTC",
-  })
-}
-
 export default function BlogIndexPage() {
-  const posts = getAllPosts()
+  // The build writes the same list to blog-rows.json, which BlogList already has. Only send the rows
+  // when that file is missing or out of date (local dev), so they aren't in the page twice.
+  const rows = blogRows()
+  const upToDate = JSON.stringify(rows) === JSON.stringify(built)
 
   return (
     <V3Page>
@@ -44,7 +39,7 @@ export default function BlogIndexPage() {
         </Section>
 
         <Section flush>
-          <BlogList rows={posts.map(({ meta }): BlogRow => [meta.slug, meta.title, meta.description, `${formatDate(meta.date)} · ${meta.readMins} min read`, meta.tag])} />
+          <BlogList rows={upToDate ? undefined : rows} />
         </Section>
       </Frame>
     </V3Page>
