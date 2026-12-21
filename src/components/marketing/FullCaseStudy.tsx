@@ -13,7 +13,7 @@ export function FullCaseStudy({ cs }: { cs: CaseStudy }) {
       <div className="v3-chapter v3-chapter--solo">
         <div>
           <Eyebrow>{cs.industry}</Eyebrow>
-          <h2 className="v3-h2">{cs.business}<NoteRef n={1} /></h2>
+          <h1 className="v3-h2">{cs.business}<NoteRef n={1} /></h1>
           <p className="v3-chapter__body" style={{ maxWidth: "60ch" }}>{cs.headline}</p>
           <div className="v3-proof"><span className="n" style={{ fontSize: "clamp(26px, 4vw, 40px)" }}>{cs.keyResult}</span><span>{cs.keyResultSub}</span></div>
           <div className="v3-mosaic" style={{ marginTop: 24 }}>
