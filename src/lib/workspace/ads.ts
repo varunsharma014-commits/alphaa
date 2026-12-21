@@ -12,6 +12,7 @@ import { gadsKpis } from "@/lib/gads/report"
 import { gadsReportCached } from "@/lib/roas/sources"
 import { getRoasView, type RoasView } from "./ads-roas"
 import { metaFatigue } from "@/lib/metaads/fatigue"
+import { syncStatuses } from "@/lib/metaads/sync"
 import { pct, type Kpis } from "@/lib/ads-kpis"
 import { lastReadyStrategy, latestStrategy, startStrategy, strategyRunning } from "@/lib/ad-strategy/generate"
 import { relevantCompetitors } from "@/lib/competitor-relevance"
@@ -28,7 +29,7 @@ import type { Chip } from "@/lib/agent/types"
 import { ART, ago, money, n, within } from "./common"
 
 /** One window of real numbers. Rates are null when there's nothing to divide by. */
-export type KpiWindow = { days: 7 | 30; spend: string; impressions: string; clicks: string; ctr: string | null; cpc: string | null; cpm: string | null; convRate: string | null; leads: string; perLead: string | null }
+export type KpiWindow = { days: 7 | 30; spend: string; impressions: string; /** People reached (Meta only). */ reach?: string | null; clicks: string; ctr: string | null; cpc: string | null; cpm: string | null; convRate: string | null; leads: string; perLead: string | null }
 export type ResultBox = { platform: string; spend: string; clicks: string; leads: string | null; perLead: string | null; extra: string | null; days: number; windows: KpiWindow[] }
 /** A Meta ad the fatigue check flagged (lib/metaads/fatigue.ts). */
 export type TiredCard = { campaign: string; label: string; headline: string; why: string; reason: "ctr" | "cpa" }
@@ -81,7 +82,7 @@ const kw = (days: 7 | 30, t: { spend: number; impressions: number; clicks: numbe
 })
 
 export async function getAdsData(user: User): Promise<AdsData> {
-  const [settings, access, gacc, mCamps, mChanges, gChanges, plan] = await Promise.all([
+  const [settings, access, gacc, storedCamps, mChanges, gChanges, plan] = await Promise.all([
     getAgentSettings(user.id),
     getAccess(user.id).catch(() => null),
     getGadsAccount(user.id).catch(() => null),
@@ -93,6 +94,7 @@ export async function getAdsData(user: User): Promise<AdsData> {
   const budget = settings.autopilot?.adBudget ?? null
   const results: ResultBox[] = []
 
+  const mCamps = await within(syncStatuses(user.id, access, storedCamps), 5000, storedCamps)
   const liveMeta = mCamps.some((c) => c.status === "active" && c.built?.campaignId)
   const meta = access ? await within(metaReport(user.id), 8000, null) : null
   let fetchFailed: string | null = access && liveMeta && !meta ? "I couldn’t reach Meta just now. I’ll try again within the hour." : null
@@ -102,9 +104,9 @@ export async function getAdsData(user: User): Promise<AdsData> {
       platform: "Facebook & Instagram", days: 30,
       spend: money(w.spend, meta.currency), clicks: n(w.linkClicks ?? w.clicks),
       leads: n(w.leads), perLead: w.costPerLead != null ? money(w.costPerLead, meta.currency) : null,
-      extra: `${meta.campaigns} campaign${meta.campaigns === 1 ? "" : "s"} I built`,
+      extra: meta.campaigns ? `${meta.campaigns} campaign${meta.campaigns === 1 ? "" : "s"} I built` : null,
       // Link clicks: what CTR, CPC and conversion rate are judged on.
-      windows: ([[7, meta.d7], [30, meta.d30]] as const).map(([d, x]) => kw(d, { spend: x.spend, impressions: x.impressions, clicks: x.linkClicks ?? x.clicks, conversions: x.leads }, x.kpis, meta.currency)),
+      windows: ([[7, meta.d7], [30, meta.d30]] as const).map(([d, x]) => ({ reach: x.reach === null ? null : n(x.reach), ...kw(d, { spend: x.spend, impressions: x.impressions, clicks: x.linkClicks ?? x.clicks, conversions: x.leads }, x.kpis, meta.currency) })),
     })
   }
   let g: Awaited<ReturnType<typeof gadsReportCached>> = null

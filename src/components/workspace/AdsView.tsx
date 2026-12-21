@@ -205,6 +205,7 @@ export function AdsView({ data, initialTab, note, connect = null, connectPreview
                   <summary>See more numbers</summary>
                   <StatRow min={130}>
                     <StatTile soft label="Times shown" value={x.impressions} />
+                    {x.reach != null && <StatTile soft label="People reached" value={x.reach} />}
                     <StatTile soft label={r.platform === "Google Ads" ? "Clicks" : "Link clicks"} value={x.clicks} />
                     <StatTile soft label="Click rate" value={x.ctr} empty="Needs more views" />
                     <StatTile soft label="Cost per click" value={x.cpc} empty="Needs a first click" />

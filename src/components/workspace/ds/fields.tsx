@@ -30,7 +30,7 @@ export function TextInput({ prefix, suffix, className = "", ...p }: InputHTMLAtt
   const input = <input type="text" {...p} className={`ax-in ${className}`.trim()} />
   if (!prefix && !suffix) return input
   return (
-    <span className={`ax-inwrap${prefix ? " has-pre" : ""}${suffix ? " has-suf" : ""}`}>
+    <span className={`ax-inwrap${prefix ? ` has-pre${prefix.length > 1 ? " long" : ""}` : ""}${suffix ? " has-suf" : ""}`}>
       {prefix && <span className="pre" aria-hidden="true">{prefix}</span>}
       {input}
       {suffix && <span className="suf" aria-hidden="true">{suffix}</span>}

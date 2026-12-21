@@ -368,6 +368,20 @@ export async function adStatuses(token: string, campaignId: string): Promise<Map
   return new Map((r.data ?? []).map((a) => [a.id, a.effective_status ?? "UNKNOWN"]))
 }
 
+/** On or off as Meta has it now (someone may have flipped it in Ads Manager). */
+export async function campaignStatus(token: string, campaignId: string): Promise<string | null> {
+  const r = await graph<{ status?: string }>(campaignId, token, { params: { fields: "status" } })
+  return r.status ?? null
+}
+
+/** People reached at least once by any of these campaigns. Meta removes the overlap itself, so never add per-campaign reach up. */
+export async function reachAcross(token: string, adAccountId: string, campaignIds: string[], days: 7 | 30): Promise<number> {
+  const r = await graph<{ data?: InsightRow[] }>(`${adAccountId}/insights`, token, {
+    params: { level: "account", date_preset: days === 7 ? "last_7d" : "last_30d", fields: "reach", filtering: [{ field: "campaign.id", operator: "IN", value: campaignIds }] },
+  })
+  return Number(r.data?.[0]?.reach ?? 0)
+}
+
 /** One row per ad per day (time_increment=1) from `since` (YYYY-MM-DD) to today, for creative fatigue. Follows paging up to 2,000 rows. */
 export async function dailyAdInsights(token: string, campaignId: string, since: string, until = new Date().toISOString().slice(0, 10)): Promise<InsightRow[]> {
   const out: InsightRow[] = []

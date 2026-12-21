@@ -13,6 +13,7 @@ import { getAgentSettings, saveAgentSettings } from "@/lib/agent/settings"
 import { checkQuota } from "@/lib/quotas"
 import { checkAdAccount } from "@/lib/ad-accounts"
 import { adStatuses, insightsRange, setDailyBudget, setStatus, type InsightRow } from "@/lib/metaads/graph"
+import { syncStatuses } from "@/lib/metaads/sync"
 import { decToken, getAccess, getCampaign, listCampaigns, liveCampaigns, logChange as metaLog, saveCampaign, type MetaCampaign } from "@/lib/metaads/store"
 import { setLive } from "@/lib/metaads/ops"
 import { forget } from "@/lib/metaads/report"
@@ -69,7 +70,7 @@ async function gather(user: User, rules: AdRule[]): Promise<Gathered> {
   let meta: MetaCampaign[] = []
   const access = wantMeta ? await getAccess(user.id).catch(() => null) : null
   if (access) {
-    meta = liveCampaigns(await listCampaigns(user.id, 50))
+    meta = liveCampaigns(await syncStatuses(user.id, access, await listCampaigns(user.id, 50)))
     const token = decToken(access)
     for (const c of meta) {
       const ended = !!c.promoted?.endsAt && Date.parse(c.promoted.endsAt) < Date.now()

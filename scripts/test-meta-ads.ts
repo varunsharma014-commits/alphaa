@@ -2,7 +2,8 @@
 // goal), insights totals + KPIs, and creative fatigue. Mocked fetch, never calls Meta.
 // Run: npx tsx scripts/test-meta-ads.ts
 import assert from "node:assert/strict"
-import { buildPaused, dailyAdInsights, deliveryFor, totalsOf, trackingSpecs, type CampaignSpec } from "../src/lib/metaads/graph"
+import { buildPaused, campaignStatus, dailyAdInsights, deliveryFor, reachAcross, totalsOf, trackingSpecs, type CampaignSpec } from "../src/lib/metaads/graph"
+import { statusFromMeta } from "../src/lib/metaads/sync"
 import { detectFatigue, FATIGUE, type AdDay } from "../src/lib/metaads/rules"
 import { kpisOf, pct } from "../src/lib/ads-kpis"
 import { THRESHOLDS } from "../src/lib/ad-strategy/playbook"
@@ -213,6 +214,22 @@ async function main() {
   })
   await test("fatigue: an ad that got better is never flagged", () => {
     assert.equal(run(Array.from({ length: 21 }, (_, i) => day(i, { linkClicks: i >= 14 ? 12 : 8, results: i >= 14 ? 2 : 1 })), 4).length, 0)
+  })
+
+  await test("status: Meta's on/off maps to ours, unknown values are left alone", async () => {
+    const calls = mockFetch(() => ({ id: "c1", status: "PAUSED" }))
+    assert.equal(statusFromMeta(await campaignStatus("t", "c1")), "paused")
+    assert.equal(calls[0].params.get("fields"), "status")
+    assert.equal(statusFromMeta("ACTIVE"), "active")
+    assert.equal(statusFromMeta("DELETED"), "paused")
+    assert.equal(statusFromMeta("SOMETHING_NEW"), null)
+    assert.equal(statusFromMeta(null), null)
+  })
+  await test("reach: one de-duplicated number for my campaigns only", async () => {
+    const calls = mockFetch(() => ({ data: [{ reach: "31" }] }))
+    assert.equal(await reachAcross("t", "act_1", ["c1", "c2"], 30), 31)
+    assert.ok(calls[0].url.endsWith("/act_1/insights"))
+    assert.deepEqual(json(calls[0], "filtering"), [{ field: "campaign.id", operator: "IN", value: ["c1", "c2"] }])
   })
 
   console.log(`\n${passed} passed`)

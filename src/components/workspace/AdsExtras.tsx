@@ -41,6 +41,15 @@ const METRICS: { v: RuleMetric; label: string; unit: "money" | "pct" | "n" | "x"
 ]
 const blank: Draft = { action: "pause", level: "ad", platform: "all", campaign: null, metric: "cpl", op: "gt", value: 30, minSpend: 60, minImpressions: 0, days: 30, budgetPct: 20, budgetDir: "up" }
 
+/** "$", "CA$", "€": what goes in front of an amount. */
+function curSign(currency: string): string {
+  try {
+    return new Intl.NumberFormat("en-US", { style: "currency", currency }).formatToParts(0).find((p) => p.type === "currency")?.value ?? "$"
+  } catch {
+    return "$"
+  }
+}
+
 /** The rule as one plain sentence, for the live preview. */
 function ruleSentence(d: Draft, cur: string, campaigns: RulesData["campaigns"]): string {
   const m = METRICS.find((x) => x.v === d.metric) ?? METRICS[0]
@@ -48,8 +57,8 @@ function ruleSentence(d: Draft, cur: string, campaigns: RulesData["campaigns"]):
   const where = d.platform === "meta" ? " on Facebook & Instagram" : d.platform === "google" ? " on Google" : ""
   const camp = d.campaign ? ` in “${campaigns.find((c) => c.key === d.campaign)?.label ?? "that campaign"}”` : ""
   const val = m.unit === "money" ? `${cur}${d.value}` : m.unit === "pct" ? `${d.value}%` : m.unit === "x" ? `${d.value}x` : `${d.value}`
-  const cond = d.metric === "conversions" ? `has fewer than ${val} leads` : `${m.label} is ${d.op === "lt" ? "under" : "over"} ${val}`
-  return `${what}${where}${camp} when its ${cond} over the last ${d.days} days, once it has spent ${cur}${d.minSpend ?? 0}${d.minImpressions ? ` and been seen ${Number(d.minImpressions).toLocaleString("en-US")} times` : ""}.`
+  const cond = d.metric === "conversions" ? (Number(d.value) <= 1 ? "it has no leads" : `it has fewer than ${val} leads`) : `its ${m.label} is ${d.op === "lt" ? "under" : "over"} ${val}`
+  return `${what}${where}${camp} when ${cond} over the last ${d.days} days, once it has spent ${cur}${d.minSpend ?? 0}${d.minImpressions ? ` and been seen ${Number(d.minImpressions).toLocaleString("en-US")} times` : ""}.`
 }
 
 export function AdRulesPanel() {
@@ -81,7 +90,7 @@ export function AdRulesPanel() {
   }
   const fromPreset = (p: RulesData["presets"][number]) => setDraft({ ...blank, ...p.rule, id: draft?.id, budgetPct: Math.abs(p.rule.budgetPct ?? 20), budgetDir: (p.rule.budgetPct ?? 1) < 0 ? "down" : "up" })
   const unit = METRICS.find((m) => m.v === draft?.metric)?.unit ?? "money"
-  const cur = d.currency === "USD" ? "$" : `${d.currency} `
+  const cur = curSign(d.currency)
   const n = (v: string) => (Number.isFinite(Number(v)) ? Number(v) : 0)
 
   return (
@@ -144,7 +153,7 @@ export function AdRulesPanel() {
             on <TokenSelect label="Platform" value={draft.platform ?? "all"} onChange={(v) => set({ platform: v as AdRule["platform"], campaign: null })} options={[{ value: "all", label: "any platform" }, { value: "meta", label: "Facebook & Instagram" }, ...(d.googleOn ? [{ value: "google", label: "Google" }] : [])]} />{" "}
             in <TokenSelect label="Campaign" value={draft.campaign ?? ""} onChange={(v) => set({ campaign: v || null })} options={[{ value: "", label: "every campaign" }, ...d.campaigns.filter((c) => draft.platform === "all" || c.platform === draft.platform).map((c) => ({ value: c.key, label: c.label }))]} />{" "}
             {draft.action === "budget" && (<>by <TokenSelect label="Percent" value={String(draft.budgetPct ?? 20)} onChange={(v) => set({ budgetPct: Number(v) })} options={[5, 10, 15, 20, 25, 30, 40, 50].map((x) => ({ value: String(x), label: `${x}%` }))} />{" "}<TokenSelect label="Up or down" value={draft.budgetDir ?? "up"} onChange={(v) => set({ budgetDir: v as "up" | "down" })} options={[{ value: "up", label: "up" }, { value: "down", label: "down" }]} />{" "}</>)}
-            when its <TokenSelect label="Number I watch" value={draft.metric ?? "cpl"} onChange={(v) => set({ metric: v as RuleMetric, ...(v === "conversions" ? { op: "lt" as const, value: 1 } : {}) })} options={METRICS.map((m) => ({ value: m.v, label: m.label }))} />{" "}
+            when {draft.metric === "conversions" ? "the number of" : "its"} <TokenSelect label="Number I watch" value={draft.metric ?? "cpl"} onChange={(v) => set({ metric: v as RuleMetric, ...(v === "conversions" ? { op: "lt" as const, value: 1 } : {}) })} options={METRICS.map((m) => ({ value: m.v, label: m.label }))} />{" "}
             is {draft.metric === "conversions" ? "under" : <TokenSelect label="Over or under" value={draft.op ?? "gt"} onChange={(v) => set({ op: v as AdRule["op"] })} options={[{ value: "gt", label: "over" }, { value: "lt", label: "under" }]} />}
           </Sentence>
           <div className="x3-fields">

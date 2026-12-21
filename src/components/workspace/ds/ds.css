@@ -33,6 +33,7 @@
 .ax .xd-stat__k { font-size: var(--x-fs-xs); color: var(--x-mut); font-weight: 500; display: flex; align-items: center; gap: 6px; }
 .ax .xd-stat__v { display: flex; align-items: baseline; gap: 8px; flex-wrap: wrap; }
 .ax .xd-stat__v b { font-size: var(--x-fs-2xl); font-weight: 700; letter-spacing: -.025em; line-height: 1.1; font-variant-numeric: tabular-nums; }
+.ax .xd-stat__v b:not(.none) { white-space: nowrap; }
 .ax .xd-stat__v b.none { color: var(--x-ter); font-weight: 600; }
 .ax .xd-stat__h { font-size: var(--x-fs-sm); color: var(--x-mut); line-height: 1.4; }
 .ax .xd-delta { font-size: var(--x-fs-xs); font-weight: 600; display: inline-flex; align-items: center; gap: 2px; padding: 1px 7px; border-radius: 999px; }
@@ -239,6 +240,7 @@
 .ax .ax-inwrap .pre { left: 12px; }
 .ax .ax-inwrap .suf { right: 12px; }
 .ax .ax-inwrap.has-pre .ax-in { padding-left: 26px; }
+.ax .ax-inwrap.has-pre.long .ax-in { padding-left: 46px; }
 .ax .ax-inwrap.has-suf .ax-in { padding-right: 48px; }
 @media (max-width: 760px) { .ax .ax-in { font-size: 16px; } }
 .ax .xd-tok { position: relative; display: inline-flex; vertical-align: baseline; }
