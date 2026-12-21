@@ -249,6 +249,7 @@ This is a separate Google grant from Search Console / Business Profile (drive.fi
 
 ## Google OAuth verification submitted (2026-11-18)
 - Scopes under review: adwords + analytics.readonly (sensitive; business.manage + webmasters.readonly already OK). Video https://youtu.be/1FGHQDpLSTE (Part 1 Ads, Part 2 Analytics; Part 2 shows "already has some access" because the test account had granted before — re-record with a fresh grant if Google asks).
+- **New adwords demo video (2026-12-21, unlisted, 5:44): https://youtu.be/ABWJz7usCqA** Answers Google's Dec 11 email. It replaces the video above. The reply is a draft in Google's thread; Varun adds the test login and sends it.
 - After approval: set GOOGLE_ADS_ENABLED=1 and GA_SCOPE_ENABLED=1 on Railway.
 
 
