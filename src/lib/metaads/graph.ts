@@ -252,7 +252,8 @@ export async function buildPaused(token: string, s: CampaignSpec, onStep?: (what
     const f = await graph<{ id: string }>(`${s.pageId}/leadgen_forms`, s.pageToken || token, {
       method: "POST",
       params: {
-        name: `${s.name} form`.slice(0, 100),
+        // Form names must be unique on the Page and forms can’t be deleted, so a retry needs a new name.
+        name: `${s.name.slice(0, 80)} form · ${new Date().toISOString().slice(11, 19)} UTC`,
         questions: [{ type: "FULL_NAME", key: "full_name" }, { type: "EMAIL", key: "email" }, { type: "PHONE", key: "phone" }],
         privacy_policy: { url: s.privacyUrl, link_text: "Privacy policy" },
         ...(s.website ? { follow_up_action_url: s.website } : {}),

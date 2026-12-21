@@ -91,6 +91,8 @@ async function main() {
     const b = await buildPaused("tok", spec({ pixelId: "px9", ads: [{ primaryText: "a", headline: "b", description: "c", jpegB64: "A" }, { primaryText: "a2", headline: "b2", description: "c2", jpegB64: "B" }] }))
     const at = (end: string) => calls.findIndex((c) => c.url.endsWith(end))
     assert.ok(at("/page1/leadgen_forms") > at("/adsets") && at("/page1/leadgen_forms") < at("/adcreatives"))
+    // Form names are unique per Page and forms can’t be deleted, so each build names its form with the time.
+    assert.match(calls[at("/page1/leadgen_forms")].params.get("name") || "", / form · \d\d:\d\d:\d\d UTC$/)
     const adset = calls.find((c) => c.url.endsWith("/adsets"))!
     assert.equal(adset.params.get("optimization_goal"), "LEAD_GENERATION")
     assert.equal(adset.params.get("destination_type"), "ON_AD")
