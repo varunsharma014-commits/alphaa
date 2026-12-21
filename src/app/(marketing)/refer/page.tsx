@@ -43,7 +43,7 @@ function EarningsCalculator() {
             className={`px-4 py-1.5 rounded-full text-sm font-medium border transition-all duration-200 ${
               referrals === p.refs
                 ? "bg-brand-orange/20 border-brand-orange/50 text-brand-orange"
-                : "border-line/10 text-fg/40 hover:border-line/20 hover:text-fg/60"
+                : "border-line/10 text-fg/75 hover:border-line/20 hover:text-fg/75"
             }`}
           >
             {p.label} ({p.refs} refs)
@@ -55,7 +55,7 @@ function EarningsCalculator() {
         {/* Slider */}
         <div>
           <div className="flex items-center justify-between mb-3">
-            <label className="text-fg/60 text-sm font-medium">Referrals per month</label>
+            <label className="text-fg/75 text-sm font-medium">Referrals per month</label>
             <span className="text-brand-orange font-bold text-2xl">{referrals}</span>
           </div>
           <input
@@ -66,7 +66,7 @@ function EarningsCalculator() {
             onChange={(e) => setReferrals(Number(e.target.value))}
             className="w-full accent-black h-2 cursor-pointer"
           />
-          <div className="flex justify-between text-fg/25 text-xs mt-1">
+          <div className="flex justify-between text-fg/75 text-xs mt-1">
             <span>1</span>
             <span>50</span>
           </div>
@@ -74,7 +74,7 @@ function EarningsCalculator() {
 
         {/* Plan Toggle */}
         <div>
-          <label className="text-fg/60 text-sm font-medium block mb-3">Plan</label>
+          <label className="text-fg/75 text-sm font-medium block mb-3">Plan</label>
           <div className="flex rounded-xl border border-line/[0.08] overflow-hidden">
             {(["starter", "pro"] as const).map((p) => (
               <button
@@ -83,7 +83,7 @@ function EarningsCalculator() {
                 className={`flex-1 py-2.5 text-sm font-semibold transition-all duration-200 ${
                   plan === p
                     ? "bg-brand-orange text-white"
-                    : "text-fg/40 hover:text-fg/70"
+                    : "text-fg/75 hover:text-fg/70"
                 }`}
               >
                 {p === "starter" ? `Starter · $${PLAN_PRICES.starter.monthly}/mo` : `Pro · $${PLAN_PRICES.pro.monthly}/mo`}
@@ -95,7 +95,7 @@ function EarningsCalculator() {
 
       {/* Math formula */}
       <div className="bg-brand-orange/10 border border-brand-orange/20 rounded-xl px-5 py-3 mb-6 text-center">
-        <span className="text-fg/60 text-sm">
+        <span className="text-fg/75 text-sm">
           {referrals} referrals × ${planPrice} × 30% ={" "}
           <span className="text-brand-orange font-bold text-base">{fmt(monthly)}/mo</span>
         </span>
@@ -115,7 +115,7 @@ function EarningsCalculator() {
             <div className="text-brand-orange font-bold text-xl sm:text-2xl leading-tight">
               {item.value}
             </div>
-            <div className="text-fg/40 text-xs mt-1">{item.label}</div>
+            <div className="text-fg/75 text-xs mt-1">{item.label}</div>
           </div>
         ))}
       </div>
@@ -134,9 +134,9 @@ function FaqItem({ q, a }: { q: string; a: string }) {
       >
         <span className="text-fg font-medium">{q}</span>
         {open ? (
-          <ChevronUp className="w-4 h-4 text-fg/40 flex-shrink-0" />
+          <ChevronUp className="w-4 h-4 text-fg/75 flex-shrink-0" />
         ) : (
-          <ChevronDown className="w-4 h-4 text-fg/40 flex-shrink-0" />
+          <ChevronDown className="w-4 h-4 text-fg/75 flex-shrink-0" />
         )}
       </button>
       {open && <p className="text-muted text-sm pb-5 leading-relaxed">{a}</p>}
@@ -231,7 +231,7 @@ export default function ReferPage() {
                 <div className="text-brand-orange font-bold text-2xl sm:text-3xl leading-none">
                   {s.value}
                 </div>
-                <div className="text-fg/40 text-xs mt-1">{s.sub}</div>
+                <div className="text-fg/75 text-xs mt-1">{s.sub}</div>
               </div>
             ))}
           </div>
@@ -240,7 +240,7 @@ export default function ReferPage() {
             Apply to be a partner →
           </OrangePillButton>
 
-          <p className="text-fg/30 text-xs mt-4">
+          <p className="text-fg/75 text-xs mt-4">
             Founding partner program · early spots open now
           </p>
         </div>
@@ -321,7 +321,7 @@ export default function ReferPage() {
               <thead>
                 <tr className="bg-fg/[0.04] border-b border-line/[0.08]">
                   {["Plan", "Price", "Your cut/mo", "Your cut/year"].map((h) => (
-                    <th key={h} className="px-5 py-4 text-left text-fg/40 font-medium text-xs tracking-[-0.01em]">
+                    <th key={h} className="px-5 py-4 text-left text-fg/75 font-medium text-xs tracking-[-0.01em]">
                       {h}
                     </th>
                   ))}
@@ -341,7 +341,7 @@ export default function ReferPage() {
                     }`}
                   >
                     <td className="px-5 py-4 text-fg/80 font-medium">{row.plan}</td>
-                    <td className="px-5 py-4 text-fg/50">{row.price}</td>
+                    <td className="px-5 py-4 text-fg/75">{row.price}</td>
                     <td className="px-5 py-4 text-brand-orange font-semibold">{row.cut}</td>
                     <td className="px-5 py-4 text-brand-orange font-semibold">{row.year}</td>
                   </tr>
@@ -350,7 +350,7 @@ export default function ReferPage() {
             </table>
           </div>
 
-          <p className="text-fg/30 text-xs text-center mt-4">
+          <p className="text-fg/75 text-xs text-center mt-4">
             Annual plan commissions are paid upfront in full, with no 12 month wait.
           </p>
         </div>
@@ -484,7 +484,7 @@ export default function ReferPage() {
 
           <ApplyForm />
 
-          <p className="text-fg/25 text-xs mt-5">
+          <p className="text-fg/75 text-xs mt-5">
             Founding partner program · early spots open now
           </p>
         </div>

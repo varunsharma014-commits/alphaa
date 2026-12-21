@@ -13,7 +13,7 @@
   /* Service colours (same as the dashboard rail). --x = accent (large text, shapes),
      --x-ink = solid fill that carries white text (4.5:1+), --x-bg = panel tint, --x-2 = deeper tint. */
   --mk: #e8457a; --mk-ink: #c2255c; --mk-bg: #fff0f4; --mk-2: #ffd6e2;
-  --ad: #2f6fde; --ad-ink: #2f6fde; --ad-bg: #eef4ff; --ad-2: #d4e3ff;
+  --ad: #2f6fde; --ad-ink: #275ebc; --ad-bg: #eef4ff; --ad-2: #d4e3ff;
   --ct: #b07a00; --ct-ink: #8a5f00; --ct-bg: #fffaeb; --ct-2: #ffedb3;
   --se: #1f9d55; --se-ink: #17803f; --se-bg: #effaf3; --se-2: #c9efd8;
   --em: #7a4fd6; --em-ink: #7a4fd6; --em-bg: #f5f0ff; --em-2: #e1d4ff;
@@ -47,6 +47,8 @@
 .v3 h1, .v3 h2, .v3 h3, .v3 h4 { font-family: var(--v-font); letter-spacing: -0.03em; line-height: 1.06; margin: 0; text-wrap: balance; color: var(--v-fg); }
 .v3 p { margin: 0; }
 .v3 a { color: inherit; }
+.v3 a.btn-orange { color: #fff; }
+[data-theme="dark"] .v3 a.btn-orange { color: #000; }
 .v3 button { font: inherit; cursor: pointer; }
 .v3 :focus-visible { outline: 2px solid var(--v-blue); outline-offset: 3px; border-radius: 6px; }
 
