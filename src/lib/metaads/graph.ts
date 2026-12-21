@@ -205,29 +205,14 @@ export function targetingFor(s: Pick<CampaignSpec, "special" | "city" | "country
   }
 }
 
-/** Everything Meta needs, created PAUSED: lead form (leads goal), campaign, ad set, images, creatives, ads. */
+/** Everything Meta needs, created PAUSED: campaign, ad set, lead form (leads goal), images, creatives, ads. */
 export async function buildPaused(token: string, s: CampaignSpec, onStep?: (what: string, id: string) => Promise<void> | void): Promise<Built> {
   const special = s.special !== "NONE"
   const step = async (what: string, id: string) => { if (onStep) await onStep(what, id) }
 
   const delivery = deliveryFor(s)
   const tracking = trackingSpecs(s.pixelId)
-  let formId: string | undefined
-  if (delivery.form) {
-    if (!s.privacyUrl) throw new Error("A lead form needs your privacy policy link.")
-    const f = await graph<{ id: string }>(`${s.pageId}/leadgen_forms`, s.pageToken || token, {
-      method: "POST",
-      params: {
-        name: `${s.name} form`.slice(0, 100),
-        questions: [{ type: "FULL_NAME", key: "full_name" }, { type: "EMAIL", key: "email" }, { type: "PHONE", key: "phone" }],
-        privacy_policy: { url: s.privacyUrl, link_text: "Privacy policy" },
-        ...(s.website ? { follow_up_action_url: s.website } : {}),
-        locale: "en_US",
-      },
-    })
-    formId = f.id
-    await step("lead_form", f.id)
-  }
+  if (delivery.form && !s.privacyUrl) throw new Error("A lead form needs your privacy policy link.")
 
   const campaign = await graph<{ id: string }>(`${s.adAccountId}/campaigns`, token, {
     method: "POST",
@@ -260,6 +245,23 @@ export async function buildPaused(token: string, s: CampaignSpec, onStep?: (what
     },
   })
   await step("ad_set", adSet.id)
+
+  // The form comes after the ad set: Meta checks its Lead Ad Terms there, and a form can’t be deleted, so a refusal leaves nothing behind.
+  let formId: string | undefined
+  if (delivery.form) {
+    const f = await graph<{ id: string }>(`${s.pageId}/leadgen_forms`, s.pageToken || token, {
+      method: "POST",
+      params: {
+        name: `${s.name} form`.slice(0, 100),
+        questions: [{ type: "FULL_NAME", key: "full_name" }, { type: "EMAIL", key: "email" }, { type: "PHONE", key: "phone" }],
+        privacy_policy: { url: s.privacyUrl, link_text: "Privacy policy" },
+        ...(s.website ? { follow_up_action_url: s.website } : {}),
+        locale: "en_US",
+      },
+    })
+    formId = f.id
+    await step("lead_form", f.id)
+  }
 
   const ads: Built["ads"] = []
   for (let i = 0; i < s.ads.length; i++) {

@@ -4,7 +4,7 @@
 // ("I" voice, what is safe, one next step, no dashes), through lib/errors.ts `friendlyError`.
 import { friendlyError } from "@/lib/errors"
 
-export type ProviderKind = "expired" | "permission" | "busy" | "billing" | "budget" | "checkpoint" | "other"
+export type ProviderKind = "expired" | "permission" | "busy" | "billing" | "budget" | "checkpoint" | "leadterms" | "other"
 
 const HOSTS: [RegExp, string][] = [
   [/(^|\.)instagram\.com$/, "Instagram"],
@@ -25,6 +25,7 @@ export function platformOfUrl(url: string): string {
 export function kindOf(status: number, raw: string): ProviderKind {
   const r = raw.toLowerCase()
   if (status === 401 || /\(#?190[)/]|\(#102[)/]|code["\s:]+190\b|invalid[_ ](access[_ ])?token|token (has )?expired|expired[_ ]token|session has (expired|been invalidated)|revoked_access_token|invalid_grant|has not authorized application/.test(r)) return "expired"
+  if (/\/1815089\)|lead generation terms/.test(r)) return "leadterms"
   if (/no payment method|\/1359188\)|payment method/.test(r)) return "billing"
   if (/\(#31\/|pending action|authenticate your account/.test(r)) return "checkpoint"
   if (/budget is too low|\/1885272\)|budget must be (more|at least)/.test(r)) return "budget"
@@ -39,6 +40,7 @@ export function providerSentence(platform: string, kind: ProviderKind): string {
   if (kind === "permission") return `${platform} didn’t let me do that with the access I have. Reconnect ${platform} and allow everything it asks for.`
   if (kind === "billing") return `${platform} needs a payment method on that ad account first. Add one in Meta’s Billing and payments, then ask me to build it again. Nothing spends until you turn it on.`
   if (kind === "budget") return `${platform} needs a higher daily budget on that ad account. Raise it a little and build it again. Nothing spends until you turn it on.`
+  if (kind === "leadterms") return `${platform} needs your Page to accept its Lead Ad Terms first. Open facebook.com/ads/leadgen/tos, choose your Page and accept them, then build it again. Nothing was spent.`
   if (kind === "checkpoint") return `${platform} wants you to confirm it’s you first. Open ${platform === "Facebook" ? "Meta Ads Manager" : platform}, finish its account check, then try again. Nothing was spent.`
   if (kind === "busy") return `${platform} asked me to slow down. Nothing was lost. I’ll try again shortly.`
   return `${platform} didn’t accept that just now. Nothing changed. Try again in a minute.`

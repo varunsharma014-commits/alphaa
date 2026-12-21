@@ -2,6 +2,7 @@
 // goal), insights totals + KPIs, and creative fatigue. Mocked fetch, never calls Meta.
 // Run: npx tsx scripts/test-meta-ads.ts
 import assert from "node:assert/strict"
+import { kindOf, ProviderError } from "../src/lib/social/errors"
 import { buildPaused, campaignStatus, dailyAdInsights, deliveryFor, reachAcross, totalsOf, trackingSpecs, type CampaignSpec } from "../src/lib/metaads/graph"
 import { statusFromMeta } from "../src/lib/metaads/sync"
 import { detectFatigue, FATIGUE, type AdDay } from "../src/lib/metaads/rules"
@@ -85,10 +86,11 @@ async function main() {
     assert.equal(trackingSpecs(null), null)
   })
 
-  await test("buildPaused (form leads + pixel): form first, ad set page_id, every ad tracks the pixel, all PAUSED", async () => {
+  await test("buildPaused (form leads + pixel): form after the ad set, ad set page_id, every ad tracks the pixel, all PAUSED", async () => {
     const calls = mockFetch(ids)
     const b = await buildPaused("tok", spec({ pixelId: "px9", ads: [{ primaryText: "a", headline: "b", description: "c", jpegB64: "A" }, { primaryText: "a2", headline: "b2", description: "c2", jpegB64: "B" }] }))
-    assert.ok(calls[0].url.endsWith("/page1/leadgen_forms"))
+    const at = (end: string) => calls.findIndex((c) => c.url.endsWith(end))
+    assert.ok(at("/page1/leadgen_forms") > at("/adsets") && at("/page1/leadgen_forms") < at("/adcreatives"))
     const adset = calls.find((c) => c.url.endsWith("/adsets"))!
     assert.equal(adset.params.get("optimization_goal"), "LEAD_GENERATION")
     assert.equal(adset.params.get("destination_type"), "ON_AD")
@@ -104,6 +106,13 @@ async function main() {
     assert.equal(camp.params.get("status"), "PAUSED")
     assert.ok(b.formId && b.ads.length === 2)
     assert.ok(calls.every((c) => c.params.get("access_token")), "token on every call")
+  })
+
+  await test("Lead Ad Terms not accepted: the owner reads what to do, not \"try again\"", () => {
+    const e = new ProviderError("Facebook", 400, "OAuthException (#100/1815089) Invalid parameter Terms of Service Not Accepted You can't run lead ads until your Facebook Page accepts Facebook's Lead Generation Terms of Service.")
+    assert.equal(e.kind, "leadterms")
+    assert.match(e.message, /Lead Ad Terms/)
+    assert.equal(kindOf(400, "OAuthException (#100/33) Invalid parameter"), "other")
   })
 
   await test("buildPaused (website leads): no form, pixel promoted_object, ads link to the website", async () => {
