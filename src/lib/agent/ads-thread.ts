@@ -1,7 +1,8 @@
 // The chat "Ads" thread follows the owner's choice on the Ads page ("Where should I run your ads?",
 // settings `adsPlatforms`, lib/needs-rules.ts adsThread): only the chosen platform's messages show,
 // nothing chosen yet = that same question first, and the other platform is one tap away with what
-// the extra ad account costs. A platform that is already connected always shows. The choice only
+// the extra ad account costs. A platform that is already connected always shows (Google as soon as
+// its sign-in is saved, before an ad account is picked, so the pick and its note are never hidden). The choice only
 // decides what is offered: the ad account allowance is still enforced where accounts are picked
 // (lib/ad-accounts.ts checkAdAccount), and plan gates, consent and team rights are unchanged.
 import type { User } from "@prisma/client"
@@ -27,7 +28,7 @@ export async function adsPlan(user: User): Promise<AdsThreadPlan> {
     getGadsAccount(user.id).catch(() => null),
     adAccountAllowance(user).catch(() => 1),
   ])
-  return adsThread({ choice: s.adsPlatforms?.choice, connected: { meta: !!access, google: !!gacc?.customerId }, allowed })
+  return adsThread({ choice: s.adsPlatforms?.choice, connected: { meta: !!access, google: !!gacc }, allowed })
 }
 
 /** "Where should I run your ads?": the same question as the Ads page, asked before anything else. */
