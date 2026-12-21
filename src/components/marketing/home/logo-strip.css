@@ -14,15 +14,14 @@
 .lg-marquee:hover .lg-track { animation-play-state: paused; }
 @keyframes lg-slide { to { transform: translateX(-50%); } }
 .lg-group { display: flex; align-items: center; gap: 36px; list-style: none; margin: 0; padding: 0 36px 0 0; flex: none; }
-.lg-item { display: inline-flex; align-items: center; gap: 9px; height: 32px; white-space: nowrap; color: var(--v-muted); font-size: 15px; font-weight: 600; letter-spacing: -0.01em; transition: color .2s; }
-.lg-mark { flex: none; width: 20px; height: 20px; fill: currentColor; transition: fill .2s, color .2s; }
-.lg-mark--text { display: inline-grid; place-items: center; border-radius: 6px; background: var(--v-soft); border: 1px solid var(--v-line2); font-size: 12px; font-weight: 700; line-height: 1; color: var(--v-fg2); }
-.lg-item:hover { color: var(--v-fg); }
-.lg-item:hover svg.lg-mark { fill: var(--lg-hex, currentColor); }
+.lg-group li { display: inline-flex; align-items: center; gap: 9px; height: 32px; white-space: nowrap; color: var(--v-muted); font-size: 15px; font-weight: 600; letter-spacing: -0.01em; transition: color .2s; }
+.lg-m::before { content: ""; flex: none; width: 20px; height: 20px; background: currentColor; -webkit-mask: var(--m) center / contain no-repeat; mask: var(--m) center / contain no-repeat; transition: background-color .2s; }
+.lg-group li:hover { color: var(--v-fg); }
+.lg-m:hover::before { background: var(--lg-hex); }
 
 @media (max-width: 600px) {
   .lg-group { gap: 26px; padding-right: 26px; }
-  .lg-item { font-size: 14px; }
+  .lg-group li { font-size: 14px; }
   .lg-track { animation-duration: 64s; }
 }
 

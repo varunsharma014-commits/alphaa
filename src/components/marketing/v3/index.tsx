@@ -32,7 +32,7 @@ export function Section({ children, id, className, center, flush, tight, tone, s
 }
 
 export const Tick = () => (
-  <span className="v3-tick" aria-hidden="true"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth="3.2" strokeLinecap="round" strokeLinejoin="round"><path d="M5 12.5l4.5 4.5L19 7" /></svg></span>
+  <span className="v3-tick" aria-hidden="true" />
 )
 
 export function Points({ items }: { items: ReactNode[] }) {

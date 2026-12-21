@@ -1,8 +1,7 @@
-import Link from "next/link"
-import { ArrowRight } from "lucide-react"
 import { getAllPosts } from "@/content/blog"
 import { pageMeta } from "@/lib/seo"
 import { V3Page, Frame, Section } from "@/components/marketing/v3"
+import { BlogList, type BlogRow } from "@/components/marketing/v3/pages/BlogList"
 import "@/components/marketing/v3/pages/article.css"
 
 export const metadata = {
@@ -45,23 +44,7 @@ export default function BlogIndexPage() {
         </Section>
 
         <Section flush>
-          <div className="bl3-list">
-            {posts.map(({ meta }) => (
-              <Link key={meta.slug} href={`/blog/${meta.slug}`} className="bl3-post">
-                <div className="bl3-post__meta">
-                  {meta.tag && <span className="rd3-tag">{meta.tag}</span>}
-                  <span>
-                    {formatDate(meta.date)} · {meta.readMins} min read
-                  </span>
-                </div>
-                <h2>{meta.title}</h2>
-                <p>{meta.description}</p>
-                <span className="bl3-post__more">
-                  Read guide <ArrowRight />
-                </span>
-              </Link>
-            ))}
-          </div>
+          <BlogList rows={posts.map(({ meta }): BlogRow => [meta.slug, meta.title, meta.description, `${formatDate(meta.date)} · ${meta.readMins} min read`, meta.tag])} />
         </Section>
       </Frame>
     </V3Page>

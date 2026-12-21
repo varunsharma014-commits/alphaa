@@ -4,17 +4,12 @@
 // affiliated. Never call them partners, certified or official.
 // Server component, no JS: screen readers get one plain list; the moving strip is aria-hidden.
 // With prefers-reduced-motion the strip stops and wraps into a static row (logo-strip.css).
-import type { CSSProperties } from "react"
 import "./logo-strip.css"
+import "./tool-logos.css"
 import { TOOL_LOGOS, type ToolLogo } from "./tool-logos"
 
 function Item({ t }: { t: ToolLogo }) {
-  return (
-    <li className="lg-item" style={t.hex ? ({ "--lg-hex": t.hex } as CSSProperties) : undefined}>
-      {t.d && <svg className="lg-mark" viewBox="0 0 24 24" width="20" height="20" focusable="false"><path d={t.d} /></svg>}
-      <span className="lg-name">{t.name}</span>
-    </li>
-  )
+  return <li className={t.mark && `lg-m lg-${t.mark}`}>{t.name}</li>
 }
 
 export function ToolLogos() {

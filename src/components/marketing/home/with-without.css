@@ -17,22 +17,6 @@
 .ww-ic--x::after { transform: rotate(-45deg); }
 .ww-ic--ok::before { left: 7px; top: 4px; width: 5px; height: 9px; border: solid var(--v-good); border-width: 0 2px 2px 0; transform: rotate(45deg); }
 
-/* SVG paint, from the tokens */
-.ww-svg .f-soft { fill: var(--v-soft); }
-.ww-svg .f-card { fill: var(--v-card); }
-.ww-svg .f-ink { fill: var(--v-fg); }
-.ww-svg .f-mute { fill: var(--v-line2); }
-.ww-svg .f-accent { fill: var(--v-blue); }
-.ww-svg .f-accent2 { fill: var(--ct); }
-.ww-svg .f-bad { fill: var(--v-bad); }
-.ww-svg .f-good { fill: var(--v-good); }
-.ww-svg .f-good2 { fill: color-mix(in srgb, var(--v-good) 35%, var(--v-card)); }
-.ww-svg .s-ink { stroke: var(--v-fg); }
-.ww-svg .s-mute { stroke: var(--v-line2); }
-.ww-svg .s-line { stroke: var(--v-line2); }
-.ww-svg .s-accent2 { stroke: var(--ct); }
-.ww-svg .s-white { stroke: #fff; }
-.ww-svg .t-badge { fill: #fff; font: 700 10px/1 var(--v-font); }
 
 @media (max-width: 760px) {
   .ww { grid-template-columns: minmax(0, 1fr); }

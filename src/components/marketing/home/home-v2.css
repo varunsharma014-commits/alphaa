@@ -62,7 +62,7 @@
 
 /* Cost comparison */
 .hv-inc { display: inline-flex; align-items: center; gap: 6px; color: var(--hv-green); font-weight: 600; }
-.hv-inc svg { width: 16px; height: 16px; }
+.hv-inc::before { content: ""; flex: none; width: 16px; height: 16px; background: currentColor; -webkit-mask: url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 24 24' fill='none' stroke='%23000' stroke-width='3' stroke-linecap='round' stroke-linejoin='round'%3E%3Cpath d='M5 12.5l4.5 4.5L19 7'/%3E%3C/svg%3E") center / contain no-repeat; mask: url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 24 24' fill='none' stroke='%23000' stroke-width='3' stroke-linecap='round' stroke-linejoin='round'%3E%3Cpath d='M5 12.5l4.5 4.5L19 7'/%3E%3C/svg%3E") center / contain no-repeat; }
 .hv-why4 { max-width: 860px; margin: 18px auto 0; display: grid; grid-template-columns: repeat(4, minmax(0, 1fr)); background: var(--hv-card); border-radius: 26px; text-align: left; }
 .hv-why4 > div { padding: 26px 22px; min-width: 0; }
 .hv-why4 > div + div { border-left: 1px solid var(--hv-line); }
@@ -295,7 +295,7 @@
 .hv-sv__rows li { display: grid; grid-template-columns: minmax(0, 1fr) auto; grid-template-areas: "name in" "inc in"; align-items: center; column-gap: 10px; padding: 12px 14px; border-radius: 16px; background: var(--v-soft); min-width: 0; }
 .hv-sv__rows li > :first-child { grid-area: name; font-weight: 600; font-size: 15px; color: var(--v-fg); }
 .hv-sv__rows .hv-inc { grid-area: inc; font-size: 13px; }
-.hv-sv__rows .hv-inc svg { width: 14px; height: 14px; }
+.hv-sv__rows .hv-inc::before { width: 14px; height: 14px; }
 .hv-sv__in { grid-area: in; display: inline-flex; align-items: center; gap: 2px; font-weight: 700; color: var(--v-fg2); background: var(--v-card); border: 1.5px solid var(--v-line2); border-radius: 12px; padding: 0 4px 0 10px; transition: border-color .15s, box-shadow .15s; }
 .hv-sv__in:focus-within { border-color: var(--ad); box-shadow: 0 0 0 4px color-mix(in srgb, var(--ad) 18%, transparent); }
 .hv-sv__in input { width: 64px; font: inherit; font-weight: 700; font-size: 17px; text-align: right; padding: 9px 6px 9px 0; border: 0; background: transparent; color: var(--v-fg); font-variant-numeric: tabular-nums; outline: none; }

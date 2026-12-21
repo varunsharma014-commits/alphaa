@@ -5,7 +5,7 @@
   "scripts": {
     "dev": "next dev",
     "postinstall": "prisma generate",
-    "build": "node scripts/blog-covers.mjs && DATABASE_URL=\"${DATABASE_BUILD_URL:-$DATABASE_URL}\" sh -c 'prisma migrate deploy && next build'",
+    "build": "node scripts/blog-covers.mjs && DATABASE_URL=\"${DATABASE_BUILD_URL:-$DATABASE_URL}\" sh -c 'prisma migrate deploy && next build' && node scripts/check-page-weight.mjs",
     "check:content": "node scripts/check-content.mjs",
     "check:content:built": "node scripts/check-content.mjs --built",
     "start": "next start",

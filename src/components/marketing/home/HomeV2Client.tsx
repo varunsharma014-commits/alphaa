@@ -103,7 +103,7 @@ export function CostTable({ mark }: { mark?: React.ReactNode } = {}) {
             <li key={name}>
               <label htmlFor={`hv-cost-${i}`}>{name}</label>
               <span className="hv-sv__in">$<input id={`hv-cost-${i}`} type="text" inputMode="numeric" value={vals[i]} onChange={(e) => setVals((v) => v.map((x, j) => (j === i ? e.target.value : x)))} /></span>
-              <span className="hv-inc"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth="3" strokeLinecap="round" strokeLinejoin="round" aria-hidden="true"><path d="M5 12.5l4.5 4.5L19 7" /></svg><span>Included in Pro</span></span>
+              <span className="hv-inc"><span>Included in Pro</span></span>
             </li>
           ))}
           <li className="hv-sv__soon">
