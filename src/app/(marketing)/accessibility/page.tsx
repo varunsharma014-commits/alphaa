@@ -32,7 +32,7 @@ const sections = [
     body: `If something on agentwinnie.ai is hard to use, email hi@agentwinnie.ai with the page address and what happened. We reply within 5 business days and, where we can, provide the information in another format.
 
 Mailing address:
-18355355 Canada INC (Agent Winnie)
+9629033 Canada INC (Agent Winnie)
 1000 Innovation Drive, Suite 500
 Kanata, ON K2K 3E7
 Canada`,
