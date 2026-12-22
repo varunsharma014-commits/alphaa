@@ -139,7 +139,7 @@ export function Body() {
             <tr>
               <td>Agent Winnie Pro</td>
               <td>$599/mo, month to month</td>
-              <td>Up to 3 locations, 8 blog posts a month, 4 profile posts a week, social posts, review replies, email and lead tracking, competitor benchmarking</td>
+              <td>Up to 3 locations, 8 blog posts a month, 2 profile posts a week, social posts, review replies, email and lead tracking, competitor benchmarking</td>
             </tr>
             <tr>
               <td>Agent Winnie Growth</td>

@@ -12,7 +12,8 @@ import { db } from "@/lib/db"
 import { imageUrl } from "@/lib/images"
 import { ensureBrandKit } from "@/lib/brand-kit"
 import { getAgentSettings, saveAgentSettings } from "@/lib/agent/settings"
-import { renderSocialCard } from "@/lib/social-card"
+import { nextCardLayout, renderSocialCard } from "@/lib/social-card"
+import { PHOTO_LAYOUTS } from "@/lib/card-layouts"
 import { pickObject } from "@/lib/card-art"
 import type { Visual } from "@/lib/creative/hooks"
 import { normalizePhoto, renderPhotoCard, SIZE_PX, type ImageSize } from "@/lib/photo-render"
@@ -118,18 +119,20 @@ export async function postImageFor(userId: string, input: For): Promise<PostImag
     if (s.style === "photo") {
       await refreshPhotos(userId).catch(() => null)
       const p = await nextPhoto(userId, input.topic)
-      const img = p ? await renderPhotoCard({ photo: p.bytes, headline, businessName: user?.businessName ?? null, brand, size }) : null
+      const layout = await nextCardLayout(userId, PHOTO_LAYOUTS)
+      const img = p ? await renderPhotoCard({ photo: p.bytes, headline, businessName: user?.businessName ?? null, brand, size, layout }) : null
       if (img) {
         const sourceId = await keepSource(userId, p!.bytes)
-        return { ...(await storePostImage(userId, img, headline, "photo_card", { format: size, ...(sourceId ? { recipe: { v: 1, src: "photo", headline, sourceId } } : {}) })), kind: "photo" }
+        return { ...(await storePostImage(userId, img, headline, "photo_card", { format: size, ...(sourceId ? { recipe: { v: 1, src: "photo", headline, sourceId, layout } } : {}) })), kind: "photo" }
       }
     }
     if (s.style === "ai") {
       const scene = await aiScene({ topic: input.topic, scene: input.visual?.direction, businessType: user?.businessType ?? null, city: user?.city ?? null, size })
-      const img = scene ? await renderPhotoCard({ photo: scene, headline, businessName: user?.businessName ?? null, brand, size }) : null
+      const layout = await nextCardLayout(userId, PHOTO_LAYOUTS)
+      const img = scene ? await renderPhotoCard({ photo: scene, headline, businessName: user?.businessName ?? null, brand, size, layout }) : null
       if (img) {
         const sourceId = await keepSource(userId, scene!)
-        return { ...(await storePostImage(userId, img, `AI-made picture: ${headline}`, "ai_scene", { format: size, ...(sourceId ? { recipe: { v: 1, src: "photo", headline, sourceId } } : {}) })), kind: "ai" }
+        return { ...(await storePostImage(userId, img, `AI-made picture: ${headline}`, "ai_scene", { format: size, ...(sourceId ? { recipe: { v: 1, src: "photo", headline, sourceId, layout } } : {}) })), kind: "ai" }
       }
     }
   } catch (err) {

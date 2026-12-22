@@ -12,6 +12,7 @@ import { imageUrl } from "@/lib/images"
 import { luminance, type BrandKit } from "@/lib/brand-kit"
 import { orbShapes } from "@/lib/brand-orb"
 import { artSvg, isCardObject, type ArtColors, type CardObject } from "@/lib/card-art"
+import { CARD_LAYOUTS, contrast, pickLayout, toContrast, type CardLayout } from "@/lib/card-layouts"
 import { DESIGN_PX, OUT_PX, safeZone, type ImageFormat } from "@/lib/image-formats"
 
 const S = 1080
@@ -111,6 +112,16 @@ const HOUSE_TONES = [
 const houseTone = (headline: string) => HOUSE_TONES[[...headline].reduce((h, c) => (h * 31 + c.charCodeAt(0)) >>> 0, 7) % HOUSE_TONES.length]
 const isHouse = (websiteUrl: string | null | undefined) => /(^|\.)(agentwinnie\.(ai|com)|alphaa\.app)$/i.test((websiteUrl ?? "").replace(/^https?:\/\//, "").replace(/\/.*$/, ""))
 
+/** The layout for this business's next post image: never the same as the last one (lib/card-layouts.ts). */
+export async function nextCardLayout(userId: string, allowed: readonly CardLayout[] = CARD_LAYOUTS): Promise<CardLayout> {
+  // Ids first: the pictures themselves live in the same rows, and only the layout name is needed.
+  const rows = await db.$queryRaw<{ layout: string | null }[]>`
+    SELECT metadata->'recipe'->>'layout' AS layout FROM "MockActivity"
+    WHERE id IN (SELECT id FROM "MockActivity" WHERE "userId" = ${userId} AND type = 'post_image' AND title LIKE 'Made an image for%' ORDER BY "createdAt" DESC LIMIT 6)
+    ORDER BY "createdAt" DESC`.catch(() => [])
+  return pickLayout(rows.map((r) => r.layout), allowed)
+}
+
 /** Draws the card and saves it. Null when the headline uses letters the font can't draw. */
 export async function renderSocialCard(userId: string, input: CardInput): Promise<{ id: string; url: string } | null> {
   // The owner's saved style; agentwinnie.ai's own posts always use Agent Winnie's house style (brand rule).
@@ -122,18 +133,20 @@ export async function renderSocialCard(userId: string, input: CardInput): Promis
   const house = input.house ?? isHouse(u?.websiteUrl)
   const style = input.style ?? (saved && CARD_STYLES.includes(saved) ? saved : undefined)
   const format = input.format ?? "square"
+  // Without a drawn object there is nothing to arrange: words only, the classic layout.
+  const layout: CardLayout = !input.object ? "classic" : input.layout ?? (await nextCardLayout(userId))
   // JPEG: Instagram and TikTok only take JPEG for photo posts.
-  const img = await renderCardJpeg({ ...input, style, house }, format)
+  const img = await renderCardJpeg({ ...input, style, house, layout }, format)
   if (!img) return null
   const headline = input.headline.trim().replace(/\s+/g, " ").slice(0, 80)
   // The recipe lets lib/image-variants.ts draw the same card in the size each platform wants.
-  const recipe: CardRecipe = { v: 1, src: "card", headline, subline: input.subline ?? null, style: style ?? null, house, object: input.object ?? null }
+  const recipe: CardRecipe = { v: 1, src: "card", headline, subline: input.subline ?? null, style: style ?? null, house, object: input.object ?? null, layout }
   const row = await db.mockActivity.create({ data: { userId, type: "post_image", title: `Made an image for “${headline}”`, metadata: { b64: img.toString("base64"), mime: "image/jpeg", alt: headline, kind: "social_card", format, recipe } } })
   return { id: row.id, url: imageUrl(row.id) }
 }
 
 /** How a text card was drawn (stored on its post_image row), so any size can be drawn again. */
-export type CardRecipe = { v: 1; src: "card"; headline: string; subline: string | null; style: CardStyle | null; house: boolean; object?: CardObject | null }
+export type CardRecipe = { v: 1; src: "card"; headline: string; subline: string | null; style: CardStyle | null; house: boolean; object?: CardObject | null; /** Missing on images made before layouts: classic. */ layout?: CardLayout }
 
 export type CardInput = {
   /** The size to draw (lib/image-formats.ts). Default square. */
@@ -148,6 +161,8 @@ export type CardInput = {
   house?: boolean
   /** The drawn thing that shows the point (lib/card-art.ts). Without it the card is words only. */
   object?: CardObject | null
+  /** How it's arranged (lib/card-layouts.ts). renderSocialCard picks the next one; drawn directly, the default is classic. */
+  layout?: CardLayout
 }
 
 /** The card as a JPEG (what social platforms accept), in any size (default square). */
@@ -176,19 +191,63 @@ type Palette = { bg: string; bg2?: string; ink: string; sub: string; accent: str
 
 function palette(style: CardStyle, brandColor: string | null): Palette {
   const brand = hex(brandColor ?? "#111111")
-  // A brand colour that's nearly white or black can't be the accent on a matching background.
-  const accentOn = (bg: string) => (Math.abs(luminance(brand) - luminance(bg)) > 0.25 ? brand : luminance(bg) > 0.5 ? "#111111" : "#FFFFFF")
+  // The brand colour, moved only as far as it takes to show on this background (3:1).
+  const accentOn = (bg: string) => toContrast(brand, bg, 3)
   if (style === "minimal") return { bg: "#FAFAF7", ink: "#111111", sub: "#5B5B5B", accent: accentOn("#FAFAF7"), rule: "#E6E4DE", tile: "light" }
   if (style === "warm") return { bg: "#F6EBDD", ink: "#2B1A0E", sub: "#6B4F3A", accent: accentOn("#F6EBDD"), rule: "#E5D3BD", tile: "light" }
   if (style === "gradient") {
     const dark = luminance(brand) < 0.5
-    return { bg: shade(brand, dark ? -0.35 : -0.55), bg2: shade(brand, dark ? 0.15 : -0.1), ink: "#FFFFFF", sub: "rgba(255,255,255,0.78)", accent: "#FFFFFF", rule: "rgba(255,255,255,0.22)", tile: "auto" }
+    // White text has to read (4.5:1) on both ends of the gradient.
+    const under = (c: string) => (contrast("#ffffff", c) >= 4.5 ? c : toContrast(c, "#ffffff", 4.5))
+    return { bg: under(shade(brand, dark ? -0.35 : -0.55)), bg2: under(shade(brand, dark ? 0.15 : -0.1)), ink: "#FFFFFF", sub: "rgba(255,255,255,0.78)", accent: "#FFFFFF", rule: "rgba(255,255,255,0.22)", tile: "auto" }
   }
   return { bg: "#101114", ink: "#F7F7F5", sub: "#A7A9AE", accent: accentOn("#101114"), rule: "#26282D", tile: "auto" }
 }
 
+/** The height kept for the logo row, the same place on every layout. */
+export const FOOTER_H = 150
+/** The logo (on a tile that suits it), the icon + name, or the business name. `w` = how wide it came out. */
+export async function footerMark(input: Pick<CardInput, "brand" | "businessName">, at: { x: number; cy: number; bg: string; ink: string; tile: Palette["tile"]; house: boolean }): Promise<{ svg: string; w: number }> {
+  const f = await loadFonts()
+  const name = (input.businessName ?? "").trim().slice(0, 40)
+  const parts: string[] = [], fy = at.cy
+  let used = 0
+  // The owner's logo version for this background (dark card → onDark, light → onLight) needs no
+  // tile; the default logo gets a tile when it would vanish. No full logo: the icon + the name.
+  const darkBg = luminance(hex(at.bg)) < 0.4
+  const variantUrl = at.house ? null : (darkBg ? input.brand?.logos?.onDark : input.brand?.logos?.onLight) ?? null
+  const variant = variantUrl ? await logoData(variantUrl) : null
+  const logo = at.house ? null : variant ?? await logoData(input.brand?.logo ?? null)
+  const icon = !at.house && !logo && input.brand?.logos?.icon ? await logoData(input.brand.logos.icon) : null
+  if (at.house) {
+    // Agent Winnie's mark: the orb + the "Agent Winnie" wordmark, as on the site header.
+    parts.push(orbShapes(at.x + 26, fy, 26))
+    parts.push(pathFor(f.bold, "Agent Winnie", at.x + 70, fy + 14, 42, at.ink, -0.03))
+    used = 70 + width(f.bold, "Agent Winnie", 42, -0.03)
+  } else if (logo) {
+    const h = 64, w = Math.min(320, (logo.w / logo.h) * h)
+    used = w
+    const needTile = variant ? false : at.tile === "light" ? logo.light : at.tile === "dark" ? !logo.light : true
+    const tileFill = logo.light ? "#111111" : "#FFFFFF"
+    if (needTile) parts.push(`<rect x="${at.x - 18}" y="${fy - h / 2 - 16}" width="${w + 36}" height="${h + 32}" rx="16" fill="${tileFill}"/>`)
+    parts.push(`<image x="${at.x}" y="${fy - h / 2}" width="${w}" height="${h}" preserveAspectRatio="xMinYMid meet" href="${logo.uri}"/>`)
+  } else if (icon) {
+    const h = 72, w = Math.min(120, (icon.w / icon.h) * h)
+    const named = !!name && covered(f.bold, name)
+    used = named ? w + 30 + width(f.bold, name, 36, -0.01) : w
+    const needTile = darkBg ? !icon.light : icon.light
+    if (needTile) parts.push(`<rect x="${at.x - 12}" y="${fy - h / 2 - 12}" width="${w + 24}" height="${h + 24}" rx="16" fill="${icon.light ? "#111111" : "#FFFFFF"}"/>`)
+    parts.push(`<image x="${at.x}" y="${fy - h / 2}" width="${w}" height="${h}" preserveAspectRatio="xMidYMid meet" href="${icon.uri}"/>`)
+    if (named) parts.push(pathFor(f.bold, name, at.x + w + 30, fy + 13, 36, at.ink, -0.01))
+  } else if (name && covered(f.bold, name)) {
+    parts.push(pathFor(f.bold, name, at.x, fy + 13, 36, at.ink, -0.01))
+    used = width(f.bold, name, 36, -0.01)
+  }
+  return { svg: parts.join(""), w: used }
+}
+
 /**
- * The layout every style shares: safe margins (96px), a short accent rule, the 4-5 word headline
+ * The classic layout, shared by every style: safe margins (96px), a short accent rule, the 4-5 word headline
  * as the largest element (centred in the space above the footer, left-aligned for reading), an
  * optional subline, and a footer row (logo or name) under a hairline.
  */
@@ -196,8 +255,12 @@ async function cardSvg(input: CardInput, format: ImageFormat = "square"): Promis
   const f = await loadFonts()
   const headline = input.headline.trim().replace(/\s+/g, " ").slice(0, 80)
   const subline = (input.subline ?? "").trim().replace(/\s+/g, " ").slice(0, 90)
-  const name = (input.businessName ?? "").trim().slice(0, 40)
   if (!headline || !covered(f.bold, headline)) return null
+  if (input.layout && input.layout !== "classic" && isCardObject(input.object)) {
+    const { layoutSvg } = await import("@/lib/card-layout-draw")
+    const svg = await layoutSvg(input.layout, input, format, { object: input.object })
+    if (svg) return svg // else the headline is too long for that layout: the classic one below
+  }
   const style: CardStyle = input.style ?? (input.brand?.primary ? "gradient" : "editorial")
   const tone = input.house ? houseTone(headline) : null
   const P: Palette = tone ? { bg: tone.bg, ink: "#111114", sub: "#3a3a40", accent: tone.accent, rule: "#dcdce2", tile: "light" } : palette(style, input.brand?.primary ?? null)
@@ -212,7 +275,7 @@ async function cardSvg(input: CardInput, format: ImageFormat = "square"): Promis
   const object = isCardObject(input.object) ? input.object : null
   const beside = !!object && W > H
   const maxW = beside ? fullW * 0.54 : W > H ? Math.min(fullW, 1320) : fullW
-  const footerH = 150
+  const footerH = FOOTER_H
   const footerTop = H - safe.bottom - footerH
   const maxLines = beside ? 4 : object ? (H > W ? 3 : 2) : H > W ? 4 : 3
 
@@ -271,37 +334,11 @@ async function cardSvg(input: CardInput, format: ImageFormat = "square"): Promis
 
   // Footer: hairline, then the logo (on a tile that suits it) or the business name.
   parts.push(`<rect x="${M}" y="${footerTop}" width="${fullW}" height="2" fill="${P.rule}"/>`)
-  // The owner's logo version for this background (dark card → onDark, light → onLight) needs no
-  // tile; the default logo gets a tile when it would vanish. No full logo: the icon + the name.
-  const darkBg = luminance(hex(P.bg)) < 0.4
-  const variantUrl = tone ? null : (darkBg ? input.brand?.logos?.onDark : input.brand?.logos?.onLight) ?? null
-  const variant = variantUrl ? await logoData(variantUrl) : null
-  const logo = tone ? null : variant ?? await logoData(input.brand?.logo ?? null)
-  const icon = !tone && !logo && input.brand?.logos?.icon ? await logoData(input.brand.logos.icon) : null
-  const fy = footerTop + footerH / 2 + 2
-  if (tone) {
-    // Agent Winnie's mark: the orb + the "Agent Winnie" wordmark, as on the site header.
-    parts.push(orbShapes(M + 26, fy, 26))
-    parts.push(pathFor(f.bold, "Agent Winnie", M + 70, fy + 14, 42, P.ink, -0.03))
-  } else if (logo) {
-    const h = 64, w = Math.min(320, (logo.w / logo.h) * h)
-    const needTile = variant ? false : P.tile === "light" ? logo.light : P.tile === "dark" ? !logo.light : true
-    const tileFill = logo.light ? "#111111" : "#FFFFFF"
-    if (needTile) parts.push(`<rect x="${M - 18}" y="${fy - h / 2 - 16}" width="${w + 36}" height="${h + 32}" rx="16" fill="${tileFill}"/>`)
-    parts.push(`<image x="${M}" y="${fy - h / 2}" width="${w}" height="${h}" preserveAspectRatio="xMinYMid meet" href="${logo.uri}"/>`)
-  } else if (icon) {
-    const h = 72, w = Math.min(120, (icon.w / icon.h) * h)
-    const needTile = darkBg ? !icon.light : icon.light
-    if (needTile) parts.push(`<rect x="${M - 12}" y="${fy - h / 2 - 12}" width="${w + 24}" height="${h + 24}" rx="16" fill="${icon.light ? "#111111" : "#FFFFFF"}"/>`)
-    parts.push(`<image x="${M}" y="${fy - h / 2}" width="${w}" height="${h}" preserveAspectRatio="xMidYMid meet" href="${icon.uri}"/>`)
-    if (name && covered(f.bold, name)) parts.push(pathFor(f.bold, name, M + w + 30, fy + 13, 36, P.ink, -0.01))
-  } else if (name && covered(f.bold, name)) {
-    parts.push(pathFor(f.bold, name, M, fy + 13, 36, P.ink, -0.01))
-  }
+  parts.push((await footerMark(input, { x: M, cy: footerTop + footerH / 2 + 2, bg: P.bg, ink: P.ink, tile: P.tile, house: !!tone })).svg)
   return `<svg xmlns="http://www.w3.org/2000/svg" xmlns:xlink="http://www.w3.org/1999/xlink" width="${W}" height="${H}" viewBox="0 0 ${W} ${H}">${parts.join("")}</svg>`
 }
 
 // Shared with the photo and AI-scene images (lib/photo-render.ts): same font, same logo tile.
-export { loadFonts, pathFor, wrap, width as textWidth, covered, logoData }
+export { loadFonts, pathFor, wrap, width as textWidth, covered, logoData, hex, shade }
 // Shared with the wide blog cover (lib/blog-cover.ts): the same palettes and house tones.
 export { palette as cardPalette, houseTone, isHouse, type Palette as CardPalette }

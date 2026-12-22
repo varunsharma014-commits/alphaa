@@ -252,7 +252,7 @@ async function main() {
     assert.ok(recap.lines.every((l) => l.vsPrev == null))
     assert.equal(recap.lines.some((l) => l.key === "replies"), false, "zero replies with nothing to compare is left out")
     assert.equal(recap.changing, false)
-    assert.equal(recapText({ month: "November", lines: [], jobs: 3 }).subject, "Your November with Alphaa")
+    assert.equal(recapText({ month: "November", lines: [], jobs: 3 }).subject, "Your November with Agent Winnie")
   })
 
   // ── Milestones ────────────────────────────────────────────────────────────

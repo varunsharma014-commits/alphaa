@@ -143,7 +143,7 @@ export function GoogleListingView({ data }: { data: ListingData }) {
       <GoogleListingConnect
         title="Google listing posts"
         sub="Connect your Google listing and I’ll keep it fresh, so people who find you there see you’re open and active."
-        what={["Up to 4 fresh posts a week", "One-tap approval, or full Autopilot", "Offers and events on the right day"]}
+        what={["2 fresh posts a week", "One-tap approval, or full Autopilot", "Offers and events on the right day"]}
         copyText={real?.content ?? null}
         preview={real ? <><span className="xp-sample__k">Your first draft is ready</span>{real.content.length > 280 ? `${real.content.slice(0, 277)}…` : real.content}</> : undefined}
       />
@@ -175,7 +175,7 @@ export function GoogleListingView({ data }: { data: ListingData }) {
       />
 
       {!data.canPost ? (
-        <PlanGate plan="Pro" title="Google listing posts come with the Pro plan" text="On Pro I write up to 4 posts a week in your voice and post each one on your OK." />
+        <PlanGate plan="Pro" title="Google listing posts come with the Pro plan" text="On Pro I write 2 posts a week in your voice and post each one on your OK." />
       ) : (
         <>
           <StatRow>

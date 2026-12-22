@@ -49,7 +49,7 @@ export function welcomeSteps(plan: WelcomePlan): [string, string][] {
     site,
     ["Your blog:", "I write 8 posts a month that answer what customers ask AI."],
     ["Social media:", "I write 3 posts a week for Facebook, Instagram and LinkedIn."],
-    ["Your Google listing:", "I write 4 posts a week and reply to your reviews, once you connect it."],
+    ["Your Google listing:", "I write 2 posts a week and reply to your reviews, once you connect it."],
     ["Customer emails:", "I write them and put them in your email platform, ready for you to send."],
   ]
   if (plan === "growth") steps.push(["Ads:", "I build and tune your Google or Meta ads for 1 ad account. Nothing spends until you approve it."])

@@ -5,6 +5,7 @@
 // again reuses it. Text cards made before recipes existed (square, kind social_card, headline = alt)
 // get one rebuilt from the row (`legacyRecipe`), so they are redrawn too. Pictures that can't be
 // redrawn (Canva designs, older photo posts) are used as they are; `fixedKind` says which.
+import type { CardLayout } from "@/lib/card-layouts"
 import { db } from "@/lib/db"
 import { ensureBrandKit } from "@/lib/brand-kit"
 import { CARD_STYLES, isHouse, renderCardJpeg, renderSocialCard, type CardRecipe, type CardStyle } from "@/lib/social-card"
@@ -12,7 +13,7 @@ import { renderPhotoCard } from "@/lib/photo-render"
 import { IMAGE_FORMATS, type ImageFormat } from "@/lib/image-formats"
 import { IMAGE_SOURCE } from "@/lib/post-images"
 
-export type PhotoRecipe = { v: 1; src: "photo"; headline: string; sourceId: string }
+export type PhotoRecipe = { v: 1; src: "photo"; headline: string; sourceId: string; /** Missing on older images: poster. */ layout?: CardLayout }
 type Meta = { b64?: string; mime?: string; alt?: string; kind?: string; format?: ImageFormat; recipe?: CardRecipe | PhotoRecipe; variants?: Partial<Record<ImageFormat, string>>; variantOf?: string; houseRedraw?: string }
 
 export type Variant = { id: string; bytes: Buffer; format: ImageFormat; drawn: boolean }
@@ -119,11 +120,11 @@ async function make(userId: string, imageId: string, format: ImageFormat): Promi
   let jpeg: Buffer | null = null
   if (recipe.src === "card") {
     const r = recipe
-    jpeg = await renderCardJpeg({ headline: r.headline, subline: r.subline, style: r.style ?? undefined, house: r.house, object: r.object, businessName: user?.businessName ?? null, brand }, format)
+    jpeg = await renderCardJpeg({ headline: r.headline, subline: r.subline, style: r.style ?? undefined, house: r.house, object: r.object, layout: r.layout, businessName: user?.businessName ?? null, brand }, format)
   } else {
     const src = await db.mockActivity.findFirst({ where: { id: recipe.sourceId, userId, type: IMAGE_SOURCE }, select: { metadata: true } })
     const b64 = (src?.metadata as { b64?: string } | null)?.b64
-    if (b64) jpeg = await renderPhotoCard({ photo: Buffer.from(b64, "base64"), headline: recipe.headline, businessName: user?.businessName ?? null, brand, size: format })
+    if (b64) jpeg = await renderPhotoCard({ photo: Buffer.from(b64, "base64"), headline: recipe.headline, businessName: user?.businessName ?? null, brand, size: format, layout: recipe.layout })
   }
   if (!jpeg) return own
   const v = await db.mockActivity.create({

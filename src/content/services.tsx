@@ -124,7 +124,7 @@ export const SERVICES: Service[] = [
       "Weekly checks across ChatGPT, Gemini, Claude and Perplexity",
       "Your customers’ questions tracked every week (10 on Starter, 20 on Pro)",
       "Website fixes AI needs, published for you or sent to your web person",
-      "On Pro: 4 Google posts a week and review replies",
+      "On Pro: 2 Google posts a week and review replies",
       "If AI names you in fewer than 1 in 10 answers after 90 days, your next month is free",
     ],
     savings: { them: "$500–$3,000", themWhat: "a month is the usual local SEO retainer, and most SEO agencies still don’t work on AI answers", us: "$299", usWhat: "a month for Starter, month to month", sources: [{ label: "Ahrefs, SEO pricing survey", url: "https://ahrefs.com/blog/seo-pricing" }, { label: "SEO.com, local SEO pricing 2026", url: "https://www.seo.com/blog/local-seo-pricing/" }] },

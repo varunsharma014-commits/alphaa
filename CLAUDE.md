@@ -2,6 +2,9 @@
 
 > **Read `docs/working-rules.md` first** (how to work, Varun's decisions, open items) and `docs/voice-guide.md` before writing any copy. Two machines work on this repo: pull before every task.
 
+> **The guides in `docs/marketing-tree/coverage/` are the rules for all marketing work** (Varun, 2026-12-21: "our holy guides. We will follow them"). Before building or changing anything that writes, draws, posts, audits or advertises, read the matching guide and follow it. If code, copy or a public page disagrees with a guide, the guide wins: fix the code or page. Only Varun's own later decision overrides a guide; then update the guide in the same commit. Never pad to the guide with invented facts.
+> 01 AEO · 02 SEO · 03 content, copy, brand · 04 social, video, community · 05 paid ads · 06 email · 07 local, reviews, PR · 08 web, CRO, analytics · 09 hooks · 10 social channels (how often, per platform) · 11 images · 12 ad creatives · 13 ad headlines · 14 ad copy · 15 blog topics · 16 AEO topic clusters · 17 website technical checks
+
 > **Detail lives in `docs/claude/`.** This file keeps the rules that apply to every task. Before working in an area below, read its doc first — nothing was deleted, only moved. A "§5", "§6" or "§7" reference elsewhere may point at a part that now lives in one of these files:
 > - `docs/claude/env-vars.md` — adding, renaming or debugging an env var, or a deploy that fails on config
 > - `docs/claude/cron-jobs.md` — touching anything in `src/app/api/cron/` or a scheduled job

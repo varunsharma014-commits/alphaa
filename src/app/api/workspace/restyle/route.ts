@@ -9,6 +9,8 @@ import { z } from "zod"
 import { currentUser } from "@/lib/connector/user"
 import { hasPro } from "@/lib/billing"
 import { getPost, savePost } from "@/lib/social/store"
+import { db } from "@/lib/db"
+import type { CardLayout } from "@/lib/card-layouts"
 import { CARD_STYLES, renderSocialCard } from "@/lib/social-card"
 import { pickObject } from "@/lib/card-art"
 import { ensureBrandKit } from "@/lib/brand-kit"
@@ -27,7 +29,10 @@ export async function POST(req: Request) {
   if (p.status === "published" || p.status === "partial" || p.status === "publishing") return NextResponse.json({ error: "It already went out, so its picture can’t change." }, { status: 409 })
   const headline = (p.title?.trim() || p.text.split(/\n+/)[0] || "").split(/\s+/).slice(0, 6).join(" ")
   const brand = await ensureBrandKit(user.id).catch(() => null)
-  const card = await renderSocialCard(user.id, { headline, businessName: user.businessName, brand, style: input.style, object: pickObject(p.creative?.picked.visual?.object, headline, p.creative?.picked.visual?.direction, p.text) })
+  // New colours, same arrangement as the picture it replaces.
+  const old = p.imageId ? await db.mockActivity.findFirst({ where: { id: p.imageId, userId: user.id, type: "post_image" }, select: { metadata: true } }) : null
+  const r = (old?.metadata as { recipe?: { src?: string; layout?: CardLayout } } | null)?.recipe
+  const card = await renderSocialCard(user.id, { layout: r?.src === "card" ? r.layout ?? "classic" : undefined, headline, businessName: user.businessName, brand, style: input.style, object: pickObject(p.creative?.picked.visual?.object, headline, p.creative?.picked.visual?.direction, p.text) })
   if (!card) return NextResponse.json({ error: "I couldn’t draw that headline. Try another style." }, { status: 422 })
   p.imageId = card.id
   await savePost(user.id, p)

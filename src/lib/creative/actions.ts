@@ -10,6 +10,7 @@ import { db } from "@/lib/db"
 import { writeSocial } from "@/lib/content"
 import { getPost } from "@/lib/social/store"
 import type { SocialPost } from "@/lib/social/types"
+import type { CardLayout } from "@/lib/card-layouts"
 import { renderSocialCard } from "@/lib/social-card"
 import { pickObject } from "@/lib/card-art"
 import type { Visual } from "@/lib/creative/hooks"
@@ -33,11 +34,12 @@ async function patchWaiting(userId: string, id: string, patch: Record<string, un
 /** A picture for a new headline in the same way the post's current one was made (text card unless it was a photo/AI/Canva picture). */
 async function pictureFor(user: User, p: SocialPost, headline: string, visual?: Visual | null): Promise<string | null> {
   const row = p.imageId ? await db.mockActivity.findFirst({ where: { id: p.imageId, userId: user.id, type: "post_image" }, select: { metadata: true } }) : null
-  const m = row?.metadata as { kind?: string; recipe?: { src?: string } } | null
+  const m = row?.metadata as { kind?: string; recipe?: { src?: string; layout?: CardLayout } } | null
   const card = !m || m.recipe?.src === "card" || m.kind === "social_card"
   if (card) {
     const brand = await ensureBrandKit(user.id).catch(() => null)
-    return (await renderSocialCard(user.id, { headline, businessName: user.businessName, brand, object: pickObject(visual?.object, headline, visual?.direction, p.title) }).catch(() => null))?.id ?? null
+    // Same arrangement as before, only the words change.
+    return (await renderSocialCard(user.id, { layout: m ? m.recipe?.layout ?? "classic" : undefined, headline, businessName: user.businessName, brand, object: pickObject(visual?.object, headline, visual?.direction, p.title) }).catch(() => null))?.id ?? null
   }
   return (await postImageFor(user.id, { headline, topic: p.title ?? headline, visual }).catch(() => null))?.id ?? null
 }

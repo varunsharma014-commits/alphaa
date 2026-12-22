@@ -63,7 +63,7 @@ export const faqs: { q: string; a: string; group: FaqGroup }[] = [
   },
   {
     q: "How does it handle my Google listing (Google Business Profile)?",
-    a: "Through Google's official Business Profile API, after you connect. On Pro, I draft 4 Google posts a week and reply to your reviews, and you approve each one with a tap.",
+    a: "Through Google's official Business Profile API, after you connect. On Pro, I draft 2 Google posts a week and reply to your reviews, and you approve each one with a tap.",
     group: "Getting started",
   },
   {

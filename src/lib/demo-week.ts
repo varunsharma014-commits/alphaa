@@ -16,6 +16,7 @@ import { claudeFor } from "@/lib/claude"
 import { readBrandKit } from "@/lib/brand-kit"
 import { analyzeVoiceFor, voiceText } from "@/lib/voice"
 import { searchTrends, type Trend } from "@/lib/trends"
+import { CARD_LAYOUTS } from "@/lib/card-layouts"
 import { renderCardPng } from "@/lib/social-card"
 import { writeSocialFrom } from "@/lib/content"
 import { generateGbpPost } from "@/lib/gbp-poster"
@@ -281,11 +282,11 @@ ${facts.map((f) => `${f.key}: ${f.text}`).join("\n") || "none"}` }],
     Object.assign(firstSocial, { title: teaser.title, why: teaser.why, text: teaser.text, teaser: true })
     if (teaserImg) { images.push(teaserImg); firstSocial.image = 0 }
   }
-  for (const it of week.items.filter((i) => i.kind === "social" && !i.teaser)) {
+  for (const [n, it] of week.items.filter((i) => i.kind === "social" && !i.teaser).entries()) {
     try {
       const sp = await writeSocialFrom(factsBlock, it.title, it.why)
       it.text = sp.text
-      const png = await renderCardPng({ headline: sp.headline, businessName: name, brand: week.brand, object: pickObject(sp.creative?.picked.visual?.object, sp.headline, sp.creative?.picked.visual?.direction, it.title) }).catch(() => null)
+      const png = await renderCardPng({ headline: sp.headline, businessName: name, brand: week.brand, object: pickObject(sp.creative?.picked.visual?.object, sp.headline, sp.creative?.picked.visual?.direction, it.title), layout: CARD_LAYOUTS[(n + 1) % CARD_LAYOUTS.length] }).catch(() => null)
       if (png) { images.push(png.toString("base64")); it.image = images.length - 1 }
     } catch { it.failed = true }
   }

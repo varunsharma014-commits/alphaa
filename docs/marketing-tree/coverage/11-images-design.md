@@ -458,10 +458,10 @@ Looks that are wearing out [J]: glossy 3D blobs, purple-blue gradient heroes, AI
 | Platform to size mapping | PARTIAL | `formatForPlatform` sends linkedin and x to 16:9 | offer 4:5 for LinkedIn; picture for Google Business posts |
 | Safe zones | PARTIAL | `STORY_SAFE` in `image-formats.ts` | ad zone 14/35/6; side margins; grid-crop check |
 | Picture shows the point | DONE | `src/lib/card-art.ts` draws 24 objects; the writer picks one, or keywords in the headline do | more objects; real photos first when the owner has them |
-| Card styles and margins | DONE | `src/lib/social-card.ts` (96 px margin, 4 styles) | pattern layouts (number, split, checklist, chart, quote) |
+| Card styles and margins | DONE | `src/lib/social-card.ts` (96 px margin, 4 styles), `src/lib/card-layouts.ts` + `card-layout-draw.ts` (4 layouts: classic, poster, split, inset; the next image never repeats the last one, photos use the last three) | pattern layouts that carry a source (number, checklist, chart, quote) |
 | Font minimums | PARTIAL | headline floor 72 px | subline rule, footer 36 px ok; no role checker |
 | Brand font | MISSING | `brand-kit.ts` reads fonts; `social-card.ts` uses Inter only | load brand font with glyph fallback |
-| Contrast | PARTIAL | `social-card.ts` line 177 uses luminance difference over 0.25, not a ratio (can pass 1.33:1) | WCAG ratio on every pair |
+| Contrast | PARTIAL | `card-layouts.ts` `contrast`: headline 4.5:1 and accent 3:1 on every card style and layout, tested on 226 brand colors (`scripts/test-card-layouts.ts`) | measure the photo behind the words on a full-photo image |
 | Text over photo | PARTIAL | `photo-render.ts` scrim | sample real pixels; raise scrim when under 4.5:1 |
 | Clean image for Google | MISSING | no text-free export path seen | export photo only |
 | Carousel and documents | MISSING | none seen | slide builder, PDF export |
@@ -479,7 +479,7 @@ Looks that are wearing out [J]: glossy 3D blobs, purple-blue gradient heroes, AI
 3. Pixel-based contrast for photo cards. Extend `photo-render.ts`.
 4. One `image-checks.ts` (new) running section 16 on every render.
 5. Text-free export for Google assets and schema image. Extend `image-variants.ts`, `blog-cover.ts`.
-6. Layout patterns: big number, checklist, split, quote. New `card-layouts.ts`; let the picture idea in creative review choose one.
+6. Layout patterns: big number, checklist, quote (split, poster and inset are built in `card-layouts.ts`); let the picture idea in creative review choose one.
 7. Real alt text stored per image and sent to LinkedIn and others. Extend `post-images.ts`, `social/providers/linkedin.ts`.
 8. Brand font in cards with fallback. Extend `brand-kit.ts`, `social-card.ts`.
 9. Carousel and LinkedIn document builder. New file beside `social-card.ts`.

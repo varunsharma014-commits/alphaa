@@ -39,7 +39,7 @@ export function connectNudgeCopy(o: { businessName?: string | null; isSecondNudg
       subject: n > 0 ? `${n} Google ${n === 1 ? "post is" : "posts are"} written and waiting.` : "Your Google posts are ready when your listing is.",
       preview: "Connect your Google listing and I can publish them with your OK.",
       lines: [
-        n > 0 ? `I’ve written ${n} ${n === 1 ? "post" : "posts"} for the Google listing of ${biz}. ${n === 1 ? "It’s" : "They’re"} waiting for one thing: the listing itself.` : `I write 4 posts a week for the Google listing of ${biz}. They’re waiting for one thing: the listing itself.`,
+        n > 0 ? `I’ve written ${n} ${n === 1 ? "post" : "posts"} for the Google listing of ${biz}. ${n === 1 ? "It’s" : "They’re"} waiting for one thing: the listing itself.` : `I write 2 posts a week for the Google listing of ${biz}. They’re waiting for one thing: the listing itself.`,
         "Connect your Google listing and I can publish them with your OK. I’ll draft replies to your reviews too.",
         "It takes about 30 seconds, and you can disconnect any time.",
       ],

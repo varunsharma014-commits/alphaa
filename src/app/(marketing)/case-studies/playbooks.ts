@@ -53,7 +53,7 @@ export const playbooks: Playbook[] = [
     headline: "What Agent Winnie's AI agent does when people ask AI which injury lawyer to call after a crash.",
     keyResult: `Pro, ${P.pro}`,
     keyResultSub: "the plan that fits: AI search, Google posts, review replies and lead tracking",
-    metrics: [{ label: "Customer questions put to AI weekly", value: "20" }, { label: "Google posts a week", value: "4" }],
+    metrics: [{ label: "Customer questions put to AI weekly", value: "20" }, { label: "Google posts a week", value: "2" }],
     situation: "A typical picture: a small firm that wins most cases by referral, competing with firms that spend heavily on TV and billboards. After an accident, people now ask an AI assistant who to call, and the answer tends to name the biggest advertisers or a lawyer directory, not a three-attorney firm.",
     questions: [
       "Who is a good car accident lawyer near me?",
@@ -90,7 +90,7 @@ export const playbooks: Playbook[] = [
     owner: OWNER_BASE,
     timeline: [
       { when: "Week 1", items: ["Puts the 20 questions to ChatGPT, Gemini, Claude and Perplexity and lists who gets named instead", "Checks the firm's name, address, phone and hours on the directories AI reads", "Drafts structured data (schema) for the firm and each attorney, and an llms.txt file"] },
-      { when: "Month 1", items: ["Publishes the first case-type pages and 8 blog posts, each answering one question people ask AI", "Drafts 4 Google posts a week and replies to every new review", "Turns on lead tracking so calls and form sends from the website are counted"] },
+      { when: "Month 1", items: ["Publishes the first case-type pages and 8 blog posts, each answering one question people ask AI", "Drafts 2 Google posts a week and replies to every new review", "Turns on lead tracking so calls and form sends from the website are counted"] },
       { when: "Month 3", items: ["Adds a page for each city or neighbourhood the firm serves", "Rewrites the pages AI still skips, based on what the named firms publish", "Shows which questions moved from \"names someone else\" to \"names you\""] },
     ],
     plan: { name: "Pro", price: P.pro, why: "Injury clients search locally and read reviews, so the firm needs the Google posts, review replies and lead tracking that start on Pro, not only the AI-search work on Starter.", alt: `Growth (${P.growth}, early access) adds Google or Meta ads once ads open; nothing spends until the firm approves a budget.` },
@@ -137,7 +137,7 @@ export const playbooks: Playbook[] = [
     owner: [...OWNER_BASE, "Copies each finished social post with one tap and shares it on Instagram or Facebook (posting straight to the accounts turns on as Meta approves Agent Winnie)."],
     timeline: [
       { when: "Week 1", items: ["Asks the four AIs the questions new members ask and lists who they name", "Learns the studio's voice from its website and replies, and its colours and logo for post images", "Drafts the first 3 social posts and the first-class page"] },
-      { when: "Month 1", items: ["Turns the class schedule and intro offer into readable text on the site", "3 social posts and 4 Google posts a week, each ready in one tap", "Writes a monthly email to past members who said yes to hearing from the studio"] },
+      { when: "Month 1", items: ["Turns the class schedule and intro offer into readable text on the site", "3 social posts and 2 Google posts a week, each ready in one tap", "Writes a monthly email to past members who said yes to hearing from the studio"] },
       { when: "Month 3", items: ["Adds pages for each class type people ask AI about", "Plans posts around what got the most likes in the first two months", "Shows which AI answers now include the studio"] },
     ],
     plan: { name: "Pro", price: P.pro, why: "The studio's growth comes from social and returning members, so the social posts, Google posts and member emails on Pro matter more than ads." },
@@ -197,7 +197,7 @@ export const playbooks: Playbook[] = [
     headline: "What Agent Winnie's AI agent does when buyers ask AI which agent knows their town best.",
     keyResult: `Pro, ${P.pro}`,
     keyResultSub: "the plan that fits: town pages, Google posts, social and past-client emails",
-    metrics: [{ label: "Business locations", value: "Up to 3" }, { label: "Google posts a week", value: "4" }],
+    metrics: [{ label: "Business locations", value: "Up to 3" }, { label: "Google posts a week", value: "2" }],
     situation: "A typical picture: a four-agent team that knows its towns well but whose website is mostly an IDX listing feed. When a buyer asks an AI who to work with in a specific town, the answer names big portals or national brokerages.",
     questions: [
       "Who is a good real estate agent in [town]?",
@@ -229,7 +229,7 @@ export const playbooks: Playbook[] = [
     owner: [...OWNER_BASE, "Supplies listing photos for open-house posts; the agent never uses photos from other sites."],
     timeline: [
       { when: "Week 1", items: ["Asks the four AIs the town-by-town questions buyers ask", "Checks the team's details on the profiles and directories AI reads", "Drafts schema for the team and each agent"] },
-      { when: "Month 1", items: ["Publishes the first town guides and 8 blog posts", "4 Google posts and 3 social posts a week", "A monthly email to past clients who agreed to hear from the team"] },
+      { when: "Month 1", items: ["Publishes the first town guides and 8 blog posts", "2 Google posts and 3 social posts a week", "A monthly email to past clients who agreed to hear from the team"] },
       { when: "Month 3", items: ["A page for every town the team covers", "Updates guides where AI still names portals only", "Lead tracking shows which pages bring calls and form sends"] },
     ],
     plan: { name: "Pro", price: P.pro, why: "Up to 3 locations, Google posts, social and past-client emails are all on Pro, and referrals from past clients are the team's biggest source.", alt: `Growth (${P.growth}, early access) adds Google or Meta ads when ads open.` },
@@ -275,7 +275,7 @@ export const playbooks: Playbook[] = [
     owner: [...OWNER_BASE.slice(0, 2), "Has the medical director review treatment pages before approval."],
     timeline: [
       { when: "Week 1", items: ["Asks the four AIs the treatment and safety questions clients ask", "Checks the spa's details on the profiles AI reads", "Drafts schema for the business and its practitioners"] },
-      { when: "Month 1", items: ["Publishes treatment pages after the spa's review", "4 Google posts and 3 social posts a week", "Review replies drafted every night, approved with a tap"] },
+      { when: "Month 1", items: ["Publishes treatment pages after the spa's review", "2 Google posts and 3 social posts a week", "Review replies drafted every night, approved with a tap"] },
       { when: "Month 3", items: ["Aftercare and recovery pages for the most-asked treatments", "Updates pages AI still skips", "Lead tracking shows which treatment pages bring consult requests"] },
     ],
     plan: { name: "Pro", price: P.pro, why: "Bookings follow reviews, Google posts and social, which all start on Pro." },
@@ -290,7 +290,7 @@ export const playbooks: Playbook[] = [
     headline: "What Agent Winnie's AI agent does when someone with a burst pipe asks AI who can come today.",
     keyResult: `Pro, ${P.pro}`,
     keyResultSub: "the plan that fits: area pages, Google posts, review replies and call tracking",
-    metrics: [{ label: "Google posts a week", value: "4" }, { label: "Blog posts a month", value: "4" }],
+    metrics: [{ label: "Google posts a week", value: "2" }, { label: "Blog posts a month", value: "4" }],
     situation: "A typical picture: a busy owner-operator with great reviews and no time for marketing. In an emergency, people ask an AI or their phone who can come today, and the answer names whoever says \"24/7\" and lists their service area clearly.",
     questions: [
       "Emergency plumber near me open now",
@@ -321,7 +321,7 @@ export const playbooks: Playbook[] = [
     owner: [...OWNER_BASE, "Snaps a job photo now and then; the agent uses only the owner's own photos."],
     timeline: [
       { when: "Week 1", items: ["Asks the four AIs the emergency and cost questions", "Finds every place the hours or phone number differ", "Drafts schema with the real service area and hours"] },
-      { when: "Month 1", items: ["Town pages for the service area and 8 blog posts", "4 Google posts a week, review replies every night", "Lead tracking counts calls from the listing and the website"] },
+      { when: "Month 1", items: ["Town pages for the service area and 8 blog posts", "2 Google posts a week, review replies every night", "Lead tracking counts calls from the listing and the website"] },
       { when: "Month 3", items: ["Seasonal pages before winter and summer rushes", "Updates pages where AI still names directories", "Shows which towns and questions bring calls"] },
     ],
     plan: { name: "Pro", price: P.pro, why: "For a call-driven business, Google posts, review replies and call tracking on Pro do the heavy lifting.", alt: `Growth (${P.growth}, early access) adds Google or Meta ads once ads open; budgets never spend without approval.` },
@@ -336,7 +336,7 @@ export const playbooks: Playbook[] = [
     headline: "What Agent Winnie's AI agent does when visitors ask AI where to eat tonight.",
     keyResult: `Pro, ${P.pro}`,
     keyResultSub: "the plan that fits: Google posts, social, review replies and emails to regulars",
-    metrics: [{ label: "Google posts a week", value: "4" }, { label: "Branded social posts a week", value: "3" }],
+    metrics: [{ label: "Google posts a week", value: "2" }, { label: "Branded social posts a week", value: "3" }],
     situation: "A typical picture: a well-loved local spot with a menu that changes with the seasons. Visitors ask an AI for \"a family-friendly restaurant downtown with gluten-free options\", and the answer names places whose menus and hours AI can read.",
     questions: [
       "Family-friendly restaurants downtown open late",
@@ -368,7 +368,7 @@ export const playbooks: Playbook[] = [
     owner: [...OWNER_BASE, "Pastes the new menu into the chat when it changes; the agent updates the menu page and the week's posts."],
     timeline: [
       { when: "Week 1", items: ["Asks the four AIs where visitors would eat tonight and who gets named", "Fixes hours and holiday hours everywhere AI reads", "Turns the menu into readable text with restaurant-approved notes"] },
-      { when: "Month 1", items: ["4 Google posts and 3 social posts a week", "Review replies drafted every night", "A monthly email to regulars who signed up"] },
+      { when: "Month 1", items: ["2 Google posts and 3 social posts a week", "Review replies drafted every night", "A monthly email to regulars who signed up"] },
       { when: "Month 3", items: ["Seasonal menu pages and group-dining page", "Updates where AI still names other places", "Lead tracking shows calls and booking-form sends"] },
     ],
     plan: { name: "Pro", price: P.pro, why: "Restaurants live on Google posts, reviews, social and regulars, all on Pro." },

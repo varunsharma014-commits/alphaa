@@ -6,6 +6,7 @@ import { Resvg } from "@resvg/resvg-js"
 import jpeg from "jpeg-js"
 import { loadFonts, pathFor, wrap, textWidth, covered, logoData } from "@/lib/social-card"
 import type { BrandKit } from "@/lib/brand-kit"
+import type { CardLayout } from "@/lib/card-layouts"
 import { OUT_PX, safeZone, type ImageFormat } from "@/lib/image-formats"
 
 /** The social sizes (lib/image-formats.ts): square, portrait 4:5, story 9:16, wide 16:9, link 1200×675. */
@@ -119,6 +120,8 @@ export type OverlayInput = {
   size?: ImageSize
   /** Exact pixel size instead of `size` (the wide 1200×630 blog cover, lib/blog-cover.ts). */
   dims?: { w: number; h: number }
+  /** How it's arranged (lib/card-layouts.ts): poster (the photo fills the image, the default), split or inset. */
+  layout?: CardLayout
 }
 
 /** The photo, cropped to fill, with a dark gradient, the headline and the logo. JPEG, or null if the font can't draw the headline. */
@@ -130,6 +133,12 @@ export async function renderPhotoCard(input: OverlayInput): Promise<Buffer | nul
   const headline = input.headline.trim().replace(/\s+/g, " ").slice(0, 80)
   const name = (input.businessName ?? "").trim().slice(0, 40)
   if (!headline || !covered(f.bold, headline)) return null
+  if (!input.dims && (input.layout === "split" || input.layout === "inset")) {
+    const { layoutSvg } = await import("@/lib/card-layout-draw")
+    const svg = await layoutSvg(input.layout, input, input.size ?? "square", { photo: `data:image/jpeg;base64,${input.photo.toString("base64")}` })
+    // Else the headline is too long for that layout: the poster below.
+    if (svg) return toJpeg(new Resvg(svg, { fitTo: { mode: "width", value: W }, background: "#ffffff" }).render(), 88)
+  }
 
   // A wide picture (1200×630 cover, 1200×675 link image, 1920×1080) has less height: smaller type
   // for its width, at most 3 lines. k scales every measure to the canvas (1 at 1080 / 1200 wide).
