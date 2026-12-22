@@ -56,13 +56,16 @@ const learned = (s: Stats | undefined, key: string) => {
   return v ? (v.up - v.down) / (v.up + v.down + 2) : 0 // -1..1, shy of the extremes until there is evidence
 }
 
+/** Layouts that draw one stop-scroll pattern: only eligible when the post carries that pattern, so "used last time" never rules them out. */
+const DRAWN: LayoutId[] = ["crossOut", "notification", "fillBlank", "saidCard"]
+
 /** Layouts that can draw this post, best first. The first one is the pick; the rest are fallbacks for a retry. */
 export function rank(i: PickIn): LayoutId[] {
   const order = PACK_LAYOUTS[i.profile.pack]
   const dir = DIRECTION_LAYOUTS[i.profile.direction]
   const newest = i.recent[0]
-  const scored = LAYOUT_IDS.filter((id) => eligible(id, i) && !(i.tried ?? []).includes(id) && id !== newest).map((id) => {
-    let s = 10 - order.indexOf(id) * 0.5
+  const scored = LAYOUT_IDS.filter((id) => eligible(id, i) && !(i.tried ?? []).includes(id) && (id !== newest || DRAWN.includes(id))).map((id) => {
+    let s = 10 - (order.indexOf(id) < 0 ? order.length : order.indexOf(id)) * 0.5
     if (dir.includes(id)) s += 3 - dir.indexOf(id) * 0.4
     if (i.profile.prefer.includes(id)) s += 4
     if (i.profile.avoid.includes(id)) s -= 8
@@ -76,6 +79,10 @@ export function rank(i: PickIn): LayoutId[] {
     if (c.before && c.after && id === "beforeAfter") s += 9
     if (c.offer && id === "offerBadge") s += 9
     if (c.stat && id === "statCard") s += c.statDerived ? 3 : 9
+    if (c.swap?.wrong && id === "crossOut") s += 30
+    if (c.notice?.from && id === "notification") s += 30
+    if (c.blank && id === "fillBlank") s += 30
+    if (c.said && id === "saidCard") s += 30
     if (i.wanted === id) s += 6
     if (i.content.index && (id === "carouselCover" || id === "carouselInner")) s += 30
     if (i.content.photo && LAYOUTS[id].photo) s += 1.5 // real pictures first

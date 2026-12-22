@@ -14,3 +14,13 @@ export async function recentTriggers(userId: string, days = 7): Promise<TriggerC
     return {}
   }
 }
+
+/** The stop-scroll pattern of this brand's newest social post (never used twice in a row). Null when unknown. */
+export async function lastPattern(userId: string): Promise<string | null> {
+  try {
+    const row: Row | null = await db.mockActivity.findFirst({ where: { userId, type: "social_post" }, select: { metadata: true }, orderBy: { createdAt: "desc" } })
+    return (row?.metadata as { creative?: { picked?: { visual?: { pattern?: string | null } | null } } | null } | null)?.creative?.picked?.visual?.pattern ?? null
+  } catch {
+    return null
+  }
+}

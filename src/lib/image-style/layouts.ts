@@ -295,4 +295,86 @@ const carouselInner: LayoutDef = {
   },
 }
 
-export const LAYOUTS: Record<LayoutId, LayoutDef> = { photoBand, splitPhoto, archPhoto, quoteCard, statCard, checklist, beforeAfter, offerBadge, testimonial, frameCard, bandStack, typeOnly, carouselCover, carouselInner }
+// 15 ─ cross-out swap: what people believe, struck through, with the truth under it
+const crossOut: LayoutDef = {
+  id: "crossOut", name: "Cross-out swap", wide: true, needs: (c) => !!c.swap?.wrong?.trim(),
+  draw(ctx) {
+    const { k, box, pal, c } = ctx
+    const { x, w } = inner(ctx)
+    const colW = ctx.wide ? w * 0.8 : w
+    const region = above(ctx) - box.y0
+    const wrong = setOne(ctx, c.swap!.wrong.trim(), { x, y: box.y0 + region * (ctx.wide ? 0.04 : 0.24), w: colW, size: (ctx.wide ? 84 : 118) * k, min: ctx.wide ? 44 : 64, ink: pal.muted })
+    if (!wrong) return null
+    const bar = Math.max(8 * k, wrong.size * 0.11)
+    const strike = `<rect x="${(wrong.x - 14 * k).toFixed(1)}" y="${(wrong.y + wrong.h * 0.5 - bar / 2).toFixed(1)}" width="${(wrong.w + 28 * k).toFixed(1)}" height="${bar.toFixed(1)}" rx="${(bar / 2).toFixed(1)}" fill="${pal.accent}" transform="rotate(-2 ${(wrong.x + wrong.w / 2).toFixed(1)} ${(wrong.y + wrong.h / 2).toFixed(1)})"/>`
+    const top = wrong.y + wrong.h + (ctx.wide ? 28 : 56) * k
+    const hd = setHead(ctx, { x, y: top, w: colW, h: above(ctx) - top, ink: pal.ink, max: 170, min: ctx.wide ? 40 : 84, valign: "top" })
+    if (!hd) return null
+    const f = footer(ctx, { bg: pal.base })
+    return background(ctx, pal.base) + wrong.svg + strike + hd.svg + f.svg
+  },
+}
+
+// 16 ─ the headline as a phone notification the reader has had themselves
+const notification: LayoutDef = {
+  id: "notification", name: "Notification", wide: false, needs: (c) => !!c.notice?.from?.trim(),
+  draw(ctx) {
+    const { k, box, pal, c } = ctx
+    const { x, w } = inner(ctx)
+    const pad = 52 * k, icon = 84 * k
+    const region = above(ctx) - box.y0
+    const hd = setHead(ctx, { x: x + pad, y: 0, w: w - pad * 2, h: region * 0.52, ink: pal.surfaceInk, max: 112, min: 64, valign: "top" })
+    if (!hd) return null
+    const cardH = pad + icon + 40 * k + hd.h + pad
+    const cy = box.y0 + Math.max(0, (region - cardH) / 2)
+    const dy = cy + pad + icon + 40 * k - hd.y
+    const head = `<g transform="translate(0 ${dy.toFixed(1)})">${hd.svg}</g>`
+    const label = para(ctx, c.notice!.from.trim().toUpperCase(), { x: x + pad + icon + 26 * k, y: cy + pad + 16 * k, w: w - pad * 2 - icon - 170 * k, size: 40 * k, ink: mix(pal.surface, pal.surfaceInk, 0.72), bold: true, maxLines: 1, min: 32 })
+    if (!label) return null
+    const now = para(ctx, "now", { x: x + w - pad - 110 * k, y: cy + pad + 16 * k, w: 110 * k, size: 38 * k, ink: mix(pal.surface, pal.surfaceInk, 0.55), maxLines: 1, min: 32 })
+    const shadow = `<rect x="${x + 10 * k}" y="${cy + 18 * k}" width="${w - 20 * k}" height="${cardH}" rx="${56 * k}" fill="${mix(pal.base, pal.ink, 0.16)}"/>`
+    const card = `<rect x="${x}" y="${cy}" width="${w}" height="${cardH}" rx="${56 * k}" fill="${pal.surface}"/>`
+    const app = `<rect x="${x + pad}" y="${cy + pad}" width="${icon}" height="${icon}" rx="${22 * k}" fill="${pal.accent}"/><circle cx="${x + pad + icon / 2}" cy="${cy + pad + icon / 2}" r="${14 * k}" fill="${pal.accentInk}"/>`
+    const f = footer(ctx, { bg: pal.base })
+    return background(ctx, pal.base) + shadow + card + app + label.svg + (now?.svg ?? "") + head + f.svg
+  },
+}
+
+// 17 ─ a sentence that stops before its last word, with the blank drawn
+const fillBlank: LayoutDef = {
+  id: "fillBlank", name: "Fill in the blank", wide: true, needs: (c) => !!c.blank,
+  draw(ctx) {
+    const { k, box, pal } = ctx
+    const { x, w } = inner(ctx)
+    const colW = ctx.wide ? w * 0.8 : w
+    const gap = (ctx.wide ? 60 : 110) * k
+    const top = box.y0 + (ctx.wide ? 0 : 100 * k)
+    const hd = setHead(ctx, { x, y: top, w: colW, h: above(ctx) - top - gap - 40 * k, ink: pal.ink, max: 150, min: ctx.wide ? 40 : 76, valign: ctx.wide ? "top" : "middle" })
+    if (!hd) return null
+    const bar = Math.max(10 * k, hd.size * 0.1)
+    const line = `<rect x="${x}" y="${(hd.y + hd.h + gap - bar).toFixed(1)}" width="${(colW * 0.62).toFixed(1)}" height="${bar.toFixed(1)}" rx="${(bar / 2).toFixed(1)}" fill="${pal.accent}"/>`
+    const f = footer(ctx, { bg: pal.base })
+    return background(ctx, pal.base) + hd.svg + line + f.svg
+  },
+}
+
+// 18 ─ something customers say out loud, as speech (not a review: no stars, no name)
+const saidCard: LayoutDef = {
+  id: "saidCard", name: "Their own words", wide: true, needs: (c) => !!c.said,
+  draw(ctx) {
+    const { k, box, pal } = ctx
+    const { x, w } = inner(ctx)
+    const colW = ctx.wide ? w * 0.8 : w
+    const region = above(ctx) - box.y0
+    const mark = (ctx.wide ? 150 : 260) * k
+    const top = box.y0 + region * (ctx.wide ? 0 : 0.16)
+    const q = `<g fill="${pal.accent}"><circle cx="${x + mark * 0.2}" cy="${top + mark * 0.32}" r="${mark * 0.2}"/><path d="M${x} ${top + mark * 0.32} Q${x} ${top - mark * 0.1} ${x + mark * 0.36} ${top - mark * 0.12} L${x + mark * 0.36} ${top + mark * 0.02} Q${x + mark * 0.2} ${top + mark * 0.04} ${x + mark * 0.2} ${top + mark * 0.32} Z"/><circle cx="${x + mark * 0.72}" cy="${top + mark * 0.32}" r="${mark * 0.2}"/><path d="M${x + mark * 0.52} ${top + mark * 0.32} Q${x + mark * 0.52} ${top - mark * 0.1} ${x + mark * 0.88} ${top - mark * 0.12} L${x + mark * 0.88} ${top + mark * 0.02} Q${x + mark * 0.72} ${top + mark * 0.04} ${x + mark * 0.72} ${top + mark * 0.32} Z"/></g>`
+    const y = top + mark * 0.52 + (ctx.wide ? 24 : 70) * k
+    const hd = setHead(ctx, { x, y, w: colW, h: above(ctx) - y, ink: pal.ink, max: 150, min: ctx.wide ? 40 : 76, valign: "top" })
+    if (!hd) return null
+    const f = footer(ctx, { bg: pal.base })
+    return background(ctx, pal.base) + q + hd.svg + f.svg
+  },
+}
+
+export const LAYOUTS: Record<LayoutId, LayoutDef> = { photoBand, splitPhoto, archPhoto, quoteCard, statCard, checklist, beforeAfter, offerBadge, testimonial, frameCard, bandStack, typeOnly, carouselCover, carouselInner, crossOut, notification, fillBlank, saidCard }

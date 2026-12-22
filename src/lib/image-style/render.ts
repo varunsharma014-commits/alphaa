@@ -45,7 +45,7 @@ export type Rendered = { jpeg: Buffer; layout: LayoutId; mode: string; verdict: 
 
 /** The headline's number, as a big-number layout wants it ("Booked within 2 hours" -> 2 hours). */
 export function withStat(c: Content): Content {
-  if (c.stat || c.index || c.items?.length || c.quote || c.offer || c.before) return c
+  if (c.stat || c.index || c.items?.length || c.quote || c.offer || c.before || c.swap || c.notice || c.blank || c.said) return c
   const m = c.headline.match(/(?:[$€£]\s?)?\d[\d,.]*\s?(?:%|\+|k\b|x\b|min(?:ute)?s?\b|hrs?\b|hours?\b|days?\b|weeks?\b|years?\b)?|24\/7/i)
   if (!m) return c
   const value = m[0].trim()

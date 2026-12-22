@@ -20,6 +20,7 @@ import { aiImagesAvailable, lookAtOwnPhoto, photoForPost, safeWords } from "@/li
 import { noteUsed, styleContext } from "@/lib/image-style/store"
 import { photoBrief } from "@/lib/image-style/profile"
 import { renderStyled } from "@/lib/image-style/render"
+import { patternContent } from "@/lib/image-style/pattern"
 import type { Content } from "@/lib/image-style/kit"
 import { listPhotos, nextPhoto, photoBytes, photoChoices, refreshPhotos } from "@/lib/brand-photos"
 
@@ -208,6 +209,13 @@ export async function postImageFor(userId: string, input: For): Promise<PostImag
   if (input.quote?.trim()) {
     const q = (await styledPost(userId, { content: { headline: headline, quote: { text: input.quote.trim() } }, size, kind: "words_post", alt: input.quote.trim().slice(0, 120) })) ?? (await wordsPost(userId, input.quote, { size, businessType: who?.businessType }).catch(() => null))
     if (q) return { ...q, kind: "card" }
+  }
+
+  // 3b. A stop-scroll pattern whose picture is the words themselves (cross-out, notification, blank, before/after, a quote).
+  const drawn = patternContent(headline, input.visual)
+  if (drawn) {
+    const p = await styledPost(userId, { content: drawn, size, writer: input.visual?.layout, kind: "words_post", alt: [input.visual?.parts?.wrong, input.visual?.parts?.from, headline].filter(Boolean).join(": ").slice(0, 120) })
+    if (p) return { ...p, kind: "card" }
   }
 
   // 4. Their own photo, then an AI-made one.

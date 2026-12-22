@@ -2,8 +2,8 @@
 // rubric maths and bar, hook swaps, the business-type picker, the playbook text, the UI view.
 // No database, no AI. Run: npx tsx scripts/test-creative.ts
 import assert from "node:assert/strict"
-import { adLineProblems, bodyProblems, headlineProblems, hookProblems, numbersFrom, withHook, wordsOf, firstLine, isBroetry, platformBodyProblems, scriptProblems, spokenNumbers } from "../src/lib/creative/checks"
-import { businessKind, EXAMPLES, HOOKS, HOOK_KEYS, hookPlaybookText, triggerKey, triggerName, VIDEO_RULES } from "../src/lib/creative/hooks"
+import { headlineWords, patternProblems, adLineProblems, bodyProblems, headlineProblems, hookProblems, numbersFrom, withHook, wordsOf, firstLine, isBroetry, platformBodyProblems, scriptProblems, spokenNumbers } from "../src/lib/creative/checks"
+import { PATTERN_KEYS, PATTERNS, STOP_SCROLL_RULES, businessKind, EXAMPLES, HOOKS, HOOK_KEYS, hookPlaybookText, triggerKey, triggerName, VIDEO_RULES } from "../src/lib/creative/hooks"
 import { BAR, CRITERIA, WEIGHTS, passesBar, topChips, weighted, type CreativeReview, type Scores } from "../src/lib/creative/types"
 import { creativeView } from "../src/lib/creative/view"
 import { reviewPrompt } from "../src/lib/creative/review"
@@ -11,6 +11,7 @@ import { socialPrompt } from "../src/lib/creative/social-writer"
 import { distinctTriggers, leastUsed, pickRotated, tally } from "../src/lib/creative/rotation"
 import { bodiesText, composeTexts, defaultText, swapTexts } from "../src/lib/creative/texts"
 import { runWithRules } from "../src/lib/guardrails"
+import { patternContent } from "../src/lib/image-style/pattern"
 
 let passed = 0
 async function test(name: string, fn: () => Promise<void> | void) {
@@ -144,6 +145,37 @@ async function main() {
     const u = creativeView({ ...c, picked: { ...c.picked, total: 0 }, improved: null }, (id) => id)!
     assert.equal(u.chips.length, 0)
     assert.equal(creativeView(null, (id) => id), null)
+  })
+  // ── Stop-scroll patterns: what to put on the picture when there is no number (2026-12-22) ──
+  await test("patterns: ten, in the playbook, never a long dash", () => {
+    assert.equal(PATTERN_KEYS.length, 10)
+    const t = hookPlaybookText("local_service", { avoidPattern: "cross_out" })
+    for (const p of PATTERNS) assert.ok(t.includes(`- ${p.key} (`), p.key)
+    assert.ok(t.includes("Never invent a number"))
+    assert.ok(t.includes("The last post used cross_out"))
+    assert.ok(!/[—–]/.test([...PATTERNS.flatMap((p) => [p.how, p.good]), ...STOP_SCROLL_RULES].join(" ")), "no long dashes in the rules")
+    assert.ok(!hookPlaybookText("local_service", { mode: "line" }).includes("STOP-SCROLL"), "body-line mode has no picture rules")
+    assert.ok(socialPrompt("Business: X", "topic", undefined, "local_service").includes("STOP-SCROLL PATTERNS"))
+  })
+  await test("patterns: extra words are checked like a headline", () => {
+    assert.deepEqual(patternProblems("cross_out", { wrong: "More followers" }, "More bookings", ctx), [])
+    assert.ok(patternProblems("cross_out", {}, "More bookings", ctx).some((x) => x.includes("needs")))
+    assert.ok(patternProblems("cross_out", { wrong: "Save 40% today" }, "Pay what it costs", ctx).some((x) => x.includes("number")), "a made-up number in the crossed-out line")
+    assert.ok(patternProblems("before_after_split", { before: "Phone tag all week long forever", after: "Booked by lunch" }, "From chasing to booked", ctx).some((x) => x.includes("at most 4")))
+    assert.ok(patternProblems("number", {}, "Stop that leak before morning", ctx).length, "number pattern needs a number")
+    assert.deepEqual(patternProblems("number", {}, "Same-day fixes from $89", ctx), [])
+    assert.ok(patternProblems("call_out", {}, "We help homeowners fix leaks", ctx).some((x) => x.includes("describes")))
+    assert.deepEqual(headlineWords("cross_out"), { min: 2, max: 5 })
+    assert.deepEqual(headlineWords("call_out"), { min: 4, max: 5 })
+    assert.deepEqual(headlineProblems("More bookings", ctx, headlineWords("cross_out")), [])
+  })
+  await test("patterns: the writer's parts become picture content", () => {
+    assert.deepEqual(patternContent("More bookings", { layout: "split_screen", direction: "", pattern: "cross_out", parts: { wrong: "More followers" } }), { headline: "More bookings", swap: { wrong: "More followers" } })
+    assert.deepEqual(patternContent("Your next customer, 6:42pm", { layout: "screen_recording", direction: "", pattern: "familiar_object", parts: { from: "Missed call" } })?.notice, { from: "Missed call" })
+    assert.ok(patternContent("From chasing to booked", { layout: "before_after", direction: "", pattern: "before_after_split", parts: { before: "Phone tag", after: "Booked by lunch" } })?.after)
+    assert.equal(patternContent("x", { layout: "big_number", direction: "", pattern: "cross_out", parts: {} }), null, "missing words: the usual picture")
+    assert.equal(patternContent("x", { layout: "big_number", direction: "" }), null, "old reviews have no pattern")
+    assert.equal(patternContent("My best customers found me on ___", { layout: "quote_card", direction: "", pattern: "fill_blank" })!.headline, "My best customers found me on")
   })
   // ── v2: Varun's viral-hooks prompt merged in (2026-11-28) ──────────────────
   await test("triggers: his six + our two, legacy keys map over", () => {
