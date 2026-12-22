@@ -86,7 +86,7 @@ export function safeWords(words: string, headline: string): string {
 async function planShot(b: Brief, fix?: string | null): Promise<z.infer<typeof Shot> | null> {
   const msg = await claudeFor("social").messages.parse({
     model: EYE,
-    max_tokens: 1500,
+    max_tokens: 4000,
     output_config: { effort: "low", format: zodOutputFormat(Shot) },
     messages: [{ role: "user", content: `You are the photo director for a small business's Instagram. Plan ONE photograph for this post. The bar is the best brand accounts: one real thing, shot close, in beautiful light, that a person stops for.
 
@@ -134,7 +134,7 @@ export async function judgePhoto(photo: Buffer, scene: string, headline: string)
   if (!small) return null
   const msg = await claudeFor("social").messages.parse({
     model: EYE,
-    max_tokens: 500,
+    max_tokens: 2000,
     output_config: { effort: "low", format: zodOutputFormat(Look) },
     messages: [{ role: "user", content: [jpegBlock(small.jpeg), { type: "text", text: `You are a picky photo editor at a brand people admire. This photo is meant to show: ${scene}. It goes on a business's social feed with the headline "${headline.slice(0, 120)}". Look closely at liquids, handles, edges, stems, joins and shadows. Would it embarrass the business? Name real flaws only; a good, imperfect photo has none. Unappealing means dim, flat, dirty-looking, or a small thing lost in an empty frame: something people scroll past. It has nothing to do with the post only if people would wonder why it is there (a pear for a post about invoices).` }] }],
   })
@@ -153,7 +153,7 @@ export async function lookAtOwnPhoto(photo: Buffer, headline: string): Promise<{
   if (!small) return null
   const msg = await claudeFor("social").messages.parse({
     model: EYE,
-    max_tokens: 300,
+    max_tokens: 2000,
     output_config: { effort: "low", format: zodOutputFormat(OwnLook) },
     messages: [{ role: "user", content: [jpegBlock(small.jpeg), { type: "text", text: `A small business owner's own photo. Can it be the picture for a social post with the headline "${headline.slice(0, 120)}", and is there a corner with room for large words? Phone photos are fine: real beats perfect. Don't guess who anyone is.` }] }],
   })
