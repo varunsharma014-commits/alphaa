@@ -39,6 +39,49 @@ export type CheckCtx = {
   allowed: Set<string>
   /** The business's own name (may contain "Best" or a number). */
   brand?: string | null
+  /** What the business is ("Dental clinic"). With it, the role lock runs: the business speaks to ITS customers. */
+  businessType?: string | null
+}
+
+// ── Pass 0: a stranger reads each line alone ─────────────────────────────────
+const PRON_START = /^(it|this|that|they|these|those|its|it['’]s|that['’]s)\b/i
+const PRON_END = /\b(it|this|that|them|these|those)[.?!"”']*$/i
+const EMPTY_WORDS = new Set(["it", "this", "that", "they", "them", "is", "was", "are", "be", "been", "got", "get", "gets", "done", "did", "do", "does", "works", "worked", "work", "fixed", "sorted", "handled", "finished", "changes", "changed", "happens", "happened", "just", "all", "everything", "now", "here", "there", "so", "and", "the", "a", "an", "to", "again", "already"])
+/** Orphan pronouns and bare verbs: "It got done.", "One meeting changes it", "Done." say nothing to a stranger. "Approve it from your phone" is fine. */
+export function pass0Problems(line: string): string[] {
+  const out: string[] = []
+  for (const s of line.split(/(?<=[.?!])\s+/).map((x) => x.trim()).filter(Boolean)) {
+    const ws = wordsOf(s).map((w) => w.toLowerCase().replace(/^[^\p{L}\p{N}]+|[^\p{L}\p{N}]+$/gu, "")).filter(Boolean)
+    if (!ws.length) continue
+    if (PRON_START.test(s)) out.push(`orphan pronoun: “${s}” starts with a pronoun that points at nothing on the picture`)
+    else if (PRON_END.test(s)) out.push(`orphan pronoun: “${s}” ends on a pronoun that points at nothing on the picture`)
+    else if (ws.length <= 3 && ws.every((w) => EMPTY_WORDS.has(w))) out.push(`bare verb: “${s}” names no thing and no result`)
+  }
+  return out
+}
+
+// ── Role lock: the business speaks, its customers read ───────────────────────
+/** Words a marketing vendor says to a business owner. On a dentist's picture they talk to the wrong reader. */
+const OWNER_TALK = /\b(followers?|posting|engagement|reach|algorithm|hashtags?|leads|bookings|foot traffic|revenue|sales team|marketing|(?:your|my|our|more|new|next|best) (?:customers?|clients?|patients?|guests?|diners?|members?|shoppers?|buyers?)|your (?:business|salon|clinic|shop|store|practice|restaurant|firm|gym|studio|brand))\b/i
+/** Businesses whose customers ARE business owners: owner talk is their trade. */
+const SELLS_TO_OWNERS = /marketing|agency|consult|software|saas|b2b|coach|advertis|seo|web ?design|account|bookkeep|payroll|wholesale|supplier|franchise|staffing|recruit|law|legal|bank|lender|insur|print|signage|pos\b/i
+export function ownerTalkProblems(text: string, businessType: string | null | undefined): string[] {
+  if (!businessType || SELLS_TO_OWNERS.test(businessType)) return []
+  const m = text.match(OWNER_TALK)
+  return m ? [`talks to a business owner (“${m[0]}”), not to this business's customers`] : []
+}
+
+// ── Format flag: can this picture run alone? ─────────────────────────────────
+export const POST_FORMATS = ["standalone_ad", "organic_promo", "carousel_slide_1", "organic_engagement", "educational"] as const
+export type PostFormat = (typeof POST_FORMATS)[number]
+const OPEN_LOOP_OK: PostFormat[] = ["carousel_slide_1", "organic_engagement"]
+/** An open loop (a blank to fill, a line that trails off) needs a slide 2 or a comment box. An ad or a promo must carry its own CTA. */
+export function formatProblems(format: PostFormat, x: { headline: string; pattern?: PatternKey | null; cta?: string | null }): string[] {
+  const out: string[] = []
+  const open = x.pattern === "fill_blank" || /_{2,}/.test(x.headline) || /(\.\.\.|…)\s*$/.test(x.headline.trim())
+  if (open && !OPEN_LOOP_OK.includes(format)) out.push(`open loop in a ${format}: only carousel_slide_1 or organic_engagement may leave it open`)
+  if ((format === "standalone_ad" || format === "organic_promo") && !x.cta?.trim()) out.push(`a ${format} needs a CTA`)
+  return out
 }
 
 /** Why a 4-5 word image headline can't run (empty = fine). */
@@ -90,6 +133,12 @@ export function patternProblems(pattern: PatternKey | null | undefined, parts: P
   if (pattern === "their_words" && /\s[-–—]\s*\p{Lu}/u.test(headline)) out.push("a quote with a name on it")
   if (DESCRIBES.test(headline.trim())) out.push("describes the business instead of stopping the scroll")
   if (/[—–]/.test(headline) || /[—–]/.test(Object.values(parts ?? {}).filter(Boolean).join(" "))) out.push("a long dash")
+  // Quotes and messages are someone's own words; every other line must stand alone for a stranger.
+  if (pattern !== "their_words" && pattern !== "familiar_object") {
+    out.push(...pass0Problems(headline))
+    for (const v of [parts?.wrong, parts?.before, parts?.after]) if (v) out.push(...pass0Problems(v))
+  }
+  out.push(...ownerTalkProblems([headline, parts?.wrong, parts?.before, parts?.after].filter(Boolean).join(". "), ctx.businessType))
   return out
 }
 

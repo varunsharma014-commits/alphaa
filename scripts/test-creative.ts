@@ -2,7 +2,7 @@
 // rubric maths and bar, hook swaps, the business-type picker, the playbook text, the UI view.
 // No database, no AI. Run: npx tsx scripts/test-creative.ts
 import assert from "node:assert/strict"
-import { headlineWords, patternProblems, adLineProblems, bodyProblems, headlineProblems, hookProblems, numbersFrom, withHook, wordsOf, firstLine, isBroetry, platformBodyProblems, scriptProblems, spokenNumbers } from "../src/lib/creative/checks"
+import { formatProblems, ownerTalkProblems, pass0Problems, headlineWords, patternProblems, adLineProblems, bodyProblems, headlineProblems, hookProblems, numbersFrom, withHook, wordsOf, firstLine, isBroetry, platformBodyProblems, scriptProblems, spokenNumbers } from "../src/lib/creative/checks"
 import { PATTERN_KEYS, PATTERNS, STOP_SCROLL_RULES, businessKind, EXAMPLES, HOOKS, HOOK_KEYS, hookPlaybookText, triggerKey, triggerName, VIDEO_RULES } from "../src/lib/creative/hooks"
 import { BAR, CRITERIA, WEIGHTS, passesBar, topChips, weighted, type CreativeReview, type Scores } from "../src/lib/creative/types"
 import { creativeView } from "../src/lib/creative/view"
@@ -268,6 +268,31 @@ async function main() {
     assert.equal(o.trigger, null)
     assert.equal(o.visual, null)
     assert.equal(o.chips.length, 3)
+  })
+  await test("Pass 0: orphan pronouns and bare verbs fail, a full line passes", () => {
+    for (const bad of ["It got done.", "One meeting changes it", "Done.", "Got it done", "This changes everything", "We fixed that"]) assert.ok(pass0Problems(bad).length, bad)
+    for (const ok of ["Approve it from your phone", "Fixed the first time", "Dry by breakfast", "One meeting, one clear plan", "Is it a leak or a burst pipe?"]) assert.deepEqual(pass0Problems(ok), [], ok)
+    const ctx = { allowed: new Set<string>(), brand: "Hartwell & Reed", businessType: "Law firm" }
+    assert.ok(patternProblems("before_after_split", { before: "Phone tag all week", after: "It got done" }, "One meeting, one clear plan", ctx).some((x) => x.includes("orphan pronoun")))
+    assert.ok(!patternProblems("their_words", {}, "I'll get to it next month", ctx).some((x) => x.includes("pronoun")), "a quote is someone's own words")
+  })
+  await test("role lock: a dentist talks to patients, not to business owners", () => {
+    assert.ok(ownerTalkProblems("More followers. More bookings", "Hair salon").length)
+    assert.ok(ownerTalkProblems("Your next customer, 6:42pm", "Dental clinic").length)
+    assert.deepEqual(ownerTalkProblems("Your cleaning is 6 months overdue", "Dental clinic"), [])
+    assert.deepEqual(ownerTalkProblems("More leads from every post", "Marketing agency"), [], "owner talk is the trade of a business that sells to owners")
+    assert.deepEqual(ownerTalkProblems("More bookings", null), [], "no type, no lock")
+    assert.ok(patternProblems("cross_out", { wrong: "More followers" }, "More bookings", { allowed: new Set<string>(), businessType: "Hair salon" }).some((x) => x.includes("business owner")))
+    const w = socialPrompt("Business: Maple Smile Dental", "Cleanings", undefined, "health_clinic", ["instagram"])
+    assert.ok(w.includes("ITS customers"), "the writer is told who reads")
+  })
+  await test("format flag: open loops only on slide 1 or an engagement post; ads and promos need a CTA", () => {
+    assert.ok(formatProblems("standalone_ad", { headline: "I skip the gym when", pattern: "fill_blank", cta: "Join today" }).some((x) => x.includes("open loop")))
+    assert.ok(formatProblems("organic_promo", { headline: "The one thing nobody tells you...", cta: "Book now" }).length)
+    assert.deepEqual(formatProblems("carousel_slide_1", { headline: "I skip the gym when", pattern: "fill_blank" }), [])
+    assert.deepEqual(formatProblems("organic_engagement", { headline: "My dentist always says ___" }), [])
+    assert.ok(formatProblems("standalone_ad", { headline: "Fixed the first time" }).some((x) => x.includes("CTA")))
+    assert.deepEqual(formatProblems("educational", { headline: "Shut the valve first" }), [])
   })
   console.log(`\n${passed} passed`)
 }

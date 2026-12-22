@@ -80,7 +80,7 @@ export async function writeSocialCreative(facts: string, topic: string, context:
   const typeRaw = o.type?.trim() || facts.match(/^Type:\s*(.+)$/m)?.[1]?.trim() || null
   const type = typeRaw && typeRaw !== "unknown" ? typeRaw : null
   const platforms = o.platforms?.length ? BODY_PLATFORMS.filter((p) => o.platforms!.includes(p)) : [...BODY_PLATFORMS]
-  const ctx = { allowed: numbersFrom(facts, topic, context), brand }
+  const ctx = { allowed: numbersFrom(facts, topic, context), brand, businessType: type }
   const prefer = o.counts && Object.keys(o.counts).length ? leastUsed(o.counts, 3) : []
   const last = isPattern(o.lastPattern) ? o.lastPattern : null
   const prompt = socialPrompt(facts, topic, context, businessKind(type), platforms, prefer, last)
