@@ -64,7 +64,7 @@ Ads: unchanged selection (best 4 Meta statics of 6, best 15 Google headlines of 
 - No topic labels ("Our latest update", "Introducing", "Tips for", "Happy Monday").
 - **No vague yes/no question headlines** (starting with Does/Is/Are/Can/Will...). A question that names the pain is fine ("Still losing calls after 5pm?").
 - No two ideas in one headline (colons/semicolons; a "POV:" callout is fine), no hashtags in a headline.
-- First line: one line, under 140 characters, no runway openers ("Looking for…", "Are you tired of…", "Did you know…", "Hey guys", "We're excited…", "How to…").
+- First line: one line, under 120 characters, no runway openers ("Looking for…", "Are you tired of…", "Did you know…", "Hey guys", "We're excited…", "How to…").
 - **New, video scripts**: 40-70 spoken words; no runway opener (hey, hi, welcome, "so,", "today I", "in this video", "let me", "my name is"); numbers written as words are read back as numbers ("eighty-nine" = 89) and must be in your facts (one to twelve are fine as ordinary words). Ad plan: scripts that break these are dropped while 4 stay. Repurpose: one retry.
 
 ---
@@ -98,7 +98,7 @@ Examples per business type (local service, restaurant or shop, B2B or software, 
 6. No claims beyond the facts. Any number must appear in the facts. Never best, #1, leading, top-rated, guaranteed, cheapest or perfect.
 7. No hype or AI-fluff words (unlock, elevate, game-changer, revolutionise, synergy, supercharge, next level, seamless, "in today's fast-paced world", "Are you tired of").
 8. No emoji, no hashtags, no ALL CAPS, no exclamation marks in a headline.
-9. It must make sense on its own, without the caption.
+9. It must make sense on its own, without the caption, and read as one natural phrase a person would say out loud ("Blank screen at 11pm?"). Never two pieces stuck together with a comma ("No more blank screen, 11pm").
 
 ### First line rules
 
@@ -127,7 +127,7 @@ Used in the ad plan's 12 scripts (all 15-30 seconds now; the 5-10 second cuts ar
 
 ### Picture idea
 
-Each option carries `visual { layout, direction }`: one sentence on what the image shows, and a layout from big number, split screen, before/after, checklist, quote card, screen recording. Real things only (their place, work, product, screen, or plain type), never AI people or stock. The text card renderer has styles, not layouts, so the card is drawn as before and the idea is shown under "Why this works" as **Picture idea (Big number): …** for Canva or a photo of your own.
+Each option carries `visual { layout, direction, object }`: one sentence on what the image shows, the object drawn on the card (`lib/card-art.ts`), and a layout from big number, split screen, before/after, checklist, quote card, screen recording. Real things only (their place, work, product, screen), never just words on a color, never AI people or stock. The text card renderer has styles, not layouts, so the card is drawn as before and the idea is shown under "Why this works" as **Picture idea (Big number): …** for Canva or a photo of your own.
 
 ---
 
@@ -225,7 +225,7 @@ The post is an opening line (the hook) and a body, with one picture that carries
 - Instagram: visual-first. 2-4 punchy lines that make the picture make sense, one useful takeaway, then a Save or DM-share call to action ("Save this for…", "Send this to…"). Max 3 hashtags, at the very end. Length: under 60 words.
 - Facebook: direct response. Hook, then the pain or what it costs (only numbers from the facts; never label it "the maths"), then what the business does about it, then one clear call to action (call, book, visit). At most 2 hashtags, usually none. Length: under 90 words.
 - LinkedIn: peer to peer, a professional talking to another. One concrete insight in 2-3 short paragraphs of full sentences, then one plain call to action. No one-word-per-line "bro-etry", no emoji walls, at most 3 hashtags at the end. Length: 60-140 words.
-3. For each option also give a one-sentence picture direction and its layout (big_number, split_screen, before_after, checklist, quote_card, screen_recording): what the image shows so the headline lands in 2 seconds. Real things only (their place, work, product, screen, or plain type); never AI people or stock.
+3. For each option also give a one-sentence picture direction and its layout (big_number, split_screen, before_after, checklist, quote_card, screen_recording): one real thing or place that shows what the headline says, so it lands in 2 seconds even without reading (a laptop with an empty page for "Blank screen at 11pm?"). Never people, never words in the picture, never stock, never just text on a colour. Then pick the object that shows it best (blank_screen, clock, calendar, phone_post, missed_call, search, chat, review, map_pin, envelope, checklist, chart, storefront, house, tools, cup, food, car, receipt, camera, scissors, plant, package, document): match the headline itself, not the business type. Use null only if none fits.
 Use only the facts below; never invent prices, numbers, awards, results or guarantees. Never say "best", "#1" or "leading". Write in the same language as the facts and in the business's voice.
 
 HOOK TRIGGERS (each option uses a DIFFERENT trigger; give its key as hookType):
@@ -252,7 +252,7 @@ HEADLINE RULES:
 6. No claims beyond the facts. Any number must appear in the facts. Never best, #1, leading, top-rated, guaranteed, cheapest or perfect.
 7. No hype or AI-fluff words (unlock, elevate, game-changer, revolutionise, synergy, supercharge, next level, seamless, "in today's fast-paced world", "Are you tired of").
 8. No emoji, no hashtags, no ALL CAPS, no exclamation marks in a headline.
-9. It must make sense on its own, without the caption.
+9. It must make sense on its own, without the caption, and read as one natural phrase a person would say out loud ("Blank screen at 11pm?"). Never two pieces stuck together with a comma ("No more blank screen, 11pm").
 FIRST LINE RULES:
 1. One line, under 120 characters, that makes the reader stop. It can carry more detail than the headline but says the same idea.
 2. Zero runway: never open with "Looking for…", "Are you looking for…", "Are you tired of…", "Did you know…", "In today's…", "Hey guys", "We're excited…", "Happy Monday", "How to…" or "Here are N…".
@@ -294,7 +294,7 @@ The options were written to these rules; break any and it scores lower:
 6. No claims beyond the facts. Any number must appear in the facts. Never best, #1, leading, top-rated, guaranteed, cheapest or perfect.
 7. No hype or AI-fluff words (unlock, elevate, game-changer, revolutionise, synergy, supercharge, next level, seamless, "in today's fast-paced world", "Are you tired of").
 8. No emoji, no hashtags, no ALL CAPS, no exclamation marks in a headline.
-9. It must make sense on its own, without the caption.
+9. It must make sense on its own, without the caption, and read as one natural phrase a person would say out loud ("Blank screen at 11pm?"). Never two pieces stuck together with a comma ("No more blank screen, 11pm").
 First line: One line, under 120 characters, that makes the reader stop. It can carry more detail than the headline but says the same idea. Zero runway: never open with "Looking for…", "Are you looking for…", "Are you tired of…", "Did you know…", "In today's…", "Hey guys", "We're excited…", "Happy Monday", "How to…" or "Here are N…". Speak to the customer (you/your), about their situation, not about the business's feelings.
 
 

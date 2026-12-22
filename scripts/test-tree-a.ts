@@ -1,5 +1,7 @@
 // Pure tests for the AEO / SEO / content tree modules. No database, no network.
 //   npx tsx scripts/test-tree-a.ts
+import { aiBlocksIn } from "../src/lib/ai-bots"
+import { missingSchemaTypes } from "../src/lib/schema/rules"
 import assert from "node:assert/strict"
 import { AI_BOTS, ANSWER_BOTS, robotsAllowSnippet } from "../src/lib/ai-bots"
 import { generateLlmsTxt } from "../src/lib/llms-txt"
@@ -20,6 +22,13 @@ const user = { name: "Rivera Plumbing", businessName: "Rivera Plumbing", website
 
 test("bots: answer bots listed, snippet allows them", () => {
   assert.ok(AI_BOTS.length >= 15 && ANSWER_BOTS.includes("OAI-SearchBot"))
+  for (const b of ["meta-webindexer", "Amzn-SearchBot"]) assert.ok(ANSWER_BOTS.includes(b), b)
+  for (const b of ["OAI-AdsBot", "meta-externalads", "Amazonbot", "GPTBot"]) assert.ok(AI_BOTS.some((x) => x.agent === b) && !ANSWER_BOTS.includes(b), b)
+  // Blocking a training crawler is a choice, not a site hidden from AI answers.
+  assert.deepEqual(aiBlocksIn("User-agent: GPTBot\nDisallow: /\n\nUser-agent: Google-Extended\nDisallow: /"), [])
+  assert.deepEqual(aiBlocksIn("User-agent: OAI-SearchBot\nDisallow: /"), [{ engine: "ChatGPT", agents: ["OAI-SearchBot"] }])
+  assert.deepEqual(missingSchemaTypes(new Set(["Dentist", "WebSite", "BreadcrumbList", "FAQPage", "BlogPosting"])), [])
+  assert.ok(missingSchemaTypes(new Set(["WebSite"])).includes("LocalBusiness"))
   const s = robotsAllowSnippet(["OAI-SearchBot", "PerplexityBot"])
   assert.match(s, /User-agent: OAI-SearchBot\nAllow: \//)
 })

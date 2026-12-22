@@ -3,7 +3,8 @@ import { load } from "cheerio"
 import { safeFetch } from "@/lib/safe-fetch"
 import { checkLinks, classify, stateText, type LinkCheck } from "@/lib/seo/links"
 import { robotsAllows, robotsRules } from "@/lib/page-reader"
-import { AI_BOTS, robotsFixNote } from "@/lib/ai-bots"
+import { aiBlocksIn, robotsFixNote } from "@/lib/ai-bots"
+import { hasAny, LOCAL_BUSINESS_TYPES, missingSchemaTypes, ORGANIZATION_TYPES } from "@/lib/schema/rules"
 import { slugProblems } from "@/lib/seo/slug"
 import { deepPages, orphanPages } from "@/lib/seo/link-graph"
 
@@ -45,7 +46,6 @@ export type CrawlOutput = {
   }
 }
 
-const STANDARD_SCHEMA_TYPES = ["LocalBusiness", "WebSite", "BreadcrumbList", "FAQPage", "Article"]
 const USER_AGENT = "AgentWinnieBot/1.0 (SEO audit; +https://agentwinnie.ai)"
 const FETCH_TIMEOUT_MS = 5000
 
@@ -361,10 +361,10 @@ function buildIssues(pages: PageData[]): CrawlIssue[] {
     } else if (page.h1Count > 1) {
       issues.push({
         type: "multiple_h1s",
-        severity: "warning",
+        severity: "improvement",
         url: page.url,
-        description: `This page has ${page.h1Count} H1 headings. Multiple H1s dilute the signal to search engines about the page's primary topic.`,
-        fix: "Reduce to a single H1 tag. Convert additional headings to H2 or H3 as appropriate.",
+        description: `This page has ${page.h1Count} H1 headings. Google can read a page with several, but one clear main heading makes the topic obvious to readers and to AI assistants.`,
+        fix: "Keep one H1 that names the page's topic and turn the others into H2 or H3.",
       })
     }
 
@@ -464,20 +464,22 @@ function buildIssues(pages: PageData[]): CrawlIssue[] {
   if (allSchemaTypes.size === 0) {
     issues.push({
       type: "no_schema_markup",
-      severity: "critical",
+      severity: "warning",
       url: "sitewide",
-      description: "Your website has no structured data (schema markup) at all. Schema markup helps search engines understand your business and can unlock rich results like star ratings, FAQs, and business info in search.",
-      fix: "Add JSON-LD schema markup starting with LocalBusiness and WebSite schemas on your homepage.",
+      description: "Your website has no structured data (schema markup) at all. It is a small block of code that states your business name, address, phone and hours, so search engines and AI assistants don't have to guess.",
+      fix: "Add JSON-LD to your homepage, starting with your business (LocalBusiness if customers visit you or you visit them, Organization if you only sell online) and WebSite.",
     })
   }
 
-  if (!allSchemaTypes.has("LocalBusiness")) {
+  // Any LocalBusiness subtype (Dentist, Plumber...) or an Organization (online businesses) counts.
+  // A site with no markup at all already has the finding above.
+  if (allSchemaTypes.size > 0 && !hasAny(allSchemaTypes, LOCAL_BUSINESS_TYPES) && !hasAny(allSchemaTypes, ORGANIZATION_TYPES)) {
     issues.push({
       type: "missing_local_business_schema",
-      severity: "critical",
+      severity: "warning",
       url: "sitewide",
-      description: "Your website is missing LocalBusiness schema markup. This is the most important structured data type for local businesses. It tells search engines your name, address, phone, and hours.",
-      fix: "Add LocalBusiness JSON-LD schema to your homepage with your business name, address, phone number, business hours, and service area.",
+      description: "Your structured data doesn't say who the business is. A business details block tells search engines and AI assistants your name, address, phone and hours.",
+      fix: "Add LocalBusiness JSON-LD (or the closest type, like Dentist or Plumber) to your homepage with your name, address, phone, hours and service area. If you only sell online, use Organization.",
     })
   }
 
@@ -486,8 +488,8 @@ function buildIssues(pages: PageData[]): CrawlIssue[] {
       type: "missing_faqpage_schema",
       severity: "improvement",
       url: "sitewide",
-      description: "You're not using FAQPage schema markup. FAQ schema can earn your site an expanded result in Google with questions and answers visible directly in search, increasing click-through rates significantly.",
-      fix: "Add FAQPage JSON-LD schema to pages that answer common customer questions.",
+      description: "No page uses FAQPage markup. It labels each question and answer so search engines and AI assistants can read them clearly. Google no longer shows them as an expanded result, so treat this as a small extra.",
+      fix: "Add FAQPage JSON-LD only to pages that already show real questions and answers.",
     })
   }
 
@@ -496,59 +498,9 @@ function buildIssues(pages: PageData[]): CrawlIssue[] {
 
 // ── AI crawler / robots.txt audit ──────────────────────────────────────────
 // Detect whether the site's robots.txt blocks the major AI crawlers from
-// reading the content (Disallow: / for their user-agent). This is the single
-// most impactful AEO problem — if blocked, the engine literally can't see them.
-
-const AI_CRAWLERS: { userAgent: string; engine: string }[] = AI_BOTS.filter((b) => b.kind !== "training" || b.engine !== "Common Crawl").map((b) => ({ userAgent: b.agent, engine: b.engine }))
-
-type RobotsGroup = { agents: string[]; disallow: string[]; allow: string[] }
-
-function parseRobots(txt: string): RobotsGroup[] {
-  const groups: RobotsGroup[] = []
-  let current: RobotsGroup | null = null
-  let lastWasAgent = false
-  for (const rawLine of txt.split(/\r?\n/)) {
-    const line = rawLine.replace(/#.*$/, "").trim()
-    if (!line) continue
-    const idx = line.indexOf(":")
-    if (idx === -1) continue
-    const field = line.slice(0, idx).trim().toLowerCase()
-    const value = line.slice(idx + 1).trim()
-    if (field === "user-agent") {
-      // Consecutive user-agent lines share the following rule block.
-      if (!current || !lastWasAgent) {
-        current = { agents: [], disallow: [], allow: [] }
-        groups.push(current)
-      }
-      current.agents.push(value.toLowerCase())
-      lastWasAgent = true
-    } else if (field === "disallow") {
-      if (current) current.disallow.push(value)
-      lastWasAgent = false
-    } else if (field === "allow") {
-      if (current) current.allow.push(value)
-      lastWasAgent = false
-    } else {
-      lastWasAgent = false
-    }
-  }
-  return groups
-}
-
-function groupForAgent(groups: RobotsGroup[], agent: string): RobotsGroup | null {
-  const a = agent.toLowerCase()
-  const specific = groups.find((g) => g.agents.includes(a))
-  if (specific) return specific
-  return groups.find((g) => g.agents.includes("*")) ?? null
-}
-
-// "Disallow: /" with no overriding "Allow: /" = the whole site is blocked.
-function isFullyBlocked(group: RobotsGroup | null): boolean {
-  if (!group) return false
-  const blocksRoot = group.disallow.some((d) => d === "/")
-  const allowsRoot = group.allow.some((a) => a === "/")
-  return blocksRoot && !allowsRoot
-}
+// reading the content (Disallow: / for their user-agent). Only the crawlers that
+// ANSWER people count: blocking a training crawler (GPTBot, Google-Extended...) is a
+// legitimate choice and doesn't take the site out of anyone's answers.
 
 async function checkAiCrawlerBlocks(
   origin: string,
@@ -570,16 +522,7 @@ async function checkAiCrawlerBlocks(
     return []
   }
 
-  const groups = parseRobots(txt)
-  const byEngine = new Map<string, string[]>()
-  for (const { userAgent, engine } of AI_CRAWLERS) {
-    if (isFullyBlocked(groupForAgent(groups, userAgent))) {
-      const arr = byEngine.get(engine) ?? []
-      arr.push(userAgent)
-      byEngine.set(engine, arr)
-    }
-  }
-  return Array.from(byEngine, ([engine, agents]) => ({ engine, agents }))
+  return aiBlocksIn(txt)
 }
 
 // ── Broken links + redirect chains ─────────────────────────────────────────
@@ -828,7 +771,7 @@ export async function crawlWebsite(url: string, maxPages = 40, opts: CrawlOption
       severity: "critical",
       url: "robots.txt",
       engine,
-      description: `Your website is blocking ${engine} from reading your content. This means ${engine} literally cannot see your website, which is why you don't appear in its results.`,
+      description: `Your website is blocking ${engine} from reading your content, so ${engine} can't use your pages when it answers people.`,
       fix: `In your robots.txt file, change the "Disallow: /" rule under ${agentList} to "Allow: /" (or remove it). ${robotsFixNote(agents)}`,
     })
   }
@@ -839,7 +782,7 @@ export async function crawlWebsite(url: string, maxPages = 40, opts: CrawlOption
     page.schemaTypes.forEach((t) => schemaFoundSet.add(t))
   }
   const schemaFound = Array.from(schemaFoundSet)
-  const schemaMissing = STANDARD_SCHEMA_TYPES.filter((t) => !schemaFoundSet.has(t))
+  const schemaMissing = missingSchemaTypes(schemaFoundSet)
 
   // Aggregate meta issues
   const metaIssues = {

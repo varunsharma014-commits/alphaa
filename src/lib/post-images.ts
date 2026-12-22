@@ -1,10 +1,11 @@
 // One place that makes the picture for a social post, in the style the owner picked in
 // "Your brand & voice" → "How your images look":
-//   card   their colour + headline + logo (lib/social-card.ts), the default
+//   card   their colour + headline + a drawn object that shows the point (lib/card-art.ts) + logo, the default
 //   photo  one of their own photos (Google listing, website, uploads) + headline + logo
 //   ai     an AI-made scene (no people, text or logos) + headline + logo, only with OPENAI_API_KEY
 //   canva  their Canva brand template, filled with the headline (and a photo) via autofill
-// Anything that fails falls back to the text card, so a post always gets an image.
+// Anything that fails falls back to the card, so a post always gets an image. The picture has to show
+// what the headline is about: a words-only card is the last resort, when no object fits.
 import { quotaHere } from "@/lib/quotas"
 import OpenAI from "openai"
 import { db } from "@/lib/db"
@@ -12,6 +13,8 @@ import { imageUrl } from "@/lib/images"
 import { ensureBrandKit } from "@/lib/brand-kit"
 import { getAgentSettings, saveAgentSettings } from "@/lib/agent/settings"
 import { renderSocialCard } from "@/lib/social-card"
+import { pickObject } from "@/lib/card-art"
+import type { Visual } from "@/lib/creative/hooks"
 import { normalizePhoto, renderPhotoCard, SIZE_PX, type ImageSize } from "@/lib/photo-render"
 import { listPhotos, nextPhoto, photoBytes, refreshPhotos } from "@/lib/brand-photos"
 
@@ -64,12 +67,12 @@ async function keepSource(userId: string, photo: Buffer): Promise<string | null>
 export const IMAGE_SOURCE = "image_source"
 
 /** An AI-made background scene. Null without a key, on refusal or timeout. */
-export async function aiScene(input: { topic: string; businessType: string | null; city: string | null; size: ImageSize | "wide" }): Promise<Buffer | null> {
+export async function aiScene(input: { topic: string; /** The writer's picture idea: what to show. */ scene?: string | null; businessType: string | null; city: string | null; size: ImageSize | "wide" }): Promise<Buffer | null> {
   if (!aiImagesAvailable()) return null
   // One picture on the brand's image quota (lib/quotas.ts image_gen); out of room = the text card.
   const q = await quotaHere("image_gen")
   if (!q.allowed) { console.warn("[post-images] quota", q.userId, q.period); return null }
-  const prompt = `A realistic photograph-style scene for a ${input.size === "wide" ? "blog post cover" : "social media post"} by a ${input.businessType || "local business"}${input.city ? ` in ${input.city}` : ""} about: ${input.topic.slice(0, 160)}. Show the place, objects, tools, food or setting, in natural light, warm and inviting, with calm empty space in the lower half.
+  const prompt = `A realistic photograph-style scene for a ${input.size === "wide" ? "blog post cover" : "social media post"} by a ${input.businessType || "local business"}${input.city ? ` in ${input.city}` : ""} about: ${input.topic.slice(0, 160)}. ${input.scene?.trim() ? `The picture must show this at a glance, using things and places only: ${input.scene.trim().slice(0, 240)} ` : ""}Show the place, objects, tools, food or setting, in natural light, warm and inviting, with calm empty space in the lower half.
 Strict rules: no people, no faces, no hands, no bodies. No text, letters, numbers or signs. No logos, brand names, trademarks or product packaging from real brands. No watermarks. Not a famous landmark or a real business.`
   try {
     const client = new OpenAI({ apiKey: process.env.OPENAI_API_KEY })
@@ -82,7 +85,7 @@ Strict rules: no people, no faces, no hands, no bodies. No text, letters, number
   }
 }
 
-type For = { headline: string; topic: string }
+type For = { headline: string; topic: string; /** The writer's picture idea for this headline (creative.picked.visual). */ visual?: Visual | null }
 export type PostImage = { id: string; url: string; kind: ImageStyle | "canva_design" }
 
 /** The picture for a social post, in the owner's style. Null only if even the text card can't be drawn. */
@@ -122,7 +125,7 @@ export async function postImageFor(userId: string, input: For): Promise<PostImag
       }
     }
     if (s.style === "ai") {
-      const scene = await aiScene({ topic: input.topic, businessType: user?.businessType ?? null, city: user?.city ?? null, size })
+      const scene = await aiScene({ topic: input.topic, scene: input.visual?.direction, businessType: user?.businessType ?? null, city: user?.city ?? null, size })
       const img = scene ? await renderPhotoCard({ photo: scene, headline, businessName: user?.businessName ?? null, brand, size }) : null
       if (img) {
         const sourceId = await keepSource(userId, scene!)
@@ -132,7 +135,7 @@ export async function postImageFor(userId: string, input: For): Promise<PostImag
   } catch (err) {
     console.error("[post-images]", s.style, err instanceof Error ? err.message : err)
   }
-  const card = await renderSocialCard(userId, { headline, businessName: user?.businessName ?? null, brand }).catch(() => null)
+  const card = await renderSocialCard(userId, { headline, businessName: user?.businessName ?? null, brand, object: pickObject(input.visual?.object, headline, input.visual?.direction, input.topic) }).catch(() => null)
   return card ? { ...card, kind: "card" } : null
 }
 

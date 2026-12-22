@@ -28,7 +28,7 @@
 .ax .xf-made { display: grid; grid-template-columns: repeat(auto-fill, minmax(230px, 1fr)); gap: 14px; }
 .ax .xf-card { display: flex; flex-direction: column; overflow: hidden; }
 .ax .xf-card__img { display: block; aspect-ratio: 16 / 10; background: var(--x-tint); border-bottom: 1px solid var(--x-line); }
-.ax .xf-card__img img { width: 100%; height: 100%; object-fit: cover; display: block; }
+.ax .xf-card__img img { width: 100%; height: 100%; object-fit: contain; display: block; }
 .ax .xf-card__ph { width: 100%; height: 100%; display: flex; align-items: center; justify-content: center; color: var(--x-mut); background: linear-gradient(135deg, rgba(0,113,227,.10), rgba(175,82,222,.10)); }
 .ax .xf-card__ph.social { background: linear-gradient(135deg, rgba(232,69,122,.12), rgba(175,82,222,.12)); }
 .ax .xf-card__ph.google { background: linear-gradient(135deg, rgba(52,199,89,.12), rgba(0,113,227,.10)); }

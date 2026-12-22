@@ -172,7 +172,7 @@ export function SocialView({ data }: { data: SocialData | null }) {
     const marks = p.nets.map(chOf).filter((c): c is Channel => !!c)
     return (
       <article key={p.id} className={`ax-card hv xs-card${compact ? " compact" : ""}`}>
-        <button type="button" className="xs-img" onClick={() => setPreview(p)} style={{ background: image ? `url("${image}") center/cover` : "linear-gradient(135deg,#0071e3,#af52de)" }} aria-label={`Preview ${p.title}`}>
+        <button type="button" className="xs-img" onClick={() => setPreview(p)} style={{ background: image ? `var(--x-soft) url("${image}") center/contain no-repeat` : "linear-gradient(135deg,#0071e3,#af52de)" }} aria-label={`Preview ${p.title}`}>
           {!image && <b>{p.title}</b>}
         </button>
         <div className="ax-cb">

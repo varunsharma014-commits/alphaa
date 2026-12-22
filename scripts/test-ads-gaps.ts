@@ -102,6 +102,8 @@ test("concepts, hooks, policy, landing match", () => {
   assert.equal(hookVariants("pain").length, 3)
   assert.ok(policyIssues("Guaranteed results!!", "google").length >= 2)
   assert.deepEqual(policyIssues("Fast plumbing in Ottawa", "meta"), [])
+  for (const x of ["Are you depressed?", "Do you have diabetes?", "Struggling with debt?", "You’re overweight", "Are you over 50?"]) assert.equal(policyIssues(x, "meta").length, 1, x)
+  for (const x of ["Depression counselling in Ottawa", "Debt advice from a licensed trustee", "Support for people living with cancer", "Are you over budget?"]) assert.deepEqual(policyIssues(x, "meta"), [], x)
   assert.equal(policyIssues("Better than Acme", "google", { trademarks: ["Acme"] }).length, 1)
   const html = `<html><head><title>Ottawa plumber</title><meta name="viewport" content="width=device-width"></head><body><h1>Same day plumber in Ottawa</h1><form><input name=a><input name=b></form></body></html>`
   assert.equal(landingMatch({ headline: "Same day plumber Ottawa" }, html).ok, true)

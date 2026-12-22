@@ -11,8 +11,7 @@ import { hasPaidPlan, hasPro, isComped } from "@/lib/billing"
 import { lastReadyNichePosts, nicheView, startNicheRefresh, type NicheItem } from "@/lib/niche-posts"
 import { madeMessage, nicheMessages } from "@/lib/agent/niche-narration"
 import { writeSocial } from "@/lib/content"
-import { renderSocialCard } from "@/lib/social-card"
-import { ensureBrandKit } from "@/lib/brand-kit"
+import { postImageFor } from "@/lib/post-images"
 import { createPost, listAccounts } from "@/lib/social/store"
 import { tallyUsage } from "@/lib/usage"
 import { agent } from "@/lib/agent/types"
@@ -52,8 +51,7 @@ export async function POST(req: Request) {
     if (isQuotaError(err)) return NextResponse.json(...quotaBody(err))
     throw err
   }
-  const brand = await ensureBrandKit(user.id).catch(() => null)
-  const card = await renderSocialCard(user.id, { headline: sp.headline, businessName: user.businessName, brand }).catch(() => null)
+  const card = await postImageFor(user.id, { headline: sp.headline, topic, visual: sp.creative?.picked.visual }).catch(() => null)
   // Saving it as a social post is Pro and up (2026-11-18).
   const growth = hasPro(user)
   let saved = false

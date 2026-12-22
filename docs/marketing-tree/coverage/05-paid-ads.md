@@ -108,7 +108,7 @@ Platform reality: Google Search and Meta (leads, traffic, promote-a-post) are bu
 | Display | MISSING | none found | all |
 | Demand Gen | MISSING | only named as advice in `lib/ad-strategy/rules.ts` launch text | build; image and video; lookalike segments |
 | YouTube | MISSING | none found | all |
-| Local | MISSING | none found | Local Services Ads; call ads; location assets |
+| Local | MISSING | none found | Local Services Ads; call assets (Google call ads are retired); location assets |
 | App | MISSING | none found | all |
 
 ### 3.3 Google tracking

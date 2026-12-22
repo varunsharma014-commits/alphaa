@@ -77,7 +77,7 @@
 .v2-quote { font-style: italic; color: var(--ag-fg2) !important; border-left: 3px solid var(--gc); padding-left: 12px; }
 .v2-draft { white-space: pre-wrap; font-size: 15px; line-height: 1.5; color: var(--ag-fg); background: var(--ag-bg2); border-radius: 12px; padding: 14px; }
 .v2-draft--clip { max-height: 220px; overflow: auto; }
-.v2-postimg { width: 100%; max-height: 220px; object-fit: cover; border-radius: 12px; }
+.v2-postimg { width: 100%; max-height: 320px; object-fit: contain; border-radius: 12px; }
 .v2-muted { color: var(--ag-muted) !important; font-size: 13px !important; }
 .v2-posts { display: grid; grid-template-columns: repeat(3, 1fr); gap: 10px; }
 .v2-post { border: 1px solid var(--ag-line); border-radius: 12px; overflow: hidden; background: var(--ag-bg2); min-width: 0; }

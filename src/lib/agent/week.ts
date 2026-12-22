@@ -262,7 +262,7 @@ async function runWeek(userId: string, id: string, run: WeekRun, opts: { draftOn
         const tag = (t: string) => tagLinks(t, { source: "social", medium: "social", campaign: it.title })
         const sp = { ...sp0, text: tag(sp0.text), ...(sp0.texts ? { texts: Object.fromEntries(Object.entries(sp0.texts as Record<string, string>).map(([k, v]) => [k, typeof v === "string" ? tag(v) : v])) } : {}) } as typeof sp0
         // In the owner's image style (text card / their photos / AI picture / Canva), text card as the fallback.
-        const card = await postImageFor(userId, { headline: sp.headline, topic: it.title }).catch(() => renderSocialCard(userId, { headline: sp.headline, businessName: user.businessName, brand }).catch(() => null))
+        const card = await postImageFor(userId, { headline: sp.headline, topic: it.title, visual: sp.creative?.picked.visual }).catch(() => renderSocialCard(userId, { headline: sp.headline, businessName: user.businessName, brand }).catch(() => null))
         await db.mockActivity.create({ data: { userId, type: "draft_written", title: `Wrote a social post: “${it.title}”`, metadata: { topic: it.title, text: sp.text, kind: "social", imageId: card?.id ?? null, week: id, day: it.day } } })
         Object.assign(it, { text: sp.text, image: card?.url ?? null, status: "ready" })
         // Queue it on the connected accounts: scheduled if the owner lets me post without asking.
@@ -336,7 +336,7 @@ async function runWeek(userId: string, id: string, run: WeekRun, opts: { draftOn
     } catch (e) { console.error("[week] competitor offers", e instanceof Error ? e.message : e) }
   }
   // Google posts are Pro and up (2026-11-26): only nudge Pro users to connect.
-  if (!google && growth) run.notes.push("Connect your Google listing and I’ll add 4 Google posts every week, so you show up when people nearby search for what you do.")
+  if (!google && growth) run.notes.push("Connect your Google listing and I’ll add 2 Google posts every week, so you show up when people nearby search for what you do.")
   if (!growth) run.notes.push("Want me to post on your social media and Google listing, reply to your reviews and email your past customers too? That’s the Pro plan.")
   else if (!hasGrowth(user)) run.notes.push("Want me to run your Google and Meta ads too? That’s the Growth plan, in early access.")
   else run.notes.push("Your ads join the week as soon as Google and Meta approve Agent Winnie. I’ll tell you here when they do.")

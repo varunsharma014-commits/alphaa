@@ -119,7 +119,7 @@ async function make(userId: string, imageId: string, format: ImageFormat): Promi
   let jpeg: Buffer | null = null
   if (recipe.src === "card") {
     const r = recipe
-    jpeg = await renderCardJpeg({ headline: r.headline, subline: r.subline, style: r.style ?? undefined, house: r.house, businessName: user?.businessName ?? null, brand }, format)
+    jpeg = await renderCardJpeg({ headline: r.headline, subline: r.subline, style: r.style ?? undefined, house: r.house, object: r.object, businessName: user?.businessName ?? null, brand }, format)
   } else {
     const src = await db.mockActivity.findFirst({ where: { id: recipe.sourceId, userId, type: IMAGE_SOURCE }, select: { metadata: true } })
     const b64 = (src?.metadata as { b64?: string } | null)?.b64

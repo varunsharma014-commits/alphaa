@@ -60,6 +60,17 @@ export const ORGANIZATION_TYPES = new Set(["Organization", "Corporation", "Onlin
 export const ARTICLE_TYPES = new Set(["Article", "NewsArticle", "BlogPosting", "AdvertiserContentArticle", "Report", "ScholarlyArticle", "TechArticle", "SatiricalArticle", "AnalysisNewsArticle", "OpinionNewsArticle", "ReportageNewsArticle", "ReviewNewsArticle"])
 export const PRODUCT_TYPES = new Set(["Product", "IndividualProduct", "ProductModel", "ProductGroup", "SomeProducts", "Vehicle", "Car"])
 
+const STANDARD_SCHEMA_TYPES = ["LocalBusiness", "WebSite", "BreadcrumbList", "FAQPage", "Article"]
+export const hasAny = (found: Set<string>, types: Set<string>) => [...found].some((t) => types.has(t))
+
+/** Standard types the site lacks. A subtype counts (Dentist is a LocalBusiness, BlogPosting an Article). Exported for tests. */
+export function missingSchemaTypes(found: Set<string>): string[] {
+  return STANDARD_SCHEMA_TYPES.filter((t) =>
+    t === "LocalBusiness" ? !hasAny(found, LOCAL_BUSINESS_TYPES) && !hasAny(found, ORGANIZATION_TYPES)
+      : t === "Article" ? !hasAny(found, ARTICLE_TYPES)
+        : !found.has(t))
+}
+
 // ── value helpers ─────────────────────────────────────────────────────────────────────────────
 type Obj = Record<string, unknown>
 const isObj = (v: unknown): v is Obj => typeof v === "object" && v !== null && !Array.isArray(v)

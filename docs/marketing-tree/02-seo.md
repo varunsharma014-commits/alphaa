@@ -37,7 +37,7 @@
 
 ### 1.5 Structured data
 
-- Types: Organization; WebSite with search box; LocalBusiness; Product; Offer; Review; AggregateRating; Article; BlogPosting; FAQPage; HowTo; BreadcrumbList; VideoObject; Event; JobPosting; Recipe; SoftwareApplication; Person
+- Types: Organization; WebSite; LocalBusiness; Product; Offer; Review; AggregateRating; Article; BlogPosting; FAQPage (no Google rich result since May 2026); BreadcrumbList; VideoObject; Event; JobPosting; Recipe; SoftwareApplication; Person
 - Quality: required fields; recommended fields; matches visible content; no fake reviews; validate in Rich Results Test; watch Search Console enhancement reports
 
 ## 2. On-page SEO

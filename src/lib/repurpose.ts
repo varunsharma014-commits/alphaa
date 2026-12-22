@@ -152,7 +152,7 @@ export async function repurposePost(user: User, draftId: string, opts: { again?:
   const social = (async (): Promise<RepurposeItem> => {
     try {
       const sp = await writeSocial(user, title, `A new article on our website. ${digest(m).slice(0, 900)}`)
-      image ??= postImageFor(user.id, { headline: sp.headline, topic: title }).catch(() => null)
+      image ??= postImageFor(user.id, { headline: sp.headline, topic: title, visual: sp.creative?.picked.visual }).catch(() => null)
       const img = await image
       const text = url ? `${sp.text}\n\n${url}` : sp.text
       const usable = others.filter((a) => img || (a.platform !== "instagram" && a.platform !== "tiktok"))

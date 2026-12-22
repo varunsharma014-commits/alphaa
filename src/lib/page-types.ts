@@ -26,7 +26,7 @@ export function schemaTypesFor(type: PageType): string[] {
   switch (type) {
     case "pricing": return ["Article", "FAQPage", "Offer"]
     case "glossary": return ["DefinedTerm", "FAQPage"]
-    case "how_to": return ["HowTo", "Article", "FAQPage"]
+    case "how_to": return ["Article", "FAQPage"] // Google retired the HowTo rich result
     case "case_study": return ["Article"]
     case "best_of": return ["ItemList", "Article", "FAQPage"]
     default: return ["Article", "FAQPage"]

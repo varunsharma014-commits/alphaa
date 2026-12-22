@@ -24,7 +24,7 @@ Researched 2026-12-21. Covers ranking, formats, specs, post structure, timing, A
 
 | Rule | Detail |
 |---|---|
-| Image | One image per post by default. Headline 4 to 5 words. Nothing longer on the image. Carousels are the exception. (Owner rule) |
+| Image | One image per post by default. Headline 4 to 5 words. Nothing longer on the image. The picture must show what the headline says, never only words on a color. Carousels are the exception. (Owner rule) |
 | Speed | A reader gets the point in 2 seconds. (Owner rule) |
 | Self-contained | The post makes sense without clicking. [J] |
 | Truth | Real numbers only. No "best", "#1", "guaranteed", fake urgency, fake reviews, stock or web images, or AI people. (Owner rule) |

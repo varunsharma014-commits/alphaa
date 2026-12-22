@@ -86,7 +86,7 @@
 - Display: placements; topics; audiences; exclusions; responsive display ads
 - Demand Gen: image and video in feeds; lookalike segments
 - YouTube: in-stream; in-feed; Shorts; bumper; audience and placement targeting; first 5 seconds
-- Local: Local Services Ads (where offered); call ads; location assets
+- Local: Local Services Ads (where offered); call assets (Google call ads are retired); location assets
 - App: app campaigns; events; creative assets
 
 ### 3.3 Google tracking

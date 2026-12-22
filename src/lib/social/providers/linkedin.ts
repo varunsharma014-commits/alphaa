@@ -70,7 +70,7 @@ export const linkedin: Provider = {
         commentary: escapeCommentary(post.text).slice(0, 3000),
         visibility: "PUBLIC",
         distribution: { feedDistribution: "MAIN_FEED", targetEntities: [], thirdPartyDistributionChannels: [] },
-        ...(media ? { content: { media: { id: media, altText: (post.title ?? "").slice(0, 120) } } } : {}),
+        ...(media ? { content: { media: { id: media, altText: (post.title ?? "").slice(0, 300) } } } : {}),
         lifecycleState: "PUBLISHED",
         isReshareDisabledByAuthor: false,
       }),

@@ -11,6 +11,7 @@
 // v2 (2026-11-28): merged with Varun's "Universal Viral Hooks & Social Creatives" prompt: his six
 // psychological triggers + the two of ours that don't overlap (before/after, local detail). The 5
 // options of a post use 5 different triggers, and a brand's week rotates them (./rotation.ts).
+import { CARD_OBJECTS, type CardObject } from "@/lib/card-art"
 
 export const HOOK_KEYS = ["curiosity", "loss_aversion", "contrarian", "proof", "identity", "share", "before_after", "local_proof"] as const
 export type HookKey = (typeof HOOK_KEYS)[number]
@@ -47,7 +48,8 @@ export const triggerName = (k: string | null | undefined): string | null => { co
 export const VISUAL_LAYOUTS = ["big_number", "split_screen", "before_after", "checklist", "quote_card", "screen_recording"] as const
 export type VisualLayout = (typeof VISUAL_LAYOUTS)[number]
 export const LAYOUT_NAME: Record<VisualLayout, string> = { big_number: "Big number", split_screen: "Split screen", before_after: "Before / after", checklist: "Checklist", quote_card: "Quote card", screen_recording: "Screen recording" }
-export type Visual = { layout: VisualLayout; direction: string }
+/** `object` = the thing drawn on the card (lib/card-art.ts). */
+export type Visual = { layout: VisualLayout; direction: string; object?: CardObject | null }
 
 /** Business types the examples are written for. */
 export type BusinessKind = "local_service" | "food_retail" | "b2b_software" | "health_clinic" | "online_store"
@@ -104,10 +106,12 @@ export const EXAMPLES: Record<BusinessKind, { label: string; pairs: { hook: Hook
 /** Which example set fits this business best (a guess from its type words; fine to be rough). */
 export function businessKind(type: string | null | undefined, b2b?: boolean): BusinessKind {
   const t = (type ?? "").toLowerCase()
-  if (b2b || /software|saas|agency|consult|marketing|b2b|platform|app\b|it services|accounting|law|legal|recruit/.test(t)) return "b2b_software"
-  if (/dent|clinic|physio|chiro|health|medical|doctor|therap|vet|optom|spa|wellness/.test(t)) return "health_clinic"
-  if (/restaurant|cafe|café|coffee|bakery|bar\b|pub|pizza|food|shop|store|boutique|florist|salon|barber/.test(t)) return /salon|barber/.test(t) ? "local_service" : "food_retail"
-  if (/e-?commerce|online store|shopify|brand|products?\b/.test(t)) return "online_store"
+  // Short words need word boundaries: "lawn care" is not a law firm, "space" is not a spa, "wrap" is not an app.
+  if (b2b || /software|saas|agency|consult|marketing|b2b|platform|\bapps?\b|\bit services|accounting|\blaw\b|lawyer|legal|recruit/.test(t)) return "b2b_software"
+  if (/dent|clinic|physio|chiro|health|medical|doctor|therap|\bvets?\b|veterinar|optom|\b(med|day)?spas?\b|wellness/.test(t)) return "health_clinic"
+  if (/e-?commerce|online (store|shop)|shopify/.test(t)) return "online_store"
+  if (/restaurant|cafe|café|coffee|bakery|\bbars?\b|\bpubs?\b|pizza|food|shop|store|boutique|florist|salon|barber/.test(t)) return /salon|barber/.test(t) ? "local_service" : "food_retail"
+  if (/\bbrands?\b|products?\b/.test(t)) return "online_store"
   return "local_service"
 }
 
@@ -121,7 +125,7 @@ export const HEADLINE_RULES = [
   "No claims beyond the facts. Any number must appear in the facts. Never best, #1, leading, top-rated, guaranteed, cheapest or perfect.",
   "No hype or AI-fluff words (unlock, elevate, game-changer, revolutionise, synergy, supercharge, next level, seamless, \"in today's fast-paced world\", \"Are you tired of\").",
   "No emoji, no hashtags, no ALL CAPS, no exclamation marks in a headline.",
-  "It must make sense on its own, without the caption.",
+  "It must make sense on its own, without the caption, and read as one natural phrase a person would say out loud (\"Blank screen at 11pm?\"). Never two pieces stuck together with a comma (\"No more blank screen, 11pm\").",
 ]
 
 /** First-line rules (the hook the reader sees above the fold). */
@@ -149,7 +153,7 @@ export const VIDEO_RULES = [
 ]
 
 /** The visual direction each option carries (one sentence + a layout). */
-export const VISUAL_RULE = `For each option also give a one-sentence picture direction and its layout (${VISUAL_LAYOUTS.join(", ")}): what the image shows so the headline lands in 2 seconds. Real things only (their place, work, product, screen, or plain type); never AI people or stock.`
+export const VISUAL_RULE = `For each option also give a one-sentence picture direction and its layout (${VISUAL_LAYOUTS.join(", ")}): one real thing or place that shows what the headline says, so it lands in 2 seconds even without reading (a laptop with an empty page for "Blank screen at 11pm?"). Never people, never words in the picture, never stock, never just text on a colour. Then pick the object that shows it best (${CARD_OBJECTS.join(", ")}): match the headline itself, not the business type. Use null only if none fits.`
 
 /** The whole playbook as prompt text, with the example set for this business up front. `prefer` = triggers to lean on (least used this week). */
 export function hookPlaybookText(kind: BusinessKind = "local_service", o: { headline?: string; /** "line" = no image headline here (Google posts): the rules apply to one opening line, without the 4-5 word count. */ mode?: "headline" | "line"; prefer?: HookKey[] } = {}): string {

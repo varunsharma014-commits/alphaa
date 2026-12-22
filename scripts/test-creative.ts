@@ -25,6 +25,9 @@ const S = (n: number, o: Partial<Scores> = {}): Scores => ({ scrollStop: n, shar
 async function main() {
   await test("headline: 4-5 words, concrete, passes", () => {
     assert.deepEqual(headlineProblems("Burst pipe? We pick up", ctx), [])
+    assert.ok(headlineProblems("No more blank screen, 11pm", { allowed: new Set(["11", "11pm"]), brand: null }).some((x) => x.includes("broken pieces")))
+    assert.ok(!headlineProblems("Blank screen at 11pm?", { allowed: new Set(["11", "11pm"]), brand: null }).some((x) => x.includes("broken pieces")))
+    assert.ok(!headlineProblems("Roof leaking? Relax, we’re coming", ctx).some((x) => x.includes("broken pieces")))
     assert.deepEqual(headlineProblems("Same-day fixes from $89", ctx), [])
     assert.deepEqual(headlineProblems("Missed calls are booked elsewhere", ctx), [])
   })
@@ -64,7 +67,7 @@ async function main() {
     assert.ok(hookProblems("Looking for a plumber you can trust?", ctx).includes("weak opener"))
     assert.ok(hookProblems("Did you know most leaks start small?", ctx).includes("weak opener"))
     assert.ok(hookProblems("We're excited to share our news", ctx).includes("weak opener"))
-    assert.ok(hookProblems("x".repeat(150), ctx).some((x) => x.includes("over 140")))
+    assert.ok(hookProblems("x".repeat(150), ctx).some((x) => x.includes("over 120")))
     assert.ok(hookProblems("Guaranteed dry floors by tonight", ctx).some((x) => x.includes("superlative")))
   })
   await test("ad lines + body: claims check, hashtags fine in a body", () => {
@@ -116,6 +119,13 @@ async function main() {
     assert.equal(businessKind("AI marketing software"), "b2b_software")
     assert.equal(businessKind("Bakery"), "food_retail")
     assert.equal(businessKind("Plumber"), "local_service")
+    assert.equal(businessKind("Lawn care"), "local_service")
+    assert.equal(businessKind("Law firm"), "b2b_software")
+    assert.equal(businessKind("Family lawyer"), "b2b_software")
+    assert.equal(businessKind("Vet clinic"), "health_clinic")
+    assert.equal(businessKind("Day spa"), "health_clinic")
+    assert.notEqual(businessKind("Coworking space"), "health_clinic")
+    assert.equal(businessKind("Online store for candles"), "online_store")
     assert.equal(businessKind("Plumber", true), "b2b_software")
     const t = hookPlaybookText("health_clinic")
     assert.ok(t.includes("identity") && t.includes("CLINIC") && t.includes("4 or 5 words"))

@@ -55,14 +55,15 @@ const BOT_UAS: Record<string, string> = {
   Perplexity: "Mozilla/5.0 AppleWebKit/537.36 (KHTML, like Gecko; compatible; PerplexityBot/1.0; +https://perplexity.ai/perplexitybot)",
 }
 
-type Fetched = { ok: boolean; status: number; text: string; ms: number; finalUrl: string; headers: Headers; location: string | null }
+type Fetched = { ok: boolean; status: number; text: string; ms: number; /** Time until the server answered, before the page body. */ ttfb: number; finalUrl: string; headers: Headers; location: string | null }
 
 async function get(url: string, ms = 7000, ua = UA, redirect: RequestRedirect = "follow"): Promise<Fetched | null> {
   const t0 = Date.now()
   try {
     const res = await safeFetch(url, { headers: { "User-Agent": ua, Accept: "text/html,application/xhtml+xml,*/*" }, redirect, signal: AbortSignal.timeout(ms) })
+    const ttfb = Date.now() - t0
     const text = res.ok ? (await res.text()).slice(0, 3_000_000) : ""
-    return { ok: res.ok, status: res.status, text, ms: Date.now() - t0, finalUrl: res.url || url, headers: res.headers, location: res.headers.get("location") }
+    return { ok: res.ok, status: res.status, text, ms: Date.now() - t0, ttfb, finalUrl: res.url || url, headers: res.headers, location: res.headers.get("location") }
   } catch {
     return null
   }
@@ -394,7 +395,7 @@ export async function checkSite(input: string, opts: { isLocal: boolean; city?: 
   const smOk = /<urlset|<sitemapindex/i.test(smText)
   push("sitemap", sitemap ? smOk : null, smOk ? (innerRes.count ? `${innerRes.count} ${innerRes.count === 1 ? "page" : "pages"} listed` : "Present") : "Missing")
 
-  push("speed", home.ms < 1500, `${(home.ms / 1000).toFixed(1)}s to first byte`)
+  push("speed", home.ttfb < 1500, `${(home.ttfb / 1000).toFixed(1)}s to first byte`)
 
   // ── Can AI understand you? ─────────────────────────────────────────────────
   const wanted = opts.isLocal ? LOCAL_TYPES : ONLINE_TYPES

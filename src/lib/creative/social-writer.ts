@@ -7,6 +7,7 @@
 import { z } from "zod/v4"
 import { zodOutputFormat } from "@anthropic-ai/sdk/helpers/zod"
 import { claudeFor } from "@/lib/claude"
+import { CARD_OBJECTS, type CardObject } from "@/lib/card-art"
 import { BODY_PLATFORMS, BODY_RULES, HOOK_KEYS, VISUAL_LAYOUTS, VISUAL_RULE, businessKind, hookPlaybookText, type BodyPlatform, type BusinessKind, type HookKey } from "./hooks"
 import { headlineProblems, hookProblems, numbersFrom, platformBodyProblems } from "./checks"
 import { pickCreative } from "./review"
@@ -35,11 +36,11 @@ const schemaFor = (platforms: BodyPlatform[]) => z.object({
     hookType: z.enum(HOOK_KEYS).describe("The trigger; all five options use different ones"),
     headline: z.string().describe("The image headline: exactly 4 or 5 words, a complete phrase"),
     hook: z.string().describe("The post's first line, under 120 characters, the same idea as the headline"),
-    visual: z.object({ layout: z.enum(VISUAL_LAYOUTS), direction: z.string().describe("One sentence: what the picture shows") }),
+    visual: z.object({ layout: z.enum(VISUAL_LAYOUTS), direction: z.string().describe("One sentence: the real thing or place the picture shows, no people, no words"), object: z.enum(CARD_OBJECTS).nullable().describe("The drawn object that shows the headline best, or null if none fits") }),
   })).describe("5 options, each a different trigger"),
   bodies: z.object(Object.fromEntries(platforms.map((p) => [p, z.string().describe(`${BODY_RULES[p]} Length: ${WORDS[p]}. Everything after the first line.`)])) as Record<BodyPlatform, z.ZodString>),
 })
-type Opt = { o: { hookType: HookKey; headline: string; hook: string; visual: { layout: (typeof VISUAL_LAYOUTS)[number]; direction: string } }; bodies: PlatformTexts }
+type Opt = { o: { hookType: HookKey; headline: string; hook: string; visual: { layout: (typeof VISUAL_LAYOUTS)[number]; direction: string; object: CardObject | null } }; bodies: PlatformTexts }
 
 /** The writer's prompt (printed in docs/creative-rules.md). */
 export function socialPrompt(facts: string, topic: string, context: string | undefined, kind: BusinessKind, platforms: BodyPlatform[] = [...BODY_PLATFORMS], prefer: HookKey[] = []): string {
@@ -84,7 +85,7 @@ export async function writeSocialCreative(facts: string, topic: string, context:
     const d = msg.stop_reason === "refusal" ? null : msg.parsed_output
     if (!d) return []
     const bodies = Object.fromEntries(platforms.map((p) => [p, String((d.bodies as Record<string, string>)[p] ?? "").trim()]).filter(([, b]) => b)) as PlatformTexts
-    const opts = d.options.slice(0, 6).map((x) => ({ o: { ...x, headline: cleanHeadline(x.headline), hook: x.hook.replace(/\s+/g, " ").trim(), visual: { layout: x.visual.layout, direction: x.visual.direction.replace(/\s+/g, " ").trim().slice(0, 240) } }, bodies }))
+    const opts = d.options.slice(0, 6).map((x) => ({ o: { ...x, headline: cleanHeadline(x.headline), hook: x.hook.replace(/\s+/g, " ").trim(), visual: { layout: x.visual.layout, direction: x.visual.direction.replace(/\s+/g, " ").trim().slice(0, 240), object: x.visual.object } }, bodies }))
     // Five options, five different triggers: a repeated trigger is dropped.
     const { kept, dropped } = distinctTriggers(opts, (x) => x.o.hookType)
     dupes += dropped
@@ -97,7 +98,7 @@ export async function writeSocialCreative(facts: string, topic: string, context:
   const picked = await pickCreative<Opt>({
     channel: "social",
     review: {
-      platform: `social media post (${platforms.map((p) => NAME[p]).join(", ")}) with a text image`,
+      platform: `social media post (${platforms.map((p) => NAME[p]).join(", ")}) with a picture that shows the headline`,
       platformNote: `the image headline is 4-5 words and readable on a phone in 2 seconds; the first line shows above the fold and must make the reader tap "more". Each platform's body must be native to it: ${platforms.map((p) => BODY_RULES[p]).join(" ")}`,
       business: [brand, type].filter(Boolean).join(", ") || "this business",
       facts,

@@ -56,6 +56,8 @@ export function headlineProblems(h: string, ctx: CheckCtx, o: { min?: number; ma
   if (/\?\s*$/.test(t) && YESNO.test(t)) out.push("vague yes/no question: name the reader's pain instead")
   if (/#\w/.test(t)) out.push("hashtag")
   if (/[:;]/.test(t.replace(CALLOUT, ""))) out.push("two ideas in one headline")
+  // "No more blank screen, 11pm": a comma, then only a time or a number, is two pieces, not a phrase.
+  if (/,\s*(?:(?:at|by|after|before|on)\s+)?(?:\d[\d:.]*\s*(?:[ap]\.?m\.?)?|today|tonight|tomorrow|(?:mon|tues|wednes|thurs|fri|satur|sun)day)\s*[?.!]?$/i.test(t)) out.push("reads like two broken pieces: write one natural phrase")
   return out
 }
 
@@ -65,7 +67,7 @@ export function hookProblems(line: string, ctx: CheckCtx, o: { maxChars?: number
   if (!t) return ["empty"]
   const out: string[] = []
   if (t.includes("\n")) out.push("more than one line")
-  const claim = copyProblem(t, o.maxChars ?? 140, ctx.allowed, false, ctx.brand)
+  const claim = copyProblem(t, o.maxChars ?? 120, ctx.allowed, false, ctx.brand)
   if (claim) out.push(claim)
   out.push(...fluffProblems(t))
   if (WEAK_OPENER.test(t)) out.push("weak opener")

@@ -37,12 +37,6 @@ What works, what does not, what is trending, plus checklists and what the app do
 | [16-aeo-topic-clusters.md](coverage/16-aeo-topic-clusters.md) | Topic clusters for AI answers |
 | [17-technical-website-analysis.md](coverage/17-technical-website-analysis.md) | Full technical website analysis |
 
-### Older files: now out of date
-
-- `coverage/07` (lines 17, 172, 190): Google Business Profile Q&A has ended. Do not build it.
-- `05-paid-ads.md` line 89 and `coverage/05`: Google call ads can no longer be created and stop in February 2027.
-- `02-seo.md` line 40: the search box, FAQ and HowTo rich results are retired.
-
 ## Drill-down template (applies to every micro task)
 
 Take any micro task, for example one topic, one ad, one email, and answer these in order.

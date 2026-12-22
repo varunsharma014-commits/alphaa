@@ -24,7 +24,7 @@ export const FORMATS = [
   { key: "dodont", name: "Do vs don't split", rate: 5.62, use: "Left: the common mistake. Right: the better way. Works muted." },
 ] as const
 
-/** Hook types in priority order (Runneth 2026 hit rates) [vendor]. */
+/** Hook types in the order to try them (Runneth 2026 hit rates) [vendor]. Newness scores highest but comes second: it needs something truly new, which most weeks don't have. */
 export const HOOK_TYPES = [
   { key: "price_anchor", name: "Price anchor / us vs them", rate: 10.89, line: "Compare the real price against the expensive alternative the customer already knows. \"[Alternative] can cost [their fact]. This is [your price].\"" },
   { key: "newness", name: "Newness", rate: 11.37, line: "Something genuinely new: a new service, location, hours or offer. Only if it is real and recent." },

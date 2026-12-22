@@ -6,6 +6,7 @@ Labels: [P] platform or official body. [S] study with a named sample. [T] practi
 
 ## 1. The short version
 
+- The picture must show the point. Cover the headline: a stranger should still guess what the post is about. Words on a plain color are the last resort, not the default. (Owner feedback, 2026-12-21)
 - Make one 1080x1350 (4:5) master for feeds. Meta recommends 4:5 and lists 1440x1800 for Facebook Feed. [P7]
 - Vertical ads (Stories, Reels): keep text out of the top 14%, bottom 35% and 6% on each side. On 1080x1920 that is x 65 to 1015, y 269 to 1248. [P6]
 - The app's story safe zone (bottom 340 px) is much smaller than Meta's ad zone (672 px). Fix before any vertical ad. [J] [P6]
@@ -100,7 +101,7 @@ Repo conflict to resolve: `src/lib/image-formats.ts` line 24 says story bottom 3
 
 | Image type | Words | Lines | Text area (share of canvas) | Label |
 |---|---|---|---|---|
-| Social card (default) | 4-5 headline, optional sub of 10 or fewer | headline 1-3, sub 1-2 | 30% or less | [J] owner rule for headline |
+| Social card (default: headline plus one drawn object or real photo that shows it) | 4-5 headline, optional sub of 10 or fewer | headline 1-3, sub 1-2 | 30% or less | [J] owner rule for headline |
 | Ad static | 4-5 headline plus CTA label | 1-3 | 30% or less | [J] |
 | Google image asset | 0 | 0 | 0% | [P3] |
 | Carousel slide | 25 or fewer | up to 6 | 40% or less | [J] |
@@ -411,6 +412,8 @@ Good: "Checklist card: 4 things to do before your first [service] visit". Bad: "
 
 | Item | Why | Evidence | Do this |
 |---|---|---|---|
+| Only words on a color or gradient | nothing to look at; repeats the caption | owner feedback | show one real thing: a photo or a drawn object |
+| A headline in two pieces ("No more blank screen, 11pm") | reads like nonsense | owner feedback | one natural phrase ("Blank screen at 11pm?") |
 | Paragraphs on images | unreadable | [J] | move to caption |
 | Square posts for Instagram | grid crop cuts 135 px a side | [T12] | use 4:5 |
 | Text in the Reels bottom third | covered by interface | [P6] | stay above y 1248 |
@@ -454,6 +457,7 @@ Looks that are wearing out [J]: glossy 3D blobs, purple-blue gradient heroes, AI
 | Feed, story, link, wide sizes | DONE | `src/lib/image-formats.ts`, `image-variants.ts` | 1.91:1 at 1200x627/628; 2:3; 4:3 for Google Business |
 | Platform to size mapping | PARTIAL | `formatForPlatform` sends linkedin and x to 16:9 | offer 4:5 for LinkedIn; picture for Google Business posts |
 | Safe zones | PARTIAL | `STORY_SAFE` in `image-formats.ts` | ad zone 14/35/6; side margins; grid-crop check |
+| Picture shows the point | DONE | `src/lib/card-art.ts` draws 24 objects; the writer picks one, or keywords in the headline do | more objects; real photos first when the owner has them |
 | Card styles and margins | DONE | `src/lib/social-card.ts` (96 px margin, 4 styles) | pattern layouts (number, split, checklist, chart, quote) |
 | Font minimums | PARTIAL | headline floor 72 px | subline rule, footer 36 px ok; no role checker |
 | Brand font | MISSING | `brand-kit.ts` reads fonts; `social-card.ts` uses Inter only | load brand font with glyph fallback |
@@ -503,6 +507,7 @@ Looks that are wearing out [J]: glossy 3D blobs, purple-blue gradient heroes, AI
 | 16 | People | real, consent flag true, never AI | library tags |
 | 17 | AI flag | recorded and disclosure set | metadata |
 | 18 | Phone look | readable in 2 seconds at 390 wide | human |
+| 19 | Shows the point | a real photo or a drawn object that matches the headline; not only words | card recipe has an `object`, or kind is photo |
 
 ## 17. Could not verify
 

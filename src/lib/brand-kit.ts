@@ -140,6 +140,6 @@ export async function saveBrand(userId: string, patch: Partial<Pick<BrandKit, "l
 
 async function sampleCard(userId: string, kit: BrandKit, name: string | null): Promise<string | null> {
   const { renderSocialCard } = await import("@/lib/social-card")
-  const card = await renderSocialCard(userId, { headline: "Your posts will look like this", businessName: name, brand: kit }).catch(() => null)
+  const card = await renderSocialCard(userId, { headline: "Your posts will look like this", businessName: name, brand: kit, object: "phone_post" }).catch(() => null)
   return card?.id ?? null
 }

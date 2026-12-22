@@ -8,8 +8,7 @@ import { lastReadyNichePosts } from "@/lib/niche-posts"
 import { webTrendId } from "@/lib/niche-trends"
 import type { Trend } from "@/lib/trends"
 import { writePost, writeSocial } from "@/lib/content"
-import { renderSocialCard } from "@/lib/social-card"
-import { ensureBrandKit } from "@/lib/brand-kit"
+import { postImageFor } from "@/lib/post-images"
 import { createPost, listAccounts } from "@/lib/social/store"
 import { generateGbpPost } from "@/lib/gbp-poster"
 import { blogCoverFor } from "@/lib/blog-cover"
@@ -29,8 +28,7 @@ export type Made = {
 
 async function social(user: User, topic: string, context?: string): Promise<Made> {
   const sp = await writeSocial(user, topic, context)
-  const brand = await ensureBrandKit(user.id).catch(() => null)
-  const card = await renderSocialCard(user.id, { headline: sp.headline, businessName: user.businessName, brand }).catch(() => null)
+  const card = await postImageFor(user.id, { headline: sp.headline, topic, visual: sp.creative?.picked.visual }).catch(() => null)
   await db.mockActivity.create({ data: { userId: user.id, type: "draft_written", title: `Wrote a social post: “${sp.headline}”`, metadata: { topic, text: sp.text, kind: "social", imageId: card?.id ?? null } } })
   if (!hasPro(user)) return { kind: "copy", id: null, title: sp.headline, text: sp.text, image: card?.url ?? null }
   const accounts = (await listAccounts(user.id)).filter((a) => a.status === "active" && (card || (a.platform !== "instagram" && a.platform !== "tiktok")))

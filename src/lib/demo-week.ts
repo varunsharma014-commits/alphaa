@@ -7,6 +7,7 @@
 // rides the existing lead pipeline (/signup?scan= carries it into the account).
 // Limits: one run per email (a second ask shows the first one), 3 per IP a day, and a daily
 // cap across everyone (DEMO_WEEK_DAILY_CAP, default 150).
+import { pickObject } from "@/lib/card-art"
 import { createHmac } from "crypto"
 import { z } from "zod/v4"
 import { zodOutputFormat } from "@anthropic-ai/sdk/helpers/zod"
@@ -284,7 +285,7 @@ ${facts.map((f) => `${f.key}: ${f.text}`).join("\n") || "none"}` }],
     try {
       const sp = await writeSocialFrom(factsBlock, it.title, it.why)
       it.text = sp.text
-      const png = await renderCardPng({ headline: sp.headline, businessName: name, brand: week.brand }).catch(() => null)
+      const png = await renderCardPng({ headline: sp.headline, businessName: name, brand: week.brand, object: pickObject(sp.creative?.picked.visual?.object, sp.headline, sp.creative?.picked.visual?.direction, it.title) }).catch(() => null)
       if (png) { images.push(png.toString("base64")); it.image = images.length - 1 }
     } catch { it.failed = true }
   }

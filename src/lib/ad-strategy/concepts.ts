@@ -44,14 +44,15 @@ export const PLACEMENT_SIZES: Placement[] = [
   { key: "linkedin_single", platform: "linkedin", ratio: "1.91:1", px: "1200x627", safe: "Plain image, one stat, role named in the first line of the intro" },
   { key: "linkedin_square", platform: "linkedin", ratio: "1:1", px: "1080x1080", safe: "Mobile feed shows it larger than 1.91:1" },
   { key: "linkedin_document", platform: "linkedin", ratio: "4:5 pages", px: "1080x1350", safe: "PDF up to 300 pages; first page is the hook, last page the CTA" },
-  { key: "google_rda_landscape", platform: "google", ratio: "1.91:1", px: "1200x628", safe: "No text on the image over 20% of it" },
+  { key: "google_rda_landscape", platform: "google", ratio: "1.91:1", px: "1200x628", safe: "No text laid over the image; Google adds the headline itself and may crop the edges" },
   { key: "google_rda_square", platform: "google", ratio: "1:1", px: "1200x1200", safe: "Logo kept separate" },
 ]
 export const placementFor = (platform: Placement["platform"]) => PLACEMENT_SIZES.filter((p) => p.platform === platform)
 
 // ── Words each platform rejects or flags (checked before build, owner-visible) ──
 export const PLATFORM_BANNED: { re: RegExp; why: string; platforms: ("meta" | "google" | "linkedin")[] }[] = [
-  { re: /\b(you are|are you) (fat|overweight|depressed|diabetic|bankrupt|in debt)\b/i, why: "Names a personal attribute (Meta personal attributes rule)", platforms: ["meta"] },
+  // Says or asks something private about the reader. Naming the service ("Debt counselling in Ottawa") is fine.
+  { re: /\b(you are|you[’']re|are you|do you have|do you suffer from) (fat|overweight|obese|obesity|depress(ed|ion)|anxiety|diabet(ic|es)|addict(ed|ion)|alcoholi(c|sm)|cancer|infertil(e|ity)|disabled|a disability|pregnant|divorced|unemployed|bankrupt|broke|in debt|bad credit|gay|muslim|christian|jewish)\b|\b(suffering from|struggling with|living with) (obesity|depression|anxiety|diabetes|addiction|alcoholism|cancer|infertility|debt|bad credit)\s*\?|\bare you (over|under) \d{2}\s*\?/i, why: "Names a personal attribute (Meta personal attributes rule)", platforms: ["meta"] },
   { re: /\bbefore (and|&) after\b/i, why: "Before-and-after claims are restricted for health and weight ads", platforms: ["meta", "google"] },
   { re: /\b(guaranteed|100% guarantee|risk[- ]free|miracle|cure[sd]?)\b/i, why: "Absolute or medical claims are disapproved", platforms: ["meta", "google", "linkedin"] },
   { re: /\b(click here|click now|act now)\b/i, why: "Generic click bait is flagged (Google editorial policy)", platforms: ["google"] },

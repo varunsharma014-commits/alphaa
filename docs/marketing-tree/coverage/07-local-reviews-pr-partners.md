@@ -14,7 +14,7 @@ Plan notes: review replies, review requests and Google posts are Pro+ (`lib/bill
 | Details | MISSING | `lib/gmb.ts` has no write call for description, services, attributes | description; services list with prices; products; attributes; opening date; booking link; menu |
 | Media | MISSING | `lib/gmb.ts` has no media calls | logo; cover; interior; exterior; team; work examples; videos; monthly new photos |
 | Posts | DONE | `lib/gbp-poster.ts` `generateGbpPost` + `postToGmb` (UPDATE/OFFER/EVENT, placeholder block); `app/api/cron/gbp-posts` (4 per week); `lib/creative/*` | CTA button (summary and type only) |
-| Q&A | MISSING | none | seed questions; answer new ones; watch for wrong answers |
+| Q&A | RETIRED | none | Google ended Business Profile Q&A. Do not build it; answer common questions on the site |
 | Messaging | MISSING | none | on or off; reply time |
 | Reviews | DONE | `lib/approvals.ts` `draftReviewReply`; `lib/learning/review-ask.ts` (see section 2) | none |
 | Checks | MISSING | `lib/checks/nap.ts` covers directories only | suggested edits; duplicate listings; suspension risks; competitor name stuffing report |
@@ -169,7 +169,7 @@ Bullets: 67. DONE 5 | PARTIAL 21 | MISSING 33 | HUMAN 8.
 ## Top 15 gaps to build first
 
 1. Customer referral programme (section 6): add `lib/referrals/` plus `app/api/workspace/referrals/route.ts`; unique link per customer, tracked through the `/tag.js` click capture (`lib/roas/rules.ts`), reward card for the owner to approve.
-2. GBP Q&A: seed and answer questions from site facts; add `lib/gmb-qa.ts` and a nightly step in `app/api/cron/review-drafts/route.ts`, owner approval first.
+2. GBP Q&A: dropped. Google ended the feature.
 3. GBP details and hours write: description, categories, hours, services, using profile facts only; extend `lib/gmb.ts` with PATCH calls and a draft card in `GoogleListingView.tsx`.
 4. GBP media: upload brand-library photos monthly; `lib/gbp-media.ts` reading `lib/library/*`, no stock images.
 5. GBP post CTA button and UTM website link: add `callToAction` in `postToGmb` (`lib/gbp-poster.ts`).
@@ -187,7 +187,7 @@ Bullets: 67. DONE 5 | PARTIAL 21 | MISSING 33 | HUMAN 8.
 ## Build status (branch tree/social-email-local-cro, 2026-12-15)
 
 Tests: `scripts/test-marketing-checks.ts`.
-- `lib/local/gbp-checks.ts` DONE (module): completeness check (description, categories, hours, holiday hours, services, photos, logo, cover, Q&A, post freshness, website, phone, duplicate) with `winnieWrites` marking what Winnie drafts vs what the owner uploads; `postBody` builds a Google post with a call-to-action link. NOT yet wired into `gbp-poster.ts` or fed from `gmb.ts`.
+- `lib/local/gbp-checks.ts` DONE (module): completeness check (description, categories, hours, holiday hours, services, photos, logo, cover, post freshness, website, phone, duplicate) with `winnieWrites` marking what Winnie drafts vs what the owner uploads; `postBody` builds a Google post with a call-to-action link. NOT yet wired into `gbp-poster.ts` or fed from `gmb.ts`.
 - `lib/local/review-alerts.ts` DONE (module): new low review alert, unanswered alert, who to ask next (neutral ask, 90 day gap). Not yet called from the review fetch.
 - `lib/pr/kit.ts` DONE (module): press release, partner pitch, referral ask, webinar plan, testimonial permission ask, crisis reply. Facts only; missing facts become owner to-dos; Winnie sends nothing.
 Not reached: wiring any of these into the weekly run or the UI, testimonial store, backlink mention search, duplicate listing watch in `nap.ts`. HUMAN: sending kits, replying publicly, legal check on a crisis, consent for recordings.

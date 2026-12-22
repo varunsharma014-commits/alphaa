@@ -1,8 +1,8 @@
 // Is the Google Business Profile complete and active? Pure on what the Business Profile API
 // returns (lib/gmb.ts reads it). Missing items become plain to-dos for the owner. Tests:
 // scripts/test-marketing-checks.ts
-export type GbpProfile = { description?: string | null; categories?: string[]; hasHours?: boolean; hasSpecialHours?: boolean; services?: string[]; photoCount?: number; hasLogo?: boolean; hasCover?: boolean; qaCount?: number; lastPostDaysAgo?: number | null; websiteUrl?: string | null; phone?: string | null; attributes?: number; openedDuplicate?: boolean }
-export type GbpFinding = { code: string; text: string; /** Winnie can write it (description, posts, Q&A answers); false = the owner uploads or confirms it. */ winnieWrites: boolean }
+export type GbpProfile = { description?: string | null; categories?: string[]; hasHours?: boolean; hasSpecialHours?: boolean; services?: string[]; photoCount?: number; hasLogo?: boolean; hasCover?: boolean; lastPostDaysAgo?: number | null; websiteUrl?: string | null; phone?: string | null; attributes?: number; openedDuplicate?: boolean }
+export type GbpFinding = { code: string; text: string; /** Winnie can write it (description, posts); false = the owner uploads or confirms it. */ winnieWrites: boolean }
 
 export function checkGbp(p: GbpProfile): GbpFinding[] {
   const o: GbpFinding[] = [], add = (code: string, text: string, winnieWrites = false) => o.push({ code, text, winnieWrites })
@@ -17,7 +17,6 @@ export function checkGbp(p: GbpProfile): GbpFinding[] {
   if ((p.photoCount ?? 0) < 10) add("photos", `Only ${p.photoCount ?? 0} photos. 10 or more real ones (your work, your team, your shop) get more taps. Add a few each month.`)
   if (!p.hasLogo) add("logo", "No logo uploaded.")
   if (!p.hasCover) add("cover", "No cover photo.")
-  if ((p.qaCount ?? 0) < 3) add("qa", "Few questions answered. I can write the 5 questions people ask most, with answers for you to approve.", true)
   if (p.lastPostDaysAgo == null || p.lastPostDaysAgo > 14) add("posts", "No Google post in the last two weeks. A weekly post shows the profile is alive.", true)
   if (!p.websiteUrl) add("website", "No website link on the profile.")
   if (!p.phone) add("phone", "No phone number on the profile.")

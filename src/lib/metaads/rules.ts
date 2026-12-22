@@ -26,8 +26,13 @@ export function specialFor(businessType: string | null | undefined): SpecialCate
 
 export const BANNED = /\b(best|#1|number one|no\.? ?1|leading|top[- ]rated|cheapest|lowest price|guarantee[ds]?|world[- ]class|award[- ]winning)\b|#1/i
 
+/** Tidies a line and cuts it to `max` characters, never in the middle of a word. */
 export function clean(s: string, max: number): string {
-  return s.replace(/\s+/g, " ").replace(/[—–]/g, ",").trim().slice(0, max)
+  const t = s.replace(/\s+/g, " ").replace(/\s*[—–]\s*/g, ", ").trim()
+  if (t.length <= max) return t
+  const cut = t.slice(0, max + 1)
+  const at = cut.lastIndexOf(" ")
+  return (at > 0 ? cut.slice(0, at) : t.slice(0, max)).replace(/[\s,;:]+$/, "")
 }
 
 /** Drops any ad that makes a claim we can't stand behind. Exported for tests. */
@@ -37,7 +42,7 @@ export function checkAds(ads: { primaryText: string; headline: string; descripti
     const all = `${a.primaryText} ${a.headline} ${a.description} ${a.imageHeadline}`
     if (BANNED.test(all) || ownerBannedIn(all)) return [] // our claims rule, or a word the owner banned (lib/guardrails.ts)
     if (numbers(all).some((n) => !allowed.has(n))) return []
-    if (/\[|\]/.test(all)) return []
+    if (/[[\]{}]/.test(all)) return [] // an unfilled placeholder
     const out = { primaryText: clean(a.primaryText, 300), headline: clean(a.headline, 60), description: clean(a.description, 60), imageHeadline: clean(a.imageHeadline, 40) }
     if (!out.primaryText || !out.headline) return []
     return [out]

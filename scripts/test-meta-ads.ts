@@ -5,11 +5,15 @@ import assert from "node:assert/strict"
 import { kindOf, ProviderError } from "../src/lib/social/errors"
 import { buildPaused, campaignStatus, dailyAdInsights, deliveryFor, reachAcross, totalsOf, trackingSpecs, type CampaignSpec } from "../src/lib/metaads/graph"
 import { statusFromMeta } from "../src/lib/metaads/sync"
-import { detectFatigue, FATIGUE, type AdDay } from "../src/lib/metaads/rules"
+import { clean, detectFatigue, FATIGUE, type AdDay } from "../src/lib/metaads/rules"
 import { kpisOf, pct } from "../src/lib/ads-kpis"
 import { THRESHOLDS } from "../src/lib/ad-strategy/playbook"
 
 let passed = 0
+
+assert.equal(clean("Fast plumbing in Ottawa today", 20), "Fast plumbing in")
+assert.equal(clean("Fast  plumbing — today", 60), "Fast plumbing, today")
+assert.equal(clean("Exactly ten", 11), "Exactly ten")
 async function test(name: string, fn: () => Promise<void> | void) {
   await fn()
   passed++

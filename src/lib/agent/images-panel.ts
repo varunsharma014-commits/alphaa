@@ -25,7 +25,7 @@ export function addPhotosChip(label = "Add my photos"): Chip {
   } } }
 }
 
-const NAME: Record<ImageStyle, string> = { card: "Text card", photo: "My photos", ai: "AI-made picture", canva: "My Canva template" }
+const NAME: Record<ImageStyle, string> = { card: "Drawn card", photo: "My photos", ai: "AI-made picture", canva: "My Canva template" }
 
 export async function imagesMessages(userId: string, opts: { growth?: boolean } = {}): Promise<Message[]> {
   const [s, photos, canva, lib] = await Promise.all([imageSettings(userId), listPhotos(userId), canvaConfigured() ? getCanvaAccount(userId) : Promise.resolve(null), listAssets(userId).catch(() => [])])
@@ -40,10 +40,10 @@ export async function imagesMessages(userId: string, opts: { growth?: boolean } 
 
   const blocks: Block[] = [
     { kind: "text", text: "Your brand on every picture" },
-    { kind: "text", text: `Every social post gets a picture with a short headline and your logo. ${style === "card" ? "Right now it’s your colour with the headline." : style === "photo" ? "Right now I use your own photos, a different one each time." : style === "ai" ? "Right now I make a picture with AI for each post." : "Right now I fill your Canva template."} Pick what fits you.` },
+    { kind: "text", text: `Every social post gets a picture with a short headline and your logo. ${style === "card" ? "Right now it’s your colour, the headline and a drawing of what the post is about." : style === "photo" ? "Right now I use your own photos, a different one each time." : style === "ai" ? "Right now I make a picture with AI for each post." : "Right now I fill your Canva template."} Pick what fits you.` },
   ]
   const sample = (st: ImageStyle, id: string | null, meta: string, text: string) => blocks.push({ kind: "doc", title: NAME[st], meta: style === st ? `using this · ${meta}` : meta, text, ...(id ? { image: imageUrl(id), square: st === "card" || !tall } : {}) })
-  sample("card", card, "your colour and logo", "Clean and quick to read. Always works.")
+  sample("card", card, "your colour and logo", "A simple drawing shows the point, so people get it before they read. Always works.")
   sample("photo", photo, photos.length + libPhotos ? `${photos.length + libPhotos} of your photos` : "no photos yet", photos.length + libPhotos ? "Your real work, your real place. People stop for real photos." : "Add a few photos, or connect your Google listing, and I’ll use them.")
   if (aiImagesAvailable()) sample("ai", ai, "AI-made picture", "A picture made by AI for each topic. It never shows people, faces, text or logos. Use it when you don’t have photos.")
   if (canvaReady) sample("canva", canvaSample, s.canvaTemplate!.title, "Your own Canva brand template, filled with each post’s headline.")

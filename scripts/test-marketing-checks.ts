@@ -33,6 +33,15 @@ t("post checks per platform", () => {
   assert.ok(codes(checkPost({ platform: "facebook", text: "Save this", headline: "Too many words in this headline here" })).includes("headline_words"))
   assert.deepEqual(postFixes(checkPost({ platform: "facebook", text: "Call us to book your spring visit today.", headline: "Spring slots now open", link: "https://acme.com/?utm_source=fb&utm_medium=social&utm_campaign=s" })), [])
 })
+t("post checks match the house rules (lib/creative/hooks.ts)", () => {
+  const ig = (tags: string, headline?: string) => codes(checkPost({ platform: "instagram", text: `Book a visit ${tags}`, headline, hasImage: true }))
+  assert.ok(ig("#a #b #c #d").includes("ig_hashtags"))
+  assert.ok(!ig("#a #b #c").includes("ig_hashtags"))
+  assert.ok(codes(checkPost({ platform: "facebook", text: "Book a visit #a #b #c" })).includes("fb_hashtags"))
+  for (const h of ["Spring slots open", "New spring slots now open here"]) assert.ok(ig("", h).includes("headline_words"), h)
+  for (const h of ["Spring slots now open", "New spring slots now open"]) assert.ok(!ig("", h).includes("headline_words"), h)
+  assert.ok(codes(checkPost({ platform: "facebook", text: "word ".repeat(30) })).includes("hook_long"))
+})
 t("weak formats and hook bank", () => {
   const posts = [...[5, 6, 7, 8, 9, 9].map((s) => ({ format: "tip", score: s })), ...[1, 1, 1].map((s) => ({ format: "quote", score: s }))]
   assert.deepEqual(weakFormats(posts), ["quote"])
@@ -77,9 +86,9 @@ t("analytics hygiene", () => {
 })
 t("GBP completeness and post body", () => {
   const f = checkGbp({})
-  for (const c of ["description", "category", "hours", "services", "photos", "qa", "posts", "website", "phone"]) assert.ok(codes(f).includes(c), c)
+  for (const c of ["description", "category", "hours", "services", "photos", "posts", "website", "phone"]) assert.ok(codes(f).includes(c), c)
   assert.ok(f.find((x) => x.code === "description")!.winnieWrites)
-  assert.deepEqual(checkGbp({ description: "x".repeat(300), categories: ["a", "b"], hasHours: true, hasSpecialHours: true, services: ["s"], photoCount: 12, hasLogo: true, hasCover: true, qaCount: 5, lastPostDaysAgo: 3, websiteUrl: "https://a.com", phone: "1" }), [])
+  assert.deepEqual(checkGbp({ description: "x".repeat(300), categories: ["a", "b"], hasHours: true, hasSpecialHours: true, services: ["s"], photoCount: 12, hasLogo: true, hasCover: true, lastPostDaysAgo: 3, websiteUrl: "https://a.com", phone: "1" }), [])
   assert.deepEqual(postBody("hi", { ctaUrl: "https://a.com/?utm_source=gbp", ctaType: "BOOK" }).callToAction, { actionType: "BOOK", url: "https://a.com/?utm_source=gbp" })
   assert.equal((postBody("x".repeat(2000), {}).summary as string).length, 1500)
 })

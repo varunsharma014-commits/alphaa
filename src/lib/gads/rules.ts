@@ -33,7 +33,7 @@ export function copyProblem(text: string, max: number, allowedNumbers: Set<strin
   if (own) return `uses “${own}”, which you asked me never to use`
   if (headline && t.includes("!")) return "Google doesn’t allow ! in headlines"
   if (/[\u{1F300}-\u{1FAFF}\u{2600}-\u{27BF}]/u.test(t)) return "emoji"
-  if (/\[|\]/.test(t)) return "placeholder"
+  if (/[[\]{}]/.test(t)) return "placeholder"
   if (/(.)\1{3,}/.test(t) || /!{2,}|\?{2,}/.test(t)) return "repeated characters"
   const caps = t.replace(/[^A-Za-z]/g, "")
   if (caps.length >= 6 && caps === caps.toUpperCase()) return "all capitals"

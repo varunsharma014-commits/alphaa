@@ -91,11 +91,11 @@ export async function POST(req: Request) {
         const r = await refreshPhotos(user.id).catch(() => null)
         const { listAssets } = await import("@/lib/library/store")
         const n = (r?.total ?? (await listPhotos(user.id)).length) + (await listAssets(user.id).catch(() => [])).filter((a) => a.kind === "photo" && a.status === "ok").length
-        said = n ? `Done. Your posts use your own photos from now on, a different one each time (${n} so far).` : "Done. I didn’t find photos on your Google listing or website yet. Add a few below, and until then I use your text card."
+        said = n ? `Done. Your posts use your own photos from now on, a different one each time (${n} so far).` : "Done. I didn’t find photos on your Google listing or website yet. Add a few below, and until then I use your drawn card."
       } else if (input.value === "ai") {
         await styleSample(user.id, "ai").catch(() => null)
         said = "Done. I make an AI picture for each post, never with people, faces, text or logos in it."
-      } else said = input.value === "card" ? "Done. Your posts use your colour, headline and logo." : "Done. Your posts use your Canva template."
+      } else said = input.value === "card" ? "Done. Your posts use your colour, your headline, a drawing of the point and your logo." : "Done. Your posts use your Canva template."
     } else if (input.op === "img-size") {
       await saveImageSettings(user.id, { size: input.value, samples: { ...(st.images?.samples ?? {}), photo: null, ai: null } })
       said = input.value === "portrait" ? "Done. Tall pictures from now on." : "Done. Square pictures from now on."

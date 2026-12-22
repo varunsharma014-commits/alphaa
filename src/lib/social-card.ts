@@ -11,6 +11,7 @@ import { safeFetch } from "@/lib/safe-fetch"
 import { imageUrl } from "@/lib/images"
 import { luminance, type BrandKit } from "@/lib/brand-kit"
 import { orbShapes } from "@/lib/brand-orb"
+import { artSvg, isCardObject, type ArtColors, type CardObject } from "@/lib/card-art"
 import { DESIGN_PX, OUT_PX, safeZone, type ImageFormat } from "@/lib/image-formats"
 
 const S = 1080
@@ -108,7 +109,7 @@ const HOUSE_TONES = [
   { bg: "#f5f0ff", soft: "#e1d4ff", accent: "#7a4fd6", n1: "#ffd6e2", n2: "#d4e3ff" }, // Email
 ]
 const houseTone = (headline: string) => HOUSE_TONES[[...headline].reduce((h, c) => (h * 31 + c.charCodeAt(0)) >>> 0, 7) % HOUSE_TONES.length]
-const isHouse = (websiteUrl: string | null | undefined) => /(^|\.)alphaa\.app$/i.test((websiteUrl ?? "").replace(/^https?:\/\//, "").replace(/\/.*$/, ""))
+const isHouse = (websiteUrl: string | null | undefined) => /(^|\.)(agentwinnie\.(ai|com)|alphaa\.app)$/i.test((websiteUrl ?? "").replace(/^https?:\/\//, "").replace(/\/.*$/, ""))
 
 /** Draws the card and saves it. Null when the headline uses letters the font can't draw. */
 export async function renderSocialCard(userId: string, input: CardInput): Promise<{ id: string; url: string } | null> {
@@ -126,13 +127,13 @@ export async function renderSocialCard(userId: string, input: CardInput): Promis
   if (!img) return null
   const headline = input.headline.trim().replace(/\s+/g, " ").slice(0, 80)
   // The recipe lets lib/image-variants.ts draw the same card in the size each platform wants.
-  const recipe: CardRecipe = { v: 1, src: "card", headline, subline: input.subline ?? null, style: style ?? null, house }
+  const recipe: CardRecipe = { v: 1, src: "card", headline, subline: input.subline ?? null, style: style ?? null, house, object: input.object ?? null }
   const row = await db.mockActivity.create({ data: { userId, type: "post_image", title: `Made an image for “${headline}”`, metadata: { b64: img.toString("base64"), mime: "image/jpeg", alt: headline, kind: "social_card", format, recipe } } })
   return { id: row.id, url: imageUrl(row.id) }
 }
 
 /** How a text card was drawn (stored on its post_image row), so any size can be drawn again. */
-export type CardRecipe = { v: 1; src: "card"; headline: string; subline: string | null; style: CardStyle | null; house: boolean }
+export type CardRecipe = { v: 1; src: "card"; headline: string; subline: string | null; style: CardStyle | null; house: boolean; object?: CardObject | null }
 
 export type CardInput = {
   /** The size to draw (lib/image-formats.ts). Default square. */
@@ -145,6 +146,8 @@ export type CardInput = {
   style?: CardStyle
   /** Agent Winnie's own house style (agentwinnie.ai's posts): overrides `style`. */
   house?: boolean
+  /** The drawn thing that shows the point (lib/card-art.ts). Without it the card is words only. */
+  object?: CardObject | null
 }
 
 /** The card as a JPEG (what social platforms accept), in any size (default square). */
@@ -205,12 +208,15 @@ async function cardSvg(input: CardInput, format: ImageFormat = "square"): Promis
   const M = 96
   const fullW = W - M * 2
   // A wide canvas keeps the headline to a readable measure; the rest is calm space.
-  const maxW = W > H ? Math.min(fullW, 1320) : fullW
+  // With a drawn object: beside the headline on a wide canvas, under it on the others.
+  const object = isCardObject(input.object) ? input.object : null
+  const beside = !!object && W > H
+  const maxW = beside ? fullW * 0.54 : W > H ? Math.min(fullW, 1320) : fullW
   const footerH = 150
   const footerTop = H - safe.bottom - footerH
-  const maxLines = H > W ? 4 : 3
+  const maxLines = beside ? 4 : object ? (H > W ? 3 : 2) : H > W ? 4 : 3
 
-  let size = 156, lines = wrap(f.bold, headline, size, maxW)
+  let size = object && !beside && H <= W ? 128 : 156, lines = wrap(f.bold, headline, size, maxW)
   while ((lines.length > maxLines || lines.some((l) => width(f.bold, l, size, -0.035) > maxW)) && size > 72) {
     size -= 4
     lines = wrap(f.bold, headline, size, maxW)
@@ -223,7 +229,7 @@ async function cardSvg(input: CardInput, format: ImageFormat = "square"): Promis
   const block = 10 + ruleGap + lines.length * lh + (subLines.length ? 34 + subLines.length * subLh : 0)
   // Optical centre: a touch above the true middle of the space between the top (safe zone) and the footer.
   const top = safe.top + M
-  const blockTop = Math.max(top, safe.top + (footerTop - safe.top - block) / 2 - 18)
+  const blockTop = object && !beside ? top - 16 : Math.max(top, safe.top + (footerTop - safe.top - block) / 2 - 18)
 
   const parts: string[] = []
   if (tone) {
@@ -248,6 +254,19 @@ async function cardSvg(input: CardInput, format: ImageFormat = "square"): Promis
   if (subLines.length) {
     y += 34 - lh + size * 0.8 + subSize * 0.2
     for (const l of subLines) { parts.push(pathFor(f.regular, l, M, y, subSize, P.sub, -0.01)); y += subLh }
+  }
+
+  if (object) {
+    const light = luminance(hex(P.bg)) > 0.4
+    const brandOn = hex(input.brand?.primary ?? "#f5b83d")
+    // On a dark card the accent is often white, like the paper: a tint of the background's own colour instead.
+    const accent = tone ? tone.accent : light ? P.accent : P.bg2 ? "#ffc857" : P.accent.toUpperCase() === "#FFFFFF" ? shade(brandOn, 0.35) : P.accent
+    const k: ArtColors = { paper: "#ffffff", ink: "#1b1c22", soft: tone ? tone.soft : "#dfe3ea", accent, halo: tone ? tone.soft : light ? P.accent : "#ffffff", haloOpacity: tone ? 0.75 : light ? 0.14 : P.bg2 ? 0.14 : 0.26 }
+    const gap = 34
+    const artTop = beside ? safe.top + 70 : blockTop + block + gap
+    parts.push(artSvg(object, k, beside
+      ? { x: M + fullW * 0.58, y: artTop, w: fullW * 0.42, h: footerTop - 40 - artTop }
+      : { x: M, y: artTop, w: fullW, h: footerTop - gap - artTop }))
   }
 
   // Footer: hairline, then the logo (on a tile that suits it) or the business name.

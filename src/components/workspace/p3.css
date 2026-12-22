@@ -125,7 +125,7 @@
 /* promote */
 .ax .x3-post { display: flex; flex-direction: column; overflow: hidden; transition: box-shadow .2s var(--x-ease); }
 .ax .x3-post:hover { box-shadow: var(--x-float); }
-.ax .x3-post img { width: 100%; aspect-ratio: 4 / 3; object-fit: cover; display: block; background: var(--x-soft); }
+.ax .x3-post img { width: 100%; aspect-ratio: 4 / 3; object-fit: contain; display: block; background: var(--x-soft); }
 .ax .x3-post__b { padding: 14px 16px; display: flex; flex-direction: column; gap: 8px; flex: 1; }
 .ax .x3-banner { padding: 14px 18px; display: flex; gap: 12px; align-items: center; flex-wrap: wrap; font-size: var(--x-fs-sm); color: var(--x-ink); }
 .ax .x3-banner > span { flex: 1 1 220px; }

@@ -160,10 +160,8 @@ async function writeDraft(user: DraftUser, mode: "post" | "gbp" | "social", topi
       return { ok: true, body: { title: "Social post", text: pm.text, image: pm.imageId ? imageUrl(pm.imageId) : null } }
     }
     const sp = await writeSocial(user, topic)
-    const { ensureBrandKit } = await import("@/lib/brand-kit")
-    const { renderSocialCard } = await import("@/lib/social-card")
-    const brand = await ensureBrandKit(user.id).catch(() => null)
-    const card = await renderSocialCard(user.id, { headline: sp.headline, businessName: user.businessName, brand }).catch(() => null)
+    const { postImageFor } = await import("@/lib/post-images")
+    const card = await postImageFor(user.id, { headline: sp.headline, topic, visual: sp.creative?.picked.visual }).catch(() => null)
     await db.mockActivity.create({ data: { userId: user.id, type: "draft_written", title: `Wrote a social post: “${topic}”`, metadata: { topic, text: sp.text, kind: "social", imageId: card?.id ?? null } } })
     return { ok: true, body: { title: "Social post", text: sp.text, image: card?.url ?? null } }
   } catch (err) {
