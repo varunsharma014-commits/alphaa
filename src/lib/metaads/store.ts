@@ -41,7 +41,7 @@ export type PartnerInfo = {
   checkedAt: string
 }
 
-export type PlannedAd = { primaryText: string; headline: string; description: string; imageHeadline: string; imageId?: string | null }
+export type PlannedAd = { primaryText: string; headline: string; description: string; imageHeadline: string; imageId?: string | null; /** The same concept in every placement size (4:5 is imageId). */ imageIds?: Partial<Record<"square" | "portrait" | "story" | "landscape", string>> }
 export type MetaPlan = {
   goal: Goal
   /** Leads goal: instant form (default) or website leads counted by the picked pixel. */

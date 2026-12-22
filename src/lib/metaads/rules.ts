@@ -1,7 +1,8 @@
 // Pure rules for Facebook + Instagram ads (no database, no network), so they're easy to test:
 // special ad categories, the claim check on ad copy, and the weekly tuning decisions.
 import type { Goal, SpecialCategory } from "./graph"
-import { THRESHOLDS } from "@/lib/ad-strategy/playbook"
+import { LIMITS, THRESHOLDS } from "@/lib/ad-strategy/playbook"
+import { headlineProblems } from "@/lib/creative/checks"
 import { ownerBannedIn } from "@/lib/gads/rules"
 import type { PlannedAd, TuneAction } from "./store"
 
@@ -43,7 +44,12 @@ export function checkAds(ads: { primaryText: string; headline: string; descripti
     if (BANNED.test(all) || ownerBannedIn(all)) return [] // our claims rule, or a word the owner banned (lib/guardrails.ts)
     if (numbers(all).some((n) => !allowed.has(n))) return []
     if (/[[\]{}]/.test(all)) return [] // an unfilled placeholder
-    const out = { primaryText: clean(a.primaryText, 300), headline: clean(a.headline, 60), description: clean(a.description, 60), imageHeadline: clean(a.imageHeadline, 40) }
+    const headline = clean(a.headline, LIMITS.metaHeadline) // Meta feed: 27 show, 40 is the hard stop (guide 13); never cut mid-word
+    // The words drawn on the image follow the same headline rules as every other headline.
+    const ctx = { allowed }
+    const imageHeadline = [a.imageHeadline, a.headline].map((c) => clean(c, 40)).find((c) => c && !headlineProblems(c, ctx).length) ?? ""
+    if (!imageHeadline) return []
+    const out = { primaryText: clean(a.primaryText, 300), headline, description: clean(a.description, 60), imageHeadline }
     if (!out.primaryText || !out.headline) return []
     return [out]
   }).slice(0, 3)

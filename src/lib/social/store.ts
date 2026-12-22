@@ -102,6 +102,9 @@ export async function savePost(userId: string, p: SocialPost): Promise<void> {
 }
 
 export async function deletePost(userId: string, id: string): Promise<boolean> {
+  // A post the owner throws away teaches the image picker: that layout and style lose a vote.
+  const had = await getPost(userId, id).catch(() => null)
+  if (had?.imageId && had.status === "draft") await import("@/lib/image-style/store").then((m) => m.feedbackForImage(userId, had.imageId!, false)).catch(() => null)
   const r = await db.mockActivity.deleteMany({ where: { id, userId, type: POST } })
   return r.count > 0
 }

@@ -51,10 +51,10 @@ function face(name: PostFont): Promise<Font> {
 const draws = (f: Font, t: string) => [...t].every((ch) => /\s/.test(ch) || f.charToGlyph(ch).index > 0)
 
 /** The font that can draw these words: the brand's, else Inter Bold (more accents). Null = neither can. */
-async function setFor(name: PostFont, words: string): Promise<{ f: Font; m: Face; text: string } | null> {
-  const m = FACE[name]
+async function setFor(name: PostFont, words: string, custom?: { f: Font; m: Face } | null): Promise<{ f: Font; m: Face; text: string } | null> {
+  const m = custom?.m ?? FACE[name]
   const text = m.upper ? words.toLocaleUpperCase() : words
-  const f = await face(name).catch(() => null)
+  const f = custom?.f ?? (await face(name).catch(() => null))
   if (f && draws(f, text)) return { f, m, text }
   const inter = (await loadFonts()).bold
   return draws(inter, words) ? { f: inter, m: { file: "", size: 132, lead: 1, track: -0.045 }, text: words } : null
@@ -319,3 +319,7 @@ function flow(set: { f: Font; m: Face; text: string }, size: number, maxW: numbe
   const w = Math.max(...ls.map((l) => l.x2 - l.x1)), h = (ls.length - 1) * lh + (ls[ls.length - 1].y2 - ls[0].y1)
   return w <= maxW && h <= maxH ? { lines: ls, w, h, lh, size } : null
 }
+
+// Used by the layout library (lib/image-style/): the same measuring and setting, one place.
+export { setFor, setBlock, setLine, drawBlock, toJpeg, page, cover, measure, read, place, face, FACE, flow, breaks }
+export type { Font, Face, Block, Line, Grid }

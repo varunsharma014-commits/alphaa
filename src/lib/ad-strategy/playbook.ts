@@ -1,3 +1,4 @@
+import { verticalAdBox } from "@/lib/image-formats"
 // Agent Winnie's ad playbook: the built-in knowledge every personal ad plan is generated from.
 // Never shown to owners as a manual. They get their own plan (lib/ad-strategy/generate.ts).
 //
@@ -41,11 +42,12 @@ export const WEAK_HOOKS = ["question (\"Are you looking for…?\")", "how-to (\"
 /** First-second visual hooks with documented use. */
 export const VISUAL_HOOKS = ["blurry text snapping sharp", "a handwritten note on a laptop or counter", "text in an unusual place in the frame", "a chat bubble mid-typing", "a cursor or finger tapping the button", "a before/after wipe"]
 
+const VAD = verticalAdBox()
 export const SPECS = {
   master: "1080x1920 (9:16) H.264 MP4, 30fps. Exports: 4:5 1080x1350 (Meta feed, LinkedIn), 16:9 1920x1080 (YouTube in-stream, LinkedIn desktop). LinkedIn needs under 30fps: export at 29.97 or 25fps.",
   length: "15–25s main cut plus a 6–10s cutdown. YouTube in-stream needs 10s or more. LinkedIn 15–30s.",
   brand: "Business name and the main message on screen by second 5 (Meta: 1.7x more likely to rank top 20% for purchase intent) [platform].",
-  safeBox: "All text and key visuals inside x 120–960, y 270–1248. Below y 1152 keep content left of x 853 (Reels button column).",
+  safeBox: `All text and key visuals inside x ${VAD.x0}–${VAD.x1}, y ${VAD.y0}–${VAD.y1} (the one vertical-ad zone: top 14%, bottom 35%, sides 6%, lib/image-formats.ts).`,
   captions: "Burned in on every ad. Montserrat Black (or Inter Black), white with a 3–4px black stroke, key word in yellow #FFD400, 70–90px, 2–4 words a line, centred around y 1000–1150. LinkedIn: calmer full-line captions plus an SRT file. Max one emoji per caption block, none on LinkedIn.",
   pacing: "A visual change every 1–2s in the first 5s, every 2–3s in the proof section, every 1–1.5s into the call to action. Punch-in 110–120% on key words.",
   sound: "Design for sound on, but every ad must make sense muted. One sound effect every 2–4s at most, 6–12 dB under the voice.",
