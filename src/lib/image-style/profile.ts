@@ -7,7 +7,7 @@ import type { PostFont } from "@/lib/photo-type"
 
 export const LAYOUT_IDS = [
   "photoBand", "splitPhoto", "archPhoto", "quoteCard", "statCard", "checklist", "beforeAfter", "offerBadge",
-  "testimonial", "frameCard", "bandStack", "typeOnly", "carouselCover", "carouselInner",
+  "testimonial", "frameCard", "bandStack", "typeOnly", "carouselCover", "carouselInner", "crossOut", "notification", "fillBlank", "saidCard",
 ] as const
 export type LayoutId = (typeof LAYOUT_IDS)[number]
 export const isLayoutId = (v: unknown): v is LayoutId => typeof v === "string" && (LAYOUT_IDS as readonly string[]).includes(v)

@@ -6,7 +6,7 @@
 // body checks, short video script checks (40-70 words, zero runway, spoken numbers still from the facts).
 // Unit-tested in scripts/test-creative.ts.
 import { copyProblem } from "@/lib/gads/rules"
-import type { BodyPlatform } from "./hooks"
+import type { BodyPlatform, PatternKey, PatternParts } from "./hooks"
 
 /** Every number a line may use: the ones in the facts (same as lib/ad-strategy/rules.ts). */
 export const numbersFrom = (...texts: (string | null | undefined)[]) =>
@@ -58,6 +58,38 @@ export function headlineProblems(h: string, ctx: CheckCtx, o: { min?: number; ma
   if (/[:;]/.test(t.replace(CALLOUT, ""))) out.push("two ideas in one headline")
   // "No more blank screen, 11pm": a comma, then only a time or a number, is two pieces, not a phrase.
   if (/,\s*(?:(?:at|by|after|before|on)\s+)?(?:\d[\d:.]*\s*(?:[ap]\.?m\.?)?|today|tonight|tomorrow|(?:mon|tues|wednes|thurs|fri|satur|sun)day)\s*[?.!]?$/i.test(t)) out.push("reads like two broken pieces: write one natural phrase")
+  return out
+}
+
+/** Product-description and slogan openers: they describe, they don't stop anyone. */
+const DESCRIBES = /^(we (help|offer|provide|make|are|specialise|specialize)|introducing|welcome to|your (trusted|local|one[- ]stop)|quality .{0,20} (service|care|products)|the future of)\b/i
+
+/** How many words an image headline may have under this pattern (cross-out and before/after carry a second line). */
+export const headlineWords = (pattern: PatternKey | null | undefined): { min: number; max: number } => (pattern === "cross_out" ? { min: 2, max: 5 } : pattern === "before_after_split" ? { min: 2, max: 5 } : { min: 4, max: 5 })
+
+/** Why this stop-scroll pattern can't be drawn or run (empty = fine). The extra words pass the same claims check as a headline. */
+export function patternProblems(pattern: PatternKey | null | undefined, parts: PatternParts | null | undefined, headline: string, ctx: CheckCtx): string[] {
+  if (!pattern) return []
+  const out: string[] = []
+  const part = (label: string, v: string | null | undefined, max: number) => {
+    const t = v?.trim() ?? ""
+    const n = wordsOf(t).length
+    if (!n) { out.push(`${pattern} needs ${label}`); return }
+    if (n > max) out.push(`${label} is ${n} words, at most ${max}`)
+    const claim = copyProblem(t, 40, ctx.allowed, true, ctx.brand)
+    if (claim) out.push(`${label}: ${claim}`)
+    out.push(...fluffProblems(t).map((x) => `${label}: ${x}`))
+  }
+  if (pattern === "cross_out") {
+    part("the crossed-out line", parts?.wrong, 4)
+    if (parts?.wrong && parts.wrong.trim().toLowerCase() === headline.trim().toLowerCase()) out.push("the crossed-out line and the headline are the same")
+  }
+  if (pattern === "familiar_object") part("the notification label", parts?.from, 3)
+  if (pattern === "before_after_split") { part("the before line", parts?.before, 4); part("the after line", parts?.after, 4) }
+  if (pattern === "number" && !/\d/.test(headline)) out.push("number pattern without a number: use a no-number pattern")
+  if (pattern === "their_words" && /\s[-–—]\s*\p{Lu}/u.test(headline)) out.push("a quote with a name on it")
+  if (DESCRIBES.test(headline.trim())) out.push("describes the business instead of stopping the scroll")
+  if (/[—–]/.test(headline) || /[—–]/.test(Object.values(parts ?? {}).filter(Boolean).join(" "))) out.push("a long dash")
   return out
 }
 

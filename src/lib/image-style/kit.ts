@@ -21,6 +21,14 @@ export type Content = {
   offer?: { big: string; small?: string | null } | null
   cta?: string | null
   index?: { n: number; of: number } | null
+  /** Stop-scroll patterns (lib/creative/hooks.ts PATTERNS). swap = a belief crossed out above the headline. */
+  swap?: { wrong: string } | null
+  /** The headline shown as a phone notification with this label ("Missed call"). */
+  notice?: { from: string } | null
+  /** The headline stops before its last word; a blank is drawn after it. */
+  blank?: boolean
+  /** The headline is something customers say out loud: drawn as speech, never as a review (no stars, no name). */
+  said?: boolean
   /** The owner's real photo, or a made one (never with people), already cleaned. */
   photo?: Buffer | null
 }
