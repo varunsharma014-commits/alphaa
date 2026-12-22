@@ -43,7 +43,7 @@ The interface is in English only for now.
 
 == External services ==
 
-This plugin connects to the Agent Winnie service at https://agentwinnie.ai, run by 18355355 Canada INC. It is needed for the plugin to work; nothing is sent until you click Connect (with a connect link from Agent Winnie, the Connect to Agent Winnie button, or a pasted connection key).
+This plugin connects to the Agent Winnie service at https://agentwinnie.ai, run by 9629033 Canada INC. It is needed for the plugin to work; nothing is sent until you click Connect (with a connect link from Agent Winnie, the Connect to Agent Winnie button, or a pasted connection key).
 
 * Connecting (https://agentwinnie.ai/api/connect/wp/hello): when you click Connect, the plugin sends your connection key (or the connect code from the link you opened: good for 10 minutes and for one use), your site address, your site's REST API address and the plugin version, so Agent Winnie can link the site to your account. With a connect code, Agent Winnie answers with your connection key and the plugin saves it. When you open a connect link, the plugin first sends the same details once to ask which Agent Winnie account the link belongs to, and shows you that account (part of its email address and the business name) before you click Connect. Nothing is connected by that first request. If Agent Winnie answers a pasted key with a newer key for the same site, the plugin saves the newer one.
 * Resetting the key: if you reset the connection key in your Agent Winnie account, Agent Winnie's servers tell this plugin (in a request signed with the old key) to remove that key from your site. Settings → Agent Winnie then shows "Connect again". Nothing is sent from your site for this.

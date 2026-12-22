@@ -1,13 +1,13 @@
 # Mailchimp OAuth app: ready to register
 
 Status 2026-12-22: never registered; `MAILCHIMP_CLIENT_ID` unset on Railway. No app review is needed, so no demo video is asked for.
-Console: a Mailchimp account (none recorded in the repo or memory; use a company login). Legal entity: 18355355 Canada INC.
+Console: a Mailchimp account (none recorded in the repo or memory; use a company login). Legal entity: 9629033 Canada Inc.
 
 ## Form answers (https://admin.mailchimp.com/account/oauth2/ > Register An App)
 | Field | Value |
 |---|---|
 | App name | Agent Winnie |
-| Company / organization | 18355355 Canada INC |
+| Company / organization | 9629033 Canada INC |
 | App website | https://agentwinnie.ai |
 | Redirect URI | `https://alphaa.app/api/email/connect/mailchimp/callback` |
 | Description | Agent Winnie writes marketing emails for a small business. The owner approves each one, and Agent Winnie puts it in their Mailchimp account as a campaign or scheduled send. |

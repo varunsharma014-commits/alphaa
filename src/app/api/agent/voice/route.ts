@@ -16,6 +16,7 @@ import { agent } from "@/lib/agent/types"
 import { hasPro } from "@/lib/billing"
 import { imagesMessages } from "@/lib/agent/images-panel"
 import { aiImagesAvailable, imageSettings, saveImageSettings, styleSample } from "@/lib/post-images"
+import { MOTIFS } from "@/lib/image-style/profile"
 import { listPhotos, refreshPhotos, removePhoto } from "@/lib/brand-photos"
 import { requireCan } from "@/lib/team/actor"
 
@@ -35,6 +36,8 @@ const body = z.discriminatedUnion("op", [
   z.object({ op: z.literal("img-style"), value: z.enum(["card", "photo", "ai", "canva"]) }),
   z.object({ op: z.literal("img-size"), value: z.enum(["square", "portrait"]) }),
   z.object({ op: z.literal("img-sample"), value: z.enum(["photo", "ai"]) }),
+  z.object({ op: z.literal("img-direction"), value: z.enum(["bold", "clean", "editorial", "photo"]) }),
+  z.object({ op: z.literal("img-look"), primary: z.string().trim().max(9).optional(), secondary: z.string().trim().max(9).optional(), accent: z.string().trim().max(9).optional(), font: z.string().trim().max(60).optional(), mood: z.string().trim().max(240).optional(), motif: z.string().trim().max(12).optional() }),
   z.object({ op: z.literal("img-photos-sync") }),
   z.object({ op: z.literal("img-photo-added"), photos: z.string().max(2000).optional() }),
   z.object({ op: z.literal("img-photo-remove"), id: z.string().min(5).max(40) }),
@@ -79,6 +82,25 @@ export async function POST(req: Request) {
     const again = !!had.voice && !!had.brand
     const [v, b] = await Promise.all([ensureVoice(user.id, { force: again }).catch(() => null), ensureBrandKit(user.id, { force: again }).catch(() => null)])
     return NextResponse.json({ messages: await brandAndVoice(user, b, v) })
+  }
+  if (input.op === "img-direction" || input.op === "img-look") {
+    const { saveProfile, recordImageFeedback } = await import("@/lib/image-style/store")
+    const { saveImageSettings: save } = await import("@/lib/post-images")
+    let said = "Saved."
+    if (input.op === "img-direction") {
+      await saveProfile(user.id, { direction: input.value })
+      await recordImageFeedback(user.id, { direction: input.value, approved: true })
+      said = `Done. Your posts lean ${input.value} from now on.`
+    } else {
+      const cur = await (await import("@/lib/image-style/store")).loadProfile(user.id)
+      const motif = (MOTIFS as readonly string[]).includes(input.motif ?? "") ? (input.motif as (typeof MOTIFS)[number]) : undefined
+      await saveProfile(user.id, { colors: { primary: input.primary || cur.colors.primary, secondary: input.secondary || cur.colors.secondary, accent: input.accent || cur.colors.accent }, font: { head: input.font || null, body: cur.font.body, bundled: cur.font.bundled }, ...(input.mood ? { mood: input.mood } : {}), ...(motif ? { motif } : {}) })
+      said = "Saved. New posts use your look."
+    }
+    await save(user.id, { dirSamples: {}, samples: {} })
+    const st = await getAgentSettings(user.id)
+    const { lookMessages } = await import("@/lib/image-style/panel")
+    return NextResponse.json({ messages: [agent([{ kind: "text", text: said }]), ...(await lookMessages(user.id)), ...(await brandAndVoice(user, st.brand, st.voice))] })
   }
   if (input.op === "img-style" || input.op === "img-size" || input.op === "img-sample" || input.op === "img-photos-sync" || input.op === "img-photo-added" || input.op === "img-photo-remove") {
     const st = await getAgentSettings(user.id)

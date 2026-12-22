@@ -4,15 +4,15 @@ Status 2026-12-22: SUBMITTED about 03:00 UTC, in review. **Do not edit the submi
 App 29091869270477242, GT business portfolio 574311160209067. Meta login not recorded in the repo or memory (the portfolio is GrowthTurbine's).
 Round 1 (submitted 11-19) is probably approved; unconfirmed.
 
-## Data handling entity mismatch
-Round 2's data handling names 9629033 Canada Inc.; the live privacy page names 18355355 Canada INC.
-Fix when Meta next allows edits (or in its reply box if the reviewer raises it):
+## Legal entity
+Agent Winnie is 9629033 Canada INC (owner, 2026-12-22). Round 2's data handling and the live privacy page both name it, so they match.
+Round 1 (11-19) named 18355355 Canada Inc. If Meta raises it, or when it next allows edits:
 ```
-Legal entity responsible for Platform Data: 18355355 Canada INC, operating as Agent Winnie,
+Legal entity responsible for Platform Data: 9629033 Canada INC, operating as Agent Winnie,
 1000 Innovation Drive, Suite 500, Kanata, ON K2K 3E7, Canada. This is the entity named in our
 privacy policy at https://agentwinnie.ai/privacy. An earlier answer named a different corporation number; please use this one.
 ```
-Also check the GT portfolio's business verification names an entity Meta can connect to 18355355 Canada INC.
+Also check the GT portfolio's business verification names an entity Meta can connect to 9629033 Canada INC.
 
 ## URLs (app dashboard)
 - Privacy https://agentwinnie.ai/privacy; data deletion page `/privacy#meta-data-deletion`
@@ -22,7 +22,7 @@ Also check the GT portfolio's business verification names an entity Meta can con
 ## Owner-only checklist
 1. Check App Review for round 1 and round 2 results.
 2. Confirm the reviewer login in the submission is `review@agentwinnie.ai` and that it works.
-3. Correct the entity number when editable.
+3. If round 1 is still open or edits are allowed, correct its entity to 9629033.
 4. Only if rejected: answer with the text and takes below, then resubmit.
 
 Reviewer steps and data handling draft: `docs/meta-app-review-submission.md`.

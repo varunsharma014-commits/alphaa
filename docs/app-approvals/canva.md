@@ -1,14 +1,14 @@
 # Canva Connect integration: resubmission packet
 
 Status 2026-12-22: "Alphaa AI Agent" (AAHOGJTNuOE) submitted 11-20, outcome unknown. **Check the portal first**; do not submit a second copy.
-Console: canva.com/developers > Your integrations (login not recorded in the repo or memory). Legal entity: 18355355 Canada INC.
+Console: canva.com/developers > Your integrations (login not recorded in the repo or memory). Legal entity: 9629033 Canada Inc.
 The 11-20 video (youtu.be/VHJhtDqp6l8) shows the old brand: record a new one.
 
 ## Form answers
 | Field | Value |
 |---|---|
 | Integration name | Agent Winnie |
-| Company | 18355355 Canada INC |
+| Company | 9629033 Canada INC |
 | Website / privacy / terms | https://agentwinnie.ai, /privacy, /terms |
 | Support email | hi@agentwinnie.ai |
 | Redirect URL | keep `https://alphaa.app/api/canva/callback` registered AND add `https://agentwinnie.ai/api/canva/callback` |

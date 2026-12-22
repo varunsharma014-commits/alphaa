@@ -146,7 +146,7 @@ Varun to do:
   - Google: review in progress, don't edit the console. Upload the new Ads video. The Tool Change
     form is filled in Chrome (design PDF: brand/apps/google-ads/); it needs the demo password, then Next.
   - Meta: round 1 still in review. Upload new videos as unlisted. Legal name everywhere:
-    18355355 Canada INC.
+    9629033 Canada Inc.
   - LinkedIn: Community Management API request sent by Varun 2026-12-02 (app 264619709). When
     approved, put the new client id and secret on Railway.
   - Webflow: two signed-out new-account installs; new video; resubmit. The form

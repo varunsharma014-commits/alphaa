@@ -1,6 +1,7 @@
 # Google OAuth verification (branding and scopes)
 
 Status 2026-12-22: in review; a reply was reportedly sent 12-22 (unverified). Do not open a new request.
+The legal entity is 9629033 Canada INC. The submission is recorded as naming 18355355 Canada INC; if Google asks, say 9629033 and that it matches the privacy page.
 Console: Google Cloud project `alphaa-497512` (project id cannot change), login the owner login (see the private account ownership map).
 
 ## Form answers
@@ -11,7 +12,7 @@ Console: Google Cloud project `alphaa-497512` (project id cannot change), login 
 | Privacy policy | https://agentwinnie.ai/privacy |
 | Terms | https://agentwinnie.ai/terms |
 | Authorized domain | agentwinnie.ai (Search Console Domain property added 12-16); keep alphaa.app while redirect URIs still use it |
-| Developer / legal entity | 18355355 Canada INC (operating as Agent Winnie) |
+| Developer / legal entity | 9629033 Canada INC (operating as Agent Winnie) |
 | Scopes on the app | adwords, analytics.readonly, drive.file, business.manage, webmasters.readonly |
 
 Check first: the 12-16 note says the consent screen already reads "Agent Winnie"; the 12-22 audit said it may still show "Alphaa". Open the consent screen and look.

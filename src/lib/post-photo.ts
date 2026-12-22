@@ -13,7 +13,7 @@ const MODEL = process.env.OPENAI_IMAGE_MODEL || "gpt-image-2.6-sunburst"
 const BACKUP = "gpt-image-2.6-flare"
 const EYE = "claude-sonnet-5-5"
 
-export const aiImagesAvailable = () => !!process.env.OPENAI_API_KEY
+export const aiImagesAvailable = () => !!(process.env.OPENAI_API_KEY || process.env.GEMINI_API_KEY)
 
 /** The look every picture shares. Tuned against the samples Varun approved (Dec 2026). */
 export const PHOTO_LOOK = "Look: shot on a full-frame camera for a leading brand's Instagram. Bold crop with the subject large in the frame, strong directional natural light with real shadows, rich but true colour. Real photographic texture and natural imperfections, not exaggerated, not HDR. Believable physics. One clear subject. Not a render, not stock, not glossy CGI. No people, no faces, no hands. No text, letters, numbers, logos, labels or watermarks anywhere."
@@ -35,8 +35,42 @@ type Shape = "tall" | "square" | "wide"
 const PX = { tall: "1024x1536", square: "1024x1024", wide: "1536x1024" } as const
 
 /** One picture from the image model, with the faster model as the backup. Costs about 4 cents. Null on failure. */
-export async function takePhoto(prompt: string, shape: Shape): Promise<Buffer | null> {
-  if (!aiImagesAvailable()) return null
+/** Which service draws the photos: IMAGE_PROVIDER=openai|gemini, else whichever key is set (OpenAI first). Text is never drawn by the model: it is set in code afterwards. */
+export type PhotoProvider = "openai" | "gemini"
+export function photoProvider(): PhotoProvider | null {
+  const want = (process.env.IMAGE_PROVIDER ?? "").toLowerCase()
+  if (want === "gemini" && process.env.GEMINI_API_KEY) return "gemini"
+  if (want === "openai" && process.env.OPENAI_API_KEY) return "openai"
+  if (process.env.OPENAI_API_KEY) return "openai"
+  if (process.env.GEMINI_API_KEY) return "gemini"
+  return null
+}
+
+const GEMINI_MODEL = process.env.GEMINI_IMAGE_MODEL || "gemini-2.5-flash-image"
+const GEMINI_RATIO: Record<Shape, string> = { tall: "3:4", square: "1:1", wide: "3:2" }
+
+async function geminiPhoto(prompt: string, shape: Shape): Promise<Buffer | null> {
+  try {
+    const res = await fetch(`https://generativelanguage.googleapis.com/v1beta/models/${GEMINI_MODEL}:generateContent`, {
+      method: "POST",
+      headers: { "content-type": "application/json", "x-goog-api-key": process.env.GEMINI_API_KEY ?? "" },
+      body: JSON.stringify({ contents: [{ parts: [{ text: `${prompt.trim()}\n\n${PHOTO_LOOK}` }] }], generationConfig: { responseModalities: ["IMAGE"], imageConfig: { aspectRatio: GEMINI_RATIO[shape] } } }),
+      signal: AbortSignal.timeout(70_000),
+    })
+    if (!res.ok) { console.error("[post-photo] gemini", res.status); return null }
+    const j = (await res.json()) as { candidates?: { content?: { parts?: { inlineData?: { data?: string }; inline_data?: { data?: string } }[] } }[] }
+    const part = j.candidates?.[0]?.content?.parts?.find((p) => p.inlineData?.data || p.inline_data?.data)
+    const b64 = part?.inlineData?.data ?? part?.inline_data?.data
+    return b64 ? Buffer.from(b64, "base64") : null
+  } catch (err) {
+    console.error("[post-photo] gemini", err instanceof Error ? err.message : err)
+    return null
+  }
+}
+
+export async function takePhoto(prompt: string, shape: Shape, provider: PhotoProvider | null = photoProvider()): Promise<Buffer | null> {
+  if (!provider) return null
+  if (provider === "gemini") return geminiPhoto(prompt, shape)
   const client = new OpenAI({ apiKey: process.env.OPENAI_API_KEY, maxRetries: 0 })
   for (const [model, timeout] of [[MODEL, 70_000], [BACKUP, 40_000]] as const) {
     try {
@@ -68,6 +102,9 @@ export type Brief = {
   /** Subjects used lately, so the feed doesn't repeat itself. */
   recent?: string[]
   shape?: Shape
+  /** The brand's palette and photo mood (image-style/profile.ts photoBrief): the picture is shot in these colours. */
+  palette?: string | null
+  mood?: string | null
 }
 
 const numbers = (s: string): string[] => s.match(/\d+(?:[.,]\d+)*/g) ?? ([] as string[])
@@ -93,6 +130,8 @@ async function planShot(b: Brief, fix?: string | null): Promise<z.infer<typeof S
 Business: ${b.businessType || "local business"}${b.city ? ` in ${b.city}` : ""}
 Post headline: ${b.headline}
 What the post is about: ${b.topic.slice(0, 300)}
+${b.palette ? `The brand's colours: ${b.palette}. Let the photo's colours sit with them (never as flat fills, never teal unless that is the brand's colour).` : ""}
+${b.mood?.trim() ? `The feeling of the brand's pictures: ${b.mood.trim().slice(0, 240)}` : ""}
 ${b.direction?.trim() ? `The writer's picture idea (improve it, or replace it if it is a cliché): ${b.direction.trim().slice(0, 300)}` : ""}
 ${b.recent?.length ? `Used lately, so pick another subject from this same trade, in a different colour: ${b.recent.slice(0, 6).join("; ")}` : ""}
 ${b.shape === "wide" ? "The frame is wide (3:2)." : b.shape === "square" ? "The frame is square." : "The frame is tall (2:3). The top and bottom tenth may be trimmed, so keep the subject clear of them."}

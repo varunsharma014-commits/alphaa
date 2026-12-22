@@ -1,7 +1,7 @@
 # Constant Contact app: ready to register
 
 Status 2026-12-22: never registered; `CONSTANT_CONTACT_CLIENT_ID` unset on Railway. No demo video is asked for at registration.
-Console: a Constant Contact developer account (none recorded in the repo or memory). Legal entity: 18355355 Canada INC.
+Console: a Constant Contact developer account (none recorded in the repo or memory). Legal entity: 9629033 Canada Inc.
 
 ## Form answers (https://app.constantcontact.com/pages/dma/portal/ > New Application)
 | Field | Value |

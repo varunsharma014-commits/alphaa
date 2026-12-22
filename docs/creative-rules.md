@@ -131,6 +131,29 @@ Each option carries `visual { layout, direction, object }`: one sentence on what
 
 ---
 
+### Stop-scroll patterns (added 2026-12-22)
+
+The words on the picture have one job: stop the scroll. Every option now also names a **pattern** (`PATTERNS` in `src/lib/creative/hooks.ts`), so a business with no number in its facts still gets a picture that stops a thumb.
+
+The ladder, in order: 1) a real number from the facts; 2) a number that is not a claim (a time, a day, a count of things in the post); 3) one of the no-number patterns. A number is never invented.
+
+| Pattern | What the picture says | Drawn by |
+| --- | --- | --- |
+| number | The number, said the way a person says it | bigStat and the other number layouts |
+| cross_out | The wrong idea struck through, the right one below | `crossOut` |
+| familiar_object | The message inside a phone notice | `notification` |
+| call_out | Names exactly who it is for | any words layout |
+| avoided_question | The question the reader avoids | any words layout |
+| their_words | What customers say out loud. Speech, never a review, never a name | `saidCard` |
+| fill_blank | A sentence the reader finishes | `fillBlank` |
+| flat_contrarian | A flat claim against the usual advice | any words layout |
+| before_after_split | Before and after, two short labels | `beforeAfter` |
+| odd_object | One object that does not belong | photo or object layouts |
+
+Rules the writer gets and the code checks (`patternProblems` in `checks.ts`): one idea; 7 words or fewer on the picture; true without proof; passes "whose ad is this?"; never a description of the business, a category name, "Introducing", "We help", a slogan or a pun; no long dash. The 5 options must use at least three different patterns, and the newest post's pattern is not used again (`lastPattern` in `recent.ts`).
+
+Sample pictures: `scripts/stop-scroll-samples.ts`.
+
 ## 5. BEFORE: the exact prompts until v2 (v1, morning of 2026-11-28)
 
 (The single-shot prompts from before the pipeline are in git history, commit 35a149e, docs/creative-rules.md section 5.)

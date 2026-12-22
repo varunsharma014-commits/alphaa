@@ -4,8 +4,9 @@
 > where they disagree with this box, this box is right.
 > - **Plans:** social posting is on Pro ($599/mo) and up; ads are Growth ($999/mo). The "$499
 >   Growth plan" wording below is from 2026-11-17.
-> - **Legal entity:** use ONE name on every application: **18355355 Canada INC** (as on
->   agentwinnie.ai/privacy; changed from 9629033 on 2026-12-22).
+> - **Legal entity:** use ONE name on every application: **9629033 Canada INC** (as on
+>   agentwinnie.ai/privacy). Agent Winnie stays on this company (owner, 2026-12-22). The
+>   2026-11-19 Meta Data Handling answer named 18355355 Canada Inc. and needs correcting there.
 > - **Meta round 1 = exactly five permissions** (`pages_show_list`, `pages_read_engagement`,
 >   `pages_manage_posts`, `instagram_basic`, `instagram_content_publish`). `business_management`
 >   and the ads permissions are round 2. The Login configuration in `META_LOGIN_CONFIG_ID` must
@@ -48,7 +49,7 @@ ownership memory). Nothing here has been submitted.
 
 Shared facts used in every form:
 - App / product: Alphaa (https://alphaa.app), an AI marketing agent for small businesses
-- Company: 18355355 Canada INC.
+- Company: 9629033 Canada Inc.
 - Contact: hi@alphaa.app
 - Privacy policy: https://alphaa.app/privacy · Terms: https://alphaa.app/terms
 - Core rule, stated everywhere: **the business owner approves every post, campaign and budget
@@ -100,7 +101,7 @@ with the screenshots it lists).
 ## 2. Meta: App Review (ads + Facebook/Instagram posting)
 
 Where: developers.facebook.com → create the Alphaa Meta app first (none exists yet as of 2026-11-17; only the Pixel is set up) → App Review → Permissions and features.
-Needs first: **Business Verification** for 18355355 Canada INC. in Meta Business Manager,
+Needs first: **Business Verification** for 9629033 Canada Inc. in Meta Business Manager,
 the app in Live mode, privacy policy URL and data deletion instructions URL set.
 
 **Permissions to request, and the use for each (paste per permission):**
@@ -217,7 +218,7 @@ No new keys. The GA4 realtime check needs the `analytics.readonly` scope (founde
 ## Google Ads API: access granted 2026-11-18
 - Google dropped developer tokens: API access is now per Cloud project (Cloud Console → Google Ads API → Access levels).
 - Project alphaa-497512: Google Ads API enabled; Explorer, then **Basic** granted the same minute (15,000 production ops/day, full API incl. campaign management). Standard (unlimited) = separate application, ~10-15 business days.
-- Manager account JGJ (664-083-6362, varunsharma014@gmail.com) exists; its old API Center token (test level, company 18355355 Canada INC / growthturbine.com) is no longer needed.
+- Manager account JGJ (664-083-6362, varunsharma014@gmail.com) exists; its old API Center token (test level, company 9629033 Canada INC / growthturbine.com) is no longer needed.
 - Since 2026-11-29 that manager account is how customers connect: Alphaa sends a manager link request to the Google Ads account ID the owner types, the owner accepts it in Google Ads, and every call uses the manager login with `login-customer-id` = the manager account (`GADS_MANAGER_CUSTOMER_ID`; `docs/ads-agency-access.md`). Not yet run end to end with a real invitation.
 - The `https://www.googleapis.com/auth/adwords` scope on the OAuth consent screen (sensitive, verification submitted 2026-11-18) is only needed for the second path, "Sign in with Google instead".
 

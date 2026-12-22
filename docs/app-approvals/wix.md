@@ -2,7 +2,7 @@
 
 Status 2026-12-22: never submitted. App ID `35414b9a-4b0b-4441-aead-0b8dba40802b`.
 Console: Wix Dev Center (https://manage.wix.com/account/custom-apps). Test site the Wix test site, which points to the owner login (see the private account ownership map) (confirm).
-Legal entity: 18355355 Canada INC.
+Legal entity: 9629033 Canada Inc.
 
 ## Owner-only checklist
 1. Merge and deploy the `fix/app-approvals` PR first.
@@ -21,7 +21,7 @@ Callback, webhook and iframe URLs stay on alphaa.app on purpose. The internal ro
 | Field | Value |
 |---|---|
 | App name | `Agent Winnie` |
-| Company / developer name | `Agent Winnie` (legal entity: 18355355 Canada INC) |
+| Company / developer name | `Agent Winnie` (legal entity: 9629033 Canada INC) |
 | Support email | `hi@agentwinnie.ai` |
 | Website | `https://agentwinnie.ai` |
 | Privacy policy | `https://agentwinnie.ai/privacy` |

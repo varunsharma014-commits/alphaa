@@ -17,6 +17,11 @@ import type { Visual } from "@/lib/creative/hooks"
 import { normalizePhoto, SIZE_PX, type ImageSize } from "@/lib/photo-render"
 import { fontFor, isPostFont, isSpot, renderPhotoPost, renderWordsPost, type PostFont, type Spot } from "@/lib/photo-type"
 import { aiImagesAvailable, lookAtOwnPhoto, photoForPost, safeWords } from "@/lib/post-photo"
+import { noteUsed, styleContext } from "@/lib/image-style/store"
+import { photoBrief } from "@/lib/image-style/profile"
+import { renderStyled } from "@/lib/image-style/render"
+import { patternContent } from "@/lib/image-style/pattern"
+import type { Content } from "@/lib/image-style/kit"
 import { listPhotos, nextPhoto, photoBytes, photoChoices, refreshPhotos } from "@/lib/brand-photos"
 
 export { aiImagesAvailable }
@@ -34,6 +39,10 @@ export type ImageSettings = {
   /** Pictures the owner picked from Canva for their next posts (post_image ids), used first. */
   canvaNext?: string[]
   photosSyncedAt?: string
+  /** The brand's style profile, what they approved, and the layouts used lately (lib/image-style/store.ts). */
+  look?: import("@/lib/image-style/store").StyleState
+  /** One sample per style direction (post_image ids); cleared whenever the profile changes. */
+  dirSamples?: Partial<Record<"bold" | "clean" | "editorial" | "photo", string>>
   /** One-time note for the brand thread: how the last Canva connect went. */
   canvaNote?: string | null
   at?: string
@@ -73,6 +82,28 @@ export const IMAGE_SOURCE = "image_source"
 type Who = { businessName: string | null; businessType: string | null; city: string | null }
 const whoIs = (userId: string): Promise<Who | null> => db.user.findUnique({ where: { id: userId }, select: { businessName: true, businessType: true, city: true } })
 
+/** IMAGE_STYLES=off puts the old single look back without a deploy. */
+const stylesOn = () => process.env.IMAGE_STYLES !== "off"
+
+/**
+ * The customer's own look (lib/image-style): a layout picked for this post and their business, drawn in their palette and
+ * typeface, checked, and kept. The layout never repeats the last one. Null = fall back to the old renderers.
+ */
+async function styledPost(userId: string, o: { content: Content; size: ImageSize; writer?: string | null; kind: string; alt: string; scene?: string }): Promise<{ id: string; url: string } | null> {
+  if (!stylesOn()) return null
+  try {
+    const ctx = await styleContext(userId)
+    const r = await renderStyled({ profile: ctx.profile, content: o.content, size: o.size, recent: ctx.recent, stats: ctx.stats, writer: o.writer ?? null, count: ctx.count })
+    if (!r) return null
+    const kept = await storePostImage(userId, r.jpeg, o.alt, o.kind, { format: o.size, ...(o.scene ? { scene: o.scene } : {}), styled: { layout: r.layout, mode: r.mode, direction: ctx.profile.direction, retried: r.retried, verdict: r.verdict.ok } })
+    await noteUsed(userId, r.layout).catch(() => null)
+    return kept
+  } catch (err) {
+    console.error("[post-images] styled", err instanceof Error ? err.message : err)
+    return null
+  }
+}
+
 /** Set the words on a photo and keep it, with what's needed to draw the other sizes. */
 async function keepPhotoPost(userId: string, o: { photo: Buffer; words: string; font: PostFont; spot: Spot | null; size: ImageSize; alt: string; kind: "photo_card" | "ai_scene"; scene?: string }): Promise<{ id: string; url: string } | null> {
   const clean = await normalizePhoto(o.photo, 1920)
@@ -100,6 +131,8 @@ export async function wordsPost(userId: string, words: string, o: { size?: Image
   const brand = await ensureBrandKit(userId).catch(() => null)
   const font = fontFor(o.businessType ?? null), bg = brand?.primary ?? "#15120f", size = o.size ?? DEFAULT_SIZE
   const text = words.trim().replace(/\s+/g, " ")
+  const styled = await styledPost(userId, { content: { headline: text }, size, kind: "words_post", alt: text })
+  if (styled) return styled
   const jpeg = await renderWordsPost({ words: text, font, bg, size })
   return jpeg ? storePostImage(userId, jpeg, text, "words_post", { format: size, recipe: { v: 1, src: "words", words: text, font, bg } }) : null
 }
@@ -129,7 +162,8 @@ export async function aiPhoto(userId: string, who: Who | null, input: { headline
   if (!aiImagesAvailable()) return null
   const q = await quotaHere("image_gen")
   if (!q.allowed) { console.warn("[post-images] quota", q.userId, q.period); return null }
-  return photoForPost({ businessName: who?.businessName ?? null, businessType: who?.businessType ?? null, city: who?.city ?? null, headline: input.headline, topic: input.topic, direction: input.direction, recent: await recentScenes(userId).catch(() => []), shape: input.shape ?? "tall" })
+  const look = photoBrief((await styleContext(userId)).profile)
+  return photoForPost({ palette: look.palette, mood: look.mood, businessName: who?.businessName ?? null, businessType: who?.businessType ?? null, city: who?.city ?? null, headline: input.headline, topic: input.topic, direction: input.direction, recent: await recentScenes(userId).catch(() => []), shape: input.shape ?? "tall" })
 }
 
 type For = {
@@ -173,14 +207,24 @@ export async function postImageFor(userId: string, input: For): Promise<PostImag
 
   // 3. A customer's own words are the picture.
   if (input.quote?.trim()) {
-    const q = await wordsPost(userId, input.quote, { size, businessType: who?.businessType }).catch(() => null)
+    const q = (await styledPost(userId, { content: { headline: headline, quote: { text: input.quote.trim() } }, size, kind: "words_post", alt: input.quote.trim().slice(0, 120) })) ?? (await wordsPost(userId, input.quote, { size, businessType: who?.businessType }).catch(() => null))
     if (q) return { ...q, kind: "card" }
+  }
+
+  // 3b. A stop-scroll pattern whose picture is the words themselves (cross-out, notification, blank, before/after, a quote).
+  const drawn = patternContent(headline, input.visual)
+  if (drawn) {
+    const p = await styledPost(userId, { content: drawn, size, writer: input.visual?.layout, kind: "words_post", alt: [input.visual?.parts?.wrong, input.visual?.parts?.from, headline].filter(Boolean).join(": ").slice(0, 120) })
+    if (p) return { ...p, kind: "card" }
   }
 
   // 4. Their own photo, then an AI-made one.
   if (s.style !== "ai") {
     try {
       const own = await ownPhoto(userId, headline, input.topic, s.style === "photo")
+      const clean = own ? await normalizePhoto(own.bytes, 1920).catch(() => null) : null
+      const styledOwn = clean ? await styledPost(userId, { content: { headline, photo: clean.jpeg }, size, writer: input.visual?.layout, kind: "photo_card", alt: headline }) : null
+      if (styledOwn) return { ...styledOwn, kind: "photo" }
       const kept = own ? await keepPhotoPost(userId, { photo: own.bytes, words: safeWords(headline, headline), font, spot: own.spot, size, alt: headline, kind: "photo_card" }) : null
       if (kept) return { ...kept, kind: "photo" }
     } catch (err) {
@@ -190,6 +234,9 @@ export async function postImageFor(userId: string, input: For): Promise<PostImag
   if (s.style !== "photo") {
     try {
       const t = await aiPhoto(userId, who, { headline, topic: input.topic, direction: input.visual?.direction, shape: size === "square" ? "square" : size === "link" ? "wide" : "tall" })
+      const cleanAi = t ? await normalizePhoto(t.photo, 1920).catch(() => null) : null
+      const styledAi = cleanAi && t ? await styledPost(userId, { content: { headline, photo: cleanAi.jpeg }, size, writer: input.visual?.layout, kind: "ai_scene", alt: `AI-made picture: ${headline}`, scene: t.scene }) : null
+      if (styledAi) return { ...styledAi, kind: "ai" }
       const kept = t ? await keepPhotoPost(userId, { photo: t.photo, words: t.words, font, spot: t.spot, size, alt: headline, kind: "ai_scene", scene: t.scene }) : null
       if (kept) return { ...kept, kind: "ai" }
     } catch (err) {

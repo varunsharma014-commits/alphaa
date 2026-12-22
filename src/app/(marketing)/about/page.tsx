@@ -14,7 +14,7 @@ const org = {
   "@context": "https://schema.org",
   "@type": "Organization",
   name: "Agent Winnie",
-  legalName: "18355355 Canada INC",
+  legalName: "9629033 Canada INC",
   url: "https://agentwinnie.ai",
   logo: "https://agentwinnie.ai/logo.png",
   email: "hi@agentwinnie.ai",

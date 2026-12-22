@@ -2,7 +2,7 @@
 
 Status 2026-12-22: paused 11-30 to 12-15 (rule 1.2.2, ref 138418), not resubmitted.
 Console: Shopify Dev Dashboard, org 129714822, app 429151420417, handle `alphaa-ai-agent` (internal, keep). Login: see the private account ownership map (confirm at sign-in).
-Legal entity: 18355355 Canada INC.
+Legal entity: 9629033 Canada Inc.
 
 ## Rule 1.2.2 (billing)
 Already fixed in code before this PR: `syncShopifyPlan` (`src/lib/connector/shopify-billing.ts`) reads the live active subscriptions from Shopify, so upgrades and downgrades follow Shopify. No code change; it still needs the live test-charge run below.

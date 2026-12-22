@@ -17,7 +17,7 @@ import { withRelated } from "@/lib/cluster-rules"
 import { allowedNumbers, cleanLinks, dropSentencesWith, flagNumbers, numberProblems } from "@/lib/content-check"
 import { writeSocialCreative, type WrittenSocial } from "@/lib/creative/social-writer"
 import { BODY_PLATFORMS, type BodyPlatform } from "@/lib/creative/hooks"
-import { recentTriggers } from "@/lib/creative/recent"
+import { lastPattern, recentTriggers } from "@/lib/creative/recent"
 import type { TriggerCounts } from "@/lib/creative/rotation"
 import { listAccounts } from "@/lib/social/store"
 import { factsCached, primeFacts } from "@/lib/learning/facts"
@@ -308,8 +308,8 @@ async function bodyPlatformsFor(userId: string): Promise<BodyPlatform[]> {
 
 /** A social post (Facebook / Instagram / LinkedIn) in the owner's voice, a body per platform, plus a 4-5 word headline for its image. */
 async function writeSocialUnmetered(user: U, topic: string, context?: string): Promise<WrittenSocial> {
-  const [voice, platforms, counts] = await Promise.all([voiceFor(user.id).catch(() => null), bodyPlatformsFor(user.id), recentTriggers(user.id)])
-  return writeSocialFrom(factsOf(user, voice), topic, context, { brand: user.businessName, type: user.businessType, platforms, counts })
+  const [voice, platforms, counts, last] = await Promise.all([voiceFor(user.id).catch(() => null), bodyPlatformsFor(user.id), recentTriggers(user.id), lastPattern(user.id)])
+  return writeSocialFrom(factsOf(user, voice), topic, context, { brand: user.businessName, type: user.businessType, platforms, counts, lastPattern: last })
 }
 
 /**
@@ -317,7 +317,7 @@ async function writeSocialUnmetered(user: U, topic: string, context?: string): P
  * (lib/creative/social-writer.ts: 5 options, code checks, AI review, one rewrite); the
  * single-shot writer below is the fallback when it fails or finds nothing that passes.
  */
-export async function writeSocialFrom(facts: string, topic: string, context?: string, o: { brand?: string | null; type?: string | null; platforms?: BodyPlatform[] | null; counts?: TriggerCounts | null } = {}): Promise<WrittenSocial> {
+export async function writeSocialFrom(facts: string, topic: string, context?: string, o: { brand?: string | null; type?: string | null; platforms?: BodyPlatform[] | null; counts?: TriggerCounts | null; lastPattern?: string | null } = {}): Promise<WrittenSocial> {
   const made = await writeSocialCreative(facts, topic, context, o).catch((err) => {
     console.warn("[content] social pipeline failed:", err instanceof Error ? err.message : err)
     return null

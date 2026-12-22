@@ -4,7 +4,7 @@ Updated 2026-12-22. "Owner" means only the owner can do the next step. Deploy of
 
 | Platform | Status | Blocker | Next action | Owner | Date |
 |---|---|---|---|---|---|
-| [Meta round 2](meta-round2.md) | In review | Data handling names 9629033 | Wait; do not edit. Correct the number when allowed | Owner | 2026-12-22 |
+| [Meta round 2](meta-round2.md) | In review | Meta's answer | Wait; do not edit | Owner | 2026-12-22 |
 | Meta round 1 | Probably approved | Unconfirmed | Check App Review | Owner | 2026-12-22 |
 | [Google OAuth](google-oauth-branding.md) | In review | Google's answer | Check the thread and Verification Center | Owner | 2026-12-22 |
 | [Canva](canva.md) | Submitted 11-20, outcome unknown | agentwinnie.ai redirect may be unregistered; old-brand video | Check portal, add redirect | Owner | 2026-12-22 |
@@ -22,5 +22,4 @@ Not covered: LinkedIn Ads Standard ticket (drafted, not sent), Google Business P
 - Internal identifiers: cookies, `alphaa_clk`, Stripe lookup keys, env var names, DB names, `X-Alphaa-*` headers, plugin folder/slug/`page=alphaa`, zip file name, Wix route `alphaa`, Shopify handle, Google project id, image file names, code comments.
 - alphaa.app OAuth redirect, webhook and app URLs registered in consoles.
 - Historical records: `docs/app-review-audit-2026-12-02.md`, `docs/integration-test-report-2026-12-15.md`, `marketing/backlinks/daily/`.
-- `docs/email-gallery.html` (generated, internal; still shows 9629033) and `scripts/render-all-emails.tsx` defaults.
 - Older per-platform docs in `docs/` still say Alphaa in places; the packets here replace them.

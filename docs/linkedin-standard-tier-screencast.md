@@ -14,7 +14,7 @@ take appeals on the same app. If the app that applied (for us: "Agent Winnie Pag
 
 1. **A new developer app** with the Community Management API as its ONLY product.
 2. Created and applied for with a **business email on the company's own domain** (an @agentwinnie.ai
-   address, not Gmail), for the legal entity on the application (18355355 Canada INC).
+   address, not Gmail), for the legal entity on the application (9629033 Canada INC).
 3. **Page verification by a super admin** of the LinkedIn company Page the app is associated with
    (the verification link LinkedIn gives in the app's Settings; a content admin can't do it).
 4. Then put the new client id and secret in `LINKEDIN_PAGES_CLIENT_ID` /

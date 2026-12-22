@@ -2,7 +2,7 @@
 
 Status 2026-12-22: changes requested 10-07 (double authorization), not approved.
 Console login: Webflow account the owner login (see the private account ownership map) (Mariya), owner of GT's Workspace. 2FA must be on.
-Listing owner of record: 18355355 Canada INC (operating as Agent Winnie).
+Listing owner of record: 9629033 Canada INC (operating as Agent Winnie).
 
 ## Owner-only checklist
 1. Merge and deploy the `fix/app-approvals` PR first.
@@ -224,6 +224,6 @@ All of these URLs were checked on 2026-11-27: they returned 200, or 307 to Webfl
 
 If a label on screen differs from this list on recording day, trust the screen and tell me, so the reviewer notes in §2 are changed to match before you submit.
 
-Re-record if anything shows: a real customer's data, any client site (FairWayPay, GT clients), the password, other browser tabs, or another Agent Winnie account in the site switcher.
+Re-record if anything shows: a real customer's data, any client site, the password, other browser tabs, or another Agent Winnie account in the site switcher.
 
 ---

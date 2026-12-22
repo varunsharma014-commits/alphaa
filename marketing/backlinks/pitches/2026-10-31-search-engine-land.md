@@ -9,7 +9,7 @@ Customers in Denver now ask ChatGPT which HVAC company to call. We built a free 
 
 We can run the check live for your readers on any local business and city you choose, and send you the raw answers from each engine so you can verify them yourself.
 
-Agent Winnie is an AI agent from 18355355 Canada INC. (agentwinnie.ai). The check is at agentwinnie.ai/start; plans are paid, from $299/month.
+Agent Winnie is an AI agent from 9629033 Canada Inc. (agentwinnie.ai). The check is at agentwinnie.ai/start; plans are paid, from $299/month.
 
 If useful, name a city and trade and I will send the results.
 

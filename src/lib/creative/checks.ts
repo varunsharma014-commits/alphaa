@@ -6,7 +6,7 @@
 // body checks, short video script checks (40-70 words, zero runway, spoken numbers still from the facts).
 // Unit-tested in scripts/test-creative.ts.
 import { copyProblem } from "@/lib/gads/rules"
-import type { BodyPlatform } from "./hooks"
+import type { BodyPlatform, PatternKey, PatternParts } from "./hooks"
 
 /** Every number a line may use: the ones in the facts (same as lib/ad-strategy/rules.ts). */
 export const numbersFrom = (...texts: (string | null | undefined)[]) =>
@@ -39,6 +39,108 @@ export type CheckCtx = {
   allowed: Set<string>
   /** The business's own name (may contain "Best" or a number). */
   brand?: string | null
+  /** What the business is ("Dental clinic"). With it, the role lock runs: the business speaks to ITS customers. */
+  businessType?: string | null
+}
+
+// ── Pass 0: a stranger reads each line alone ─────────────────────────────────
+const PRON_START = /^(it|this|that|they|these|those|its|it['’]s|that['’]s)\b/i
+const PRON_END = /\b(it|this|that|them|these|those)[.?!"”']*$/i
+const EMPTY_WORDS = new Set(["it", "this", "that", "they", "them", "is", "was", "are", "be", "been", "got", "get", "gets", "done", "did", "do", "does", "works", "worked", "work", "fixed", "sorted", "handled", "finished", "changes", "changed", "happens", "happened", "just", "all", "everything", "now", "here", "there", "so", "and", "the", "a", "an", "to", "again", "already"])
+/** Orphan pronouns and bare verbs: "It got done.", "One meeting changes it", "Done." say nothing to a stranger. "Approve it from your phone" is fine. */
+export function pass0Problems(line: string): string[] {
+  const out: string[] = []
+  for (const s of line.split(/(?<=[.?!])\s+/).map((x) => x.trim()).filter(Boolean)) {
+    const ws = wordsOf(s).map((w) => w.toLowerCase().replace(/^[^\p{L}\p{N}]+|[^\p{L}\p{N}]+$/gu, "")).filter(Boolean)
+    if (!ws.length) continue
+    if (PRON_START.test(s)) out.push(`orphan pronoun: “${s}” starts with a pronoun that points at nothing on the picture`)
+    else if (PRON_END.test(s)) out.push(`orphan pronoun: “${s}” ends on a pronoun that points at nothing on the picture`)
+    else if (ws.length <= 3 && ws.every((w) => EMPTY_WORDS.has(w))) out.push(`bare verb: “${s}” names no thing and no result`)
+  }
+  return out
+}
+
+// ── Role lock: the business speaks, its customers read ───────────────────────
+/** Words a marketing vendor says to a business owner. On a dentist's picture they talk to the wrong reader. */
+const OWNER_TALK = /\b(followers?|posting|engagement|reach|algorithm|hashtags?|leads|bookings|foot traffic|revenue|sales team|marketing|(?:your|my|our|more|new|next|best) (?:customers?|clients?|patients?|guests?|diners?|members?|shoppers?|buyers?)|your (?:business|salon|clinic|shop|store|practice|restaurant|firm|gym|studio|brand))\b/i
+/** Businesses whose customers ARE business owners: owner talk is their trade. */
+const SELLS_TO_OWNERS = /marketing|agency|consult|software|saas|b2b|coach|advertis|seo|web ?design|account|bookkeep|payroll|wholesale|supplier|franchise|staffing|recruit|law|legal|bank|lender|insur|print|signage|pos\b/i
+export function ownerTalkProblems(text: string, businessType: string | null | undefined): string[] {
+  if (!businessType || SELLS_TO_OWNERS.test(businessType)) return []
+  const m = text.match(OWNER_TALK)
+  return m ? [`talks to a business owner (“${m[0]}”), not to this business's customers`] : []
+}
+
+// ── One image rule book for every brand (growth-ops playbook/images.md 0f, 2026-12-22) ──
+// The same four gates the shared renderer runs (render/creative_check.py). Change one, change the other.
+const ECHO_STOP = new Set("your you with that this from have will what when they them their there here about into over more than then each every just only also does done been were which while where want need needs make made take takes like much many most some free week weeks today month months year years since last next before after once never always still again open".split(" "))
+const stem = (w: string) => { const x = w.toLowerCase().replace(/['’]s$/, ""); for (const s of ["ing", "ed", "es", "s"]) if (x.endsWith(s) && x.length - s.length >= 4) return x.slice(0, -s.length); return x }
+const stemsOf = (text: string | null | undefined, skip: Set<string> = new Set()) => ((text ?? "").match(/[A-Za-z][A-Za-z'’]{3,}/g) ?? []).filter((w) => !ECHO_STOP.has(w.toLowerCase()) && !skip.has(w.toLowerCase())).map(stem)
+
+export type CardLines = { headline: string; wrong?: string | null; card?: string | null; sub?: string | null; cta?: string | null; before?: string | null; after?: string | null }
+/** Echo: a word said twice in one line, the card repeating the headline, or one word in three lines. Each line must add something new. */
+export function echoProblems(x: CardLines, brand?: string | null): string[] {
+  const skip = new Set(wordsOf(brand ?? "").map((w) => w.toLowerCase()))
+  const units: Record<string, string> = { "crossed-out": x.wrong ?? "", headline: x.headline, card: x.card ?? "", sub: x.sub ?? "", CTA: x.cta ?? "", "before/after": [x.before, x.after].filter(Boolean).join(" ") }
+  const S = Object.fromEntries(Object.entries(units).filter(([, v]) => v.trim()).map(([k, v]) => [k, stemsOf(v, skip)]))
+  const out: string[] = []
+  for (const [k, v] of Object.entries(S)) {
+    if (k === "before/after") continue
+    for (const w of Array.from(new Set(v.filter((y, n) => v.indexOf(y) !== n))).sort()) out.push(`echo: “${w}” twice in the ${k} line`)
+  }
+  for (const w of Array.from(new Set(S.headline ?? [])).filter((y) => (S.card ?? []).includes(y)).sort()) out.push(`echo: the card repeats “${w}” from the headline`)
+  const seen = new Map<string, string[]>()
+  for (const [k, v] of Object.entries(S)) for (const w of new Set(v)) seen.set(w, [...(seen.get(w) ?? []), k])
+  for (const [w, ks] of Array.from(seen).sort()) if (ks.length >= 3) out.push(`echo: “${w}” appears in ${ks.length} lines (${ks.join(", ")})`)
+  const sub = wordsOf(x.sub ?? "")[0]?.toLowerCase(), cta = wordsOf(x.cta ?? "")[0]?.toLowerCase()
+  if (sub && cta && sub === cta) out.push(`echo: the sub line and the CTA both start with “${wordsOf(x.cta ?? "")[0]}”`)
+  return out
+}
+
+const SENSITIVE = /\b(overdue|cleaning|teeth|tooth|dental|checkup|cavit\w+|skin|acne|wrinkles?|weight|overweight|diet|pain|ache|anxi\w+|depress\w+|stress\w*|diagnos\w+|symptoms?|pregnan\w+|debt|credit score|broke|bankrupt\w*|behind on|single|divorc\w+|lonely|aging|age)\b/i
+/** Personal attributes: a line may not tell the reader a fact about their health, body, money or private life. Ask or offer; never assert. */
+export function personalAttributeProblems(line: string | null | undefined): string[] {
+  for (const s of (line ?? "").split(/(?<=[.?!])\s+/).map((y) => y.trim()).filter(Boolean)) {
+    const m = s.match(SENSITIVE)
+    if (m && /^(your|you|you['’]re|you['’]ve)\b/i.test(s) && !s.endsWith("?")) return [`personal attribute: “${s}” tells the reader a fact about themselves (${m[0]}). Ask a question or make an offer`]
+  }
+  return []
+}
+
+/** The button follows from the copy: a word above it must set it up. */
+export function ctaFitProblems(cta: string | null | undefined, copy: (string | null | undefined)[]): string[] {
+  const c = cta?.trim()
+  if (!c) return []
+  const body = new Set(stemsOf(copy.filter(Boolean).join(" ")))
+  return stemsOf(c).some((w) => body.has(w)) ? [] : [`CTA “${c}” does not follow from the copy: no word above the button sets it up`]
+}
+
+const ART_BANNED = /\b(corridors?|hallways?|liminal|tunnels?|basements?|alley(?:way)?s?|abandoned|derelict|empty rooms?|creepy|eerie|ominous|horror|haunt\w*|fog(?:gy)?|cutouts?|isolated on|studio backdrop|scale models?|seamless backdrop|grey background|gray background|white background)\b/gi
+/** Picture guard: no liminal or empty spaces, no faint studio cutouts. Runs on every picture direction before anything is drawn. */
+export const artProblems = (direction: string | null | undefined): string[] => Array.from((direction ?? "").matchAll(ART_BANNED)).map((m) => `picture direction uses “${m[0]}”: ask for a real, well lit, full-frame scene`)
+
+/** Every image gate that reads the card as a whole. One call for the social writer, the ad builder and any new surface. */
+export function cardProblems(x: CardLines & { direction?: string | null; pattern?: PatternKey | null }, ctx: CheckCtx): string[] {
+  const quoted = x.pattern === "their_words" || x.pattern === "familiar_object" // someone's own words may say "my skin"
+  return [
+    ...echoProblems(x, ctx.brand),
+    ...(quoted ? [] : [x.headline, x.wrong, x.card, x.sub, x.before, x.after].flatMap((l) => personalAttributeProblems(l))),
+    ...ctaFitProblems(x.cta, [x.wrong, x.headline, x.card, x.sub, x.before, x.after]),
+    ...artProblems(x.direction),
+  ]
+}
+
+// ── Format flag: can this picture run alone? ─────────────────────────────────
+export const POST_FORMATS = ["standalone_ad", "organic_promo", "carousel_slide_1", "organic_engagement", "educational"] as const
+export type PostFormat = (typeof POST_FORMATS)[number]
+const OPEN_LOOP_OK: PostFormat[] = ["carousel_slide_1", "organic_engagement"]
+/** An open loop (a blank to fill, a line that trails off) needs a slide 2 or a comment box. An ad or a promo must carry its own CTA. */
+export function formatProblems(format: PostFormat, x: { headline: string; pattern?: PatternKey | null; cta?: string | null }): string[] {
+  const out: string[] = []
+  const open = x.pattern === "fill_blank" || /_{2,}/.test(x.headline) || /(\.\.\.|…)\s*$/.test(x.headline.trim())
+  if (open && !OPEN_LOOP_OK.includes(format)) out.push(`open loop in a ${format}: only carousel_slide_1 or organic_engagement may leave it open`)
+  if ((format === "standalone_ad" || format === "organic_promo") && !x.cta?.trim()) out.push(`a ${format} needs a CTA`)
+  return out
 }
 
 /** Why a 4-5 word image headline can't run (empty = fine). */
@@ -58,6 +160,44 @@ export function headlineProblems(h: string, ctx: CheckCtx, o: { min?: number; ma
   if (/[:;]/.test(t.replace(CALLOUT, ""))) out.push("two ideas in one headline")
   // "No more blank screen, 11pm": a comma, then only a time or a number, is two pieces, not a phrase.
   if (/,\s*(?:(?:at|by|after|before|on)\s+)?(?:\d[\d:.]*\s*(?:[ap]\.?m\.?)?|today|tonight|tomorrow|(?:mon|tues|wednes|thurs|fri|satur|sun)day)\s*[?.!]?$/i.test(t)) out.push("reads like two broken pieces: write one natural phrase")
+  return out
+}
+
+/** Product-description and slogan openers: they describe, they don't stop anyone. */
+const DESCRIBES = /^(we (help|offer|provide|make|are|specialise|specialize)|introducing|welcome to|your (trusted|local|one[- ]stop)|quality .{0,20} (service|care|products)|the future of)\b/i
+
+/** How many words an image headline may have under this pattern (cross-out and before/after carry a second line). */
+export const headlineWords = (pattern: PatternKey | null | undefined): { min: number; max: number } => (pattern === "cross_out" ? { min: 2, max: 5 } : pattern === "before_after_split" ? { min: 2, max: 5 } : { min: 4, max: 5 })
+
+/** Why this stop-scroll pattern can't be drawn or run (empty = fine). The extra words pass the same claims check as a headline. */
+export function patternProblems(pattern: PatternKey | null | undefined, parts: PatternParts | null | undefined, headline: string, ctx: CheckCtx): string[] {
+  if (!pattern) return []
+  const out: string[] = []
+  const part = (label: string, v: string | null | undefined, max: number) => {
+    const t = v?.trim() ?? ""
+    const n = wordsOf(t).length
+    if (!n) { out.push(`${pattern} needs ${label}`); return }
+    if (n > max) out.push(`${label} is ${n} words, at most ${max}`)
+    const claim = copyProblem(t, 40, ctx.allowed, true, ctx.brand)
+    if (claim) out.push(`${label}: ${claim}`)
+    out.push(...fluffProblems(t).map((x) => `${label}: ${x}`))
+  }
+  if (pattern === "cross_out") {
+    part("the crossed-out line", parts?.wrong, 4)
+    if (parts?.wrong && parts.wrong.trim().toLowerCase() === headline.trim().toLowerCase()) out.push("the crossed-out line and the headline are the same")
+  }
+  if (pattern === "familiar_object") part("the notification label", parts?.from, 3)
+  if (pattern === "before_after_split") { part("the before line", parts?.before, 4); part("the after line", parts?.after, 4) }
+  if (pattern === "number" && !/\d/.test(headline)) out.push("number pattern without a number: use a no-number pattern")
+  if (pattern === "their_words" && /\s[-–—]\s*\p{Lu}/u.test(headline)) out.push("a quote with a name on it")
+  if (DESCRIBES.test(headline.trim())) out.push("describes the business instead of stopping the scroll")
+  if (/[—–]/.test(headline) || /[—–]/.test(Object.values(parts ?? {}).filter(Boolean).join(" "))) out.push("a long dash")
+  // Quotes and messages are someone's own words; every other line must stand alone for a stranger.
+  if (pattern !== "their_words" && pattern !== "familiar_object") {
+    out.push(...pass0Problems(headline))
+    for (const v of [parts?.wrong, parts?.before, parts?.after]) if (v) out.push(...pass0Problems(v))
+  }
+  out.push(...ownerTalkProblems([headline, parts?.wrong, parts?.before, parts?.after].filter(Boolean).join(". "), ctx.businessType))
   return out
 }
 

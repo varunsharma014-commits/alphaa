@@ -1,7 +1,7 @@
 # LinkedIn: company Pages (Community Management API)
 
 Status 2026-12-22: not granted. Profile posting (app 1, 264295075) is approved (11-20).
-Console: linkedin.com/developers (login not recorded in the repo or memory). Legal entity: 18355355 Canada INC.
+Console: linkedin.com/developers (login not recorded in the repo or memory). Legal entity: 9629033 Canada Inc.
 
 ## Findings (live authorization requests, before login, 12-22)
 - `LINKEDIN_ORG_SCOPES=1` in production does **not** break profile connect: app 1 accepts each Page scope, `r_ads`, the profile scopes and the full set. Keep it at 1. Side effect: every profile connect also asks for Page-admin permissions. Consent after login was not tested.
@@ -15,7 +15,7 @@ LinkedIn does not re-review a rejected app. If 264619709 is rejected, create a N
 | Field | Value |
 |---|---|
 | App name | Agent Winnie Pages |
-| Legal entity | 18355355 Canada INC (operating as Agent Winnie), 1000 Innovation Drive, Suite 500, Kanata, ON K2K 3E7, Canada |
+| Legal entity | 9629033 Canada INC (operating as Agent Winnie), 1000 Innovation Drive, Suite 500, Kanata, ON K2K 3E7, Canada |
 | Website / privacy | https://agentwinnie.ai, https://agentwinnie.ai/privacy |
 | Redirect URL | `https://alphaa.app/api/social/callback/linkedin_pages` (the code builds it on `OAUTH_BASE_URL`) and also add the agentwinnie.ai one |
 | Use case | Page management and Page analytics |

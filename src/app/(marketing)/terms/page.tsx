@@ -127,7 +127,7 @@ Your Declaration: Before Autopilot turns on, you must accept a declaration in th
 
 Your Responsibility: You are solely responsible for all content published from your accounts, whether you published it yourself, approved it, or Agent Winnie published it on your behalf with Autopilot on, including its accuracy and its compliance with applicable law (including consumer protection, advertising, privacy and anti-spam law), the rules of each platform, the professional and advertising rules that apply to your industry, and the intellectual property and other rights of third parties.
 
-Indemnity for Published Content: In addition to Section 13, you agree to defend, indemnify and hold harmless Agent Winnie and 18355355 Canada INC, and their officers, directors, employees and agents, from and against any claims, liabilities, damages, losses, fines, penalties, costs and expenses (including reasonable legal fees) arising out of or relating to content published from your accounts through the Service, including content published automatically with Autopilot on.
+Indemnity for Published Content: In addition to Section 13, you agree to defend, indemnify and hold harmless Agent Winnie and 9629033 Canada INC, and their officers, directors, employees and agents, from and against any claims, liabilities, damages, losses, fines, penalties, costs and expenses (including reasonable legal fees) arising out of or relating to content published from your accounts through the Service, including content published automatically with Autopilot on.
 
 Limitation of Liability: To the maximum extent permitted by law, Agent Winnie's liability in connection with AI output and Autopilot is limited as set out in Section 12.`,
   },
@@ -196,7 +196,7 @@ Agent Winnie reserves the right to assume exclusive control of any matter subjec
   },
   {
     title: "14. Governing Law",
-    body: `Agent Winnie is operated by 18355355 Canada INC. These Terms shall be governed by and construed in accordance with the laws of the Province of Ontario and the federal laws of Canada applicable there, without regard to conflict of law principles. To the extent any dispute is not subject to arbitration as set forth in Section 15, you consent to the exclusive jurisdiction of the courts of the Province of Ontario, sitting in Ottawa. If you are a consumer, nothing in these Terms removes the mandatory consumer protections of the country where you live.`,
+    body: `Agent Winnie is operated by 9629033 Canada INC. These Terms shall be governed by and construed in accordance with the laws of the Province of Ontario and the federal laws of Canada applicable there, without regard to conflict of law principles. To the extent any dispute is not subject to arbitration as set forth in Section 15, you consent to the exclusive jurisdiction of the courts of the Province of Ontario, sitting in Ottawa. If you are a consumer, nothing in these Terms removes the mandatory consumer protections of the country where you live.`,
   },
   {
     title: "15. Dispute Resolution — Binding Arbitration",
@@ -228,7 +228,7 @@ Email: hi@agentwinnie.ai
 Website: https://agentwinnie.ai
 
 Mailing address:
-18355355 Canada INC (Agent Winnie)
+9629033 Canada INC (Agent Winnie)
 1000 Innovation Drive, Suite 500
 Kanata, ON K2K 3E7
 Canada`,

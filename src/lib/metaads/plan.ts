@@ -52,9 +52,9 @@ const Schema = z.object({
   special: z.enum(["NONE", "HOUSING", "EMPLOYMENT", "FINANCIAL_PRODUCTS_SERVICES"]).describe("Meta special ad category if the business advertises housing, jobs, credit, loans, insurance or other financial products; else NONE"),
   ads: z.array(z.object({
     primaryText: z.string().describe("The main text above the image, 1-3 short sentences, under 125 characters"),
-    headline: z.string().describe("Under 40 characters"),
+    headline: z.string().describe("Under 40 characters, and the offer or outcome in the first 27: Meta cuts the feed headline after about 27"),
     description: z.string().describe("Under 30 characters"),
-    imageHeadline: z.string().describe("4-5 words drawn on the image"),
+    imageHeadline: z.string().describe("4-5 words drawn on the image, no filler, no all-caps shouting"),
   })),
 })
 

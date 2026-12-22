@@ -1,7 +1,7 @@
 # WordPress.org plugin directory: ready to submit
 
 Status 2026-12-22: never submitted. Plugin 1.8.2, zip `public/downloads/alphaa-connector.zip`.
-Console: a wordpress.org account (none recorded in the repo or memory; owner creates it with a company email). Legal entity: 18355355 Canada INC.
+Console: a wordpress.org account (none recorded in the repo or memory; owner creates it with a company email). Legal entity: 9629033 Canada Inc.
 
 The slug `alphaa-connector` is internal and becomes permanent on approval. If the owner wants `agent-winnie-connector`, it must be changed BEFORE submitting, and that breaks existing installs' folder, menu slug and links. Recommended: decide first, then submit.
 
@@ -15,7 +15,7 @@ The slug `alphaa-connector` is internal and becomes permanent on approval. If th
 
 Additional information (paste):
 ```
-Agent Winnie Connector links a WordPress site to the owner's Agent Winnie account (https://agentwinnie.ai), a paid marketing service run by 18355355 Canada INC. The plugin publishes only what the owner approves (FAQ pages, posts, titles, structured data, llms.txt) and every change can be undone. Nothing is sent until the site owner clicks Connect. All external requests are listed in the readme under "External services".
+Agent Winnie Connector links a WordPress site to the owner's Agent Winnie account (https://agentwinnie.ai), a paid marketing service run by 9629033 Canada Inc. The plugin publishes only what the owner approves (FAQ pages, posts, titles, structured data, llms.txt) and every change can be undone. Nothing is sent until the site owner clicks Connect. All external requests are listed in the readme under "External services".
 ```
 
 Before uploading: in `readme.txt`, set `Contributors:` to the real wordpress.org username (it currently says "Agent Winnie", which is not a username), then rebuild: `cd wordpress && rm ../public/downloads/alphaa-connector.zip && zip -qr ../public/downloads/alphaa-connector.zip alphaa-connector`.

@@ -2,7 +2,7 @@
 
 Updated 2026-12-02 (review findings).
 
-Owner: Varun (it's his LinkedIn developer app). Company on the application: **18355355 Canada INC** (Agent Winnie), same Kanata address as the LinkedIn company Page verification. One legal name everywhere (the company changed from 9629033 on 2026-12-22).
+Owner: Varun (it's his LinkedIn developer app). Company on the application: **9629033 Canada INC** (Agent Winnie), same Kanata address as the LinkedIn company Page verification. One legal name everywhere (the 2026-11-19 Meta Data Handling answer said "18355355 Canada Inc."; see `docs/meta-app-review-submission.md` "Legal entity").
 
 The code is built and hidden: `src/lib/linkedin-ads/` (client, request builders, OAuth, promote flow), `/api/linkedin-ads/connect|callback`, Ads → "Promote a post". Nothing shows until LinkedIn grants access and `LINKEDIN_ADS=1` is set.
 
@@ -22,12 +22,12 @@ We do NOT: create ads for anyone who didn't connect their own ad account, manage
 
 ## Use-case text (paste into the application)
 
-> Agent Winnie (18355355 Canada INC) is an AI marketing assistant for small businesses. Business owners connect their own LinkedIn company Page and their own LinkedIn ad account. Agent Winnie shows them which of their published company Page posts performed best (from the Page's own post statistics) and lets them promote one as Sponsored Content in their own ad account. Every campaign is created paused with the owner's chosen daily budget and end date, inside a monthly limit the owner sets; it only goes live when the owner taps "Turn it on" in Agent Winnie, and they can pause it at any time. We use rw_ads to create the campaign group, campaign and creative for that post and to turn it on or pause it at the owner's request, r_ads to list the ad accounts the owner can manage, and r_ads_reporting to show the owner spend, clicks and results for their own campaigns in their monthly report. We do not run ads on anyone else's behalf, do not offer political or sensitive-category targeting, and do not store LinkedIn member data beyond what the owner's own campaigns need.
+> Agent Winnie (9629033 Canada INC) is an AI marketing assistant for small businesses. Business owners connect their own LinkedIn company Page and their own LinkedIn ad account. Agent Winnie shows them which of their published company Page posts performed best (from the Page's own post statistics) and lets them promote one as Sponsored Content in their own ad account. Every campaign is created paused with the owner's chosen daily budget and end date, inside a monthly limit the owner sets; it only goes live when the owner taps "Turn it on" in Agent Winnie, and they can pause it at any time. We use rw_ads to create the campaign group, campaign and creative for that post and to turn it on or pause it at the owner's request, r_ads to list the ad accounts the owner can manage, and r_ads_reporting to show the owner spend, clicks and results for their own campaigns in their monthly report. We do not run ads on anyone else's behalf, do not offer political or sensitive-category targeting, and do not store LinkedIn member data beyond what the owner's own campaigns need.
 
 ## Steps for Varun
 
 1. developer.linkedin.com → My apps → open the main Agent Winnie app (not the Pages app).
-2. Products → **Advertising API** → Request access. Fill the form with the use-case text above; company 18355355 Canada INC; website agentwinnie.ai; privacy policy agentwinnie.ai/privacy; terms agentwinnie.ai/terms.
+2. Products → **Advertising API** → Request access. Fill the form with the use-case text above; company 9629033 Canada INC; website agentwinnie.ai; privacy policy agentwinnie.ai/privacy; terms agentwinnie.ai/terms.
 3. Auth → add redirect URL `https://agentwinnie.ai/api/linkedin-ads/callback`. Confirm `r_ads`, `rw_ads`, `r_ads_reporting` appear under OAuth scopes once access is granted.
 4. While in Development tier: create a LinkedIn **test ad account** (Campaign Manager → create account; the app's admins can use it) to verify the first build. Make sure your LinkedIn member has a role on the ad account (CAMPAIGN_MANAGER or ACCOUNT_MANAGER) and is ADMINISTRATOR (or DIRECT_SPONSORED_CONTENT_POSTER) on the company Page.
 5. When granted, set on Railway (service `alphaa`): `LINKEDIN_ADS=1` (+ `LINKEDIN_ADS_CLIENT_ID` / `LINKEDIN_ADS_CLIENT_SECRET` if it's a separate app). Optional `LINKEDIN_ADS_VERSION` (default `202611`).

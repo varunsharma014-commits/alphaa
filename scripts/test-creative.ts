@@ -2,8 +2,8 @@
 // rubric maths and bar, hook swaps, the business-type picker, the playbook text, the UI view.
 // No database, no AI. Run: npx tsx scripts/test-creative.ts
 import assert from "node:assert/strict"
-import { adLineProblems, bodyProblems, headlineProblems, hookProblems, numbersFrom, withHook, wordsOf, firstLine, isBroetry, platformBodyProblems, scriptProblems, spokenNumbers } from "../src/lib/creative/checks"
-import { businessKind, EXAMPLES, HOOKS, HOOK_KEYS, hookPlaybookText, triggerKey, triggerName, VIDEO_RULES } from "../src/lib/creative/hooks"
+import { artProblems, cardProblems, ctaFitProblems, echoProblems, personalAttributeProblems, formatProblems, ownerTalkProblems, pass0Problems, headlineWords, patternProblems, adLineProblems, bodyProblems, headlineProblems, hookProblems, numbersFrom, withHook, wordsOf, firstLine, isBroetry, platformBodyProblems, scriptProblems, spokenNumbers } from "../src/lib/creative/checks"
+import { PATTERN_KEYS, PATTERNS, STOP_SCROLL_RULES, businessKind, EXAMPLES, HOOKS, HOOK_KEYS, hookPlaybookText, triggerKey, triggerName, VIDEO_RULES } from "../src/lib/creative/hooks"
 import { BAR, CRITERIA, WEIGHTS, passesBar, topChips, weighted, type CreativeReview, type Scores } from "../src/lib/creative/types"
 import { creativeView } from "../src/lib/creative/view"
 import { reviewPrompt } from "../src/lib/creative/review"
@@ -11,6 +11,7 @@ import { socialPrompt } from "../src/lib/creative/social-writer"
 import { distinctTriggers, leastUsed, pickRotated, tally } from "../src/lib/creative/rotation"
 import { bodiesText, composeTexts, defaultText, swapTexts } from "../src/lib/creative/texts"
 import { runWithRules } from "../src/lib/guardrails"
+import { patternContent } from "../src/lib/image-style/pattern"
 
 let passed = 0
 async function test(name: string, fn: () => Promise<void> | void) {
@@ -145,6 +146,37 @@ async function main() {
     assert.equal(u.chips.length, 0)
     assert.equal(creativeView(null, (id) => id), null)
   })
+  // ── Stop-scroll patterns: what to put on the picture when there is no number (2026-12-22) ──
+  await test("patterns: ten, in the playbook, never a long dash", () => {
+    assert.equal(PATTERN_KEYS.length, 10)
+    const t = hookPlaybookText("local_service", { avoidPattern: "cross_out" })
+    for (const p of PATTERNS) assert.ok(t.includes(`- ${p.key} (`), p.key)
+    assert.ok(t.includes("Never invent a number"))
+    assert.ok(t.includes("The last post used cross_out"))
+    assert.ok(!/[—–]/.test([...PATTERNS.flatMap((p) => [p.how, p.good]), ...STOP_SCROLL_RULES].join(" ")), "no long dashes in the rules")
+    assert.ok(!hookPlaybookText("local_service", { mode: "line" }).includes("STOP-SCROLL"), "body-line mode has no picture rules")
+    assert.ok(socialPrompt("Business: X", "topic", undefined, "local_service").includes("STOP-SCROLL PATTERNS"))
+  })
+  await test("patterns: extra words are checked like a headline", () => {
+    assert.deepEqual(patternProblems("cross_out", { wrong: "More followers" }, "More bookings", ctx), [])
+    assert.ok(patternProblems("cross_out", {}, "More bookings", ctx).some((x) => x.includes("needs")))
+    assert.ok(patternProblems("cross_out", { wrong: "Save 40% today" }, "Pay what it costs", ctx).some((x) => x.includes("number")), "a made-up number in the crossed-out line")
+    assert.ok(patternProblems("before_after_split", { before: "Phone tag all week long forever", after: "Booked by lunch" }, "From chasing to booked", ctx).some((x) => x.includes("at most 4")))
+    assert.ok(patternProblems("number", {}, "Stop that leak before morning", ctx).length, "number pattern needs a number")
+    assert.deepEqual(patternProblems("number", {}, "Same-day fixes from $89", ctx), [])
+    assert.ok(patternProblems("call_out", {}, "We help homeowners fix leaks", ctx).some((x) => x.includes("describes")))
+    assert.deepEqual(headlineWords("cross_out"), { min: 2, max: 5 })
+    assert.deepEqual(headlineWords("call_out"), { min: 4, max: 5 })
+    assert.deepEqual(headlineProblems("More bookings", ctx, headlineWords("cross_out")), [])
+  })
+  await test("patterns: the writer's parts become picture content", () => {
+    assert.deepEqual(patternContent("More bookings", { layout: "split_screen", direction: "", pattern: "cross_out", parts: { wrong: "More followers" } }), { headline: "More bookings", swap: { wrong: "More followers" } })
+    assert.deepEqual(patternContent("Your next customer, 6:42pm", { layout: "screen_recording", direction: "", pattern: "familiar_object", parts: { from: "Missed call" } })?.notice, { from: "Missed call" })
+    assert.ok(patternContent("From chasing to booked", { layout: "before_after", direction: "", pattern: "before_after_split", parts: { before: "Phone tag", after: "Booked by lunch" } })?.after)
+    assert.equal(patternContent("x", { layout: "big_number", direction: "", pattern: "cross_out", parts: {} }), null, "missing words: the usual picture")
+    assert.equal(patternContent("x", { layout: "big_number", direction: "" }), null, "old reviews have no pattern")
+    assert.equal(patternContent("My best customers found me on ___", { layout: "quote_card", direction: "", pattern: "fill_blank" })!.headline, "My best customers found me on")
+  })
   // ── v2: Varun's viral-hooks prompt merged in (2026-11-28) ──────────────────
   await test("triggers: his six + our two, legacy keys map over", () => {
     for (const k of ["curiosity", "loss_aversion", "contrarian", "proof", "identity", "share", "before_after", "local_proof"]) assert.ok((HOOK_KEYS as readonly string[]).includes(k), k)
@@ -236,6 +268,54 @@ async function main() {
     assert.equal(o.trigger, null)
     assert.equal(o.visual, null)
     assert.equal(o.chips.length, 3)
+  })
+  await test("Pass 0: orphan pronouns and bare verbs fail, a full line passes", () => {
+    for (const bad of ["It got done.", "One meeting changes it", "Done.", "Got it done", "This changes everything", "We fixed that"]) assert.ok(pass0Problems(bad).length, bad)
+    for (const ok of ["Approve it from your phone", "Fixed the first time", "Dry by breakfast", "One meeting, one clear plan", "Is it a leak or a burst pipe?"]) assert.deepEqual(pass0Problems(ok), [], ok)
+    const ctx = { allowed: new Set<string>(), brand: "Hartwell & Reed", businessType: "Law firm" }
+    assert.ok(patternProblems("before_after_split", { before: "Phone tag all week", after: "It got done" }, "One meeting, one clear plan", ctx).some((x) => x.includes("orphan pronoun")))
+    assert.ok(!patternProblems("their_words", {}, "I'll get to it next month", ctx).some((x) => x.includes("pronoun")), "a quote is someone's own words")
+  })
+  await test("role lock: a dentist talks to patients, not to business owners", () => {
+    assert.ok(ownerTalkProblems("More followers. More bookings", "Hair salon").length)
+    assert.ok(ownerTalkProblems("Your next customer, 6:42pm", "Dental clinic").length)
+    assert.deepEqual(ownerTalkProblems("Your cleaning is 6 months overdue", "Dental clinic"), [])
+    assert.deepEqual(ownerTalkProblems("More leads from every post", "Marketing agency"), [], "owner talk is the trade of a business that sells to owners")
+    assert.deepEqual(ownerTalkProblems("More bookings", null), [], "no type, no lock")
+    assert.ok(patternProblems("cross_out", { wrong: "More followers" }, "More bookings", { allowed: new Set<string>(), businessType: "Hair salon" }).some((x) => x.includes("business owner")))
+    const w = socialPrompt("Business: Maple Smile Dental", "Cleanings", undefined, "health_clinic", ["instagram"])
+    assert.ok(w.includes("ITS customers"), "the writer is told who reads")
+  })
+  await test("format flag: open loops only on slide 1 or an engagement post; ads and promos need a CTA", () => {
+    assert.ok(formatProblems("standalone_ad", { headline: "I skip the gym when", pattern: "fill_blank", cta: "Join today" }).some((x) => x.includes("open loop")))
+    assert.ok(formatProblems("organic_promo", { headline: "The one thing nobody tells you...", cta: "Book now" }).length)
+    assert.deepEqual(formatProblems("carousel_slide_1", { headline: "I skip the gym when", pattern: "fill_blank" }), [])
+    assert.deepEqual(formatProblems("organic_engagement", { headline: "My dentist always says ___" }), [])
+    assert.ok(formatProblems("standalone_ad", { headline: "Fixed the first time" }).some((x) => x.includes("CTA")))
+    assert.deepEqual(formatProblems("educational", { headline: "Shut the valve first" }), [])
+  })
+  await test("one image rule book: echo, personal attribute, button fit and picture guard (same as growth-ops render/creative_check.py)", () => {
+    assert.ok(echoProblems({ headline: "Posts that post themselves" }).some((p) => p.includes("twice")))
+    assert.ok(echoProblems({ headline: "Clean teeth this week", card: "A cleaning takes 30 minutes" }).some((p) => p.includes("card repeats")))
+    assert.ok(echoProblems({ headline: "Leak fixed today", wrong: "Leak tomorrow", sub: "One leak, one visit" }).some((p) => p.includes("3 lines")))
+    assert.ok(echoProblems({ headline: "Fixed the first time", sub: "See our prices", cta: "See prices" }).some((p) => p.includes("both start")))
+    assert.deepEqual(echoProblems({ headline: "Harbour Dental opens Saturdays", sub: "Harbour Dental, Main Street" }, "Harbour Dental"), [], "the brand's own name is not an echo")
+    assert.deepEqual(echoProblems({ headline: "From chasing to booked", before: "Phone tag", after: "Booked online" }), [])
+    assert.ok(personalAttributeProblems("Your cleaning is 6 months overdue").length)
+    assert.ok(personalAttributeProblems("You're behind on your skin care.").length)
+    assert.deepEqual(personalAttributeProblems("6 months since your last cleaning?"), [])
+    assert.deepEqual(personalAttributeProblems("Your table is ready by 7pm"), [])
+    assert.ok(ctaFitProblems("See sample posts", ["A month of content, written for you"]).length)
+    assert.deepEqual(ctaFitProblems("Book a cleaning", ["6 months since your last cleaning?"]), [])
+    assert.deepEqual(ctaFitProblems(null, ["anything"]), [])
+    assert.ok(artProblems("An empty hallway with green light").length)
+    assert.ok(artProblems("Product cutout on a white background").length >= 2)
+    assert.deepEqual(artProblems("A bright dental room, morning light, full frame"), [])
+    const ctx = { allowed: new Set<string>(), brand: "Harbour Dental", businessType: "Dental clinic" }
+    assert.ok(cardProblems({ headline: "Your teeth are overdue" }, ctx).length)
+    assert.deepEqual(cardProblems({ headline: "My skin cleared in weeks", pattern: "their_words" }, ctx), [], "a customer's own words may name their own skin")
+    assert.ok(cardProblems({ headline: "Saturday appointments now open", direction: "A foggy corridor" }, ctx).length)
+    assert.deepEqual(cardProblems({ headline: "Saturday appointments now open", direction: "A bright front desk, morning light" }, ctx), [])
   })
   console.log(`\n${passed} passed`)
 }
