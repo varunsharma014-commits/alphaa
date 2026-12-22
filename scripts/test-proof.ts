@@ -386,7 +386,7 @@ async function main() {
   await test("emails render (dry run): monthly recap, quiet recap, day 90 both ways", async () => {
     const { default: MonthlyRecapEmail } = await import("../src/emails/MonthlyRecapEmail")
     const { default: Day90Email } = await import("../src/emails/Day90Email")
-    const footer = { address: "9629033 Canada INC, Kanata, ON", unsubscribeUrl: "https://alphaa.app/unsubscribe?s=u_x&t=t" }
+    const footer = { address: "18355355 Canada INC, Kanata, ON", unsubscribeUrl: "https://alphaa.app/unsubscribe?s=u_x&t=t" }
     const recap = composeRecap({ start: nov.start, metrics: recapMetrics({ cur: curParts, prev: prevParts, base, replies: { now: 9, prev: 5 }, posts: { now: 6, prev: 6 } }), counts: { blog: 4, social: 12, review: 9, ai_check: 4 }, next: nextLines({ scheduled: 3, waiting: 2, nextCheckDay: "Wednesday" }) })
     const rhtml = await html(React.createElement(MonthlyRecapEmail, { firstName: "Maria", brand: "CoolAir Pro", recap, dashboardUrl: "https://alphaa.app/dashboard/reports", footer }))
     for (const want of ["Your November", "Down 2 from October", "Up 5 since day 1", "Not measured at the start", "About 13.5 hours of work in November", "What I’m changing", "Unsubscribe", "Kanata"]) assert.ok(rhtml.includes(want), `recap email is missing: ${want}`)

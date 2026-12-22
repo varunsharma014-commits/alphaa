@@ -5,7 +5,7 @@ import "@/components/marketing/v3/pages/article.css"
 
 export const metadata: Metadata = {
   title: "Impressum",
-  description: "Impressum und Anbieterkennzeichnung von Agent Winnie, betrieben von 9629033 Canada INC. / Legal notice for Agent Winnie.",
+  description: "Impressum und Anbieterkennzeichnung von Agent Winnie, betrieben von 18355355 Canada INC. / Legal notice for Agent Winnie.",
   alternates: { canonical: "/impressum" },
 }
 
@@ -20,7 +20,7 @@ export default function ImpressumPage() {
 
         <h2>Angaben gemäß § 5 DDG</h2>
         <p>
-          9629033 Canada INC. (handelnd als „Agent Winnie“)
+          18355355 Canada INC. (handelnd als „Agent Winnie“)
           <br />1000 Innovation Drive, Suite 500
           <br />Kanata, ON K2K 3E7
           <br />Kanada
@@ -33,7 +33,7 @@ export default function ImpressumPage() {
         <p>E-Mail: <a href="mailto:hi@agentwinnie.ai">hi@agentwinnie.ai</a></p>
 
         <h2>Registereintrag</h2>
-        <p>Kanadische Bundeskapitalgesellschaft, eingetragen bei Corporations Canada (Innovation, Science and Economic Development Canada), Unternehmensnummer 962903-3.</p>
+        <p>Kanadische Bundeskapitalgesellschaft, eingetragen bei Corporations Canada (Innovation, Science and Economic Development Canada), Unternehmensnummer 1835535-5.</p>
 
         <h2>Verantwortlich für den Inhalt nach § 18 Abs. 2 MStV</h2>
         <p>Varun Sharma, Anschrift wie oben.</p>
@@ -45,8 +45,8 @@ export default function ImpressumPage() {
 
         <h2 lang="en" style={{ marginTop: 0 }}>Legal notice (English)</h2>
         <p lang="en">
-          Agent Winnie is operated by 9629033 Canada INC, 1000 Innovation Drive, Suite 500, Kanata, ON K2K 3E7, Canada, a federal
-          corporation registered with Corporations Canada (corporation number 962903-3), represented by Varun Sharma, Director.
+          Agent Winnie is operated by 18355355 Canada INC, 1000 Innovation Drive, Suite 500, Kanata, ON K2K 3E7, Canada, a federal
+          corporation registered with Corporations Canada (corporation number 1835535-5), represented by Varun Sharma, Director.
           Contact: hi@agentwinnie.ai. See also our <Link href="/privacy">privacy policy</Link> and{" "}
           <Link href="/terms">terms</Link>.
         </p>
