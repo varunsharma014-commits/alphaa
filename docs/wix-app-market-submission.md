@@ -35,7 +35,7 @@ Audit rows closed by this work: X1 (dashboard page), X2 (install with no dead en
 | Field | Value |
 |---|---|
 | App name | `Alphaa` |
-| Company / developer name | `Alphaa` (legal entity: 9629033 Canada INC) |
+| Company / developer name | `Agent Winnie` (legal entity: 9629033 Canada INC) |
 | Support email | `hi@alphaa.app` |
 | Website | `https://alphaa.app` |
 | Privacy policy | `https://alphaa.app/privacy` |

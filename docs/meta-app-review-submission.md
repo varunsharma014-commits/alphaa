@@ -169,7 +169,7 @@ Record which result happened, the date and the tester, in this section.
 
 ## Legal entity: ONE name everywhere (confirmed)
 
-**9629033 Canada Inc.** operates Alphaa (Varun, 2026-12-02: "9629033 Canada inc everywhere"). Use
+**9629033 Canada Inc.** operates Agent Winnie (Varun, 2026-12-02: "9629033 Canada inc everywhere"). Use
 it in Data Handling, Business Verification answers, LinkedIn, Shopify, Wix and Google. The
 2026-11-19 Meta submission listed "18355355 Canada Inc.": correct it in Data Handling when round 1
 comes back or round 2 is filed. If the verified business on the Meta app (portfolio "GT",
@@ -410,8 +410,8 @@ Checked against the code on 2026-11-18 (`src/lib/social/`, `src/lib/metaads/`,
 anchor `#meta-data-deletion`, and sections 4, 8, 11).
 
 **Who is responsible for the Platform Data?**
-9629033 Canada INC (operating as Alphaa), 1000 Innovation Drive, Suite 500, Kanata, ON
-K2K 3E7, Canada (name and address as on the privacy page). Confirmed by Varun 2026-12-02 (the 2026-11-19 submission said 18355355 Canada Inc.; correct it there). The app is under the GT
+9629033 Canada INC (operating as Agent Winnie), 1000 Innovation Drive, Suite 500, Kanata, ON
+K2K 3E7, Canada (name and address as on the privacy page). Confirmed by Varun 2026-12-02, kept 2026-12-22 (the 2026-11-19 submission said 18355355 Canada Inc.; correct it there). The app is under the GT
 business portfolio (574311160209067): confirm how GT relates to that corporation.
 
 **Do you have data processors or service providers with access to Platform Data?** Yes:

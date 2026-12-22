@@ -1,6 +1,6 @@
 # LinkedIn Advertising API: Standard tier support ticket and screencast (DRAFT for Varun to send)
 
-Prepared 2026-12-15. Not sent. Owner: Varun. Company: 9629033 Canada Inc, product Agent Winnie. Context in `docs/linkedin-advertising-api-application.md`. Standard tier is requested through LinkedIn Developer Support, not a portal button, and only after Development tier works on a test ad account.
+Prepared 2026-12-15. Not sent. Owner: Varun. Company: 9629033 Canada INC, product Agent Winnie. Context in `docs/linkedin-advertising-api-application.md`. Standard tier is requested through LinkedIn Developer Support, not a portal button, and only after Development tier works on a test ad account.
 
 ## Before sending
 
@@ -16,7 +16,7 @@ Prepared 2026-12-15. Not sent. Owner: Varun. Company: 9629033 Canada Inc, produc
 
 > **Subject:** Advertising API, request upgrade from Development to Standard tier. Client ID: 86xpmyxap73oxg (app "Agent Winnie", app id 264295075)
 >
-> Hello. We are 9629033 Canada Inc, operating Agent Winnie, an AI marketing assistant for small businesses. Please review our app for the Standard tier of the Advertising API.
+> Hello. We are 9629033 Canada INC, operating Agent Winnie, an AI marketing assistant for small businesses. Please review our app for the Standard tier of the Advertising API.
 >
 > **Use case.** A business owner connects their own LinkedIn company Page and their own LinkedIn ad account. Agent Winnie shows which of their published Page posts performed best, using the Page's own statistics, and builds a Sponsored Content campaign for the post the owner picks. Optionally the owner adds who to reach: locations, job titles, seniority, company size, industry, and lists to exclude (their own employees, competitor companies, current customers). Every campaign and creative is created paused. Nothing spends until the owner taps "Turn it on". Daily budget is at least LinkedIn's minimum and inside the owner's monthly ad limit; the end date is the one the owner chose. The owner can pause or disconnect at any moment. On disconnect we pause running promotions, revoke the token and delete stored account data.
 >

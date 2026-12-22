@@ -4,9 +4,9 @@
 > where they disagree with this box, this box is right.
 > - **Plans:** social posting is on Pro ($599/mo) and up; ads are Growth ($999/mo). The "$499
 >   Growth plan" wording below is from 2026-11-17.
-> - **Legal entity:** use ONE name on every application. The docs use **9629033 Canada INC** (as on
->   alphaa.app/privacy). Confirmed by Varun 2026-12-02: 9629033 Canada Inc. everywhere
->   (the 2026-11-19 Meta Data Handling answer said "18355355 Canada Inc." and needs correcting there).
+> - **Legal entity:** use ONE name on every application: **9629033 Canada INC** (as on
+>   agentwinnie.ai/privacy). Agent Winnie stays on this company (owner, 2026-12-22). The
+>   2026-11-19 Meta Data Handling answer named 18355355 Canada Inc. and needs correcting there.
 > - **Meta round 1 = exactly five permissions** (`pages_show_list`, `pages_read_engagement`,
 >   `pages_manage_posts`, `instagram_basic`, `instagram_content_publish`). `business_management`
 >   and the ads permissions are round 2. The Login configuration in `META_LOGIN_CONFIG_ID` must
@@ -24,7 +24,8 @@
 >   no longer exists.
 > - **LinkedIn:** Alphaa DOES post to the owner's own profile (app "Alphaa", Share on LinkedIn);
 >   company Pages go through the second app "Alphaa Pages" (`linkedin_pages`).
->   `LINKEDIN_ORG_SCOPES` is retired and must stay unset. A rejected Community Management
+>   `LINKEDIN_ORG_SCOPES=1` is set in production: profile connect also asks for Page
+>   permissions on app 1 (see `docs/app-approvals/linkedin-pages.md`). A rejected Community Management
 >   application can't be re-reviewed: new app, business email on the company domain, Page verified
 >   by a super admin. Advertising API Standard tier is requested by support ticket.
 > - **TikTok and X are not offered** (owner decisions 2026-11-28 and 2026-11-18); their rows below
@@ -178,7 +179,7 @@ the moment its keys are on Railway; until then the dashboard says "coming soon".
 | Platform | Create the app at | Callback URL to register | Railway env vars | Approval needed before customers (not just you) can use it |
 |---|---|---|---|---|
 | Facebook + Instagram | developers.facebook.com → the Alphaa app → add "Facebook Login for Business" | `https://alphaa.app/api/social/callback/meta` | `META_APP_ID`, `META_APP_SECRET` | Business Verification + App Review for `pages_show_list`, `pages_manage_posts`, `pages_read_engagement`, `instagram_basic`, `instagram_content_publish` (round 1, exactly these five; `business_management` is round 2). Works today for people with a role on the app. Also set the deauthorize + data deletion callback URLs (`/api/webhooks/meta/deauthorize`, `/api/webhooks/meta/data-deletion`). |
-| LinkedIn | linkedin.com/developers → app "Alphaa" → Products: "Sign In with LinkedIn using OpenID Connect" + "Share on LinkedIn" (self-serve) | `https://alphaa.app/api/social/callback/linkedin` | `LINKEDIN_CLIENT_ID`, `LINKEDIN_CLIENT_SECRET` (never `LINKEDIN_ORG_SCOPES`: retired). Company Pages use the second app: callback `https://alphaa.app/api/social/callback/linkedin_pages`, `LINKEDIN_PAGES_CLIENT_ID`, `LINKEDIN_PAGES_CLIENT_SECRET` | Personal profiles: none. Company Pages: Community Management API on the Pages app (section 3 above). |
+| LinkedIn | linkedin.com/developers → app "Alphaa" → Products: "Sign In with LinkedIn using OpenID Connect" + "Share on LinkedIn" (self-serve) | `https://alphaa.app/api/social/callback/linkedin` | `LINKEDIN_CLIENT_ID`, `LINKEDIN_CLIENT_SECRET` (`LINKEDIN_ORG_SCOPES=1` adds the Page scopes to this app). Company Pages use the second app: callback `https://alphaa.app/api/social/callback/linkedin_pages`, `LINKEDIN_PAGES_CLIENT_ID`, `LINKEDIN_PAGES_CLIENT_SECRET` | Personal profiles: none. Company Pages: Community Management API on the Pages app (section 3 above). |
 | TikTok | developers.tiktok.com → app → Login Kit + Content Posting API (Direct Post), verify the domain `alphaa.app` | `https://alphaa.app/api/social/callback/tiktok` | `TIKTOK_CLIENT_KEY`, `TIKTOK_CLIENT_SECRET` (+ `TIKTOK_AUDITED=1` after the audit) | Content Posting API audit. Until then posts are private ("only me"). |
 | X | developer.x.com → project → app → User authentication: OAuth 2.0, Web App, read + write | `https://alphaa.app/api/social/callback/x` | `X_CLIENT_ID`, `X_CLIENT_SECRET` | None, but posting volume depends on the X API plan (the free tier is very limited). |
 
@@ -217,7 +218,7 @@ No new keys. The GA4 realtime check needs the `analytics.readonly` scope (founde
 ## Google Ads API: access granted 2026-11-18
 - Google dropped developer tokens: API access is now per Cloud project (Cloud Console → Google Ads API → Access levels).
 - Project alphaa-497512: Google Ads API enabled; Explorer, then **Basic** granted the same minute (15,000 production ops/day, full API incl. campaign management). Standard (unlimited) = separate application, ~10-15 business days.
-- Manager account JGJ (664-083-6362, varunsharma014@gmail.com) exists; its old API Center token (test level, company 9629033 Canada Inc / growthturbine.com) is no longer needed.
+- Manager account JGJ (664-083-6362, varunsharma014@gmail.com) exists; its old API Center token (test level, company 9629033 Canada INC / growthturbine.com) is no longer needed.
 - Since 2026-11-29 that manager account is how customers connect: Alphaa sends a manager link request to the Google Ads account ID the owner types, the owner accepts it in Google Ads, and every call uses the manager login with `login-customer-id` = the manager account (`GADS_MANAGER_CUSTOMER_ID`; `docs/ads-agency-access.md`). Not yet run end to end with a real invitation.
 - The `https://www.googleapis.com/auth/adwords` scope on the OAuth consent screen (sensitive, verification submitted 2026-11-18) is only needed for the second path, "Sign in with Google instead".
 
@@ -256,5 +257,5 @@ This is a separate Google grant from Search Console / Business Profile (drive.fi
 ## LinkedIn apps (created 2026-11-20)
 - **App 1 "Alphaa"** (id 264295075, client ID 86xpmyxap73oxg, Page "Alphaa AI Agent"): Share on LinkedIn + Sign In with LinkedIn (OpenID Connect), self-serve. Redirect `https://alphaa.app/api/social/callback/linkedin`. Railway: `LINKEDIN_CLIENT_ID` (set), `LINKEDIN_CLIENT_SECRET` (Varun pastes). Posts to the owner's personal profile.
 - **App 2 "Alphaa Pages"** (company Pages): LinkedIn requires the Community Management API to be the ONLY product on its app, so Pages use a second app → provider `linkedin_pages`, redirect `https://alphaa.app/api/social/callback/linkedin_pages`, Railway `LINKEDIN_PAGES_CLIENT_ID` / `LINKEDIN_PAGES_CLIENT_SECRET`. Development tier first (works for Page admins added to the app), then the Standard tier review (screencast of connect → approve → post on a Page).
-- `LINKEDIN_ORG_SCOPES` (old single-app path) is retired: keep it unset. The code still reads it in `src/lib/social/providers/linkedin.ts` (it would add the Page scopes to App 1, which LinkedIn does not allow); remove that branch in a later clean-up.
+- `LINKEDIN_ORG_SCOPES=1` (set in production) adds the Page scopes to App 1. Checked 2026-12-22: LinkedIn accepts them on App 1 at authorization, so keep it. App 2 (264619709) rejected every scope that day.
 - API version header for both apps: `202611` (default since 2026-12-02; "202509" was sunset). `LINKEDIN_VERSION` overrides.

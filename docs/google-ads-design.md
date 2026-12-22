@@ -361,7 +361,7 @@ First version: 2026-11-18. This version: 2026-12-16.
 8. **Users:** team members invited by the owner can now use the tool with role limits.
 9. **Access level asked for:** Standard (this version, 2026-12-16).
 10. **Name and domain:** the product is now Agent Winnie at agentwinnie.ai, run by 9629033
-    Canada Inc. OAuth still returns to the earlier domain, which forwards to agentwinnie.ai.
+    Canada INC. OAuth still returns to the earlier domain, which forwards to agentwinnie.ai.
 11. **UTM final URLs:** the campaign final URL now carries UTM tags so leads can be tied to ads.
 
 Unchanged: campaigns are built paused, only the owner turns one on, the owner pays Google

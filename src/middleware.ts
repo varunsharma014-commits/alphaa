@@ -1,6 +1,7 @@
 import { clerkMiddleware, createRouteMatcher } from "@clerk/nextjs/server"
 import { NextResponse, type NextFetchEvent, type NextRequest } from "next/server"
 import { safeNext } from "@/lib/auth-redirect"
+import { needsCanonicalHost } from "@/lib/oauth-base"
 
 const isPublicRoute = createRouteMatcher([
   "/",
@@ -78,9 +79,10 @@ const clerk = clerkMiddleware(async (auth, req) => {
   const moveHost =
     canonical && bare !== canonical && bare === "alphaa.app" && req.method === "GET" &&
     !/^\/(api|tag\.js|llms|wix|_next)(\/|$)/.test(req.nextUrl.pathname)
-  // OAuth callbacks stay registered on alphaa.app (lib/oauth-base.ts): forward them, query and all,
-  // to the canonical host where the session cookie lives. 302, not 301: browsers must not cache it.
-  if (canonical && bare === "alphaa.app" && req.method === "GET" && /^\/api\/.*callback/.test(req.nextUrl.pathname)) {
+  // OAuth callbacks stay registered on alphaa.app (lib/oauth-base.ts), and so do the store apps'
+  // App URL / Install URL (the /start routes): forward both, query and all, to the canonical host,
+  // where the session and state cookies live. 302, not 301: browsers must not cache it.
+  if (canonical && bare === "alphaa.app" && req.method === "GET" && needsCanonicalHost(req.nextUrl.pathname)) {
     return NextResponse.redirect(new URL(req.nextUrl.pathname + req.nextUrl.search, `https://${canonical}`), 302)
   }
   if (host.startsWith("www.") || moveHost) {

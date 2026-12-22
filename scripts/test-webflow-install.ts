@@ -8,6 +8,7 @@ import {
 } from "../src/lib/connector/webflow"
 import { wixErrorMessage } from "../src/lib/connector/wix"
 import { looksFriendly } from "../src/lib/errors"
+import { needsCanonicalHost } from "../src/lib/oauth-base"
 
 let passed = 0
 let failed = 0
@@ -22,6 +23,11 @@ const eq = (name: string, got: unknown, want: unknown) => ok(`${name} (got ${JSO
 const b64 = (o: unknown) => Buffer.from(typeof o === "string" ? o : JSON.stringify(o)).toString("base64url")
 
 async function main() {
+  // --- one host for the whole install (the state cookie) -------------------------------------
+  for (const p of ["webflow", "shopify", "wix", "wp"]) ok(`${p} start moves to the canonical host`, needsCanonicalHost(`/api/connect/${p}/start`))
+  ok("callbacks still move", needsCanonicalHost("/api/connect/webflow/callback") && needsCanonicalHost("/api/gads/callback"))
+  ok("webhooks and tags stay put", !needsCanonicalHost("/api/webhooks/shopify") && !needsCanonicalHost("/api/webhooks/wix") && !needsCanonicalHost("/api/tag/abc"))
+
   // --- state gate ---------------------------------------------------------------------------
   eq("no state = missing (restart at the Install URL)", checkWebflowState(null, "n1", null), { ok: false, reason: "missing" })
   eq("empty state = missing", checkWebflowState("", "n1", "u1"), { ok: false, reason: "missing" })

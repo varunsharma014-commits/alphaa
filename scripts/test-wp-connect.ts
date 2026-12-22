@@ -49,7 +49,7 @@ const v = php.match(/^ \* Version:\s+(\S+)/m)?.[1]
 eq("plugin: header, constant, Stable tag and changelog agree", [php.match(/define\('ALPHAA_VERSION', '([^']+)'\)/)?.[1], readme.match(/^Stable tag: (\S+)/m)?.[1], readme.match(/== Changelog ==\s+= (\S+) =/)?.[1]], [v, v, v])
 ok("plugin: text domain is the folder name", /Text Domain:\s+alphaa-connector\s/.test(php))
 ok("plugin: License URI in header and readme", /License URI:/.test(php) && /^License URI:/m.test(readme))
-ok("plugin: asks whose account before the confirming click", php.includes("'peek' => true") && php.includes("Continue only if this is your own Alphaa account"))
+ok("plugin: asks whose account before the confirming click", php.includes("'peek' => true") && php.includes("Continue only if this is your own Agent Winnie account"))
 ok("plugin: JSON-LD cannot close its script block", php.includes("JSON_UNESCAPED_UNICODE | JSON_HEX_TAG | JSON_HEX_AMP") && !/ld\+json.*JSON_UNESCAPED_SLASHES/.test(php))
 ok("plugin: no inline styles, no echoed script tags except JSON-LD", !/style="/.test(php) && !/<script(?! type=\\"application\/ld\+json\\")[ >]/.test(php.replace(/str_replace\('<script ', '<script async data-alphaa-tracking '/, "")))
 ok("plugin: replay guard", php.includes("alphaa_replay"))

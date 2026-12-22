@@ -91,4 +91,4 @@ Caption: "ads_read: results for campaigns Agent Winnie built."
 
 - Register the callbacks in Meta, add the test login, record the five takes, press Submit.
 - Decide the connection path shown (above).
-- Confirm the legal entity name is 9629033 Canada Inc everywhere (the Data Handling draft elsewhere says 18355355 Canada Inc.).
+- Confirm the legal entity name is 9629033 Canada Inc everywhere (the 2026-11-19 Data Handling answer said 18355355 Canada Inc.).

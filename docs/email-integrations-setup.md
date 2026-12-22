@@ -28,7 +28,7 @@ There is no Alphaa customer list any more (paste/CSV and platform → Alphaa imp
 2. Fill in:
    - App name: `Alphaa`
    - Description: `Adds a business's approved emails as draft campaigns in their own Mailchimp.`
-   - Company / organization: `9629033 Canada INC` (Alphaa), website `https://alphaa.app`
+   - Company / organization: `9629033 Canada INC` (Agent Winnie), website `https://agentwinnie.ai`
    - Redirect URI: `https://alphaa.app/api/email/connect/mailchimp/callback`
    - App logo: the orb from `brand/color/`
 3. Copy the **Client ID** and **Client Secret**.

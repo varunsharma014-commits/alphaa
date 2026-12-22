@@ -9,11 +9,11 @@ Customers in Denver now ask ChatGPT which HVAC company to call. We built a free 
 
 We can run the check live for your readers on any local business and city you choose, and send you the raw answers from each engine so you can verify them yourself.
 
-Alphaa is an AI agent from 9629033 Canada Inc. (alphaa.app). The check is at alphaa.app/start; plans are paid, from $299/month.
+Agent Winnie is an AI agent from 9629033 Canada Inc. (agentwinnie.ai). The check is at agentwinnie.ai/start; plans are paid, from $299/month.
 
 If useful, name a city and trade and I will send the results.
 
 Regards,
-Alphaa team, hi@alphaa.app
+Agent Winnie team, hi@agentwinnie.ai
 
 _Status: draft for Gmail draft (Mac); never send. Note: SEL says it replies only to pitches it wants; keep follow-ups to one._
