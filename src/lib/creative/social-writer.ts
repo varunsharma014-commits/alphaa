@@ -8,7 +8,7 @@ import { z } from "zod/v4"
 import { zodOutputFormat } from "@anthropic-ai/sdk/helpers/zod"
 import { claudeFor } from "@/lib/claude"
 import { BODY_PLATFORMS, BODY_RULES, HOOK_KEYS, PATTERN_KEYS, VISUAL_LAYOUTS, VISUAL_RULE, businessKind, hookPlaybookText, isPattern, type BodyPlatform, type BusinessKind, type HookKey, type PatternKey, type PatternParts, type Visual } from "./hooks"
-import { headlineProblems, headlineWords, hookProblems, numbersFrom, patternProblems, platformBodyProblems } from "./checks"
+import { cardProblems, headlineProblems, headlineWords, hookProblems, numbersFrom, patternProblems, personalAttributeProblems, platformBodyProblems } from "./checks"
 import { pickCreative } from "./review"
 import { distinctTriggers, leastUsed, type TriggerCounts } from "./rotation"
 import type { CreativeReview } from "./types"
@@ -121,7 +121,7 @@ export async function writeSocialCreative(facts: string, topic: string, context:
     first,
     view: (x) => ({ headline: x.o.headline, hook: x.o.hook, hookType: x.o.hookType }),
     // The shared bodies are judged once per round (sharedProblems) and block every option on them.
-    problems: (x) => [...headlineProblems(x.o.headline, ctx, headlineWords(x.o.visual.pattern)), ...patternProblems(x.o.visual.pattern, x.o.visual.parts, x.o.headline, ctx), ...hookProblems(x.o.hook, ctx), ...(bodyBad(x.bodies).length ? ["a body breaks a rule"] : [])],
+    problems: (x) => [...headlineProblems(x.o.headline, ctx, headlineWords(x.o.visual.pattern)), ...patternProblems(x.o.visual.pattern, x.o.visual.parts, x.o.headline, ctx), ...cardProblems({ headline: x.o.headline, wrong: x.o.visual.parts?.wrong, before: x.o.visual.parts?.before, after: x.o.visual.parts?.after, direction: x.o.visual.direction, pattern: x.o.visual.pattern }, ctx), ...personalAttributeProblems(x.o.hook), ...hookProblems(x.o.hook, ctx), ...(bodyBad(x.bodies).length ? ["a body breaks a rule"] : [])],
     sharedProblems: (round) => (round[0] ? bodyBad(round[0].bodies).map((p) => `Body ${p}`) : []),
     extraOf: (x) => ({ visual: x.o.visual, texts: x.bodies }),
     counts: o.counts,

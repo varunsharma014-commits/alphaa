@@ -71,6 +71,65 @@ export function ownerTalkProblems(text: string, businessType: string | null | un
   return m ? [`talks to a business owner (“${m[0]}”), not to this business's customers`] : []
 }
 
+// ── One image rule book for every brand (growth-ops playbook/images.md 0f, 2026-12-22) ──
+// The same four gates the shared renderer runs (render/creative_check.py). Change one, change the other.
+const ECHO_STOP = new Set("your you with that this from have will what when they them their there here about into over more than then each every just only also does done been were which while where want need needs make made take takes like much many most some free week weeks today month months year years since last next before after once never always still again open".split(" "))
+const stem = (w: string) => { const x = w.toLowerCase().replace(/['’]s$/, ""); for (const s of ["ing", "ed", "es", "s"]) if (x.endsWith(s) && x.length - s.length >= 4) return x.slice(0, -s.length); return x }
+const stemsOf = (text: string | null | undefined, skip: Set<string> = new Set()) => ((text ?? "").match(/[A-Za-z][A-Za-z'’]{3,}/g) ?? []).filter((w) => !ECHO_STOP.has(w.toLowerCase()) && !skip.has(w.toLowerCase())).map(stem)
+
+export type CardLines = { headline: string; wrong?: string | null; card?: string | null; sub?: string | null; cta?: string | null; before?: string | null; after?: string | null }
+/** Echo: a word said twice in one line, the card repeating the headline, or one word in three lines. Each line must add something new. */
+export function echoProblems(x: CardLines, brand?: string | null): string[] {
+  const skip = new Set(wordsOf(brand ?? "").map((w) => w.toLowerCase()))
+  const units: Record<string, string> = { "crossed-out": x.wrong ?? "", headline: x.headline, card: x.card ?? "", sub: x.sub ?? "", CTA: x.cta ?? "", "before/after": [x.before, x.after].filter(Boolean).join(" ") }
+  const S = Object.fromEntries(Object.entries(units).filter(([, v]) => v.trim()).map(([k, v]) => [k, stemsOf(v, skip)]))
+  const out: string[] = []
+  for (const [k, v] of Object.entries(S)) {
+    if (k === "before/after") continue
+    for (const w of Array.from(new Set(v.filter((y, n) => v.indexOf(y) !== n))).sort()) out.push(`echo: “${w}” twice in the ${k} line`)
+  }
+  for (const w of Array.from(new Set(S.headline ?? [])).filter((y) => (S.card ?? []).includes(y)).sort()) out.push(`echo: the card repeats “${w}” from the headline`)
+  const seen = new Map<string, string[]>()
+  for (const [k, v] of Object.entries(S)) for (const w of new Set(v)) seen.set(w, [...(seen.get(w) ?? []), k])
+  for (const [w, ks] of Array.from(seen).sort()) if (ks.length >= 3) out.push(`echo: “${w}” appears in ${ks.length} lines (${ks.join(", ")})`)
+  const sub = wordsOf(x.sub ?? "")[0]?.toLowerCase(), cta = wordsOf(x.cta ?? "")[0]?.toLowerCase()
+  if (sub && cta && sub === cta) out.push(`echo: the sub line and the CTA both start with “${wordsOf(x.cta ?? "")[0]}”`)
+  return out
+}
+
+const SENSITIVE = /\b(overdue|cleaning|teeth|tooth|dental|checkup|cavit\w+|skin|acne|wrinkles?|weight|overweight|diet|pain|ache|anxi\w+|depress\w+|stress\w*|diagnos\w+|symptoms?|pregnan\w+|debt|credit score|broke|bankrupt\w*|behind on|single|divorc\w+|lonely|aging|age)\b/i
+/** Personal attributes: a line may not tell the reader a fact about their health, body, money or private life. Ask or offer; never assert. */
+export function personalAttributeProblems(line: string | null | undefined): string[] {
+  for (const s of (line ?? "").split(/(?<=[.?!])\s+/).map((y) => y.trim()).filter(Boolean)) {
+    const m = s.match(SENSITIVE)
+    if (m && /^(your|you|you['’]re|you['’]ve)\b/i.test(s) && !s.endsWith("?")) return [`personal attribute: “${s}” tells the reader a fact about themselves (${m[0]}). Ask a question or make an offer`]
+  }
+  return []
+}
+
+/** The button follows from the copy: a word above it must set it up. */
+export function ctaFitProblems(cta: string | null | undefined, copy: (string | null | undefined)[]): string[] {
+  const c = cta?.trim()
+  if (!c) return []
+  const body = new Set(stemsOf(copy.filter(Boolean).join(" ")))
+  return stemsOf(c).some((w) => body.has(w)) ? [] : [`CTA “${c}” does not follow from the copy: no word above the button sets it up`]
+}
+
+const ART_BANNED = /\b(corridors?|hallways?|liminal|tunnels?|basements?|alley(?:way)?s?|abandoned|derelict|empty rooms?|creepy|eerie|ominous|horror|haunt\w*|fog(?:gy)?|cutouts?|isolated on|studio backdrop|scale models?|seamless backdrop|grey background|gray background|white background)\b/gi
+/** Picture guard: no liminal or empty spaces, no faint studio cutouts. Runs on every picture direction before anything is drawn. */
+export const artProblems = (direction: string | null | undefined): string[] => Array.from((direction ?? "").matchAll(ART_BANNED)).map((m) => `picture direction uses “${m[0]}”: ask for a real, well lit, full-frame scene`)
+
+/** Every image gate that reads the card as a whole. One call for the social writer, the ad builder and any new surface. */
+export function cardProblems(x: CardLines & { direction?: string | null; pattern?: PatternKey | null }, ctx: CheckCtx): string[] {
+  const quoted = x.pattern === "their_words" || x.pattern === "familiar_object" // someone's own words may say "my skin"
+  return [
+    ...echoProblems(x, ctx.brand),
+    ...(quoted ? [] : [x.headline, x.wrong, x.card, x.sub, x.before, x.after].flatMap((l) => personalAttributeProblems(l))),
+    ...ctaFitProblems(x.cta, [x.wrong, x.headline, x.card, x.sub, x.before, x.after]),
+    ...artProblems(x.direction),
+  ]
+}
+
 // ── Format flag: can this picture run alone? ─────────────────────────────────
 export const POST_FORMATS = ["standalone_ad", "organic_promo", "carousel_slide_1", "organic_engagement", "educational"] as const
 export type PostFormat = (typeof POST_FORMATS)[number]

@@ -2,7 +2,7 @@
 // rubric maths and bar, hook swaps, the business-type picker, the playbook text, the UI view.
 // No database, no AI. Run: npx tsx scripts/test-creative.ts
 import assert from "node:assert/strict"
-import { formatProblems, ownerTalkProblems, pass0Problems, headlineWords, patternProblems, adLineProblems, bodyProblems, headlineProblems, hookProblems, numbersFrom, withHook, wordsOf, firstLine, isBroetry, platformBodyProblems, scriptProblems, spokenNumbers } from "../src/lib/creative/checks"
+import { artProblems, cardProblems, ctaFitProblems, echoProblems, personalAttributeProblems, formatProblems, ownerTalkProblems, pass0Problems, headlineWords, patternProblems, adLineProblems, bodyProblems, headlineProblems, hookProblems, numbersFrom, withHook, wordsOf, firstLine, isBroetry, platformBodyProblems, scriptProblems, spokenNumbers } from "../src/lib/creative/checks"
 import { PATTERN_KEYS, PATTERNS, STOP_SCROLL_RULES, businessKind, EXAMPLES, HOOKS, HOOK_KEYS, hookPlaybookText, triggerKey, triggerName, VIDEO_RULES } from "../src/lib/creative/hooks"
 import { BAR, CRITERIA, WEIGHTS, passesBar, topChips, weighted, type CreativeReview, type Scores } from "../src/lib/creative/types"
 import { creativeView } from "../src/lib/creative/view"
@@ -293,6 +293,29 @@ async function main() {
     assert.deepEqual(formatProblems("organic_engagement", { headline: "My dentist always says ___" }), [])
     assert.ok(formatProblems("standalone_ad", { headline: "Fixed the first time" }).some((x) => x.includes("CTA")))
     assert.deepEqual(formatProblems("educational", { headline: "Shut the valve first" }), [])
+  })
+  await test("one image rule book: echo, personal attribute, button fit and picture guard (same as growth-ops render/creative_check.py)", () => {
+    assert.ok(echoProblems({ headline: "Posts that post themselves" }).some((p) => p.includes("twice")))
+    assert.ok(echoProblems({ headline: "Clean teeth this week", card: "A cleaning takes 30 minutes" }).some((p) => p.includes("card repeats")))
+    assert.ok(echoProblems({ headline: "Leak fixed today", wrong: "Leak tomorrow", sub: "One leak, one visit" }).some((p) => p.includes("3 lines")))
+    assert.ok(echoProblems({ headline: "Fixed the first time", sub: "See our prices", cta: "See prices" }).some((p) => p.includes("both start")))
+    assert.deepEqual(echoProblems({ headline: "Harbour Dental opens Saturdays", sub: "Harbour Dental, Main Street" }, "Harbour Dental"), [], "the brand's own name is not an echo")
+    assert.deepEqual(echoProblems({ headline: "From chasing to booked", before: "Phone tag", after: "Booked online" }), [])
+    assert.ok(personalAttributeProblems("Your cleaning is 6 months overdue").length)
+    assert.ok(personalAttributeProblems("You're behind on your skin care.").length)
+    assert.deepEqual(personalAttributeProblems("6 months since your last cleaning?"), [])
+    assert.deepEqual(personalAttributeProblems("Your table is ready by 7pm"), [])
+    assert.ok(ctaFitProblems("See sample posts", ["A month of content, written for you"]).length)
+    assert.deepEqual(ctaFitProblems("Book a cleaning", ["6 months since your last cleaning?"]), [])
+    assert.deepEqual(ctaFitProblems(null, ["anything"]), [])
+    assert.ok(artProblems("An empty hallway with green light").length)
+    assert.ok(artProblems("Product cutout on a white background").length >= 2)
+    assert.deepEqual(artProblems("A bright dental room, morning light, full frame"), [])
+    const ctx = { allowed: new Set<string>(), brand: "Harbour Dental", businessType: "Dental clinic" }
+    assert.ok(cardProblems({ headline: "Your teeth are overdue" }, ctx).length)
+    assert.deepEqual(cardProblems({ headline: "My skin cleared in weeks", pattern: "their_words" }, ctx), [], "a customer's own words may name their own skin")
+    assert.ok(cardProblems({ headline: "Saturday appointments now open", direction: "A foggy corridor" }, ctx).length)
+    assert.deepEqual(cardProblems({ headline: "Saturday appointments now open", direction: "A bright front desk, morning light" }, ctx), [])
   })
   console.log(`\n${passed} passed`)
 }
