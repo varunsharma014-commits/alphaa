@@ -255,7 +255,7 @@ async function rewriteRound(user: User, draftId: string, r: OriginalityResult, v
   const out = await withQuota(user, "content_piece:draft", async () => {
     const msg = await anthropic.messages.parse({
       model: MODEL,
-      max_tokens: 4000,
+      max_tokens: 8000,
       output_config: { format: zodOutputFormat(RewriteSchema) },
       messages: [{ role: "user", content: `These lines from a blog post on ${user.businessName ?? "a business"}'s website read too close to other pages. Rewrite EACH line in fresh words with the same meaning.
 Rules: no run of 6 or more words may stay the same as the original line or the page it matches; change the sentence structure, not just a few words. Keep every fact and every Markdown link exactly as written ([text](url)); add no new facts, numbers, names or claims; plain English, short sentences; no dashes as punctuation. If a line must stay word for word (a definition, a rule, a quote), put those words in quotation marks and name the source in the same sentence (for example "according to <site>").

@@ -35,6 +35,9 @@ import { isBroetry, numbersFrom, scriptProblems } from "@/lib/creative/checks"
 
 const anthropic = claudeFor("repurpose")
 const MODEL = "claude-sonnet-5-5"
+// This model thinks before it writes, and the thinking counts toward max_tokens. At 1200-1500 it could use
+// the whole cap and return no text ("no video script"), so leave plenty of room: unused tokens cost nothing.
+const MAX_TOKENS = 8000
 
 export type RepurposeKind = "social" | "linkedin" | "gbp" | "email" | "video"
 export type RepurposeItem = {
@@ -88,7 +91,7 @@ FACTS
 ${factsOf(user, voice)}`
     let text = ""
     for (let attempt = 0; attempt < 2 && !text; attempt++) {
-      const msg = await anthropic.messages.parse({ model: MODEL, max_tokens: 1200, output_config: { format: zodOutputFormat(LinkedInSchema) }, messages: [{ role: "user", content: prompt }] })
+      const msg = await anthropic.messages.parse({ model: MODEL, max_tokens: MAX_TOKENS, output_config: { effort: "medium", format: zodOutputFormat(LinkedInSchema) }, messages: [{ role: "user", content: prompt }] })
       const out = msg.parsed_output?.text?.trim() ?? ""
       const bad = numberProblems(out, allowed)
       if (out && isBroetry(out) && attempt === 0) continue
@@ -113,7 +116,7 @@ ${digest(m)}
 FACTS
 ${factsOf(user, voice)}`
     for (let attempt = 0; attempt < 2; attempt++) {
-      const msg = await anthropic.messages.parse({ model: MODEL, max_tokens: 1500, output_config: { format: zodOutputFormat(VideoSchema) }, messages: [{ role: "user", content: prompt }] })
+      const msg = await anthropic.messages.parse({ model: MODEL, max_tokens: MAX_TOKENS, output_config: { effort: "medium", format: zodOutputFormat(VideoSchema) }, messages: [{ role: "user", content: prompt }] })
       const s = msg.parsed_output
       if (!s?.scenes?.length) continue
       const all = [s.hook, s.headline, s.cta, s.onScreenCta, s.endCardLine, s.caption, ...s.scenes.flatMap((x) => [x.onScreen, x.voiceover])].join("\n")

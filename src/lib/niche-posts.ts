@@ -281,7 +281,7 @@ async function describe(items: (Raw & { id: string })[], u: Biz): Promise<NicheI
   try {
     const msg = await anthropic.messages.parse({
       model: SONNET,
-      max_tokens: 4000,
+      max_tokens: 8000,
       output_config: { format: zodOutputFormat(WriteSchema) },
       messages: [{ role: "user", content: `You help a ${u.businessType ?? "small business"}${u.city ? ` in ${u.city}` : ""} learn from posts and ads doing well in its niche.
 For each item: "about" says in your own words what it is (format and subject, at most 20 words, never quote the caption). "why" says why it gets attention. "angle" suggests the owner's own version, about their business, in the same spirit (not a copy).

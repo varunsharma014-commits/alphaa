@@ -165,7 +165,7 @@ Headings: ${comp.headings.join(" | ") || "(none)"}${comp.covers.length ? `\nIt c
 The outline must cover everything useful their page covers, from this business's side, and add what a reader still needs. Never name the competitor.` : "No competitor page: plan the most useful answer to the topic."}
 
 Rules: pick facts, pages and questions by their numbers only. Search intent: informational (learning), commercial (comparing options or providers), transactional (ready to buy/book), local (looking for a provider nearby). Plain words, no hype.`
-  const msg = await anthropic.messages.parse({ model: MODEL, max_tokens: 2500, output_config: { format: zodOutputFormat(Schema) }, messages: [{ role: "user", content: prompt }] })
+  const msg = await anthropic.messages.parse({ model: MODEL, max_tokens: 8000, output_config: { format: zodOutputFormat(Schema) }, messages: [{ role: "user", content: prompt }] })
   const o = msg.stop_reason === "refusal" ? null : msg.parsed_output
   if (!o || !o.question.trim() || !o.outline.length) throw new Error("brief: no usable plan")
   const uniq = <T,>(xs: T[]) => [...new Set(xs)]

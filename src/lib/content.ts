@@ -27,6 +27,8 @@ export type { WrittenSocial }
 const anthropic = claudeFor("blog")
 
 const SONNET = "claude-sonnet-4-6"
+// The post writer thinks first and that counts toward max_tokens: too low a cap cuts the post off.
+const POST_MAX_TOKENS = 12000
 // The blog writer (2026-11-28): Sonnet 5.5, cheaper than 4.6 per token and better at long briefs.
 const WRITER = "claude-sonnet-5-5"
 const text = (r: { content: { type: string; text?: string }[] }) => r.content.find((c) => c.type === "text")?.text?.trim() ?? ""
@@ -189,7 +191,7 @@ ${facts}`
   const mustLink = brief?.internalLinks.filter((l) => l.cluster) ?? []
   const missingMust = (md: string) => mustLink.filter((l) => !md.includes(`](${l.url}`))
 
-  const first = await anthropic.messages.create({ model: WRITER, max_tokens: brief && brief.wordTarget > 1100 ? 4500 : 3200, messages: [{ role: "user", content: prompt }] })
+  const first = await anthropic.messages.create({ model: WRITER, max_tokens: POST_MAX_TOKENS, messages: [{ role: "user", content: prompt }] })
   let post = parse(text(first))
   let bad = problemsOf(post)
   let numbers: NonNullable<WrittenPost["checks"]>["numbers"] = "ok"
@@ -203,7 +205,7 @@ ${facts}`
     ].filter(Boolean).join(" ")
     const second = await anthropic.messages.create({
       model: WRITER,
-      max_tokens: brief && brief.wordTarget > 1100 ? 4500 : 3200,
+      max_tokens: POST_MAX_TOKENS,
       messages: [{ role: "user", content: prompt }, { role: "assistant", content: text(first) }, { role: "user", content: `Rewrite the whole post with the same format. ${why} Keep everything else.` }],
     }).catch(() => null)
     if (second) {
@@ -328,7 +330,8 @@ export async function writeSocialFrom(facts: string, topic: string, context?: st
 export async function writeSocialSingle(facts: string, topic: string, context?: string): Promise<WrittenSocial> {
   const res = await anthropic.messages.create({
     model: "claude-sonnet-5-5",
-    max_tokens: 800,
+    max_tokens: 6000,
+    output_config: { effort: "medium" },
     messages: [{ role: "user", content: `Write one social media post (Facebook / Instagram / LinkedIn) for this business about: "${topic}".${context ? `\nWhy now: ${context}` : ""}
 Hook in the first line, then 2-4 short lines that give the reader something useful, then one simple call to action. Under 90 words. At most 3 hashtags at the end, only if they fit. Use only the facts below; never invent prices, numbers, awards or guarantees. Never say "best", "#1" or "leading".
 Then on a last line write "HEADLINE: " and a complete 4 or 5 word headline for the image (a full phrase, never cut off), in the same language, readable in two seconds. Name a concrete thing or pain; never a vague yes/no question.

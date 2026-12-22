@@ -198,7 +198,7 @@ const clean = (xs: string[], n: number, len = 80) => Array.from(new Set(xs.map((
 export async function readBrandBook(pdf: Buffer): Promise<BrandBook | null> {
   const msg = await anthropic.messages.parse({
     model: BOOK_MODEL,
-    max_tokens: 3000,
+    max_tokens: 8000,
     output_config: { format: zodOutputFormat(Book) },
     messages: [{ role: "user", content: [
       { type: "document", source: { type: "base64", media_type: "application/pdf", data: pdf.toString("base64") } },
