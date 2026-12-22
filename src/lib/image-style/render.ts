@@ -2,9 +2,9 @@
 // brand's palette and typeface, check the finished picture, and redraw once in another layout if it fails.
 import { toJpeg } from "@/lib/photo-type"
 import { AD_SIZES, storyOrganicBox, verticalAdBox, type AdSize, type ImageFormat, type SafeBox } from "@/lib/image-formats"
-import { lookAtFinished, checkPixels, type Verdict } from "./critique"
+import { lookAtFinished, checkPixels, type Flaw, type Verdict } from "./critique"
 import { headFace } from "./fonts"
-import { loadInter, loadLogos, newMetrics, type Content, type Ctx } from "./kit"
+import { loadInter, loadLogos, newMetrics, type Content, type Ctx, type Metrics } from "./kit"
 import { LAYOUTS } from "./layouts"
 import { FROM_WRITER, modeFor, rank, type Stats } from "./packs"
 import { paletteFor, type LayoutId, type StyleProfile } from "./profile"
@@ -41,7 +41,16 @@ export type RenderIn = {
   count?: number
   mode?: "light" | "dark" | "brand"
 }
-export type Rendered = { jpeg: Buffer; layout: LayoutId; mode: string; verdict: Verdict; retried: boolean }
+export type Rendered = { jpeg: Buffer; layout: LayoutId; mode: string; verdict: Verdict; retried: boolean; m: Metrics }
+
+/** Layout gates every picture passes: no text under 20px at 1080 wide, no text box with a void in it. */
+export const MIN_TEXT_PX = 20, MAX_BOX_SLACK = 0.12
+export function layoutFlaws(m: Metrics, k: number): Flaw[] {
+  const out: Flaw[] = []
+  if (m.minText && m.minText < MIN_TEXT_PX * k - 0.01) out.push("small_type")
+  if (m.boxSlack > MAX_BOX_SLACK) out.push("empty_half")
+  return out
+}
 
 /** The headline's number, as a big-number layout wants it ("Booked within 2 hours" -> 2 hours). */
 export function withStat(c: Content): Content {
@@ -77,10 +86,12 @@ export async function renderStyled(i: RenderIn): Promise<Rendered | null> {
     const made = await drawOne(j, layout, mode).catch((err) => { console.error("[image-style] draw", layout, err instanceof Error ? err.message : err); return null })
     if (!made) continue // didn't fit this layout: try the next without using the retry
     rendered++
-    const px = checkPixels(made.buf, made.m)
+    const gate = layoutFlaws(made.m, t.k)
+    const px0 = checkPixels(made.buf, made.m)
+    const px: Verdict = gate.length ? { ...px0, ok: false, flaws: [...px0.flaws, ...gate] } : px0
     const eye = px.ok && i.look !== false ? await lookAtFinished(made.buf, { name: i.profile.name, kind: i.profile.businessType, mood: i.profile.mood }) : null
     const verdict: Verdict = eye && !eye.ok ? eye : px
-    const out: Rendered = { jpeg: made.buf, layout, mode, verdict, retried: rendered > 1 }
+    const out: Rendered = { jpeg: made.buf, layout, mode, verdict, retried: rendered > 1, m: made.m }
     if (verdict.ok) return out
     if (!best || (best.verdict.flaws.length > verdict.flaws.length)) best = out
   }

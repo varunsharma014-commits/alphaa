@@ -8,7 +8,7 @@ import { z } from "zod/v4"
 import { zodOutputFormat } from "@anthropic-ai/sdk/helpers/zod"
 import { claudeFor } from "@/lib/claude"
 import { hookPlaybookText, type BusinessKind } from "@/lib/creative/hooks"
-import { adLineProblems, headlineProblems, type CheckCtx } from "@/lib/creative/checks"
+import { adLineProblems, formatProblems, headlineProblems, pass0Problems, type CheckCtx } from "@/lib/creative/checks"
 import { REVIEW_MODEL, reviewCandidates, type Candidate, type Reviewed } from "@/lib/creative/review"
 import { BAR, passesBar, type CreativeOption, type CreativeReview } from "@/lib/creative/types"
 import { LIMITS } from "./playbook"
@@ -47,7 +47,7 @@ export async function judgeAdCopy(i: {
   let regenerated = false
   // Code checks first: image headline options that break a rule never reach the review.
   const cleanStatic = (s: DraftStatic): DraftStatic | null => {
-    const opts = Array.from(new Set(s.imageHeadlines.map((h) => h.trim()).filter(Boolean))).filter((h) => { const bad = headlineProblems(h, i.ctx, { maxChars: 40 }).length > 0; if (bad) rejected++; return !bad })
+    const opts = Array.from(new Set(s.imageHeadlines.map((h) => h.trim()).filter(Boolean))).filter((h) => { const bad = headlineProblems(h, i.ctx, { maxChars: 40 }).length > 0 || pass0Problems(h).length > 0 || formatProblems("standalone_ad", { headline: h, cta: "set by the platform" }).length > 0; if (bad) rejected++; return !bad })
     return opts.length ? { ...s, imageHeadlines: opts } : null
   }
   const okLine = (max: number, headline: boolean) => (t: string) => { const bad = adLineProblems(t, max, i.ctx, headline).length > 0; if (bad) rejected++; return !bad }

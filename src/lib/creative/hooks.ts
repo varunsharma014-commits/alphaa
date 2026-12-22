@@ -60,14 +60,14 @@ export type PatternKey = (typeof PATTERN_KEYS)[number]
 export type PatternParts = { wrong?: string | null; from?: string | null; before?: string | null; after?: string | null }
 export const PATTERNS: { key: PatternKey; name: string; how: string; good: string }[] = [
   { key: "number", name: "A real number", how: "A number from the facts, set huge. Only when the facts hold one. Otherwise a number that claims nothing: a time, a day, a count of things in the post.", good: "Fixed by 9am Saturday" },
-  { key: "cross_out", name: "Cross-out swap", how: "What people believe, crossed out, with the truth under it. The headline is the truth (2 to 5 words); parts.wrong is the crossed-out belief (1 to 4 words).", good: "wrong: More followers / headline: More bookings" },
-  { key: "familiar_object", name: "Familiar object", how: "The line shown as a phone notification the reader has had themselves: a missed call, a text, a new review, a calendar reminder. The headline is the message; parts.from is the label on it (1 to 3 words).", good: "from: Missed call / headline: Your next customer, 6:42pm" },
+  { key: "cross_out", name: "Cross-out swap", how: "What people believe, crossed out, with the truth under it. The headline is the truth (2 to 5 words); parts.wrong is the crossed-out belief (1 to 4 words).", good: "wrong: Cheapest quote / headline: Fixed the first time" },
+  { key: "familiar_object", name: "Familiar object", how: "The line shown as a phone notification the reader has had themselves: a missed call, a text, a new review, a calendar reminder. The headline is the message; parts.from is the label on it (1 to 3 words).", good: "from: Reminder / headline: Oil change, overdue again" },
   { key: "call_out", name: "Call-out", how: "Name exactly who this is for, by role or by the moment they are in.", good: "For dentists with empty Tuesdays" },
   { key: "avoided_question", name: "The question they avoid", how: "The uncomfortable question the reader already asks in private. Never a yes/no opener.", good: "Who answers your phone Sunday" },
-  { key: "their_words", name: "Their own words", how: "Something the customer says out loud, as a quote. Never put a name on it.", good: "I'll post when it's quiet" },
-  { key: "fill_blank", name: "Fill in the blank", how: "A sentence that stops before its last word; the picture draws the blank. The headline is the sentence WITHOUT the last word.", good: "My best customers found me on" },
+  { key: "their_words", name: "Their own words", how: "Something the customer says out loud, as a quote. Never put a name on it.", good: "I'll book a cleaning next month" },
+  { key: "fill_blank", name: "Fill in the blank", how: "A sentence that stops before its last word; the picture draws the blank. The headline is the sentence WITHOUT the last word.", good: "I skip the gym when" },
   { key: "flat_contrarian", name: "Flat contrarian", how: "One calm sentence against the usual advice. No hedge, no exclamation.", good: "Stop posting every single day" },
-  { key: "before_after_split", name: "Before / after split", how: "Two halves of one picture. The headline names the change; parts.before and parts.after are the two states (1 to 4 words each).", good: "before: Phone tag all week / after: Booked by lunch" },
+  { key: "before_after_split", name: "Before / after split", how: "Two halves of one picture. The headline names the change; parts.before and parts.after are the two states (1 to 4 words each).", good: "before: Dripping all night / after: Dry by breakfast" },
   { key: "odd_object", name: "One odd object", how: "One unexpected real thing, photographed close up, with a short line. The picture direction carries it.", good: "The $4 part plumbers hide" },
 ]
 export const PATTERN_NAME = Object.fromEntries(PATTERNS.map((x) => [x.key, x.name])) as Record<PatternKey, string>
@@ -82,6 +82,8 @@ export const STOP_SCROLL_RULES = [
   "cover the logo and ask \"whose ad is this?\": if any business in the trade could run it, it is too generic. Name the trade's own moment or object.",
   "Never as the main line: a product description, the category name, \"Introducing\", \"We help\", a slogan or a pun.",
   "Use at least three different patterns across your options, and no pattern twice.",
+  "Who speaks: this business. Who reads: ITS customers (a dentist's patients, a salon's clients), never a business owner. No marketing talk on the picture: no followers, posting, reach, leads, bookings, \"your customers\", \"your business\" (unless this business sells to business owners).",
+  "Every line must make sense to a stranger with no caption: no line that starts or ends on it/this/that with nothing to point at (\"It got done.\", \"One meeting changes it\"), no bare \"Done.\"",
 ]
 
 /** Business types the examples are written for. */

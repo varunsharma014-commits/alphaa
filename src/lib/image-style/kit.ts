@@ -32,7 +32,7 @@ export type Content = {
   /** The owner's real photo, or a made one (never with people), already cleaned. */
   photo?: Buffer | null
 }
-export type Metrics = { headSize: number; bodySize: number; textShare: number; usedPhoto: boolean; empty: number }
+export type Metrics = { headSize: number; bodySize: number; textShare: number; usedPhoto: boolean; empty: number; /** The smallest text drawn, in px at this size. */ minText: number; /** The emptiest text box: the share of its height with nothing in it (0 = hugs its text). */ boxSlack: number; /** Heights of the text boxes drawn, top to bottom. */ boxes: number[] }
 export type Ctx = {
   W: number
   H: number
@@ -55,7 +55,7 @@ export type Ctx = {
   id: string
 }
 
-export const newMetrics = (): Metrics => ({ headSize: 0, bodySize: 0, textShare: 0, usedPhoto: false, empty: 0 })
+export const newMetrics = (): Metrics => ({ headSize: 0, bodySize: 0, textShare: 0, usedPhoto: false, empty: 0, minText: 0, boxSlack: 0, boxes: [] })
 let ids = 0
 export const uid = (p: string) => `${p}${++ids}`
 
@@ -124,6 +124,7 @@ export function para(ctx: Ctx, text: string, o: { x: number; y: number; w: numbe
       return pathFor(f, l, x, o.y + size * 0.92 + i * size * lead, size, o.ink, -0.03)
     }).join("")
     ctx.m.bodySize = ctx.m.bodySize ? Math.min(ctx.m.bodySize, size) : size
+    ctx.m.minText = ctx.m.minText ? Math.min(ctx.m.minText, size) : size
     return { svg, h: size * 0.92 + (lines.length - 1) * size * lead + size * 0.22, w: widest, size }
   }
   return null

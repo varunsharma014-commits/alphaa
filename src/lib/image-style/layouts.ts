@@ -145,19 +145,33 @@ const beforeAfter: LayoutDef = {
     const hd = setHead(ctx, { x, y: box.y0, w, h: 250 * k, ink: pal.ink, max: 96 })
     if (!hd) return null
     const top = hd.y + hd.h + 40 * k, bottom = above(ctx)
-    const ch = (bottom - top - 60 * k) / 2
-    const card = (y: number, fill: string, ink: string, label: string, text: string) => {
-      const l = para(ctx, label.toUpperCase(), { x: x + 44 * k, y: y + 36 * k, w: w - 88 * k, size: 34 * k, ink: mix(fill, ink, 0.75), bold: true, maxLines: 1, min: 32 })
-      const t = para(ctx, text, { x: x + 44 * k, y: y + 36 * k + (l?.h ?? 0) + 14 * k, w: w - 88 * k, size: 58 * k, ink, bold: true, maxLines: 3, min: 40 })
-      return l && t ? `<rect x="${x}" y="${y}" width="${w}" height="${ch}" rx="${26 * k}" fill="${fill}"/>${l.svg}${t.svg}` : null
+    const pad = 36 * k, gap = 60 * k
+    // Each card is as tall as its own words (never half the page with a void under a short line).
+    const card = (y: number, fill: string, ink: string, label: string, text: string, size: number) => {
+      const l = para(ctx, label.toUpperCase(), { x: x + 44 * k, y: y + pad, w: w - 88 * k, size: 34 * k, ink: mix(fill, ink, 0.75), bold: true, maxLines: 1, min: 32 })
+      const t = l ? para(ctx, text, { x: x + 44 * k, y: y + pad + l.h + 14 * k, w: w - 88 * k, size, ink, bold: true, maxLines: 3, min: 40 }) : null
+      if (!l || !t) return null
+      const h = pad + l.h + 14 * k + t.h + pad
+      return { h, slack: (h - (l.h + 14 * k + t.h) - 2 * pad) / h, svg: `<rect x="${x}" y="${y}" width="${w}" height="${h}" rx="${26 * k}" fill="${fill}"/>${l.svg}${t.svg}` }
     }
-    const a = card(top, pal.surface, pal.surfaceInk, c.before?.label ?? "Before", c.before!.text)
-    const b = card(top + ch + 60 * k, pal.ink, pal.base, c.after?.label ?? "After", c.after!.text)
-    if (!a || !b) return null
-    const mid = top + ch + 30 * k
+    const pair = (y0: number, size: number) => {
+      const a = card(y0, pal.surface, pal.surfaceInk, c.before?.label ?? "Before", c.before!.text, size)
+      if (!a) return null
+      const b = card(y0 + a.h + gap, pal.ink, pal.base, c.after?.label ?? "After", c.after!.text, size)
+      return b ? { a, b, total: a.h + gap + b.h } : null
+    }
+    // The biggest type that fits the room, then the pair sits in the middle of it.
+    let size = 0, fit: NonNullable<ReturnType<typeof pair>> | null = null
+    for (const s of [84, 76, 68, 60, 52, 46, 40]) { const p = pair(top, s * k); if (p && p.total <= bottom - top) { size = s * k; fit = p; break } }
+    if (!fit) return null
+    const y0 = top + (bottom - top - fit.total) / 2
+    const { a, b } = pair(y0, size)!
+    ctx.m.boxSlack = Math.max(a.slack, b.slack)
+    ctx.m.boxes = [a.h, b.h]
+    const mid = y0 + a.h + gap / 2
     const ar = `<circle cx="${ctx.W / 2}" cy="${mid}" r="${34 * k}" fill="${pal.base}"/><path d="M${ctx.W / 2} ${mid - 16 * k} V${mid + 14 * k} M${ctx.W / 2 - 14 * k} ${mid + 2 * k} L${ctx.W / 2} ${mid + 16 * k} L${ctx.W / 2 + 14 * k} ${mid + 2 * k}" fill="none" stroke="${pal.ink}" stroke-width="${7 * k}" stroke-linecap="round" stroke-linejoin="round"/>`
     const f = footer(ctx, { bg: pal.base })
-    return background(ctx, pal.base) + hd.svg + a + b + ar + f.svg
+    return background(ctx, pal.base) + hd.svg + a.svg + b.svg + ar + f.svg
   },
 }
 
