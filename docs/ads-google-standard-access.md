@@ -1,6 +1,6 @@
 # Google Ads API: Standard access application (DRAFT for Varun to submit)
 
-Prepared 2026-12-15. Not submitted. Applicant: Agent Winnie, run by 9629033 Canada Inc. Google Cloud project `alphaa-497512` (number 501685903093). Current access: **Basic** (15,000 operations a day). API version v26 over REST. Manager account 664-083-6362. Design document: `docs/google-ads-design.md` (attach, updated copy below).
+Prepared 2026-12-15. Not submitted. Applicant: Agent Winnie, run by 18355355 Canada INC. Google Cloud project `alphaa-497512` (number 501685903093). Current access: **Basic** (15,000 operations a day). API version v26 over REST. Manager account 664-083-6362. Design document: `docs/google-ads-design.md` (attach, updated copy below).
 
 ## Honest status before applying
 
@@ -13,7 +13,7 @@ Recommendation: apply for Standard only after the real manager link and one real
 
 ## Application text (paste)
 
-> **Who we are.** Agent Winnie is an AI marketing agent for small businesses in the United States and Canada, operated by 9629033 Canada Inc. Each customer owns their own Google Ads account and pays Google directly. We never create ad accounts, never handle billing, never resell or mark up ad spend.
+> **Who we are.** Agent Winnie is an AI marketing agent for small businesses in the United States and Canada, operated by 18355355 Canada INC. Each customer owns their own Google Ads account and pays Google directly. We never create ad accounts, never handle billing, never resell or mark up ad spend.
 >
 > **How we reach an account.** The owner types their account ID. Our manager account (664-083-6362) sends a link request, and an admin of the owner's account accepts it inside Google Ads. Customers can instead sign in with Google and grant the adwords scope. Both paths get the same features and safeguards.
 >

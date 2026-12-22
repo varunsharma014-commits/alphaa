@@ -9,33 +9,32 @@ is approved and a company Page is connected.
 ## Read first: a rejected app can't be re-reviewed
 
 LinkedIn does not re-review a Community Management API application it has rejected, and does not
-take appeals on the same app. If the app that applied (for us: "Alphaa Pages", client id
+take appeals on the same app. If the app that applied (for us: "Agent Winnie Pages", client id
 86i9jxzk9ilc4n) was rejected, the only way forward is:
 
 1. **A new developer app** with the Community Management API as its ONLY product.
-2. Created and applied for with a **business email on the company's own domain** (an @alphaa.app
-   address, not Gmail), for the legal entity on the application (9629033 Canada INC, to be
-   confirmed by the owner: see `docs/meta-app-review-submission.md` "Legal entity").
+2. Created and applied for with a **business email on the company's own domain** (an @agentwinnie.ai
+   address, not Gmail), for the legal entity on the application (18355355 Canada INC).
 3. **Page verification by a super admin** of the LinkedIn company Page the app is associated with
    (the verification link LinkedIn gives in the app's Settings; a content admin can't do it).
 4. Then put the new client id and secret in `LINKEDIN_PAGES_CLIENT_ID` /
    `LINKEDIN_PAGES_CLIENT_SECRET` on Railway and add the redirect URL
-   `https://alphaa.app/api/social/callback/linkedin_pages` on the new app.
+   `https://agentwinnie.ai/api/social/callback/linkedin_pages` on the new app.
 
-Don't resubmit the rejected app with new wording. OWNER TO CONFIRM the current state of "Alphaa
+Don't resubmit the rejected app with new wording. OWNER TO CONFIRM the current state of "Agent Winnie
 Pages" (approved for Development, pending, or rejected) before recording anything.
 
 ## Before recording
-- A test business on alphaa.app on Pro or Growth, signed in.
-- Admin access to a LinkedIn company Page you can post to (the Alphaa Page). Never a client's Page.
-- One company Page post already published from Alphaa at least a day old, so stats show real numbers.
+- A test business on agentwinnie.ai on Pro or Growth, signed in.
+- Admin access to a LinkedIn company Page you can post to (the Agent Winnie Page). Never a client's Page.
+- One company Page post already published from Agent Winnie at least a day old, so stats show real numbers.
 - LinkedIn company Page NOT connected yet in that test business (so the full consent screen shows).
 - 1920x1080, one browser window, no other tabs, no notifications, no other people's data.
 - 3 to 5 minutes, one take, on-screen captions in English (no voice-over needed).
 
 ## Test credentials (give these to LinkedIn with the video)
 
-> Test account for reviewers: https://alphaa.app/login, email `linkedin-review@alphaa.app`,
+> Test account for reviewers: https://agentwinnie.ai/login, email `linkedin-review@agentwinnie.ai`,
 > password sent in the application's private field. The account is a test business on the Pro
 > plan. Steps: sign in → left sidebar "Social Studio" → "Connect an account" → "Connect LinkedIn
 > company page".
@@ -46,8 +45,8 @@ after the review.
 
 ## Statement to show on screen and paste into the application
 
-> Alphaa does not read, store or display member comments, and shows no personal data of commenters
-> or of any other LinkedIn member. For each company Page post it published, Alphaa reads only
+> Agent Winnie does not read, store or display member comments, and shows no personal data of commenters
+> or of any other LinkedIn member. For each company Page post it published, Agent Winnie reads only
 > aggregate counts for that post (views, likes, comments, reposts, clicks) from the Page's own
 > share statistics. It never reads who liked or commented, never reads comment text, and never
 > messages or contacts members.
@@ -60,8 +59,8 @@ socialActions, comments or reactions endpoint is called anywhere.)
 Labels are the real ones (`src/components/workspace/SocialView.tsx`,
 `src/lib/agent/social-narration.ts`).
 
-1. **Intro (15 s).** alphaa.app homepage. Caption: "Alphaa is a marketing agent for small
-   businesses. Owners connect their LinkedIn company Page so Alphaa can publish the posts they
+1. **Intro (15 s).** agentwinnie.ai homepage. Caption: "Agent Winnie is a marketing agent for small
+   businesses. Owners connect their LinkedIn company Page so Agent Winnie can publish the posts they
    approve and show how each post did."
 2. **Sign in and open Social Studio (15 s).** Sign in with the test credentials. Left sidebar →
    "Social Studio". Press "Connect an account" (it reads "Manage accounts" if something is already
@@ -86,8 +85,8 @@ Labels are the real ones (`src/components/workspace/SocialView.tsx`,
    commenter personal data.
 7. **Control and disconnect (20 s).** "Manage accounts" → "Disconnect <Page name>" →
    "Disconnected. I won’t post there any more." Caption: "Tokens are encrypted, used only for this
-   Page, and deleted on disconnect." Show alphaa.app/privacy.
-8. **Close (10 s).** Caption: "Alphaa only posts what the owner approves, only to Pages they
+   Page, and deleted on disconnect." Show agentwinnie.ai/privacy.
+8. **Close (10 s).** Caption: "Agent Winnie only posts what the owner approves, only to Pages they
    administer, and only reads aggregate counts for those posts."
 
 ## What not to show
@@ -100,11 +99,11 @@ Labels are the real ones (`src/components/workspace/SocialView.tsx`,
 
 ## Wording to keep straight: personal profiles
 
-Do NOT say "Alphaa never posts to personal profiles". Alphaa does post to the owner's own LinkedIn
-profile when they connect it, through the separate app "Alphaa" (Share on LinkedIn + Sign In with
+Do NOT say "Agent Winnie never posts to personal profiles". Agent Winnie does post to the owner's own LinkedIn
+profile when they connect it, through the separate app "Agent Winnie" (Share on LinkedIn + Sign In with
 LinkedIn, `w_member_social`). The accurate sentence for THIS app's review:
 
-> Through this app (Community Management API) Alphaa posts only to company Pages the member
+> Through this app (Community Management API) Agent Winnie posts only to company Pages the member
 > administers. It never posts to a member's personal profile with these permissions, never sends
 > messages or connection requests, and never reads member data.
 
@@ -117,8 +116,6 @@ the same use case wording as the Development form: Platform, Page management + P
 - API version header: `LinkedIn-Version: 202611` (default in `src/lib/social/providers/linkedin.ts`
   since 2026-12-02; the old default "202509" was sunset. `LINKEDIN_VERSION` overrides).
 - Company Pages connect ONLY through the second app: provider `linkedin_pages`, env
-  `LINKEDIN_PAGES_CLIENT_ID` / `LINKEDIN_PAGES_CLIENT_SECRET`. **`LINKEDIN_ORG_SCOPES` must stay
-  unset**: it is the retired single-app path (it would add the Page scopes to the "Alphaa" app,
-  which LinkedIn does not allow next to other products).
+  `LINKEDIN_PAGES_CLIENT_ID` / `LINKEDIN_PAGES_CLIENT_SECRET`. `LINKEDIN_ORG_SCOPES` is set to 1 in production and only affects the profile app's (app 1) consent screen; leave it (see `docs/app-approvals/linkedin-pages.md`).
 - Stored per Page: the organization URN, name, vanity name, an encrypted access token (60 days, no
   refresh token) and its expiry; per published post: its URN, link and the aggregate counts.

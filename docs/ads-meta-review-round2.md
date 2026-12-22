@@ -1,6 +1,6 @@
 # Meta App Review, round 2: ads permissions (DRAFT for Varun to submit)
 
-Prepared 2026-12-15. Not submitted. App: Agent Winnie (App ID 29091869270477242). Legal entity: 9629033 Canada Inc. Same format as round 1 in `docs/meta-app-review.md` and `docs/meta-app-review-submission.md`; the round 1 permissions (pages_show_list, pages_read_engagement, pages_manage_posts, instagram_basic, instagram_content_publish) are not repeated here.
+Prepared 2026-12-15. Not submitted. App: Agent Winnie (App ID 29091869270477242). Legal entity: 18355355 Canada INC. Same format as round 1 in `docs/meta-app-review.md` and `docs/meta-app-review-submission.md`; the round 1 permissions (pages_show_list, pages_read_engagement, pages_manage_posts, instagram_basic, instagram_content_publish) are not repeated here.
 
 ## Before you submit
 
@@ -91,4 +91,4 @@ Caption: "ads_read: results for campaigns Agent Winnie built."
 
 - Register the callbacks in Meta, add the test login, record the five takes, press Submit.
 - Decide the connection path shown (above).
-- Confirm the legal entity name is 9629033 Canada Inc everywhere (the Data Handling draft elsewhere says 18355355 Canada Inc.).
+- Confirm the legal entity name is 18355355 Canada INC everywhere (changed from 9629033 on 2026-12-22; correct it in Data Handling when Meta next allows edits).

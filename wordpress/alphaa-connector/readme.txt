@@ -4,7 +4,7 @@ Tags: ai search, llms.txt, schema, aeo, chatgpt
 Requires at least: 5.7
 Tested up to: 7.1
 Requires PHP: 7.4
-Stable tag: 1.8.1
+Stable tag: 1.8.2
 License: GPLv2 or later
 License URI: https://www.gnu.org/licenses/gpl-2.0.html
 
@@ -43,18 +43,18 @@ The interface is in English only for now.
 
 == External services ==
 
-This plugin connects to the Agent Winnie service at https://alphaa.app, run by 18355355 Canada INC. It is needed for the plugin to work; nothing is sent until you click Connect (with a connect link from Agent Winnie, the Connect to Agent Winnie button, or a pasted connection key).
+This plugin connects to the Agent Winnie service at https://agentwinnie.ai, run by 18355355 Canada INC. It is needed for the plugin to work; nothing is sent until you click Connect (with a connect link from Agent Winnie, the Connect to Agent Winnie button, or a pasted connection key).
 
-* Connecting (https://alphaa.app/api/connect/wp/hello): when you click Connect, the plugin sends your connection key (or the connect code from the link you opened: good for 10 minutes and for one use), your site address, your site's REST API address and the plugin version, so Agent Winnie can link the site to your account. With a connect code, Agent Winnie answers with your connection key and the plugin saves it. When you open a connect link, the plugin first sends the same details once to ask which Agent Winnie account the link belongs to, and shows you that account (part of its email address and the business name) before you click Connect. Nothing is connected by that first request. If Agent Winnie answers a pasted key with a newer key for the same site, the plugin saves the newer one.
+* Connecting (https://agentwinnie.ai/api/connect/wp/hello): when you click Connect, the plugin sends your connection key (or the connect code from the link you opened: good for 10 minutes and for one use), your site address, your site's REST API address and the plugin version, so Agent Winnie can link the site to your account. With a connect code, Agent Winnie answers with your connection key and the plugin saves it. When you open a connect link, the plugin first sends the same details once to ask which Agent Winnie account the link belongs to, and shows you that account (part of its email address and the business name) before you click Connect. Nothing is connected by that first request. If Agent Winnie answers a pasted key with a newer key for the same site, the plugin saves the newer one.
 * Resetting the key: if you reset the connection key in your Agent Winnie account, Agent Winnie's servers tell this plugin (in a request signed with the old key) to remove that key from your site. Settings → Agent Winnie then shows "Connect again". Nothing is sent from your site for this.
-* Connect to Agent Winnie button (https://alphaa.app/api/connect/wp/start): your browser opens Agent Winnie with the address of this settings screen. If you are signed in to the Agent Winnie account for this website, Agent Winnie sends you straight back with a connect code. Nothing else about your site is sent.
+* Connect to Agent Winnie button (https://agentwinnie.ai/api/connect/wp/start): your browser opens Agent Winnie with the address of this settings screen. If you are signed in to the Agent Winnie account for this website, Agent Winnie sends you straight back with a connect code. Nothing else about your site is sent.
 * Changes you approve: Agent Winnie's servers call this plugin's own REST API on your site (signed with your connection key) to publish, update or undo pages, structured data, llms.txt, robots.txt rules, titles and meta descriptions. The plugin does not send your content anywhere else.
-* AI visitor count (https://alphaa.app/api/connect/visit): on by default once the site is connected (see "Visitor counting and consent"). When a visitor arrives from an AI assistant (ChatGPT, Perplexity, Claude, Gemini or Copilot), their browser sends Agent Winnie your site's ID, the assistant's name and the page path, once per browser session. No cookies are set and no other information about the visitor is included in the request.
-* Lead events (https://alphaa.app/api/tag/event): only when you set up tracking in Agent Winnie. When a visitor taps your phone number or email link, or sends a form, their browser tells Agent Winnie the kind of lead (phone, email or form), an event ID and the page address (without the query string). Agent Winnie keeps only a count per day, plus, for a lead that came from an ad, the click details below. If you added a Meta Conversions API token in Agent Winnie, the same event, the visitor's IP address and browser user agent are passed on to Meta (https://www.facebook.com/privacy/policy) and not stored. If the visitor arrived from an ad, the event also carries the ad's click ID (Google's gclid, gbraid or wbraid, Meta's fbclid or _fbc cookie) and the link's utm_source, utm_medium and utm_campaign, remembered for 90 days in a first-party cookie (alphaa_clk), so you can mark that lead as won and see what your ads earn. Visitors whose browser sends Global Privacy Control are counted but never sent to Meta, and no click ID or cookie is kept for them.
+* AI visitor count (https://agentwinnie.ai/api/connect/visit): on by default once the site is connected (see "Visitor counting and consent"). When a visitor arrives from an AI assistant (ChatGPT, Perplexity, Claude, Gemini or Copilot), their browser sends Agent Winnie your site's ID, the assistant's name and the page path, once per browser session. No cookies are set and no other information about the visitor is included in the request.
+* Lead events (https://agentwinnie.ai/api/tag/event): only when you set up tracking in Agent Winnie. When a visitor taps your phone number or email link, or sends a form, their browser tells Agent Winnie the kind of lead (phone, email or form), an event ID and the page address (without the query string). Agent Winnie keeps only a count per day, plus, for a lead that came from an ad, the click details below. If you added a Meta Conversions API token in Agent Winnie, the same event, the visitor's IP address and browser user agent are passed on to Meta (https://www.facebook.com/privacy/policy) and not stored. If the visitor arrived from an ad, the event also carries the ad's click ID (Google's gclid, gbraid or wbraid, Meta's fbclid or _fbc cookie) and the link's utm_source, utm_medium and utm_campaign, remembered for 90 days in a first-party cookie (alphaa_clk), so you can mark that lead as won and see what your ads earn. Visitors whose browser sends Global Privacy Control are counted but never sent to Meta, and no click ID or cookie is kept for them.
 * WooCommerce orders (only when Agent Winnie asks, signed with your connection key): the plugin answers with your paid orders' totals (minus refunds), currency, date and the ad click ID / UTM the order came from (saved on the order at checkout from the alphaa_clk cookie, or WooCommerce's own order attribution). Orders without an ad click are sent only as a count and a sum. No names, emails, addresses or products are sent.
 
-Agent Winnie terms of service: https://alphaa.app/terms
-Agent Winnie privacy policy: https://alphaa.app/privacy
+Agent Winnie terms of service: https://agentwinnie.ai/terms
+Agent Winnie privacy policy: https://agentwinnie.ai/privacy
 
 = Google Analytics (Google tag, gtag.js) =
 
@@ -86,6 +86,9 @@ Microsoft privacy statement: https://www.microsoft.com/privacy/privacystatement
 2. The Agent Winnie screen opens. Click Connect to Agent Winnie, or open it from Agent Winnie with Connect my site. You can also paste the connection key from your Agent Winnie agent under Settings → Agent Winnie.
 
 == Changelog ==
+
+= 1.8.2 =
+* The plugin now connects to Agent Winnie at agentwinnie.ai.
 
 = 1.8.1 =
 * New: you can reset your connection key in Agent Winnie. This site then drops the old key and Settings → Agent Winnie shows "Connect again".
@@ -120,6 +123,9 @@ Microsoft privacy statement: https://www.microsoft.com/privacy/privacystatement
 * Lead tracking: Google Analytics 4, the Meta Pixel, and phone, email and form leads, set up from Agent Winnie.
 
 == Upgrade Notice ==
+
+= 1.8.2 =
+Agent Winnie moved to agentwinnie.ai.
 
 = 1.8.1 =
 Lets you reset your connection key from Agent Winnie, and fixes two approved changes in the same second being refused.

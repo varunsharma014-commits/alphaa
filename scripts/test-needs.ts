@@ -192,7 +192,7 @@ for (const step of CONNECT_STEPS) {
   ok(`${step}: says how the owner finishes`, /Sam Lee/.test(m.lines.join(" ")))
 }
 const mSite = connectEmail({ step: "site", business: "Kanata Dental", snippet: SNIP })
-ok("site: the plugin link and the one line", mSite.text.includes("https://alphaa.app/downloads/alphaa-connector.zip") && mSite.code === SNIP && mSite.text.includes(SNIP))
+ok("site: the plugin link and the one line", mSite.text.includes("https://agentwinnie.ai/downloads/alphaa-connector.zip") && mSite.code === SNIP && mSite.text.includes(SNIP))
 ok("site: no owner name = the business finishes", mSite.lines[2].includes("Kanata Dental then finishes"))
 ok("tracking: carries the line", connectEmail({ step: "tracking", business: "B", snippet: SNIP }).code === SNIP)
 ok("search: no code, the owner's address is who gets access", (() => { const m = connectEmail({ step: "search", business: "B", ownerEmail: "o@b.example" }); return m.code === null && m.lines[1].includes("o@b.example") })())

@@ -39,7 +39,7 @@ Don't change anything on the Webflow app's settings page (scopes, redirect URI).
 | Scopes | **Sites: read** · **CMS: write** (read + write) · **Pages: write** (read + write). Add nothing else. Never Custom code. |
 | Install URL (if asked) | `https://alphaa.app/api/connect/webflow/start` (redirects straight to Webflow's authorize screen with this client_id and exactly these 5 scopes, plus a state nonce) |
 | Does your app run server-side code? | **Yes** |
-| App icon image | `brand/apps/listing/color/webflow/Alphaa multicolour orb logo.png` (900x900 PNG, 37.7 KB, opaque white background, orb logomark, no text). The file name is the alt text, as the form asks. |
+| App icon image | `brand/apps/listing/color/webflow/Agent Winnie orb logo.png` (900x900 PNG, 37.7 KB, opaque white background, orb logomark, no text). The file name is the alt text, as the form asks. |
 | App icon image alt text | `Alphaa multicolour orb logo` |
 | Pricing | **Paid** (no ongoing free tier) |
 | Marketplace visibility | **Public** |
@@ -213,7 +213,7 @@ All of these URLs were checked on 2026-11-27: they returned 200, or 307 to Webfl
 
 | Asset | Path | Spec check |
 |---|---|---|
-| Icon (form upload) | `brand/apps/listing/color/webflow/Alphaa multicolour orb logo.png` | 900x900, PNG, opaque, 37.7 KB (under 50 KB), logomark ✓ |
+| Icon (form upload) | `brand/apps/listing/color/webflow/Agent Winnie orb logo.png` | 900x900, PNG, opaque, 37.7 KB (under 50 KB), logomark ✓ |
 | Screenshots 1-4 | `brand/apps/listing/color/webflow/alphaa-webflow-{1..4}.png` | 1280x846 PNG, 62-107 KB ✓ (4 required, 5 max) |
 | Promo video (YouTube) | `brand/apps/listing/color/webflow/alphaa-webflow-listing.mp4` | 1:28, 1920x1080, 30 fps, H.264, silent, 9.6 MB ✓ (1-2 min) |
 | Promo thumbnail | `brand/apps/listing/color/webflow/alphaa-webflow-listing-poster.png` | 1280x720 |

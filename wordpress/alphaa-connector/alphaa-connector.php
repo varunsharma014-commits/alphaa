@@ -1,13 +1,13 @@
 <?php
 /**
  * Plugin Name:       Agent Winnie Connector
- * Plugin URI:        https://alphaa.app
+ * Plugin URI:        https://agentwinnie.ai
  * Description:       Lets your Agent Winnie agent publish the pages, structured data and llms.txt you approve — and undo them in one tap. Also tells you when ChatGPT, Perplexity, Claude or Gemini send you a visitor.
- * Version:           1.8.1
+ * Version:           1.8.2
  * Requires at least: 5.7
  * Requires PHP:      7.4
  * Author:            Agent Winnie
- * Author URI:        https://alphaa.app
+ * Author URI:        https://agentwinnie.ai
  * License:           GPL-2.0-or-later
  * License URI:       https://www.gnu.org/licenses/gpl-2.0.html
  * Text Domain:       alphaa-connector
@@ -15,8 +15,8 @@
 
 if (!defined('ABSPATH')) exit;
 
-define('ALPHAA_VERSION', '1.8.1');
-if (!defined('ALPHAA_API')) define('ALPHAA_API', 'https://alphaa.app');
+define('ALPHAA_VERSION', '1.8.2');
+if (!defined('ALPHAA_API')) define('ALPHAA_API', 'https://agentwinnie.ai');
 
 /* ─── Helpers ─────────────────────────────────────────────────────────── */
 

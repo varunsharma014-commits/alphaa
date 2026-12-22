@@ -167,13 +167,14 @@ Page through a portfolio (most agencies, many small businesses).
    (Page → Settings → Page access).
 Record which result happened, the date and the tester, in this section.
 
-## Legal entity: ONE name everywhere (confirmed)
+## Legal entity: ONE name everywhere
 
-**9629033 Canada Inc.** operates Alphaa (Varun, 2026-12-02: "9629033 Canada inc everywhere"). Use
-it in Data Handling, Business Verification answers, LinkedIn, Shopify, Wix and Google. The
-2026-11-19 Meta submission listed "18355355 Canada Inc.": correct it in Data Handling when round 1
-comes back or round 2 is filed. If the verified business on the Meta app (portfolio "GT",
-574311160209067) is a different legal entity, say so in the Data Handling answer.
+**18355355 Canada INC** operates Agent Winnie (since 2026-12-22; it was 9629033 from 2026-11-26).
+Use it in Data Handling, Business Verification answers, LinkedIn, Shopify, Wix and Google. Round 2
+was filed on 2026-12-22 with 9629033 in Data Handling while the live privacy page says 18355355:
+correct it when Meta allows an edit (see `docs/app-approvals/meta-round2.md`). If the verified
+business on the Meta app (portfolio "GT", 574311160209067) is another entity, confirm how it
+relates to 18355355.
 
 ## Per permission
 
@@ -410,8 +411,8 @@ Checked against the code on 2026-11-18 (`src/lib/social/`, `src/lib/metaads/`,
 anchor `#meta-data-deletion`, and sections 4, 8, 11).
 
 **Who is responsible for the Platform Data?**
-9629033 Canada INC (operating as Alphaa), 1000 Innovation Drive, Suite 500, Kanata, ON
-K2K 3E7, Canada (name and address as on the privacy page). Confirmed by Varun 2026-12-02 (the 2026-11-19 submission said 18355355 Canada Inc.; correct it there). The app is under the GT
+18355355 Canada INC (operating as Agent Winnie), 1000 Innovation Drive, Suite 500, Kanata, ON
+K2K 3E7, Canada (name and address as on the privacy page). Changed from 9629033 on 2026-12-22. The app is under the GT
 business portfolio (574311160209067): confirm how GT relates to that corporation.
 
 **Do you have data processors or service providers with access to Platform Data?** Yes:
