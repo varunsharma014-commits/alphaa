@@ -95,7 +95,7 @@ export async function POST(req: Request) {
     if (a.kind === "photo") {
       await patchAsset(user.id, a.id, { next: true })
       const im = await imageSettings(user.id)
-      const note = im.style === "photo" ? "" : " Your images are set to another style, so tap “My photos” above to use it."
+      const note = im.style === "ai" || im.style === "canva" ? " Your pictures are set to another style, so tap “Automatic” above to use it." : ""
       return reply(`Done. Your next post uses this photo.${note}`)
     }
     return reply("Brand books aren’t used on posts. I follow what they say instead.")

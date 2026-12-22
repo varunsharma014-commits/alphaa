@@ -1,22 +1,20 @@
 export const dynamic = "force-dynamic"
-export const maxDuration = 60
+// One new photo, checked, with room for a second take.
+export const maxDuration = 180
 
-// Social Studio → Preview → style swatch: re-render this post's image in the chosen card style,
-// put it on the post, and save the style for the next posts ("How your images look" = card).
+// Social Studio → Preview → "New picture": make this waiting post a different picture, in the
+// owner's own style (lib/post-images.ts), and put it on the post.
 import { apiError } from "@/lib/api-error"
 import { NextResponse } from "next/server"
 import { z } from "zod"
 import { currentUser } from "@/lib/connector/user"
 import { hasPro } from "@/lib/billing"
 import { getPost, savePost } from "@/lib/social/store"
-import { db } from "@/lib/db"
-import type { CardLayout } from "@/lib/card-layouts"
-import { CARD_STYLES, renderSocialCard } from "@/lib/social-card"
-import { pickObject } from "@/lib/card-art"
-import { ensureBrandKit } from "@/lib/brand-kit"
-import { saveImageSettings } from "@/lib/post-images"
+import { postImageFor } from "@/lib/post-images"
 
-const body = z.object({ id: z.string().min(5).max(40), style: z.enum(CARD_STYLES) })
+const body = z.object({ id: z.string().min(5).max(40) })
+const went = (status: string) => status === "published" || status === "partial" || status === "publishing"
+const gone = () => NextResponse.json({ error: "It already went out, so its picture can’t change." }, { status: 409 })
 
 export async function POST(req: Request) {
   const user = await currentUser()
@@ -26,16 +24,15 @@ export async function POST(req: Request) {
   try { input = body.parse(await req.json()) } catch { return NextResponse.json({ error: "That doesn’t look right." }, { status: 400 }) }
   const p = await getPost(user.id, input.id)
   if (!p) return NextResponse.json({ error: "That post isn’t here any more." }, { status: 404 })
-  if (p.status === "published" || p.status === "partial" || p.status === "publishing") return NextResponse.json({ error: "It already went out, so its picture can’t change." }, { status: 409 })
-  const headline = (p.title?.trim() || p.text.split(/\n+/)[0] || "").split(/\s+/).slice(0, 6).join(" ")
-  const brand = await ensureBrandKit(user.id).catch(() => null)
-  // New colours, same arrangement as the picture it replaces.
-  const old = p.imageId ? await db.mockActivity.findFirst({ where: { id: p.imageId, userId: user.id, type: "post_image" }, select: { metadata: true } }) : null
-  const r = (old?.metadata as { recipe?: { src?: string; layout?: CardLayout } } | null)?.recipe
-  const card = await renderSocialCard(user.id, { layout: r?.src === "card" ? r.layout ?? "classic" : undefined, headline, businessName: user.businessName, brand, style: input.style, object: pickObject(p.creative?.picked.visual?.object, headline, p.creative?.picked.visual?.direction, p.text) })
-  if (!card) return NextResponse.json({ error: "I couldn’t draw that headline. Try another style." }, { status: 422 })
-  p.imageId = card.id
-  await savePost(user.id, p)
-  await saveImageSettings(user.id, { style: "card", cardStyle: input.style })
-  return NextResponse.json({ ok: true, image: card.url })
+  if (went(p.status)) return gone()
+  const headline = (p.title?.trim() || p.text.split(/\n+/)[0] || "").split(/\s+/).slice(0, 12).join(" ")
+  const pic = await postImageFor(user.id, { headline, topic: p.text.slice(0, 600) || headline, visual: p.creative?.picked.visual }).catch(() => null)
+  if (!pic) return NextResponse.json({ error: "I couldn’t make a new picture just now. Try again in a minute." }, { status: 422 })
+  // That took a while: read the post again, so an edit or a publish in between is kept.
+  const now = await getPost(user.id, input.id)
+  if (!now) return NextResponse.json({ error: "That post isn’t here any more." }, { status: 404 })
+  if (went(now.status)) return gone()
+  now.imageId = pic.id
+  await savePost(user.id, now)
+  return NextResponse.json({ ok: true, image: pic.url })
 }

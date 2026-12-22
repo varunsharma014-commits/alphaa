@@ -1,20 +1,21 @@
-// The cover image for a blog post, in the style the owner picked in "How your images look"
-// (lib/post-images.ts settings `images.style`), at blog-cover size 1200×630 (what WordPress,
-// Webflow, Shopify, Wix and link previews expect):
-//   card   (default) a wide text card: their colours + the post title + logo, never a photo
-//   photo  one of their own photos (Google listing, website, uploads, brand library) + title
-//   ai     an AI-made scene, ONLY when the owner opted in (style "ai"), labelled as AI-made
+// The cover image for a blog post, at blog-cover size 1200×630 (what WordPress, Webflow, Shopify,
+// Wix and link previews expect), in the owner's style (lib/post-images.ts settings `images.style`):
+//   card   (default, "Automatic") one of their own photos that fits; if none does, an AI-made one
+//   photo  only their own photos (Google listing, website, uploads, brand library)
+//   ai     only AI-made photos, labelled as AI-made in the alt text
 //   canva  their Canva brand template, filled with the title, centred on a wide canvas
-// Replaced generatePostImage() on 2026-11-28, which made an OpenAI photo for every post and
-// every customer whatever they had chosen. The alt text says what the picture shows and what
-// the post is about, not just the title again. Anything that fails falls back to the text card.
+// A few words sit on the photo only where there's clean space. The alt text says what the picture
+// is and what the post is about. Agent Winnie's own site always gets the drawn house card, and any
+// site gets the text card when no photo works out.
 import { Resvg } from "@resvg/resvg-js"
 import jpeg from "jpeg-js"
 import { db } from "@/lib/db"
 import { ensureBrandKit, type BrandKit } from "@/lib/brand-kit"
-import { imageSettings, storePostImage, aiScene, type ImageStyle } from "@/lib/post-images"
-import { normalizePhoto, renderPhotoCard } from "@/lib/photo-render"
-import { nextPhoto, refreshPhotos } from "@/lib/brand-photos"
+import { imageSettings, storePostImage, aiPhoto, ownPhoto, type ImageStyle } from "@/lib/post-images"
+import { normalizePhoto } from "@/lib/photo-render"
+import { fontFor, renderPhotoPost, type Spot } from "@/lib/photo-type"
+import { safeWords } from "@/lib/post-photo"
+import { nextPhoto } from "@/lib/brand-photos"
 import { CARD_STYLES, cardPalette, covered, houseTone, isHouse, loadFonts, logoData, pathFor, textWidth, wrap, type CardStyle } from "@/lib/social-card"
 
 export const COVER_W = 1200
@@ -37,8 +38,8 @@ export function describeCover(kind: ImageStyle, o: { headline: string; topic: st
   const who = o.businessName?.trim() || "the business"
   const about = clean(o.topic).replace(/[?.!]+$/, "")
   const alt =
-    kind === "photo" ? `Photo from ${who}, with the headline “${o.headline}”, for a post about ${about.toLowerCase()}`
-      : kind === "ai" ? `AI-made picture illustrating ${about.toLowerCase()}, with the headline “${o.headline}”`
+    kind === "photo" ? `Photo from ${who} for a post about ${about}`
+      : kind === "ai" ? `AI-made picture for a post about ${about}`
         : kind === "canva" ? `${who} branded graphic with the headline “${o.headline}”`
           : `Text graphic in ${who}’s brand colours with the headline “${o.headline}”`
   return alt.length <= 120 ? alt : `${alt.slice(0, 117).replace(/\s+\S*$/, "")}…`
@@ -122,7 +123,6 @@ export async function blogCoverFor(userId: string, input: { title: string; topic
   const topic = input.topic?.trim() || input.title
   const altFor = (kind: ImageStyle) => describeCover(kind, { headline, topic, businessName: user?.businessName ?? null })
   const house = isHouse(user?.websiteUrl)
-  const dims = { w: COVER_W, h: COVER_H }
 
   try {
     // Agent Winnie's own site never gets photos or AI pictures (brand rule): always the house card.
@@ -133,17 +133,22 @@ export async function blogCoverFor(userId: string, input: { title: string; topic
       const norm = await normalizePhoto(design, 1600)
       if (norm) return { ...(await storePostImage(userId, fitWide(norm.jpeg, brand?.primary ?? "#111111"), altFor("canva"), "blog_cover_canva")), alt: altFor("canva"), kind: "canva" }
     }
-    if (!house && s.style === "photo") {
-      await refreshPhotos(userId).catch(() => null)
-      const p = await nextPhoto(userId, topic)
-      const img = p ? await renderPhotoCard({ photo: p.bytes, headline, businessName: user?.businessName ?? null, brand, dims }) : null
-      if (img) return { ...(await storePostImage(userId, img, altFor("photo"), "blog_cover_photo")), alt: altFor("photo"), kind: "photo" }
+    const cover = async (kind: "photo" | "ai", raw: Buffer, words: string, spot: Spot | null): Promise<BlogCover | null> => {
+      const clean = await normalizePhoto(raw, 1920)
+      if (!clean) return null
+      const made = await renderPhotoPost({ photo: clean.jpeg, px: { w: clean.w, h: clean.h }, words, font: fontFor(user?.businessType ?? null), spot, dims: { w: COVER_W, h: COVER_H } })
+      return { ...(await storePostImage(userId, made.jpeg, altFor(kind), `blog_cover_${kind}`)), alt: altFor(kind), kind }
     }
-    // AI pictures only when the owner chose them (aiScene counts the image quota and needs the key).
-    if (!house && s.style === "ai") {
-      const scene = await aiScene({ topic, businessType: user?.businessType ?? null, city: user?.city ?? null, size: "wide" })
-      const img = scene ? await renderPhotoCard({ photo: scene, headline, businessName: user?.businessName ?? null, brand, dims }) : null
-      if (img) return { ...(await storePostImage(userId, img, altFor("ai"), "blog_cover_ai")), alt: altFor("ai"), kind: "ai" }
+    if (!house && s.style !== "ai") {
+      const own = await ownPhoto(userId, headline, topic, s.style === "photo")
+      const made = own ? await cover("photo", own.bytes, safeWords(headline, headline), own.spot) : null
+      if (made) return made
+    }
+    // aiPhoto counts the picture quota and needs the key.
+    if (!house && s.style !== "photo") {
+      const t = await aiPhoto(userId, user, { headline, topic, shape: "wide" })
+      const made = t ? await cover("ai", t.photo, t.words, t.spot) : null
+      if (made) return made
     }
   } catch (err) {
     console.error("[blog-cover]", s.style, err instanceof Error ? err.message : err)

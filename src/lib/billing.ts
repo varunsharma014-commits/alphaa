@@ -87,7 +87,7 @@ export function isComped(email: string | null | undefined): boolean {
 }
 
 /**
- * Pro and up (plans set 2026-11-26): everything except ads. Social media (connect, branded images,
+ * Pro and up (plans set 2026-11-26): everything except ads. Social media (connect, post pictures,
  * Canva, posting), Google Business Profile posts, review replies and review requests, email to
  * past customers, lead tracking, more posts, up to 3 locations, auto-approve. Starter is AI
  * search (AEO) only. "fullservice" is retired from sale (no subscribers) but still reads as

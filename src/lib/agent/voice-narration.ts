@@ -15,7 +15,7 @@ export function brandMessages(b: BrandKit | null | undefined, sample: string | n
   const colors = Array.from(new Set([...(b.primary ? [b.primary] : []), ...b.colors])).slice(0, 4)
   return [agent([
     { kind: "text", text: "Every post will look like it came from you.", big: true },
-    { kind: "text", text: `${b.logo ? "I found your logo" : "I didn’t find a logo"}${b.primary ? ` and your main colour, ${b.primary}` : ""}${b.font ? `. Your site uses the ${b.font} font` : ""}. Every social image I make carries them, with a headline people get in two seconds.` },
+    { kind: "text", text: `${b.logo ? "I found your logo" : "I didn’t find a logo"}${b.primary ? ` and your main colour, ${b.primary}` : ""}${b.font ? `. Your site uses the ${b.font} font` : ""}. Your photos do the talking on social posts. When a post has no photo, your words go big on your colour, like this.` },
     ...(sample ? [{ kind: "doc", title: "How your social images will look", meta: b.source === "owner" ? "your choices" : "from your website", image: sample, square: true, text: "" } as const] : []),
     { kind: "text", text: "Main colour" },
     { kind: "chips", items: [

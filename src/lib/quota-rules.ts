@@ -16,7 +16,7 @@ export const QUOTA_KINDS = [
   "ai_cost_usd", // Anthropic tokens × list price + web searches (lib/ai-prices.ts), metered per call
   "search", // web searches: Claude's web_search tool (auto-counted) + Google / YouTube results pages (DataForSEO)
   "data_usd", // paid data calls (DataForSEO: search results, ads, ratings), counted at each task's real cost
-  "image_gen", // OpenAI-made pictures (AI image style, blog images)
+  "image_gen", // AI-made photos: posts and blog covers with no photo of the owner's that fits
   "scan", // full visibility scans of a brand (dashboard + the weekly re-scan)
   "engine_check", // one question put to one AI assistant (ChatGPT / Gemini / Perplexity / Claude check)
   "sandbox_question", // live questions in the AI sandbox / chat
@@ -47,7 +47,7 @@ const STARTER: Record<QuotaKind, Limits> = {
   ai_cost_usd: { day: 1, month: 10 },
   search: { day: 20, month: 120 },
   data_usd: { day: 0.5, month: 1 },
-  image_gen: { day: 3, month: 8 },
+  image_gen: { day: 5, month: 15 },
   scan: { day: 3, month: 15 },
   engine_check: { day: 150, month: 1000 },
   sandbox_question: { day: 20 },
@@ -70,7 +70,7 @@ const PRO: Record<QuotaKind, Limits> = {
   ai_cost_usd: { day: 4, month: 40 },
   search: { day: 60, month: 400 },
   data_usd: { day: 2, month: 8 },
-  image_gen: { day: 6, month: 40 },
+  image_gen: { day: 10, month: 60 },
   scan: { day: 5, month: 30 },
   engine_check: { day: 320, month: 2500 },
   sandbox_question: { day: 50 },
@@ -94,7 +94,7 @@ const GROWTH: Record<QuotaKind, Limits> = {
   ai_cost_usd: { day: 8, month: 80 },
   search: { day: 100, month: 600 },
   data_usd: { day: 3, month: 15 },
-  image_gen: { day: 8, month: 60 },
+  image_gen: { day: 14, month: 90 },
   ad_plan: { month: 4 },
   ad_change: { day: 30 }, // per ad account in the allowance (quotas.ts multiplies)
   team_seat: { month: 5 },

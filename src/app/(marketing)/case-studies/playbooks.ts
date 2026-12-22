@@ -136,7 +136,7 @@ export const playbooks: Playbook[] = [
     care: "No weight-loss or health promises (\"lose 10 pounds\") in any post or page; the agent writes about classes, schedules and the experience instead.",
     owner: [...OWNER_BASE, "Copies each finished social post with one tap and shares it on Instagram or Facebook (posting straight to the accounts turns on as Meta approves Agent Winnie)."],
     timeline: [
-      { when: "Week 1", items: ["Asks the four AIs the questions new members ask and lists who they name", "Learns the studio's voice from its website and replies, and its colours and logo for post images", "Drafts the first 3 social posts and the first-class page"] },
+      { when: "Week 1", items: ["Asks the four AIs the questions new members ask and lists who they name", "Learns the studio's voice from its website and replies, and its own photos for posts", "Drafts the first 3 social posts and the first-class page"] },
       { when: "Month 1", items: ["Turns the class schedule and intro offer into readable text on the site", "3 social posts and 2 Google posts a week, each ready in one tap", "Writes a monthly email to past members who said yes to hearing from the studio"] },
       { when: "Month 3", items: ["Adds pages for each class type people ask AI about", "Plans posts around what got the most likes in the first two months", "Shows which AI answers now include the studio"] },
     ],

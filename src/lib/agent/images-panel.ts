@@ -1,9 +1,10 @@
-// "How your images look", inside the "Your brand & voice" thread: three (or four) ways a social
-// image can look, a sample of each, and the owner's photo library. One tap to switch.
+// "How your images look", inside the "Your brand & voice" thread: where the photo on
+// each post comes from (their own first, AI-made, or a Canva template), a sample of each, and the
+// owner's photo library. One tap to switch.
 // Server only (reads the library and settings). Ops go to /api/agent/voice ("img-*").
 import { agent, type Block, type Chip, type Message } from "@/lib/agent/types"
 import { imageUrl } from "@/lib/images"
-import { aiImagesAvailable, imageSettings, saveImageSettings, styleSample, type ImageStyle } from "@/lib/post-images"
+import { aiImagesAvailable, DEFAULT_SIZE, imageSettings, saveImageSettings, styleSample, type ImageStyle } from "@/lib/post-images"
 import { listPhotos, MAX_PHOTOS, type BrandPhoto } from "@/lib/brand-photos"
 import { canvaConfigured } from "@/lib/canva/client"
 import { getCanvaAccount } from "@/lib/canva/store"
@@ -25,34 +26,35 @@ export function addPhotosChip(label = "Add my photos"): Chip {
   } } }
 }
 
-const NAME: Record<ImageStyle, string> = { card: "Drawn card", photo: "My photos", ai: "AI-made picture", canva: "My Canva template" }
+const NAME: Record<ImageStyle, string> = { card: "Automatic", photo: "Only my photos", ai: "Only AI-made photos", canva: "My Canva template" }
 
 export async function imagesMessages(userId: string, opts: { growth?: boolean } = {}): Promise<Message[]> {
   const [s, photos, canva, lib] = await Promise.all([imageSettings(userId), listPhotos(userId), canvaConfigured() ? getCanvaAccount(userId) : Promise.resolve(null), listAssets(userId).catch(() => [])])
   const libPhotos = lib.filter((a) => a.kind === "photo" && a.status === "ok").length
   const style = s.style
   const canvaReady = !!(canva && s.canvaTemplate)
-  // Samples: the card always; a photo one when there are photos; AI and Canva once made.
-  const [card, photo] = await Promise.all([styleSample(userId, "card"), photos.length || libPhotos ? styleSample(userId, "photo").catch(() => null) : Promise.resolve(null)])
+  // Samples: automatic always; a photo one when there are photos; AI and Canva once made.
+  const photo = photos.length || libPhotos ? await styleSample(userId, "photo").catch(() => null) : null
+  const card = photo ?? (await styleSample(userId, "card").catch(() => null))
   const ai = s.samples?.ai ?? null
   const canvaSample = canvaReady ? s.samples?.canva ?? null : null
-  const tall = (s.size ?? "square") === "portrait"
+  const tall = (s.size ?? DEFAULT_SIZE) === "portrait"
 
   const blocks: Block[] = [
-    { kind: "text", text: "Your brand on every picture" },
-    { kind: "text", text: `Every social post gets a picture with a short headline and your logo. ${style === "card" ? "Right now it’s your colour, the headline and a drawing of what the post is about." : style === "photo" ? "Right now I use your own photos, a different one each time." : style === "ai" ? "Right now I make a picture with AI for each post." : "Right now I fill your Canva template."} Pick what fits you.` },
+    { kind: "text", text: "A great photo on every post" },
+    { kind: "text", text: `Big, simple photos, with a few words only when they help. ${style === "card" ? "Right now I use your own photos first. When none fits the post, I make one with AI." : style === "photo" ? "Right now I use only your own photos, a different one each time." : style === "ai" ? "Right now I make a new photo with AI for each post." : "Right now I fill your Canva template."} Pick what fits you.` },
   ]
-  const sample = (st: ImageStyle, id: string | null, meta: string, text: string) => blocks.push({ kind: "doc", title: NAME[st], meta: style === st ? `using this · ${meta}` : meta, text, ...(id ? { image: imageUrl(id), square: st === "card" || !tall } : {}) })
-  sample("card", card, "your colour and logo", "A simple drawing shows the point, so people get it before they read. Always works.")
+  const sample = (st: ImageStyle, id: string | null, meta: string, text: string) => blocks.push({ kind: "doc", title: NAME[st], meta: style === st ? `using this · ${meta}` : meta, text, ...(id ? { image: imageUrl(id), square: !tall } : {}) })
+  sample("card", card, "your photos first", "Your real photo when one fits. If not, I make one with AI, and it never pretends to be your work, your team or your place.")
   sample("photo", photo, photos.length + libPhotos ? `${photos.length + libPhotos} of your photos` : "no photos yet", photos.length + libPhotos ? "Your real work, your real place. People stop for real photos." : "Add a few photos, or connect your Google listing, and I’ll use them.")
-  if (aiImagesAvailable()) sample("ai", ai, "AI-made picture", "A picture made by AI for each topic. It never shows people, faces, text or logos. Use it when you don’t have photos.")
+  if (aiImagesAvailable()) sample("ai", ai, "made for each post", "One close-up photo made by AI for each topic. No people, no logos, and it never pretends to be your own work.")
   if (canvaReady) sample("canva", canvaSample, s.canvaTemplate!.title, "Your own Canva brand template, filled with each post’s headline.")
 
   const chips: Chip[] = [op({ op: "img-style", value: "card" }, NAME.card, style === "card"), op({ op: "img-style", value: "photo" }, NAME.photo, style === "photo")]
   if (aiImagesAvailable()) chips.push(op({ op: "img-style", value: "ai" }, NAME.ai, style === "ai"))
   if (canvaReady) chips.push(op({ op: "img-style", value: "canva" }, NAME.canva, style === "canva"))
   blocks.push({ kind: "chips", items: chips })
-  if (style === "photo" || style === "ai") {
+  if (style !== "canva") {
     blocks.push({ kind: "text", text: "Shape" })
     blocks.push({ kind: "chips", items: [op({ op: "img-size", value: "square" }, "Square", !tall), op({ op: "img-size", value: "portrait" }, "Tall (fills more of the feed)", tall)] })
   }
@@ -71,7 +73,7 @@ function photosMessage(photos: BrandPhoto[]): Message {
   const by = (src: BrandPhoto["source"]) => photos.filter((p) => p.source === src).length
   const parts = [by("google") && `${by("google")} from your Google listing`, by("website") && `${by("website")} from your website`, by("upload") && `${by("upload")} you added`, by("canva") && `${by("canva")} from your Canva`].filter(Boolean) as string[]
   const blocks: Block[] = [
-    { kind: "text", text: photos.length ? `Your photos: ${photos.length}${parts.length ? ` (${parts.join(", ")})` : ""}. I use the one used least, so posts don’t repeat.` : "Add a few of your own photos and I’ll use them on your posts. I also look on your Google listing and your website." },
+    { kind: "text", text: photos.length ? `Your photos: ${photos.length}${parts.length ? ` (${parts.join(", ")})` : ""}. I pick one that fits the post, and rest it for 3 weeks after.` : "Add a few of your own photos and I’ll use them on your posts. I also look on your Google listing and your website." },
   ]
   // The newest few, each removable.
   for (const p of [...photos].reverse().slice(0, 4)) {

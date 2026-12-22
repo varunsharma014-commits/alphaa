@@ -10,11 +10,15 @@ import { db } from "@/lib/db"
 import { ensureBrandKit } from "@/lib/brand-kit"
 import { CARD_STYLES, isHouse, renderCardJpeg, renderSocialCard, type CardRecipe, type CardStyle } from "@/lib/social-card"
 import { renderPhotoCard } from "@/lib/photo-render"
+import { renderPhotoPost, renderWordsPost, type PostFont, type Spot } from "@/lib/photo-type"
 import { IMAGE_FORMATS, type ImageFormat } from "@/lib/image-formats"
 import { IMAGE_SOURCE } from "@/lib/post-images"
 
-export type PhotoRecipe = { v: 1; src: "photo"; headline: string; sourceId: string; /** Missing on older images: poster. */ layout?: CardLayout }
-type Meta = { b64?: string; mime?: string; alt?: string; kind?: string; format?: ImageFormat; recipe?: CardRecipe | PhotoRecipe; variants?: Partial<Record<ImageFormat, string>>; variantOf?: string; houseRedraw?: string }
+export type PhotoRecipe = { v: 1; src: "photo"; headline: string; sourceId: string; /** The older look (lib/photo-render.ts renderPhotoCard); missing on the oldest: poster. */ layout?: CardLayout; /** Set since Dec 2026: words set straight on the photo (lib/photo-type.ts). */ font?: PostFont; words?: string; spot?: Spot | null; ink?: string | null }
+/** Words alone on the brand's colour. */
+export type WordsRecipe = { v: 1; src: "words"; words: string; font: PostFont; bg: string }
+type Recipe = CardRecipe | PhotoRecipe | WordsRecipe
+type Meta = { b64?: string; mime?: string; alt?: string; kind?: string; format?: ImageFormat; recipe?: Recipe; variants?: Partial<Record<ImageFormat, string>>; variantOf?: string; houseRedraw?: string }
 
 export type Variant = { id: string; bytes: Buffer; format: ImageFormat; drawn: boolean }
 
@@ -106,7 +110,7 @@ async function make(userId: string, imageId: string, format: ImageFormat): Promi
   const m = (row?.metadata ?? null) as Meta | null
   if (!row || !m?.b64) return null
   const own: Variant = { id: row.id, bytes: Buffer.from(m.b64, "base64"), format: m.format ?? "square", drawn: false }
-  const recipe: CardRecipe | PhotoRecipe | null = m.recipe ?? (await legacyRecipe(userId, m))
+  const recipe: Recipe | null = m.recipe ?? (await legacyRecipe(userId, m))
   if ((m.format ?? (recipe ? "square" : null)) === format) return own
   const saved = m.variants?.[format]
   if (saved) {
@@ -121,10 +125,14 @@ async function make(userId: string, imageId: string, format: ImageFormat): Promi
   if (recipe.src === "card") {
     const r = recipe
     jpeg = await renderCardJpeg({ headline: r.headline, subline: r.subline, style: r.style ?? undefined, house: r.house, object: r.object, layout: r.layout, businessName: user?.businessName ?? null, brand }, format)
+  } else if (recipe.src === "words") {
+    jpeg = await renderWordsPost({ words: recipe.words, font: recipe.font, bg: recipe.bg, size: format })
   } else {
     const src = await db.mockActivity.findFirst({ where: { id: recipe.sourceId, userId, type: IMAGE_SOURCE }, select: { metadata: true } })
-    const b64 = (src?.metadata as { b64?: string } | null)?.b64
-    if (b64) jpeg = await renderPhotoCard({ photo: Buffer.from(b64, "base64"), headline: recipe.headline, businessName: user?.businessName ?? null, brand, size: format, layout: recipe.layout })
+    const kept = src?.metadata as { b64?: string; w?: number; h?: number } | null
+    const b64 = kept?.b64
+    if (b64 && recipe.font) jpeg = (await renderPhotoPost({ photo: Buffer.from(b64, "base64"), px: kept?.w && kept.h ? { w: kept.w, h: kept.h } : undefined, words: recipe.words, font: recipe.font, spot: recipe.spot, ink: recipe.ink, size: format })).jpeg
+    else if (b64) jpeg = await renderPhotoCard({ photo: Buffer.from(b64, "base64"), headline: recipe.headline, businessName: user?.businessName ?? null, brand, size: format, layout: recipe.layout })
   }
   if (!jpeg) return own
   const v = await db.mockActivity.create({

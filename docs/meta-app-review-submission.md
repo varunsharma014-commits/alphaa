@@ -420,7 +420,7 @@ business portfolio (574311160209067): confirm how GT relates to that corporation
 |---|---|---|
 | Railway (hosting + Postgres, United States) | All stored Platform Data: Page/Instagram/ad account IDs, names, handles, profile picture URLs; encrypted tokens (AES-256-GCM); posts and ads Alphaa created and their results; encrypted lead name/email/phone | everything runs and is stored there |
 | Anthropic (Claude) | No Graph API responses, tokens or leads are put in prompts. The post and ad writers use the business profile, website facts, insights and public niche data (`lib/agent/week.ts`, `lib/metaads/plan.ts`). The dashboard chat (`api/agent/chat`) sends up to 2,500 characters of Alphaa's own activity ledger, which can include lines such as "Posted to Facebook, Instagram" and ad-change summaries (Page names, campaign changes). | grep 2026-11-18 |
-| OpenAI | Only when the owner opts into "AI-made picture" images (`lib/post-images.ts`): a scene prompt from the post topic. No Platform Data. | |
+| OpenAI | When a post has no fitting photo of the owner's own, unless they chose "Only my photos" (`lib/post-images.ts`): a scene prompt from the post topic. No Platform Data. | |
 | Resend (email) | The weekly briefing email to the owner can include the same ledger lines (published social posts, ad changes). Leads are not emailed (shown only in the dashboard). | `lib/agent/briefing.ts` ledger types include `social_published`, `ads_change` |
 
 VARUN TO CONFIRM: whether to list Anthropic and Resend as processors of Platform Data given the

@@ -11,7 +11,6 @@
 // v2 (2026-11-28): merged with Varun's "Universal Viral Hooks & Social Creatives" prompt: his six
 // psychological triggers + the two of ours that don't overlap (before/after, local detail). The 5
 // options of a post use 5 different triggers, and a brand's week rotates them (./rotation.ts).
-import { CARD_OBJECTS, type CardObject } from "@/lib/card-art"
 
 export const HOOK_KEYS = ["curiosity", "loss_aversion", "contrarian", "proof", "identity", "share", "before_after", "local_proof"] as const
 export type HookKey = (typeof HOOK_KEYS)[number]
@@ -48,8 +47,8 @@ export const triggerName = (k: string | null | undefined): string | null => { co
 export const VISUAL_LAYOUTS = ["big_number", "split_screen", "before_after", "checklist", "quote_card", "screen_recording"] as const
 export type VisualLayout = (typeof VISUAL_LAYOUTS)[number]
 export const LAYOUT_NAME: Record<VisualLayout, string> = { big_number: "Big number", split_screen: "Split screen", before_after: "Before / after", checklist: "Checklist", quote_card: "Quote card", screen_recording: "Screen recording" }
-/** `object` = the thing drawn on the card (lib/card-art.ts). */
-export type Visual = { layout: VisualLayout; direction: string; object?: CardObject | null }
+/** `direction` = the photo to take or make for this headline (lib/post-photo.ts turns it into a shot). */
+export type Visual = { layout: VisualLayout; direction: string }
 
 /** Business types the examples are written for. */
 export type BusinessKind = "local_service" | "food_retail" | "b2b_software" | "health_clinic" | "online_store"
@@ -153,7 +152,7 @@ export const VIDEO_RULES = [
 ]
 
 /** The visual direction each option carries (one sentence + a layout). */
-export const VISUAL_RULE = `For each option also give a one-sentence picture direction and its layout (${VISUAL_LAYOUTS.join(", ")}): one real thing or place that shows what the headline says, so it lands in 2 seconds even without reading (a laptop with an empty page for "Blank screen at 11pm?"). Never people, never words in the picture, never stock, never just text on a colour. Then pick the object that shows it best (${CARD_OBJECTS.join(", ")}): match the headline itself, not the business type. Use null only if none fits.`
+export const VISUAL_RULE = `For each option also give a one-sentence picture direction and its layout (${VISUAL_LAYOUTS.join(", ")}). The direction is one close-up photo of one real thing people would stop for: name the thing, what state it is in, and the light (worn toothbrush with bent bristles for "Brushing too hard?", dough risen over the edge of its bowl for "Fresh at 7am"). Pick something specific to the topic, that shows the feeling or the problem. Never people or hands, never words or screens in the picture, never the obvious prop everyone uses (light bulb, handshake, calculator, piggy bank, target, puzzle piece), never a drawing.`
 
 /** The whole playbook as prompt text, with the example set for this business up front. `prefer` = triggers to lean on (least used this week). */
 export function hookPlaybookText(kind: BusinessKind = "local_service", o: { headline?: string; /** "line" = no image headline here (Google posts): the rules apply to one opening line, without the 4-5 word count. */ mode?: "headline" | "line"; prefer?: HookKey[] } = {}): string {

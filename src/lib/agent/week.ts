@@ -1,7 +1,7 @@
 // "Run my marketing for this week": one command, the agent does the week.
 //   1. Brand (logo, colours) and voice   2. The numbers (what's working)   3. What's happening
 //   this week (live web search)   4. A plan that cites the data   5. Write every piece, in the
-//   owner's voice, with branded images   6. Publish what the owner allowed (autopilot), leave the
+//   owner's voice, with a picture each   6. Publish what the owner allowed (autopilot), leave the
 //   rest waiting for one tap.
 // Runs in the background; progress is saved on a MockActivity row ("week_run") that the chat
 // polls, so every step shows up live.
@@ -13,7 +13,6 @@ import { getAgentSettings } from "@/lib/agent/settings"
 import { hasGrowth, hasPro } from "@/lib/billing"
 import { ensureVoice, voiceText } from "@/lib/voice"
 import { ensureBrandKit } from "@/lib/brand-kit"
-import { renderSocialCard } from "@/lib/social-card"
 import { postImageFor } from "@/lib/post-images"
 import { latestInsights, insightsFresh, buildInsights, numbers, type Insights } from "@/lib/insights"
 import { trendsFor, type Trend } from "@/lib/trends"
@@ -261,8 +260,8 @@ async function runWeek(userId: string, id: string, run: WeekRun, opts: { draftOn
         // Links in the post carry tracking at write time, so the owner can see which post brought the visit.
         const tag = (t: string) => tagLinks(t, { source: "social", medium: "social", campaign: it.title })
         const sp = { ...sp0, text: tag(sp0.text), ...(sp0.texts ? { texts: Object.fromEntries(Object.entries(sp0.texts as Record<string, string>).map(([k, v]) => [k, typeof v === "string" ? tag(v) : v])) } : {}) } as typeof sp0
-        // In the owner's image style (text card / their photos / AI picture / Canva), text card as the fallback.
-        const card = await postImageFor(userId, { headline: sp.headline, topic: it.title, visual: sp.creative?.picked.visual }).catch(() => renderSocialCard(userId, { headline: sp.headline, businessName: user.businessName, brand }).catch(() => null))
+        // In the owner's image style: their photos, an AI-made photo, or their Canva template.
+        const card = await postImageFor(userId, { headline: sp.headline, topic: it.title, visual: sp.creative?.picked.visual }).catch((err) => { console.error("[week] picture", err instanceof Error ? err.message : err); return null })
         await db.mockActivity.create({ data: { userId, type: "draft_written", title: `Wrote a social post: “${it.title}”`, metadata: { topic: it.title, text: sp.text, kind: "social", imageId: card?.id ?? null, week: id, day: it.day } } })
         Object.assign(it, { text: sp.text, image: card?.url ?? null, status: "ready" })
         // Queue it on the connected accounts: scheduled if the owner lets me post without asking.

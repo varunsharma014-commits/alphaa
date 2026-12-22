@@ -124,22 +124,23 @@ export async function ensureBrandKit(userId: string, opts: { force?: boolean } =
     source: owner ? "owner" : "site",
     at: new Date().toISOString(),
   }
-  kit.sampleId = await sampleCard(userId, kit, user?.businessName ?? null)
+  kit.sampleId = await sampleCard(userId, kit)
   await saveAgentSettings(userId, { brand: kit })
   return kit
 }
 
 export async function saveBrand(userId: string, patch: Partial<Pick<BrandKit, "logo" | "primary" | "colors" | "font" | "fontSecondary" | "logos">>): Promise<BrandKit> {
   const s = await getAgentSettings(userId)
-  const user = await db.user.findUnique({ where: { id: userId }, select: { businessName: true } })
   const kit: BrandKit = { logo: null, colors: [], primary: null, font: null, ...(s.brand ?? {}), ...patch, source: "owner", at: new Date().toISOString() }
-  kit.sampleId = await sampleCard(userId, kit, user?.businessName ?? null)
+  kit.sampleId = await sampleCard(userId, kit)
   await saveAgentSettings(userId, { brand: kit })
   return kit
 }
 
-async function sampleCard(userId: string, kit: BrandKit, name: string | null): Promise<string | null> {
-  const { renderSocialCard } = await import("@/lib/social-card")
-  const card = await renderSocialCard(userId, { headline: "Your posts will look like this", businessName: name, brand: kit, object: "phone_post", layout: "classic" }).catch(() => null)
-  return card?.id ?? null
+/** Their headline style on their colour, with nothing else on it. */
+export async function sampleCard(userId: string, kit: Pick<BrandKit, "primary">): Promise<string | null> {
+  const [{ renderWordsPost, fontFor }, { storePostImage, DEFAULT_SIZE }, who] = await Promise.all([import("@/lib/photo-type"), import("@/lib/post-images"), db.user.findUnique({ where: { id: userId }, select: { businessType: true } })])
+  const words = "Your posts will look like this"
+  const img = await renderWordsPost({ words, font: fontFor(who?.businessType ?? null), bg: kit.primary ?? "#15120f", size: DEFAULT_SIZE }).catch(() => null)
+  return img ? (await storePostImage(userId, img, words, "words_post", { format: DEFAULT_SIZE })).id : null
 }

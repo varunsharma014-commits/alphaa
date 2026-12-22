@@ -1,5 +1,5 @@
 export const dynamic = "force-dynamic"
-export const maxDuration = 120
+export const maxDuration = 180
 
 import { apiError } from "@/lib/api-error"
 import { NextResponse } from "next/server"
@@ -91,13 +91,13 @@ export async function POST(req: Request) {
         const r = await refreshPhotos(user.id).catch(() => null)
         const { listAssets } = await import("@/lib/library/store")
         const n = (r?.total ?? (await listPhotos(user.id)).length) + (await listAssets(user.id).catch(() => [])).filter((a) => a.kind === "photo" && a.status === "ok").length
-        said = n ? `Done. Your posts use your own photos from now on, a different one each time (${n} so far).` : "Done. I didn’t find photos on your Google listing or website yet. Add a few below, and until then I use your drawn card."
+        said = n ? `Done. Your posts use your own photos from now on, a different one each time (${n} so far).` : "Done. I didn’t find photos on your Google listing or website yet. Add a few below, and until then I set your headline on your brand colour."
       } else if (input.value === "ai") {
         await styleSample(user.id, "ai").catch(() => null)
-        said = "Done. I make an AI picture for each post, never with people, faces, text or logos in it."
-      } else said = input.value === "card" ? "Done. Your posts use your colour, your headline, a drawing of the point and your logo." : "Done. Your posts use your Canva template."
+        said = "Done. I make a new photo with AI for each post. It never shows people or logos, and never pretends to be your work."
+      } else said = input.value === "card" ? "Done. I use your own photos first, and make one with AI when none fits." : "Done. Your posts use your Canva template."
     } else if (input.op === "img-size") {
-      await saveImageSettings(user.id, { size: input.value, samples: { ...(st.images?.samples ?? {}), photo: null, ai: null } })
+      await saveImageSettings(user.id, { size: input.value, samples: { ...(st.images?.samples ?? {}), card: null, photo: null, ai: null } })
       said = input.value === "portrait" ? "Done. Tall pictures from now on." : "Done. Square pictures from now on."
     } else if (input.op === "img-sample") {
       const id = await styleSample(user.id, input.value, { force: true }).catch(() => null)
@@ -106,14 +106,14 @@ export async function POST(req: Request) {
       const r = await refreshPhotos(user.id, { force: true })
       const found = r.google + r.website
       said = found ? `I found ${found} new ${found === 1 ? "photo" : "photos"}${r.google && r.website ? ` (${r.google} on your Google listing, ${r.website} on your website)` : r.google ? " on your Google listing" : " on your website"}.` : "No new photos this time. Add some here, or put them on your Google listing."
-      if (found) await saveImageSettings(user.id, { samples: { ...(st.images?.samples ?? {}), photo: null } })
+      if (found) await saveImageSettings(user.id, { samples: { ...(st.images?.samples ?? {}), card: null, photo: null } })
     } else if (input.op === "img-photo-added") {
       const n = (input.photos ?? "").split(",").filter(Boolean).length
-      said = n ? `Added ${n === 1 ? "your photo" : `${n} photos`}.${st.images?.style !== "photo" ? " Tap “My photos” to use them on your posts." : ""}` : "Done."
-      await saveImageSettings(user.id, { samples: { ...(st.images?.samples ?? {}), photo: null } })
+      said = n ? `Added ${n === 1 ? "your photo" : `${n} photos`}.${st.images?.style === "ai" || st.images?.style === "canva" ? " Tap “Automatic” to use them on your posts." : " I’ll use them on posts they fit."}` : "Done."
+      await saveImageSettings(user.id, { samples: { ...(st.images?.samples ?? {}), card: null, photo: null } })
     } else if (input.op === "img-photo-remove") {
       said = (await removePhoto(user.id, input.id)) ? "Removed. I won’t use that one." : "That photo isn’t here any more."
-      await saveImageSettings(user.id, { samples: { ...(st.images?.samples ?? {}), photo: null } })
+      await saveImageSettings(user.id, { samples: { ...(st.images?.samples ?? {}), card: null, photo: null } })
     }
     return NextResponse.json({ messages: [agent([{ kind: "text", text: said }]), ...(await brandAndVoice(user, st.brand, st.voice))] })
   }

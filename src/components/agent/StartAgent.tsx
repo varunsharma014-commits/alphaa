@@ -483,7 +483,7 @@ export function StartAgent({
       { kind: "text", text: shownOne ? "Want the rest of your week?" : "Now let me show you what I’d actually do.", big: true },
       { kind: "text", text: shownOne
         ? `I’ll write ${name}’s Google post and another social post now, in your voice, planned around what’s happening this week. Where should I send them?`
-        : `I’ll write ${name}’s first week of marketing right now: a Google post and 2 social posts, in your voice, with your logo and colours, planned around what’s happening this week. Where should I send it?` },
+        : `I’ll write ${name}’s first week of marketing right now: a Google post and 2 social posts, in your voice, with photos, planned around what’s happening this week. Where should I send it?` },
       emailBlock(shownOne ? "Write the rest of my week" : "Write my first week"),
       // "Hire your agent" stays in reach in the bar at the bottom of the screen: no second button here.
       ...(scanId ? [{ kind: "text" as const, text: `Ready now? Hire me and I start this week: Pro is ${localPrice("pro")} a month for all of it.` }] : []),
@@ -521,7 +521,7 @@ export function StartAgent({
     }
     push(agent([
       { kind: "text", text: again ? "You already have a first week from me. Here it is." : `Writing ${name}’s first week now. About a minute.` },
-      { kind: "steps", items: ["Reading your logo, colours and how you write", "Looking up what’s happening this week", "Planning your first week", "Writing your Google post", "Writing 2 social posts with your images"], done: 0 },
+      { kind: "steps", items: ["Reading your logo, colours and how you write", "Looking up what’s happening this week", "Planning your first week", "Writing your Google post", "Writing 2 social posts with photos"], done: 0 },
     ], "week-steps"))
     type W = import("@/lib/demo-week").PublicWeek
     let week: W | null = null
@@ -548,7 +548,7 @@ export function StartAgent({
     const label = { google: "Google post", social: "Social post" } as const
     const out: Message[] = [agent([
       { kind: "text", text: `Here’s your first week${nameRef.current ? `, ${nameRef.current}` : ""}, ready to go.`, big: true },
-      { kind: "text", text: `Written in your voice${week.voiceName ? ` (“${week.voiceName}”)` : ""}, with your own logo and colours.` },
+      { kind: "text", text: `Written in your voice${week.voiceName ? ` (“${week.voiceName}”)` : ""}. Pictures here are made with AI. Once you start, your own photos come first.` },
       { kind: "receipt", title: "Your first week", items: week.items.filter((i) => i.text).map((i) => `${i.day} · ${label[i.kind]} · ${i.title}`) },
     ], "week")]
     if (week.trends.length) out.push(agent([

@@ -168,7 +168,7 @@ const STEPS: Record<StepKey, StepFn> = {
     if (!brand && !voice) return { status: "retry", note: "site not readable" }
     const look = [brand?.logo ? "your logo" : "", brand?.colors.length ? plural(brand.colors.length, "colour", "colours") : "", brand?.font ? `your ${brand.font} font` : ""].filter(Boolean)
     const sound = voice?.options?.find((o) => o.id === voice.chosen)?.name ?? voice?.options?.[0]?.name ?? null
-    return { status: "done", detail: `${look.length ? `I read ${list(look)} from your site.` : "Show me your logo and colours and I’ll use them on every picture."}${sound ? ` Your voice: ${sound}.` : ""}` }
+    return { status: "done", detail: `${look.length ? `I read ${list(look)} from your site.` : "Show me your logo and colours and I’ll match your posts to them."}${sound ? ` Your voice: ${sound}.` : ""}` }
   },
 
   // (b) The customer-question scan now (counts as this week's: the Wednesday cron skips a brand scanned in 5 days).

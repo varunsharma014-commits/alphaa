@@ -130,7 +130,7 @@ export function HomeV2() {
 
       {/* Brand + voice: the pain is writing */}
       <Section center tone="mk">
-        <Head kicker="No more blank page" title={<>Never write a post again.<br /><span className="v3-em">Your customers will think you did.</span></>} lede="You didn’t start a business to write captions at 11pm. I learn how you talk from your website and the replies you send customers, then write every post in your voice, with your logo and colours. Try it." />
+        <Head kicker="No more blank page" title={<>Never write a post again.<br /><span className="v3-em">Your customers will think you did.</span></>} lede="You didn’t start a business to write captions at 11pm. I learn how you talk from your website and the replies you send customers, then write every post in your voice, with a photo to go with it. Try it." />
         <BrandStudio />
       </Section>
 

@@ -35,7 +35,7 @@ const STEPS = [
     eyebrow: "Step 3 · Every week",
     title: "I run your marketing.",
     body: `On every plan: blog posts that answer what customers ask, and fixes so the four AIs and Google can name you. On Pro, ${A} also writes social posts with images in your brand colours, Google posts for your listing, replies to your reviews, and emails for your past customers that go into your email platform, ready to send. Google and Meta ads are on the Growth plan, in early access.`,
-    art: <><Note head="Draft" title="This week · Example Dental Co. (example)" body={<>Tue · Blog post: weekend dental emergencies<br />Thu · Google post: Saturday visits<br />Fri · Social post with your logo</>} /><Note head={null} title="Your marketing for this week is done." /></>,
+    art: <><Note head="Draft" title="This week · Example Dental Co. (example)" body={<>Tue · Blog post: weekend dental emergencies<br />Thu · Google post: Saturday visits<br />Fri · Social post with a photo</>} /><Note head={null} title="Your marketing for this week is done." /></>,
   },
   {
     tone: "em" as SvcKey,

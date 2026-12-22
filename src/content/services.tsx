@@ -55,7 +55,7 @@ export const SERVICES: Service[] = [
     beforeAfter: [
       ["Posting when you remember", "Posts every week, planned around what’s happening near you"],
       ["Captions that sound like a robot", "Posts in your voice. Your customers can’t tell"],
-      ["An hour in Canva per post", "An image in your colours and logo, ready with every post"],
+      ["An hour in Canva per post", "A photo ready with every post: yours first, made for you when none fits"],
       ["No idea what works", "You see which posts got the most likes, and get more like them"],
     ],
     how: [
@@ -65,7 +65,7 @@ export const SERVICES: Service[] = [
     ],
     gets: [
       "3 posts a week for Facebook, Instagram and LinkedIn",
-      "A branded image with every post: your colours, your logo, a headline people get in two seconds",
+      "A photo with every post: your own first, or one made with AI when none fits",
       "Your voice, learned from your own words, in your language",
       "Planned around local events, seasons and news",
       "Every post shown to you before it goes out",
@@ -74,21 +74,21 @@ export const SERVICES: Service[] = [
     plan: "pro",
     availability: "Social media is part of the Pro and Growth plans. Today I write each post and its image, and you publish it with one tap. Posting straight to Facebook, Instagram and LinkedIn opens as Meta and LinkedIn approve Agent Winnie.",
     faqs: [
-      { q: "Can an AI agent really manage my social media?", a: "Yes. Agent Winnie plans your week, writes each post in your voice and makes an image in your brand colours with your logo. Each post is ready to publish with one tap; posting on its own turns on as Meta and LinkedIn approve Agent Winnie." },
+      { q: "Can an AI agent really manage my social media?", a: "Yes. Agent Winnie plans your week, writes each post in your voice and picks or makes a photo for it. Each post is ready to publish with one tap; posting on its own turns on as Meta and LinkedIn approve Agent Winnie." },
       { q: "Will the posts sound like me?", a: "Agent Winnie reads your website and the replies you’ve written to customers, then gives you three voices to choose from, with an example of each. You can also set the tone, emoji, length and language, or describe your voice in your own words." },
       { q: "Which platforms does it cover?", a: "Facebook, Instagram and LinkedIn." },
-      { q: "Do I need to design the images?", a: "No. Every post comes with a square image in your brand colours, with your logo and a short headline. Agent Winnie reads your colours and logo from your website, and you can change them in one tap." },
+      { q: "Do I need to design the images?", a: "No. Every post comes with a photo and, when it helps, a few big words. Agent Winnie uses your own photos first. When none fits, it makes one with AI, and it never passes that off as your work, your team or your place. You can swap any picture in one tap." },
       { q: "How much does social media management cost?", a: "Most small businesses are quoted $500 to $3,000 a month by agencies, according to 2026 pricing guides. With Agent Winnie it’s part of the Pro plan at $599 a month, which also covers SEO, Google posts and blog posts." },
       { q: "Does it post automatically?", a: "Only if you want it to. Posting straight to your accounts opens as Meta and LinkedIn approve Agent Winnie’s access. Until then, each post is ready to copy with one tap." },
     ],
     feature: {
       title: "Show up every week, one tap per post.",
       body: "No more staring at a blank screen at 11pm. Your Facebook, Instagram and LinkedIn stay active with posts people stop scrolling for, written in your voice and made in your brand colours.",
-      points: ["Planned around what your customers care about this week", "Your logo and colours on every image", "Ready to publish in one tap"],
+      points: ["Planned around what your customers care about this week", "A photo ready on every post", "Ready to publish in one tap"],
       label: "Social posts · this week",
       scenes: [
         <Fragment key={k(1)}><div className="say">Run my social for this week</div><div className="row"><i />Reading your brand: logo, colours, voice</div><div className="row"><i />Checking which posts got the most likes</div></Fragment>,
-        <Fragment key={k(2)}><div className="mini"><div style={{ background: "#0b3d91", color: "#fff" }}>Saturday visits are back</div><div style={{ background: "#f6d34a", color: "#111" }}>Croissants out at 7</div><div style={{ background: "#e4572e", color: "#fff" }}>Freeze warning tonight</div></div><div className="box"><b>3 posts ready</b> · in your voice, with your logo</div></Fragment>,
+        <Fragment key={k(2)}><div className="mini"><div style={{ background: "#0b3d91", color: "#fff" }}>Saturday visits are back</div><div style={{ background: "#f6d34a", color: "#111" }}>Croissants out at 7</div><div style={{ background: "#e4572e", color: "#fff" }}>Freeze warning tonight</div></div><div className="box"><b>3 posts ready</b> · in your voice, with photos</div></Fragment>,
         <Fragment key={k(3)}><div className="box"><b>Ready for Instagram</b> · Tue</div><div className="box"><b>Ready for Facebook</b> · Thu</div><div className="box"><b>Ready for LinkedIn</b> · Fri</div></Fragment>,
       ],
     },

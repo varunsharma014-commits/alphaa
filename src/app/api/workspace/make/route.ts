@@ -1,5 +1,5 @@
 export const dynamic = "force-dynamic"
-export const maxDuration = 120
+export const maxDuration = 180
 
 import { apiError } from "@/lib/api-error"
 import { isQuotaError, quotaBody } from "@/lib/quotas"

@@ -86,8 +86,8 @@ async function steps(user: User, s: AgentSettings): Promise<Step[]> {
       key: "brand",
       name: brandBits.length ? "Here’s your brand as I read it" : "Show me your brand",
       why: brandBits.length
-        ? `From your website I took ${brandBits.join(", ").replace(/, ([^,]*)$/, " and $1")}. They go on every post picture. One tap if it looks right.${libraryHint()}`
-        : `Show me your logo and colours once and they go on every post picture.${libraryHint()}`,
+        ? `From your website I took ${brandBits.join(", ").replace(/, ([^,]*)$/, " and $1")}. I match your posts to them. One tap if it looks right.${libraryHint()}`
+        : `Show me your logo and colours once and I match your posts to them.${libraryHint()}`,
       ok: s.brand?.source === "owner" || !!st.done?.brand,
       chips: [{ label: "Show me", primary: true, action: { type: "thread", topic: "voice" } }, ...(brandBits.length ? [op({ op: "done", step: "brand" }, "Looks right")] : [])],
     },

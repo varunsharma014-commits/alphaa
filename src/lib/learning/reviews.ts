@@ -89,7 +89,7 @@ export async function makeQuotePost(user: { id: string; plan: string; email?: st
   if (!card) return { ok: false, error: "I can’t quote that review: it needs 4 or 5 stars and a line I can use word for word." }
   const { headline, text } = quotePost(card, user.businessName)
   const [{ postImageFor }, { createPost, listAccounts }] = await Promise.all([import("@/lib/post-images"), import("@/lib/social/store")])
-  const img = await postImageFor(user.id, { headline, topic: "A customer review" }).catch(() => null)
+  const img = await postImageFor(user.id, { headline, topic: "A customer review", quote: `“${card.quote}”` }).catch(() => null)
   const accounts = (await listAccounts(user.id)).filter((a) => a.status === "active" && (img || a.platform !== "instagram"))
   const post = await createPost(user.id, { text, imageId: img?.id ?? null, accountIds: accounts.map((a) => a.id), status: "draft", scheduledFor: null, source: "manual", title: headline })
   await db.mockActivity.create({ data: { userId: user.id, type: "draft_written", title: `Made a post from ${card.name ?? "a customer"}’s review`, metadata: { topic: headline, text, kind: "social", imageId: img?.id ?? null, reviewId: r.id } } })

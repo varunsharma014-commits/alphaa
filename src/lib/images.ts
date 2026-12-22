@@ -11,7 +11,7 @@ export const imageUrl = (id: string) => `${process.env.NEXT_PUBLIC_APP_URL ?? "h
 
 /**
  * Deprecated name kept for callers in other branches: a blog cover now follows the owner's image
- * style (lib/blog-cover.ts; text card by default, an AI picture only when they opted in).
+ * style (lib/blog-cover.ts; the owner's photo first, an AI-made one when none fits).
  */
 export async function generatePostImage(userId: string, input: { title: string; businessType?: string | null; city?: string | null; topic?: string | null }): Promise<{ id: string; url: string; alt: string } | null> {
   const { blogCoverFor } = await import("@/lib/blog-cover")

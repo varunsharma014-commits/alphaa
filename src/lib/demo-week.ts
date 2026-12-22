@@ -1,13 +1,12 @@
 // The public "first week" preview: after the free AI check on /start (or the homepage box),
 // the visitor gives their email and the real agent writes their first week of marketing:
-// 1 Google update and 2 social posts, in their own voice, with images in their own logo and
-// colours, planned around what the AIs said about them and what's happening this week.
+// 1 Google update and 2 social posts, in their own voice, each with a photo that fits it,
+// planned around what the AIs said about them and what's happening this week.
 //
 // Stored on the visitor's ScanLead (ogData.demoWeek, images in ogData.demoWeekImages), so it
 // rides the existing lead pipeline (/signup?scan= carries it into the account).
 // Limits: one run per email (a second ask shows the first one), 3 per IP a day, and a daily
 // cap across everyone (DEMO_WEEK_DAILY_CAP, default 150).
-import { pickObject } from "@/lib/card-art"
 import { createHmac } from "crypto"
 import { z } from "zod/v4"
 import { zodOutputFormat } from "@anthropic-ai/sdk/helpers/zod"
@@ -16,8 +15,8 @@ import { claudeFor } from "@/lib/claude"
 import { readBrandKit } from "@/lib/brand-kit"
 import { analyzeVoiceFor, voiceText } from "@/lib/voice"
 import { searchTrends, type Trend } from "@/lib/trends"
-import { CARD_LAYOUTS } from "@/lib/card-layouts"
-import { renderCardPng } from "@/lib/social-card"
+import { photoForPost } from "@/lib/post-photo"
+import { fontFor, renderPhotoPost, renderWordsPost } from "@/lib/photo-type"
 import { writeSocialFrom } from "@/lib/content"
 import { generateGbpPost } from "@/lib/gbp-poster"
 import { numbers } from "@/lib/insights"
@@ -68,9 +67,20 @@ function businessFacts(lead: { businessName: string | null; businessUrl: string 
   return { name, site, industry, city, desc, block }
 }
 
+/** The same kind of picture a customer gets: a real-looking photo for the post, or the headline on their colour. */
+async function demoPicture(who: { name: string; industry: string | null; city: string | null; primary: string | null }, headline: string, topic: string, direction: string | null, scenes: string[]): Promise<Buffer | null> {
+  const font = fontFor(who.industry)
+  try {
+    const t = await photoForPost({ businessName: who.name, businessType: who.industry, city: who.city, headline, topic, direction, recent: scenes, shape: "tall" })
+    const post = t ? await renderPhotoPost({ photo: t.photo, words: t.words, font, spot: t.spot, size: "portrait" }) : null
+    if (t && post) { scenes.push(t.scene); return post.jpeg }
+  } catch (err) { console.error("[demo-week] picture", err instanceof Error ? err.message : err) }
+  return renderWordsPost({ words: headline, font, bg: who.primary ?? "#15120f", size: "portrait" }).catch(() => null)
+}
+
 const teaserRuns = new Map<string, Promise<DemoTeaser | null>>()
 
-/** One finished social post with its branded image, written from the scan before the visitor
+/** One finished social post (words only), written from the scan before the visitor
  *  gives an email (value first). One per scan, cached on the lead; ~10-20 seconds. */
 export async function demoTeaser(leadId: string): Promise<DemoTeaser | null> {
   const lead = await db.scanLead.findUnique({ where: { id: leadId } })
@@ -146,7 +156,7 @@ export async function startDemoWeek(leadId: string, ip: string): Promise<StartRe
       { text: `Looking up what’s happening this week${lead.city && lead.city !== "your area" ? ` in ${lead.city}` : ""}`, done: false },
       { text: "Planning your first week", done: false },
       { text: "Writing your Google post", done: false },
-      { text: "Writing 2 social posts with your images", done: false },
+      { text: "Writing 2 social posts with a photo each", done: false },
     ],
     items: [], trends: [],
   }
@@ -272,7 +282,7 @@ ${facts.map((f) => `${f.key}: ${f.text}`).join("\n") || "none"}` }],
   await step(3)
 
   // 5: social posts + images
-  const images: string[] = []
+  const images: string[] = [], scenes: string[] = []
   // The post already shown before the email is one of this week's two: reuse it, don't rewrite it.
   const fresh = await db.scanLead.findUnique({ where: { id: leadId }, select: { ogData: true } })
   const teaser = teaserOf(fresh?.ogData)
@@ -282,12 +292,12 @@ ${facts.map((f) => `${f.key}: ${f.text}`).join("\n") || "none"}` }],
     Object.assign(firstSocial, { title: teaser.title, why: teaser.why, text: teaser.text, teaser: true })
     if (teaserImg) { images.push(teaserImg); firstSocial.image = 0 }
   }
-  for (const [n, it] of week.items.filter((i) => i.kind === "social" && !i.teaser).entries()) {
+  for (const it of week.items.filter((i) => i.kind === "social" && !i.teaser)) {
     try {
       const sp = await writeSocialFrom(factsBlock, it.title, it.why)
       it.text = sp.text
-      const png = await renderCardPng({ headline: sp.headline, businessName: name, brand: week.brand, object: pickObject(sp.creative?.picked.visual?.object, sp.headline, sp.creative?.picked.visual?.direction, it.title), layout: CARD_LAYOUTS[(n + 1) % CARD_LAYOUTS.length] }).catch(() => null)
-      if (png) { images.push(png.toString("base64")); it.image = images.length - 1 }
+      const pic = await demoPicture({ name, industry, city, primary: week.brand?.primary ?? null }, sp.headline, it.title, sp.creative?.picked.visual?.direction ?? null, scenes)
+      if (pic) { images.push(pic.toString("base64")); it.image = images.length - 1 }
     } catch { it.failed = true }
   }
   week.steps[4].done = true

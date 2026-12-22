@@ -61,7 +61,7 @@ export const COMPARES: Compare[] = [
       ["Checks AI answers", "Rarely, and usually by hand", "Every week, across four AI assistants"],
       ["What you get each month", "A report and a call", "Finished work: blog posts, FAQs, website fixes, a Monday report; Google posts and review replies on Pro"],
       ["Speed", "Waits for the next sprint or meeting", "Starts in minutes; weekly cycle"],
-      ["Social media posts", "Sometimes, usually as a separate service", "Pro plan: posts and branded images in your voice"],
+      ["Social media posts", "Sometimes, usually as a separate service", "Pro plan: posts in your voice, each with a photo"],
       ["Google & Meta ads", "Often offered", "Growth plan (early access): $999/month for 1 ad account"],
       ["Email to past customers", "Sometimes, as a separate service", "Pro plan"],
       ["Link building & PR", "Yes, a real strength", "No"],

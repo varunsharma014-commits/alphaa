@@ -1,5 +1,5 @@
 export const dynamic = "force-dynamic"
-export const maxDuration = 120
+export const maxDuration = 180
 
 // Reviews as content (lib/learning/reviews.ts). GET = what customers praise (themes from the
 // synced Google reviews) + reviews that can become a quote card. POST make = one review → a

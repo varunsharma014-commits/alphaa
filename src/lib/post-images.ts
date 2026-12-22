@@ -1,30 +1,31 @@
 // One place that makes the picture for a social post, in the style the owner picked in
 // "Your brand & voice" → "How your images look":
-//   card   their colour + headline + a drawn object that shows the point (lib/card-art.ts) + logo, the default
-//   photo  one of their own photos (Google listing, website, uploads) + headline + logo
-//   ai     an AI-made scene (no people, text or logos) + headline + logo, only with OPENAI_API_KEY
+//   card   automatic, the default: one of their own photos when a good one fits the post, else an
+//          AI-made photo (lib/post-photo.ts). "card" is its old name, kept because it's stored.
+//   photo  only their own photos (Google listing, website, uploads, library)
+//   ai     an AI-made photo every time (no people, text or logos), only with OPENAI_API_KEY
 //   canva  their Canva brand template, filled with the headline (and a photo) via autofill
-// Anything that fails falls back to the card, so a post always gets an image. The picture has to show
-// what the headline is about: a words-only card is the last resort, when no object fits.
+// The headline, or a cut of it, is set on the photo where the photo is calm enough (lib/photo-type.ts).
+// Anything that fails falls back to the words on their brand colour, so a post always gets an image.
+// Never drawings or clip art (coverage guide 11).
 import { quotaHere } from "@/lib/quotas"
-import OpenAI from "openai"
 import { db } from "@/lib/db"
 import { imageUrl } from "@/lib/images"
-import { ensureBrandKit } from "@/lib/brand-kit"
+import { ensureBrandKit, sampleCard } from "@/lib/brand-kit"
 import { getAgentSettings, saveAgentSettings } from "@/lib/agent/settings"
-import { nextCardLayout, renderSocialCard } from "@/lib/social-card"
-import { PHOTO_LAYOUTS } from "@/lib/card-layouts"
-import { pickObject } from "@/lib/card-art"
 import type { Visual } from "@/lib/creative/hooks"
-import { normalizePhoto, renderPhotoCard, SIZE_PX, type ImageSize } from "@/lib/photo-render"
-import { listPhotos, nextPhoto, photoBytes, refreshPhotos } from "@/lib/brand-photos"
+import { normalizePhoto, SIZE_PX, type ImageSize } from "@/lib/photo-render"
+import { fontFor, isPostFont, isSpot, renderPhotoPost, renderWordsPost, type PostFont, type Spot } from "@/lib/photo-type"
+import { aiImagesAvailable, lookAtOwnPhoto, photoForPost, safeWords } from "@/lib/post-photo"
+import { listPhotos, nextPhoto, photoBytes, photoChoices, refreshPhotos } from "@/lib/brand-photos"
 
+export { aiImagesAvailable }
 export type ImageStyle = "card" | "photo" | "ai" | "canva"
 export type ImageSettings = {
   style: ImageStyle
-  /** Text card look (lib/social-card.ts CARD_STYLES), picked from Social Studio's Preview. */
+  /** Old text cards' look (lib/social-card.ts CARD_STYLES); still used to redraw them. */
   cardStyle?: import("@/lib/social-card").CardStyle
-  /** photo / ai: the post's own picture size (square 1080×1080 or tall 1080×1350). Each platform still gets its own size at posting (lib/image-variants.ts). */
+  /** The post's own picture size (square 1080×1080 or tall 1080×1350). Each platform still gets its own size at posting (lib/image-variants.ts). */
   size?: ImageSize
   /** One sample per style (post_image ids) for the panel. */
   samples?: Partial<Record<ImageStyle, string | null>>
@@ -38,8 +39,10 @@ export type ImageSettings = {
   at?: string
 }
 
-export const aiImagesAvailable = () => !!process.env.OPENAI_API_KEY
-const MODEL = process.env.OPENAI_IMAGE_MODEL || "gpt-image-1-mini"
+/** The posts' own size: 4:5 fills the most screen in every feed (coverage guide 11). */
+export const DEFAULT_SIZE: ImageSize = "portrait"
+/** In automatic, one of their photos rests this long before it's used again. */
+const REST_DAYS = 21
 export const SAMPLE_HEADLINE = "Your posts will look like this"
 
 export async function imageSettings(userId: string): Promise<ImageSettings> {
@@ -67,37 +70,84 @@ async function keepSource(userId: string, photo: Buffer): Promise<string | null>
 }
 export const IMAGE_SOURCE = "image_source"
 
-/** An AI-made background scene. Null without a key, on refusal or timeout. */
-export async function aiScene(input: { topic: string; /** The writer's picture idea: what to show. */ scene?: string | null; businessType: string | null; city: string | null; size: ImageSize | "wide" }): Promise<Buffer | null> {
-  if (!aiImagesAvailable()) return null
-  // One picture on the brand's image quota (lib/quotas.ts image_gen); out of room = the text card.
-  const q = await quotaHere("image_gen")
-  if (!q.allowed) { console.warn("[post-images] quota", q.userId, q.period); return null }
-  const prompt = `A realistic photograph-style scene for a ${input.size === "wide" ? "blog post cover" : "social media post"} by a ${input.businessType || "local business"}${input.city ? ` in ${input.city}` : ""} about: ${input.topic.slice(0, 160)}. ${input.scene?.trim() ? `The picture must show this at a glance, using things and places only: ${input.scene.trim().slice(0, 240)} ` : ""}Show the place, objects, tools, food or setting, in natural light, warm and inviting, with calm empty space in the lower half.
-Strict rules: no people, no faces, no hands, no bodies. No text, letters, numbers or signs. No logos, brand names, trademarks or product packaging from real brands. No watermarks. Not a famous landmark or a real business.`
-  try {
-    const client = new OpenAI({ apiKey: process.env.OPENAI_API_KEY })
-    const res = await client.images.generate({ model: MODEL, prompt, size: input.size === "portrait" || input.size === "story" ? "1024x1536" : input.size === "wide" || input.size === "link" ? "1536x1024" : "1024x1024", quality: "low", output_format: "jpeg", output_compression: 80, n: 1 }, { timeout: 90_000 })
-    const b64 = res.data?.[0]?.b64_json
-    return b64 ? Buffer.from(b64, "base64") : null
-  } catch (err) {
-    console.error("[post-images] ai", err instanceof Error ? err.message : err)
-    return null
-  }
+type Who = { businessName: string | null; businessType: string | null; city: string | null }
+const whoIs = (userId: string): Promise<Who | null> => db.user.findUnique({ where: { id: userId }, select: { businessName: true, businessType: true, city: true } })
+
+/** Set the words on a photo and keep it, with what's needed to draw the other sizes. */
+async function keepPhotoPost(userId: string, o: { photo: Buffer; words: string; font: PostFont; spot: Spot | null; size: ImageSize; alt: string; kind: "photo_card" | "ai_scene"; scene?: string }): Promise<{ id: string; url: string } | null> {
+  const clean = await normalizePhoto(o.photo, 1920)
+  if (!clean) return null
+  const made = await renderPhotoPost({ photo: clean.jpeg, px: { w: clean.w, h: clean.h }, words: o.words, font: o.font, spot: o.spot, size: o.size })
+  const sourceId = await keepSource(userId, clean.jpeg)
+  const recipe = sourceId ? { v: 1, src: "photo", headline: o.alt, sourceId, words: made.worded ? o.words : "", font: o.font, spot: made.spot, ink: made.ink } : null
+  return storePostImage(userId, made.jpeg, o.kind === "ai_scene" ? `AI-made picture: ${o.alt}` : o.alt, o.kind, { format: o.size, ...(o.scene ? { scene: o.scene } : {}), ...(recipe ? { recipe } : {}) })
 }
 
-type For = { headline: string; topic: string; /** The writer's picture idea for this headline (creative.picked.visual). */ visual?: Visual | null }
+/** New words on the same photo ("Try another headline"): quick, and no new picture to pay for. Null when there's no photo kept behind it. */
+export async function reletter(userId: string, imageId: string, headline: string): Promise<{ id: string; url: string } | null> {
+  const row = await db.mockActivity.findFirst({ where: { id: imageId, userId, type: "post_image" }, select: { metadata: true } })
+  const m = row?.metadata as { kind?: string; format?: ImageSize; scene?: string; recipe?: { src?: string; sourceId?: string; font?: unknown; spot?: unknown } } | null
+  const r = m?.recipe
+  if (r?.src !== "photo" || !r.sourceId || !isPostFont(r.font)) return null
+  const src = await db.mockActivity.findFirst({ where: { id: r.sourceId, userId, type: IMAGE_SOURCE }, select: { metadata: true } })
+  const b64 = (src?.metadata as { b64?: string } | null)?.b64
+  if (!b64) return null
+  return keepPhotoPost(userId, { photo: Buffer.from(b64, "base64"), words: safeWords(headline, headline), font: r.font, spot: isSpot(r.spot) ? r.spot : null, size: m?.format ?? DEFAULT_SIZE, alt: headline, kind: m?.kind === "ai_scene" ? "ai_scene" : "photo_card", scene: m?.scene })
+}
+
+/** Words alone on the brand's colour: a customer's quote, or when there's no photo to use. */
+export async function wordsPost(userId: string, words: string, o: { size?: ImageSize; businessType?: string | null } = {}): Promise<{ id: string; url: string } | null> {
+  const brand = await ensureBrandKit(userId).catch(() => null)
+  const font = fontFor(o.businessType ?? null), bg = brand?.primary ?? "#15120f", size = o.size ?? DEFAULT_SIZE
+  const text = words.trim().replace(/\s+/g, " ")
+  const jpeg = await renderWordsPost({ words: text, font, bg, size })
+  return jpeg ? storePostImage(userId, jpeg, text, "words_post", { format: size, recipe: { v: 1, src: "words", words: text, font, bg } }) : null
+}
+
+/** One of their own photos for this post. `only` = the owner wants nothing but their photos, so a poor fit still beats none. */
+export async function ownPhoto(userId: string, headline: string, topic: string, only: boolean): Promise<{ bytes: Buffer; spot: Spot | null } | null> {
+  await refreshPhotos(userId).catch(() => null)
+  let list = await photoChoices(userId, topic, { restDays: REST_DAYS })
+  if (!list.length && only) list = await photoChoices(userId, topic)
+  const seen = await Promise.all(list.map(async (c) => ({ c, look: await lookAtOwnPhoto(c.bytes, headline).catch(() => null) })))
+  await Promise.all(seen.map(({ c, look }) => (look && !look.usable && !c.chosen ? c.skip?.() : undefined)))
+  // "Use this next" is the owner's own choice, so it wins whatever I think of it.
+  const pick = seen.find((x) => x.c.chosen) ?? seen.find((x) => x.look?.usable && x.look.fits) ?? (only ? seen.find((x) => !x.look || x.look.usable) : undefined)
+  if (!pick) return null
+  await pick.c.use()
+  return { bytes: pick.c.bytes, spot: pick.look?.spot ?? null }
+}
+
+/** What the last AI pictures showed, so the next one is different. */
+async function recentScenes(userId: string): Promise<string[]> {
+  const rows = await db.mockActivity.findMany({ where: { userId, type: "post_image", metadata: { path: ["kind"], equals: "ai_scene" } }, orderBy: { createdAt: "desc" }, take: 6, select: { metadata: true } })
+  return rows.map((r) => (r.metadata as { scene?: string } | null)?.scene ?? "").filter(Boolean)
+}
+
+/** One AI-made photo, on the brand's picture quota (lib/quotas.ts image_gen). Null = out of room, no key, or no good take. */
+export async function aiPhoto(userId: string, who: Who | null, input: { headline: string; topic: string; direction?: string | null; shape?: "tall" | "square" | "wide" }) {
+  if (!aiImagesAvailable()) return null
+  const q = await quotaHere("image_gen")
+  if (!q.allowed) { console.warn("[post-images] quota", q.userId, q.period); return null }
+  return photoForPost({ businessName: who?.businessName ?? null, businessType: who?.businessType ?? null, city: who?.city ?? null, headline: input.headline, topic: input.topic, direction: input.direction, recent: await recentScenes(userId).catch(() => []), shape: input.shape ?? "tall" })
+}
+
+type For = {
+  headline: string
+  topic: string
+  /** The writer's picture idea for this headline (creative.picked.visual). */
+  visual?: Visual | null
+  /** Words that are the picture themselves, like a customer's review: set on the brand's colour, no photo. */
+  quote?: string | null
+}
 export type PostImage = { id: string; url: string; kind: ImageStyle | "canva_design" }
 
-/** The picture for a social post, in the owner's style. Null only if even the text card can't be drawn. */
+/** The picture for a social post, in the owner's style. Null only if even the words can't be drawn. */
 export async function postImageFor(userId: string, input: For): Promise<PostImage | null> {
-  const [s, brand, user] = await Promise.all([
-    imageSettings(userId),
-    ensureBrandKit(userId).catch(() => null),
-    db.user.findUnique({ where: { id: userId }, select: { businessName: true, businessType: true, city: true } }),
-  ])
-  const size = s.size ?? "square"
+  const [s, who] = await Promise.all([imageSettings(userId), whoIs(userId)])
+  const size = s.size ?? DEFAULT_SIZE
   const headline = input.headline.trim() || input.topic
+  const font = fontFor(who?.businessType ?? null)
 
   // 1. A design the owner picked from Canva for their next post.
   while (s.canvaNext?.length) {
@@ -108,37 +158,47 @@ export async function postImageFor(userId: string, input: For): Promise<PostImag
     if (ok) return { id, url: imageUrl(id), kind: "canva_design" }
   }
 
-  try {
-    if (s.style === "canva" && s.canvaTemplate) {
+  // 2. Their Canva template.
+  if (s.style === "canva" && s.canvaTemplate) {
+    try {
       const { autofillJpeg } = await import("@/lib/canva/client")
       const photo = s.canvaTemplate.imageField ? (await nextPhoto(userId))?.bytes ?? null : null
       const { jpeg } = await autofillJpeg(userId, s.canvaTemplate, { headline, title: input.topic, photo })
       const clean = await normalizePhoto(jpeg, 1350)
       if (clean) return { ...(await storePostImage(userId, clean.jpeg, headline, "canva_template")), kind: "canva" }
+    } catch (err) {
+      console.error("[post-images] canva", err instanceof Error ? err.message : err)
     }
-    if (s.style === "photo") {
-      await refreshPhotos(userId).catch(() => null)
-      const p = await nextPhoto(userId, input.topic)
-      const layout = await nextCardLayout(userId, PHOTO_LAYOUTS)
-      const img = p ? await renderPhotoCard({ photo: p.bytes, headline, businessName: user?.businessName ?? null, brand, size, layout }) : null
-      if (img) {
-        const sourceId = await keepSource(userId, p!.bytes)
-        return { ...(await storePostImage(userId, img, headline, "photo_card", { format: size, ...(sourceId ? { recipe: { v: 1, src: "photo", headline, sourceId, layout } } : {}) })), kind: "photo" }
-      }
-    }
-    if (s.style === "ai") {
-      const scene = await aiScene({ topic: input.topic, scene: input.visual?.direction, businessType: user?.businessType ?? null, city: user?.city ?? null, size })
-      const layout = await nextCardLayout(userId, PHOTO_LAYOUTS)
-      const img = scene ? await renderPhotoCard({ photo: scene, headline, businessName: user?.businessName ?? null, brand, size, layout }) : null
-      if (img) {
-        const sourceId = await keepSource(userId, scene!)
-        return { ...(await storePostImage(userId, img, `AI-made picture: ${headline}`, "ai_scene", { format: size, ...(sourceId ? { recipe: { v: 1, src: "photo", headline, sourceId, layout } } : {}) })), kind: "ai" }
-      }
-    }
-  } catch (err) {
-    console.error("[post-images]", s.style, err instanceof Error ? err.message : err)
   }
-  const card = await renderSocialCard(userId, { headline, businessName: user?.businessName ?? null, brand, object: pickObject(input.visual?.object, headline, input.visual?.direction, input.topic) }).catch(() => null)
+
+  // 3. A customer's own words are the picture.
+  if (input.quote?.trim()) {
+    const q = await wordsPost(userId, input.quote, { size, businessType: who?.businessType }).catch(() => null)
+    if (q) return { ...q, kind: "card" }
+  }
+
+  // 4. Their own photo, then an AI-made one.
+  if (s.style !== "ai") {
+    try {
+      const own = await ownPhoto(userId, headline, input.topic, s.style === "photo")
+      const kept = own ? await keepPhotoPost(userId, { photo: own.bytes, words: safeWords(headline, headline), font, spot: own.spot, size, alt: headline, kind: "photo_card" }) : null
+      if (kept) return { ...kept, kind: "photo" }
+    } catch (err) {
+      console.error("[post-images] photo", err instanceof Error ? err.message : err)
+    }
+  }
+  if (s.style !== "photo") {
+    try {
+      const t = await aiPhoto(userId, who, { headline, topic: input.topic, direction: input.visual?.direction, shape: size === "square" ? "square" : size === "link" ? "wide" : "tall" })
+      const kept = t ? await keepPhotoPost(userId, { photo: t.photo, words: t.words, font, spot: t.spot, size, alt: headline, kind: "ai_scene", scene: t.scene }) : null
+      if (kept) return { ...kept, kind: "ai" }
+    } catch (err) {
+      console.error("[post-images] ai", err instanceof Error ? err.message : err)
+    }
+  }
+
+  // 5. The words on their colour.
+  const card = await wordsPost(userId, headline, { size, businessType: who?.businessType }).catch(() => null)
   return card ? { ...card, kind: "card" } : null
 }
 
@@ -148,21 +208,25 @@ export async function postImageFor(userId: string, input: For): Promise<PostImag
  */
 export async function styleSample(userId: string, style: ImageStyle, opts: { force?: boolean } = {}): Promise<string | null> {
   const s = await imageSettings(userId)
-  if (style === "card") return (await ensureBrandKit(userId).catch(() => null))?.sampleId ?? null
-  if (!opts.force && s.samples?.[style]) return s.samples[style] ?? null
-  const [brand, user] = await Promise.all([ensureBrandKit(userId).catch(() => null), db.user.findUnique({ where: { id: userId }, select: { businessName: true, businessType: true, city: true } })])
-  const size = s.size ?? "square"
+  // Samples from the old drawn cards (until 2026-12-22) are redone in today's look.
+  const current = async (id: string | null | undefined) => (id && (await db.mockActivity.count({ where: { id, userId, NOT: { metadata: { path: ["kind"], equals: "social_card" } } } })) ? id : null)
+  const had = opts.force ? null : await current(s.samples?.[style])
+  if (had) return had
+  const who = await whoIs(userId)
+  const size = s.size ?? DEFAULT_SIZE, font = fontFor(who?.businessType ?? null)
   let id: string | null = null
-  if (style === "photo") {
-    const first = (await listPhotos(userId))[0]
+  if (style === "photo" || style === "card") {
+    const first = (await listPhotos(userId)).find((p) => !p.unfit)
     // No stored photos: a brand library one (Drive / Dropbox), without counting it as used.
     const bytes = first ? await photoBytes(userId, first.id) : (await import("@/lib/library/pick").then((m) => m.nextLibraryPhoto(userId, "", { peek: true })).catch(() => null))?.bytes ?? null
-    const img = bytes ? await renderPhotoCard({ photo: bytes, headline: SAMPLE_HEADLINE, businessName: user?.businessName ?? null, brand, size }) : null
-    if (img) id = (await storePostImage(userId, img, SAMPLE_HEADLINE, "photo_card")).id
-  } else if (style === "ai") {
-    const scene = await aiScene({ topic: `what a ${user?.businessType || "local business"} does every day`, businessType: user?.businessType ?? null, city: user?.city ?? null, size })
-    const img = scene ? await renderPhotoCard({ photo: scene, headline: SAMPLE_HEADLINE, businessName: user?.businessName ?? null, brand, size }) : null
-    if (img) id = (await storePostImage(userId, img, `AI-made picture: ${SAMPLE_HEADLINE}`, "ai_scene")).id
+    if (bytes) {
+      const look = await lookAtOwnPhoto(bytes, SAMPLE_HEADLINE).catch(() => null)
+      id = (await keepPhotoPost(userId, { photo: bytes, words: SAMPLE_HEADLINE, font, spot: look?.spot ?? null, size, alt: SAMPLE_HEADLINE, kind: "photo_card" }))?.id ?? null
+    }
+  }
+  if (style === "ai" || (style === "card" && !id && opts.force)) {
+    const t = await aiPhoto(userId, who, { headline: SAMPLE_HEADLINE, topic: `What a ${who?.businessType || "local business"} does every day` })
+    if (t) id = (await keepPhotoPost(userId, { photo: t.photo, words: SAMPLE_HEADLINE, font, spot: t.spot, size, alt: SAMPLE_HEADLINE, kind: "ai_scene", scene: t.scene }))?.id ?? null
   } else if (style === "canva" && s.canvaTemplate) {
     try {
       const { autofillJpeg } = await import("@/lib/canva/client")
@@ -174,7 +238,13 @@ export async function styleSample(userId: string, style: ImageStyle, opts: { for
     }
   }
   if (id) await saveImageSettings(userId, { samples: { ...(s.samples ?? {}), [style]: id } })
-  return id
+  if (id || style !== "card") return id
+  const kit = await ensureBrandKit(userId).catch(() => null)
+  const kept = await current(kit?.sampleId)
+  if (kept) return kept
+  const made = await sampleCard(userId, { primary: kit?.primary ?? null }).catch(() => null)
+  if (made) await saveImageSettings(userId, { samples: { ...(s.samples ?? {}), card: made } })
+  return made
 }
 
 export { SIZE_PX }

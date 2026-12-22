@@ -10,12 +10,8 @@ import { db } from "@/lib/db"
 import { writeSocial } from "@/lib/content"
 import { getPost } from "@/lib/social/store"
 import type { SocialPost } from "@/lib/social/types"
-import type { CardLayout } from "@/lib/card-layouts"
-import { renderSocialCard } from "@/lib/social-card"
-import { pickObject } from "@/lib/card-art"
 import type { Visual } from "@/lib/creative/hooks"
-import { ensureBrandKit } from "@/lib/brand-kit"
-import { postImageFor } from "@/lib/post-images"
+import { postImageFor, reletter } from "@/lib/post-images"
 import { imageUrl } from "@/lib/images"
 import { AD_STRATEGY, type AdStrategy } from "@/lib/ad-strategy/types"
 import { firstLine, withHook } from "./checks"
@@ -31,17 +27,10 @@ async function patchWaiting(userId: string, id: string, patch: Record<string, un
   return n > 0
 }
 
-/** A picture for a new headline in the same way the post's current one was made (text card unless it was a photo/AI/Canva picture). */
+/** A picture for a new headline: the same photo with the new words when there is one, else a fresh picture. */
 async function pictureFor(user: User, p: SocialPost, headline: string, visual?: Visual | null): Promise<string | null> {
-  const row = p.imageId ? await db.mockActivity.findFirst({ where: { id: p.imageId, userId: user.id, type: "post_image" }, select: { metadata: true } }) : null
-  const m = row?.metadata as { kind?: string; recipe?: { src?: string; layout?: CardLayout } } | null
-  const card = !m || m.recipe?.src === "card" || m.kind === "social_card"
-  if (card) {
-    const brand = await ensureBrandKit(user.id).catch(() => null)
-    // Same arrangement as before, only the words change.
-    return (await renderSocialCard(user.id, { layout: m ? m.recipe?.layout ?? "classic" : undefined, headline, businessName: user.businessName, brand, object: pickObject(visual?.object, headline, visual?.direction, p.title) }).catch(() => null))?.id ?? null
-  }
-  return (await postImageFor(user.id, { headline, topic: p.title ?? headline, visual }).catch(() => null))?.id ?? null
+  const same = p.imageId ? await reletter(user.id, p.imageId, headline).catch(() => null) : null
+  return (same ?? (await postImageFor(user.id, { headline, topic: p.title ?? headline, visual }).catch(() => null)))?.id ?? null
 }
 
 export type SwapResult = { ok: true; text: string; headline: string; image: string | null; creative: CreativeReview; texts?: SocialPost["texts"] } | { ok: false; error: string; status: number }

@@ -8,7 +8,7 @@ import { db } from "@/lib/db"
 import { publicHit } from "@/lib/quotas"
 import { demoTeaser, publicTeaser, teaserOf } from "@/lib/demo-week"
 
-// Public (under /api/scan/**): ONE finished social post with its branded image, shown on /start
+// Public (under /api/scan/**): ONE finished social post (words only), shown on /start
 // before the email ask (value first). The first week written after the email reuses it.
 // One per finished scan (cached on the lead); a cached copy doesn't count against the cap.
 const body = z.object({ scanId: z.string().min(10).max(64) })

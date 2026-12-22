@@ -47,7 +47,7 @@ export const VERTICALS: Vertical[] = [
     playbook: [
       {
         title: "Writes your social posts (Pro)",
-        body: "Smile tips, new-patient offers, team moments. Posts and branded images written in your voice for you to approve. On Pro, ready to publish in one tap; direct posting opens as Meta and LinkedIn approve.",
+        body: "Smile tips, new-patient offers, team moments. Posts with photos, written in your voice for you to approve. On Pro, ready to publish in one tap; direct posting opens as Meta and LinkedIn approve.",
       },
       {
         title: "Keeps your Google listing busy (Pro)",
@@ -102,7 +102,7 @@ export const VERTICALS: Vertical[] = [
     playbook: [
       {
         title: "Creates your social posts (Pro)",
-        body: "Treatment spotlights, seasonal offers and membership promos, written in your voice with branded images. On Pro, ready to publish in one tap; direct posting opens as Meta and LinkedIn approve.",
+        body: "Treatment spotlights, seasonal offers and membership promos, written in your voice, each with a photo. On Pro, ready to publish in one tap; direct posting opens as Meta and LinkedIn approve.",
       },
       {
         title: "Publishes treatment-focused Google posts (Pro)",
@@ -157,7 +157,7 @@ export const VERTICALS: Vertical[] = [
     playbook: [
       {
         title: "Writes social posts about your jobs (Pro)",
-        body: "Seasonal tune-up reminders, before-and-after installs, financing offers. Written in your voice with branded images. On Pro, ready to publish in one tap; direct posting opens as Meta and LinkedIn approve.",
+        body: "Seasonal tune-up reminders, before-and-after installs, financing offers. Written in your voice, each with a photo. On Pro, ready to publish in one tap; direct posting opens as Meta and LinkedIn approve.",
       },
       {
         title: "Keeps your Google listing posting (Pro)",
@@ -212,7 +212,7 @@ export const VERTICALS: Vertical[] = [
     playbook: [
       {
         title: "Writes your social posts (Pro)",
-        body: "Job photos, seasonal tips and offers, written in your voice with branded images. On Pro, ready to publish in one tap; direct posting opens as Meta and LinkedIn approve.",
+        body: "Job photos, seasonal tips and offers, written in your voice, each with a photo. On Pro, ready to publish in one tap; direct posting opens as Meta and LinkedIn approve.",
       },
       {
         title: "Keeps your Google listing fresh (Pro)",
@@ -322,7 +322,7 @@ export const VERTICALS: Vertical[] = [
     playbook: [
       {
         title: "Writes social posts for your specials (Pro)",
-        body: "New dishes, events and happy hour, written in your voice with branded images. On Pro, ready to publish in one tap; direct posting opens as Meta and LinkedIn approve.",
+        body: "New dishes, events and happy hour, written in your voice, each with a photo. On Pro, ready to publish in one tap; direct posting opens as Meta and LinkedIn approve.",
       },
       {
         title: "Keeps your Google listing sizzling (Pro)",

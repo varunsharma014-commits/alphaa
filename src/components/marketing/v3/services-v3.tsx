@@ -30,10 +30,10 @@ export const SVC: Record<ServiceSlug, SvcV3> = {
     pill: "Social media",
     a: "Show up every week",
     b: "with posts ready in one tap",
-    proof: { n: "3 posts", t: "a week for Facebook, Instagram and LinkedIn, each with a branded image" },
+    proof: { n: "3 posts", t: "a week for Facebook, Instagram and LinkedIn, each with a photo" },
     cards: ["Tue · Instagram post ready", "Thu · Facebook post ready", "Sat · LinkedIn post ready"],
-    demo: { tab: "Social posts", ask: "Post on Instagram this week", steps: ["Read your brand and voice", "Wrote 3 posts with your logo", "Ready to publish in one tap"], res: ["Tue", "Thu", "Sat"] },
-    home: { a: "I will manage", b: "your social presence.", body: "I learn your voice and write 3 branded posts a week, ready to publish in one tap." },
+    demo: { tab: "Social posts", ask: "Post on Instagram this week", steps: ["Read your brand and voice", "Wrote 3 posts with photos", "Ready to publish in one tap"], res: ["Tue", "Thu", "Sat"] },
+    home: { a: "I will manage", b: "your social presence.", body: "I learn your voice and write 3 posts a week, ready to publish in one tap." },
   },
   "ads-management": {
     key: "ad",

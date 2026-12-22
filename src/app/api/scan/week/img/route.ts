@@ -19,5 +19,6 @@ export async function GET(req: Request) {
   const og = lead?.ogData as { demoWeekImages?: string[]; demoTeaserImage?: string } | null
   const b64 = teaser ? og?.demoTeaserImage : og?.demoWeekImages?.[n as number]
   if (!b64) return new Response("Not found", { status: 404 })
-  return new Response(Buffer.from(b64, "base64"), { headers: { "Content-Type": "image/png", "Cache-Control": "public, max-age=31536000, immutable" } })
+  // Photos are JPEG; demos made before 2026-12-22 hold PNG cards.
+  return new Response(Buffer.from(b64, "base64"), { headers: { "Content-Type": b64.startsWith("iVBOR") ? "image/png" : "image/jpeg", "Cache-Control": "public, max-age=31536000, immutable" } })
 }

@@ -101,7 +101,7 @@ Repo conflict to resolve: `src/lib/image-formats.ts` line 24 says story bottom 3
 
 | Image type | Words | Lines | Text area (share of canvas) | Label |
 |---|---|---|---|---|
-| Social card (default: headline plus one drawn object or real photo that shows it) | 4-5 headline, optional sub of 10 or fewer | headline 1-3, sub 1-2 | 30% or less | [J] owner rule for headline |
+| Social photo (default: a real or real-looking photo that shows the point, 2 to 5 words in a calm corner, or no words at all) | 4-5 headline, optional sub of 10 or fewer | headline 1-3, sub 1-2 | 30% or less | [J] owner rule for headline |
 | Ad static | 4-5 headline plus CTA label | 1-3 | 30% or less | [J] |
 | Google image asset | 0 | 0 | 0% | [P3] |
 | Carousel slide | 25 or fewer | up to 6 | 40% or less | [J] |
@@ -349,7 +349,9 @@ Headline types that survive as pictures: price anchor, warning sign, do and don'
 
 Warped hands, mangled lettering, melted edges, repeated textures, shadows going two ways, plastic skin, impossible tools or plumbing, a generic "perfect" room that is not yours.
 
-App rule today: AI prompts ban people, faces, hands, text and logos (`src/lib/post-images.ts`). Keep that. Never use an AI picture to show your work, your product or your place. [J]
+App rule today: the owner's own photos come first; AI photos fill the gaps (`src/lib/post-photo.ts`). AI prompts ban people, faces, hands, text and logos. Keep that. An AI photo may show the topic or the mood (a brush, a bell, a bag of beans). It must never pose as your work, your product, your team or your place. Every AI photo is looked at before use: warped, fake-looking or off-topic pictures are thrown away. [J]
+
+No clip art. Drawn objects, flat shapes and icon cards are not used on social posts. If no photo passes, use the words alone, large, on the brand colour. [J]
 
 ### 11.2 Labels
 
@@ -412,7 +414,7 @@ Good: "Checklist card: 4 things to do before your first [service] visit". Bad: "
 
 | Item | Why | Evidence | Do this |
 |---|---|---|---|
-| Only words on a color or gradient | nothing to look at; repeats the caption | owner feedback | show one real thing: a photo or a drawn object |
+| Only words on a color or gradient | nothing to look at; repeats the caption | owner feedback | show one real thing in a photo |
 | A headline in two pieces ("No more blank screen, 11pm") | reads like nonsense | owner feedback | one natural phrase ("Blank screen at 11pm?") |
 | Paragraphs on images | unreadable | [J] | move to caption |
 | Square posts for Instagram | grid crop cuts 135 px a side | [T12] | use 4:5 |
@@ -457,7 +459,7 @@ Looks that are wearing out [J]: glossy 3D blobs, purple-blue gradient heroes, AI
 | Feed, story, link, wide sizes | DONE | `src/lib/image-formats.ts`, `image-variants.ts` | 1.91:1 at 1200x627/628; 2:3; 4:3 for Google Business |
 | Platform to size mapping | PARTIAL | `formatForPlatform` sends linkedin and x to 16:9 | offer 4:5 for LinkedIn; picture for Google Business posts |
 | Safe zones | PARTIAL | `STORY_SAFE` in `image-formats.ts` | ad zone 14/35/6; side margins; grid-crop check |
-| Picture shows the point | DONE | `src/lib/card-art.ts` draws 24 objects; the writer picks one, or keywords in the headline do | more objects; real photos first when the owner has them |
+| Picture shows the point | DONE | `src/lib/post-photo.ts` plans one photo per post, checks it against the headline and retakes once; the owner's own photos are tried first | more of the owner's photos on file |
 | Card styles and margins | DONE | `src/lib/social-card.ts` (96 px margin, 4 styles), `src/lib/card-layouts.ts` + `card-layout-draw.ts` (4 layouts: classic, poster, split, inset; the next image never repeats the last one, photos use the last three) | pattern layouts that carry a source (number, checklist, chart, quote) |
 | Font minimums | PARTIAL | headline floor 72 px | subline rule, footer 36 px ok; no role checker |
 | Brand font | MISSING | `brand-kit.ts` reads fonts; `social-card.ts` uses Inter only | load brand font with glyph fallback |
@@ -507,7 +509,7 @@ Looks that are wearing out [J]: glossy 3D blobs, purple-blue gradient heroes, AI
 | 16 | People | real, consent flag true, never AI | library tags |
 | 17 | AI flag | recorded and disclosure set | metadata |
 | 18 | Phone look | readable in 2 seconds at 390 wide | human |
-| 19 | Shows the point | a real photo or a drawn object that matches the headline; not only words | card recipe has an `object`, or kind is photo |
+| 19 | Shows the point | a photo that matches the headline; never clip art | picture kind is photo or ai_scene; the photo check passed |
 
 ## 17. Could not verify
 

@@ -150,7 +150,7 @@ async function main() {
     const store = memStore(() => clock)
     const lim = createLimiter(store)
     const s = { userId: "b1", plan: "starter" }
-    const out = await Promise.all(Array.from({ length: 20 }, () => lim.check(s, "content_piece:blog")))
+    const out = await Promise.all(Array.from({ length: 20 }, () => lim.check(s, "content_piece:blog", { now: clock })))
     assert.equal(out.filter((d) => d.allowed).length, 8)
     assert.equal(store.rows.length, 8)
     // Another brand has its own room.

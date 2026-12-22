@@ -19,14 +19,7 @@ import "./social.css"
 // Social Studio: ready for your OK (autopilot off) / going out soon (with Stop) / posted (with the
 // stats the platform shares). Approving moves the card to "Going out soon" at once, with Undo on
 // it. Preview opens a sheet with the post in each place it goes (SizePreview, the real account's
-// name and picture) and style swatches that re-draw its picture in one click and remember the choice.
-
-const STYLES = [
-  { key: "minimal", name: "Minimal light", swatch: "linear-gradient(135deg,#FAFAF7,#E6E4DE)" },
-  { key: "editorial", name: "Editorial dark", swatch: "linear-gradient(135deg,#101114,#26282D)" },
-  { key: "gradient", name: "Bold gradient", swatch: "linear-gradient(135deg,#0b5a4a,#2f9b84)" },
-  { key: "warm", name: "Warm", swatch: "linear-gradient(135deg,#F6EBDD,#E5D3BD)" },
-] as const
+// name and picture) and a "New picture" button that swaps its picture for a different one.
 
 const chOf = (name: string): Channel | null => channelsOf(name)[0] ?? null
 const CAPTION_FOR: Record<string, string> = { instagram: "Instagram caption", facebook: "Facebook caption", linkedin: "LinkedIn post" }
@@ -123,14 +116,14 @@ export function SocialView({ data }: { data: SocialData | null }) {
       toast("Back on the schedule.")
     } else toast("Approved. It’s in your Calendar, set for its day.")
   }
-  async function restyle(p: SocialCard, style: string) {
-    setBusy(`${p.id}:${style}`)
-    const res = await fetch("/api/workspace/restyle", { method: "POST", headers: { "Content-Type": "application/json" }, body: JSON.stringify({ id: p.id, style }) }).catch(() => null)
+  async function restyle(p: SocialCard) {
+    setBusy(`${p.id}:pic`)
+    const res = await fetch("/api/workspace/restyle", { method: "POST", headers: { "Content-Type": "application/json" }, body: JSON.stringify({ id: p.id }) }).catch(() => null)
     const d = (await res?.json().catch(() => null)) as { error?: string; image?: string } | null
     setBusy(null)
-    if (!res?.ok || !d?.image) return toast(friendlyError(d?.error, "That didn’t redraw. Try again."))
+    if (!res?.ok || !d?.image) return toast(friendlyError(d?.error, "I couldn’t make a new picture. Try again."))
     setImg((m) => ({ ...m, [p.id]: d.image! }))
-    toast(`${STYLES.find((x) => x.key === style)?.name}. I’ll use it for your next posts too.`)
+    toast("New picture is on.")
   }
 
   async function creative(p: SocialCard, op: "swap" | "improve" | "use_improved", option?: number) {
@@ -316,14 +309,7 @@ export function SocialView({ data }: { data: SocialData | null }) {
               {image ? <SizePreview postId={p.id} text={p.text} texts={p.texts} image={image}nets={p.nets} brandName={data.brandName} who={data.who} version={image} /> : null}
               {editable && image && (
                 <div>
-                  <div className="ax-eb" style={{ marginBottom: 8 }}>Pick a picture style</div>
-                  <div className="ax-swatches">
-                    {STYLES.map((s) => (
-                      <button key={s.key} type="button" onClick={() => void restyle(p, s.key)} disabled={!!busy} aria-label={s.name} aria-busy={busy === `${p.id}:${s.key}` || undefined}>
-                        <span style={{ background: s.swatch }} />{busy === `${p.id}:${s.key}` ? "Drawing" : s.name}
-                      </button>
-                    ))}
-                  </div>
+                  <Button size="sm" loading={busy === `${p.id}:pic`} disabled={!!busy} onClick={() => void restyle(p)}>{busy === `${p.id}:pic` ? "Making it, about a minute" : "New picture"}</Button>
                 </div>
               )}
               {(p.creative || editable) && (

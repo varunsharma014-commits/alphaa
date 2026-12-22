@@ -11,6 +11,7 @@ import { publicUrl, bareHost } from "@/lib/connector/user"
 import { resolveAccessToken } from "@/lib/gmb"
 import { getAgentSettings, saveAgentSettings } from "@/lib/agent/settings"
 import { imageInfo, normalizePhoto } from "@/lib/photo-render"
+import type { PhotoChoice } from "@/lib/library/pick"
 
 export const BRAND_PHOTO = "brand_photo"
 export const MAX_PHOTOS = 40
@@ -30,6 +31,8 @@ export type BrandPhoto = {
   usedCount: number
   lastUsedAt?: string | null
   addedAt: string
+  /** Looked at and can't carry a post (blurry, dark, a flyer). */
+  unfit?: boolean
 }
 type Meta = Omit<BrandPhoto, "id"> & { b64: string; mime: "image/jpeg" }
 
@@ -73,6 +76,8 @@ export async function addPhoto(userId: string, raw: Buffer, o: { source: PhotoSo
   return { ...rest, id: row.id }
 }
 
+const leastUsed = (a: BrandPhoto, b: BrandPhoto) => a.usedCount - b.usedCount || Date.parse(a.lastUsedAt ?? "1970") - Date.parse(b.lastUsedAt ?? "1970") || Date.parse(a.addedAt) - Date.parse(b.addedAt)
+
 /**
  * The next photo to use. Brand library photos (linked from Drive / Dropbox, lib/library) come
  * first: the one marked "Use this next", else the best tag match for the topic, least used first,
@@ -84,12 +89,32 @@ export async function nextPhoto(userId: string, topic = ""): Promise<{ id: strin
   if (lib) return lib
   const list = await listPhotos(userId)
   if (!list.length) return null
-  const pick = [...list].sort((a, b) => a.usedCount - b.usedCount || (Date.parse(a.lastUsedAt ?? "1970") - Date.parse(b.lastUsedAt ?? "1970")) || Date.parse(a.addedAt) - Date.parse(b.addedAt))[0]
+  const pick = [...list].sort((a, b) => Number(!!a.unfit) - Number(!!b.unfit) || leastUsed(a, b))[0]
   const row = await db.mockActivity.findFirst({ where: { id: pick.id, userId, type: BRAND_PHOTO }, select: { metadata: true } })
   const m = row?.metadata as Meta | null
   if (!m?.b64) return null
   await db.mockActivity.update({ where: { id: pick.id }, data: { metadata: { ...m, usedCount: (m.usedCount ?? 0) + 1, lastUsedAt: new Date().toISOString() } as object } })
   return { id: pick.id, bytes: Buffer.from(m.b64, "base64") }
+}
+
+/**
+ * Up to `n` of the owner's photos that could carry this post, best first: the brand library, then
+ * these stored ones. With `restDays`, photos used that recently sit out. Call `use()` on the one taken.
+ */
+export async function photoChoices(userId: string, topic: string, opts: { n?: number; restDays?: number } = {}): Promise<PhotoChoice[]> {
+  const n = opts.n ?? 3
+  const lib = await import("@/lib/library/pick").then((m) => m.libraryChoices(userId, topic, { n, restDays: opts.restDays })).catch(() => [] as PhotoChoice[])
+  if (lib.length >= n) return lib
+  const { rested } = await import("@/lib/library/pick")
+  const list = (await listPhotos(userId)).filter((p) => !p.unfit && rested(p.lastUsedAt, opts.restDays)).sort(leastUsed).slice(0, n - lib.length)
+  const own = await Promise.all(list.map(async (p): Promise<PhotoChoice | null> => {
+    const row = await db.mockActivity.findFirst({ where: { id: p.id, userId, type: BRAND_PHOTO }, select: { metadata: true } })
+    const m = row?.metadata as Meta | null
+    if (!m?.b64) return null
+    const save = async (patch: Partial<Meta>) => { await db.mockActivity.update({ where: { id: p.id }, data: { metadata: { ...m, ...patch } as object } }) }
+    return { id: p.id, bytes: Buffer.from(m.b64, "base64"), chosen: false, use: () => save({ usedCount: (m.usedCount ?? 0) + 1, lastUsedAt: new Date().toISOString() }), skip: () => save({ unfit: true }) }
+  }))
+  return [...lib, ...own.filter((c): c is PhotoChoice => !!c)]
 }
 
 // ── Google Business Profile photos ─────────────────────────────────────────────

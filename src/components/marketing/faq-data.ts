@@ -8,7 +8,7 @@ export const FAQ_GROUPS: FaqGroup[] = ["Getting started", "Results", "Agencies a
 export const faqs: { q: string; a: string; group: FaqGroup }[] = [
   {
     q: "What does Agent Winnie actually do?",
-    a: "I’m Agent Winnie, an AI agent that runs your marketing, so you can run your business. Every week I check who ChatGPT, Gemini, Claude and Perplexity name, fix your website for Google and AI search, and write your blog posts. On Pro I also write posts for your Google listing (your Google Business Profile), reply to reviews, write 3 social posts a week with branded images, ready to publish in one tap, write emails that bring customers back and put them in your email platform, and show which calls and forms your marketing brought in. On Growth (early access) I add Google and Meta ads, when ads open. Everything is in your voice, and you approve with one tap.",
+    a: "I’m Agent Winnie, an AI agent that runs your marketing, so you can run your business. Every week I check who ChatGPT, Gemini, Claude and Perplexity name, fix your website for Google and AI search, and write your blog posts. On Pro I also write posts for your Google listing (your Google Business Profile), reply to reviews, write 3 social posts a week with photos, ready to publish in one tap, write emails that bring customers back and put them in your email platform, and show which calls and forms your marketing brought in. On Growth (early access) I add Google and Meta ads, when ads open. Everything is in your voice, and you approve with one tap.",
     group: "Getting started",
   },
   {
