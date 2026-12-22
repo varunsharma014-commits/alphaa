@@ -5,6 +5,7 @@
 import { agent, type Block, type Chip, type Message } from "@/lib/agent/types"
 import { imageUrl } from "@/lib/images"
 import { aiImagesAvailable, DEFAULT_SIZE, imageSettings, saveImageSettings, styleSample, type ImageStyle } from "@/lib/post-images"
+import { lookMessages } from "@/lib/image-style/panel"
 import { listPhotos, MAX_PHOTOS, type BrandPhoto } from "@/lib/brand-photos"
 import { canvaConfigured } from "@/lib/canva/client"
 import { getCanvaAccount } from "@/lib/canva/store"
@@ -60,6 +61,7 @@ export async function imagesMessages(userId: string, opts: { growth?: boolean } 
   }
   if (aiImagesAvailable() && !ai) blocks.push({ kind: "chips", items: [op({ op: "img-sample", value: "ai" }, "Show me an AI-made sample")] })
   const out: Message[] = [agent(blocks, "vc-images")]
+  out.push(...(await lookMessages(userId).catch(() => [] as Message[])))
   out.push(photosMessage(photos))
   out.push(...(await libraryMessages(userId).catch((err) => { console.error("[images] library", err instanceof Error ? err.message : err); return [] as Message[] })))
   if (canvaConfigured()) {

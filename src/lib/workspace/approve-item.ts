@@ -69,6 +69,8 @@ export async function approveItem(user: User, kind: GoKind, id: string, o: { at?
     return { ok: false, error: r.error, status: r.status ?? 409 }
   }
   const r = await scheduleMade(user.id, kind, id, false)
+  // An approved social post counts for its image's layout and style (lib/image-style/store.ts).
+  if (r.ok && kind === "social") void getPost(user.id, id).then((p) => (p?.imageId ? import("@/lib/image-style/store").then((m) => m.feedbackForImage(user.id, p.imageId!, true)) : null)).catch(() => null)
   if (r.ok) return { ok: true, said: r.url ? "Done. It’s live." : r.at ? `Approved. It goes out ${whenText(r.at)}.` : "Approved.", url: r.url ?? null, at: r.at }
   if (r.need) return hold(kind)
   return { ok: false, error: r.error, status: r.quota ? 429 : 409, banned: r.banned, quota: r.quota }

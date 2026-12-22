@@ -1,3 +1,4 @@
+import { verticalAdBox } from "@/lib/image-formats"
 // The systematic concept set (research/paid-ads-creators + docs/marketing-tree/05 §1.3), per-placement
 // sizes and safe zones, platform-banned words and the pre-launch policy + landing-page match checks.
 // Pure. Concepts are BRIEFS: the copy itself is written from the owner's real facts
@@ -36,10 +37,11 @@ export function hookVariants(concept: ConceptKey, n = 3): string[] {
 
 // ── Formats and sizes ─────────────────────────────────────────────────────
 export type Placement = { key: string; platform: "meta" | "linkedin" | "google"; ratio: string; px: string; safe: string; note?: string }
+const VAD = verticalAdBox()
 export const PLACEMENT_SIZES: Placement[] = [
-  { key: "meta_reels_stories", platform: "meta", ratio: "9:16", px: "1080x1920", safe: "Keep text out of the top 14% and bottom 35% (UI covers them)", note: "Captions on, sound optional" },
-  { key: "meta_feed", platform: "meta", ratio: "4:5", px: "1080x1350", safe: "Keep text inside the middle 80%" },
-  { key: "meta_square", platform: "meta", ratio: "1:1", px: "1080x1080", safe: "Keep text inside the middle 80%" },
+  { key: "meta_reels_stories", platform: "meta", ratio: "9:16", px: "1080x1920", safe: `Keep text inside x ${VAD.x0}-${VAD.x1}, y ${VAD.y0}-${VAD.y1} (top 14%, bottom 35%, sides 6%: the UI covers the rest)`, note: "Captions on, sound optional" },
+  { key: "meta_feed", platform: "meta", ratio: "4:5", px: "1080x1350", safe: "Keep text inside the 96px margin" },
+  { key: "meta_square", platform: "meta", ratio: "1:1", px: "1080x1080", safe: "Keep text inside the 96px margin" },
   { key: "meta_carousel", platform: "meta", ratio: "1:1", px: "1080x1080", safe: "2 to 10 cards; first card carries the hook" },
   { key: "linkedin_single", platform: "linkedin", ratio: "1.91:1", px: "1200x627", safe: "Plain image, one stat, role named in the first line of the intro" },
   { key: "linkedin_square", platform: "linkedin", ratio: "1:1", px: "1080x1080", safe: "Mobile feed shows it larger than 1.91:1" },

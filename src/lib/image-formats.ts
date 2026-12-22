@@ -20,9 +20,34 @@ export const OUT_PX: Record<ImageFormat, { w: number; h: number }> = {
 /** The canvas a text card is laid out on (link = the 16:9 layout, scaled down when saved). */
 export const DESIGN_PX: Record<ImageFormat, { w: number; h: number }> = { ...OUT_PX, link: { w: 1920, h: 1080 } }
 
-/** 9:16: where platform UI sits (profile row on top, reply bar at the bottom). No text there. */
-export const STORY_SAFE = { top: 250, bottom: 340 }
+/**
+ * The two safe zones (coverage guide 11 §3, guide 12). One definition; playbook.ts, concepts.ts and
+ * the renderers all read these.
+ *  - storyOrganic: a story or reel posted from the page: profile row on top (250px), reply bar below (340px).
+ *  - verticalAd: a 9:16 paid placement (Reels/Stories ads): top 14%, bottom 35%, sides 6%.
+ *    At 1080x1920 that is x 65-1015, y 269-1248.
+ */
+export const SAFE_ZONES = {
+  storyOrganic: { top: 250, bottom: 340, side: 0 },
+  verticalAd: { top: 0.14, bottom: 0.35, side: 0.06 },
+} as const
+export type SafeBox = { x0: number; x1: number; y0: number; y1: number }
+/** The box text may sit in on a canvas of this size for a 9:16 paid placement (1080x1920 -> x 65-1015, y 269-1248). */
+export const verticalAdBox = (w = 1080, h = 1920): SafeBox => ({ x0: Math.round(w * SAFE_ZONES.verticalAd.side), x1: Math.round(w * (1 - SAFE_ZONES.verticalAd.side)), y0: Math.round(h * SAFE_ZONES.verticalAd.top), y1: Math.round(h * (1 - SAFE_ZONES.verticalAd.bottom)) })
+/** Organic story box. */
+export const storyOrganicBox = (w = 1080, h = 1920): SafeBox => ({ x0: 0, x1: w, y0: SAFE_ZONES.storyOrganic.top, y1: h - SAFE_ZONES.storyOrganic.bottom })
+/** Kept for older callers: the organic story bands. */
+export const STORY_SAFE = { top: SAFE_ZONES.storyOrganic.top, bottom: SAFE_ZONES.storyOrganic.bottom }
 export const safeZone = (f: ImageFormat) => (f === "story" ? STORY_SAFE : { top: 0, bottom: 0 })
+
+/** The four ad sizes one concept is drawn in (guide 12): feed 4:5, vertical 9:16, link 1.91:1, square 1:1. */
+export const AD_SIZES = {
+  square: { w: 1080, h: 1080, ratio: "1:1" },
+  portrait: { w: 1080, h: 1350, ratio: "4:5" },
+  story: { w: 1080, h: 1920, ratio: "9:16" },
+  landscape: { w: 1200, h: 628, ratio: "1.91:1" },
+} as const
+export type AdSize = keyof typeof AD_SIZES
 
 export const FORMAT_NAME: Record<ImageFormat, string> = { square: "Square 1:1", portrait: "Portrait 4:5", story: "Story 9:16", wide: "Wide 16:9", link: "Link image 16:9" }
 
