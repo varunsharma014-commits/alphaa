@@ -189,7 +189,7 @@ export async function pushCampaign(userId: string, p: Provider, campaignId: stri
     if (when) { const bad = scheduleProblem(when); if (bad) return { ok: false, error: bad } }
     // The email, the From address and the sending domain are checked first. A fix blocks; a tip only shows.
     const owner = await db.user.findUnique({ where: { id: userId }, select: { websiteUrl: true } })
-    const pre = await preflight(row.c, { fromName: s.biz, fromEmail: i.fromEmail, replyTo: s.replyEmail, siteUrl: owner?.websiteUrl, businessName: s.biz })
+    const pre = await preflight(row.c, { fromName: s.biz, fromEmail: i.fromEmail, replyTo: s.replyEmail, siteUrl: owner?.websiteUrl, businessName: s.biz, address: s.address, sendAt: when })
     if (pre.block) return { ok: false, error: pre.block }
     const list = i.list
     const input = pushInput(row.c, s, p, list.id, { email: i.fromEmail, id: i.senderId })
@@ -218,7 +218,7 @@ export async function scheduleCampaign(userId: string, p: Provider, campaignId: 
   if (row.c.via.scheduledFor) return { ok: false, error: `It’s already scheduled. Change it in ${PROVIDER_NAME[p]}.` }
   const via = row.c.via
   const [i, owner] = await Promise.all([getIntegration(userId, p), db.user.findUnique({ where: { id: userId }, select: { websiteUrl: true, businessName: true } })])
-  const pre = await preflight(row.c, { fromName: owner?.businessName?.trim() || "", fromEmail: i?.fromEmail, siteUrl: owner?.websiteUrl, businessName: owner?.businessName })
+  const pre = await preflight(row.c, { fromName: owner?.businessName?.trim() || "", fromEmail: i?.fromEmail, siteUrl: owner?.websiteUrl, businessName: owner?.businessName, sendAt: when })
   if (pre.block) return { ok: false, error: pre.block }
   const r = await run(userId, p, (c) => ADAPTERS[p].schedule(c, via.remoteId, when))
   if (!r.ok) return r
