@@ -154,6 +154,17 @@ async function main() {
     ok("error log names the field", logged.join(" ").includes("slug: Unique value"))
   }
 
+  // Text fields with a character limit.
+  {
+    const { fitText } = await import("../src/lib/connector/webflow")
+    const long = "word ".repeat(40).trim()
+    ok("fit: short text untouched", fitText("abc", 140) === "abc" && fitText(long, undefined) === long)
+    ok("fit: within the limit, on a word break", fitText(long, 140).length <= 140 && fitText(long, 140).endsWith("word"))
+    const { tooLongLimit } = await import("../src/lib/connector/webflow")
+    ok("fit: reads the limit from Webflow's refusal", tooLongLimit('{"details":[{"description":"Is too long (maximum is 140 characters), got: 161"}]}') === 140 && tooLongLimit("Validation Error") === null)
+    ok("fit: one long word is cut hard", fitText("x".repeat(200), 140).length === 140)
+  }
+
   console.log(`${passed} passed, ${failed} failed`)
   if (failed) process.exit(1)
 }
