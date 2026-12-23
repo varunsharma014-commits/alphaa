@@ -1,0 +1,4 @@
+Contact: mailto:hi@agentwinnie.ai
+Expires: 2027-12-01T00:00:00Z
+Preferred-Languages: en
+Canonical: https://agentwinnie.ai/.well-known/security.txt
