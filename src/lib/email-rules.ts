@@ -63,6 +63,12 @@ export type EmailKind =
 export const TRANSACTIONAL: readonly EmailKind[] = ["welcome", "payment", "invite", "security", "report_requested", "handoff", "review_request", "billing_notice", "internal"]
 export const isTransactional = (k: EmailKind) => TRANSACTIONAL.includes(k)
 
+// Paused by Varun 2026-12-23: every marketing sequence stays off until he has reviewed the copy.
+// Reports a paying customer gets (briefing, monthly_recap, day90_report, ad_report), the
+// "Google signed out" alert and transactional mail are not marketing and keep sending.
+// To switch a kind back on, remove it from this list.
+export const PAUSED_KINDS: readonly EmailKind[] = ["nurture", "convert", "lifecycle", "abandoned_checkout", "winback", "win"]
+
 const HOUR = 3_600_000
 /** No second non-transactional email of ANY kind to one inbox inside this window. */
 export const ANY_GAP_MS = 20 * HOUR
@@ -92,6 +98,7 @@ const hoursAgo = (ms: number) => (ms < HOUR ? "under an hour ago" : `${Math.floo
 /** Everything the gate checks, in order. Transactional kinds always pass. */
 export function gateDecision(o: { to: string; kind: EmailKind; history: Sent[]; now: number; brand?: { name?: string | null; url?: string | null } | null; reviewer?: boolean }): GateDecision {
   if (isTransactional(o.kind)) return { ok: true }
+  if (PAUSED_KINDS.includes(o.kind)) return { ok: false, reason: "paused: marketing emails are off (2026-12-23)" }
   if (!o.to.includes("@")) return { ok: false, reason: "no address" }
   if (o.reviewer || isReviewerAddress(o.to)) return { ok: false, reason: "NO_EMAIL: reviewer or test account" }
   if (o.brand && isTestBrand(o.brand)) return { ok: false, reason: "NO_EMAIL: test brand" }
