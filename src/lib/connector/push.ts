@@ -7,6 +7,7 @@ import { getAgentSettings } from "@/lib/agent/settings"
 import { wpCall, pingIndexNow, faqToHtml, mdToHtml, mdFaq } from "@/lib/connector/wordpress"
 import { parseMeta } from "@/lib/content"
 import { imageUrl } from "@/lib/images"
+import { blogCoverFor } from "@/lib/blog-cover"
 import { publishContent, updateMetaOnSite, coverAlt, PLATFORM_NAME } from "@/lib/connector/publish"
 import type { AgentSettings } from "@/lib/agent/settings"
 import { articleLd } from "@/lib/schema/build"
@@ -23,7 +24,10 @@ async function viaConnector(userId: string, s: AgentSettings, input: PushInput) 
       const draft = input.draftId ? await db.mockActivity.findFirst({ where: { id: input.draftId, userId, type: "post_draft" } }) : null
       const title = input.title?.trim() || "New post"
       const dm = draft?.metadata as { imageId?: string | null; excerpt?: string } | null
-      const r = await publishContent(userId, { kind: input.op, title, markdown: text, excerpt: dm?.excerpt || undefined, imageId: dm?.imageId }, `Published “${title}” to your ${name} site`)
+      // A post with no cover yet (older drafts, text pasted in chat) gets one now: blog templates
+      // often require a picture on every post, and the platform rejects the publish without it.
+      const imageId = dm?.imageId ?? (input.op === "post" ? (await blogCoverFor(userId, { title }).catch(() => null))?.id : undefined)
+      const r = await publishContent(userId, { kind: input.op, title, markdown: text, excerpt: dm?.excerpt || undefined, imageId }, `Published “${title}” to your ${name} site`)
       if (draft) await db.mockActivity.update({ where: { id: draft.id }, data: { metadata: { ...(draft.metadata as object), status: "published", url: r.url } } })
       return NextResponse.json({ url: r.url, changeId: r.changeId, indexed: r.indexed, note: r.note })
     }

@@ -128,6 +128,17 @@ async function main() {
   }
   console.error = quiet
 
+  // Required image fields the post didn't set: cover first, then the first body picture.
+  {
+    const { imageFieldValue } = await import("../src/lib/connector/webflow")
+    const cover = { url: "https://x.com/c.png", alt: "A cover" }
+    ok("image: uses the cover", JSON.stringify(imageFieldValue("Image", cover, "<p>a</p>", "T")) === JSON.stringify(cover))
+    ok("image: multi-image is a list", JSON.stringify(imageFieldValue("MultiImage", cover, "", "T")) === JSON.stringify([cover]))
+    ok("image: falls back to the body picture", JSON.stringify(imageFieldValue("Image", undefined, '<p><img alt="Shop" src="https://x.com/a.png?a=1&amp;b=2"></p>', "T")) === JSON.stringify({ url: "https://x.com/a.png?a=1&b=2", alt: "Shop" }))
+    ok("image: title as alt when the picture has none", (imageFieldValue("Image", undefined, '<img src="https://x.com/a.png">', "T") as { alt: string }).alt === "T")
+    ok("image: none when the post has no picture", imageFieldValue("Image", undefined, '<img src="http://x.com/a.png">', "T") === null)
+  }
+
   console.log(`${passed} passed, ${failed} failed`)
   if (failed) process.exit(1)
 }

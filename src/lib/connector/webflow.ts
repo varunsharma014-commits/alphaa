@@ -472,11 +472,26 @@ type WfFieldFull = WfField & { validations?: { collectionId?: string; options?: 
  * a date). Fill each one we didn't set with the most sensible value so the publish isn't
  * rejected; anything we can't fill gets a plain error naming the field.
  */
+/**
+ * A value for an image field the post didn't set: the post's own cover, else the first picture
+ * in the body. Blog templates often have two required image fields (main + thumbnail/header);
+ * both get the same cover. Null when the post has no picture at all.
+ */
+export function imageFieldValue(type: string, image: { url: string; alt: string } | undefined, html: string, title: string): unknown {
+  let pic = image?.url ? { url: image.url, alt: image.alt } : null
+  if (!pic) {
+    const m = /<img\b[^>]*\bsrc=["'](https:\/\/[^"']+)["'][^>]*>/i.exec(html)
+    if (m) pic = { url: m[1].replace(/&amp;/g, "&"), alt: /\balt=["']([^"']*)["']/i.exec(m[0])?.[1] || title }
+  }
+  if (!pic) return null
+  return type === "MultiImage" ? [pic] : pic
+}
+
 async function fillRequired(
   token: string,
   collectionId: string,
   fieldData: Record<string, unknown>,
-  ctx: { title: string; html: string; excerpt?: string; siteUrl: string },
+  ctx: { title: string; html: string; excerpt?: string; siteUrl: string; image?: { url: string; alt: string } },
 ): Promise<void> {
   const col = await wf<{ fields?: WfFieldFull[] }>(token, `/collections/${collectionId}`)
   for (const f of col.fields ?? []) {
@@ -503,6 +518,12 @@ async function fillRequired(
       case "VideoLink":
         fieldData[f.slug] = ctx.siteUrl
         break
+      case "Image":
+      case "MultiImage": {
+        const v = imageFieldValue(f.type, ctx.image, ctx.html, ctx.title)
+        if (v) fieldData[f.slug] = v
+        break
+      }
       case "Option": {
         const opt = f.validations?.options?.[0]
         if (opt) fieldData[f.slug] = opt.id
@@ -518,6 +539,9 @@ async function fillRequired(
         if (pick) fieldData[f.slug] = f.type === "MultiReference" ? [pick.id] : pick.id
         break
       }
+    }
+    if (f.isRequired && fieldData[f.slug] === undefined && (f.type === "Image" || f.type === "MultiImage")) {
+      throw new Error(`Your Webflow blog needs a picture in “${f.displayName || f.slug}” on every post, and this post has no picture. Add a picture to the post, or make that field optional in Webflow.`)
     }
     if (f.isRequired && fieldData[f.slug] === undefined) {
       throw new Error(`Your Webflow blog needs “${f.displayName || f.slug}” filled in on every post, and Agent Winnie can’t choose one for you. Add at least one option for it in Webflow, or make it optional.`)
@@ -586,7 +610,7 @@ export const webflow: SiteConnector = {
       fieldData[f.image] = { url: input.image.url, alt: input.image.alt }
       if (f.imageAlt) fieldData[f.imageAlt] = input.image.alt
     }
-    await fillRequired(token, collectionId, fieldData, { title: input.title, html: input.html, excerpt: input.excerpt, siteUrl: conn.siteUrl })
+    await fillRequired(token, collectionId, fieldData, { title: input.title, html: input.html, excerpt: input.excerpt, siteUrl: conn.siteUrl, image: input.image })
     const body = { isArchived: false, isDraft: false, fieldData }
     let item: WfItem
     let staged = false
