@@ -86,7 +86,11 @@ export function webflowErrorMessage(status: number, data: unknown): string {
   const msg = d.message || d.msg || d.error_description || ""
   const details = Array.isArray(d.details)
     ? d.details
-        .map((x) => (typeof x === "string" ? x : (x as { message?: string })?.message || ""))
+        .map((x) => {
+          if (typeof x === "string") return x
+          const o = (x ?? {}) as { message?: string; description?: string; param?: string }
+          return [o.param, o.message || o.description].filter(Boolean).join(": ")
+        })
         .filter(Boolean)
         .join("; ")
     : ""
@@ -549,6 +553,16 @@ async function fillRequired(
   }
 }
 
+/**
+ * What to do when the slug is already in the collection: "reuse" a draft with the same title
+ * (the post we published and the owner undid), "rename" for anyone else's item, "new" when free.
+ */
+export function republishChoice(taken: { isDraft?: boolean; fieldData?: Record<string, unknown> } | null, title: string, nameField: string): "new" | "reuse" | "rename" {
+  if (!taken) return "new"
+  const same = String(taken.fieldData?.[nameField] ?? "").trim().toLowerCase() === title.trim().toLowerCase()
+  return taken.isDraft && same ? "reuse" : "rename"
+}
+
 const STAGED_NOTE = "Your Webflow site isn’t published yet, so this is saved in your CMS and goes live the next time you publish the site."
 const PAGE_NOTE = "Webflow can’t create standalone pages through its API, so this went into your blog collection."
 
@@ -614,6 +628,27 @@ export const webflow: SiteConnector = {
     const body = { isArchived: false, isDraft: false, fieldData }
     let item: WfItem
     let staged = false
+    // The slug may already be taken: a post published, undone (kept as a draft) and published
+    // again, or an older post with the same title. Webflow answers 400 to a duplicate slug.
+    const taken = await wf<{ items?: WfItemFull[] }>(token, `/collections/${collectionId}/items?slug=${encodeURIComponent(slug)}&limit=100`)
+      .then((r) => (r.items ?? []).find((i) => String(i.fieldData?.slug ?? "").toLowerCase() === slug) ?? null)
+      .catch(() => null)
+    const reuse = republishChoice(taken, input.title, f.name)
+    if (reuse === "reuse" && taken) {
+      // Our own undone post: fill it again and publish that same item.
+      const id = encodeURIComponent(taken.id)
+      await wf<unknown>(token, `/collections/${collectionId}/items/${id}`, { method: "PATCH", body })
+      try {
+        await wf<unknown>(token, `/collections/${collectionId}/items/publish`, { method: "POST", body: { itemIds: [taken.id] } })
+      } catch (e) {
+        if (!(e instanceof Error && /not published/i.test(e.message))) throw e
+        staged = true
+      }
+      const base = conn.siteUrl.replace(/\/+$/, "")
+      const notes = [staged ? STAGED_NOTE : "", input.kind === "page" ? PAGE_NOTE : ""].filter(Boolean)
+      return { id: staged ? `staged:${taken.id}` : taken.id, url: `${base}/${f.collectionSlug}/${slug}`, ...(notes.length ? { note: notes.join(" ") } : {}) }
+    }
+    if (reuse === "rename") fieldData[f.slug] = `${slug.slice(0, 72)}-${Date.now().toString(36).slice(-5)}`
     try {
       item = await wf<WfItem>(token, `/collections/${collectionId}/items/live`, { method: "POST", body })
     } catch (e) {

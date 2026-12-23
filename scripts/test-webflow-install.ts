@@ -139,6 +139,21 @@ async function main() {
     ok("image: none when the post has no picture", imageFieldValue("Image", undefined, '<img src="http://x.com/a.png">', "T") === null)
   }
 
+  // Publishing when the slug is already in the collection.
+  {
+    const { republishChoice, webflowErrorMessage: wem } = await import("../src/lib/connector/webflow")
+    ok("slug: free", republishChoice(null, "T", "name") === "new")
+    ok("slug: our undone draft is reused", republishChoice({ isDraft: true, fieldData: { name: " t " } }, "T", "name") === "reuse")
+    ok("slug: a live item keeps its slug", republishChoice({ isDraft: false, fieldData: { name: "T" } }, "T", "name") === "rename")
+    ok("slug: someone else's draft is left alone", republishChoice({ isDraft: true, fieldData: { name: "Other" } }, "T", "name") === "rename")
+    const logged: string[] = []
+    const prev = console.error
+    console.error = (...a: unknown[]) => void logged.push(a.join(" "))
+    wem(400, { message: "Validation Error", details: [{ param: "slug", description: "Unique value is already in database" }] })
+    console.error = prev
+    ok("error log names the field", logged.join(" ").includes("slug: Unique value"))
+  }
+
   console.log(`${passed} passed, ${failed} failed`)
   if (failed) process.exit(1)
 }
