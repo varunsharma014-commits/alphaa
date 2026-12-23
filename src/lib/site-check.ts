@@ -29,6 +29,8 @@ export interface SiteCheck {
   blog: { found: boolean; posts: number; lastDate: string | null }
   /** Set when the homepage refused an automated reader (403/5xx/challenge/no response) — itself the finding. */
   blocked?: { status: number | null; redirectedTo: string | null }
+  /** Technical health from the shared checks (lib/site-os). Only on the signed-in owner's own check. */
+  tech?: import("@/lib/site-os/client").TechSummary
 }
 
 export interface SiteChecks {

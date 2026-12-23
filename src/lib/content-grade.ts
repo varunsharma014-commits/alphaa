@@ -7,6 +7,7 @@
 //                   passive voice estimate, paragraph length. Targets suit small-business blogs
 //                   (grade 6-8, ~15-20 words a sentence, short paragraphs).
 
+import { draftSearchFixes } from "@/lib/site-os/client"
 export type GradeLevel = "good" | "ok" | "fix"
 
 export type AnswerCheck = {
@@ -265,6 +266,8 @@ export function gradeContent(md: string): ContentGrade {
   if (r.words >= 300) {
     const cta = ctaCheck(md)
     if (cta.fix) fixes.push({ level: "ok", text: cta.fix })
+    // The shared search checks (lib/site-os), for articles only. Advice: they never change the score.
+    fixes.push(...draftSearchFixes(md))
   }
 
   const level: GradeLevel = score >= 80 ? "good" : score >= 60 ? "ok" : "fix"

@@ -4,7 +4,15 @@ import { CHECK_GROUP, CHECK_IMPACT, CHECK_SHORT, GROUP_TITLE, type CheckGroup, t
 import type { Block } from "@/lib/agent/types"
 
 type Item = { key: CheckKey; label: string; ok: boolean | null; detail: string }
-type Check = { domain: string; checks: Item[]; passed: number; total: number; blocked?: { status: number | null } }
+type Tech = { passed: number; total: number; findings: { code: string; level: number; text: string; detail: string }[] }
+type Check = { domain: string; checks: Item[]; passed: number; total: number; blocked?: { status: number | null }; tech?: Tech }
+
+/** Technical health under the three AI groups: what failed, worst first. */
+export function techBlocks(tech?: Tech): Block[] {
+  if (!tech || !tech.total) return []
+  if (!tech.findings.length) return [{ kind: "text", text: `Technical health: all ${tech.total} checks pass.` }]
+  return [{ kind: "sources", title: `Technical health  ·  ${tech.passed} of ${tech.total}`, items: tech.findings.map((f) => ({ name: f.text, detail: f.detail, status: f.level <= 1 ? "Fix first" : "Fix when you can", ok: false })) }]
+}
 
 const srcItem = (c: Item) => ({ name: c.label, detail: c.detail, status: c.ok === true ? "Yes" : c.ok === false ? "No" : "Couldn’t check", ok: c.ok === true })
 const rank = (c: Item) => (c.ok === false ? 10 - CHECK_IMPACT[c.key] : c.ok === null ? 20 : 30)
@@ -28,6 +36,7 @@ export function siteCheckBlocks(check: Check): Block[] {
   return [
     { kind: "text", text: `${check.passed} of ${check.total} things AI needs are in place on ${check.domain}.`, big: true },
     ...groups.map(({ g, items }) => ({ kind: "sources", title: `${GROUP_TITLE[g]}  ·  ${items.filter((c) => c.ok === true).length} of ${items.length}`, collapseOk: true, items: [...items].sort((a, b) => rank(a) - rank(b)).map(srcItem) }) as Block),
+    ...techBlocks(check.tech),
     worst.length
       ? { kind: "text", text: `What’s hurting you most: ${worst.slice(0, 3).map((c) => CHECK_SHORT[c.key]).join("; ")}.` }
       : { kind: "text", text: "Your website is in good shape for AI. Next is what the rest of the web says about you, which I check every week." },
