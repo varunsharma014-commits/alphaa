@@ -5,6 +5,7 @@
 // AI, uses hype words or opens with filler ("we wanted to check in"). There is NO filler template
 // (owner, 2026-12-01): with no real reason to open, or two rejected drafts, the writer throws
 // NeedsOwnerNote and the owner is asked ONE question instead (./facts-rules.ts).
+import { draftProblem } from "@/lib/email-os/client"
 import { withQuota } from "@/lib/quotas"
 import { z } from "zod/v4"
 import { zodOutputFormat } from "@anthropic-ai/sdk/helpers/zod"
@@ -113,7 +114,7 @@ ${facts}`
       })
       const o = msg.parsed_output
       if (!o) continue
-      const why = check(o)
+      const why = check(o) ?? draftProblem({ subject: o.subject, preview: o.preview, paragraphs: o.paragraphs, cta: links[0] ? { label: o.button, url: (links[o.link] ?? links[0]).url } : undefined }, biz)
       if (why) { console.warn("[email-campaign] rejected draft:", why); continue }
       const link = opts.link && links[0]?.url === opts.link.url ? links[0] : links[o.link] ?? links[0]
       return {

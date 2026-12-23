@@ -1,5 +1,5 @@
 // The customer email itself (HTML + text). No db imports, so scripts and previews can use it.
-import { esc, shell } from "@/lib/connector/mail"
+import { esc, shell } from "@/lib/connector/mail-html"
 import type { Campaign } from "./store"
 
 export type Sender = { biz: string; signOff: string; replyTo: string; address: string; city?: string | null }
