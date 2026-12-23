@@ -6,6 +6,8 @@ import { NextResponse } from "next/server"
 import { auth } from "@/lib/auth"
 import { db } from "@/lib/db"
 import { checkSite, type SiteCheck } from "@/lib/site-check"
+import { checkClientTech } from "@/lib/site-os/client"
+import { safeFetch } from "@/lib/safe-fetch"
 
 // The agent reads the owner's own site with the same 23 checks as /start and
 // keeps the latest result (MockActivity "site_check", JSON metadata — no
@@ -24,10 +26,15 @@ export async function POST(req: Request) {
   }
 
   const isLocal = !!(user.city && user.city.trim())
-  const check = await Promise.race([
-    checkSite(user.websiteUrl, { isLocal, city: user.city ?? "" }),
-    new Promise<null>((r) => setTimeout(() => r(null), 45_000)),
+  // The technical checks read the same public pages at the same time; if they can't finish, the site check still answers.
+  const [check, tech] = await Promise.all([
+    Promise.race([
+      checkSite(user.websiteUrl, { isLocal, city: user.city ?? "" }),
+      new Promise<null>((r) => setTimeout(() => r(null), 45_000)),
+    ]),
+    checkClientTech(user.websiteUrl, (url, init) => safeFetch(url, init)),
   ])
+  if (check && tech && !check.blocked) check.tech = tech
   if (!check) return NextResponse.json({ error: "Your site took too long to answer. I’ll try again shortly." }, { status: 504 })
 
   const row = await db.mockActivity.create({
