@@ -2,7 +2,7 @@
 // Nothing is inherited from Winnie or another customer. A check with no data to judge is left out, never counted as a pass.
 // The site check already covers AI crawlers, robots, canonical, HTTPS, llms.txt and the sitemap, so those are skipped here to avoid saying a thing twice.
 // Tests: scripts/test-site-os.ts
-import { gatePage, gateSite, probeSite, severityOf, type Probe, type SiteReport } from "./site-os-core.mjs"
+import { gatePage, gateSite, jsonLd, mainOf, probeSite, severityOf, textOf, titleOf, type Probe, type SiteReport } from "./site-os-core.mjs"
 import { mdToHtml } from "@/lib/markdown"
 
 /** What the owner is told. Plain words: they run a business, not a server. */
@@ -63,4 +63,50 @@ export function draftSearchFixes(md: string): DraftFix[] {
   const body = md.replace(/^\s*#\s+.*\n?/, "")
   const r = gatePage({ url: "https://draft.invalid/post", kind: "article", html: `<html><body><main><h1>Draft</h1>${mdToHtml(body)}</main></body></html>` }, {}, {})
   return r.results.filter((x) => !x.pass && DRAFT[x.code]).map((x) => ({ level: "ok" as const, text: DRAFT[x.code] + (x.code === "ERR_GEO_ORPHAN_PRONOUN_CHUNK_START" && x.detail[0] ? ` (${x.detail[0]})` : "") }))
+}
+
+// ---------- live pages (the weekly site check) ----------
+// Every page the weekly check reads is judged on its own and against the site's other pages (same title, near-copy pages).
+// Left out, never passed: checks that need facts only the owner has (approved numbers, a required legal line, the page's format, which keyword it targets).
+const PAGE: Record<string, string> = {
+  ERR_SEO_DUPLICATE_INTENT_CANNIBAL: "Two pages have the same title, so they compete with each other",
+  ERR_SEO_MISSING_DIRECT_ANSWER_LEAD: "The article doesn’t open with a short, direct answer",
+  ERR_SEO_TITLE_LENGTH_OR_EM_DASH: "The page title is missing, too long, too short or uses a dash",
+  ERR_SEO_H1_MISSING_OR_VAGUE: "The page needs exactly one clear main heading",
+  ERR_SEO_META_MISSING_OR_ECHO: "The search summary is missing, the wrong length or repeats the title",
+  ERR_SEO_URL_SLUG_NONCOMPLIANT: "The page address is long or messy",
+  ERR_SEO_MISSING_CLUSTER_LINKS: "The article links to fewer than 3 of your other pages",
+  ERR_AEO_H2_MISSING_ANSWER_FIRST: "Sections don’t open with a short answer AI can quote",
+  ERR_AEO_MISSING_FAQ_OR_SCHEMA_DRIFT: "The questions in the page’s code don’t match the questions on the page",
+  ERR_GEO_ORPHAN_PRONOUN_CHUNK_START: "A section opens with “it” or “this” instead of naming the subject",
+  ERR_GEO_MISSING_PRIMARY_OUTBOUND_SOURCE: "The article cites no outside source",
+  ERR_GEO_NO_INFORMATION_GAIN_ASSET: "The article has no table, steps or example of your own",
+  ERR_GEO_STALE_DATE_OR_FAKE_MODIFIED: "The article’s date is missing or doesn’t add up",
+  ERR_GEO_UNVERIFIED_STAT_OR_PRICING_DRIFT: "The price in the page’s code isn’t the price shown on the page",
+  ERR_SEO_IMG_ALT_OR_FILENAME_BAD: "An image has no description or a meaningless file name",
+  ERR_SEO_CHART_MISSING_TEXT_SUMMARY: "A chart or figure has no caption saying what it shows",
+  ERR_SEO_MISSING_AUTHOR_OR_REVIEWER: "The article names no author",
+  ERR_SEO_DOORWAY_PAGE_PATTERN: "Two pages are near copies of each other",
+}
+const NOT_FOR_CUSTOMERS = ["ERR_SEO_SISTER_BRAND_BLEED"]
+export type PageFinding = { code: string; text: string; count: number; pages: string[] }
+export type PagesSummary = { pages: number; clean: number; checks: number; findings: PageFinding[] }
+
+const isArticle = (url: string, html: string) => /\/(blog|posts?|articles?|news|guides?|insights|resources|learn)\/[^/]+/i.test(url) || jsonLd(html).nodes.some((n) => ([] as unknown[]).concat(n["@type"] ?? []).some((t) => /Article|BlogPosting/.test(String(t))))
+
+export function gateClientPages(pages: { url: string; html: string }[], now: Date = new Date()): PagesSummary {
+  const siteTitles: Record<string, string> = {}
+  for (const p of pages) { const t = titleOf(p.html); if (t) siteTitles[p.url] = t }
+  const siblingPages = pages.map((p) => ({ url: p.url, text: textOf(mainOf(p.html)) }))
+  const by = new Map<string, string[]>(); const judged = new Set<string>(); let clean = 0
+  for (const p of pages) {
+    const r = gatePage({ url: p.url, html: p.html, kind: isArticle(p.url, p.html) ? "article" : "landing" }, {}, { now, siteTitles, siblingPages, skip: NOT_FOR_CUSTOMERS })
+    const bad = r.results.filter((x) => !x.pass && PAGE[x.code])
+    for (const x of r.results) if (!x.unchecked && !x.skipped && PAGE[x.code]) judged.add(x.code)
+    if (!bad.length) clean++
+    let path = p.url; try { path = new URL(p.url).pathname || "/" } catch { /* keep the url */ }
+    for (const x of bad) by.set(x.code, [...(by.get(x.code) ?? []), path])
+  }
+  const findings = [...by.entries()].map(([code, paths]) => ({ code, text: PAGE[code], count: paths.length, pages: paths.slice(0, 5) })).sort((a, b) => b.count - a.count)
+  return { pages: pages.length, clean, checks: judged.size, findings }
 }

@@ -31,6 +31,8 @@ export interface SiteCheck {
   blocked?: { status: number | null; redirectedTo: string | null }
   /** Technical health from the shared checks (lib/site-os). Only on the signed-in owner's own check. */
   tech?: import("@/lib/site-os/client").TechSummary
+  /** Page-by-page findings from the latest weekly check (lib/site-os). Added when the result is sent, not stored with it. */
+  pageQuality?: import("@/lib/site-os/client").PagesSummary
 }
 
 export interface SiteChecks {

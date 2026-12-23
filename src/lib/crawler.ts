@@ -618,6 +618,8 @@ export type CrawlOptions = {
   respectRobots?: boolean
   /** Pause between page fetches, ms (default 0). The weekly check waits a little between pages. */
   pageGapMs?: number
+  /** Called with each page's HTML as it is read (the weekly check runs the shared page checks on them). */
+  onPage?: (url: string, html: string) => void
 }
 
 /** Same-origin page URLs from /sitemap.xml (a plain URL list only; a sitemap index is skipped). */
@@ -697,6 +699,7 @@ export async function crawlWebsite(url: string, maxPages = 40, opts: CrawlOption
 
     const pageData = parsePage(pageUrl, html, baseOrigin)
     pages.push(pageData)
+    try { opts.onPage?.(pageUrl, html) } catch { /* a listener never breaks the crawl */ }
 
     for (const link of pageData.outboundLinks) {
       const set = outboundFrom.get(link) ?? new Set<string>()
