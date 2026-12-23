@@ -9,7 +9,9 @@ import { db } from "@/lib/db"
 import { crawlWebsite, type CrawlIssue } from "@/lib/crawler"
 import { draftLinkFix } from "@/lib/seo/refresh"
 
+import { gateClientPages } from "@/lib/site-os/client"
 export const SITE_LINKS = "site_links"
+export const SITE_PAGES = "site_pages"
 export const LINK_TYPES = ["broken_internal_link", "broken_outbound_link", "redirect_chain"] as const
 /** A brand checked (weekly or by hand) within this long is skipped. */
 export const RECHECK_MS = 5 * 86_400_000
@@ -57,14 +59,22 @@ export async function weeklySiteCheck(user: U): Promise<{ status: "checked" | "s
   const prev = await db.crawlResult.findFirst({ where: { userId: user.id }, orderBy: { crawledAt: "desc" }, select: { id: true, issues: true, metaIssues: true } })
   const prevHadLinks = typeof (prev?.metaIssues as { linksChecked?: unknown } | null)?.linksChecked === "number"
 
+  const read: { url: string; html: string }[] = []
   const output = await Promise.race([
-    crawlWebsite(user.websiteUrl, 40, { checkLinks: true, respectRobots: true, pageGapMs: 400 }),
+    crawlWebsite(user.websiteUrl, 40, { checkLinks: true, respectRobots: true, pageGapMs: 400, onPage: (url, html) => { if (read.length < 40) read.push({ url, html: html.slice(0, 400_000) }) } }),
     new Promise<null>((r) => setTimeout(() => r(null), BRAND_CAP_MS)),
   ])
   if (!output) return { status: "timeout" }
   const crawl = await db.crawlResult.create({
     data: { userId: user.id, url: user.websiteUrl, pagesScanned: output.pagesScanned, issues: output.issues, schemaFound: output.schemaFound, schemaMissing: output.schemaMissing, metaIssues: output.metaIssues },
   })
+  // The shared page checks on what was just read (no extra fetches). Kept as its own row so the site check can show the latest.
+  if (read.length) {
+    try {
+      const summary = gateClientPages(read)
+      await db.mockActivity.create({ data: { userId: user.id, type: SITE_PAGES, title: `Read ${summary.pages} pages: ${summary.clean} have nothing to fix`, metadata: { crawlId: crawl.id, ...summary } as object } })
+    } catch { /* page checks never fail the link check */ }
+  }
   const cur = linkProblems(output.issues)
   const fresh = newProblems(prevHadLinks ? linkProblems(prev?.issues) : null, cur)
   if (!fresh.length) return { status: "checked", newProblems: 0, drafts: 0 }

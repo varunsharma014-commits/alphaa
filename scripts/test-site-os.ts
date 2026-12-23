@@ -1,8 +1,8 @@
 // The shared search and technical checks on a customer's site and drafts. Offline, no network, no DB.   npx tsx scripts/test-site-os.ts
 import assert from "node:assert/strict"
 import { ALL_SEARCH_CODES, ALL_TECH_CODES, probeSite } from "../src/lib/site-os/site-os-core.mjs"
-import { checkClientTech, draftSearchFixes, gateClientSite } from "../src/lib/site-os/client"
-import { techBlocks } from "../src/lib/agent/site-narration"
+import { checkClientTech, draftSearchFixes, gateClientPages, gateClientSite } from "../src/lib/site-os/client"
+import { pageBlocks, techBlocks } from "../src/lib/agent/site-narration"
 import { gradeContent } from "../src/lib/content-grade"
 
 const W = (n: number) => Array.from({ length: n }, (_, i) => `word${i % 7}`).join(" ")
@@ -44,5 +44,22 @@ const fake = (over: typeof routes = {}) => async (url: string) => { const u = ne
   assert.equal(draftSearchFixes(badMd).length, 4)
   assert.ok(gradeContent(badMd).fixes.some((f) => /Open with the answer/.test(f.text)))
   assert.deepEqual(draftSearchFixes("Just a short social post."), [])
+
+  // Live pages: each page on its own and against the others; owner words, grouped by problem, no code names.
+  const ld = (d: string) => `<script type="application/ld+json">${JSON.stringify({ "@type": "BlogPosting", datePublished: d, author: { "@type": "Person", name: "Sam Rivera" } })}</script>`
+  const art = (o: { title?: string; lead?: string; date?: string; body?: string } = {}) => `<html lang="en"><head><title>${o.title ?? "How Long Does a Brake Check Take? | Acme Garage"}</title><meta name="description" content="A brake check at Acme Garage takes about thirty minutes. Here is what we measure, what it costs and when to book one before winter."></head><body>${ld(o.date ?? "2026-11-01")}<main><h1>How long does a brake check take?</h1><p>${o.lead ?? lead}</p><a href="/services">our services</a> <a href="/prices">price list</a> <a href="/book">book a visit</a> <a href="https://tc.canada.ca/en">Transport Canada</a><ol><li>Pads</li></ol><h2>What does Acme Garage check?</h2><p>Acme Garage checks pad depth, rotor wear and brake fluid on every visit, and writes each reading down for you.</p>${o.body ?? `<p>${W(200)}</p>`}</main></body></html>`
+  const now = new Date("2026-12-23T12:00:00Z")
+  const fine = gateClientPages([{ url: "https://acme.test/blog/brake-check-time", html: art() }, { url: "https://acme.test/", html: page("/") }], now)
+  assert.deepEqual(fine.findings.filter((f) => f.pages.includes("/blog/brake-check-time")), [], JSON.stringify(fine.findings))
+  assert.ok(fine.checks >= 15, `only ${fine.checks} checks judged`)
+  const poor = gateClientPages([
+    { url: "https://acme.test/blog/brake-check-time", html: art() },
+    { url: "https://acme.test/blog/Brake_Check_Copy", html: art({ lead: "In today's world brakes matter.", date: "2031-01-01" }) },
+  ], now)
+  const pc = poor.findings.map((f) => f.code)
+  for (const c of ["ERR_SEO_DUPLICATE_INTENT_CANNIBAL", "ERR_SEO_MISSING_DIRECT_ANSWER_LEAD", "ERR_GEO_STALE_DATE_OR_FAKE_MODIFIED", "ERR_SEO_URL_SLUG_NONCOMPLIANT", "ERR_SEO_DOORWAY_PAGE_PATTERN"]) assert.ok(pc.includes(c), c)
+  assert.equal(poor.findings.find((f) => f.code === "ERR_SEO_DUPLICATE_INTENT_CANNIBAL")?.count, 2)
+  const shownPages = JSON.stringify(pageBlocks(poor)); assert.ok(!/ERR_/.test(shownPages)); assert.match(shownPages, /Brake_Check_Copy/)
+  assert.deepEqual(pageBlocks(undefined), []); assert.match(JSON.stringify(pageBlocks({ pages: 3, clean: 3, checks: 18, findings: [] })), /nothing to fix/)
   console.log("site-os: all checks passed")
 })()

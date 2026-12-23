@@ -25,4 +25,6 @@ export declare function techReport(probe: Probe, report: SiteReport, now?: Date)
 export declare function textOf(html: string): string
 export declare function wordsOf(s: string): string[]
 export declare function titleOf(html: string): string | null
+export declare function mainOf(html: string): string
+export declare function jsonLd(html: string): { nodes: Record<string, unknown>[]; bad: string[] }
 export declare function claimTokens(text: string): string[]
