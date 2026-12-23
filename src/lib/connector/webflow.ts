@@ -72,7 +72,7 @@ async function wf<T>(token: string, path: string, init: { method?: string; body?
       data = null
     }
     if (res.status === 401) throw new WebflowAuthError(webflowErrorMessage(res.status, data))
-    if (!res.ok) throw new Error(webflowErrorMessage(res.status, data))
+    if (!res.ok) throw Object.assign(new Error(webflowErrorMessage(res.status, data)), { detail: JSON.stringify(data ?? "").slice(0, 1000) })
     return data as T
   }
 }
@@ -469,7 +469,21 @@ function fieldsOf(conn: SiteConnection): WfFields {
   }
 }
 
-type WfFieldFull = WfField & { validations?: { collectionId?: string; options?: { id: string; name?: string }[] } }
+type WfFieldFull = WfField & { validations?: { collectionId?: string; maxLength?: number; options?: { id: string; name?: string }[] } }
+
+/** The limit in Webflow's "Is too long (maximum is 140 characters)" refusal, else null. */
+export function tooLongLimit(detail: string | undefined): number | null {
+  const m = /maximum is (\d+) characters/i.exec(detail ?? "")
+  return m ? Number(m[1]) : null
+}
+
+/** Cut text to a field's character limit at a word break (owners set limits such as 140 on a summary). */
+export function fitText(text: string, max: number | undefined): string {
+  if (!max || max < 1 || text.length <= max) return text
+  const cut = text.slice(0, max)
+  const at = cut.lastIndexOf(" ")
+  return (at > max * 0.6 ? cut.slice(0, at) : cut).replace(/[\s,;:.\-]+$/, "")
+}
 
 /**
  * Owners' blog collections often have extra required fields (a category reference, an option,
@@ -498,8 +512,12 @@ async function fillRequired(
   ctx: { title: string; html: string; excerpt?: string; siteUrl: string; image?: { url: string; alt: string } },
 ): Promise<void> {
   const col = await wf<{ fields?: WfFieldFull[] }>(token, `/collections/${collectionId}`)
+  const fit = (f: WfFieldFull) => {
+    const v = fieldData[f.slug]
+    if (f.type === "PlainText" && f.slug !== "slug" && typeof v === "string") fieldData[f.slug] = fitText(v, f.validations?.maxLength)
+  }
   for (const f of col.fields ?? []) {
-    if (fieldData[f.slug] !== undefined) continue
+    if (fieldData[f.slug] !== undefined) { fit(f); continue }
     // Also stamp an optional publish date — templates often show it.
     if (!f.isRequired && !(f.type === "DateTime" && /date|publish/i.test(f.slug))) continue
     switch (f.type) {
@@ -544,6 +562,7 @@ async function fillRequired(
         break
       }
     }
+    fit(f)
     if (f.isRequired && fieldData[f.slug] === undefined && (f.type === "Image" || f.type === "MultiImage")) {
       throw new Error(`Your Webflow blog needs a picture in “${f.displayName || f.slug}” on every post, and this post has no picture. Add a picture to the post, or make that field optional in Webflow.`)
     }
@@ -650,7 +669,16 @@ export const webflow: SiteConnector = {
     }
     if (reuse === "rename") fieldData[f.slug] = `${slug.slice(0, 72)}-${Date.now().toString(36).slice(-5)}`
     try {
-      item = await wf<WfItem>(token, `/collections/${collectionId}/items/live`, { method: "POST", body })
+      try {
+        item = await wf<WfItem>(token, `/collections/${collectionId}/items/live`, { method: "POST", body })
+      } catch (e) {
+        // A text field over the owner's character limit that the field list didn't report:
+        // shorten every text value to the limit Webflow names and try once more.
+        const max = tooLongLimit((e as { detail?: string }).detail)
+        if (!max) throw e
+        for (const [k, v] of Object.entries(fieldData)) if (k !== f.slug && k !== f.body && typeof v === "string") fieldData[k] = fitText(v, max)
+        item = await wf<WfItem>(token, `/collections/${collectionId}/items/live`, { method: "POST", body })
+      }
     } catch (e) {
       // A site that has never been published can't take live items (409 "The site is not
       // published"). Save it to the CMS instead; it goes live with the owner's next site publish.
