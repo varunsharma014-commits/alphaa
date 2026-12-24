@@ -10,59 +10,59 @@
  * Author URI:        https://agentwinnie.ai
  * License:           GPL-2.0-or-later
  * License URI:       https://www.gnu.org/licenses/gpl-2.0.html
- * Text Domain:       alphaa-connector
+ * Text Domain:       agent-winnie-connector
  */
 
 if (!defined('ABSPATH')) exit;
 
-define('ALPHAA_VERSION', '1.8.2');
-if (!defined('ALPHAA_API')) define('ALPHAA_API', 'https://agentwinnie.ai');
+define('AGENT_WINNIE_VERSION', '1.8.2');
+if (!defined('AGENT_WINNIE_API')) define('AGENT_WINNIE_API', 'https://agentwinnie.ai');
 
 /* ─── Helpers ─────────────────────────────────────────────────────────── */
 
-function alphaa_key() { return (string) get_option('alphaa_key', ''); }
-function alphaa_site_id() { $k = alphaa_key(); $p = strpos($k, '.'); return $p ? substr($k, 0, $p) : ''; }
-function alphaa_home_path() { $p = wp_parse_url(home_url('/'), PHP_URL_PATH); return $p ? rtrim($p, '/') : ''; }
-function alphaa_request_path() {
+function agent_winnie_key() { return (string) get_option('agent_winnie_key', ''); }
+function agent_winnie_site_id() { $k = agent_winnie_key(); $p = strpos($k, '.'); return $p ? substr($k, 0, $p) : ''; }
+function agent_winnie_home_path() { $p = wp_parse_url(home_url('/'), PHP_URL_PATH); return $p ? rtrim($p, '/') : ''; }
+function agent_winnie_request_path() {
   $p = wp_parse_url(isset($_SERVER['REQUEST_URI']) ? esc_url_raw(wp_unslash($_SERVER['REQUEST_URI'])) : '/', PHP_URL_PATH);
-  $home = alphaa_home_path();
+  $home = agent_winnie_home_path();
   if ($home && strpos($p, $home) === 0) $p = substr($p, strlen($home));
   return $p ? $p : '/';
 }
 
 /** Pages and posts Agent Winnie publishes belong to the site's first administrator (a signed request has no logged-in user). */
-function alphaa_author_id() {
+function agent_winnie_author_id() {
   $ids = get_users(array('role' => 'administrator', 'orderby' => 'ID', 'order' => 'ASC', 'number' => 1, 'fields' => 'ID'));
   return $ids ? intval($ids[0]) : 0;
 }
 
 /** "Count visits from AI assistants and ad clicks" (Settings → Agent Winnie). On unless the owner unticks it. */
-function alphaa_visits_on() { return get_option('alphaa_visits', '1') !== '0'; }
+function agent_winnie_visits_on() { return get_option('agent_winnie_visits', '1') !== '0'; }
 /** False only when the WP Consent API plugin is active and this visitor has not agreed to statistics. */
-function alphaa_has_consent() { return function_exists('wp_has_consent') ? (bool) wp_has_consent('statistics') : true; }
+function agent_winnie_has_consent() { return function_exists('wp_has_consent') ? (bool) wp_has_consent('statistics') : true; }
 // Tells the WP Consent API this plugin follows it.
 add_filter('wp_consent_api_registered_' . plugin_basename(__FILE__), '__return_true');
 
-function alphaa_changes() { $c = get_option('alphaa_changes', array()); return is_array($c) ? $c : array(); }
-function alphaa_log_change($op, $data) {
-  $c = alphaa_changes();
+function agent_winnie_changes() { $c = get_option('agent_winnie_changes', array()); return is_array($c) ? $c : array(); }
+function agent_winnie_log_change($op, $data) {
+  $c = agent_winnie_changes();
   $id = $op . '-' . wp_generate_password(10, false, false);
   $c[$id] = array_merge(array('op' => $op, 'at' => time()), $data);
   if (count($c) > 200) $c = array_slice($c, -200, null, true);
-  update_option('alphaa_changes', $c, false);
+  update_option('agent_winnie_changes', $c, false);
   return $id;
 }
 
 /* ─── Signed REST API (only Agent Winnie, holding your key, can call it) ────── */
 
-function alphaa_verify(WP_REST_Request $req) {
-  $key = alphaa_key();
-  if (!$key) return new WP_Error('alphaa_not_connected', 'Agent Winnie is not connected on this site yet.', array('status' => 403));
-  $ts = $req->get_header('x-alphaa-timestamp');
-  $sig = $req->get_header('x-alphaa-signature');
-  if (!$ts || !$sig || abs(time() - intval($ts)) > 300) return new WP_Error('alphaa_stale', 'Request expired.', array('status' => 401));
+function agent_winnie_verify(WP_REST_Request $req) {
+  $key = agent_winnie_key();
+  if (!$key) return new WP_Error('agent_winnie_not_connected', 'Agent Winnie is not connected on this site yet.', array('status' => 403));
+  $ts = $req->get_header('x-agent-winnie-timestamp');
+  $sig = $req->get_header('x-agent-winnie-signature');
+  if (!$ts || !$sig || abs(time() - intval($ts)) > 300) return new WP_Error('agent_winnie_stale', 'Request expired.', array('status' => 401));
   $want = hash_hmac('sha256', $ts . '.' . $req->get_body(), $key);
-  if (!hash_equals($want, $sig)) return new WP_Error('alphaa_sig', 'Bad signature.', array('status' => 401));
+  if (!hash_equals($want, $sig)) return new WP_Error('agent_winnie_sig', 'Bad signature.', array('status' => 401));
   // Replay guard: a signature is good once inside its 5 minute window. WordPress asks this
   // callback twice for one request (once more for the Allow header), hence the per-request memo.
   // The two read-only routes are left out: Agent Winnie signs with a one-second timestamp, so two
@@ -71,9 +71,9 @@ function alphaa_verify(WP_REST_Request $req) {
   // in the same second (robots, sitemap, headers).
   static $passed = array();
   if (isset($passed[$sig])) return true;
-  if (!in_array($req->get_route(), array('/alphaa/v1/status', '/alphaa/v1/orders'), true)) {
-    $seen = 'alphaa_sig_' . substr(hash('sha256', $req->get_route() . '|' . $sig), 0, 40);
-    if (get_transient($seen)) return new WP_Error('alphaa_replay', 'This request was already used.', array('status' => 401));
+  if (!in_array($req->get_route(), array('/agent-winnie/v1/status', '/agent-winnie/v1/orders'), true)) {
+    $seen = 'agent_winnie_sig_' . substr(hash('sha256', $req->get_route() . '|' . $sig), 0, 40);
+    if (get_transient($seen)) return new WP_Error('agent_winnie_replay', 'This request was already used.', array('status' => 401));
     set_transient($seen, 1, 660);
   }
   $passed[$sig] = true;
@@ -82,69 +82,69 @@ function alphaa_verify(WP_REST_Request $req) {
 
 add_action('rest_api_init', function () {
   $routes = array(
-    'status' => 'alphaa_rest_status',
-    'page'   => 'alphaa_rest_page',
-    'schema' => 'alphaa_rest_schema',
-    'llms'   => 'alphaa_rest_llms',
-    'robots' => 'alphaa_rest_robots',
-    'undo'   => 'alphaa_rest_undo',
-    'post'   => 'alphaa_rest_post',
-    'meta'   => 'alphaa_rest_meta',
-    'sitemap' => 'alphaa_rest_sitemap',
-    'headers' => 'alphaa_rest_headers',
-    'tracking' => 'alphaa_rest_tracking',
-    'update' => 'alphaa_rest_update',
-    'orders' => 'alphaa_rest_orders',
-    'forget' => 'alphaa_rest_forget',
+    'status' => 'agent_winnie_rest_status',
+    'page'   => 'agent_winnie_rest_page',
+    'schema' => 'agent_winnie_rest_schema',
+    'llms'   => 'agent_winnie_rest_llms',
+    'robots' => 'agent_winnie_rest_robots',
+    'undo'   => 'agent_winnie_rest_undo',
+    'post'   => 'agent_winnie_rest_post',
+    'meta'   => 'agent_winnie_rest_meta',
+    'sitemap' => 'agent_winnie_rest_sitemap',
+    'headers' => 'agent_winnie_rest_headers',
+    'tracking' => 'agent_winnie_rest_tracking',
+    'update' => 'agent_winnie_rest_update',
+    'orders' => 'agent_winnie_rest_orders',
+    'forget' => 'agent_winnie_rest_forget',
   );
   foreach ($routes as $route => $cb) {
-    register_rest_route('alphaa/v1', '/' . $route, array(
+    register_rest_route('agent-winnie/v1', '/' . $route, array(
       'methods' => 'POST',
       'callback' => $cb,
-      'permission_callback' => 'alphaa_verify',
+      'permission_callback' => 'agent_winnie_verify',
     ));
   }
 });
 
-function alphaa_rest_status() {
+function agent_winnie_rest_status() {
   return array(
     'ok' => true,
-    'version' => ALPHAA_VERSION,
+    'version' => AGENT_WINNIE_VERSION,
     'wp' => get_bloginfo('version'),
-    'schema' => (bool) get_option('alphaa_schema'),
-    'llms' => (bool) get_option('alphaa_llms'),
-    'robots' => (bool) get_option('alphaa_robots'),
+    'schema' => (bool) get_option('agent_winnie_schema'),
+    'llms' => (bool) get_option('agent_winnie_llms'),
+    'robots' => (bool) get_option('agent_winnie_robots'),
     'physicalRobots' => file_exists(ABSPATH . 'robots.txt'),
     'physicalLlms' => file_exists(ABSPATH . 'llms.txt'),
     'searchVisible' => (bool) get_option('blog_public'),
-    'indexnow' => (string) get_option('alphaa_indexnow', ''),
-    'seoPlugin' => alphaa_seo_plugin(),
-    'sitemap' => alphaa_sitemap_url(),
+    'indexnow' => (string) get_option('agent_winnie_indexnow', ''),
+    'seoPlugin' => agent_winnie_seo_plugin(),
+    'sitemap' => agent_winnie_sitemap_url(),
     'woo' => class_exists('WooCommerce'),
   );
 }
 
 // The owner reset the connection key in Agent Winnie (1.8.1): this site stops trusting the key it holds,
 // and Settings → Agent Winnie asks to connect again. Everything already published stays as it is.
-function alphaa_rest_forget() {
-  alphaa_drop_key();
+function agent_winnie_rest_forget() {
+  agent_winnie_drop_key();
   return array('ok' => true);
 }
-function alphaa_drop_key() {
-  delete_option('alphaa_key');
-  delete_option('alphaa_account');
-  update_option('alphaa_reset', 1, false);
+function agent_winnie_drop_key() {
+  delete_option('agent_winnie_key');
+  delete_option('agent_winnie_account');
+  update_option('agent_winnie_reset', 1, false);
 }
 
-function alphaa_seo_plugin() {
+function agent_winnie_seo_plugin() {
   if (defined('WPSEO_VERSION')) return 'yoast';
   if (defined('RANK_MATH_VERSION')) return 'rankmath';
   if (defined('AIOSEO_VERSION')) return 'aioseo';
   return '';
 }
 
-function alphaa_sitemap_url() {
-  $seo = alphaa_seo_plugin();
+function agent_winnie_sitemap_url() {
+  $seo = agent_winnie_seo_plugin();
   if ($seo === 'yoast' || $seo === 'rankmath') return home_url('/sitemap_index.xml');
   if ($seo === 'aioseo') return home_url('/sitemap.xml');
   // WordPress's own sitemap, when it is on (core asks its "wp_sitemaps_enabled" filter itself).
@@ -156,50 +156,50 @@ function alphaa_sitemap_url() {
 }
 
 /** Post id for a URL on this site; 0 for a front page that lists posts. */
-function alphaa_resolve_url($url) {
+function agent_winnie_resolve_url($url) {
   $path = wp_parse_url($url, PHP_URL_PATH);
-  $home = alphaa_home_path();
+  $home = agent_winnie_home_path();
   if ($home && strpos((string) $path, $home) === 0) $path = substr($path, strlen($home));
   if (!$path || $path === '/') return get_option('show_on_front') === 'page' ? intval(get_option('page_on_front')) : 0;
   return intval(url_to_postid($url));
 }
 
-function alphaa_rest_page(WP_REST_Request $req) {
+function agent_winnie_rest_page(WP_REST_Request $req) {
   $p = $req->get_json_params();
   $title = isset($p['title']) ? sanitize_text_field($p['title']) : '';
   $html = isset($p['html']) ? wp_kses_post($p['html']) : '';
-  if (!$title || !$html) return new WP_Error('alphaa_bad', 'Missing title or content.', array('status' => 400));
+  if (!$title || !$html) return new WP_Error('agent_winnie_bad', 'Missing title or content.', array('status' => 400));
   $post_id = wp_insert_post(wp_slash(array(
     'post_type' => 'page',
     'post_status' => 'publish',
-    'post_author' => alphaa_author_id(),
+    'post_author' => agent_winnie_author_id(),
     'post_title' => $title,
     'post_content' => $html,
     'post_name' => isset($p['slug']) ? sanitize_title($p['slug']) : sanitize_title($title),
   )), true);
   if (is_wp_error($post_id)) return $post_id;
-  update_post_meta($post_id, '_alphaa', 1);
-  if (!empty($p['jsonld']) && is_array($p['jsonld'])) update_post_meta($post_id, '_alphaa_schema', wp_slash(wp_json_encode($p['jsonld'])));
-  $id = alphaa_log_change('page', array('post_id' => $post_id));
+  update_post_meta($post_id, '_agent_winnie', 1);
+  if (!empty($p['jsonld']) && is_array($p['jsonld'])) update_post_meta($post_id, '_agent_winnie_schema', wp_slash(wp_json_encode($p['jsonld'])));
+  $id = agent_winnie_log_change('page', array('post_id' => $post_id));
   return array('ok' => true, 'id' => $id, 'url' => get_permalink($post_id));
 }
 
-function alphaa_rest_post(WP_REST_Request $req) {
+function agent_winnie_rest_post(WP_REST_Request $req) {
   $p = $req->get_json_params();
   $title = isset($p['title']) ? sanitize_text_field($p['title']) : '';
   $html = isset($p['html']) ? wp_kses_post($p['html']) : '';
-  if (!$title || !$html) return new WP_Error('alphaa_bad', 'Missing title or content.', array('status' => 400));
+  if (!$title || !$html) return new WP_Error('agent_winnie_bad', 'Missing title or content.', array('status' => 400));
   $post_id = wp_insert_post(wp_slash(array(
     'post_type' => 'post',
     'post_status' => 'publish',
-    'post_author' => alphaa_author_id(),
+    'post_author' => agent_winnie_author_id(),
     'post_title' => $title,
     'post_content' => $html,
     'post_excerpt' => isset($p['excerpt']) ? sanitize_text_field($p['excerpt']) : '',
   )), true);
   if (is_wp_error($post_id)) return $post_id;
-  update_post_meta($post_id, '_alphaa', 1);
-  if (!empty($p['jsonld']) && is_array($p['jsonld'])) update_post_meta($post_id, '_alphaa_schema', wp_slash(wp_json_encode($p['jsonld'])));
+  update_post_meta($post_id, '_agent_winnie', 1);
+  if (!empty($p['jsonld']) && is_array($p['jsonld'])) update_post_meta($post_id, '_agent_winnie_schema', wp_slash(wp_json_encode($p['jsonld'])));
   // Featured image, fetched from Agent Winnie's signed URL into the media library.
   if (!empty($p['image']['url'])) {
     require_once ABSPATH . 'wp-admin/includes/media.php';
@@ -211,49 +211,49 @@ function alphaa_rest_post(WP_REST_Request $req) {
       update_post_meta($att, '_wp_attachment_image_alt', wp_slash(isset($p['image']['alt']) ? sanitize_text_field($p['image']['alt']) : $title));
     }
   }
-  $id = alphaa_log_change('post', array('post_id' => $post_id));
+  $id = agent_winnie_log_change('post', array('post_id' => $post_id));
   return array('ok' => true, 'id' => $id, 'url' => get_permalink($post_id));
 }
 
 // Refresh a post or page that already exists (same URL): new title, content and excerpt.
 // What was there before is kept in post meta so Undo can put it back; WordPress also keeps its own revision.
-function alphaa_rest_update(WP_REST_Request $req) {
+function agent_winnie_rest_update(WP_REST_Request $req) {
   $p = $req->get_json_params();
   $url = isset($p['url']) ? esc_url_raw($p['url']) : '';
   $title = isset($p['title']) ? sanitize_text_field($p['title']) : '';
   $html = isset($p['html']) ? wp_kses_post($p['html']) : '';
-  if (!$url || !$title || !$html) return new WP_Error('alphaa_bad', 'Missing address, title or content.', array('status' => 400));
-  $pid = alphaa_resolve_url($url);
+  if (!$url || !$title || !$html) return new WP_Error('agent_winnie_bad', 'Missing address, title or content.', array('status' => 400));
+  $pid = agent_winnie_resolve_url($url);
   $post = $pid ? get_post($pid) : null;
-  if (!$post || !in_array($post->post_type, array('post', 'page'), true) || $post->post_status !== 'publish') return new WP_Error('alphaa_unknown', 'There is no published post or page at that address.', array('status' => 404));
+  if (!$post || !in_array($post->post_type, array('post', 'page'), true) || $post->post_status !== 'publish') return new WP_Error('agent_winnie_unknown', 'There is no published post or page at that address.', array('status' => 404));
   $prev = array(
     'post_id' => $pid,
     'title' => $post->post_title,
     'content' => $post->post_content,
     'excerpt' => $post->post_excerpt,
-    'schema' => get_post_meta($pid, '_alphaa_schema', true),
+    'schema' => get_post_meta($pid, '_agent_winnie_schema', true),
   );
   $data = array('ID' => $pid, 'post_title' => $title, 'post_content' => $html);
   if (isset($p['excerpt']) && $p['excerpt'] !== '') $data['post_excerpt'] = sanitize_text_field($p['excerpt']);
   $r = wp_update_post(wp_slash($data), true);
   if (is_wp_error($r)) return $r;
   // Structured data only on pages Agent Winnie published (others keep whatever their theme / SEO plugin adds).
-  if (get_post_meta($pid, '_alphaa', true) && !empty($p['jsonld']) && is_array($p['jsonld'])) update_post_meta($pid, '_alphaa_schema', wp_slash(wp_json_encode($p['jsonld'])));
-  $id = alphaa_log_change('update', array('post_id' => $pid));
-  update_post_meta($pid, '_alphaa_prev_' . $id, wp_slash($prev));
+  if (get_post_meta($pid, '_agent_winnie', true) && !empty($p['jsonld']) && is_array($p['jsonld'])) update_post_meta($pid, '_agent_winnie_schema', wp_slash(wp_json_encode($p['jsonld'])));
+  $id = agent_winnie_log_change('update', array('post_id' => $pid));
+  update_post_meta($pid, '_agent_winnie_prev_' . $id, wp_slash($prev));
   return array('ok' => true, 'id' => $id, 'url' => get_permalink($pid));
 }
 
 // Page title + meta description. Written where the site's SEO plugin reads
 // them (Yoast / Rank Math), otherwise served by this plugin.
-function alphaa_rest_meta(WP_REST_Request $req) {
+function agent_winnie_rest_meta(WP_REST_Request $req) {
   $p = $req->get_json_params();
   $url = isset($p['url']) ? esc_url_raw($p['url']) : home_url('/');
   $title = isset($p['title']) ? sanitize_text_field($p['title']) : '';
   $desc = isset($p['description']) ? sanitize_text_field($p['description']) : '';
-  if (!$title && !$desc) return new WP_Error('alphaa_bad', 'Nothing to change.', array('status' => 400));
-  $pid = alphaa_resolve_url($url);
-  $seo = alphaa_seo_plugin();
+  if (!$title && !$desc) return new WP_Error('agent_winnie_bad', 'Nothing to change.', array('status' => 400));
+  $pid = agent_winnie_resolve_url($url);
+  $seo = agent_winnie_seo_plugin();
   $prev = array();
   if ($pid && ($seo === 'yoast' || $seo === 'rankmath')) {
     $tk = $seo === 'yoast' ? '_yoast_wpseo_title' : 'rank_math_title';
@@ -263,89 +263,89 @@ function alphaa_rest_meta(WP_REST_Request $req) {
     if ($desc) update_post_meta($pid, $dk, wp_slash($desc));
   } else {
     $key = $pid ? 'p' . $pid : 'home';
-    $all = get_option('alphaa_meta', array());
+    $all = get_option('agent_winnie_meta', array());
     if (!is_array($all)) $all = array();
     $prev = array('store' => 'option', 'key' => $key, 'value' => isset($all[$key]) ? $all[$key] : null);
     $all[$key] = array('title' => $title, 'description' => $desc);
-    update_option('alphaa_meta', $all, true);
+    update_option('agent_winnie_meta', $all, true);
   }
-  $id = alphaa_log_change('meta', array('prev' => $prev));
-  return array('ok' => true, 'id' => $id, 'url' => $pid ? get_permalink($pid) : home_url('/'), 'via' => $seo ? $seo : 'alphaa');
+  $id = agent_winnie_log_change('meta', array('prev' => $prev));
+  return array('ok' => true, 'id' => $id, 'url' => $pid ? get_permalink($pid) : home_url('/'), 'via' => $seo ? $seo : 'agent-winnie');
 }
 
-function alphaa_rest_sitemap() {
-  update_option('alphaa_sitemap', 1, false);
-  $id = alphaa_log_change('sitemap', array());
-  return array('ok' => true, 'id' => $id, 'url' => alphaa_sitemap_url() ? alphaa_sitemap_url() : get_sitemap_url('index'));
+function agent_winnie_rest_sitemap() {
+  update_option('agent_winnie_sitemap', 1, false);
+  $id = agent_winnie_log_change('sitemap', array());
+  return array('ok' => true, 'id' => $id, 'url' => agent_winnie_sitemap_url() ? agent_winnie_sitemap_url() : get_sitemap_url('index'));
 }
 
-function alphaa_rest_headers() {
-  update_option('alphaa_headers', 1, false);
-  $id = alphaa_log_change('headers', array());
+function agent_winnie_rest_headers() {
+  update_option('agent_winnie_headers', 1, false);
+  $id = agent_winnie_log_change('headers', array());
   return array('ok' => true, 'id' => $id, 'url' => home_url('/'));
 }
 
 // Google Analytics 4 + Meta Pixel IDs set up through Agent Winnie (Growth plan). Empty IDs turn it off.
-function alphaa_rest_tracking(WP_REST_Request $req) {
+function agent_winnie_rest_tracking(WP_REST_Request $req) {
   $p = $req->get_json_params();
   $ga4 = isset($p['ga4']) ? strtoupper(trim((string) $p['ga4'])) : '';
   $pixel = isset($p['pixel']) ? preg_replace('/\s+/', '', (string) $p['pixel']) : '';
-  if ($ga4 !== '' && !preg_match('/^G-[A-Z0-9]{4,15}$/', $ga4)) return new WP_Error('alphaa_bad', 'That Google Analytics ID doesn\'t look right.', array('status' => 400));
-  if ($pixel !== '' && !preg_match('/^\d{10,20}$/', $pixel)) return new WP_Error('alphaa_bad', 'That Meta Pixel ID doesn\'t look right.', array('status' => 400));
-  update_option('alphaa_tracking_prev', get_option('alphaa_tracking', array()), false);
-  update_option('alphaa_tracking', array('ga4' => $ga4, 'pixel' => $pixel, 'events' => !empty($p['events'])), true);
-  $id = alphaa_log_change('tracking', array());
+  if ($ga4 !== '' && !preg_match('/^G-[A-Z0-9]{4,15}$/', $ga4)) return new WP_Error('agent_winnie_bad', 'That Google Analytics ID doesn\'t look right.', array('status' => 400));
+  if ($pixel !== '' && !preg_match('/^\d{10,20}$/', $pixel)) return new WP_Error('agent_winnie_bad', 'That Meta Pixel ID doesn\'t look right.', array('status' => 400));
+  update_option('agent_winnie_tracking_prev', get_option('agent_winnie_tracking', array()), false);
+  update_option('agent_winnie_tracking', array('ga4' => $ga4, 'pixel' => $pixel, 'events' => !empty($p['events'])), true);
+  $id = agent_winnie_log_change('tracking', array());
   return array('ok' => true, 'id' => $id, 'url' => home_url('/'));
 }
 
-function alphaa_rest_schema(WP_REST_Request $req) {
+function agent_winnie_rest_schema(WP_REST_Request $req) {
   $p = $req->get_json_params();
-  if (empty($p['blocks']) || !is_array($p['blocks'])) return new WP_Error('alphaa_bad', 'No structured data sent.', array('status' => 400));
-  update_option('alphaa_schema_prev', get_option('alphaa_schema', ''), false);
-  update_option('alphaa_schema', wp_json_encode($p['blocks']), true);
-  $id = alphaa_log_change('schema', array());
+  if (empty($p['blocks']) || !is_array($p['blocks'])) return new WP_Error('agent_winnie_bad', 'No structured data sent.', array('status' => 400));
+  update_option('agent_winnie_schema_prev', get_option('agent_winnie_schema', ''), false);
+  update_option('agent_winnie_schema', wp_json_encode($p['blocks']), true);
+  $id = agent_winnie_log_change('schema', array());
   return array('ok' => true, 'id' => $id, 'url' => home_url('/'));
 }
 
-function alphaa_rest_llms(WP_REST_Request $req) {
+function agent_winnie_rest_llms(WP_REST_Request $req) {
   $p = $req->get_json_params();
   $text = isset($p['text']) ? (string) $p['text'] : '';
-  if (!$text) return new WP_Error('alphaa_bad', 'Empty llms.txt.', array('status' => 400));
-  update_option('alphaa_llms_prev', get_option('alphaa_llms', ''), false);
-  update_option('alphaa_llms', wp_strip_all_tags($text, false), false);
-  $id = alphaa_log_change('llms', array());
+  if (!$text) return new WP_Error('agent_winnie_bad', 'Empty llms.txt.', array('status' => 400));
+  update_option('agent_winnie_llms_prev', get_option('agent_winnie_llms', ''), false);
+  update_option('agent_winnie_llms', wp_strip_all_tags($text, false), false);
+  $id = agent_winnie_log_change('llms', array());
   return array('ok' => true, 'id' => $id, 'url' => home_url('/llms.txt'), 'shadowed' => file_exists(ABSPATH . 'llms.txt'));
 }
 
-function alphaa_rest_robots() {
-  update_option('alphaa_robots', 1, false);
-  $id = alphaa_log_change('robots', array());
+function agent_winnie_rest_robots() {
+  update_option('agent_winnie_robots', 1, false);
+  $id = agent_winnie_log_change('robots', array());
   return array('ok' => true, 'id' => $id, 'url' => home_url('/robots.txt'), 'shadowed' => file_exists(ABSPATH . 'robots.txt'));
 }
 
-function alphaa_rest_undo(WP_REST_Request $req) {
+function agent_winnie_rest_undo(WP_REST_Request $req) {
   $p = $req->get_json_params();
-  $c = alphaa_changes();
+  $c = agent_winnie_changes();
   $id = isset($p['id']) ? (string) $p['id'] : '';
-  if (!$id || !isset($c[$id])) return new WP_Error('alphaa_unknown', 'Nothing to undo with that id.', array('status' => 404));
+  if (!$id || !isset($c[$id])) return new WP_Error('agent_winnie_unknown', 'Nothing to undo with that id.', array('status' => 404));
   $ch = $c[$id];
   switch ($ch['op']) {
     case 'page':   wp_trash_post(intval($ch['post_id'])); break; // Trash, not delete — restorable from WordPress.
-    case 'schema': update_option('alphaa_schema', get_option('alphaa_schema_prev', ''), true); break;
-    case 'llms':   update_option('alphaa_llms', get_option('alphaa_llms_prev', ''), false); break;
-    case 'robots': update_option('alphaa_robots', 0, false); break;
+    case 'schema': update_option('agent_winnie_schema', get_option('agent_winnie_schema_prev', ''), true); break;
+    case 'llms':   update_option('agent_winnie_llms', get_option('agent_winnie_llms_prev', ''), false); break;
+    case 'robots': update_option('agent_winnie_robots', 0, false); break;
     case 'post':   wp_trash_post(intval($ch['post_id'])); break;
-    case 'sitemap': update_option('alphaa_sitemap', 0, false); break;
-    case 'headers': update_option('alphaa_headers', 0, false); break;
-    case 'tracking': update_option('alphaa_tracking', get_option('alphaa_tracking_prev', array()), true); break;
+    case 'sitemap': update_option('agent_winnie_sitemap', 0, false); break;
+    case 'headers': update_option('agent_winnie_headers', 0, false); break;
+    case 'tracking': update_option('agent_winnie_tracking', get_option('agent_winnie_tracking_prev', array()), true); break;
     case 'update':
       $pid = intval($ch['post_id']);
-      $pv = get_post_meta($pid, '_alphaa_prev_' . $id, true);
-      if (!is_array($pv)) return new WP_Error('alphaa_unknown', 'The earlier version is no longer stored on this site. WordPress keeps it under Revisions on that post.', array('status' => 404));
+      $pv = get_post_meta($pid, '_agent_winnie_prev_' . $id, true);
+      if (!is_array($pv)) return new WP_Error('agent_winnie_unknown', 'The earlier version is no longer stored on this site. WordPress keeps it under Revisions on that post.', array('status' => 404));
       $r = wp_update_post(wp_slash(array('ID' => $pid, 'post_title' => $pv['title'], 'post_content' => $pv['content'], 'post_excerpt' => $pv['excerpt'])), true);
       if (is_wp_error($r)) return $r;
-      if (isset($pv['schema']) && $pv['schema'] !== '') update_post_meta($pid, '_alphaa_schema', wp_slash($pv['schema']));
-      delete_post_meta($pid, '_alphaa_prev_' . $id);
+      if (isset($pv['schema']) && $pv['schema'] !== '') update_post_meta($pid, '_agent_winnie_schema', wp_slash($pv['schema']));
+      delete_post_meta($pid, '_agent_winnie_prev_' . $id);
       break;
     case 'meta':
       $pv = isset($ch['prev']) ? $ch['prev'] : array();
@@ -353,25 +353,25 @@ function alphaa_rest_undo(WP_REST_Request $req) {
         update_post_meta(intval($pv['post_id']), $pv['tk'], wp_slash($pv['title']));
         update_post_meta(intval($pv['post_id']), $pv['dk'], wp_slash($pv['desc']));
       } elseif (isset($pv['store']) && $pv['store'] === 'option') {
-        $all = get_option('alphaa_meta', array());
+        $all = get_option('agent_winnie_meta', array());
         if ($pv['value'] === null) unset($all[$pv['key']]); else $all[$pv['key']] = $pv['value'];
-        update_option('alphaa_meta', $all, true);
+        update_option('agent_winnie_meta', $all, true);
       }
       break;
   }
   unset($c[$id]);
-  update_option('alphaa_changes', $c, false);
+  update_option('agent_winnie_changes', $c, false);
   return array('ok' => true);
 }
 
 /* ─── WooCommerce orders for ad ROAS (1.6.0) ──────────────────────────── */
 
-// The ad click a visitor arrived with (cookie alphaa_clk, set by the tracking script; never for
+// The ad click a visitor arrived with (cookie agent_winnie_clk, set by the tracking script; never for
 // Global Privacy Control browsers), cleaned to ids and UTM words only.
-function alphaa_click_cookie() {
-  if (empty($_COOKIE['alphaa_clk']) || !alphaa_visits_on() || !alphaa_has_consent()) return null;
+function agent_winnie_click_cookie() {
+  if (empty($_COOKIE['agent_winnie_clk']) || !agent_winnie_visits_on() || !agent_winnie_has_consent()) return null;
   // JSON: decoded first, then every value is checked against a pattern or sanitized below.
-  $raw = json_decode(wp_unslash((string) $_COOKIE['alphaa_clk']), true); // phpcs:ignore WordPress.Security.ValidatedSanitizedInput.InputNotSanitized
+  $raw = json_decode(wp_unslash((string) $_COOKIE['agent_winnie_clk']), true); // phpcs:ignore WordPress.Security.ValidatedSanitizedInput.InputNotSanitized
   if (!is_array($raw)) return null;
   $out = array();
   foreach (array('g', 'b', 'w', 'f', 'fbc') as $k) {
@@ -385,18 +385,18 @@ function alphaa_click_cookie() {
   if ($fbc !== '' && preg_match('/^fb\.\d\.\d{10,16}\.[A-Za-z0-9._\-]{6,300}$/', $fbc)) $out['fbc'] = $fbc;
   return count($out) ? $out : null;
 }
-function alphaa_save_order_click($order) {
+function agent_winnie_save_order_click($order) {
   if (!is_object($order) || !method_exists($order, 'update_meta_data')) return;
-  $c = alphaa_click_cookie();
-  if ($c) $order->update_meta_data('_alphaa_click', wp_json_encode($c));
+  $c = agent_winnie_click_cookie();
+  if ($c) $order->update_meta_data('_agent_winnie_click', wp_json_encode($c));
 }
-add_action('woocommerce_checkout_create_order', 'alphaa_save_order_click', 10, 1);
-add_action('woocommerce_store_api_checkout_update_order_meta', 'alphaa_save_order_click', 10, 1);
+add_action('woocommerce_checkout_create_order', 'agent_winnie_save_order_click', 10, 1);
+add_action('woocommerce_store_api_checkout_update_order_meta', 'agent_winnie_save_order_click', 10, 1);
 
 // Paid orders from the last N days (max 90): total minus refunds, currency, date and the ad click /
 // UTM it came from. Only attributed orders are listed; the rest are a count and a sum. No names,
 // emails, addresses or products ever leave the site.
-function alphaa_rest_orders(WP_REST_Request $req) {
+function agent_winnie_rest_orders(WP_REST_Request $req) {
   if (!class_exists('WooCommerce') || !function_exists('wc_get_orders')) return array('ok' => true, 'woo' => false);
   $p = $req->get_json_params();
   $days = isset($p['days']) ? max(1, min(90, intval($p['days']))) : 31;
@@ -414,7 +414,7 @@ function alphaa_rest_orders(WP_REST_Request $req) {
     if ($total <= 0) continue;
     $all['count']++;
     $all['total'] += $total;
-    $click = json_decode((string) $o->get_meta('_alphaa_click'), true);
+    $click = json_decode((string) $o->get_meta('_agent_winnie_click'), true);
     if (!is_array($click)) $click = array();
     // WooCommerce's own order attribution (8.5+) when our cookie wasn't there.
     if (!isset($click['m'])) {
@@ -442,10 +442,10 @@ function alphaa_rest_orders(WP_REST_Request $req) {
 // Structured data in <head>: site-wide blocks plus any page-specific FAQ.
 add_action('wp_head', function () {
   $out = array();
-  $site = json_decode((string) get_option('alphaa_schema', ''), true);
+  $site = json_decode((string) get_option('agent_winnie_schema', ''), true);
   if (is_array($site)) $out = $site;
   if (is_singular()) {
-    $page = json_decode((string) get_post_meta(get_the_ID(), '_alphaa_schema', true), true);
+    $page = json_decode((string) get_post_meta(get_the_ID(), '_agent_winnie_schema', true), true);
     if (is_array($page)) $out = array_merge($out, $page);
   }
   foreach ($out as $block) {
@@ -460,15 +460,15 @@ add_action('wp_head', function () {
 // Lead events: phone taps, email taps and form sends. The Pixel is skipped when the visitor's
 // browser sends Global Privacy Control.
 // Everything is registered and enqueued (no script tags are echoed); each tag carries
-// data-alphaa-tracking so Agent Winnie can tell its own tags from ones the site already had.
-function alphaa_inline_handle($handle, $js, $footer = false) {
+// data-agent-winnie-tracking so Agent Winnie can tell its own tags from ones the site already had.
+function agent_winnie_inline_handle($handle, $js, $footer = false) {
   $deps = wp_script_is('wp-consent-api', 'registered') ? array('wp-consent-api') : array();
-  wp_register_script($handle, false, $deps, ALPHAA_VERSION, $footer);
+  wp_register_script($handle, false, $deps, AGENT_WINNIE_VERSION, $footer);
   wp_enqueue_script($handle);
   wp_add_inline_script($handle, $js);
 }
 add_action('wp_enqueue_scripts', function () {
-  $t = get_option('alphaa_tracking', array());
+  $t = get_option('agent_winnie_tracking', array());
   if (!is_array($t)) return;
   $ga4 = isset($t['ga4']) ? (string) $t['ga4'] : '';
   $pixel = isset($t['pixel']) ? (string) $t['pixel'] : '';
@@ -476,64 +476,64 @@ add_action('wp_enqueue_scripts', function () {
   if ($ga4 === '' && $pixel === '' && !$events) return;
   if ($ga4 !== '') {
     // Google's own loader; the version is in Google's hands, so none is added to the address.
-    wp_enqueue_script('alphaa-gtag', 'https://www.googletagmanager.com/gtag/js?id=' . rawurlencode($ga4), array(), null, false); // phpcs:ignore WordPress.WP.EnqueuedResourceParameters.MissingVersion
-    alphaa_inline_handle('alphaa-ga4', "window.dataLayer=window.dataLayer||[];function gtag(){dataLayer.push(arguments);}gtag('js',new Date());gtag('config'," . wp_json_encode($ga4) . ");");
+    wp_enqueue_script('agent-winnie-gtag', 'https://www.googletagmanager.com/gtag/js?id=' . rawurlencode($ga4), array(), null, false); // phpcs:ignore WordPress.WP.EnqueuedResourceParameters.MissingVersion
+    agent_winnie_inline_handle('agent-winnie-ga4', "window.dataLayer=window.dataLayer||[];function gtag(){dataLayer.push(arguments);}gtag('js',new Date());gtag('config'," . wp_json_encode($ga4) . ");");
   }
   if ($pixel !== '') {
     $js = "if(navigator.globalPrivacyControl!==true){!function(f,b,e,v,n,t,s){if(f.fbq)return;n=f.fbq=function(){n.callMethod?n.callMethod.apply(n,arguments):n.queue.push(arguments)};if(!f._fbq)f._fbq=n;n.push=n;n.loaded=!0;n.version='2.0';n.queue=[];t=b.createElement(e);t.async=!0;t.src=v;s=b.getElementsByTagName(e)[0];s.parentNode.insertBefore(t,s)}(window,document,'script','https://connect.facebook.net/en_US/fbevents.js');fbq('init'," . wp_json_encode($pixel) . ");fbq('track','PageView');}";
-    alphaa_inline_handle('alphaa-pixel', $js);
+    agent_winnie_inline_handle('agent-winnie-pixel', $js);
   }
-  // Lead events (and the ?alphaa_test= self-test, under its own event names so it never counts as a lead). Each also sends Agent Winnie a beacon with the kind of
+  // Lead events (and the ?agent_winnie_test= self-test, under its own event names so it never counts as a lead). Each also sends Agent Winnie a beacon with the kind of
   // event and an event id, so the agent can see tracking works and Meta can dedupe a server copy.
   // Events go through whatever Google tag / Pixel the page has, including ones loaded by Tag Manager.
-  $cfg = array('id' => alphaa_site_id(), 'api' => ALPHAA_API . '/api/tag/event', 'events' => $events, 'clk' => alphaa_visits_on(), 'consent' => function_exists('wp_has_consent'));
+  $cfg = array('id' => agent_winnie_site_id(), 'api' => AGENT_WINNIE_API . '/api/tag/event', 'events' => $events, 'clk' => agent_winnie_visits_on(), 'consent' => function_exists('wp_has_consent'));
   $js = "(function(c){var gpc=navigator.globalPrivacyControl===true;window.dataLayer=window.dataLayer||[];if(!window.gtag)window.gtag=function(){window.dataLayer.push(arguments);};"
     // Remembers the ad click a visitor arrived with (same code as CLICK_CAPTURE_JS in Agent Winnie's lib/roas/rules.ts). Nothing for GPC browsers, when the owner
     // unticked "Count visits from AI assistants and ad clicks", or without statistics consent (WP Consent API).
-    . "var noclk=gpc||!c.clk||(c.consent&&!(typeof window.wp_has_consent==='function'&&window.wp_has_consent('statistics')));var clk=(function(){if(noclk)return function(){return null;};var now=Date.now(),q=location.search,c=null;var g=function(n){var m=q.match(new RegExp('[?&]'+n+'=([^&#]{1,300})'));try{return m?decodeURIComponent(m[1]):'';}catch(e){return '';}};var n={g:g('gclid'),b:g('gbraid'),w:g('wbraid'),f:g('fbclid'),s:g('utm_source'),m:g('utm_medium'),c:g('utm_campaign')};try{var raw=(document.cookie.match(/(?:^|; )alphaa_clk=([^;]*)/)||[])[1];c=raw?JSON.parse(decodeURIComponent(raw)):null;}catch(e){c=null;}if(n.g||n.b||n.w||n.f||n.m){c={t:now};for(var k in n)if(n[k])c[k]=String(n[k]).slice(0,300);try{document.cookie='alphaa_clk='+encodeURIComponent(JSON.stringify(c))+'; max-age=7776000; path=/; SameSite=Lax'+(location.protocol==='https:'?'; Secure':'');}catch(e){}}if(c&&(!c.t||now-c.t>7776000000))c=null;return function(){var o=c?JSON.parse(JSON.stringify(c)):null;var f=(document.cookie.match(/(?:^|; )_fbc=([^;]{1,300})/)||[])[1];if(f){o=o||{};o.fbc=f;}return o;};})();"
+    . "var noclk=gpc||!c.clk||(c.consent&&!(typeof window.wp_has_consent==='function'&&window.wp_has_consent('statistics')));var clk=(function(){if(noclk)return function(){return null;};var now=Date.now(),q=location.search,c=null;var g=function(n){var m=q.match(new RegExp('[?&]'+n+'=([^&#]{1,300})'));try{return m?decodeURIComponent(m[1]):'';}catch(e){return '';}};var n={g:g('gclid'),b:g('gbraid'),w:g('wbraid'),f:g('fbclid'),s:g('utm_source'),m:g('utm_medium'),c:g('utm_campaign')};try{var raw=(document.cookie.match(/(?:^|; )agent_winnie_clk=([^;]*)/)||[])[1];c=raw?JSON.parse(decodeURIComponent(raw)):null;}catch(e){c=null;}if(n.g||n.b||n.w||n.f||n.m){c={t:now};for(var k in n)if(n[k])c[k]=String(n[k]).slice(0,300);try{document.cookie='agent_winnie_clk='+encodeURIComponent(JSON.stringify(c))+'; max-age=7776000; path=/; SameSite=Lax'+(location.protocol==='https:'?'; Secure':'');}catch(e){}}if(c&&(!c.t||now-c.t>7776000000))c=null;return function(){var o=c?JSON.parse(JSON.stringify(c)):null;var f=(document.cookie.match(/(?:^|; )_fbc=([^;]{1,300})/)||[])[1];if(f){o=o||{};o.fbc=f;}return o;};})();"
     . "var beacon=function(k,eid,tok){if(!c.id)return;try{var b=JSON.stringify({id:c.id,k:k,eid:eid,u:location.origin+location.pathname,gpc:gpc?1:0,t:tok||undefined,c:k==='test'?undefined:(clk()||undefined)});if(navigator.sendBeacon)navigator.sendBeacon(c.api,b);else fetch(c.api,{method:'POST',body:b,keepalive:true,mode:'no-cors'});}catch(e){}};"
     . "var send=function(m){var eid='a'+Date.now().toString(36)+Math.random().toString(36).slice(2,8);var lead=m==='form'||m==='hubspot'||m==='typeform'||m==='calendly';try{window.gtag('event','generate_lead',{method:m});}catch(e){}try{if(window.fbq&&!gpc)fbq('track',lead?'Lead':'Contact',{method:m},{eventID:eid});}catch(e){}beacon(m,eid);};"
-    . "var tok=(location.search.match(/[?&]alphaa_test=([A-Za-z0-9._-]{8,80})/)||[])[1];if(tok)setTimeout(function(){var eid='a'+Date.now().toString(36)+Math.random().toString(36).slice(2,8);try{window.gtag('event','alphaa_test',{debug_mode:true});}catch(e){}try{if(window.fbq&&!gpc)fbq('trackCustom','AlphaaTest',{},{eventID:eid});}catch(e){}beacon('test',eid,tok);},2500);"
+    . "var tok=(location.search.match(/[?&]agent_winnie_test=([A-Za-z0-9._-]{8,80})/)||[])[1];if(tok)setTimeout(function(){var eid='a'+Date.now().toString(36)+Math.random().toString(36).slice(2,8);try{window.gtag('event','winnie_test',{debug_mode:true});}catch(e){}try{if(window.fbq&&!gpc)fbq('trackCustom','WinnieTest',{},{eventID:eid});}catch(e){}beacon('test',eid,tok);},2500);"
     . "if(!c.events)return;"
     . "document.addEventListener('click',function(e){var a=e.target&&e.target.closest?e.target.closest('a[href]'):null;if(!a)return;var h=(a.getAttribute('href')||'').toLowerCase();if(h.indexOf('tel:')===0)send('phone');else if(h.indexOf('mailto:')===0)send('email');},true);"
     . "document.addEventListener('submit',function(e){var f=e.target;if(f&&f.querySelector&&f.querySelector('input[type=email],input[type=tel],textarea'))send('form');},true);"
     . "window.addEventListener('message',function(e){var o=e.origin||'',d=e.data;try{if(typeof d==='string'&&d.charAt(0)==='{')d=JSON.parse(d);}catch(x){}if(!d)return;if(d.type==='hsFormCallback'&&d.eventName==='onFormSubmitted')send('hubspot');else if(/calendly\.com$/.test(o)&&d.event==='calendly.event_scheduled')send('calendly');else if(/typeform\.com$/.test(o)&&(d.type==='form-submit'||d.event==='form-submit'))send('typeform');});"
     . "})(" . wp_json_encode($cfg) . ");";
-  alphaa_inline_handle('alphaa-events', $js);
+  agent_winnie_inline_handle('agent-winnie-events', $js);
 }, 2);
 
-// data-alphaa-tracking on the tags above, and async on Google's loader.
+// data-agent-winnie-tracking on the tags above, and async on Google's loader.
 add_filter('script_loader_tag', function ($tag, $handle) {
-  if ($handle !== 'alphaa-gtag') return $tag;
-  return str_replace('<script ', '<script async data-alphaa-tracking ', $tag);
+  if ($handle !== 'agent-winnie-gtag') return $tag;
+  return str_replace('<script ', '<script async data-agent-winnie-tracking ', $tag);
 }, 10, 2);
 add_filter('wp_inline_script_attributes', function ($attr) {
-  if (isset($attr['id']) && preg_match('/^alphaa-(ga4|pixel|events)-js-/', (string) $attr['id'])) $attr['data-alphaa-tracking'] = true;
+  if (isset($attr['id']) && preg_match('/^agent-winnie-(ga4|pixel|events)-js-/', (string) $attr['id'])) $attr['data-agent-winnie-tracking'] = true;
   return $attr;
 });
 
 // Titles/descriptions set through Agent Winnie when no SEO plugin handles them.
-function alphaa_current_meta() {
-  if (alphaa_seo_plugin()) return null;
-  $all = get_option('alphaa_meta', array());
+function agent_winnie_current_meta() {
+  if (agent_winnie_seo_plugin()) return null;
+  $all = get_option('agent_winnie_meta', array());
   if (!is_array($all) || !$all) return null;
   if (is_front_page() && !is_page()) return isset($all['home']) ? $all['home'] : null;
   $pid = get_queried_object_id();
   return ($pid && isset($all['p' . $pid])) ? $all['p' . $pid] : null;
 }
 add_filter('pre_get_document_title', function ($t) {
-  $m = alphaa_current_meta();
+  $m = agent_winnie_current_meta();
   return ($m && !empty($m['title'])) ? $m['title'] : $t;
 }, 99);
 add_action('wp_head', function () {
-  $m = alphaa_current_meta();
+  $m = agent_winnie_current_meta();
   if ($m && !empty($m['description'])) echo '<meta name="description" content="' . esc_attr($m['description']) . '" />' . "\n";
 }, 1);
 
 // Basic security headers, when the owner approved them. HSTS only over HTTPS
 // and without includeSubDomains, so it can't break a subdomain.
 add_action('send_headers', function () {
-  if (!get_option('alphaa_headers') || headers_sent()) return;
+  if (!get_option('agent_winnie_headers') || headers_sent()) return;
   header('X-Content-Type-Options: nosniff');
   header('X-Frame-Options: SAMEORIGIN');
   header('Referrer-Policy: strict-origin-when-cross-origin');
@@ -541,13 +541,13 @@ add_action('send_headers', function () {
 });
 
 // Make sure WordPress's built-in sitemap is on when the owner approved it.
-add_filter('wp_sitemaps_enabled', function ($on) { return get_option('alphaa_sitemap') ? true : $on; }, 99);
+add_filter('wp_sitemaps_enabled', function ($on) { return get_option('agent_winnie_sitemap') ? true : $on; }, 99);
 
 // /llms.txt and the IndexNow key file, served without touching the filesystem.
 add_action('parse_request', function () {
-  $path = alphaa_request_path();
+  $path = agent_winnie_request_path();
   if ($path === '/llms.txt') {
-    $text = (string) get_option('alphaa_llms', '');
+    $text = (string) get_option('agent_winnie_llms', '');
     if (!$text) return;
     header('Content-Type: text/plain; charset=utf-8');
     header('Cache-Control: public, max-age=3600');
@@ -558,10 +558,10 @@ add_action('parse_request', function () {
   }
   // WordPress only routes /robots.txt itself with pretty permalinks; serve it
   // here too so the AI-bot rules apply on sites using plain permalinks.
-  if ($path === '/robots.txt' && get_option('alphaa_robots') && !get_option('permalink_structure')) {
+  if ($path === '/robots.txt' && get_option('agent_winnie_robots') && !get_option('permalink_structure')) {
     do_robots(); exit;
   }
-  $ix = (string) get_option('alphaa_indexnow', '');
+  $ix = (string) get_option('agent_winnie_indexnow', '');
   if ($ix && $path === '/' . $ix . '.txt') {
     header('Content-Type: text/plain; charset=utf-8');
     echo esc_html(sanitize_key($ix)); exit;
@@ -573,7 +573,7 @@ add_action('parse_request', function () {
 // Then the assistants get one group that repeats the site's other rules for everyone (so its own
 // Disallow lines still hold for them) minus that blanket line. An assistant the site already
 // names in a group of its own is left exactly as the site set it.
-function alphaa_robots_rules($output) {
+function agent_winnie_robots_rules($output) {
   $bots = array('OAI-SearchBot', 'ChatGPT-User', 'Claude-SearchBot', 'Claude-User', 'PerplexityBot', 'Perplexity-User');
   $named = array(); $star = array(); $agents = array(); $open = false;
   foreach (preg_split('/\r\n|\r|\n/', (string) $output) as $line) {
@@ -604,8 +604,8 @@ function alphaa_robots_rules($output) {
   return "\n# Added by Agent Winnie: let AI search assistants read this site\n" . $who . ($keep ? implode("\n", array_unique($keep)) : 'Allow: /') . "\n";
 }
 add_filter('robots_txt', function ($output, $public) {
-  if (!$public || !get_option('alphaa_robots')) return $output;
-  return $output . alphaa_robots_rules($output);
+  if (!$public || !get_option('agent_winnie_robots')) return $output;
+  return $output . agent_winnie_robots_rules($output);
 }, 99, 2);
 
 // Count visitors that arrive from an AI assistant. Sends only the assistant's
@@ -613,53 +613,53 @@ add_filter('robots_txt', function ($output, $public) {
 // Off when the owner unticks it under Settings → Agent Winnie, and for visitors who have not
 // agreed to statistics when the WP Consent API plugin is active.
 add_action('wp_enqueue_scripts', function () {
-  $site = alphaa_site_id();
-  if (!$site || !alphaa_visits_on()) return;
-  $cfg = array('s' => $site, 'api' => esc_url_raw(ALPHAA_API . '/api/connect/visit'), 'consent' => function_exists('wp_has_consent'));
-  $js = '(function(c){try{if(c.consent&&!(typeof window.wp_has_consent==="function"&&window.wp_has_consent("statistics")))return;var r=document.referrer||"",u=(new URLSearchParams(location.search)).get("utm_source")||"",m=(r+" "+u).match(/chatgpt\.com|chat\.openai\.com|perplexity\.ai|claude\.ai|gemini\.google\.com|copilot\.microsoft\.com/i);if(!m)return;var k="alphaa_v_"+m[0];try{if(sessionStorage.getItem(k))return;sessionStorage.setItem(k,"1")}catch(e){}navigator.sendBeacon(c.api,JSON.stringify({s:c.s,src:m[0].toLowerCase(),p:location.pathname}))}catch(e){}})(' . wp_json_encode($cfg) . ');';
-  alphaa_inline_handle('alphaa-visit', $js, true);
+  $site = agent_winnie_site_id();
+  if (!$site || !agent_winnie_visits_on()) return;
+  $cfg = array('s' => $site, 'api' => esc_url_raw(AGENT_WINNIE_API . '/api/connect/visit'), 'consent' => function_exists('wp_has_consent'));
+  $js = '(function(c){try{if(c.consent&&!(typeof window.wp_has_consent==="function"&&window.wp_has_consent("statistics")))return;var r=document.referrer||"",u=(new URLSearchParams(location.search)).get("utm_source")||"",m=(r+" "+u).match(/chatgpt\.com|chat\.openai\.com|perplexity\.ai|claude\.ai|gemini\.google\.com|copilot\.microsoft\.com/i);if(!m)return;var k="agent_winnie_v_"+m[0];try{if(sessionStorage.getItem(k))return;sessionStorage.setItem(k,"1")}catch(e){}navigator.sendBeacon(c.api,JSON.stringify({s:c.s,src:m[0].toLowerCase(),p:location.pathname}))}catch(e){}})(' . wp_json_encode($cfg) . ');';
+  agent_winnie_inline_handle('agent-winnie-visit', $js, true);
 }, 20);
 
 /* ─── Settings screen: connect in one tap, or paste your key ─────────── */
 
 add_action('admin_menu', function () {
-  add_options_page('Agent Winnie', 'Agent Winnie', 'manage_options', 'alphaa', 'alphaa_settings_page');
+  add_options_page('Agent Winnie', 'Agent Winnie', 'manage_options', 'agent-winnie', 'agent_winnie_settings_page');
 });
 
 add_filter('plugin_action_links_' . plugin_basename(__FILE__), function ($links) {
-  array_unshift($links, '<a href="' . esc_url(admin_url('options-general.php?page=alphaa')) . '">Connect</a>');
+  array_unshift($links, '<a href="' . esc_url(admin_url('options-general.php?page=agent-winnie')) . '">Connect</a>');
   return $links;
 });
 
 // Right after activation, open the Agent Winnie screen so the next step is one tap away.
 register_activation_hook(__FILE__, function () {
-  if (!alphaa_key()) set_transient('alphaa_activated', 1, 60);
+  if (!agent_winnie_key()) set_transient('agent_winnie_activated', 1, 60);
 });
 add_action('admin_init', function () {
-  if (!get_transient('alphaa_activated')) return;
-  delete_transient('alphaa_activated');
+  if (!get_transient('agent_winnie_activated')) return;
+  delete_transient('agent_winnie_activated');
   // phpcs:ignore WordPress.Security.NonceVerification.Recommended -- only read to skip the redirect when several plugins were activated at once; nothing is changed from it.
   if (isset($_GET['activate-multi']) || wp_doing_ajax() || is_network_admin() || !current_user_can('manage_options')) return;
-  wp_safe_redirect(admin_url('options-general.php?page=alphaa'));
+  wp_safe_redirect(admin_url('options-general.php?page=agent-winnie'));
   exit;
 });
 
 // The settings screen's few styles, registered as an admin style (nothing inline in the markup).
 add_action('admin_enqueue_scripts', function ($hook) {
-  if ($hook !== 'settings_page_alphaa') return;
-  wp_register_style('alphaa-admin', false, array(), ALPHAA_VERSION);
-  wp_enqueue_style('alphaa-admin');
-  wp_add_inline_style('alphaa-admin', '.alphaa-wrap{max-width:640px}.alphaa-lead{font-size:14px}.alphaa-card{max-width:none;padding:16px 20px}.alphaa-card h2{margin-top:0}.alphaa-h{font-size:14px;margin-top:24px}.alphaa-muted{color:#646970}.alphaa-key{width:100%}.alphaa-who{font-size:14px;background:#f6f7f7;border-left:4px solid #2271b1;padding:10px 12px}');
+  if ($hook !== 'settings_page_agent-winnie') return;
+  wp_register_style('agent-winnie-admin', false, array(), AGENT_WINNIE_VERSION);
+  wp_enqueue_style('agent-winnie-admin');
+  wp_add_inline_style('agent-winnie-admin', '.agent-winnie-wrap{max-width:640px}.agent-winnie-lead{font-size:14px}.agent-winnie-card{max-width:none;padding:16px 20px}.agent-winnie-card h2{margin-top:0}.agent-winnie-h{font-size:14px;margin-top:24px}.agent-winnie-muted{color:#646970}.agent-winnie-key{width:100%}.agent-winnie-who{font-size:14px;background:#f6f7f7;border-left:4px solid #2271b1;padding:10px 12px}');
 });
 
 /** POST to Agent Winnie's connect address. Returns array(HTTP status, decoded body) or an error message. */
-function alphaa_hello_call($extra) {
+function agent_winnie_hello_call($extra) {
   $payload = array_merge(array(
     'siteUrl' => home_url('/'),
-    'restUrl' => rest_url('alphaa/v1/'),
-    'version' => ALPHAA_VERSION,
+    'restUrl' => rest_url('agent-winnie/v1/'),
+    'version' => AGENT_WINNIE_VERSION,
   ), $extra);
-  $res = wp_remote_post(ALPHAA_API . '/api/connect/wp/hello', array(
+  $res = wp_remote_post(AGENT_WINNIE_API . '/api/connect/wp/hello', array(
     'timeout' => 20,
     'headers' => array('Content-Type' => 'application/json'),
     'body' => wp_json_encode($payload),
@@ -672,30 +672,30 @@ function alphaa_hello_call($extra) {
 /**
  * Tell Winnie about this site. With a key (pasted), or with a connect code from a connect link:
  * Agent Winnie then answers with the key, so nothing is pasted. Returns true, an error message, or a
- * WP_Error 'alphaa_rekey' when Agent Winnie says that key no longer works (it was reset there).
+ * WP_Error 'agent_winnie_rekey' when Agent Winnie says that key no longer works (it was reset there).
  * The key is saved only when Agent Winnie accepts it. Agent Winnie may answer a pasted key with a newer key
  * for the same site (1.8.1); that one is kept.
  */
-function alphaa_hello($key, $code = '') {
-  $r = alphaa_hello_call($code ? array('code' => $code) : array('key' => $key));
+function agent_winnie_hello($key, $code = '') {
+  $r = agent_winnie_hello_call($code ? array('code' => $code) : array('key' => $key));
   if (!is_array($r)) return $r;
   list($status, $body) = $r;
   if ($status !== 200 || empty($body['ok'])) {
     $error = isset($body['error']) ? sanitize_text_field($body['error']) : ($code ? 'Agent Winnie did not accept that connect link.' : 'Agent Winnie did not accept that key.');
-    return (!$code && !empty($body['rekey'])) ? new WP_Error('alphaa_rekey', $error) : $error;
+    return (!$code && !empty($body['rekey'])) ? new WP_Error('agent_winnie_rekey', $error) : $error;
   }
   $got = isset($body['key']) ? sanitize_text_field($body['key']) : '';
   $got_ok = (bool) preg_match('/^[A-Za-z0-9]{10,40}\.[a-f0-9]{40}$/', $got);
   if ($code) {
     if (!$got_ok) return 'Agent Winnie did not send a key back. Paste your connection key instead.';
     // A connect code works once. Remember it went through, so reloading this screen says so.
-    set_transient('alphaa_code_' . md5($code), 1, 15 * MINUTE_IN_SECONDS);
+    set_transient('agent_winnie_code_' . md5($code), 1, 15 * MINUTE_IN_SECONDS);
   }
-  update_option('alphaa_key', $got_ok ? $got : $key, false);
-  delete_option('alphaa_reset');
-  if (!empty($body['account'])) update_option('alphaa_account', sanitize_text_field($body['account']), false);
-  elseif (!$code) delete_option('alphaa_account');
-  if (!empty($body['indexnow'])) update_option('alphaa_indexnow', sanitize_key($body['indexnow']), false);
+  update_option('agent_winnie_key', $got_ok ? $got : $key, false);
+  delete_option('agent_winnie_reset');
+  if (!empty($body['account'])) update_option('agent_winnie_account', sanitize_text_field($body['account']), false);
+  elseif (!$code) delete_option('agent_winnie_account');
+  if (!empty($body['indexnow'])) update_option('agent_winnie_indexnow', sanitize_key($body['indexnow']), false);
   return true;
 }
 
@@ -703,8 +703,8 @@ function alphaa_hello($key, $code = '') {
  * Whose Agent Winnie account a connect link belongs to, asked BEFORE anything is connected (nothing is
  * used up or saved). Returns array('account' => 'v•••@example.com', 'business' => '…') or an error message.
  */
-function alphaa_peek($code) {
-  $r = alphaa_hello_call(array('code' => $code, 'peek' => true));
+function agent_winnie_peek($code) {
+  $r = agent_winnie_hello_call(array('code' => $code, 'peek' => true));
   if (!is_array($r)) return $r;
   list($status, $body) = $r;
   if ($status !== 200 || empty($body['ok'])) return isset($body['error']) ? sanitize_text_field($body['error']) : 'Agent Winnie did not accept that connect link.';
@@ -715,97 +715,97 @@ function alphaa_peek($code) {
 }
 
 /** A connect code from a link (c1.<id>.<expiry>.<signature>), or '' when it is not one. */
-function alphaa_connect_code($raw) {
+function agent_winnie_connect_code($raw) {
   $c = sanitize_text_field(wp_unslash($raw));
   return preg_match('/^c1\.[A-Za-z0-9]{10,40}\.[a-z0-9]{6,12}\.[a-f0-9]{40}$/i', $c) ? $c : '';
 }
 
-function alphaa_settings_page() {
+function agent_winnie_settings_page() {
   if (!current_user_can('manage_options')) return;
   $msg = ''; $ok = false; $ask = ''; $who = array();
   $done = 'Connected. Go back to Agent Winnie. Your agent can see your site now.';
   $bad_link = 'That connect link isn’t valid. Go back to Agent Winnie and tap Connect my site again.';
-  if (isset($_POST['alphaa_key']) && check_admin_referer('alphaa_connect')) {
+  if (isset($_POST['agent_winnie_key']) && check_admin_referer('agent_winnie_connect')) {
     // A pasted key.
-    $key = sanitize_text_field(wp_unslash($_POST['alphaa_key']));
-    $prev = alphaa_key();
+    $key = sanitize_text_field(wp_unslash($_POST['agent_winnie_key']));
+    $prev = agent_winnie_key();
     // Held while Agent Winnie answers: once it accepts the key, it may call this site straight away.
-    update_option('alphaa_key', $key, false);
-    $r = alphaa_hello($key);
+    update_option('agent_winnie_key', $key, false);
+    $r = agent_winnie_hello($key);
     if ($r === true) { $ok = true; $msg = $done; }
     elseif (is_wp_error($r) && $prev !== '' && hash_equals($prev, $key)) {
       // The key this site holds was reset in Agent Winnie: stop trusting it. The notice below says what to do.
-      alphaa_drop_key();
-    } else { update_option('alphaa_key', $prev, false); $msg = 'Couldn’t connect: ' . (is_wp_error($r) ? $r->get_error_message() : $r); }
-  } elseif (isset($_POST['alphaa_prefs']) && check_admin_referer('alphaa_prefs')) {
-    update_option('alphaa_visits', empty($_POST['alphaa_visits']) ? '0' : '1', true);
+      agent_winnie_drop_key();
+    } else { update_option('agent_winnie_key', $prev, false); $msg = 'Couldn’t connect: ' . (is_wp_error($r) ? $r->get_error_message() : $r); }
+  } elseif (isset($_POST['agent_winnie_prefs']) && check_admin_referer('agent_winnie_prefs')) {
+    update_option('agent_winnie_visits', empty($_POST['agent_winnie_visits']) ? '0' : '1', true);
     $ok = true; $msg = 'Saved.';
-  } elseif (isset($_POST['alphaa_code']) && check_admin_referer('alphaa_connect_code')) {
+  } elseif (isset($_POST['agent_winnie_code']) && check_admin_referer('agent_winnie_connect_code')) {
     // The Connect button under a connect link from Agent Winnie.
-    $code = alphaa_connect_code($_POST['alphaa_code']); // phpcs:ignore WordPress.Security.ValidatedSanitizedInput -- sanitized in alphaa_connect_code()
-    $r = $code ? alphaa_hello('', $code) : $bad_link;
+    $code = agent_winnie_connect_code($_POST['agent_winnie_code']); // phpcs:ignore WordPress.Security.ValidatedSanitizedInput -- sanitized in agent_winnie_connect_code()
+    $r = $code ? agent_winnie_hello('', $code) : $bad_link;
     if ($r === true) { $ok = true; $msg = $done; } else { $msg = 'Couldn’t connect: ' . $r; }
-  } elseif (isset($_GET['alphaa_code'])) {
+  } elseif (isset($_GET['agent_winnie_code'])) {
     // phpcs:disable WordPress.Security.NonceVerification.Recommended, WordPress.Security.ValidatedSanitizedInput -- a link from Agent Winnie: nothing is connected from it without the nonce checked below or the confirming form.
-    $code = alphaa_connect_code($_GET['alphaa_code']);
-    $state = isset($_GET['alphaa_state']) ? sanitize_text_field(wp_unslash($_GET['alphaa_state'])) : '';
+    $code = agent_winnie_connect_code($_GET['agent_winnie_code']);
+    $state = isset($_GET['agent_winnie_state']) ? sanitize_text_field(wp_unslash($_GET['agent_winnie_state'])) : '';
     // phpcs:enable
-    if ($code && alphaa_key() && get_transient('alphaa_code_' . md5($code))) {
+    if ($code && agent_winnie_key() && get_transient('agent_winnie_code_' . md5($code))) {
       // This link already connected the site (the screen was reloaded).
       $ok = true; $msg = $done;
-    } elseif ($code && $state && wp_verify_nonce($state, 'alphaa_start')) {
+    } elseif ($code && $state && wp_verify_nonce($state, 'agent_winnie_start')) {
       // Back from "Connect to Agent Winnie" below: this screen started it, so finish it.
-      $r = alphaa_hello('', $code);
+      $r = agent_winnie_hello('', $code);
       if ($r === true) { $ok = true; $msg = $done; } else { $msg = 'Couldn’t connect: ' . $r; }
     } elseif ($code) {
       // Arrived by a link: ask Winnie whose account it is, show that, and connect only on the click.
-      $who = alphaa_peek($code);
+      $who = agent_winnie_peek($code);
       if (is_array($who)) { $ask = $code; } else { $msg = 'Couldn’t connect: ' . $who; $who = array(); }
     } else {
       $msg = $bad_link;
     }
   }
-  $connected = (bool) alphaa_key();
+  $connected = (bool) agent_winnie_key();
   // The connection key was reset in Agent Winnie (or Agent Winnie refused it): this site has to connect again.
-  $reset = !$connected && !$ask && get_option('alphaa_reset');
-  $account = $connected ? (string) get_option('alphaa_account', '') : '';
-  $start = ALPHAA_API . '/api/connect/wp/start?back=' . rawurlencode(admin_url('options-general.php?page=alphaa')) . '&state=' . rawurlencode(wp_create_nonce('alphaa_start'));
-  $self = admin_url('options-general.php?page=alphaa');
+  $reset = !$connected && !$ask && get_option('agent_winnie_reset');
+  $account = $connected ? (string) get_option('agent_winnie_account', '') : '';
+  $start = AGENT_WINNIE_API . '/api/connect/wp/start?back=' . rawurlencode(admin_url('options-general.php?page=agent-winnie')) . '&state=' . rawurlencode(wp_create_nonce('agent_winnie_start'));
+  $self = admin_url('options-general.php?page=agent-winnie');
   ?>
-  <div class="wrap alphaa-wrap">
+  <div class="wrap agent-winnie-wrap">
     <h1>Agent Winnie</h1>
     <?php if ($msg): ?><div class="notice <?php echo $ok ? 'notice-success' : 'notice-error'; ?>"><p><?php echo esc_html($msg); ?></p></div><?php endif; ?>
-    <p class="alphaa-lead">Nothing goes live on this site until you approve it in Agent Winnie, and every change can be undone there in one tap.</p>
+    <p class="agent-winnie-lead">Nothing goes live on this site until you approve it in Agent Winnie, and every change can be undone there in one tap.</p>
     <?php if ($ask): ?>
-      <div class="card alphaa-card">
+      <div class="card agent-winnie-card">
         <h2>Connect this site to this Agent Winnie account?</h2>
-        <p class="alphaa-who"><strong><?php echo esc_html($who['account']); ?></strong><?php if ($who['business'] !== ''): ?> (<?php echo esc_html($who['business']); ?>)<?php endif; ?></p>
+        <p class="agent-winnie-who"><strong><?php echo esc_html($who['account']); ?></strong><?php if ($who['business'] !== ''): ?> (<?php echo esc_html($who['business']); ?>)<?php endif; ?></p>
         <p>Whoever holds that Agent Winnie account will be able to publish pages and posts on this site and change its titles, structured data and tracking.</p>
         <p><strong>Continue only if this is your own Agent Winnie account and you started this from Agent Winnie yourself.</strong> If someone sent you this link, or you don’t recognise the account, close this page. Nothing has been connected.</p>
         <form method="post" action="<?php echo esc_url($self); ?>">
-          <?php wp_nonce_field('alphaa_connect_code'); ?>
-          <input type="hidden" name="alphaa_code" value="<?php echo esc_attr($ask); ?>" />
+          <?php wp_nonce_field('agent_winnie_connect_code'); ?>
+          <input type="hidden" name="agent_winnie_code" value="<?php echo esc_attr($ask); ?>" />
           <p><button class="button button-primary button-hero">Connect to <?php echo esc_html($who['account']); ?></button> <a class="button button-hero" href="<?php echo esc_url($self); ?>">Cancel</a></p>
         </form>
       </div>
     <?php elseif (!$connected): ?>
       <?php if ($reset): ?><div class="notice notice-warning inline"><p><strong>This site is no longer connected.</strong> Its connection key was reset in Agent Winnie, so the old key has been removed from this site. Click Connect again. Everything already published stays as it is.</p></div><?php endif; ?>
       <p><a class="button button-primary button-hero" href="<?php echo esc_url($start); ?>"><?php echo esc_html($reset ? 'Connect again' : 'Connect to Agent Winnie'); ?></a></p>
-      <p class="alphaa-muted">Opens Agent Winnie, checks you are signed in, and brings you straight back here connected.</p>
+      <p class="agent-winnie-muted">Opens Agent Winnie, checks you are signed in, and brings you straight back here connected.</p>
     <?php endif; ?>
-    <h2 class="alphaa-h"><?php echo esc_html($connected ? 'Connection key' : 'Or paste your connection key'); ?></h2>
+    <h2 class="agent-winnie-h"><?php echo esc_html($connected ? 'Connection key' : 'Or paste your connection key'); ?></h2>
     <form method="post" action="<?php echo esc_url($self); ?>">
-      <?php wp_nonce_field('alphaa_connect'); ?>
-      <p><input name="alphaa_key" type="text" class="regular-text code alphaa-key" value="<?php echo esc_attr(alphaa_key()); ?>" placeholder="Paste your key" autocomplete="off" /></p>
+      <?php wp_nonce_field('agent_winnie_connect'); ?>
+      <p><input name="agent_winnie_key" type="text" class="regular-text code agent-winnie-key" value="<?php echo esc_attr(agent_winnie_key()); ?>" placeholder="Paste your key" autocomplete="off" /></p>
       <p><button class="button<?php echo esc_attr($connected ? '' : ' button-secondary'); ?>"><?php echo esc_html($connected ? 'Reconnect' : 'Connect with this key'); ?></button></p>
     </form>
-    <p class="alphaa-muted">Status: <?php if ($connected): ?><strong>connected</strong><?php if ($account !== ''): ?> to the Agent Winnie account <?php echo esc_html($account); ?><?php endif; ?><?php elseif ($reset): ?>not connected (the connection key was reset in Agent Winnie)<?php else: ?>not connected<?php endif; ?></p>
-    <h2 class="alphaa-h">Visitors</h2>
+    <p class="agent-winnie-muted">Status: <?php if ($connected): ?><strong>connected</strong><?php if ($account !== ''): ?> to the Agent Winnie account <?php echo esc_html($account); ?><?php endif; ?><?php elseif ($reset): ?>not connected (the connection key was reset in Agent Winnie)<?php else: ?>not connected<?php endif; ?></p>
+    <h2 class="agent-winnie-h">Visitors</h2>
     <form method="post" action="<?php echo esc_url($self); ?>">
-      <?php wp_nonce_field('alphaa_prefs'); ?>
-      <input type="hidden" name="alphaa_prefs" value="1" />
-      <p><label><input name="alphaa_visits" type="checkbox" value="1" <?php checked(alphaa_visits_on()); ?> /> Count visits from AI assistants and ad clicks</label></p>
-      <p class="alphaa-muted">On: when a visitor arrives from ChatGPT, Perplexity, Claude, Gemini or Copilot, Agent Winnie is told the assistant’s name and the page. If you set up lead tracking in Agent Winnie, the ad click a visitor arrived with is remembered in a cookie on your own site for 90 days. Off: neither happens. With the WP Consent API plugin, both wait for the visitor’s consent to statistics.</p>
+      <?php wp_nonce_field('agent_winnie_prefs'); ?>
+      <input type="hidden" name="agent_winnie_prefs" value="1" />
+      <p><label><input name="agent_winnie_visits" type="checkbox" value="1" <?php checked(agent_winnie_visits_on()); ?> /> Count visits from AI assistants and ad clicks</label></p>
+      <p class="agent-winnie-muted">On: when a visitor arrives from ChatGPT, Perplexity, Claude, Gemini or Copilot, Agent Winnie is told the assistant’s name and the page. If you set up lead tracking in Agent Winnie, the ad click a visitor arrived with is remembered in a cookie on your own site for 90 days. Off: neither happens. With the WP Consent API plugin, both wait for the visitor’s consent to statistics.</p>
       <p><button class="button">Save</button></p>
     </form>
   </div>

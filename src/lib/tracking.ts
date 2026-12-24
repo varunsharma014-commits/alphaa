@@ -154,7 +154,7 @@ export async function inspectSite(siteUrl: string, userId: string): Promise<Trac
     googleAds: ids(html, ADS_IN_TEXT),
   }
   // What the site loads by itself: its HTML without our own WordPress output, plus GTM.
-  const theirs = html.replace(/<script\b[^>]*data-alphaa-tracking[^>]*>[\s\S]*?<\/script>/gi, "")
+  const theirs = html.replace(/<script\b[^>]*data-(?:agent-winnie|alphaa)-tracking[^>]*>[\s\S]*?<\/script>/gi, "")
   const gtmRead = await Promise.all(found.gtm.slice(0, 3).map(async (id) => [id, await readGtm(id)] as const))
   const inGtm = { ga4: [] as string[], pixel: [] as string[], googleAds: [] as string[], read: [] as string[] }
   for (const [id, r] of gtmRead) {
@@ -167,7 +167,7 @@ export async function inspectSite(siteUrl: string, userId: string): Promise<Trac
   return {
     at,
     reachable: true,
-    ours: html.includes(`tag.js?id=${userId}`) || html.includes("data-alphaa-tracking"),
+    ours: html.includes(`tag.js?id=${userId}`) || html.includes("data-agent-winnie-tracking") || html.includes("data-alphaa-tracking"),
     found,
     inGtm,
     elsewhere: { ga4: uniq([...htmlTheirs.ga4, ...inGtm.ga4]), pixel: uniq([...htmlTheirs.pixel, ...inGtm.pixel]) },
@@ -314,7 +314,7 @@ export const TAG_TRACKING_JS = `
         beacon(method, eid);
       };
       // Self-test: its own event names (GA4 winnie_test, Pixel custom WinnieTest), so it never counts as a lead or conversion.
-      var tok = (location.search.match(/[?&]alphaa_test=([A-Za-z0-9._-]{8,80})/) || [])[1];
+      var tok = (location.search.match(/[?&](?:agent_winnie|alphaa)_test=([A-Za-z0-9._-]{8,80})/) || [])[1];
       if (tok) setTimeout(function () {
         var eid = 'a' + Date.now().toString(36) + Math.random().toString(36).slice(2, 8);
         try { if (window.gtag && (t.ga4 || t.g)) window.gtag('event', 'winnie_test', { debug_mode: true }); } catch (e) {}

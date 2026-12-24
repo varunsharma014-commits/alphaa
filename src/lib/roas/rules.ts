@@ -271,6 +271,6 @@ export const adClick = (click: Click | undefined, utm: Utm | undefined) => !!(cl
  * visitor arrived with (gclid / gbraid / wbraid / fbclid + UTM, 90 days, first-party cookie
  * "alphaa_clk" so a WooCommerce checkout can read it too) and reads Meta's own _fbc cookie. Nothing
  * at all when the browser sends Global Privacy Control. Needs `gpc` in scope; defines `clk()`.
- * The WordPress plugin prints the same code (keep wordpress/alphaa-connector in step).
+ * The WordPress plugin prints the same code (keep wordpress/agent-winnie-connector in step).
  */
 export const CLICK_CAPTURE_JS = "var clk=(function(){if(gpc)return function(){return null;};var now=Date.now(),q=location.search,c=null;var g=function(n){var m=q.match(new RegExp('[?&]'+n+'=([^&#]{1,300})'));try{return m?decodeURIComponent(m[1]):'';}catch(e){return '';}};var n={g:g('gclid'),b:g('gbraid'),w:g('wbraid'),f:g('fbclid'),s:g('utm_source'),m:g('utm_medium'),c:g('utm_campaign')};try{var raw=(document.cookie.match(/(?:^|; )alphaa_clk=([^;]*)/)||[])[1];c=raw?JSON.parse(decodeURIComponent(raw)):null;}catch(e){c=null;}if(n.g||n.b||n.w||n.f||n.m){c={t:now};for(var k in n)if(n[k])c[k]=String(n[k]).slice(0,300);try{document.cookie='alphaa_clk='+encodeURIComponent(JSON.stringify(c))+'; max-age=7776000; path=/; SameSite=Lax'+(location.protocol==='https:'?'; Secure':'');}catch(e){}}if(c&&(!c.t||now-c.t>7776000000))c=null;return function(){var o=c?JSON.parse(JSON.stringify(c)):null;var f=(document.cookie.match(/(?:^|; )_fbc=([^;]{1,300})/)||[])[1];if(f){o=o||{};o.fbc=f;}return o;};})();"

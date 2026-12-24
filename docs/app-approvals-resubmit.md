@@ -22,7 +22,7 @@ Every recording: fresh window, URL bar visible, our own test data only, no passw
 
 ### WordPress.org: never submitted
 - Fixed in this release: one-click connect return (broken since the 12-09 rename), plugin 1.8.2 and zip.
-- Submit: `public/downloads/alphaa-connector.zip` at https://wordpress.org/plugins/developers/add/ with the text in `wordpress.md`. No video unless asked.
+- Submit: `public/downloads/agent-winnie-connector.zip` at https://wordpress.org/plugins/developers/add/ with the text in `wordpress.md`. No video unless asked.
 - Owner only: create the wordpress.org account, decide the slug (permanent on approval), set `Contributors:` and rebuild the zip, test one connect on a real site, upload.
 
 ### Wix: never submitted

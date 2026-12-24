@@ -5,7 +5,7 @@
 //     if the site stopped, re-prints the WordPress output if it went missing), and saves a health
 //     snapshot. The daily cron (/api/cron/tracking-health) calls it and notes what got worse.
 //   • healthItems(): the plain-English list in the "Tracking & Ads" thread.
-//   • startTest() / verifyTest(): a link to the owner's own site with ?alphaa_test=<token>; the tag
+//   • startTest() / verifyTest(): a link to the owner's own site with ?agent_winnie_test=<token>; the tag
 //     fires one test lead, beacons us, and we confirm (a) the beacon, (b) GA4 via the Data API
 //     realtime report, (c) Meta via the Conversions API answer.
 //
@@ -245,7 +245,7 @@ export async function startTest(user: Pick<User, "id" | "websiteUrl">): Promise<
   const tok = makeTestToken(user.id)
   if (!tok) return { ok: false, error: "The test isn’t available right now." }
   const u = new URL(siteHref(siteUrl))
-  u.searchParams.set("alphaa_test", tok.token)
+  u.searchParams.set("agent_winnie_test", tok.token)
   await saveAgentSettings(user.id, { tracking: { ...t, test: { startedAt: new Date().toISOString(), exp: tok.exp, result: t.test?.result } } })
   return { ok: true, link: u.toString() }
 }
@@ -253,8 +253,8 @@ export async function startTest(user: Pick<User, "id" | "websiteUrl">): Promise<
 /** GA4 realtime: did the test event (winnie_test, or alphaa_test from older WordPress plugins) arrive in the last 30 minutes? */
 async function ga4Realtime(userId: string, measurementId: string): Promise<NonNullable<TestResult["ga4"]>> {
   const integ = await db.integration.findUnique({ where: { userId } })
-  if (!integ) return { state: "unknown", why: "Connect Google and I can check this myself. Until then: in Google Analytics, open Reports → Realtime and look for alphaa_test." }
-  if (!integ.gaPropertyId) return { state: "unknown", why: "Pick your Google Analytics property in Settings → Integrations and I can check this myself. Until then: Reports → Realtime, look for alphaa_test." }
+  if (!integ) return { state: "unknown", why: "Connect Google and I can check this myself. Until then: in Google Analytics, open Reports → Realtime and look for winnie_test." }
+  if (!integ.gaPropertyId) return { state: "unknown", why: "Pick your Google Analytics property in Settings → Integrations and I can check this myself. Until then: Reports → Realtime, look for winnie_test." }
   try {
     const auth = await getAuthenticatedClient(integ)
     // Is the connected property the one on the site?
@@ -279,7 +279,7 @@ async function ga4Realtime(userId: string, measurementId: string): Promise<NonNu
       : { state: "no", why: "Google Analytics hasn’t shown the test yet. It can take a minute or two, so check again shortly. If it still doesn’t arrive: a cookie banner may be blocking Google Analytics until someone accepts, or an ad blocker in your browser stopped it. Try once in a private window and accept cookies." }
   } catch (err) {
     const msg = err instanceof Error ? err.message : String(err)
-    if (/insufficient|scope|permission|403/i.test(msg)) return { state: "unknown", why: "Your Google connection doesn’t include Analytics reports, so I can’t check it myself. In Google Analytics, open Reports → Realtime and look for alphaa_test." }
+    if (/insufficient|scope|permission|403/i.test(msg)) return { state: "unknown", why: "Your Google connection doesn’t include Analytics reports, so I can’t check it myself. In Google Analytics, open Reports → Realtime and look for winnie_test." }
     console.error("[tracking] GA4 realtime", msg)
     return { state: "unknown", why: "Google Analytics didn’t answer just now. Try the check again in a minute." }
   }

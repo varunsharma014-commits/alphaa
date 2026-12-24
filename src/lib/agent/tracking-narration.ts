@@ -137,7 +137,7 @@ function fixChips(user: User, s: Awaited<ReturnType<typeof getAgentSettings>>, i
   if (!t.events) chips.push({ label: "Count calls, emails and forms", action: op({ op: "fix", fix: "events" }), primary: !chips.length })
   if (t.via === "wordpress" && has("install")) {
     if (s.wp && !beaconsOn(s) && items.some((i) => i.key === "install" && i.status.startsWith("Update"))) {
-      chips.push({ label: `Get plugin ${WP_BEACON_VERSION}`, action: { type: "link", href: `${APP()}/downloads/alphaa-connector.zip` } })
+      chips.push({ label: `Get plugin ${WP_BEACON_VERSION}`, action: { type: "link", href: `${APP()}/downloads/agent-winnie-connector.zip` } })
     } else {
       chips.push({ label: "Put it back on my site", action: op({ op: "fix", fix: "install" }) })
     }

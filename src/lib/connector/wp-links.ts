@@ -30,7 +30,7 @@ export function wpAdminLinks(websiteUrl: string | null | undefined, code: string
   return {
     host: new URL(base).host.replace(/^www\./, ""),
     upload: `${base}/wp-admin/plugin-install.php?tab=upload`,
-    connect: `${base}/wp-admin/options-general.php?page=alphaa&alphaa_code=${encodeURIComponent(code)}`,
+    connect: `${base}/wp-admin/options-general.php?page=agent-winnie&agent_winnie_code=${encodeURIComponent(code)}`,
   }
 }
 
@@ -82,10 +82,10 @@ export function wpReturnUrl(o: { back: string | null | undefined; websiteUrl: st
   // The code rides in this address: https only, except a site on the developer's own machine.
   if (u.protocol === "http:" && !isLocalHost(u.hostname)) return null
   if (bare(u.hostname) !== bare(new URL(base).hostname)) return null
-  if (!/\/wp-admin\/(options-general|admin)\.php$/.test(u.pathname) || u.searchParams.get("page") !== "alphaa") return null
+  if (!/\/wp-admin\/(options-general|admin)\.php$/.test(u.pathname) || !["agent-winnie", "alphaa"].includes(u.searchParams.get("page") ?? "")) return null
   const out = new URL(`${u.origin}${u.pathname}`)
-  out.searchParams.set("page", "alphaa") // the plugin's menu slug: internal, not renamed
-  out.searchParams.set("alphaa_code", o.code)
-  out.searchParams.set("alphaa_state", o.state)
+  out.searchParams.set("page", "agent-winnie") // the plugin's menu slug
+  out.searchParams.set("agent_winnie_code", o.code)
+  out.searchParams.set("agent_winnie_state", o.state)
   return out.toString()
 }

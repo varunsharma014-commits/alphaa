@@ -1,14 +1,14 @@
 # WordPress.org plugin directory: ready to submit
 
-Status 2026-12-22: never submitted. Plugin 1.8.2, zip `public/downloads/alphaa-connector.zip`.
+Status 2026-12-22: never submitted. Plugin 1.8.2, slug `agent-winnie-connector`, zip `public/downloads/agent-winnie-connector.zip`.
 Console: a wordpress.org account (none recorded in the repo or memory; owner creates it with a company email). Legal entity: 9629033 Canada Inc.
 
-The slug `alphaa-connector` is internal and becomes permanent on approval. If the owner wants `agent-winnie-connector`, it must be changed BEFORE submitting, and that breaks existing installs' folder, menu slug and links. Recommended: decide first, then submit.
+Renamed 2026-12-24 (owner decision: "we no longer use alphaa"): slug, folder, main file, text domain, menu slug (`agent-winnie`), REST namespace (`agent-winnie/v1`), option/function prefix (`agent_winnie_`), constants (`AGENT_WINNIE_`), headers (`X-Agent-Winnie-*`). The slug becomes permanent on approval. Sites that installed the old `alphaa-connector` plugin keep working (the server still sends the old headers too), but there is no migration: they install the new plugin and click Connect once. The old zip URL redirects to the new one.
 
 ## Form answers (https://wordpress.org/plugins/developers/add/)
 | Field | Value |
 |---|---|
-| Plugin zip | `public/downloads/alphaa-connector.zip` |
+| Plugin zip | `public/downloads/agent-winnie-connector.zip` |
 | Name (from the header) | Agent Winnie Connector |
 | Requires / Tested up to / PHP | 5.7 / 7.1 / 7.4 (verify "Tested up to" against the current release) |
 | License | GPLv2 or later |
@@ -18,11 +18,13 @@ Additional information (paste):
 Agent Winnie Connector links a WordPress site to the owner's Agent Winnie account (https://agentwinnie.ai), a paid marketing service run by 9629033 Canada Inc. The plugin publishes only what the owner approves (FAQ pages, posts, titles, structured data, llms.txt) and every change can be undone. Nothing is sent until the site owner clicks Connect. All external requests are listed in the readme under "External services".
 ```
 
-Before uploading: in `readme.txt`, set `Contributors:` to the real wordpress.org username (it currently says "Agent Winnie", which is not a username), then rebuild: `cd wordpress && rm ../public/downloads/alphaa-connector.zip && zip -qr ../public/downloads/alphaa-connector.zip alphaa-connector`.
+`readme.txt` has `Contributors: agentwinnie` (must be the real wordpress.org username: create the account with exactly that name). "Tested up to" is 7.1; the current WordPress release is 7.2 (api.wordpress.org, 2026-12-24), so test on 7.2 and update it before uploading.
+
+Rebuild after any change: `cd wordpress && rm ../public/downloads/agent-winnie-connector.zip && zip -qr ../public/downloads/agent-winnie-connector.zip agent-winnie-connector -x '*.DS_Store'`.
 
 ## Listing copy
 Short description: "Lets your Agent Winnie agent publish what you approve — FAQ pages, structured data, llms.txt and AI-crawler access — with one-tap undo."
-Long description, external services and privacy: taken from `wordpress/alphaa-connector/readme.txt`.
+Long description, external services and privacy: taken from `wordpress/agent-winnie-connector/readme.txt`.
 
 ## Reviewer test instructions
 ```
@@ -44,6 +46,6 @@ WordPress.org does not ask for one. If a reviewer does, record:
 
 ## Owner-only checklist
 1. Merge and deploy the PR (fixes the one-click connect return, broken since the 12-09 rename).
-2. Create the wordpress.org account; decide the slug.
-3. Set Contributors, rebuild the zip, test one connect on a real WordPress site.
+2. Create the wordpress.org account with the username `agentwinnie`.
+3. Test on WordPress 7.2 (update "Tested up to"), rebuild the zip, test one connect on a real WordPress site.
 4. Upload, then answer review emails.
