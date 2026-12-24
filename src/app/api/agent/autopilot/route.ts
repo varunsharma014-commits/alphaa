@@ -69,7 +69,7 @@ export async function POST(req: Request) {
   let said: string
 
   if (input.op === "auto_on") {
-    // Starter is AI search only (2026-11-26): nothing on it publishes without asking.
+    // Publishing without asking is Pro and up (Starter writes, you approve).
     if (!hasPro(user) || (input.key === "posts" && !PRO_RE.test(user.plan))) return NextResponse.json({ error: "Publishing without asking comes with the Pro plan." }, { status: 403 })
     if (input.key === "ads" && !hasGrowth(user)) return NextResponse.json({ error: "Ads come with the Growth plan, in early access." }, { status: 403 })
     if (input.key === "ads" && !a.adBudget) return NextResponse.json({ error: "Set your monthly budget first, so I know where to stop." }, { status: 400 })

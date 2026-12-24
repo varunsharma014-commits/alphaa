@@ -26,6 +26,7 @@ import { emailMessages } from "@/lib/email-campaigns/narration"
 import { setupMessages } from "@/lib/agent/setup"
 import { imagesMessages } from "@/lib/agent/images-panel"
 import { hasMarketing, hasPro } from "@/lib/billing"
+import { promiseFor } from "@/lib/plan-limits"
 import { insightsMessages, insightsRunMessage } from "@/lib/agent/insights-narration"
 import { latestInsights, insightsFresh } from "@/lib/insights"
 import { hasPaidPlan, isComped } from "@/lib/billing"
@@ -318,7 +319,7 @@ async function buildThreadInner(topic: Topic, userId: string): Promise<Thread> {
       const drafts = await db.mockActivity.findMany({ where: { userId, type: "post_draft" }, orderBy: { createdAt: "desc" }, take: 12 })
       const ready = drafts.filter((d) => (d.metadata as { status?: string } | null)?.status === "ready").slice(0, 4)
       const published = drafts.filter((d) => (d.metadata as { status?: string } | null)?.status === "published")
-      const perMonth = /pro|full|growth/i.test(user.plan) ? 4 : 2
+      const perMonth = promiseFor(user.plan).blogsPerMonth
       const voiceMsg: Message | null = user.voiceDescription?.trim()
         ? agent([
             { kind: "receipt", title: "How I write for you", sub: "learned from your website", items: user.voiceDescription.split("\n").map((l) => l.trim()).filter(Boolean).slice(0, 5) },

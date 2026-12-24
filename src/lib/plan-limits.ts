@@ -102,9 +102,12 @@ const FREE: Quotas = {
   scan: { day: 1, week: 1, month: 5 }, // the weekly check
   engine_check: { day: 8, month: 20 }, // the weekly check puts 1 question to 4 assistants: 17 a month
   sandbox_question: { day: 0 },
-  "content_piece:blog": { month: 1 }, // the one finished piece a month
+  // The ONE finished piece a month is a blog post OR a social post (owner picks, default blog). Each kind may be
+  // made once; the pair is held to one in total by freePieceDecision (lib/quota-rules.ts). The social piece is
+  // copy-only (text + picture to post yourself): publish:social stays 0.
+  "content_piece:blog": { month: 1 },
   "content_piece:gbp": ZERO,
-  "content_piece:social": ZERO,
+  "content_piece:social": { month: 1 },
   "content_piece:email": ZERO,
   "content_piece:review": ZERO,
   "content_piece:draft": ZERO,
@@ -168,7 +171,7 @@ const PRO_DAYS = [1, 4, 8, 11, 15, 18, 22, 25]
 
 export const PLAN_LIMITS: Record<PlanKey, PlanLimits> = {
   none: { promise: { questions: 10, blogsPerMonth: 4, blogDays: [1, 8, 15, 22], locations: 1, overviews: 3, weeklyChecks: 1, adAccounts: 0, socialPerWeek: 0, gbpPerWeek: 0, reviewReplies: false }, quotas: NONE },
-  free: { promise: { questions: 3, blogsPerMonth: 1, blogDays: [1], locations: 1, overviews: 1, weeklyChecks: 1, adAccounts: 0, socialPerWeek: 0, gbpPerWeek: 0, reviewReplies: false }, quotas: FREE },
+  free: { promise: { questions: 1, blogsPerMonth: 1, blogDays: [1], locations: 1, overviews: 1, weeklyChecks: 1, adAccounts: 0, socialPerWeek: 0, gbpPerWeek: 0, reviewReplies: false }, quotas: FREE },
   starter: { promise: { questions: 10, blogsPerMonth: 4, blogDays: [1, 8, 15, 22], locations: 1, overviews: 3, weeklyChecks: 1, adAccounts: 0, socialPerWeek: 1, gbpPerWeek: 1, reviewReplies: true }, quotas: STARTER },
   pro: { promise: { questions: 20, blogsPerMonth: 8, blogDays: PRO_DAYS, locations: 3, overviews: 5, weeklyChecks: 1, adAccounts: 0, socialPerWeek: 3, gbpPerWeek: 2, reviewReplies: true }, quotas: PRO },
   growth: { promise: { questions: 20, blogsPerMonth: 8, blogDays: PRO_DAYS, locations: 5, overviews: 5, weeklyChecks: 1, adAccounts: 2, socialPerWeek: 3, gbpPerWeek: 2, reviewReplies: true }, quotas: GROWTH },

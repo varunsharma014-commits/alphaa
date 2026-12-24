@@ -47,7 +47,7 @@ One script does all of it: `scripts/stripe-create-prices-dec24.ts`. It is a DRY 
 
 Env vars after the script: none are required. Checkout finds the plan prices and the add-on by lookup key (`verifiedPlanPrice` in `src/lib/stripe.ts`, `verifiedAddonPrice` in `src/app/api/stripe/checkout/route.ts`), and only returns a price whose amount and interval match the site. Optional, to skip one Stripe lookup per cold start: set `STRIPE_<STARTER|PRO|GROWTH>_<MONTHLY|ANNUAL>_PRICE_ID` and `STRIPE_EXTRA_AD_ACCOUNT_<MONTHLY|ANNUAL>_PRICE_ID` to the printed ids. An env id that still points at an old price is ignored (its amount does not match).
 
-Not covered: the yearly switch in the cancel/retention flow (`switchToAnnual` in `src/lib/retention/stripe.ts`) still reads the add-on's yearly price from the env id only. Set `STRIPE_EXTRA_AD_ACCOUNT_ANNUAL_PRICE_ID` to the new yearly add-on id if anyone is on Growth with extra accounts. Nobody is yet (not launched).
+The yearly switch in the cancel/retention flow (`switchToAnnual`) now finds the yearly add-on by lookup key too, through the same `verifiedAddonPrice` in `src/lib/stripe.ts` (amount and interval must match the site).
 
 ## Order of steps
 
@@ -91,3 +91,13 @@ Not included here: marketing cost per customer (CAC), payment fees (about 2.9% +
 - Anthropic model routing against the live API (cheaper model on the free plan and on routine paid work). It is covered by unit tests only.
 - Starter's new social posts, Google posts and review replies (`hasMarketing` gate) at API, page and cron level: sign up on staging, go through Starter and check each one works and a Free account is still blocked. The agent chat narration and some UI flags were not all reviewed.
 - Checkout with an extra ad account on Growth, monthly and yearly, once the add-on prices exist.
+
+## Added 2026-12-24 (Free extras, plan walk, job counts)
+
+- **Free piece:** one finished piece a month, blog OR social (owner picks, default blog). `freePieceDecision` in `lib/quota-rules.ts` holds the pair to one in total; the social piece is copy and picture only (no direct posting). Choice route `POST /api/plan/free-piece`.
+- **Free site summary:** `/api/cron/free-site-summary` (2nd of the month, 11:00 UTC) stores the top 3 findings and what fixing each would do (no AI). Shown on the Reports page. There is no Free report email, so none carries it.
+- **Free question count:** the weekly check asks ONE question (that is what `cron/visibility-scan` runs). `promise.questions` for Free is now 1, so card, limits table and code agree. Cost is unchanged (the code already ran one).
+- **Plan walk:** `scripts/walk-plans-local.ts` runs real route handlers against a local Postgres (refuses unless `WALK_TEST_DB=1` and a local DATABASE_URL). Clerk is stubbed, so it is not a browser run.
+- **Job list:** `lib/plan-jobs.ts` is the one list behind the card counts and the "Everything I do for you" section on /pricing. `scripts/test-plan-jobs.ts` checks them.
+- **Locations:** the add-location route refuses past 1 / 3 / 5 with an upgrade message (walk-tested).
+- **Retention:** the yearly switch finds the add-on price by lookup key (`verifiedAddonPrice` in `lib/stripe.ts`).

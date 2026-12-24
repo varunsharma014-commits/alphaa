@@ -2,7 +2,7 @@
 // Blog and Google listing posts use the existing autoPublishPosts flag (Pro and up).
 // Review replies are honoured by the overnight review-drafts cron. Social, email and ads are
 // saved now and take effect as each one goes live on the account (social, review replies and
-// email: Pro and up since 2026-11-26; ads: Growth). Starter (AI search only) has none of these.
+// email: Pro and up since 2026-11-26; ads: Growth). Starter writes social, Google posts and review replies for approval; none of these publish on their own below Pro.
 import { agent, type Chip, type Message } from "@/lib/agent/types"
 import { getAgentSettings, type Autopilot } from "@/lib/agent/settings"
 import { hasGrowth, hasPro } from "@/lib/billing"

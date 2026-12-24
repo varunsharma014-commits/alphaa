@@ -167,7 +167,7 @@ async function main() {
 
   await test("lifecycle: paying Pro and up only for the listing reminder; unsubscribed people get nothing; members get their own link", () => {
     const life = readFileSync("src/app/api/cron/lifecycle/route.ts", "utf8")
-    assert.match(life, /const needsListing = hasPro\(user\) && !listingOn/)
+    assert.match(life, /const needsListing = hasMarketing\(user\) && !listingOn/)
     assert.match(life, /if \(second && postsWaiting === 0\)/)
     // Starter: ONE gentle Search Console note, 3 to 5 days after paying, only while it isn't connected.
     const D = 86_400_000, paid = new Date("2026-11-20T12:00:00Z"), on = (d: number) => paid.getTime() + d * D

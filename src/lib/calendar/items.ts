@@ -7,7 +7,7 @@
 import { hasPlaceholders } from "@/lib/brackets" // site posts: Markdown links are not placeholders
 import type { User } from "@prisma/client"
 import { db } from "@/lib/db"
-import { hasPro } from "@/lib/billing"
+import { hasMarketing, hasPro } from "@/lib/billing"
 import { getAgentSettings, type AgentSettings } from "@/lib/agent/settings"
 import { consentCurrent } from "@/lib/auto-approve-text"
 import { listAccounts } from "@/lib/social/store"
@@ -65,10 +65,11 @@ export async function socialRows(userId: string, take = 200, id?: string): Promi
 export async function calendarItems(user: User, from: Date, to: Date): Promise<CalItem[]> {
   const userId = user.id
   const pro = hasPro(user)
+  const marketing = hasMarketing(user)
   const [s, accounts, posts, gbp, drafts, campaigns, integ] = await Promise.all([
     getAgentSettings(userId),
-    pro ? listAccounts(userId).catch(() => []) : Promise.resolve([]),
-    pro ? socialRows(userId).catch(() => []) : Promise.resolve([]),
+    marketing ? listAccounts(userId).catch(() => []) : Promise.resolve([]),
+    marketing ? socialRows(userId).catch(() => []) : Promise.resolve([]),
     db.gbpPost.findMany({
       where: { userId, OR: [{ scheduledFor: { gte: from, lte: to } }, { postedAt: { gte: from, lte: to } }, { status: "draft", scheduledFor: null, createdAt: { gte: new Date(Date.now() - WAITING_DAYS * 86_400_000) } }] },
       orderBy: { createdAt: "desc" }, take: 200,
@@ -111,7 +112,7 @@ export async function calendarItems(user: User, from: Date, to: Date): Promise<C
     const at = done ? (g.postedAt ?? g.scheduledFor)?.toISOString() ?? null : g.scheduledFor?.toISOString() ?? null
     const status: CalStatus = done ? "published" : g.status === "failed" ? "failed" : g.status === "scheduled" ? "scheduled" : at ? "planned" : "draft"
     if (at ? !inRange(at) : !(status === "draft" && recent(g.createdAt))) continue
-    const why = done ? "It already went out." : status === "failed" ? "Google didn’t accept it. Open it in chat to fix it." : !pro ? "Google listing posts come with the Pro plan." : !listing ? "Connect your Google listing and I’ll post it." : BRACKETS.test(g.content) ? "It has [bracketed] facts only you know. Fill them in and it’s ready." : null
+    const why = done ? "It already went out." : status === "failed" ? "Google didn’t accept it. Open it in chat to fix it." : !marketing ? "Google listing posts come with a paid plan." : !listing ? "Connect your Google listing and I’ll post it." : BRACKETS.test(g.content) ? "It has [bracketed] facts only you know. Fill them in and it’s ready." : null
     const ok = gbpOk(s, g.id)
     out.push({
       key: `gbp:${g.id}`, kind: "gbp", id: g.id, channels: ["google"], title: headlineOf(g.content), text: short(g.content, 220), image: null,

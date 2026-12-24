@@ -41,6 +41,8 @@ export type AgentSettings = {
   tagSeen?: { at: string; host: string | null }
   /** Last "Check it's installed": was the script in the homepage HTML. */
   tagCheck?: { at: string; inHtml: boolean; reachable: boolean }
+  /** Free plan: what this month's one finished piece is (default blog). Chosen on the Reports page (api/plan/free-piece). */
+  freePiece?: "blog" | "social"
   /** Pro: publish blog posts without asking (only drafts with no [placeholders]). */
   autoPublishPosts?: boolean
   /** What one new customer is worth: my estimate until the owner edits it (lib/customer-value.ts). */

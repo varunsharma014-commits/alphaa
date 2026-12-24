@@ -12,6 +12,7 @@ import { blogCoverFor } from "@/lib/blog-cover"
 import { getAgentSettings } from "@/lib/agent/settings"
 import { publishContent } from "@/lib/connector/publish"
 import { originalityGate } from "@/lib/originality"
+import { makeFromIdea } from "@/lib/workspace/make"
 
 // Fresh content on the plan's schedule (promises changed 2026-12-04): Starter 4 posts a month
 // (1st, 8th, 15th, 22nd), Pro / Growth 8 (1st, 4th, 8th, 11th, 15th, 18th, 22nd, 25th). Each is a
@@ -36,6 +37,13 @@ export async function GET(req: Request) {
         // Pro owners can let posts go live without asking — only when the site is
         // connected and the post has no facts left for the owner to fill in.
         const s = await getAgentSettings(u.id)
+        // Free plan: the one finished piece is a blog post (default) or, if the owner picked it, a social post.
+        // Copy-only (text + picture to post themselves): Free has no direct posting. lib/quota-rules.ts freePieceDecision holds it to one.
+        if (planKey(user.plan) === "free" && s.freePiece === "social") {
+          const topic = `A helpful tip for ${user.businessName || "our"} customers${user.businessType ? ` (${user.businessType})` : ""}`
+          await makeFromIdea(user, { title: topic, format: "social" })
+          continue
+        }
         const auto = !!s.autoPublishPosts && /pro|full|growth/i.test(user.plan) && (!!s.wp || !!s.site)
         // Never leave [placeholders]: the owner approves drafts in one tap from the
         // briefing, so the writer leaves out facts it doesn't have.

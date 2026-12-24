@@ -10,29 +10,34 @@
 //   Growth  $199 = Pro + Google and Meta ads for 2 ad accounts, up to 5 locations (+$49/mo per additional ad account).
 //                  Early access (no checkout) until Google and Meta approve ads access.
 // Only shipped features go here. Growth lives in lib/growth.ts with its early-access switch.
+import { jobCounts } from "@/lib/plan-jobs"
 export { GROWTH_FEATURES } from "@/lib/growth"
 
+const c = (p: "free" | "starter" | "pro") => { const n = jobCounts(p); return `${n.jobs} jobs I do for you, across ${n.areas} areas` }
+
 export const FREE_FEATURES = [
+  c("free"),
   "Every week, a check of what ChatGPT, Gemini, Claude and Perplexity say about you",
-  "One finished blog post a month, ready for you to approve",
+  "One finished piece a month, a blog post or a social post, your pick",
+  "A short check of your website each month, with the 3 things to fix first",
   "No card and no contract",
   "Upgrade any time. Everything I've made stays",
 ]
 
 export const STARTER_FEATURES = [
-  "Every week, a check of what ChatGPT, Gemini, Claude and Perplexity say about you",
-  "4 blog posts a month, written and ready for you to approve",
-  "A social post every week, ready to publish in one tap",
-  "A Google post every week, and a reply drafted for every review",
-  "Wrong facts corrected and website fixes, so AI names you",
+  c("starter"),
+  "Every week: a check of the four assistants, 1 social post and 1 Google post",
+  "4 blog posts a month, and a reply drafted for every Google review",
+  "Wrong facts caught, and fixes for your site",
   "A Monday report in your inbox",
+  "You approve each one in one tap",
 ]
 
 export const PRO_FEATURES = [
-  "Everything in Starter, with more of it: 3 social posts and 2 Google posts a week, 8 blog posts a month",
-  "Review requests written for you, with a QR card for your counter",
-  "Customer emails written for you, ready to send in your email platform",
+  c("pro"),
+  "Everything in Starter, with more: 3 social posts and 2 Google posts a week, 8 blog posts a month",
+  "Review requests, customer emails and text messages written for you",
   "See which calls, emails and forms your marketing brought in",
-  "See what your competitors are doing and how you compare",
-  "Up to 3 locations, priority chat support, and posts you choose publish on their own",
+  "Competitor watch, content calendar, your voice, Canva",
+  "Autopilot for what you choose, up to 3 locations, and 3 more people on your team",
 ]

@@ -3,7 +3,7 @@
 import { db } from "@/lib/db"
 import { agent, type Chip, type Message } from "@/lib/agent/types"
 import { getAgentSettings } from "@/lib/agent/settings"
-import { hasGrowth, hasPaidPlan, hasPro, isComped } from "@/lib/billing"
+import { hasGrowth, hasMarketing, hasPaidPlan, hasPro, isComped } from "@/lib/billing"
 import { listAccounts } from "@/lib/social/store"
 import { PLATFORM_NAME } from "@/lib/social/types"
 import { canvaConfigured } from "@/lib/canva/client"
@@ -27,8 +27,9 @@ export async function channelsMessages(user: User): Promise<Message[]> {
     db.mockActivity.count({ where: { userId: user.id, type: { in: ["social_published", "post_draft", "review_reply"] }, createdAt: { gte: new Date(Date.now() - 7 * 86_400_000) } } }),
   ])
   const growth = hasGrowth(user)
-  // Social, Canva, email and lead tracking are Pro and up (2026-11-26); ads are Growth.
+  // Social, Google posts and review replies are on every paid plan (2026-12-24); Canva, email and lead tracking are Pro and up; ads are Growth.
   const pro = hasPro(user)
+  const marketing = hasMarketing(user)
   const paid = hasPaidPlan(user) || isComped(user.email)
   const rows: Row[] = []
   const chips: Chip[] = []
@@ -49,11 +50,11 @@ export async function channelsMessages(user: User): Promise<Message[]> {
   const expired = accounts.filter((a) => a.status !== "active")
   rows.push({
     name: "Social media",
-    detail: active.length ? Array.from(new Set(active.map((a) => PLATFORM_NAME[a.platform]))).join(", ") : pro ? "Facebook, Instagram, LinkedIn" : "Pro plan",
-    status: expired.length ? "Reconnect to resume" : active.length ? `${active.length} connected` : pro ? "Ready to connect" : "Pro plan",
+    detail: active.length ? Array.from(new Set(active.map((a) => PLATFORM_NAME[a.platform]))).join(", ") : marketing ? "Facebook, Instagram, LinkedIn" : "Paid plans",
+    status: expired.length ? "Reconnect to resume" : active.length ? `${active.length} connected` : marketing ? "Ready to connect" : "Paid plans",
     ok: active.length > 0 && !expired.length,
   })
-  if (pro) chips.push({ label: active.length ? "Manage social accounts" : "Connect social accounts", action: { type: "thread", topic: "social" } })
+  if (marketing) chips.push({ label: active.length ? "Manage social accounts" : "Connect social accounts", action: { type: "thread", topic: "social" } })
 
   // Canva (lib/canva): only once Agent Winnie's Canva app keys exist.
   if (canvaConfigured()) {
@@ -108,8 +109,12 @@ export async function channelsMessages(user: User): Promise<Message[]> {
     { kind: "sources", items: rows },
     ...(chips.length ? [{ kind: "chips" as const, items: chips }] : []),
   ], "ch-all")]
-  if (!pro) out.push(agent([
-    { kind: "text", text: "Social media, Google posts, review replies and customer emails come with the Pro plan." },
+  if (!marketing) out.push(agent([
+    { kind: "text", text: "Social posts, Google posts and review replies come with every paid plan. Customer emails and lead tracking come with Pro." },
+    { kind: "chips", items: [{ label: "See the plans", action: { type: "link", href: "/dashboard/upgrade" } }] },
+  ], "ch-paid"))
+  else if (!pro) out.push(agent([
+    { kind: "text", text: "Customer emails, review requests and lead tracking come with the Pro plan." },
     { kind: "chips", items: [{ label: "See the Pro plan", action: { type: "link", href: "/dashboard/upgrade?plan=pro" } }] },
   ], "ch-growth"))
   else if (!growth) out.push(agent([

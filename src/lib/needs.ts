@@ -12,7 +12,7 @@ import type { User } from "@prisma/client"
 import { db } from "@/lib/db"
 import { getAgentSettings, saveAgentSettings, type AgentSettings } from "@/lib/agent/settings"
 import { tierOf } from "@/lib/agent/setup"
-import { hasPro } from "@/lib/billing"
+import { hasMarketing, hasPro } from "@/lib/billing"
 import { listAccounts, listPosts, savePost } from "@/lib/social/store"
 import { PROVIDERS, providerConfigured } from "@/lib/social/types"
 import { GA_SCOPE, LISTING_SCOPE, SEARCH_SCOPE, grantedScopes } from "@/lib/google-scopes"
@@ -37,7 +37,7 @@ export async function connState(user: User, o: { settings?: AgentSettings; canCo
   const [s, integ, accounts, emails, canConnect] = await Promise.all([
     o.settings ?? getAgentSettings(user.id),
     db.integration.findUnique({ where: { userId: user.id }, select: { gmbLocationId: true, gaPropertyId: true, gscSiteUrl: true } }),
-    pro ? listAccounts(user.id).catch(() => []) : Promise.resolve([]),
+    hasMarketing(user) ? listAccounts(user.id).catch(() => []) : Promise.resolve([]),
     pro ? import("@/lib/email-integrations/store").then((m) => m.listIntegrations(user.id)).catch(() => []) : Promise.resolve([]),
     o.canConnect ?? mayConnect(),
   ])

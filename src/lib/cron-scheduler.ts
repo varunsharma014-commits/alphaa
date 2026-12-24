@@ -125,6 +125,8 @@ export function startCron(): void {
     // sends once per brand per month (emailKey) and refuses to overlap, so re-hits only finish brands
     // a deploy cut off or the email cap held.
     if (recapDue(now)) hit("/api/cron/monthly-recap")
+    // 2nd of the month 11:00 UTC: the free plan's monthly site check summary (no AI; one per brand per month, so a re-hit is safe).
+    if (now.getUTCDate() === 2 && hour === 11) hit("/api/cron/free-site-summary")
     // Mon 12:00 UTC — Google Ads weekly tune-up for Growth brands with a campaign (Google Ads API only)
     if (dow === 1 && hour === 12) hit("/api/cron/ads-tune")
     // Hourly — retention (lib/retention): pauses that start or end + the reminder, failed-payment

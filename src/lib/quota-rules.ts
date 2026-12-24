@@ -147,6 +147,18 @@ export function periodStart(period: Period, now = new Date()): Date {
   if (period === "month") d.setUTCDate(1)
   return d
 }
+/**
+ * The free plan's one finished piece a month is a blog post OR a social post, not both. Pure: `usedOther` is how many
+ * of the OTHER kind were made this month. Null = no objection (other plans, comped accounts, other kinds).
+ */
+export function freePieceDecision(plan: string, comped: boolean, kind: QuotaKind, usedOther: number, now = new Date()): Decision | null {
+  if (comped || planKey(plan) !== "free") return null
+  if (kind !== "content_piece:blog" && kind !== "content_piece:social") return null
+  if (usedOther < 1) return null
+  const what = kind === "content_piece:blog" ? "social post" : "blog post"
+  return { allowed: false, kind, period: "month", limit: 1, used: 1, remaining: 0, message: `I've made your 1 finished piece for this month: a ${what}. A new one opens ${reopens("month", now)}. Starter writes 4 blog posts a month and a social post every week.` }
+}
+
 export const dayKey = (d: Date) => d.toISOString().slice(0, 10)
 
 export type Subject = { userId: string; plan: string; comped?: boolean; /** Growth ad accounts included (ad_change scales with it). */ adAccounts?: number }

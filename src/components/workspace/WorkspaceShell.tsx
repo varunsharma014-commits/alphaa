@@ -291,7 +291,7 @@ export function WorkspaceShell({ data, theme: initialTheme, admin, children, sho
     )
   }
   // Upgrade tags only where the plan doesn't include the workspace (Email: Pro, Ads: Growth).
-  const tag = (need: "Pro" | "Growth") => (need === "Pro" ? !data.pro : !data.growth) ? <span className="ax-tag">{need}</span> : null
+  const tag = (need: "Paid" | "Pro" | "Growth") => (need === "Paid" ? !data.marketing : need === "Pro" ? !data.pro : !data.growth) ? <span className="ax-tag">{need}</span> : null
   const failing = data.signals ? data.signals.total - data.signals.ok : 0
   const island = `${data.channels ? `Working on ${data.channels} channel${data.channels === 1 ? "" : "s"}` : "Getting your marketing ready"} · ${data.goingOut ? `${data.goingOut} going out this week` : "planning what goes out next"}`
 
@@ -320,7 +320,7 @@ export function WorkspaceShell({ data, theme: initialTheme, admin, children, sho
             <p className="ax-sec">Where I work for you</p>
             <nav className="ax-nav">
               {ni("research", "/dashboard/research", "Research & Ideas", "research")}
-              {ni("social", "/dashboard/social", "Social Studio", "social", data.socialScheduled ? <span className="ax-bdg" title={`${data.socialScheduled} going out this week`}>{data.socialScheduled}</span> : tag("Pro"))}
+              {ni("social", "/dashboard/social", "Social Studio", "social", data.socialScheduled ? <span className="ax-bdg" title={`${data.socialScheduled} going out this week`}>{data.socialScheduled}</span> : tag("Paid"))}
               {ni("calendar", "/dashboard/social/calendar", "Calendar", "calendar")}
               {ni("email", "/dashboard/email", "Email & Flows", "email", tag("Pro"))}
               {ni("ads", "/dashboard/ads", "Ads", "ads", tag("Growth"))}

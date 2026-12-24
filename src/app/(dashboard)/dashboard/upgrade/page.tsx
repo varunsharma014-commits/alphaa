@@ -69,7 +69,7 @@ export default async function UpgradePage({ searchParams }: { searchParams: Prom
     { label: "Team members", values: { growth: seats("growth"), pro: seats("pro"), starter: false } },
     { label: "Posts that publish on their own", values: { growth: true, pro: true, starter: false } },
     { label: "Google or Meta ads", sub: GROWTH_ON_SALE ? undefined : "When ads open", values: { growth: "2 ad accounts", pro: false, starter: false } },
-    { label: "Support", values: { growth: "Priority chat", pro: "Priority chat", starter: "Email" } },
+    { label: "Support", values: { growth: "Email", pro: "Email", starter: "Email" } },
   ]
 
   return (

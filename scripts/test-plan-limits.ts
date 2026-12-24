@@ -9,6 +9,8 @@ import { allowanceFor } from "../src/lib/ad-account-rules"
 import { ROWS } from "./stripe-create-prices-dec24"
 import { COST_TARGET_USD, PLAN_LIMITS, planKey, promiseFor, typicalMonthUsd, worstMonthUsd, type PlanKey } from "../src/lib/plan-limits"
 import { BASE_QUOTAS, decide, limitsFor, type QuotaKind } from "../src/lib/quota-rules"
+import { freePieceDecision } from "../src/lib/quota-rules"
+import { buildSiteSummary } from "../src/lib/free-site-summary"
 import { CHEAP_MODEL, routeModel } from "../src/lib/model-route"
 import { addonPriceLookupKey, planPriceLookupKey, priceMatchesPlan } from "../src/lib/stripe"
 
@@ -49,7 +51,7 @@ test("planKey: free is its own plan, nothing else is read as free", () => {
 })
 
 test("promises: counts per plan", () => {
-  assert.deepEqual(FOUR.map((k) => promiseFor(k).questions), [3, 10, 20, 20])
+  assert.deepEqual(FOUR.map((k) => promiseFor(k).questions), [1, 10, 20, 20]) // Free: the weekly check asks 1 question (cron/visibility-scan), so the card says one
   assert.deepEqual(FOUR.map((k) => promiseFor(k).blogsPerMonth), [1, 4, 8, 8])
   assert.deepEqual(FOUR.map((k) => promiseFor(k).locations), [1, 1, 3, 5])
   assert.deepEqual(FOUR.map((k) => promiseFor(k).adAccounts), [0, 0, 0, 2])
@@ -72,13 +74,43 @@ test("starter writes social, Google posts and review replies; customer emails st
 })
 
 test("free: nothing outside the promise is allowed", () => {
-  const blocked: QuotaKind[] = ["content_piece:gbp", "content_piece:social", "content_piece:email", "content_piece:review", "content_piece:draft", "sandbox_question", "publish:social", "publish:gbp", "ad_plan", "ad_change", "week_run", "team_seat"]
+  const blocked: QuotaKind[] = ["content_piece:gbp", "content_piece:email", "content_piece:review", "content_piece:draft", "sandbox_question", "publish:social", "publish:gbp", "ad_plan", "ad_change", "week_run", "team_seat"]
   for (const kind of blocked) {
     const l = limitsFor("free", kind)
     assert.ok(Object.values(l).some((v) => v === 0), `free ${kind} should be 0, got ${JSON.stringify(l)}`)
     const d = decide(kind, l, {}, 1, { plan: "free", comped: false })
     assert.equal(d.allowed, false, `free ${kind} must be refused`)
   }
+})
+
+test("free: the one finished piece is a blog post OR a social post, never both", () => {
+  const free = { plan: "free", comped: false }
+  assert.equal(limitsFor("free", "content_piece:social").month, 1)
+  assert.equal(limitsFor("free", "publish:social").month, 0, "the social piece is copy-only: no direct posting on Free")
+  assert.equal(freePieceDecision("free", false, "content_piece:blog", 0), null, "nothing made yet: the blog post is allowed")
+  assert.equal(freePieceDecision("free", false, "content_piece:social", 0), null, "nothing made yet: the social post is allowed")
+  const a = freePieceDecision("free", false, "content_piece:blog", 1)
+  assert.equal(a?.allowed, false)
+  assert.match(a?.message ?? "", /1 finished piece for this month: a social post/)
+  assert.equal(freePieceDecision("free", false, "content_piece:social", 1)?.allowed, false, "a blog post was made: no social post")
+  assert.equal(freePieceDecision("free", false, "content_piece:gbp", 1), null, "other kinds are untouched")
+  assert.equal(freePieceDecision("starter", false, "content_piece:blog", 1), null, "Starter is not held to one")
+  assert.equal(freePieceDecision("free", true, "content_piece:blog", 1), null, "comped accounts are never held")
+  assert.ok(!/[—–!]/.test(a?.message ?? ""))
+  void free
+})
+
+test("free: the monthly site summary is the top 3 findings, plain words, a gain for each, no AI", () => {
+  const checks = (["aibots", "meta", "local", "about", "faq", "reviews"] as const).map((key) => ({ key, ok: false as boolean | null }))
+  const s = buildSiteSummary({ month: "2026-12", checks: [...checks, { key: "https", ok: true }, { key: "speed", ok: null }] })
+  assert.equal(s.items.length, 3)
+  assert.equal(s.more, 3)
+  assert.match(s.items[0].text, /turns AI away/, "worst problem (impact 3) first")
+  for (const i of s.items) { assert.match(i.gain, /^Fixing it/); assert.ok(!/[—–!]/.test(i.text + i.gain)) }
+  assert.equal(s.passed, 1)
+  assert.equal(s.total, 7, "a check that could not run is not counted")
+  const clean = buildSiteSummary({ month: "2026-12", checks: [{ key: "https", ok: true }] })
+  assert.deepEqual(clean.items, [])
 })
 
 test("free: one blog post and one site publish a month, a hard AI dollar cap", () => {

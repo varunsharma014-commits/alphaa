@@ -93,6 +93,7 @@ export const ROUTE_POLICY: Entry[] = [
   entry("POST", "/api/sites/switch", "create"), // checks ownership or membership itself
   entry("POST", "/api/stripe/checkout", "billing"),
   entry("POST", "/api/plan/free", "billing"),
+  entry("POST", "/api/plan/free-piece", "settings"), // Free: blog post or social post for the month
   entry("POST", "/api/stripe/credits", "billing"),
   entry("POST", "/api/stripe/portal", "billing"),
   entry("POST", "/api/tag/event", "create"), // public beacon

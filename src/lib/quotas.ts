@@ -10,7 +10,8 @@ import { db } from "@/lib/db"
 import { isComped } from "@/lib/billing"
 import { currentBrandId, tallyUsage, usedSince, platformSpendToday, aiDailyBudget, countUsage, flush, ownerRequest } from "@/lib/usage"
 import { creditCost } from "@/lib/credit-rules"
-import { createLimiter, createPublicCounter, isQuotaError, limitsFor, QuotaError, type Decision, type Limits, type QuotaKind, type Subject } from "@/lib/quota-rules"
+import { createLimiter, createPublicCounter, freePieceDecision, isQuotaError, limitsFor, periodStart, QuotaError, type Decision, type Limits, type QuotaKind, type Subject } from "@/lib/quota-rules"
+import { planKey } from "@/lib/plan-limits"
 
 export { countUsage, isQuotaError, QuotaError }
 export type { QuotaKind, Decision }
@@ -85,6 +86,14 @@ export async function checkQuota(user: U | string, kind: QuotaKind, opts: { n?: 
   // background work never spend credits (`credits: false` forces that).
   const useCredits = opts.credits ?? ownerRequest()
   try {
+    // Free: one finished piece a month, a blog post OR a social post (lib/quota-rules.ts freePieceDecision).
+    if (kind === "content_piece:blog" || kind === "content_piece:social") {
+      const other = kind === "content_piece:blog" ? "content_piece:social" : "content_piece:blog"
+      if (planKey(s.plan) === "free" && !s.comped) {
+        const held = freePieceDecision(s.plan, !!s.comped, kind, await usedSince(s.userId, other, periodStart("month")))
+        if (held) return held
+      }
+    }
     return await limiter.check(s, kind, { n: opts.n, record: opts.record, useCredits, limits: await limitsOf(s, kind) })
   } catch (err) {
     // Never fail work because the ledger couldn't be read; log it loudly instead.

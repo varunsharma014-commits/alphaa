@@ -1,5 +1,5 @@
 import Stripe from "stripe"
-import { PLAN_PRICES } from "@/lib/constants"
+import { EXTRA_AD_ACCOUNT_PRICE, PLAN_PRICES } from "@/lib/constants"
 
 // Lazy singleton — avoids initializing Stripe at module load (which would crash
 // during `next build` if STRIPE_SECRET_KEY is not yet set in the environment).
@@ -154,4 +154,33 @@ export async function verifiedPlanPrice(plan: "starter" | "pro" | "growth", annu
   }
   planPriceCache.set(cacheKey, { id: found, at: Date.now() })
   return found
+}
+
+const addonPriceCache = new Map<string, string>()
+/**
+ * The Extra ad account price to charge, or null: the env id when its amount matches EXTRA_AD_ACCOUNT_PRICE, else the
+ * active price carrying the add-on's lookup key (alphaa_extra_ad_account_<monthly|yearly>_2026_12_24). Only a USD price
+ * with the right amount and interval is ever returned (so the old $200 price is never sold). A hit is remembered.
+ */
+export async function verifiedAddonPrice(annual: boolean): Promise<string | null> {
+  const want = (annual ? EXTRA_AD_ACCOUNT_PRICE.annualTotal : EXTRA_AD_ACCOUNT_PRICE.monthly) * 100
+  const matches = (p: Stripe.Price) => p.active && p.currency === "usd" && p.unit_amount === want && p.recurring?.interval === (annual ? "year" : "month") && isAdAccountAddon(p)
+  const key = annual ? "y" : "m"
+  const cached = addonPriceCache.get(key)
+  if (cached) return cached
+  try {
+    const stripeClient = getStripe()
+    const id = EXTRA_AD_ACCOUNT_PRICE_IDS[annual ? "annual" : "monthly"]
+    if (id) {
+      const p = await stripeClient.prices.retrieve(id)
+      if (matches(p)) { addonPriceCache.set(key, id); return id }
+      console.error("[stripe] add-on env price does not match the site", annual ? "annual" : "monthly", id, p.unit_amount, p.recurring?.interval)
+    }
+    const list = await stripeClient.prices.list({ lookup_keys: [addonPriceLookupKey(annual)], active: true, limit: 1 })
+    const p = list.data[0]
+    if (p && matches(p)) { addonPriceCache.set(key, p.id); return p.id }
+  } catch (e) {
+    console.error("[stripe] add-on price lookup", e instanceof Error ? e.message : e)
+  }
+  return null
 }

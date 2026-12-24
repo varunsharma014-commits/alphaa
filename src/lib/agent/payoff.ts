@@ -10,7 +10,7 @@
 import type { User } from "@prisma/client"
 import { db } from "@/lib/db"
 import { agent, type Block, type Chip, type Message } from "@/lib/agent/types"
-import { hasPro } from "@/lib/billing"
+import { hasMarketing } from "@/lib/billing"
 import { runAsUser } from "@/lib/usage"
 import { emailPayoff } from "@/lib/agent/payoff-words"
 import { releasedLine } from "@/lib/needs-rules"
@@ -129,7 +129,7 @@ const RUN: Record<PayoffKey, (user: User) => Promise<Payoff>> = {
     const lines: string[] = []
     const items: Payoff["items"] = []
     lines.push(total ? `I read ${plural(total, "review")} on ${integ.gmbLocationName ?? "your listing"}. ${open.length ? `${open.length === 1 ? "1 has" : `${open.length} have`} no reply yet.` : "Every one has a reply."}` : `I’m connected to ${integ.gmbLocationName ?? "your listing"}. Google returned no reviews yet.`)
-    if (open.length && hasPro(user)) {
+    if (open.length && hasMarketing(user)) {
       const { draftReviewReply, savedReviewDraft } = await import("@/lib/approvals")
       let written = 0
       for (const r of open.slice(0, DRAFTS_AT_CONNECT)) {
@@ -237,7 +237,7 @@ export async function promise(user: User, key: PayoffKey): Promise<string> {
     const { cachedCheck } = await import("@/lib/checks/run")
     const listings = await cachedCheck<{ reviews?: { site: string; count: number | null }[] }>(user.id, "listings", 45 * 86_400_000).catch(() => null)
     const n = listings?.data.reviews?.find((r) => /google/i.test(r.site) && typeof r.count === "number" && r.count > 0)?.count ?? null
-    if (!hasPro(user)) return `The moment it’s connected, I check your listing${n ? ` and its ${plural(n, "review")}` : ""} against what the AIs say about you.`
+    if (!hasMarketing(user)) return `The moment it’s connected, I check your listing${n ? ` and its ${plural(n, "review")}` : ""} against what the AIs say about you.`
     return n
       ? `Your listing shows ${plural(n, "review")}. The moment it’s connected, I draft replies to the ones with no answer and check your listing.`
       : "The moment it’s connected, I draft replies to your unanswered reviews and check your listing."

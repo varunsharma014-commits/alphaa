@@ -8,6 +8,7 @@ import { ExBox, Note, Engines } from "@/components/marketing/v3/pages/Examples"
 import { plans, freePlan, billingFaqs, planHref, ANNUAL_LABEL } from "./pricing-data"
 import { GUARANTEE_LINE, PATIENCE_LINE, REFUND_LINE, RENEWAL_LINE } from "@/lib/offer-copy"
 import { GrowthWaitlist } from "@/components/common/GrowthWaitlist"
+import { JobsList } from "@/components/marketing/JobsList"
 
 
 // Each plan gets its own example "product shot": what that plan looks like in use.
@@ -55,7 +56,7 @@ export default function PricingPage() {
           <h1 className="v3-h1">
             All your marketing.<br /><span className="v3-blue">Start free. Paid from $29/month.</span>
           </h1>
-          <p className="v3-lede">Free gives you a weekly check of what AI says about you and one blog post a month, with no card. Starter gets you named by ChatGPT, Gemini, Claude and Perplexity. Pro is everything except ads: social media, Google listing posts, review replies, email and lead tracking. Growth adds Google and Meta ads (early access). Month to month, or two months free billed yearly. No contracts, no technical skills needed.</p>
+          <p className="v3-lede">Free gives you a weekly check of what AI says about you, one blog post or social post a month and a short website check, with no card. Starter is the weekly marketing basics: blog posts, a social post and a Google post every week, review replies and AI search fixes. Pro is everything except ads: more of each, plus review requests, email and lead tracking. Growth adds Google and Meta ads (early access). Month to month, or two months free billed yearly. No contracts, no technical skills needed.</p>
           <p style={{ fontSize: 15, margin: "14px auto 0", maxWidth: "60ch" }}><b>90-day AI Visibility Guarantee:</b> {GUARANTEE_LINE}</p>
 
           <div className="v3-chips" role="tablist" aria-label="Billing period">
@@ -110,6 +111,11 @@ export default function PricingPage() {
               </div>
             </article>
           </div>
+        </Section>
+
+        <Section center>
+          <h2 className="v3-h2">Everything I do for you.</h2>
+          <JobsList />
         </Section>
 
         <Section center>

@@ -2,7 +2,7 @@ export const dynamic = "force-dynamic"
 import { apiError } from "@/lib/api-error"
 import { NextRequest, NextResponse } from "next/server"
 import { auth } from "@/lib/auth"
-import { stripe, EXTRA_AD_ACCOUNT_PRICE_IDS, addonPriceLookupKey, isAdAccountAddon, planItem, verifiedPlanPrice } from "@/lib/stripe"
+import { stripe, isAdAccountAddon, planItem, verifiedPlanPrice, verifiedAddonPrice } from "@/lib/stripe"
 import { db } from "@/lib/db"
 import { isComped, hasStripePlan, isExtraBrand, EXTRA_BRAND_COUPON, EXTRA_BRAND_PERCENT } from "@/lib/billing"
 import { storeMerchant } from "@/lib/connector/store-billing"
@@ -10,7 +10,7 @@ import { MARKET_CURRENCY, MARKET_COOKIE, isMarketKey } from "@/content/markets/p
 import type Stripe from "stripe"
 import { realEmail } from "@/lib/sites"
 import { GROWTH_ON_SALE } from "@/lib/growth"
-import { PLAN_PRICES, EXTRA_AD_ACCOUNT_PRICE } from "@/lib/constants"
+import { PLAN_PRICES } from "@/lib/constants"
 import { requireCan } from "@/lib/team/actor"
 import { SELL_PLANS, onboardingPath, parsePlanKey, type SellPlan } from "@/lib/plan-intent"
 import { rememberIntent } from "@/lib/plan-intent-store"
@@ -23,32 +23,8 @@ import { sendPlanWelcome } from "@/lib/welcome"
 // USD amount and interval of the price id against PLAN_PRICES (monthly, or the yearly `annualTotal`), and
 // falls back to the price carrying the plan's lookup key when the env id is missing or still the old one.
 const verifiedPrice = verifiedPlanPrice
-const verified = new Map<string, string>()
 
 // The Growth add-on "Extra ad account" ($49/mo or $490/yr), checked the same way.
-async function verifiedAddonPrice(annual: boolean): Promise<string | null> {
-  const want = (annual ? EXTRA_AD_ACCOUNT_PRICE.annualTotal : EXTRA_AD_ACCOUNT_PRICE.monthly) * 100
-  const matches = (p: Stripe.Price) => p.active && p.currency === "usd" && p.unit_amount === want && p.recurring?.interval === (annual ? "year" : "month") && isAdAccountAddon(p)
-  const key = `add|${annual ? "y" : "m"}`
-  const cached = verified.get(key)
-  if (cached) return cached
-  try {
-    // The env id first; when it is missing or still the old $200 price, the active price carrying the add-on's lookup key.
-    const id = EXTRA_AD_ACCOUNT_PRICE_IDS[annual ? "annual" : "monthly"]
-    if (id) {
-      const p = await stripe.prices.retrieve(id)
-      if (matches(p)) { verified.set(key, id); return id }
-      console.error("[checkout] add-on env price does not match the site", annual ? "annual" : "monthly", id, p.unit_amount, p.recurring?.interval)
-    }
-    const list = await stripe.prices.list({ lookup_keys: [addonPriceLookupKey(annual)], active: true, limit: 1 })
-    const p = list.data[0]
-    if (p && matches(p)) { verified.set(key, p.id); return p.id }
-  } catch (e) {
-    console.error("[checkout] add-on price lookup", e instanceof Error ? e.message : e)
-  }
-  return null
-}
-
 /** Extra ad accounts asked for (Growth only): a whole number 0..MAX_EXTRA_AD_ACCOUNTS. */
 const MAX_EXTRA_AD_ACCOUNTS = 20
 function parseExtra(v: unknown): number | null {
