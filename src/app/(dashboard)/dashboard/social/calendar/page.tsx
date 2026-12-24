@@ -2,7 +2,7 @@ export const dynamic = "force-dynamic"
 import { auth } from "@/lib/auth"
 import { redirect } from "next/navigation"
 import { db } from "@/lib/db"
-import { hasPro } from "@/lib/billing"
+import { hasMarketing } from "@/lib/billing"
 import { CalendarView, ViewSwitch } from "@/components/workspace/CalendarView"
 import "../../../calendar.css"
 import { pageTitle } from "@/lib/page-title"
@@ -17,7 +17,7 @@ export default async function SocialCalendarPage() {
   if (!userId) redirect("/login")
   const user = await db.user.findUnique({ where: { clerkId: userId }, select: { plan: true, email: true } })
   if (!user) redirect("/login")
-  const pro = hasPro(user)
+  const pro = hasMarketing(user)
   return (
     <>
       <PageHeader

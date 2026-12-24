@@ -50,12 +50,10 @@ No secrets in this file, ever. Keys live on Railway only.
 ## 2. Product decisions (don't reopen)
 
 - **Name** is "Agent Winnie" (2026-12-09). **Markets:** US + Canada first; UK/DE/FR/IT/UAE = paid ads only. Organic posts on our own pages (LinkedIn, Facebook, Instagram) are English and for US/Canada only: the `m_<market>_w<n>` local-language posts in `brand/social/posts/` are retired, never post them. Every bio or About lists the whole marketing (all nine jobs), never AI search alone.
-- **Plans** (prices changed 2026-12-04; were $99 / $499 / $799): Starter $299 = AI search only, with
-  4 blog posts a month. Pro $599 = everything except ads, 8 blog posts a month. Growth $999 = Pro +
-  ads for 1 ad account, +$200 per extra ad account, early-access waitlist until Google and Meta ads
-  access is approved. Yearly = 15% off ($3,050 / $6,110 / $10,190 a year). 30-day money-back on the
-  first payment (`REFUND_LINE`; replaced the 7-day refund). Still no free trial: the free check is
-  the trial. Existing subscribers stay on the Stripe price they bought (old prices are not archived
+- **Plans** (new prices proposed 2026-12-24, not live until the owner approves the rollout; were $299 / $599 / $999 since 2026-12-04): Free $0 = one weekly check (one question), one finished piece a month (blog post or social post, the owner picks) and a monthly site summary, no card. Starter $29 = the weekly basics (4 blog posts, a social post and a Google post a week, review replies, AI checks; no paid plan is AI search only). Pro $79 = more of each, plus review requests, customer emails, lead tracking, competitors, 3 locations, 8 blog posts a month. Growth $199 = Pro +
+  ads for 2 ad accounts, 5 locations, +$49 per extra ad account, early-access waitlist until Google and Meta ads
+  access is approved. Yearly = two months free ($290 / $790 / $1,990 a year). Limits per plan live in one table, `src/lib/plan-limits.ts`. 30-day money-back on the
+  first payment (`REFUND_LINE`; replaced the 7-day refund). Still no free trial; there is a Free plan (no card) and the free check. Existing subscribers stay on the Stripe price they bought (old prices are not archived
   by the script). The code refuses to sell a Stripe price whose amount is not in `PLAN_PRICES`, so
   the new price ids must be on Railway before this code deploys.
 - **Guarantee:** "If AI names you in fewer than 1 in 10 answers after 90 days, your next month is
@@ -119,7 +117,7 @@ Light only. Colourful orb logo + pastel blocks (pink, blue, yellow, green, purpl
   search (docs/meta-app-review-submission.md). System user for partner access: "alphaaads".
 - Reviewer login for app stores: review@agentwinnie.ai (comped; was meta-review@alphaa.app until 2026-12-11, same Clerk user and password). Never connect real client accounts
   or GT's Canva client designs to it.
-- Shopify app and Webflow app: see docs; Shopify prices get updated to $299/$599/$999 only after
+- Shopify app and Webflow app: see docs; Shopify prices get updated to $29/$79/$199 only after
   Shopify approves (listing is locked during review). Until then the stores keep the old amounts;
   `shopifyPlanFor()` still maps them (`LEGACY_PLAN_PRICES` in constants.ts).
 - alphaa.app mail = Cloudflare catch-all to Varun. DNS changes = Varun does them.

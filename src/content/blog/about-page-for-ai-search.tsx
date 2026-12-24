@@ -292,7 +292,7 @@ export function Body() {
       <p>
         Agent Winnie, the agent we build, includes the About page in its 23-point site check and can draft the identity
         summary and the Organization or LocalBusiness markup for the owner to approve before anything is published to
-        WordPress, Shopify or Webflow. Plans start at $299 a month; see <Link href="/pricing">pricing</Link>. It
+        WordPress, Shopify or Webflow. There is a free plan to start, and paid plans are on the <Link href="/pricing">pricing page</Link>. It
         improves the public signals assistants read; it cannot make any assistant recommend you.
       </p>
 

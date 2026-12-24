@@ -1,5 +1,7 @@
 # Webflow Marketplace submission: Alphaa (Data Client app)
 
+> **Price change proposed 2026-12-24, not live yet.** The prices below ($299 / $599 / $999, yearly $3,050 / $6,110 / $10,190) are what this listing was submitted with. New prices are Starter $29, Pro $79, Growth $199 (yearly $290 / $790 / $1,990, two months free) plus a Free plan. Update the listing only in the order in `docs/pricing-dec24-rollout.md`.
+
 Prepared 2026-11-27, reviewer notes and video shot list rewritten 2026-12-02 against the current app (workspace shell, Settings, Your website) after the install fixes in §7. Everything below is paste-ready. Nothing has been submitted.
 
 **History:** first submitted 2026-10-05; review came back **Changes requested** on 2026-10-07 (install asked for Webflow authorization twice). That was fixed in October (140f25a, db79aeb). The resubmission then stalled on 2026-10-21 because the form demanded an App Review Preflight receipt (`wfpre_…`), which a Data Client app cannot produce. **That blocker is gone:** Webflow's current docs say a Data Client app without the Custom code scope is not asked for a receipt, and the form shows **"Not needed for this app"** once the Client ID is entered (see Sources).

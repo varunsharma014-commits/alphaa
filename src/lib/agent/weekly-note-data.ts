@@ -1,7 +1,7 @@
 // Real counts for the quiet-week note (lib/agent/weekly-note.ts): finished work waiting for an OK,
 // approvals a missing connection holds back, and what is connected. DB reads only, no AI.
 import { db } from "@/lib/db"
-import { hasPro } from "@/lib/billing"
+import { hasMarketing } from "@/lib/billing"
 import { connState, waitingView } from "@/lib/needs"
 import type { QuietFacts } from "./weekly-note"
 
@@ -22,8 +22,8 @@ export async function quietFacts(userId: string, week: { out: number; checked: b
   const top = [...groups].sort((a, b) => b.items.length - a.items.length)[0] ?? null
   return {
     ...week,
-    // Social and Google posts are Pro and up: a Starter note never asks to approve or connect them.
-    posts: hasPro(user) ? gbp + social.filter((r) => status(r) === "draft").length : 0,
+    // Social and Google posts are on every paid plan (2026-12-24): Free never asks to approve or connect them.
+    posts: hasMarketing(user) ? gbp + social.filter((r) => status(r) === "draft").length : 0,
     pages: site.filter((r) => status(r) === "ready").length,
     held: top?.items.length ?? 0,
     heldThing: top?.need.thing ?? null,

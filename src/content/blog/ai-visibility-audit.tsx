@@ -276,7 +276,7 @@ export function Body() {
         Agent Winnie is an AI agent that does both halves for one business. It asks ChatGPT, Gemini, Claude and Perplexity your
         customers&apos; questions every week, runs a 23-point check of what those assistants can read on your site, and
         drafts the fixes, such as FAQ pages, structured data and llms.txt, for you to approve before anything is published
-        to WordPress, Shopify or Webflow. Plans start at $299 a month. To see the outside-in half for free, run the{" "}
+        to WordPress, Shopify or Webflow. Plans are on the <Link href="/pricing">pricing page</Link>, with a free plan to start. To see the outside-in half for free, run the{" "}
         <Link href="/start">60-second AI check</Link>.
       </p>
 

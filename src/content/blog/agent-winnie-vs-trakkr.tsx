@@ -7,7 +7,7 @@ export const meta: PostMeta = {
   description:
     "Agent Winnie vs Trakkr compared from each company's own pages: prices, AI models, how fixes ship, and which one fits a brand team or a local business owner.",
   subtitle:
-    "Trakkr is a $100-a-month AI visibility platform that tracks eight AI models daily and ships approved fixes for brands and agencies, while Agent Winnie is a $299-a-month agent that runs AI search for one local business, with Google posts and review replies on Pro.",
+    "Trakkr is a $100-a-month AI visibility platform that tracks eight AI models daily and ships approved fixes for brands and agencies, while Agent Winnie is a free-to-start agent that runs AI search for one local business, with Google posts and review replies on Pro.",
   date: "2026-11-22",
   updated: "2026-11-22",
   readMins: 8,
@@ -18,7 +18,7 @@ export const meta: PostMeta = {
     "Trakkr lists Growth at $100 a month, Scale at $500 and a done-for-you Managed service at $2,500, as of November 2026.",
     "Trakkr checks ChatGPT, Claude, Gemini, Perplexity, Grok, DeepSeek, Meta AI and Google AI Overviews daily on every plan.",
     "Both products draft site fixes and ship them to WordPress, Shopify or Webflow only after you approve them.",
-    "Agent Winnie costs $299, $599 or $999 a month and adds blog posts for one business, plus Google Business Profile posts and review replies from Pro.",
+    "Agent Winnie has a Free plan and three paid plans, listed on the pricing page, and adds blog posts, social posts, Google Business Profile posts and review replies for one business.",
     "Trakkr fits brand, ecommerce and agency teams; Agent Winnie fits local business owners who want their marketing run for them.",
   ],
   sources: [
@@ -53,8 +53,7 @@ export function Body() {
       <p>
         <strong>Short answer:</strong> Agent Winnie vs Trakkr is closer than most comparisons, because both draft fixes and
         ship them after approval. Trakkr tracks eight AI models daily for brands and agencies from $100 a month. Agent Winnie
-        asks ChatGPT, Gemini, Claude and Perplexity weekly about one local business from $299, and also handles Google posts
-        and review replies on Pro.
+        asks ChatGPT, Gemini, Claude and Perplexity weekly about one local business, with a free plan to start, and also handles Google posts and review replies.
       </p>
 
       <p>
@@ -119,12 +118,12 @@ export function Body() {
             <tr>
               <td>Entry price</td>
               <td>Growth $100/mo, or $83/mo billed yearly</td>
-              <td>Starter $299/mo, month to month</td>
+              <td>Starter, month to month</td>
             </tr>
             <tr>
               <td>Higher plans</td>
               <td>Scale $500/mo (10 brands), Enterprise custom, Managed $2,500/mo</td>
-              <td>Pro $599/mo, Growth $999/mo (early access)</td>
+              <td>Pro and Growth (early access), month to month</td>
             </tr>
             <tr>
               <td>AI models</td>
@@ -168,8 +167,7 @@ export function Body() {
 
       <h2>How much does Trakkr cost compared with Agent Winnie?</h2>
       <p>
-        Trakkr starts lower, $100 a month for Trakkr Growth against $299 for Agent Winnie Starter, so the
-        decision rests on what each price includes. They diverge further above the entry
+        Trakkr Growth is $100 a month, and Agent Winnie has a free plan to start, so the decision rests on what each price includes. They diverge further above the entry
         tier.
       </p>
       <p>
@@ -181,10 +179,8 @@ export function Body() {
         free 90-day plan, and the page says larger brands start from $6,000.
       </p>
       <p>
-        Agent Winnie Starter is $299 a month for one location: weekly checks on four assistants, website fixes and four
-        AI-optimized blog posts a month. Pro at $599 adds social media posts, Google Business Profile posts, review
-        replies, email and lead tracking, more blog posts, up to three locations and competitor benchmarking. Growth at
-        $999, in early access, adds Google and Meta ads for one ad account when ads open. The full list is on the{" "}
+        Agent Winnie Starter covers one location: weekly checks on four assistants, website fixes and four
+        AI-optimized blog posts a month. Starter also writes a social post and a Google post a week and replies to your reviews. Pro does more of each and adds email and lead tracking, more blog posts, up to three locations and competitor benchmarking. Growth, in early access, adds Google and Meta ads for two ad accounts when ads open. The full list is on the{" "}
         <Link href="/pricing">pricing page</Link>, and our guide to{" "}
         <Link href="/blog/how-much-does-aeo-cost">how much AEO costs</Link> puts both against agencies.
       </p>
@@ -266,8 +262,7 @@ export function Body() {
           is also the marketer.
         </li>
         <li>
-          <strong>Agent Winnie fits</strong> businesses that want blog posts and, on Pro, Google posts, review replies and
-          social media in the same weekly approval queue.
+          <strong>Agent Winnie fits</strong> businesses that want blog posts, Google posts, review replies and social media in the same weekly approval queue.
         </li>
       </ul>
       <p>

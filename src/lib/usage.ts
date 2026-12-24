@@ -15,6 +15,8 @@ import { AsyncLocalStorage } from "async_hooks"
 import { usageCost, estimateCallCost, type Tok as PriceTok } from "@/lib/ai-prices"
 import { countsAmount, limitsFor, periodStart, dayKey, QuotaError, quotaMessage, type QuotaKind, type Period } from "@/lib/quota-rules"
 import { aiHeadroom, CREDITS_PER_AI_DOLLAR } from "@/lib/credit-rules"
+import { routeModel } from "@/lib/model-route"
+import { planKey } from "@/lib/plan-limits"
 
 // userId = the brand's User row id (exact). clerkId = set by auth() for any signed-in request,
 // resolved to the brand at flush time, so routes that never call currentUser() still count.
@@ -267,9 +269,11 @@ function aiGate(key: string): QuotaError | null {
   if (!b || b.day !== day) return null // first call of the day for this brand: allowed while its numbers load
   const base = limitsFor(b.plan, "ai_cost_usd")
   // Credits spent today raise this brand's AI ceiling ($1 per 10); the platform budget never moves.
-  const firstDay = b.firstRunUntil !== undefined && Date.now() < b.firstRunUntil
+  // The free plan has a hard cap: no first-day lift, no credits (lib/plan-limits.ts).
+  const free = planKey(b.plan) === "free"
+  const firstDay = !free && b.firstRunUntil !== undefined && Date.now() < b.firstRunUntil
   const dayBaseLimit = base.day === undefined ? undefined : firstDay ? Math.max(base.day, FIRST_DAY_AI_USD) : base.day
-  const limits = { day: dayBaseLimit === undefined ? undefined : dayBaseLimit + aiHeadroom(b.creditsDay), month: base.month === undefined ? undefined : base.month + aiHeadroom(b.creditsMonth) }
+  const limits = { day: dayBaseLimit === undefined ? undefined : dayBaseLimit + (free ? 0 : aiHeadroom(b.creditsDay)), month: base.month === undefined ? undefined : base.month + (free ? 0 : aiHeadroom(b.creditsMonth)) }
   const held = reserved.get(key) ?? 0
   const spentDay = b.dayBase + b.running + held
   const spentMonth = b.monthBase + b.running + held
@@ -419,13 +423,18 @@ export function installUsageMeter(client: { messages: { create: unknown } }): vo
   const m = client.messages as unknown as { create: (...a: unknown[]) => unknown }
   const orig = m.create.bind(client.messages)
   m.create = (...args: unknown[]) => {
-    const body = args[0] as { model?: string; stream?: boolean; max_tokens?: number; messages?: unknown; system?: unknown } | undefined
+    let body = args[0] as { model?: string; stream?: boolean; max_tokens?: number; messages?: unknown; system?: unknown } | undefined
     const key = ctxKey()
+    // The plan's model rule (lib/model-route.ts): free brands and routine writing use the cheapest model.
+    if (body && key !== HOUSE && !key.startsWith("clerk:")) {
+      const to = routeModel(brandCost.get(key)?.plan, featureAls.getStore(), body.model)
+      if (to && to !== body.model) { body = { ...body, model: to }; args[0] = body }
+    }
     // Over this brand's AI ceiling: no call leaves the server (lib/quota-rules ai_cost_usd). In the
     // owner's own request, 10 credits buy $1 more headroom today (auto-use on, balance covers it).
     const block = aiGate(key)
     if (block) {
-      if (!ownerRequest() || key === HOUSE || key.startsWith("clerk:")) return Promise.reject(block)
+      if (!ownerRequest() || key === HOUSE || key.startsWith("clerk:") || planKey(brandCost.get(key)?.plan) === "free") return Promise.reject(block) // free: a hard cap, credits never lift it
       return import("@/lib/credits").then((c) => c.buyAiHeadroom(key)).catch(() => false).then((bought) => {
         if (bought && !aiGate(key)) return go()
         throw block

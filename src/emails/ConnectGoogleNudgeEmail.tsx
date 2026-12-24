@@ -10,7 +10,7 @@ interface ConnectGoogleNudgeEmailProps {
   firstName?: string | null
   businessName?: string | null
   isSecondNudge?: boolean
-  /** Pro and up: Google posts and review replies are part of the plan. false = Starter's one gentle Search Console email (AI search only, no listing promises). */
+  /** Every paid plan: Google posts and review replies are part of the plan (since 2026-12-24). false = the one gentle Search Console email (no listing promises). */
   listing?: boolean
   /** Second reminder: Google posts I already wrote that are waiting for the listing (real count). */
   postsWaiting?: number

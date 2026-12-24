@@ -63,7 +63,7 @@ const CANNED: Record<string, string> = {
     "Yes. The answer above is what that AI returned a few seconds ago. I asked it live, the same way a customer would. The sources list is what Google shows for the same search. The people-per-month figure is an estimate, and I label it as one.",
   "How much?":
     // {starter} / {pro} / {growth} become local prices when answered (localPrice).
-    `{starter} a month for Starter, month to month: I get you named by ChatGPT, Gemini, Claude and Perplexity, with website fixes and blog posts. Pro ({pro}) is everything except ads: your social media, Google listing, reviews and emails to past customers. Growth ({growth}, early access) adds Google or Meta ads for 1 ad account. Cancel online in a minute, no contract. ${GUARANTEE_LINE}`,
+    `{starter} a month for Starter, month to month: every week I get you named by ChatGPT, Gemini, Claude and Perplexity, write your blog posts, a social post and a Google post, and reply to your reviews. Pro ({pro}) does more of each and adds emails to past customers and lead tracking. Growth ({growth}, early access) adds Google and Meta ads for 2 ad accounts. Cancel online in a minute, no contract. ${GUARANTEE_LINE}`,
 }
 
 // Where the conversation runs:
@@ -88,10 +88,10 @@ export type AgentPlan = "starter" | "pro" | "growth"
 const PLAN_LINE: Record<AgentPlan, string> = {
   starter: "Starter plan: I get you named by ChatGPT, Gemini, Claude and Perplexity. I check what they say every week, fix your website and write 4 blog posts a month, so more customers find you and you get your time back.",
   pro: "Pro plan: everything except ads. I write your social media too, 3 branded posts a week, post to your Google listing, reply to your reviews, write your customer emails and put them in your email platform (Klaviyo, Mailchimp, Brevo…) ready to send, and show which calls and forms your marketing brought in, for up to 3 locations. With Autopilot on, work goes out on its own after a stop window of up to 3 days; with it off, each item waits for your OK.",
-  growth: "Growth plan (early access): everything in Pro, plus I build and tune your Google or Meta ads for 1 ad account when ads open. Nothing spends until you approve it.",
+  growth: "Growth plan (early access): everything in Pro, plus I build and tune your Google and Meta ads for 2 ad accounts when ads open. Nothing spends until you approve it.",
 }
 
-/** "$599 a month. Month to month." or, billed yearly (USD only), "$509 a month, billed yearly ($6,110 a year)." */
+/** "$79 a month. Month to month." or, billed yearly (USD only), "$66 a month, billed yearly ($790 a year)." */
 function priceText(plan: AgentPlan, annual: boolean): string {
   if (!annual) return `${localPrice(plan)} a month. Month to month.`
   const p = PLAN_PRICES[plan]
@@ -364,7 +364,7 @@ export function StartAgent({
     const wantTeaser = full && (!emailRef.current || mode === "setup")
     const teaserP: Promise<Teaser | null> = wantTeaser ? post("/api/scan/week/teaser").then((d) => (d?.teaser as Teaser) ?? null) : Promise.resolve(null)
     const offer = mode === "public"
-      ? { href: proHref(scanId), label: "Hire your agent →", line: `Pro is ${localPrice("pro")} a month for all of it. Starter is ${localPrice()} a month for AI search only. ${GUARANTEE}` }
+      ? { href: proHref(scanId), label: "Hire your agent →", line: `Pro is ${localPrice("pro")} a month for all of it. Starter is ${localPrice()} a month for the weekly basics. ${GUARANTEE}` }
       : { href: CHECKOUT, label: "Get started →", line: `${PLAN_NAME[buyPlan]}: ${priceText(buyPlan, annual)} ${GUARANTEE}` }
     // Every count on the page comes from this one summary (lib/scan-summary.ts).
     const summary = summarizeScan(result.engineResponses, result.ogData)
@@ -469,11 +469,11 @@ export function StartAgent({
       { kind: "text", text: "I’m your marketing agent, not just an AI check. From what I found today:" },
       { kind: "receipt", title: "What I’d do this week", sub: "on Pro", items },
       { kind: "text", text: "You choose how it goes out. With Autopilot on, finished work goes out on its own, with up to 3 days to stop anything first. With it off, each item waits for your OK." },
-      { kind: "text", text: `Pro is ${localPrice("pro")} a month, month to month, or 15% off billed yearly. ${GUARANTEE} Cancel online in a minute.` },
+      { kind: "text", text: `Pro is ${localPrice("pro")} a month, month to month, or two months free billed yearly. ${GUARANTEE} Cancel online in a minute.` },
       { kind: "text", text: REFUND },
       { kind: "cta", chip: { label: "Hire your agent →", action: { type: "link", href: proHref(scanId) }, primary: true } },
-      { kind: "text", text: `Only want AI search? Starter is ${localPrice()} a month.` },
-      { kind: "chips", items: [{ label: `Starter, AI search only: ${localPrice()}/mo`, action: { type: "link", href: `/signup?plan=starter_monthly&scan=${scanId}` } }, growth] },
+      { kind: "text", text: `Want the weekly basics only? Starter is ${localPrice()} a month.` },
+      { kind: "chips", items: [{ label: `Starter, the weekly basics: ${localPrice()}/mo`, action: { type: "link", href: `/signup?plan=starter_monthly&scan=${scanId}` } }, growth] },
     ], "ask")
   }
 

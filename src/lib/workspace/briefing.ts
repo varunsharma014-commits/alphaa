@@ -14,7 +14,7 @@ import { getAgentSettings } from "@/lib/agent/settings"
 import { GOOGLE_LISTING_HREF, GOOGLE_SEARCH_HREF, setupProgress } from "@/lib/agent/setup"
 import { GA_SCOPE, LISTING_SCOPE, SEARCH_SCOPE, grantedScopes } from "@/lib/google-scopes"
 import { gaScopeAllowed } from "@/lib/google"
-import { hasGrowth, hasPaidPlan, hasPro, isComped } from "@/lib/billing"
+import { hasGrowth, hasMarketing, hasPaidPlan, hasPro, isComped } from "@/lib/billing"
 import { startWeekRun, WEEK_RUN, type WeekRun } from "@/lib/agent/week"
 import { runAsUser } from "@/lib/usage"
 import { listPosts, listAccounts } from "@/lib/social/store"
@@ -232,7 +232,7 @@ export async function getTiles(user: User): Promise<Tile[]> {
 
   // Social: people reached by the posts I published in the last 30 days (Instagram / Facebook / LinkedIn
   // numbers from the platforms), else followers and their growth from the daily snapshots.
-  if (hasPro(user)) {
+  if (hasMarketing(user)) {
     const t = await socialTile(user.id).catch(() => null)
     if (t) tiles.push(t)
   }
@@ -282,7 +282,7 @@ async function roasTile(user: User): Promise<Tile | null> {
 export async function getGoing(user: User): Promise<GoingItem[]> {
   const now = Date.now()
   const out: GoingItem[] = []
-  if (hasPro(user)) {
+  if (hasMarketing(user)) {
     const [posts, accounts] = await Promise.all([listPosts(user.id, 40).catch(() => []), listAccounts(user.id).catch(() => [])])
     const byId = new Map(accounts.map((a) => [a.id, a]))
     for (const p of posts) {
@@ -321,7 +321,7 @@ async function waitingCount(user: User): Promise<{ total: number; topic: string 
   const integ = await db.integration.findUnique({ where: { userId: user.id }, select: { gmbLocationId: true, gmbAccountId: true } })
   const gmb = !!(integ?.gmbAccountId && integ?.gmbLocationId)
   const [social, gbp, reviews] = await Promise.all([
-    hasPro(user) ? listPosts(user.id, 30).then((p) => p.filter((x) => x.status === "draft").length).catch(() => 0) : 0,
+    hasMarketing(user) ? listPosts(user.id, 30).then((p) => p.filter((x) => x.status === "draft").length).catch(() => 0) : 0,
     gmb ? db.gbpPost.count({ where: { userId: user.id, status: "draft", createdAt: { gte: new Date(Date.now() - 14 * DAY) } } }) : 0,
     gmb ? db.mockActivity.count({ where: { userId: user.id, type: REVIEW_DRAFT, createdAt: { gte: new Date(Date.now() - 14 * DAY) } } }) : 0,
   ])

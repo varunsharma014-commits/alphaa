@@ -2,7 +2,7 @@ export const dynamic = "force-dynamic"
 import { auth } from "@/lib/auth"
 import { redirect } from "next/navigation"
 import { db } from "@/lib/db"
-import { hasPro } from "@/lib/billing"
+import { hasMarketing } from "@/lib/billing"
 import { getSocialData } from "@/lib/workspace/social"
 import { SocialView } from "@/components/workspace/SocialView"
 import "../../calendar.css"
@@ -15,5 +15,5 @@ export default async function SocialPage() {
   if (!userId) redirect("/login")
   const user = await db.user.findUnique({ where: { clerkId: userId } })
   if (!user) redirect("/login")
-  return hasPro(user) ? <SocialView data={await getSocialData(user)} /> : <SocialView data={null} />
+  return hasMarketing(user) ? <SocialView data={await getSocialData(user)} /> : <SocialView data={null} />
 }

@@ -10,7 +10,7 @@ import { PLATFORM_NAME } from "@/lib/social/types"
 import { WEEK_RUN, type WeekRun } from "@/lib/agent/week"
 import { planTargets, type PlanTarget } from "@/lib/workspace/approve-item"
 import { getAgentSettings } from "@/lib/agent/settings"
-import { hasPro } from "@/lib/billing"
+import { hasMarketing } from "@/lib/billing"
 import type { WaitKind } from "@/lib/needs-rules"
 
 import { LINK_KINDS, type LinkKind } from "@/lib/approve-token"
@@ -97,7 +97,7 @@ export type EmailExtra = { kind: "social" | "email"; id: string; title: string; 
  * (only once the mailing address is saved: without it the hand-off can't happen).
  */
 export async function emailExtras(user: { id: string; plan: string; email?: string | null }, max = 3): Promise<EmailExtra[]> {
-  if (!hasPro(user)) return []
+  if (!hasMarketing(user)) return []
   const out: EmailExtra[] = []
   const [posts, accounts, s] = await Promise.all([listPosts(user.id, 20).catch(() => []), listAccounts(user.id).catch(() => []), getAgentSettings(user.id)])
   const held = new Set((s.waiting ?? []).map((w) => w.id))

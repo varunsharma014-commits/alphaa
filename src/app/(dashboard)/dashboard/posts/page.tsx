@@ -3,7 +3,7 @@ export const dynamic = "force-dynamic"
 import { auth } from "@/lib/auth"
 import { redirect } from "next/navigation"
 import { db } from "@/lib/db"
-import { hasPro } from "@/lib/billing"
+import { hasMarketing } from "@/lib/billing"
 import { pageTitle } from "@/lib/page-title"
 import { GoogleListingView } from "@/components/workspace/GoogleListingView"
 
@@ -22,7 +22,7 @@ export default async function PostsPage() {
     <GoogleListingView
       data={{
         connected: !!(user.integration?.gmbAccountId && user.integration?.gmbLocationId),
-        canPost: hasPro(user),
+        canPost: hasMarketing(user),
         posts: user.gbpPosts.map((p) => ({
           id: p.id,
           content: p.content,

@@ -32,7 +32,7 @@ import { validatePlan, viewOf } from "@/lib/cluster-rules"
 import { NeedsPreview } from "./needs-preview"
 import { needFor, type ConnState } from "@/lib/needs-rules"
 
-const shell: ShellData = { businessName: "Sample Dental (preview)", firstName: "Sam", pro: true, planPro: true, growth: true, autopilot: true, consentStale: false, trackingNeeds: 1, goingOut: 3, socialScheduled: 2, channels: 5, signals: { ok: 4, total: 5 }, doneThisWeek: 6, role: "owner" }
+const shell: ShellData = { businessName: "Sample Dental (preview)", firstName: "Sam", pro: true, marketing: true, planPro: true, growth: true, autopilot: true, consentStale: false, trackingNeeds: 1, goingOut: 3, socialScheduled: 2, channels: 5, signals: { ok: 4, total: 5 }, doneThisWeek: 6, role: "owner" }
 const AI_EMPTY: AiCard[] = (["chatgpt", "claude", "perplexity", "gemini"] as const).map((e, i) => ({ engine: e, name: ["ChatGPT", "Claude", "Perplexity", "Gemini"][i], mark: ["Ch", "Cl", "Pe", "Ge"][i], state: "unknown", question: null, questionFull: null, names: [], namesFrom: "answer", at: null, answer: null }))
 const AI_SAMPLE: AiCard[] = AI_EMPTY.map((c, i) => (i === 3 ? c : { ...c, state: i === 1 ? "yes" : "no", question: "Sample question about a dentist near me?", questionFull: "Sample question about a dentist near me?", names: i === 1 ? [] : ["Sample Rival A", "Sample Rival B"], at: new Date(Date.now() - 2 * 86_400_000).toISOString(), answer: "Sample answer text (preview only).", citedPages: 6 + i, tone: i === 1 ? "positive" : null, toneQuote: i === 1 ? "Sample quote (preview only)." : null }))
 // Ads ROAS sample (dev preview only, every number is a sample).

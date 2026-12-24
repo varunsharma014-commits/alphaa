@@ -76,7 +76,7 @@ export function PlanNotices({ data }: { data: Banner }) {
       )}
       {showAnnual && annual && (
         <div className="xr-note info">
-          <div><b>Pay yearly and save {usd(annual.save)} a year.</b>Same plan, 15% less: {usd(annual.yearly)} a year ({usd(annual.perMonth)} a month) instead of {usd(annual.monthly)} a month.</div>
+          <div><b>Pay yearly and save {usd(annual.save)} a year.</b>Same plan, two months free: {usd(annual.yearly)} a year ({usd(annual.perMonth)} a month) instead of {usd(annual.monthly)} a month.</div>
           <div className="xr-note__a">
             <Button variant="primary" onClick={() => setAsking(true)}>Switch to yearly</Button>
             <Button variant="secondary" onClick={() => { setHide((h) => ({ ...h, annual: true })); void post("annual_dismiss") }}>Not now</Button>

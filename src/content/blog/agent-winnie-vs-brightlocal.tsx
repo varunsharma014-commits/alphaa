@@ -124,7 +124,7 @@ export function Body() {
             <tr>
               <td><strong>Pricing model</strong></td>
               <td>Tiered plans, price on request on its site; monthly or annual; 14-day free trial; citations and managed service extra</td>
-              <td>$299, $599 (up to 3 locations) or $999/mo Growth (early access); month to month, no contract, no free trial</td>
+              <td>Starter, Pro (up to 3 locations), Growth (early access); month to month, no contract</td>
             </tr>
             <tr>
               <td><strong>Reporting</strong></td>
@@ -204,15 +204,14 @@ export function Body() {
       <h2>How much does each one cost?</h2>
       <p>
         As of September 2026, BrightLocal lists its Track, Manage and Grow plans as price on request, with a
-        14-day free trial and a discount for paying annually. Agent Winnie costs $299, $599 or $999 a month, month to
+        14-day free trial and a discount for paying annually. Agent Winnie has a Free plan and three paid plans, listed on the pricing page, month to
         month.
       </p>
       <p>
         BrightLocal&apos;s{" "}
         <a href="https://www.brightlocal.com/pricing/" target="_blank" rel="noopener noreferrer">pricing page</a>{" "}
         also lists a pay-as-you-go Citation Builder from $2 per citation and a managed local SEO service at
-        $1,299 a month. Agent Winnie&apos;s plans are Starter at $299, Pro at $599 for up to three locations, and Growth
-        at $999 in early access, with no contract and no free trial. Full details are on our{" "}
+        $1,299 a month. Agent Winnie has Starter, Pro (up to three locations) and Growth (early access) plans, with no contract and no free trial. Full details are on our{" "}
         <Link href="/pricing">pricing page</Link>, and{" "}
         <Link href="/blog/how-much-does-aeo-cost">how much AEO costs</Link> covers the wider market.
       </p>

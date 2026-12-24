@@ -1,6 +1,6 @@
 import { apiError } from "@/lib/api-error"
 import { isQuotaError, quotaBody } from "@/lib/quotas"
-import { hasPro } from "@/lib/billing"
+import { hasMarketing } from "@/lib/billing"
 import { voiceFor } from "@/lib/voice"
 import { NextRequest, NextResponse } from "next/server"
 import { auth } from "@/lib/auth"
@@ -24,8 +24,8 @@ export async function POST(request: NextRequest) {
     if (!user) {
       return apiError("no_account")
     }
-    if (!hasPro(user)) {
-      return NextResponse.json({ error: "Google listing posts come with the Pro plan." }, { status: 403 })
+    if (!hasMarketing(user)) {
+      return NextResponse.json({ error: "Google listing posts come with a paid plan." }, { status: 403 })
     }
 
     const body = (await request.json()) as { postType?: string; topic?: string }

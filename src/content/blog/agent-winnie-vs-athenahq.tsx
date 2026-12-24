@@ -5,7 +5,7 @@ export const meta: PostMeta = {
   slug: "agent-winnie-vs-athenahq",
   title: "Agent Winnie vs AthenaHQ: Which AI Search Tool Fits? (2026)",
   description:
-    "AthenaHQ is a $295-a-month AI search platform for marketing teams; Agent Winnie is a $299 AI agent for one business. Prices, engines, publishing and fit, compared.",
+    "AthenaHQ is a $295-a-month AI search platform for marketing teams; Agent Winnie is a free-to-start AI agent for one business. Prices, engines, publishing and fit, compared.",
   subtitle:
     "AthenaHQ gives a marketing team deep tracking across 11 AI models and tools to act on it, while Agent Winnie checks four assistants weekly for one business and drafts and publishes the fixes for the owner to approve.",
   date: "2026-10-07",
@@ -17,7 +17,7 @@ export const meta: PostMeta = {
   takeaways: [
     "AthenaHQ lists a free plan with 300 credits and a Starter plan at $295 a month with 3,600 credits, as of October 2026.",
     "One AthenaHQ credit equals one AI response, and Starter covers 11 AI models including Google AI Overviews and AI Mode.",
-    "Agent Winnie costs $299, $599 or $999 a month, month to month, and asks ChatGPT, Gemini, Claude and Perplexity weekly.",
+    "Agent Winnie has a Free plan and three paid plans, listed on the pricing page, month to month, and asks ChatGPT, Gemini, Claude and Perplexity weekly.",
     "Both can publish content to WordPress, Shopify and Webflow; Agent Winnie also handles review replies and listing consistency for local businesses.",
     "AthenaHQ suits a marketing team with a GEO owner; Agent Winnie suits a business owner with no marketer.",
   ],
@@ -44,7 +44,7 @@ export function Body() {
       <p>
         <strong>Short answer:</strong> In Agent Winnie vs AthenaHQ, AthenaHQ is the broader platform: it tracks 11 AI
         models for marketing teams and costs $295 a month on its Starter plan. Agent Winnie is narrower: an
-        AI agent for one business that checks four assistants weekly and publishes approved fixes, from $299 a month.
+        AI agent for one business that checks four assistants weekly and publishes approved fixes, with a free plan to start (<Link href="/pricing">see current pricing</Link>).
         Choose by who will run it.
       </p>
       <p>
@@ -98,8 +98,7 @@ export function Body() {
 
       <h2>How much do Agent Winnie and AthenaHQ cost?</h2>
       <p>
-        AthenaHQ has a free plan and a $295-a-month Starter plan, and Agent Winnie starts at $299 a month with no free
-        plan. AthenaHQ prices by credits, where one credit is one AI response; Agent Winnie prices by business. Here is
+        AthenaHQ has a free plan and a $295-a-month Starter plan, and Agent Winnie has a Free plan with one weekly check and one blog post a month, then paid plans with a free plan to start (<Link href="/pricing">see current pricing</Link>). AthenaHQ prices by credits, where one credit is one AI response; Agent Winnie prices by business. Here is
         what each publishes, as of 7 October 2026.
       </p>
       <div className="table-wrap">
@@ -129,18 +128,18 @@ export function Body() {
             </tr>
             <tr>
               <td>Agent Winnie Starter</td>
-              <td>$299/mo, month to month</td>
+              <td>Month to month</td>
               <td>1 business, 10 customer questions checked weekly on 4 engines, 23-point site check, drafted fixes you approve</td>
             </tr>
             <tr>
               <td>Agent Winnie Pro</td>
-              <td>$599/mo, month to month</td>
+              <td>Month to month</td>
               <td>20 questions, up to 3 locations, competitor comparison, auto-publish for blog posts, social posts, Google posts, review replies, email and lead tracking</td>
             </tr>
             <tr>
               <td>Agent Winnie Growth</td>
-              <td>$999/mo, early access</td>
-              <td>Everything in Pro, plus Google and Meta ads for 1 ad account when ads open</td>
+              <td>Early access</td>
+              <td>Everything in Pro, plus Google and Meta ads for 2 ad accounts when ads open</td>
             </tr>
           </tbody>
         </table>
@@ -284,7 +283,7 @@ export function Body() {
           recommendation that needs a marketer.
         </li>
         <li>
-          <strong>You want a flat monthly price.</strong> Agent Winnie Starter is $299, month to month.
+          <strong>You want a flat monthly price.</strong> Agent Winnie plans are month to month.
         </li>
         <li>
           <strong>Your customers are local.</strong> Review replies, Business Profile posts and directory consistency
@@ -318,8 +317,7 @@ export function Body() {
 
       <h3>Is AthenaHQ more expensive than Agent Winnie?</h3>
       <p>
-        No. The paid entry plans cost about the same: AthenaHQ Starter is $295 a month (checked October 2026) and Agent Winnie Starter is $299. AthenaHQ
-        also has a free plan with 300 credits, which Agent Winnie does not offer.
+        No. AthenaHQ Starter is $295 a month (checked October 2026) and Agent Winnie&apos;s paid plans start far lower (see <Link href="/pricing">current pricing</Link>). Both have a free plan: AthenaHQ gives 300 credits, and Agent Winnie gives one weekly check and one blog post a month.
       </p>
 
       <h3>Does AthenaHQ publish content to my website?</h3>

@@ -2,7 +2,7 @@ export const dynamic = "force-dynamic"
 
 import { NextRequest, NextResponse } from "next/server"
 import { currentUser } from "@/lib/connector/user"
-import { hasPro } from "@/lib/billing"
+import { hasMarketing } from "@/lib/billing"
 import { isConnectProvider, providerConfigured, PROVIDER_NAME } from "@/lib/social/types"
 import { saveAgentSettings } from "@/lib/agent/settings"
 import { PKCE_COOKIE, pkce, redirectUri, signState } from "@/lib/social/oauth"
@@ -25,8 +25,8 @@ export async function GET(req: NextRequest, { params }: { params: Promise<{ prov
   const ret = pickReturn({ param: req.nextUrl.searchParams.get("return"), referer: req.headers.get("referer"), appUrl: process.env.NEXT_PUBLIC_APP_URL, userId: user.id })
   // Not on this plan, or the platform isn't open yet: land back where they were and say why
   // (?connect_error= for the page, settings `socialNote` for the Social thread), never a silent bounce.
-  const why = !hasPro(user)
-    ? "Social posting comes with the Pro plan. Nothing was connected. See the Pro plan and I’ll connect it right after."
+  const why = !hasMarketing(user)
+    ? "Social posting comes with a paid plan. Nothing was connected. See the plans and I’ll connect it right after."
     : !providerConfigured(provider)
       ? `${PROVIDER_NAME[provider]} is opening soon. Nothing was connected. I’ll tell you here as soon as you can connect it.`
       : null

@@ -33,7 +33,7 @@ export function welcomeOpener(biz: string): string {
 
 /** What I do on this plan, in one sentence. Only what the plan includes (lib/plan-features.ts). */
 export function welcomeJob(plan: WelcomePlan, biz: string): string {
-  if (plan === "starter") return `On Starter my job is AI search: getting ${biz} named when customers ask the four AIs who to hire.`
+  if (plan === "starter") return `On Starter I run the weekly basics for ${biz}: getting named when customers ask the four AIs who to hire, plus blog posts, a social post and a Google post each week, and replies to your reviews.`
   if (plan === "pro") return `On Pro I run the marketing for ${biz}, everything except ads.`
   if (plan === "growth") return `On Growth I run the marketing for ${biz}, ads included.`
   return `I run the marketing for ${biz}.`
@@ -52,7 +52,7 @@ export function welcomeSteps(plan: WelcomePlan): [string, string][] {
     ["Your Google listing:", "I write 2 posts a week and reply to your reviews, once you connect it."],
     ["Customer emails:", "I write them and put them in your email platform, ready for you to send."],
   ]
-  if (plan === "growth") steps.push(["Ads:", "I build and tune your Google or Meta ads for 1 ad account. Nothing spends until you approve it."])
+  if (plan === "growth") steps.push(["Ads:", "I build and tune your Google and Meta ads for 2 ad accounts. Nothing spends until you approve it."])
   return steps
 }
 

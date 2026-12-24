@@ -34,7 +34,7 @@ export async function POST(req: Request) {
   const s = await getAgentSettings(user.id)
   const list = s.locations ?? []
   const max = maxExtraLocations(user.plan)
-  if (list.length >= max) return NextResponse.json({ error: max === 0 ? "More locations come with the Pro plan (up to 3)." : `Your plan covers ${max + 1} locations in total.`, upgrade: true }, { status: 403 })
+  if (list.length >= max) return NextResponse.json({ error: max === 0 ? "More locations come with the Pro plan (up to 3)." : `Your plan covers ${max + 1} locations in total.${max + 1 < 5 ? " Growth covers 5." : ""}`, upgrade: true }, { status: 403 })
   const loc = { id: randomBytes(5).toString("hex"), ...input }
   // New cities mean new questions to track.
   await saveAgentSettings(user.id, { locations: [...list, loc], questions: undefined })

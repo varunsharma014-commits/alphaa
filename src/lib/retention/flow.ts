@@ -262,7 +262,7 @@ export async function acceptAnnual(user: User): Promise<{ ok: true; message: str
   await updateRetention(user.id, (s) => { s.annual = { ...(s.annual ?? {}), acceptedAt: new Date().toISOString() } })
   void track(user.id, "offer_accepted", { offer: "annual" })
   void founderNote(user.id, "offer", { offer: "annual" })
-  return { ok: true, message: "Done. You’re on yearly billing now, 15% less than paying monthly." }
+  return { ok: true, message: "Done. You’re on yearly billing now, with two months free." }
 }
 
 // ── What the Briefing and the Billing page show ──────────────────────────────

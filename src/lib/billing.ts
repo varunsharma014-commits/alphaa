@@ -41,6 +41,16 @@ export function hasPaidPlan(u: { subscriptionStatus: string; stripeSubscriptionI
   return !!u.stripeSubscriptionId && ["active", "trialing", "past_due"].includes(u.subscriptionStatus)
 }
 
+/**
+ * The free plan (owner decision 2026-12-24): no card, no subscription. The account is set up, has chosen
+ * "Free" (User.plan = "free"), and pays nothing. It opens the app with the Free limits in lib/plan-limits.ts
+ * (one weekly check, one finished blog post a month, a hard spend cap near $1). Never true for a paying
+ * account: a live subscription always wins, and checkout moves a free account to the plan it buys.
+ */
+export function isFreePlan(u: { plan?: string | null; subscriptionStatus: string; stripeSubscriptionId: string | null }): boolean {
+  return (u.plan ?? "").toLowerCase() === "free" && !hasPaidPlan(u)
+}
+
 /** A plan the owner paused for 1 or 2 months (lib/retention): no work, no charges, data kept, the app stays open. */
 export function isPausedPlan(u: { subscriptionStatus: string; stripeSubscriptionId: string | null }) {
   return !!u.stripeSubscriptionId?.startsWith("sub_") && u.subscriptionStatus === "paused"
@@ -98,7 +108,7 @@ export function hasPro(u: { plan: string; email?: string | null }): boolean {
 }
 
 /**
- * Growth plan ($999/mo, early access until ads open): Pro + Google and Meta ads management (ad
+ * Growth plan ($199/mo, early access until ads open): Pro + Google and Meta ads management (ad
  * accounts, campaigns, tuning, ad budget). Email and lead tracking moved down to Pro on
  * 2026-11-26. Comped accounts get it too, so the founder and app reviewers can see every feature.
  */
@@ -113,8 +123,18 @@ export const hasAds = hasGrowth
 export const hasEmail = hasPro
 export const hasTracking = hasPro
 
-/** Google Business Profile posts, review replies and review requests: Pro and up since 2026-11-26. */
-export const hasGoogleProfile = hasPro
+/**
+ * Starter and up (2026-12-24, owner: every paid plan is marketing, not only AI search): social posts,
+ * Google Business Profile posts and review replies, at Starter's smaller weekly count
+ * (lib/plan-limits.ts promise.socialPerWeek / gbpPerWeek). Review REQUESTS, customer email, lead
+ * tracking, competitor benchmarking, autopilot and more locations stay Pro and up (hasPro).
+ */
+export function hasMarketing(u: { plan: string; email?: string | null }): boolean {
+  return /starter|pro|full|growth/i.test(u.plan) || isComped(u.email)
+}
+export const hasSocial = hasMarketing
+export const hasGoogleProfile = hasMarketing
+export const hasReviewReplies = hasMarketing
 
 // ── Extra brands (Varun, 2026-11-17): every brand after the first on one login is 50% off ──
 // Each brand is its own User row with its own subscription (lib/sites.ts). A brand gets the

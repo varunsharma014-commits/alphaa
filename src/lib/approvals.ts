@@ -11,7 +11,7 @@ import { postToGmb, containsPlaceholders } from "@/lib/gbp-poster"
 import { logActivity } from "@/lib/activity"
 import { pushChange } from "@/lib/connector/push"
 import { voiceFor } from "@/lib/voice"
-import { hasPro } from "@/lib/billing"
+import { hasMarketing } from "@/lib/billing"
 import { markPublished, textToPublish } from "@/lib/draft-versions"
 import { enforce, finishReview } from "@/lib/guardrails"
 import { ownerBannedHit } from "@/lib/owner-edit-check"
@@ -28,11 +28,11 @@ export type ApprovalResult = { ok: true; url?: string | null } | { ok: false; er
 /** Review replies are written ahead of time (overnight) and kept here until approved. */
 export const REVIEW_DRAFT = "review_draft"
 
-/** Google listing posts and review replies are Pro and up (2026-11-26); Starter is AI search only. */
-const PRO_ONLY = "Google listing posts and review replies come with the Pro plan."
+/** Google listing posts and review replies are Starter and up (2026-12-24; they were Pro and up from 2026-11-26). */
+const PRO_ONLY = "Google listing posts and review replies come with a paid plan."
 async function onPro(userId: string): Promise<boolean> {
   const u = await db.user.findUnique({ where: { id: userId }, select: { plan: true, email: true } })
-  return !!u && hasPro(u)
+  return !!u && hasMarketing(u)
 }
 
 export async function savedReviewDraft(userId: string, reviewId: string): Promise<string | null> {

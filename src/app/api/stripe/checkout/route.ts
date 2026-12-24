@@ -2,7 +2,7 @@ export const dynamic = "force-dynamic"
 import { apiError } from "@/lib/api-error"
 import { NextRequest, NextResponse } from "next/server"
 import { auth } from "@/lib/auth"
-import { stripe, STRIPE_PRICE_IDS, EXTRA_AD_ACCOUNT_PRICE_IDS, isAdAccountAddon, planItem } from "@/lib/stripe"
+import { stripe, isAdAccountAddon, planItem, verifiedPlanPrice, verifiedAddonPrice } from "@/lib/stripe"
 import { db } from "@/lib/db"
 import { isComped, hasStripePlan, isExtraBrand, EXTRA_BRAND_COUPON, EXTRA_BRAND_PERCENT } from "@/lib/billing"
 import { storeMerchant } from "@/lib/connector/store-billing"
@@ -10,7 +10,7 @@ import { MARKET_CURRENCY, MARKET_COOKIE, isMarketKey } from "@/content/markets/p
 import type Stripe from "stripe"
 import { realEmail } from "@/lib/sites"
 import { GROWTH_ON_SALE } from "@/lib/growth"
-import { PLAN_PRICES, EXTRA_AD_ACCOUNT_PRICE } from "@/lib/constants"
+import { PLAN_PRICES } from "@/lib/constants"
 import { requireCan } from "@/lib/team/actor"
 import { SELL_PLANS, onboardingPath, parsePlanKey, type SellPlan } from "@/lib/plan-intent"
 import { rememberIntent } from "@/lib/plan-intent-store"
@@ -18,47 +18,13 @@ import { joinGrowthWaitlist } from "@/lib/growth-waitlist"
 import { sendPlanWelcome } from "@/lib/welcome"
 
 
-// Never charge a price that doesn't match what the site shows (plans changed 2026-11-26; an old
-// $399 Pro price left in env must not be sold as the $599 plan). Checks the USD amount and
-// interval of the price id against PLAN_PRICES (monthly, or the yearly `annualTotal`) once per process.
-const verified = new Map<string, boolean>()
-async function verifiedPrice(plan: SellPlan, annual: boolean): Promise<string | null> {
-  const id = STRIPE_PRICE_IDS[plan][annual ? "annual" : "monthly"]
-  if (!id) return null
-  if (!verified.has(id)) {
-    try {
-      const p = await stripe.prices.retrieve(id)
-      const want = (annual ? PLAN_PRICES[plan].annualTotal : PLAN_PRICES[plan].monthly) * 100
-      const ok = p.active && p.currency === "usd" && p.unit_amount === want && p.recurring?.interval === (annual ? "year" : "month")
-      if (!ok) console.error("[checkout] price does not match the site", plan, annual ? "annual" : "monthly", id, p.unit_amount, p.recurring?.interval)
-      verified.set(id, ok)
-    } catch (e) {
-      console.error("[checkout] price lookup", id, e instanceof Error ? e.message : e)
-      return null
-    }
-  }
-  return verified.get(id) ? id : null
-}
+// Never charge a price that doesn't match what the site shows (prices changed 2026-12-24; an old
+// $299 price left in env must not be sold as the $29 plan). lib/stripe.ts verifiedPlanPrice checks the
+// USD amount and interval of the price id against PLAN_PRICES (monthly, or the yearly `annualTotal`), and
+// falls back to the price carrying the plan's lookup key when the env id is missing or still the old one.
+const verifiedPrice = verifiedPlanPrice
 
-// The Growth add-on "Extra ad account" ($200/mo or $2,040/yr), checked the same way.
-async function verifiedAddonPrice(annual: boolean): Promise<string | null> {
-  const id = EXTRA_AD_ACCOUNT_PRICE_IDS[annual ? "annual" : "monthly"]
-  if (!id) return null
-  if (!verified.has(id)) {
-    try {
-      const p = await stripe.prices.retrieve(id)
-      const want = (annual ? EXTRA_AD_ACCOUNT_PRICE.annualTotal : EXTRA_AD_ACCOUNT_PRICE.monthly) * 100
-      const ok = p.active && p.currency === "usd" && p.unit_amount === want && p.recurring?.interval === (annual ? "year" : "month") && isAdAccountAddon(p)
-      if (!ok) console.error("[checkout] add-on price does not match the site", annual ? "annual" : "monthly", id, p.unit_amount, p.recurring?.interval)
-      verified.set(id, ok)
-    } catch (e) {
-      console.error("[checkout] add-on price lookup", id, e instanceof Error ? e.message : e)
-      return null
-    }
-  }
-  return verified.get(id) ? id : null
-}
-
+// The Growth add-on "Extra ad account" ($49/mo or $490/yr), checked the same way.
 /** Extra ad accounts asked for (Growth only): a whole number 0..MAX_EXTRA_AD_ACCOUNTS. */
 const MAX_EXTRA_AD_ACCOUNTS = 20
 function parseExtra(v: unknown): number | null {

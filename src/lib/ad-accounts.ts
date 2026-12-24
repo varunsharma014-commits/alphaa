@@ -1,7 +1,7 @@
 // How many ad accounts a brand may run ads in: a TOTAL across Google and Meta (Varun, 2026-11-27:
-// "1 ad account means 1 ad account. Google + Meta = 2 ad accounts."). Growth includes 1; each
-// "Extra ad account" add-on on the subscription adds 1 more, on either platform ($200/mo or
-// $170/mo billed yearly; EXTRA_AD_ACCOUNT_PRICE). So a Growth brand using a Google Ads account
+// "1 ad account means 1 ad account. Google + Meta = 2 ad accounts."). Growth includes 2; each
+// "Extra ad account" add-on on the subscription adds 1 more, on either platform ($49/mo or
+// $41/mo billed yearly; EXTRA_AD_ACCOUNT_PRICE). So a Growth brand using a Google Ads account
 // needs 1 add-on to also connect a Meta ad account, and vice versa.
 //
 // An account is "in use" when it is the one picked for the brand or still has a campaign of ours

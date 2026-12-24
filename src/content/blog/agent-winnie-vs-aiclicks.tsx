@@ -7,7 +7,7 @@ export const meta: PostMeta = {
   description:
     "Agent Winnie vs AIclicks compared from each company's own pages: prices, AI models, prompts, how content ships, and which fits a marketing team or a local owner.",
   subtitle:
-    "AIclicks is a $59-a-month AI visibility tracker with an agent and article credits for marketing teams that pick their own AI models, while Agent Winnie is a $299-a-month agent that checks four assistants weekly and runs AI search for one local business, with Google posts and review replies on Pro.",
+    "AIclicks is a $59-a-month AI visibility tracker with an agent and article credits for marketing teams that pick their own AI models, while Agent Winnie is a free-to-start agent that checks four assistants weekly and runs AI search for one local business, with Google posts and review replies on Pro.",
   date: "2026-11-23",
   updated: "2026-11-23",
   readMins: 7,
@@ -18,7 +18,7 @@ export const meta: PostMeta = {
     "AIclicks lists Starter at $59 a month, Pro at $189 and Business at $499, with a 3-day free trial, as of November 2026.",
     "AIclicks lets you choose 3, 4 or 6 AI models by plan from a list that includes ChatGPT, Gemini, Claude, Perplexity and Google AI Overviews.",
     "AIclicks checks tracked prompts daily: 30 on Starter, 150 on Pro and 300 on Business.",
-    "Agent Winnie costs $299, $599 or $999 a month and checks ChatGPT, Gemini, Claude and Perplexity weekly for one business.",
+    "Agent Winnie has a Free plan and three paid plans, listed on the pricing page and checks ChatGPT, Gemini, Claude and Perplexity weekly for one business.",
     "AIclicks suits marketing teams and agencies; Agent Winnie suits local owners who want fixes, Google posts and review replies approved in one place.",
   ],
   sources: [
@@ -53,8 +53,7 @@ export function Body() {
       <p>
         <strong>Short answer:</strong> Agent Winnie vs AIclicks comes down to who does the work. AIclicks is a daily AI
         visibility tracker with an agent and article credits, from $59 a month, built for marketing teams that choose
-        their own models. Agent Winnie checks four assistants weekly for one local business and drafts site fixes for approval
-        from $299, with Google posts and review replies on Pro.
+        their own models. Agent Winnie checks four assistants weekly for one local business and drafts site fixes for approval, with a free plan to start. It also writes Google posts and replies to reviews.
       </p>
 
       <p>
@@ -117,12 +116,12 @@ export function Body() {
             <tr>
               <td>Entry price</td>
               <td>Starter $59/mo; yearly billing listed as up to 29% off</td>
-              <td>Starter $299/mo, month to month</td>
+              <td>Starter, month to month</td>
             </tr>
             <tr>
               <td>Higher plans</td>
               <td>Pro $189/mo, Business $499/mo, Enterprise custom</td>
-              <td>Pro $599/mo, Growth $999/mo (early access)</td>
+              <td>Pro and Growth (early access), month to month</td>
             </tr>
             <tr>
               <td>AI models</td>
@@ -166,8 +165,7 @@ export function Body() {
 
       <h2>How much does AIclicks cost compared with Agent Winnie?</h2>
       <p>
-        AIclicks is cheaper at the entry level, $59 a month against Agent Winnie&apos;s $299, and AIclicks Business costs
-        $499, against $599 for Agent Winnie Pro. What each price includes is what separates them.
+        AIclicks Starter is $59 a month and AIclicks Business costs $499; Agent Winnie lists its plans, with a free plan to start, on the <Link href="/pricing">pricing page</Link>. What each price includes is what separates them.
       </p>
       <p>
         AIclicks&apos; pricing page lists Starter at $59 a month for one website, 30 tracked prompts, three AI models of
@@ -178,10 +176,8 @@ export function Body() {
         with a 3-day trial, and the page says you pay nothing if you cancel before day three.
       </p>
       <p>
-        Agent Winnie Starter is $299 a month for one location: weekly checks on four assistants, website fixes and
-        AI-optimized blog posts. Pro at $599 adds social media posts, Google Business Profile posts, review replies,
-        email and lead tracking, more blog posts, up to three locations and competitor benchmarking. Growth at $999, in
-        early access, adds Google and Meta ads for one ad account when ads open. The full list is on the <Link href="/pricing">pricing page</Link>,
+        Agent Winnie Starter covers one location: weekly checks on four assistants, website fixes and
+        AI-optimized blog posts. Starter also writes a social post and a Google post a week and replies to your reviews. Pro does more of each and adds email and lead tracking, more blog posts, up to three locations and competitor benchmarking. Growth, in early access, adds Google and Meta ads for two ad accounts when ads open. The full list is on the <Link href="/pricing">pricing page</Link>,
         and our guide to <Link href="/blog/how-much-does-aeo-cost">how much AEO costs</Link> sets both against agency
         retainers.
       </p>

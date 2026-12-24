@@ -4,7 +4,7 @@ import { auth, resolveActive } from "@/lib/auth"
 import { membershipsFor } from "@/lib/team/store"
 import { redirect } from "next/navigation"
 import { db } from "@/lib/db"
-import { hasPaidPlan, isAdmin, isComped, isPausedPlan, storeBilled } from "@/lib/billing"
+import { hasPaidPlan, isAdmin, isComped, isFreePlan, isPausedPlan, storeBilled } from "@/lib/billing"
 import { syncStorePlan } from "@/lib/connector/store-billing"
 import { PurchaseTracker } from "@/components/common/PurchaseTracker"
 import { untrackedPurchase } from "@/lib/plan-activation"
@@ -52,7 +52,7 @@ export default async function DashboardLayout({ children }: { children: React.Re
 
   // A team member whose own login has no finished, paid brand (new device, or removed from the
   // brand they had open) lands on a brand they work on instead of their own empty setup.
-  const ownUnready = role === "owner" && (!user.onboardingCompleted || (!hasPaidPlan(user) && !isPausedPlan(user) && !isComped(user.email)))
+  const ownUnready = role === "owner" && (!user.onboardingCompleted || (!hasPaidPlan(user) && !isPausedPlan(user) && !isFreePlan(user) && !isComped(user.email)))
   if (ownUnready && active) {
     const shared = await membershipsFor(active.realClerkId).catch(() => [])
     if (shared[0]) redirect(`/api/team/open?id=${encodeURIComponent(shared[0].id)}`)
@@ -67,7 +67,8 @@ export default async function DashboardLayout({ children }: { children: React.Re
   // alone isn't trusted: the column's DB default is "trialing".
   // Founder account bypasses so the owner can always dogfood.
   // A paused plan (lib/retention) keeps the app open: the data is there, the work waits.
-  if (!hasPaidPlan(user) && !isPausedPlan(user) && !isComped(user.email)) {
+  // The free plan (owner decision 2026-12-24) is open too: no card, Free limits (lib/plan-limits.ts).
+  if (!hasPaidPlan(user) && !isPausedPlan(user) && !isFreePlan(user) && !isComped(user.email)) {
     redirect("/onboarding")
   }
 

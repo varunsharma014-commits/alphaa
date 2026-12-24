@@ -69,7 +69,7 @@ export default function PaymentFailureEmail({
 PaymentFailureEmail.PreviewProps = {
   firstName: "Sarah",
   businessName: "Bright Smile Dental",
-  amount: "$299.00",
+  amount: "$29.00",
   retryDate: "May 27, 2026",
   updateUrl: "https://agentwinnie.ai/briefing/billing",
 } satisfies PaymentFailureEmailProps

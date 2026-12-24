@@ -43,6 +43,8 @@ export type QuestionScan = {
   overviews?: OverviewScan
 }
 
+import { promiseFor } from "@/lib/plan-limits"
+
 const SONNET = "claude-sonnet-4-6"
 const HAIKU = "claude-haiku-4-5"
 const text = (r: { content: { type: string; text?: string }[] }) => r.content.find((c) => c.type === "text")?.text?.trim() ?? ""
@@ -54,7 +56,7 @@ export function nameOf(user: { businessName: string | null; websiteUrl: string |
   return host ? host.charAt(0).toUpperCase() + host.slice(1) : null
 }
 
-export const questionLimit = (plan: string) => (/pro|full|growth/i.test(plan) ? 20 : 10)
+export const questionLimit = (plan: string) => promiseFor(plan).questions // lib/plan-limits.ts
 
 /** The questions we track: the owner's own list, else written once from the business profile. */
 export async function trackedQuestions(userId: string): Promise<string[]> {

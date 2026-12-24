@@ -2,7 +2,7 @@ import { NextRequest, NextResponse } from "next/server"
 import { db } from "@/lib/db"
 import { logActivity } from "@/lib/activity"
 import { sendConnectGoogleNudgeEmail, sendWeekOneRecapEmail } from "@/lib/email"
-import { isComped, hasPro } from "@/lib/billing"
+import { isComped, hasMarketing } from "@/lib/billing"
 import { lifecycleEligible, searchReminderDue } from "@/lib/plan-activation-rules"
 import { BASELINE } from "@/lib/proof/baseline"
 import { canEmail, EmailSkipped } from "@/lib/email-gate"
@@ -12,12 +12,12 @@ import { canEmail, EmailSkipped } from "@/lib/email-gate"
 // Four sends, all deduped via the MockActivity ledger (type "email_sent",
 // metadata.emailKey identifies which email):
 // Only for accounts with a live plan or comped access (lifecycleEligible): never an unpaid signup.
-//   connect-nudge-1  Pro and up, Google listing not connected, signed up 1-3 days ago
+//   connect-nudge-1  any paid plan, Google listing not connected, signed up 1-3 days ago
 //   connect-nudge-2  still not connected at 4-6 days, AND Google posts I wrote are waiting for it
 //   week-one-recap   every eligible account, signed up 7-10 days ago (real activity recap)
-//   connect-search-console  Starter only, ONCE, 3-5 days after paying, Search Console not connected
-// Starter is AI search only and works without Google, so that one gentle, payoff-led email is the
-// only connect reminder it ever gets (owner decision 2026-12-01); it never gets the listing ones.
+//   connect-search-console  now only a paid plan with no Google posts (none since 2026-12-24), ONCE, 3-5 days after paying, Search Console not connected
+// Since 2026-12-24 every paid plan writes Google posts and review replies, so every paid plan gets the listing
+// reminders and the Search Console email is no longer sent on its own.
 // Every one carries the postal address and a signed unsubscribe link (lib/email.ts legalFor);
 // someone who unsubscribed gets none of them.
 //
@@ -92,15 +92,15 @@ export async function GET(request: NextRequest) {
         continue
       }
       const ageDays = (now - user.createdAt.getTime()) / DAY
-      // The Google listing (posts + review replies) is part of Pro and up. Nothing else waits on Google.
+      // The Google listing (posts + review replies) is part of every paid plan (2026-12-24). Nothing else waits on Google.
       const listingOn = Boolean(user.integration?.gmbLocationId)
-      const needsListing = hasPro(user) && !listingOn
+      const needsListing = hasMarketing(user) && !listingOn
 
       // Pick at most one email for this user today.
       let emailKey: EmailKey | null = null
       if (needsListing && ageDays >= 1 && ageDays < 3) emailKey = "connect-nudge-1"
       else if (needsListing && ageDays >= 4 && ageDays < 6) emailKey = "connect-nudge-2"
-      else if (searchReminderDue({ pro: hasPro(user), searchConnected: Boolean(user.integration?.gscSiteUrl), paidAt: paidAt.get(user.id) ?? user.createdAt, now })) emailKey = "connect-search-console"
+      else if (searchReminderDue({ pro: hasMarketing(user), searchConnected: Boolean(user.integration?.gscSiteUrl), paidAt: paidAt.get(user.id) ?? user.createdAt, now })) emailKey = "connect-search-console"
       else if (ageDays >= 7 && ageDays < 10) emailKey = "week-one-recap"
 
       if (!emailKey || alreadySent.has(`${user.id}:${emailKey}`) || recentlyEmailed.has(user.id)) {
@@ -148,7 +148,7 @@ export async function GET(request: NextRequest) {
           contentGapRuns: countOf("content_gaps"),
           newReviewAlerts: countOf("reviews"),
           // Google posts are Pro and up, and only with the listing connected.
-          gbpConnected: hasPro(user) && listingOn,
+          gbpConnected: hasMarketing(user) && listingOn,
           // Everyone here has a live plan or comped access, so the Monday report is on.
           weeklyReportOn: true,
         }, { userId: user.id })

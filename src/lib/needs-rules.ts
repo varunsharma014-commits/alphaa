@@ -243,7 +243,7 @@ export function pickNextStep(cands: StepCand[], skipped: Iterable<string> = []):
 export type AdsChoice = "meta" | "google" | "both"
 export const ADS_CHOICES: AdsChoice[] = ["meta", "google", "both"]
 export const isAdsChoice = (v: unknown): v is AdsChoice => typeof v === "string" && (ADS_CHOICES as string[]).includes(v)
-export const EXTRA_AD_ACCOUNT_COPY = "+$200/month per additional ad account (Google or Meta)"
+export const EXTRA_AD_ACCOUNT_COPY = "+$49/month per additional ad account (Google or Meta)"
 
 export type AdsView = {
   /** Nothing chosen and nothing connected: ask "Where should I run your ads?". */

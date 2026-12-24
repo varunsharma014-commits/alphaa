@@ -3,7 +3,7 @@
 import type { User } from "@prisma/client"
 import { db } from "@/lib/db"
 import { getAgentSettings } from "@/lib/agent/settings"
-import { hasGrowth, hasPro, isComped } from "@/lib/billing"
+import { hasGrowth, hasMarketing, hasPro, isComped } from "@/lib/billing"
 import { listAccounts, listPosts } from "@/lib/social/store"
 import { listIntegrations } from "@/lib/email-integrations/store"
 import { getAccess } from "@/lib/metaads/store"
@@ -22,6 +22,8 @@ export type ShellData = {
   businessName: string
   firstName: string | null
   pro: boolean
+  /** Any paid plan or a comped account: social posts, Google posts and review replies (lib/billing.ts hasMarketing). */
+  marketing: boolean
   /** Pro plan or higher by plan name (auto-publishing Google + website posts). */
   planPro: boolean
   growth: boolean
@@ -45,13 +47,14 @@ export type ShellData = {
 
 export async function getShellData(user: User, viewer?: { role: Role; name: string | null; email: string | null }): Promise<ShellData> {
   const pro = hasPro(user)
+  const marketing = hasMarketing(user)
   const growth = hasGrowth(user)
   const week = new Date(Date.now() + 7 * 86_400_000)
   const [s, integ, accounts, posts, gbpSoon, emailTools, meta, gacc, done] = await Promise.all([
     getAgentSettings(user.id),
     db.integration.findUnique({ where: { userId: user.id }, select: { gmbLocationId: true, gaPropertyId: true, gscSiteUrl: true } }),
-    pro ? listAccounts(user.id).catch(() => []) : Promise.resolve([]),
-    pro ? listPosts(user.id, 30).catch(() => []) : Promise.resolve([]),
+    marketing ? listAccounts(user.id).catch(() => []) : Promise.resolve([]),
+    marketing ? listPosts(user.id, 30).catch(() => []) : Promise.resolve([]),
     db.gbpPost.count({ where: { userId: user.id, status: "scheduled", scheduledFor: { gte: new Date(), lte: week } } }),
     pro ? listIntegrations(user.id).catch(() => []) : Promise.resolve([]),
     growth ? getAccess(user.id).catch(() => null) : Promise.resolve(null),
@@ -79,6 +82,7 @@ export async function getShellData(user: User, viewer?: { role: Role; name: stri
     // A team member is greeted by their own name, never the owner's.
     firstName: viewer && viewer.role !== "owner" ? viewer.name?.trim().split(/\s+/)[0] || null : user.fullName?.trim().split(/\s+/)[0] || null,
     pro,
+    marketing,
     comped: isComped(user.email),
     planPro: PRO_RE.test(user.plan),
     growth,

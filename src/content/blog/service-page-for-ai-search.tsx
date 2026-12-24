@@ -284,7 +284,7 @@ export function Body() {
       <p>
         Agent Winnie can take this on for you. It asks ChatGPT, Gemini, Claude and Perplexity weekly, runs a 23-point check of
         what they can read on your site, and drafts page fixes for you to approve before they publish to WordPress,
-        Shopify or Webflow, from <Link href="/pricing">$299 a month</Link>.
+        Shopify or Webflow, with a free plan to start (<Link href="/pricing">see current pricing</Link>).
       </p>
 
       <h2>What else do people ask about service pages and AI search?</h2>

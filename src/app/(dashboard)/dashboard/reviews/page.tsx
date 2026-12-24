@@ -4,7 +4,7 @@ import { ratingPart } from "@/lib/proof/measure"
 import { auth } from "@/lib/auth"
 import { redirect } from "next/navigation"
 import { db } from "@/lib/db"
-import { hasPro } from "@/lib/billing"
+import { hasMarketing } from "@/lib/billing"
 import { pageTitle } from "@/lib/page-title"
 import { savedReviewDraft } from "@/lib/approvals"
 import { ReviewsView } from "@/components/workspace/ReviewsView"
@@ -24,7 +24,7 @@ export default async function ReviewsPage() {
   if (!user) redirect("/login")
 
   const connected = !!(user.integration?.gmbAccountId && user.integration?.gmbLocationId)
-  const canReply = hasPro(user)
+  const canReply = hasMarketing(user)
   // The replies I already wrote overnight (review-drafts cron), shown inline so posting is one tap.
   const drafts = new Map<string, string | null>()
   // The listing can be disconnected while its reviews are still here: the replies can still be

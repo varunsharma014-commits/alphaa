@@ -1,5 +1,7 @@
 # Shopify App Store: ready to resubmit (on standby by owner, 12-15)
 
+> **Price change proposed 2026-12-24, not live yet.** The prices below ($299 / $599 / $999, yearly $3,050 / $6,110 / $10,190) are what this listing was submitted with. New prices are Starter $29, Pro $79, Growth $199 (yearly $290 / $790 / $1,990, two months free) plus a Free plan. Update the listing only in the order in `docs/pricing-dec24-rollout.md`.
+
 Status 2026-12-22: paused 11-30 to 12-15 (rule 1.2.2, ref 138418), not resubmitted.
 Console: Shopify Dev Dashboard, org 129714822, app 429151420417, handle `alphaa-ai-agent` (internal, keep). Login: see the private account ownership map (confirm at sign-in).
 Legal entity: 9629033 Canada Inc.

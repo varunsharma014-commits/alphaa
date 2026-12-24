@@ -7,7 +7,7 @@ export const meta: PostMeta = {
   description:
     "Agent Winnie vs Profound compared from each company's own pages: published prices, engines covered, who does the work, and which one fits a small business or brand.",
   subtitle:
-    "Profound is an enterprise AI-search marketing platform with custom pricing and up to nine engines, while Agent Winnie is a $299-a-month agent that writes and publishes fixes for one business.",
+    "Profound is an enterprise AI-search marketing platform with custom pricing and up to nine engines, while Agent Winnie is a free-to-start agent that writes and publishes fixes for one business.",
   date: "2026-10-23",
   updated: "2026-11-18",
   readMins: 6,
@@ -18,7 +18,7 @@ export const meta: PostMeta = {
     "Profound lists a free trial and custom-priced Enterprise plans, with no monthly price on its pricing page as of October 2026.",
     "Profound's Enterprise plan tracks up to nine AI surfaces; its free trial covers ChatGPT, Gemini and Google AI Overviews.",
     "Profound's Agents can draft content and publish it to a CMS, and its docs say Agents are available on all plans.",
-    "Agent Winnie costs $299, $599 or $999 a month and asks ChatGPT, Gemini, Claude and Perplexity about one business every week.",
+    "Agent Winnie has a Free plan and three paid plans, listed on the pricing page and asks ChatGPT, Gemini, Claude and Perplexity about one business every week.",
     "Choose Profound for a brand marketing team with budget; choose Agent Winnie for an owner who wants fixes drafted for approval.",
   ],
   sources: [
@@ -37,8 +37,7 @@ export function Body() {
       <p>
         <strong>Short answer:</strong> Agent Winnie vs Profound comes down to who the buyer is. Profound is an AI-search
         marketing platform for brand and enterprise teams, sold through a free trial and custom quotes. Agent Winnie is an AI
-        agent for one business that checks four assistants weekly and drafts fixes for the owner to approve, from $299 a
-        month.
+        agent for one business that checks four assistants weekly and drafts fixes for the owner to approve, with a free plan to start (<Link href="/pricing">see current pricing</Link>).
       </p>
 
       <p>
@@ -83,7 +82,7 @@ export function Body() {
             <tr>
               <td>Published price</td>
               <td>Free trial; Enterprise is custom (no monthly price listed)</td>
-              <td>$299, $599 or $999 a month, month to month</td>
+              <td>Free plan and three paid plans, month to month</td>
             </tr>
             <tr>
               <td>Free option</td>
@@ -144,7 +143,7 @@ export function Body() {
         not, so we are not repeating them; ask Profound for a quote if price decides it.
       </p>
       <p>
-        Agent Winnie costs $299 (Starter), $599 (Pro) or $999 (Growth, early access) a month, month to month with no contract. There
+        Agent Winnie has a Free plan and Starter, Pro and Growth (early access) paid plans, listed on the pricing page, month to month with no contract. There
         is no free trial; instead, the <Link href="/start">free 60-second AI check</Link> shows what the four
         assistants say about your business today. Full plan details are on the <Link href="/pricing">pricing page</Link>.
       </p>

@@ -267,7 +267,7 @@ export function Body() {
         to reviews.
       </p>
       <p>
-        Plans start at $299 a month, month to month, and approved changes publish to WordPress, Shopify or Webflow
+        Plans are on the <Link href="/pricing">pricing page</Link>, with a free plan to start, month to month, and approved changes publish to WordPress, Shopify or Webflow
         through <Link href="/integrations">Agent Winnie&apos;s integrations</Link>, or go to your web person as written
         changes. Agent Winnie cannot make an assistant recommend you, and nobody honest can promise that, but it shows where
         your public information is missing or inconsistent. Start with the{" "}

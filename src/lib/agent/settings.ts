@@ -1,3 +1,4 @@
+import { promiseFor } from "@/lib/plan-limits"
 import { db } from "@/lib/db"
 
 // Per-user agent settings, kept as JSON on a single MockActivity row
@@ -40,6 +41,8 @@ export type AgentSettings = {
   tagSeen?: { at: string; host: string | null }
   /** Last "Check it's installed": was the script in the homepage HTML. */
   tagCheck?: { at: string; inHtml: boolean; reachable: boolean }
+  /** Free plan: what this month's one finished piece is (default blog). Chosen on the Reports page (api/plan/free-piece). */
+  freePiece?: "blog" | "social"
   /** Pro: publish blog posts without asking (only drafts with no [placeholders]). */
   autoPublishPosts?: boolean
   /** What one new customer is worth: my estimate until the owner edits it (lib/customer-value.ts). */
@@ -155,4 +158,4 @@ export async function saveAgentSettings(userId: string, patch: Partial<AgentSett
 }
 
 /** Pro and Growth cover 3 locations in total (the main business + 2). */
-export const maxExtraLocations = (plan: string) => (/pro|full|growth/i.test(plan) ? 2 : 0)
+export const maxExtraLocations = (plan: string) => promiseFor(plan).locations - 1 // lib/plan-limits.ts

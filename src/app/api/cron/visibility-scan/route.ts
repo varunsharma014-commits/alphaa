@@ -51,6 +51,8 @@ async function scanAll(): Promise<NextResponse> {
         { subscriptionStatus: { in: ["active", "trialing"] }, stripeSubscriptionId: { not: null } },
         ...compedEmailWhere(),
         { createdAt: { gte: fourteenDaysAgo } },
+        // The free plan's weekly check (lib/plan-limits.ts): same scan, held to the free caps.
+        { plan: "free", stripeSubscriptionId: null },
       ],
     },
     select: { id: true },

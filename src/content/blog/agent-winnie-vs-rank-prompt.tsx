@@ -7,7 +7,7 @@ export const meta: PostMeta = {
   description:
     "Agent Winnie vs Rank Prompt compared from each company's own pages: prices, credits, AI engines, publishing and which one fits an agency or a local business owner.",
   subtitle:
-    "Rank Prompt is a credit-based AI visibility and content platform from $49 a month that tracks nine AI engines for marketers and agencies, while Agent Winnie is a $299-a-month agent that checks four assistants weekly and runs AI search for one local business, with Google posts and review replies on Pro.",
+    "Rank Prompt is a credit-based AI visibility and content platform from $49 a month that tracks nine AI engines for marketers and agencies, while Agent Winnie is a free-to-start agent that checks four assistants weekly and runs AI search for one local business, with Google posts and review replies on Pro.",
   date: "2026-11-24",
   updated: "2026-11-24",
   readMins: 8,
@@ -18,7 +18,7 @@ export const meta: PostMeta = {
     "Rank Prompt lists Starter at $49 a month, Pro at $89, Agency at $149 and Agency Plus at $299, as of November 2026.",
     "Rank Prompt runs on monthly credits: one credit per prompt for every three AI platforms you pick, and five with all nine.",
     "Rank Prompt offers a free plan with 10 credits, enough for one full report, plus a 7-day trial on paid plans.",
-    "Agent Winnie costs $299, $599 or $999 a month and checks ChatGPT, Gemini, Claude and Perplexity weekly for one business.",
+    "Agent Winnie has a Free plan and three paid plans, listed on the pricing page and checks ChatGPT, Gemini, Claude and Perplexity weekly for one business.",
     "Rank Prompt suits marketers and agencies running many brands; Agent Winnie suits local owners who want fixes, Google posts and review replies approved in one place.",
   ],
   sources: [
@@ -53,8 +53,7 @@ export function Body() {
       <p>
         <strong>Short answer:</strong> Agent Winnie vs Rank Prompt is a choice between a platform and an agent. Rank Prompt is
         a credit-based AI visibility and content platform from $49 a month that tracks nine AI engines for marketers
-        and agencies. Agent Winnie checks four assistants weekly for one local business and drafts site fixes for approval
-        from $299, with Google posts and review replies on Pro.
+        and agencies. Agent Winnie checks four assistants weekly for one local business and drafts site fixes for approval, with a free plan to start. It also writes Google posts and replies to reviews.
       </p>
 
       <p>
@@ -117,12 +116,12 @@ export function Body() {
             <tr>
               <td>Entry price</td>
               <td>Starter $49/mo, or $39/mo billed annually ($470/yr)</td>
-              <td>Starter $299/mo, month to month</td>
+              <td>Starter, month to month</td>
             </tr>
             <tr>
               <td>Higher plans</td>
               <td>Pro $89, Agency $149, Agency Plus $299, Enterprise custom</td>
-              <td>Pro $599/mo, Growth $999/mo (early access)</td>
+              <td>Pro and Growth (early access), month to month</td>
             </tr>
             <tr>
               <td>How usage is measured</td>
@@ -169,7 +168,7 @@ export function Body() {
 
       <h2>How much does Rank Prompt cost compared with Agent Winnie?</h2>
       <p>
-        Rank Prompt is cheaper to start, $49 a month against Agent Winnie&apos;s $299, but its plans are priced in credits, so
+        Rank Prompt starts at $49 a month, Agent Winnie has a free plan to start, and its plans are priced in credits, so
         the real cost depends on how many prompts, engines and articles you run. Agent Winnie&apos;s plans have fixed
         contents and no credit meter.
       </p>
@@ -187,10 +186,8 @@ export function Body() {
         heavy-tracking team will compare Pro or Agency, not Starter. The page includes a calculator for this.
       </p>
       <p>
-        Agent Winnie Starter is $299 a month for one location: weekly checks on four assistants, website fixes and four
-        AI-optimized blog posts a month. Pro at $599 adds social media posts, Google Business Profile posts, review
-        replies, email and lead tracking, more blog posts, up to three locations and competitor benchmarking. Growth at
-        $999, in early access, adds Google and Meta ads for one ad account when ads open. The full list is on the <Link href="/pricing">pricing page</Link>
+        Agent Winnie Starter covers one location: weekly checks on four assistants, website fixes and four
+        AI-optimized blog posts a month. Starter also writes a social post and a Google post a week and replies to your reviews. Pro does more of each and adds email and lead tracking, more blog posts, up to three locations and competitor benchmarking. Growth, in early access, adds Google and Meta ads for two ad accounts when ads open. The full list is on the <Link href="/pricing">pricing page</Link>
         , and our guide to <Link href="/blog/how-much-does-aeo-cost">how much AEO costs</Link> sets both against agency
         retainers.
       </p>

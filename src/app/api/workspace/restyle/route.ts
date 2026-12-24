@@ -8,7 +8,7 @@ import { apiError } from "@/lib/api-error"
 import { NextResponse } from "next/server"
 import { z } from "zod"
 import { currentUser } from "@/lib/connector/user"
-import { hasPro } from "@/lib/billing"
+import { hasMarketing } from "@/lib/billing"
 import { getPost, savePost } from "@/lib/social/store"
 import { postImageFor } from "@/lib/post-images"
 
@@ -19,7 +19,7 @@ const gone = () => NextResponse.json({ error: "It already went out, so its pictu
 export async function POST(req: Request) {
   const user = await currentUser()
   if (!user) return apiError("signed_out")
-  if (!hasPro(user)) return NextResponse.json({ error: "Social media comes with the Pro plan." }, { status: 403 })
+  if (!hasMarketing(user)) return NextResponse.json({ error: "Social media comes with a paid plan." }, { status: 403 })
   let input: z.infer<typeof body>
   try { input = body.parse(await req.json()) } catch { return NextResponse.json({ error: "That doesn’t look right." }, { status: 400 }) }
   const p = await getPost(user.id, input.id)

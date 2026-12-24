@@ -14,7 +14,7 @@
 import { db } from "@/lib/db"
 import { agent, type Block, type Chip, type Message } from "@/lib/agent/types"
 import { getAgentSettings, saveAgentSettings, type AgentSettings } from "@/lib/agent/settings"
-import { hasGrowth, hasPro } from "@/lib/billing"
+import { hasGrowth, hasMarketing, hasPro } from "@/lib/billing"
 import { listAccounts } from "@/lib/social/store"
 import { PROVIDERS, providerConfigured } from "@/lib/social/types"
 import { latestPayoffs, payoffBlocks, promise, type Payoff, type PayoffKey } from "@/lib/agent/payoff"
@@ -51,10 +51,10 @@ export const tierOf = (user: { plan: string; email?: string | null }): PlanTier 
 export const isLocal = (user: { city?: string | null }) => !!user.city?.trim()
 
 async function steps(user: User, s: AgentSettings): Promise<Step[]> {
-  const pro = hasPro(user), growth = hasGrowth(user)
+  const pro = hasPro(user), growth = hasGrowth(user), marketing = hasMarketing(user)
   const [integ, accounts, emails, ads] = await Promise.all([
     db.integration.findUnique({ where: { userId: user.id }, select: { gmbLocationId: true, gscSiteUrl: true } }),
-    pro ? listAccounts(user.id).catch(() => []) : Promise.resolve([]),
+    marketing ? listAccounts(user.id).catch(() => []) : Promise.resolve([]),
     pro ? import("@/lib/email-integrations/store").then((m) => m.listIntegrations(user.id)).catch(() => []) : Promise.resolve([]),
     growth ? adsConnected(user.id) : Promise.resolve(false),
   ])
@@ -68,7 +68,7 @@ async function steps(user: User, s: AgentSettings): Promise<Step[]> {
     integ?.gmbLocationId ? "" : promise(user, "google"),
     integ?.gscSiteUrl ? "" : promise(user, "gsc"),
     site ? "" : promise(user, "site"),
-    pro && anyApp && !accounts.length ? promise(user, "social") : "",
+    marketing && anyApp && !accounts.length ? promise(user, "social") : "",
     pro && !emails.length ? promise(user, "email") : "",
   ])
 
@@ -94,7 +94,7 @@ async function steps(user: User, s: AgentSettings): Promise<Step[]> {
     google: {
       key: "google",
       name: "Connect your Google listing",
-      why: pro ? "One tap and I’ll reply to your reviews and publish Google posts for you. I ask Google for your listing only." : "One tap and I’ll check what Google shows about you against what the four AIs say. I ask Google for your listing only.",
+      why: marketing ? "One tap and I’ll reply to your reviews and publish Google posts for you. I ask Google for your listing only." : "One tap and I’ll check what Google shows about you against what the four AIs say. I ask Google for your listing only.",
       payoff: pGoogle,
       payoffKey: "google",
       ok: !!integ?.gmbLocationId,

@@ -46,7 +46,6 @@ export type PlansData = {
   growthCta: string
   extraAd: { monthly: number; annual: number }
   extraAdsNow: number
-  discount: number
   asked: PlanKey | null
   compare: CompareRow[]
 }
@@ -143,7 +142,7 @@ export function PlansView({ data }: { data: PlansData }) {
           onChange={(v) => setYearly(v === "y")}
           options={[
             { value: "m", label: "Monthly" },
-            { value: "y", label: <>Yearly<span className="xs-save">Save {data.discount}%</span></> },
+            { value: "y", label: <>Yearly<span className="xs-save">2 months free</span></> },
           ]}
         />
       </div>}
@@ -213,7 +212,7 @@ export function PlansView({ data }: { data: PlansData }) {
       </section>
 
       <p className="xs-foot">
-        {shopifyUrl ? `${store} bills you for your plan on your ${store} invoice. ` : ""}Prices in US dollars. Month to month, or {data.discount}% off billed yearly. Cancel online any time. Questions? Email <a href="mailto:hi@agentwinnie.ai">hi@agentwinnie.ai</a> and a real person replies.
+        {shopifyUrl ? `${store} bills you for your plan on your ${store} invoice. ` : ""}Prices in US dollars. Month to month, or two months free billed yearly. Cancel online any time. Questions? Email <a href="mailto:hi@agentwinnie.ai">hi@agentwinnie.ai</a> and a real person replies.
       </p>
     </div>
   )

@@ -153,7 +153,7 @@
 .hv-switch[aria-checked="true"]::after { transform: translateX(20px); }
 
 /* Pricing */
-.hv-plans { display: grid; grid-template-columns: repeat(3, minmax(0, 1fr)); gap: 16px; margin-top: 44px; text-align: left; }
+.hv-plans { display: grid; grid-template-columns: repeat(4, minmax(0, 1fr)); gap: 16px; margin-top: 44px; text-align: left; }
 .hv-plan { background: var(--hv-card); border: 1px solid var(--hv-line); border-radius: 24px; padding: 28px; display: flex; flex-direction: column; min-width: 0; }
 .hv-plan--hi { border: 2px solid var(--hv-blue); }
 .hv-plan__badge { font-size: 12px; font-weight: 600; color: var(--hv-blue); min-height: 18px; }

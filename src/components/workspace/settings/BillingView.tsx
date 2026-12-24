@@ -126,7 +126,7 @@ export function BillingView({ data }: { data: BillingData }) {
         )}
 
         {adAccounts && (
-          <SettingsSection title="Ad accounts" text={`Growth includes 1 ad account in total, Google or Meta. Running both takes 1 more. Each extra one is $${adAccounts.monthly} a month ($${adAccounts.annual} a month billed yearly).`}>
+          <SettingsSection title="Ad accounts" text={`Growth includes 2 ad accounts in total, Google or Meta (one of each, or two of the same). Each extra one is $${adAccounts.monthly} a month ($${adAccounts.annual} a month billed yearly).`}>
             <UpgradeButton plan="growth" value={adAccounts.plan} addon={{ monthly: adAccounts.monthly }} initialExtra={adAccounts.extra} label="Update ad accounts" />
             <p className="xs-fine">You pay only the difference for the rest of this billing period.</p>
           </SettingsSection>

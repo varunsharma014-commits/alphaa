@@ -38,7 +38,7 @@ export async function generateMetadata({
   // Layout appends " | Agent Winnie"; keep the whole thing inside Google's ~65 chars.
   const long = `AI Marketing for ${displayPlural(v.plural)}: An AI Agent That Runs It`
   const title = long.length + 9 <= 65 ? long : `AI Marketing for ${displayPlural(v.plural)}`
-  const description = clipDescription(`An AI agent that runs your ${v.noun}'s marketing: AI search and blogs from $299/mo; Google posts, reviews, social and email on Pro; ads in early access.`)
+  const description = clipDescription(`An AI agent that runs your ${v.noun}'s marketing: AI search and blogs from $29/mo; Google posts, reviews, social and email on Pro; ads in early access.`)
   return {
     title,
     description,
@@ -108,7 +108,7 @@ export default async function VerticalPage({
             </h1>
             <p className="v3-lede">
               Agent Winnie writes your Google posts and blogs, replies to reviews and gets you found on
-              Google and AI search. You approve with one tap. From $299/mo for AI search, with Google posts and review replies on Pro. No agency retainer.
+              Google and AI search. You approve with one tap. From $29/mo for AI search, with Google posts and review replies on Pro. No agency retainer.
             </p>
             <div id="scan-input" style={{ scrollMarginTop: 112 }}>
               <ScanInputV3 source={`vertical_${v.slug}`} ctaLabel="Get started →" />
@@ -170,7 +170,7 @@ export default async function VerticalPage({
             <div className="is-us">
               <p className="k">Agent Winnie</p>
               <span className="big">${ALPHAA_ANNUAL.toLocaleString()}<small>/yr</small></span>
-              <p className="sub">Starter $299/mo · AI search: weekly AI checks, website fixes and blogs. {GUARANTEE_LINE}</p>
+              <p className="sub">Starter $29/mo · weekly AI checks, website fixes, blogs, a social post and a Google post a week, review replies. {GUARANTEE_LINE}</p>
             </div>
           </div>
           <p className="vt3-keep">

@@ -1,37 +1,43 @@
 // What each plan includes, in owner words. Single list for the pricing page, the homepage, the
 // upgrade screen and anywhere else a plan is described. Plans set 2026-11-26, prices 2026-12-04 (owner decision):
-//   Starter $299 = AI search (AEO) only: getting named by ChatGPT, Gemini, Claude and Perplexity.
-//   Pro     $599 = everything except ads: + social, Google Business Profile posts, review
-//                  replies, customer emails (written by us, sent by their email platform), lead tracking, up to 3 locations.
-//   Growth  $999 = Pro + Google or Meta ads for 1 ad account (+$200/mo per additional ad account, Google or Meta).
+// Prices set 2026-12-24 (owner decision): Free $0, Starter $29, Pro $79, Growth $199 (lib/constants.ts).
+// The counts below must match lib/plan-limits.ts (the one table of limits).
+//   Free    $0   = one weekly check + one finished blog post a month, no card.
+//   Starter $29  = the weekly marketing basics for 1 location: AI search checks, 4 blog posts, 1 social post and
+//                  1 Google post a week, a reply to every Google review, fixes, Monday report (owner, 2026-12-24).
+//   Pro     $79  = more of everything + review requests, customer emails (written by us, sent by their email
+//                  platform), lead tracking, competitor benchmarking, autopilot, up to 3 locations.
+//   Growth  $199 = Pro + Google and Meta ads for 2 ad accounts, up to 5 locations (+$49/mo per additional ad account).
 //                  Early access (no checkout) until Google and Meta approve ads access.
 // Only shipped features go here. Growth lives in lib/growth.ts with its early-access switch.
+import { jobCounts } from "@/lib/plan-jobs"
 export { GROWTH_FEATURES } from "@/lib/growth"
 
+const c = (p: "free" | "starter" | "pro") => { const n = jobCounts(p); return `${n.jobs} jobs I do for you, across ${n.areas} areas` }
+
+export const FREE_FEATURES = [
+  c("free"),
+  "Every week, a check of what ChatGPT, Gemini, Claude and Perplexity say about you",
+  "One finished piece a month, a blog post or a social post, your pick",
+  "A short check of your website each month, with the 3 things to fix first",
+  "No card and no contract",
+  "Upgrade any time. Everything I've made stays",
+]
+
 export const STARTER_FEATURES = [
-  "Weekly checks of what ChatGPT, Gemini, Claude and Perplexity say about you",
-  "10 questions your customers ask, put to AI every week",
-  "Wrong facts AI states about you caught, and corrected once you confirm",
-  "Your name, address and phone checked on the profiles and directories AI reads",
-  "Website fixes so AI can read and name you",
-  "4 blog posts a month that answer what customers ask AI",
-  "The questions AI answers without you, and how to win them",
-  "Monday report by email",
-  "1 business location",
-  "Email support",
+  c("starter"),
+  "Every week: a check of the four assistants, 1 social post and 1 Google post",
+  "4 blog posts a month, and a reply drafted for every Google review",
+  "Wrong facts caught, and fixes for your site",
+  "A Monday report in your inbox",
+  "You approve each one in one tap",
 ]
 
 export const PRO_FEATURES = [
-  "Everything in Starter",
-  "3 branded social posts a week for Facebook, Instagram and LinkedIn, ready to publish in one tap",
-  "2 Google posts a week on your listing",
-  "Replies to your Google reviews, in your voice",
-  "Review requests written for you to send, with your review link and a QR card for your counter",
-  "Customer emails written for you, ready to send in your email platform (Klaviyo, Mailchimp, Brevo…)",
+  c("pro"),
+  "Everything in Starter, with more: 3 social posts and 2 Google posts a week, 8 blog posts a month",
+  "Review requests, customer emails and text messages written for you",
   "See which calls, emails and forms your marketing brought in",
-  "8 blog posts a month and 20 customer questions checked every week",
-  "Competitor benchmarking",
-  "Up to 3 business locations",
-  "Autopilot: posts you choose can publish on their own",
-  "Priority chat support",
+  "Competitor watch, content calendar, your voice, Canva",
+  "Autopilot for what you choose, up to 3 locations, and 3 more people on your team",
 ]

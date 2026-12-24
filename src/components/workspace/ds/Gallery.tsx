@@ -144,7 +144,7 @@ export function DsGallery() {
       <h2 className="xd-gal__h">Controls</h2>
       <Box name="Segmented · FilterPills · LinkTabs · Tabs (?tab= in the URL above)">
         <div className="xd-gal__flex">
-          <Segmented label="Billing period" value={seg} onChange={setSeg} options={[{ value: "m", label: "Monthly" }, { value: "y", label: "Yearly · save 15%" }]} />
+          <Segmented label="Billing period" value={seg} onChange={setSeg} options={[{ value: "m", label: "Monthly" }, { value: "y", label: "Yearly · 2 months free" }]} />
           <Segmented label="Window" size="sm" value={days} onChange={setDays} options={[{ value: "7", label: "7 days" }, { value: "30", label: "30 days" }]} />
         </div>
         <FilterPills label="Channel" value={fp} onChange={setFp} options={[{ value: "all", label: "All", count: 12 }, { value: "ig", label: "Instagram", count: 5, icon: <ChannelMark channel="instagram" size={14} /> }, { value: "fb", label: "Facebook", count: 4, icon: <ChannelMark channel="facebook" size={14} /> }, { value: "li", label: "LinkedIn", count: 3, icon: <ChannelMark channel="linkedin" size={14} /> }]} />
@@ -222,7 +222,7 @@ export function DsGallery() {
       </div>
 
       <h2 className="xd-gal__h">Plans</h2>
-      <div style={{ marginBottom: 14 }}><Segmented label="Billing period" value={seg} onChange={setSeg} options={[{ value: "m", label: "Monthly" }, { value: "y", label: "Yearly · save 15%" }]} /></div>
+      <div style={{ marginBottom: 14 }}><Segmented label="Billing period" value={seg} onChange={setSeg} options={[{ value: "m", label: "Monthly" }, { value: "y", label: "Yearly · 2 months free" }]} /></div>
       <PlanGrid>
         <PlanCard name="Sample A" price={seg === "m" ? "$10" : "$8"} per="/month" text="Sample plan description." features={["Sample feature one", "Sample feature two"]} cta={<Button>Choose Sample A</Button>} current />
         <PlanCard name="Sample B" price={seg === "m" ? "$20" : "$17"} per="/month" was={seg === "y" ? "Sample yearly total" : undefined} recommended includes="Everything in Sample A, plus:" features={["Sample feature three", "Sample feature four", "Sample feature five"]} cta={<Button variant="primary">Choose Sample B</Button>} fine="Sample fine print." />

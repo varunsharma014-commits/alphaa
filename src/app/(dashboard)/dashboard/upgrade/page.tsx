@@ -8,9 +8,10 @@ import { storeMerchant, syncStorePlan } from "@/lib/connector/store-billing"
 import { GROWTH_CTA, GROWTH_ON_SALE } from "@/lib/growth"
 import { onGrowthWaitlist } from "@/lib/growth-waitlist"
 import { realEmail } from "@/lib/sites"
-import { ANNUAL_DISCOUNT_PERCENT, EXTRA_AD_ACCOUNT_PRICE } from "@/lib/constants"
+import { EXTRA_AD_ACCOUNT_PRICE } from "@/lib/constants"
 import { plans as PRICING_PLANS } from "@/app/(marketing)/pricing/pricing-data"
 import { seatCap } from "@/lib/quota-rules"
+import { promiseFor } from "@/lib/plan-limits"
 import { getAgentSettings } from "@/lib/agent/settings"
 import { billingSummary, planKeyOf } from "@/lib/billing-summary"
 import { pageTitle } from "@/lib/page-title"
@@ -55,20 +56,20 @@ export default async function UpgradePage({ searchParams }: { searchParams: Prom
   const seats = (k: PlanKey) => { const n = seatCap(k); return n > 0 ? `${n} people` : false }
   const compare: CompareRow[] = [
     { label: "Weekly AI search checks", sub: "ChatGPT, Gemini, Claude, Perplexity", values: { growth: true, pro: true, starter: true } },
-    { label: "Customer questions put to AI", sub: "Every week", values: { growth: "20", pro: "20", starter: "10" } },
-    { label: "Blog posts a month", values: { growth: "4", pro: "4", starter: "2" } },
+    { label: "Customer questions put to AI", sub: "Every week", values: { growth: String(promiseFor("growth").questions), pro: String(promiseFor("pro").questions), starter: String(promiseFor("starter").questions) } },
+    { label: "Blog posts a month", values: { growth: String(promiseFor("growth").blogsPerMonth), pro: String(promiseFor("pro").blogsPerMonth), starter: String(promiseFor("starter").blogsPerMonth) } },
     { label: "Wrong facts caught and fixed", values: { growth: true, pro: true, starter: true } },
-    { label: "Business locations", values: { growth: "3", pro: "3", starter: "1" } },
-    { label: "Social posts", sub: "Facebook, Instagram, LinkedIn", values: { growth: "3 a week", pro: "3 a week", starter: false } },
-    { label: "Google posts on your listing", values: { growth: "2 a week", pro: "2 a week", starter: false } },
-    { label: "Replies to your Google reviews", values: { growth: true, pro: true, starter: false } },
+    { label: "Business locations", values: { growth: String(promiseFor("growth").locations), pro: String(promiseFor("pro").locations), starter: String(promiseFor("starter").locations) } },
+    { label: "Social posts", sub: "Facebook, Instagram, LinkedIn", values: { growth: "3 a week", pro: "3 a week", starter: "1 a week" } },
+    { label: "Google posts on your listing", values: { growth: "2 a week", pro: "2 a week", starter: "1 a week" } },
+    { label: "Replies to your Google reviews", values: { growth: true, pro: true, starter: true } },
     { label: "Emails to past customers", values: { growth: true, pro: true, starter: false } },
     { label: "Calls, emails and forms tracked", values: { growth: true, pro: true, starter: false } },
     { label: "Competitor benchmarking", values: { growth: true, pro: true, starter: false } },
     { label: "Team members", values: { growth: seats("growth"), pro: seats("pro"), starter: false } },
     { label: "Posts that publish on their own", values: { growth: true, pro: true, starter: false } },
-    { label: "Google or Meta ads", sub: GROWTH_ON_SALE ? undefined : "When ads open", values: { growth: "1 ad account", pro: false, starter: false } },
-    { label: "Support", values: { growth: "Priority chat", pro: "Priority chat", starter: "Email" } },
+    { label: "Google or Meta ads", sub: GROWTH_ON_SALE ? undefined : "When ads open", values: { growth: "2 ad accounts", pro: false, starter: false } },
+    { label: "Support", values: { growth: "Email", pro: "Email", starter: "Email" } },
   ]
 
   return (
@@ -86,7 +87,6 @@ export default async function UpgradePage({ searchParams }: { searchParams: Prom
         growthCta: GROWTH_CTA,
         extraAd: { monthly: EXTRA_AD_ACCOUNT_PRICE.monthly, annual: EXTRA_AD_ACCOUNT_PRICE.annual },
         extraAdsNow: summary.source === "stripe" ? summary.extraAdAccounts : settings?.billing?.extraAdAccounts ?? 0,
-        discount: ANNUAL_DISCOUNT_PERCENT,
         asked: asked === "starter" || asked === "pro" || asked === "growth" ? asked : null,
         compare,
       }}

@@ -43,3 +43,28 @@ export function CanceledBar({ plan }: { plan: string }) {
     </div>
   )
 }
+
+/** "Not ready to pay?": the free plan, one tap, no card. Free = lib/plan-limits.ts. */
+export function FreeStartBar() {
+  const [state, setState] = useState<"idle" | "busy" | "error">("idle")
+  async function start() {
+    setState("busy")
+    try {
+      const res = await fetch("/api/plan/free", { method: "POST" })
+      const j = (await res.json().catch(() => ({}))) as { url?: string }
+      if (res.ok && j.url) { window.location.href = j.url; return }
+      setState("error")
+    } catch {
+      setState("error")
+    }
+  }
+  return (
+    <div role="status" style={bar}>
+      <div style={{ display: "flex", gap: 12, alignItems: "center", justifyContent: "space-between", flexWrap: "wrap" }}>
+        <span style={{ flex: "1 1 260px" }}><strong>Not ready to pay?</strong> Start free. One weekly check of how AI names you, and one finished blog post a month. No card.</span>
+        <button type="button" onClick={start} disabled={state === "busy"} style={btn}>{state === "busy" ? "Starting…" : "Start free"}</button>
+        {state === "error" ? <span style={{ flexBasis: "100%", color: "#b3261e" }}>I couldn’t start that just now. Try again, or email hi@agentwinnie.ai.</span> : null}
+      </div>
+    </div>
+  )
+}

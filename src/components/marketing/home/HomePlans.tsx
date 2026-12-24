@@ -1,9 +1,9 @@
 "use client"
 // Homepage plan cards with the Monthly / Annual switch (plans set 2026-11-26). Order left → right:
-// Growth (price anchor, early access) → Pro (recommended) → Starter. Same data as /pricing.
+// Growth (price anchor, early access) → Pro (recommended) → Starter → Free. Same data as /pricing.
 import { useState, type ReactNode } from "react"
 import Link from "next/link"
-import { plans, planHref, ANNUAL_LABEL } from "@/app/(marketing)/pricing/pricing-data"
+import { plans, freePlan, planHref, ANNUAL_LABEL } from "@/app/(marketing)/pricing/pricing-data"
 import { GrowthWaitlist } from "@/components/common/GrowthWaitlist"
 
 /** `growthMark`: footnote marker for the early-access note (the note is in the page's Notes block). */
@@ -35,6 +35,15 @@ export function HomePlans({ growthMark }: { growthMark?: ReactNode }) {
             </div>
           )
         })}
+        <div className="hv-plan">
+          <div className="hv-plan__badge">No card</div>
+          <h3>{freePlan.name}</h3>
+          <p className="hv-plan__for">{freePlan.tagline}</p>
+          <div className="hv-plan__price">$0<small>/month</small></div>
+          <p className="hv-plan__bill">Upgrade any time</p>
+          <ul>{freePlan.features.map((f) => <li key={f}>{f}</li>)}</ul>
+          <Link className="hv-pill hv-pill--ghost" href={freePlan.href}>{freePlan.cta}</Link>
+        </div>
       </div>
     </>
   )

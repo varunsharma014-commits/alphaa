@@ -58,13 +58,13 @@ export const market: Market = {
     priceItems: [
       "Starter, {starter} a month: getting found by AI. Weekly checks of what ChatGPT, Gemini, Claude and Perplexity say about you, blog posts that answer what customers ask AI, website fixes and wrong facts corrected",
       "Pro, {pro} a month: everything in Starter, plus social posts ready in one tap, Google posts, review replies, emails that bring past customers back and lead tracking, for up to 3 locations",
-      "Growth, {growth} a month (early access): everything in Pro, plus Google and Meta ads for 1 ad account once ads open, and {adaccount} a month for each extra ad account. Join early access; nobody is charged yet.",
+      "Growth, {growth} a month (early access): everything in Pro, plus Google and Meta ads for 2 ad accounts once ads open, and {adaccount} a month for each extra ad account. Join early access; nobody is charged yet.",
       "A short Monday report, and every change approved with one tap",
       "Month to month. Cancel online in a minute. 30-day money-back on your first payment.",
       "If AI names you in fewer than 1 in 10 answers after 90 days, your next month is free.",
     ],
     priceCta: "Get started: {starter}/month",
-    priceNote: "Starter {starter} (AI search), Pro {pro} (Google posts, review replies, social media, email and lead tracking, up to 3 locations), Growth {growth} (adds Google and Meta ads, early access; {adaccount} per extra ad account). Extra brands 50% off. Monthly, cancel any time. For business customers only. We are not VAT-registered, so no VAT is added; if VAT applies, you account for it under the reverse charge.",
+    priceNote: "Starter {starter} (weekly AI checks, blog posts, a social post and a Google post a week, review replies), Pro {pro} (more of each, plus email and lead tracking, up to 3 locations), Growth {growth} (adds Google and Meta ads, early access; {adaccount} per extra ad account). Extra brands 50% off. Monthly, cancel any time. For business customers only. We are not VAT-registered, so no VAT is added; if VAT applies, you account for it under the reverse charge.",
     faqTitle: "Questions from UK business owners",
     faq: [
       {
@@ -73,7 +73,7 @@ export const market: Market = {
       },
       {
         q: "How much does it cost?",
-        a: "Starter is {starter} a month for AI search. Pro is {pro} a month and adds Google posts, review replies, social media, email and lead tracking, for up to 3 locations. Growth is {growth} a month in early access: everything in Pro plus Google and Meta ads for 1 ad account once ads open, and {adaccount} a month for each extra ad account. Month to month, cancel online in a minute, and the check on this page is free.",
+        a: "Starter is {starter} a month for the weekly basics: AI search checks, blog posts, a social post and a Google post a week, and review replies. Pro is {pro} a month and does more of each, plus email and lead tracking, for up to 3 locations. Growth is {growth} a month in early access: everything in Pro plus Google and Meta ads for 2 ad accounts once ads open, and {adaccount} a month for each extra ad account. Month to month, cancel online in a minute, and the check on this page is free.",
       },
       {
         q: "I'm a sole trader with no time for marketing. Is this for me?",

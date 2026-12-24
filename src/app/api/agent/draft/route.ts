@@ -17,7 +17,7 @@ import { imageUrl } from "@/lib/images"
 import { blogCoverFor } from "@/lib/blog-cover"
 import { getBrief } from "@/lib/content-brief"
 import { generateGbpPost } from "@/lib/gbp-poster"
-import { hasPro } from "@/lib/billing"
+import { hasMarketing } from "@/lib/billing"
 import { once } from "@/lib/draft-dedupe"
 
 const anthropic = claudeFor("draft")
@@ -65,7 +65,7 @@ export async function POST(req: Request) {
   // draft instead of writing a second copy: one in-flight write per brand + mode + topic, and a
   // finished one from the last 15 minutes is returned as is.
   const mode = input.mode
-  if (mode === "gbp" && !hasPro(user)) return NextResponse.json({ error: "Google listing posts come with the Pro plan." }, { status: 403 })
+  if (mode === "gbp" && !hasMarketing(user)) return NextResponse.json({ error: "Google listing posts come with a paid plan." }, { status: 403 })
   if (mode === "post" || mode === "gbp" || mode === "social") {
     const r = await once(`draft:${user.id}:${mode}:${input.topic.trim().toLowerCase()}`, () => writeDraft(user, mode, input.topic, { briefId: input.briefId, gapId: input.gapId, competitor: input.competitor, cluster: input.cluster }))
     if (r.ok) return NextResponse.json(r.body)

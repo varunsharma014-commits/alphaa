@@ -1,6 +1,6 @@
 import { apiError } from "@/lib/api-error"
 import { isQuotaError, quotaBody } from "@/lib/quotas"
-import { hasPro } from "@/lib/billing"
+import { hasMarketing } from "@/lib/billing"
 import { NextRequest, NextResponse } from "next/server"
 import { currentUser } from "@/lib/connector/user"
 import { approveReviewReply, draftReviewReply, savedReviewDraft, REVIEW_DRAFT } from "@/lib/approvals"
@@ -21,7 +21,7 @@ export const maxDuration = 60
 export async function POST(request: NextRequest, { params }: { params: Promise<{ id: string }> }) {
   const user = await currentUser()
   if (!user) return apiError("signed_out")
-  if (!hasPro(user)) return NextResponse.json({ error: "Review replies come with the Pro plan." }, { status: 403 })
+  if (!hasMarketing(user)) return NextResponse.json({ error: "Review replies come with a paid plan." }, { status: 403 })
   const { id } = await params
   const body = (await request.json().catch(() => null)) as { action?: unknown; text?: unknown } | null
   try {

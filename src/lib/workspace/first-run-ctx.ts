@@ -8,7 +8,7 @@
 // asked here: every other connection is asked at the moment of need (lib/needs.ts).
 import type { User } from "@prisma/client"
 import { PLAN_NAMES } from "@/lib/constants"
-import { hasPaidPlan, hasPro } from "@/lib/billing"
+import { hasMarketing, hasPaidPlan, hasPro } from "@/lib/billing"
 import { getAgentSettings } from "@/lib/agent/settings"
 import { setupEssentials } from "@/lib/agent/setup"
 import { mayConnect } from "@/lib/needs"
@@ -20,7 +20,7 @@ export async function firstRunCtx(user: User, data: BriefingData): Promise<First
   const pro = hasPro(user)
   const [s, accounts, ess, canConnect] = await Promise.all([
     getAgentSettings(user.id).catch(() => null),
-    pro ? listAccounts(user.id).catch(() => []) : Promise.resolve([]),
+    hasMarketing(user) ? listAccounts(user.id).catch(() => []) : Promise.resolve([]),
     setupEssentials(user).catch(() => null),
     mayConnect().catch(() => true),
   ])

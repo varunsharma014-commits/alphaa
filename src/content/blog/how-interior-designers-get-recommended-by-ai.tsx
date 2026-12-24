@@ -319,7 +319,7 @@ export function Body() {
       <h2>How can Agent Winnie help an interior design studio?</h2>
       <p>
         Agent Winnie helps by checking what ChatGPT, Gemini, Claude and Perplexity say about your studio each week and
-        drafting the fixes for you to approve. It is an AI agent, from $299 a month, that writes FAQ content,
+        drafting the fixes for you to approve. It is an AI agent, with a free plan to start (<Link href="/pricing">see current pricing</Link>), that writes FAQ content,
         structured data, Google Business Profile posts and review replies, and publishes approved changes to
         WordPress, Shopify or Webflow.
       </p>
