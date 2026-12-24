@@ -15,6 +15,8 @@ export type FirstRun = {
   steps: FirstRunStep[]
   made: FirstRunMade[]
   dismissedAt: string | null
+  /** I still need to know what the business sells (the screen asks once). */
+  askType?: boolean
 }
 
 /** What the page knows about the account, worked out on the server (dashboard/page.tsx). */
@@ -71,6 +73,7 @@ export function readFirstRun(raw: unknown): FirstRun | null {
     steps: r.steps.filter((s) => s && typeof s.key === "string" && typeof s.label === "string" && typeof s.status === "string"),
     made: Array.isArray(r.made) ? r.made.filter((m) => m && typeof m.id === "string" && typeof m.title === "string") : [],
     dismissedAt: str(r.dismissedAt),
+    askType: r.askType === true,
   }
 }
 

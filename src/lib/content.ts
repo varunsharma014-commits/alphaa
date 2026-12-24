@@ -1,6 +1,6 @@
 // Everything the agent writes for a business's own website, from
 // the business's facts only — unknown facts become [bracketed] placeholders.
-import { isLockedStorefront, LOCKED_STORE_FACT } from "@/lib/locked-storefront"
+import { isLockedStorefront, LOCKED_STORE_FACT, TYPE_UNKNOWN_FACT, typeUnknownTopic } from "@/lib/locked-storefront"
 import { detectPageType, pageTypeRules } from "@/lib/page-types"
 import { brandSentenceRule } from "@/lib/brand-sentence"
 import { withQuota } from "@/lib/quotas"
@@ -103,6 +103,8 @@ async function writePostUnmetered(user: U, topic?: string, opts: { noPlaceholder
   const learned = await ensureVoice(user.id).catch(() => null)
   const voice = learned ? voiceText(learned) : null
   await primeFacts(user.id)
+  // A locked store whose owner has not said what it sells: nothing public to write from, and I never guess.
+  const noType = !user.businessType?.trim() && (await isLockedStorefront(user.websiteUrl).catch(() => false))
   let t = topic
   let cluster = opts.cluster ?? null
   let gapId = opts.gapId ?? null
@@ -124,6 +126,7 @@ async function writePostUnmetered(user: U, topic?: string, opts: { noPlaceholder
       const gaps = (Array.isArray(gap?.gaps) ? gap!.gaps : []) as { topic?: string; suggestedTitle?: string }[]
       t = gaps.map((g) => g.suggestedTitle || g.topic).find((x): x is string => !!x && !posted.includes(x))
     }
+    if (!t && noType) t = typeUnknownTopic(user.businessName)
     // New accounts have no tracked questions yet: the question their /start scan asked comes next.
     if (!t) {
       const lead = await db.scanLead.findFirst({
@@ -147,7 +150,7 @@ async function writePostUnmetered(user: U, topic?: string, opts: { noPlaceholder
     })
   }
   const siteHost = user.websiteUrl ? (() => { try { return new URL(/^https?:\/\//.test(user.websiteUrl!) ? user.websiteUrl! : `https://${user.websiteUrl}`).hostname.replace(/^www\./, "") } catch { return null } })() : null
-  const facts = factsOf(user, voice) + ((await isLockedStorefront(user.websiteUrl).catch(() => false)) ? `\n${LOCKED_STORE_FACT}` : "")
+  const facts = factsOf(user, voice) + ((await isLockedStorefront(user.websiteUrl).catch(() => false)) ? `\n${LOCKED_STORE_FACT}` : "") + (noType ? `\n${TYPE_UNKNOWN_FACT}` : "")
   const allowed = allowedNumbers([factsOf(user), t, brief ? briefNumbersText(brief) : ""])
   const placeholderRule = opts.noPlaceholders ? "This will publish automatically: NEVER write [placeholders] — if a fact isn't given, leave it out and write around it." : RULES
   const numberRule = "Numbers: use ONLY numbers that appear in the facts below (prices, years, percentages, durations, counts of customers or anything else). No statistics or figures from general knowledge. Write around anything you don't have."

@@ -8,8 +8,8 @@
 import { friendlyError } from "@/lib/errors"
 import { useState } from "react"
 import { toast } from "@/lib/workspace/events"
-import { isWorking, weekReady, weekStep, type FirstRun, type FirstRunCtx, type FirstRunMade, type FirstRunStep } from "@/lib/workspace/first-run-view"
-import { ActButton, Button, ChannelMark, Glyph, Pill, SectionHeader, Skeleton, Spinner, type Channel, type GlyphName } from "./ui"
+import { isWorking, readFirstRun, weekReady, weekStep, type FirstRun, type FirstRunCtx, type FirstRunMade, type FirstRunStep } from "@/lib/workspace/first-run-view"
+import { ActButton, Button, ChannelMark, Glyph, Pill, SectionHeader, Skeleton, Spinner, TextInput, type Channel, type GlyphName } from "./ui"
 import { useCan } from "./role"
 import { PayoffCard, useReturnedPayoff } from "./PayoffCard"
 import { NeedConnection, waitingNeed } from "./NeedConnection"
@@ -26,7 +26,7 @@ const KIND: Record<FirstRunMade["kind"], { label: string; channel: Channel | nul
   idea: { label: "Idea", channel: null, glyph: "spark", send: null },
 }
 
-export function FirstRunView({ fr, ctx, stale, onDismiss, onReview }: {
+export function FirstRunView({ fr, ctx, stale, onDismiss, onReview, onChanged }: {
   fr: FirstRun
   ctx: FirstRunCtx
   /** The last few checks didn't get an answer. */
@@ -34,6 +34,8 @@ export function FirstRunView({ fr, ctx, stale, onDismiss, onReview }: {
   onDismiss: () => void
   /** Leaves for the first week (the gate marks the screen dismissed). */
   onReview: () => void
+  /** The screen answered a question: here is the new state. */
+  onChanged?: (next: FirstRun) => void
 }) {
   const working = isWorking(fr)
   const ready = weekReady(fr)
@@ -135,6 +137,7 @@ export function FirstRunView({ fr, ctx, stale, onDismiss, onReview }: {
           ) : (
             <p className="xf-live__n">Starting now. Each step fills in as I go.</p>
           )}
+          {fr.askType && <BusinessQuestion onChanged={onChanged} />}
           {stale && <p className="xf-live__n" role="status">I lost the connection for a moment. The work carries on, and this catches up shortly.</p>}
         </div>
       </section>
@@ -178,6 +181,31 @@ export function FirstRunView({ fr, ctx, stale, onDismiss, onReview }: {
         <Button onClick={onDismiss}>{working ? "Go to my Briefing while I work" : "Go to my Briefing"}</Button>
       </div>
     </div>
+  )
+}
+
+/** The one question I ask when I can't read the store and don't know what it sells (POST /api/workspace/first-run). */
+function BusinessQuestion({ onChanged }: { onChanged?: (next: FirstRun) => void }) {
+  const [text, setText] = useState("")
+  const [busy, setBusy] = useState(false)
+  async function send() {
+    const type = text.trim()
+    if (type.length < 3) return
+    setBusy(true)
+    const res = await fetch("/api/workspace/first-run", { method: "POST", headers: { "Content-Type": "application/json" }, body: JSON.stringify({ op: "business_type", type }) }).catch(() => null)
+    setBusy(false)
+    if (!res?.ok) return toast("That didn’t save. Try again.")
+    const next = readFirstRun(await res.json().catch(() => null))
+    if (next) onChanged?.(next)
+    toast("Thanks, I’m on it")
+  }
+  return (
+    <form className="xf-ask" onSubmit={(e) => { e.preventDefault(); void send() }} aria-label="What do you sell?">
+      <b>What do you sell?</b>
+      <p className="xf-live__n">A few words is enough, like “handmade candles”. I’ll use it to ask the four AIs your customers’ questions and plan your topics.</p>
+      <TextInput value={text} maxLength={80} onChange={(e) => setText(e.target.value)} placeholder="What you sell" aria-label="What you sell" />
+      <Button variant="primary" loading={busy} onClick={() => void send()}>Save</Button>
+    </form>
   )
 }
 

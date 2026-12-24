@@ -19,7 +19,7 @@ import { once } from "@/lib/draft-dedupe"
 import { hasPaidPlan, hasPro, isComped } from "@/lib/billing"
 import { importFreeCheck, importRecord, madeFromRecord, MADE_HREF, pendingRivals, rivalStored } from "@/lib/free-check"
 import {
-  ACTIVE_MS, NO_FIRST_RUN, begin, ended, finish, heldElsewhere, msToTomorrow, newState, publicSteps, recover, runnable, stepOf,
+  ACTIVE_MS, ASK_TYPE_DETAIL, NO_FIRST_RUN, asksForType, begin, reopenForType, ended, finish, heldElsewhere, msToTomorrow, newState, publicSteps, recover, runnable, stepOf,
   type FirstRun, type FirstRunMade, type FirstRunState, type StepKey, type StepResult,
 } from "@/lib/first-run-rules"
 
@@ -143,6 +143,13 @@ async function budgetOpen(): Promise<boolean> {
 }
 const WAIT_BUDGET = (): StepResult => ({ status: "retry", note: "platform AI budget reached for today", afterMs: msToTomorrow() })
 const list = (xs: string[]) => (xs.length > 1 ? `${xs.slice(0, -1).join(", ")} and ${xs[xs.length - 1]}` : xs[0] ?? "")
+/** A locked store (a development or review store is always locked) whose owner has not said what it sells: nothing public to learn it from, and I never guess. */
+async function typeUnknown(userId: string): Promise<boolean> {
+  const user = await db.user.findUnique({ where: { id: userId }, select: { businessType: true, websiteUrl: true } })
+  if (!user || user.businessType?.trim()) return false
+  const { isLockedStorefront } = await import("@/lib/locked-storefront")
+  return isLockedStorefront(user.websiteUrl).catch(() => false)
+}
 const plural = (n: number, one: string, many: string) => `${n} ${n === 1 ? one : many}`
 
 // ── The steps ────────────────────────────────────────────────────────────────
@@ -174,6 +181,7 @@ const STEPS: Record<StepKey, StepFn> = {
 
   // (b) The customer-question scan now (counts as this week's: the Wednesday cron skips a brand scanned in 5 days).
   async ai_scan(userId) {
+    if (await typeUnknown(userId)) return { status: "skipped", detail: ASK_TYPE_DETAIL }
     const { latestQuestionScan, runQuestionScan } = await import("@/lib/questions")
     const fact = (named: number, answers: number, at?: Date) => `The AIs named you in ${named} of ${answers} answers${at && Date.now() - at.getTime() > DAY ? " this week" : ""}.`
     const recent = await latestQuestionScan(userId)
@@ -235,7 +243,7 @@ const STEPS: Record<StepKey, StepFn> = {
     const { relevantCompetitors } = await import("@/lib/competitor-relevance")
     const rows = await db.competitor.findMany({ where: { userId }, orderBy: { createdAt: "asc" }, take: 30, select: { url: true, name: true, crawlData: true } })
     const real = rows.length ? await relevantCompetitors(user, rows).catch(() => rows) : []
-    if (!real.length) return { status: "skipped", detail: user.businessType ? "I’m still looking for your closest competitors. I look again every Sunday." : "Tell me what kind of business you are and I’ll find your competitors." }
+    if (!real.length) return { status: "skipped", detail: user.businessType ? "I’m still looking for your closest competitors. I look again every Sunday." : ASK_TYPE_DETAIL }
     const names = real.map((c) => c.name).filter((n): n is string => !!n).slice(0, 3)
     return { status: "done", detail: `I’m watching ${plural(real.length, "competitor", "competitors")}${names.length ? `: ${list(names)}` : ""}.` }
   },
@@ -250,6 +258,7 @@ const STEPS: Record<StepKey, StepFn> = {
     }
     const have = await clusterView(userId)
     if (have) return { status: "done", detail: describe(have) }
+    if (await typeUnknown(userId)) return { status: "skipped", detail: ASK_TYPE_DETAIL }
     const user = await db.user.findUnique({ where: { id: userId } })
     if (!user?.websiteUrl) return { status: "skipped", detail: "Add your website and I’ll plan your topics." }
     if (!(await budgetOpen())) return WAIT_BUDGET()
@@ -340,6 +349,22 @@ export async function revealHeldImports(userId: string): Promise<void> {
   await runAsUser(userId, () => importFreeCheck(userId))
 }
 
+/**
+ * The owner said what they sell (the one question on the first-run screen). Saved as the business
+ * type, the steps that were waiting on it go back to waiting, and the run moves again. The first
+ * week is not written twice: it was already drafted from the shop name alone.
+ */
+export async function answerBusinessType(userId: string, answer: string): Promise<boolean> {
+  const type = answer.replace(/\s+/g, " ").trim().slice(0, 80)
+  if (type.length < 3) return false
+  const row = await load(userId)
+  if (!row || !asksForType(row.state)) return false
+  await db.user.update({ where: { id: userId }, data: { businessType: type } })
+  await store(row.id, reopenForType(row.state))
+  kick(userId)
+  return true
+}
+
 // ── What the screen reads ────────────────────────────────────────────────────
 export async function dismissFirstRun(userId: string): Promise<string> {
   const have = await db.mockActivity.findFirst({ where: { userId, type: DISMISSED }, select: { createdAt: true } })
@@ -380,5 +405,6 @@ export async function getFirstRun(userId: string): Promise<FirstRun> {
     steps: publicSteps(s),
     made,
     dismissedAt,
+    askType: asksForType(s),
   }
 }

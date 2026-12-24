@@ -111,7 +111,7 @@ export function FirstRunGate({ data, notice, ctx, initial, upgraded = false, sam
     window.setTimeout(() => document.getElementById("this-week")?.scrollIntoView({ behavior: "smooth", block: "start" }), 60)
   }
 
-  if (show && fr) return <>{anchor}<FirstRunView fr={fr} ctx={ctx} stale={misses >= 3} onDismiss={dismiss} onReview={review} /></>
+  if (show && fr) return <>{anchor}<FirstRunView fr={fr} ctx={ctx} stale={misses >= 3} onDismiss={dismiss} onReview={review} onChanged={setFr} /></>
   if (fr === undefined && upgraded) {
     return (
       <div className="xf-wait" aria-busy="true" aria-label="Getting your account ready">

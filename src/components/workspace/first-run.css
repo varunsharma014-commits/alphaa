@@ -128,3 +128,6 @@
 .ax .xf-next__ic.ok { color: var(--x-ok-ink); background: var(--x-gbg); }
 .ax .xf-card .xn { margin-top: 2px; }
 @media (max-width: 560px) { .ax .xf-set { padding: 16px; } }
+
+.ax .xf-ask { display: grid; gap: 8px; padding: 12px 0; max-width: 420px; }
+.ax .xf-ask p { padding: 0; }

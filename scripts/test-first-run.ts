@@ -160,6 +160,42 @@ async function pure() {
     assert.deepEqual(F.runnable(s, at(8)), [])
     assert.equal(F.stepOf(s, "week").ref, "w1")
   })
+  await t("locked store, nothing to read: a step sent to wait for tomorrow no longer holds up the topic plan or the first week", () => {
+    let s = F.newState("shopify", T0)
+    s = F.finish(F.begin(s, "import", T0), "import", { status: "skipped", detail: "x" }, T0)
+    for (const k of ["site_check", "brand"] as const) s = F.finish(F.begin(s, k, T0), k, { status: "done" }, T0)
+    s = F.finish(F.begin(s, "competitors", T0), "competitors", { status: "skipped", detail: F.ASK_TYPE_DETAIL }, T0)
+    s = F.finish(F.begin(s, "ai_scan", T0), "ai_scan", { status: "retry", note: "no questions", afterMs: F.msToTomorrow(T0) }, T0)
+    assert.equal(F.stepOf(s, "ai_scan").status, "waiting")
+    assert.deepEqual(F.runnable(s, at(1)), ["keywords"]) // used to be [] until tomorrow
+    s = F.finish(F.begin(s, "keywords", at(1)), "keywords", { status: "skipped", detail: F.ASK_TYPE_DETAIL }, at(1))
+    assert.deepEqual(F.runnable(s, at(2)), ["week"])
+    // a short wait (a failure's 5 minutes) still holds the next step back
+    let u = F.newState("shopify", T0)
+    u = F.finish(F.begin(u, "import", T0), "import", { status: "done" }, T0)
+    u = F.finish(F.begin(u, "ai_scan", T0), "ai_scan", { status: "failed", note: "boom" }, T0)
+    assert.ok(!F.runnable(u, at(1)).includes("keywords"))
+  })
+  await t("what do you sell: the answer reopens the steps that asked, and only those", () => {
+    let s = F.newState("shopify", T0)
+    s = F.finish(F.begin(s, "import", T0), "import", { status: "done" }, T0)
+    for (const k of ["ai_scan", "competitors", "keywords"] as const) s = F.finish(F.begin(s, k, T0), k, { status: "skipped", detail: F.ASK_TYPE_DETAIL }, T0)
+    s = F.finish(F.begin(s, "site_check", T0), "site_check", { status: "done" }, T0)
+    s = F.finish(F.begin(s, "brand", T0), "brand", { status: "done", detail: "kept" }, T0)
+    s = F.finish(F.begin(s, "week", T0), "week", { status: "done", detail: "1 page" }, T0)
+    assert.ok(s.finishedAt)
+    assert.equal(F.asksForType(s), true)
+    const r = F.reopenForType(s)
+    assert.equal(r.finishedAt, null)
+    assert.equal(F.asksForType(r), false)
+    assert.deepEqual(F.runnable(r, at(1)), ["ai_scan", "competitors"])
+    assert.equal(F.stepOf(r, "brand").detail, "kept")
+    assert.equal(F.stepOf(r, "week").status, "done")
+    assert.equal(F.reopenForType(F.newState("checkout", T0)).finishedAt, null) // nothing asked: unchanged
+  })
+  await t("the question line is first person, no dashes, no exclamation marks", () => {
+    assert.ok(!/[—–!]|\b(engine|system|platform|tool)\b/i.test(F.ASK_TYPE_DETAIL))
+  })
   await t("retries: a quota waits for tomorrow, 3 tries then skipped with the weekly-check line; failed 3 times = failed", () => {
     let s = F.newState("checkout", T0)
     s = F.finish(F.begin(s, "import", T0), "import", { status: "done" }, T0)
