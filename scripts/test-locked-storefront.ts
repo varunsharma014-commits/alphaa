@@ -1,6 +1,6 @@
 // Locked Shopify storefront detector (lib/locked-storefront.ts; no network, no database). Run: npx tsx scripts/test-locked-storefront.ts
 import assert from "node:assert/strict"
-import { isShopifyPasswordPage, LOCKED_STORE_NOTE, LOCKED_STORE_FACT } from "../src/lib/locked-storefront"
+import { isShopifyPasswordPage, LOCKED_STORE_NOTE, LOCKED_STORE_FACT, TYPE_UNKNOWN_FACT, typeUnknownTopic } from "../src/lib/locked-storefront"
 
 const PASSWORD_PAGE = `<!doctype html><html lang="en"><head><title>alphaa-test</title><meta name="robots" content="noindex"></head>
 <body class="template-password"><main><h1>Opening soon</h1>
@@ -36,7 +36,11 @@ assert.equal(isShopifyPasswordPage("", "https://x.com/password"), false)
 assert.equal(isShopifyPasswordPage(null, null), false)
 
 // The owner-facing line: first person, no dashes, no exclamation marks.
-for (const s of [LOCKED_STORE_NOTE, LOCKED_STORE_FACT]) assert.ok(!/[—–!]/.test(s), s)
+for (const s of [LOCKED_STORE_NOTE, LOCKED_STORE_FACT, TYPE_UNKNOWN_FACT, typeUnknownTopic("Winnie Review Test"), typeUnknownTopic(null)]) assert.ok(!/[—–!]/.test(s), s)
 assert.match(LOCKED_STORE_NOTE, /^Your store is password protected/)
+
+assert.equal(typeUnknownTopic("Winnie Review Test"), "What to look for before you buy from Winnie Review Test")
+assert.ok(typeUnknownTopic("  ").endsWith("a new online shop"))
+assert.ok(!/candle|shoe|clothing|jewel/i.test(TYPE_UNKNOWN_FACT + typeUnknownTopic("x")))
 
 console.log("locked storefront: all checks passed")

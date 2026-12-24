@@ -83,13 +83,38 @@ export function newState(source: FirstRunState["source"], now = new Date()): Fir
 export const stepOf = (s: FirstRunState, key: StepKey) => s.steps.find((x) => x.key === key)!
 const patch = (s: FirstRunState, key: StepKey, p: Partial<Step>): FirstRunState => ({ ...s, steps: s.steps.map((x) => (x.key === key ? { ...x, ...p } : x)) })
 
-/** Steps that may start now: waiting, everything they need has ended, and not before their retry time. */
+/** A step that was sent to wait for tomorrow (quota or the day's AI budget) no longer holds up the steps after it. */
+export const LONG_WAIT_MS = 30 * 60_000
+export const isLongWait = (x: Step, now: Date) => x.status === "waiting" && !!x.notBefore && Date.parse(x.notBefore) - now.getTime() > LONG_WAIT_MS
+
+/**
+ * Steps that may start now: waiting, everything they need has ended (or is waiting for tomorrow, so
+ * one step that ran out of quota cannot keep the first week from being written), and not before their retry time.
+ */
 export function runnable(s: FirstRunState, now = new Date()): StepKey[] {
   if (s.finishedAt) return []
   return s.steps
-    .filter((x) => x.status === "waiting" && (!x.notBefore || Date.parse(x.notBefore) <= now.getTime()) && NEEDS[x.key].every((k) => ended(stepOf(s, k).status)))
+    .filter((x) => x.status === "waiting" && (!x.notBefore || Date.parse(x.notBefore) <= now.getTime()) && NEEDS[x.key].every((k) => ended(stepOf(s, k).status) || isLongWait(stepOf(s, k), now)))
     .map((x) => x.key)
 }
+
+/** The sentence a step ends on when I still don't know what the business sells (the owner answers on the first-run screen). */
+export const ASK_TYPE_DETAIL = "Tell me what you sell and I’ll do this right away."
+/** The steps that need to know what the business sells; answering reopens them. */
+export const TYPE_STEPS: StepKey[] = ["ai_scan", "competitors", "keywords"]
+
+/** The owner answered: the steps that were waiting on the answer go back to waiting; a closed run reopens. */
+export function reopenForType(s: FirstRunState): FirstRunState {
+  let next = s
+  for (const k of TYPE_STEPS) {
+    const st = stepOf(next, k)
+    if (st.status === "skipped" && st.detail === ASK_TYPE_DETAIL) next = patch(next, k, { status: "waiting", detail: undefined, finishedAt: undefined, tries: 0, notBefore: undefined, note: undefined })
+  }
+  return next === s ? s : { ...next, finishedAt: null }
+}
+
+/** Does the screen still owe the owner the "what do you sell" question? */
+export const asksForType = (s: FirstRunState) => TYPE_STEPS.some((k) => stepOf(s, k).detail === ASK_TYPE_DETAIL && stepOf(s, k).status === "skipped")
 
 export function begin(s: FirstRunState, key: StepKey, now = new Date()): FirstRunState {
   const st = stepOf(s, key)
@@ -168,7 +193,7 @@ export function msToTomorrow(now = new Date()): number {
 // ── The contract the first-run screen reads (GET /api/workspace/first-run) ───────────────────
 export type FirstRunStep = { key: StepKey; label: string; status: StepStatus; detail?: string; href?: string }
 export type FirstRunMade = { kind: "page" | "social" | "google" | "email" | "idea"; id: string; title: string; thumb?: string; href: string; fromFreeCheck: boolean }
-export type FirstRun = { active: boolean; startedAt: string | null; finishedAt: string | null; steps: FirstRunStep[]; made: FirstRunMade[]; dismissedAt: string | null }
+export type FirstRun = { active: boolean; startedAt: string | null; finishedAt: string | null; steps: FirstRunStep[]; made: FirstRunMade[]; dismissedAt: string | null; /** I still need to know what the business sells. */ askType?: boolean }
 
 export const NO_FIRST_RUN: FirstRun = { active: false, startedAt: null, finishedAt: null, steps: [], made: [], dismissedAt: null }
 /** The screen stays available this long after the run started (until dismissed). */

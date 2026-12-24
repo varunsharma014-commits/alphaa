@@ -22,6 +22,7 @@ import { writePost, writeSocial } from "@/lib/content"
 import { checkPost, postFixes } from "@/lib/social/post-checks"
 import { nextClusterArticle } from "@/lib/clusters"
 import { blogCoverFor } from "@/lib/blog-cover"
+import { isLockedStorefront, typeUnknownTopic } from "@/lib/locked-storefront"
 import { generateGbpPost, containsPlaceholders } from "@/lib/gbp-poster"
 import { approveSitePost } from "@/lib/approvals"
 import { hasPlaceholders } from "@/lib/brackets"
@@ -235,7 +236,12 @@ async function runWeek(userId: string, id: string, run: WeekRun, opts: { draftOn
   // The week's blog post = the next unwritten article in the brand's Topic plan, when there is one.
   const nextC = await nextClusterArticle(userId).catch(() => null)
   const blogItem = run.items.find((i) => i.kind === "blog")
-  if (nextC && blogItem) Object.assign(blogItem, { title: nextC.title.slice(0, 90), why: `It’s the next page in your topic plan for “${nextC.pillar}”.`, cluster: nextC.ref, gapId: nextC.gapId, competitor: nextC.competitor })
+  // A locked store whose owner has not said what it sells: one blog draft from the shop name alone, nothing else
+  // until they answer (a social or Google post would need facts I do not have).
+  if (!user.businessType?.trim() && (await isLockedStorefront(user.websiteUrl).catch(() => false))) {
+    if (blogItem) Object.assign(blogItem, { title: typeUnknownTopic(user.businessName).slice(0, 90), why: "I don’t know what you sell yet, so this one is about choosing well when you shop online." })
+    run.items = run.items.filter((i) => i.kind === "blog")
+  } else if (nextC && blogItem) Object.assign(blogItem, { title: nextC.title.slice(0, 90), why: `It’s the next page in your topic plan for “${nextC.pillar}”.`, cluster: nextC.ref, gapId: nextC.gapId, competitor: nextC.competitor })
   await done()
   const label: Record<WeekKind, string> = { blog: "the blog post", google: "the Google post", social: "the social post" }
   for (const it of run.items) run.steps.push({ text: `Writing ${label[it.kind]}: “${it.title}”`, done: false })

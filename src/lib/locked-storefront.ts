@@ -10,6 +10,12 @@ export { LOCKED_STORE_NOTE } from "@/lib/locked-note"
 /** The line handed to the blog writer as a fact. Not a rewrite of any prompt. */
 export const LOCKED_STORE_FACT = "Storefront note: the store is not open to the public yet. Do not write about passwords, access, the store being locked or opening soon."
 
+/** Added when the store is locked and the owner has not said what it sells yet. A writer line, shown with the facts. */
+export const TYPE_UNKNOWN_FACT = "Not known yet: what the business sells. Do not guess or name any product, service, material, price or claim. Write only about how a shopper can choose well and what to look for before buying online."
+
+/** The topic used when there is nothing to base one on (a locked store whose owner has not said what it sells). Never names a product. */
+export const typeUnknownTopic = (name: string | null | undefined) => `What to look for before you buy from ${name?.trim() || "a new online shop"}`
+
 /**
  * Is this the Shopify storefront password page? True only on strong evidence:
  *  - Shopify's own form marker (form_type=storefront_password), or
