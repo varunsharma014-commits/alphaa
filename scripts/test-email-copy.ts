@@ -25,7 +25,8 @@ const textOf = async (c: unknown, p: unknown) => (await render(el(c, p), { plain
 const DASH = /[—–]|\S - \S/
 const WE = /\b(we|we’ll|we'll|we’re|we're|our)\b/i
 const RETIRED = /\b(rivals?|recommend(s|ed|ing)?|Business Profile|GBP|GMB|Google profile|visibility scan|AI engines?|free scan|trial|TikTok|autopilot is paused|I am paused|on autopilot|hire me)\b/i
-const PRO_ONLY = /Google posts?|review repl|social media|customer emails|emails to past customers|lead tracking|Autopilot/i
+// Pro-only since 2026-12-24: Google posts, review replies and social posts are in every paid plan.
+const PRO_ONLY = /review requests?|customer emails|emails to past customers|lead tracking|Autopilot/i
 /** Quoted example sentences ("Yes, we do same-day repairs…") are the customer's words, not mine. */
 const unquote = (s: string) => s.replace(/"[^"]*"|“[^”]*”/g, "")
 function houseRules(label: string, text: string, o: { we?: boolean } = {}) {
