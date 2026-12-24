@@ -1,10 +1,12 @@
-// Creates the Stripe prices for the plans. Prices changed 2026-12-04 (owner decision): Starter $299,
-// Pro $599, Growth $999; yearly = 15% off: $3,050 / $6,110 / $10,190. These are NEW prices under new
-// lookup keys alphaa_<plan>_<monthly|yearly>_2026_12; the 2026-11 prices ($99 / $499 / $799) are left
-// as they are in Stripe, so existing subscribers keep what they pay. Idempotent: each price has a
-// lookup_key, and a price that already exists with that key is reused, never duplicated. Monthly prices carry the
-// local currencies from src/content/markets/prices.ts (EUR / GBP / AED); yearly stays USD.
+// Creates the Stripe prices for the plans. Prices changed 2026-12-24 (owner decision): Starter $29,
+// Pro $79, Growth $199 a month; yearly = two months free: $290 / $790 / $1,990. These are NEW prices under new
+// lookup keys alphaa_<plan>_<monthly|yearly>_2026_12_24 (the same key lib/stripe.ts planPriceLookupKey looks up, so
+// checkout finds them even before the Railway env ids are updated); the 2026-12 prices ($299 / $599 / $999) and
+// the 2026-11 prices ($99 / $499 / $799) are left as they are in Stripe, so existing subscribers keep what they pay.
+// Idempotent: each price has a lookup_key, and a price that already exists with that key is reused, never duplicated.
+// Monthly prices carry the local currencies from src/content/markets/prices.ts (EUR / GBP / AED); yearly stays USD.
 // Every price gets metadata { alphaa_plan, interval } (lib/stripe.ts planFromPrice).
+// NEVER run it without --dry first: dry prints what it would create and changes nothing. See docs/pricing-dec24-rollout.md.
 //
 // Add-on (2026-11-27): "Extra ad account" for Growth, its own product, $200/mo (+ EUR/GBP/AED from
 // EXTRA_AD_ACCOUNT_AMOUNTS) and $2,040/yr ($170/mo). Metadata { alphaa_addon: "extra_ad_account",
@@ -23,14 +25,13 @@ const dry = process.argv.includes("--dry")
 const stripe = new Stripe(process.env.STRIPE_SECRET_KEY)
 
 // Keep in sync with PLAN_PRICES (src/lib/constants.ts) and AMOUNTS (src/content/markets/prices.ts).
-// Local amounts keep the ratios of the 2026-11 prices: EUR = the USD number, GBP = 0.8 x USD,
-// AED = about 3.7 x USD, each ending in 9.
-const PLAN_STAMP = "2026_12" // lookup key suffix + nickname of the plan prices
+// Local amounts: EUR = the USD number, GBP = about 0.8 x USD, AED = about 3.7 x USD, rounded to a clean number.
+const PLAN_STAMP = "2026_12_24" // lookup key suffix + nickname of the plan prices (keep equal to PLAN_PRICE_STAMP in src/lib/stripe.ts)
 const OLD_STAMP = "2026_11" // the add-on and the credit packs did not change: their 2026-11 prices are reused
 const PLANS = {
-  starter: { product: "Agent Winnie Starter", monthly: 299, yearly: 3050, local: { eur: 299, gbp: 239, aed: 1109 } },
-  pro: { product: "Agent Winnie Pro", monthly: 599, yearly: 6110, local: { eur: 599, gbp: 479, aed: 2219 } },
-  growth: { product: "Agent Winnie Growth", monthly: 999, yearly: 10190, local: { eur: 999, gbp: 799, aed: 3699 } },
+  starter: { product: "Agent Winnie Starter", monthly: 29, yearly: 290, local: { eur: 29, gbp: 23, aed: 109 } },
+  pro: { product: "Agent Winnie Pro", monthly: 79, yearly: 790, local: { eur: 79, gbp: 63, aed: 289 } },
+  growth: { product: "Agent Winnie Growth", monthly: 199, yearly: 1990, local: { eur: 199, gbp: 159, aed: 739 } },
 }
 
 // Keep in sync with EXTRA_AD_ACCOUNT_PRICE (src/lib/constants.ts) and EXTRA_AD_ACCOUNT_AMOUNTS (prices.ts).

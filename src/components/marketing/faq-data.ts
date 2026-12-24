@@ -13,7 +13,7 @@ export const faqs: { q: string; a: string; group: FaqGroup }[] = [
   },
   {
     q: "How is this different from a marketing agency?",
-    a: "Search marketing agencies often charge $1,000+ a month, for example $12,000+ a year, and you still wait on them for every post. Agent Winnie starts at $299 a month ($3,588 a year) for AI search. I do the work myself every week and tell you in plain English what I did. Social media, Google posts, review replies and email come with Pro at $599 a month. Month to month, no contract.",
+    a: "Search marketing agencies often charge $1,000+ a month, for example $12,000+ a year, and you still wait on them for every post. Agent Winnie starts at $29 a month ($348 a year) for AI search. I do the work myself every week and tell you in plain English what I did. Social media, Google posts, review replies and email come with Pro at $79 a month. Month to month, no contract.",
     group: "Agencies and other tools",
   },
   {
@@ -68,7 +68,7 @@ export const faqs: { q: string; a: string; group: FaqGroup }[] = [
   },
   {
     q: "How much does it cost?",
-    a: "Starter is $299 a month for AI search: getting named by ChatGPT, Gemini, Claude and Perplexity. Pro is $599 a month and adds everything except ads: social media, Google posts, review replies, email, lead tracking and up to 3 locations. Growth adds Google or Meta ads for 1 ad account at $999 a month, in early access, plus $200 a month for each additional ad account (Google or Meta). Paying yearly takes 15% off: Starter $254, Pro $509 and Growth $849 a month. You can try it free first at agentwinnie.ai/start: give me your website and I show what AI says about you and plan your first week of marketing.",
+    a: "Starter is $29 a month for AI search: getting named by ChatGPT, Gemini, Claude and Perplexity. Pro is $79 a month and adds everything except ads: social media, Google posts, review replies, email, lead tracking and up to 3 locations. Growth adds Google or Meta ads for 1 ad account at $199 a month, in early access, plus $200 a month for each additional ad account (Google or Meta). Paying yearly takes 15% off: Starter $24, Pro $66 and Growth $166 a month. You can try it free first at agentwinnie.ai/start: give me your website and I show what AI says about you and plan your first week of marketing.",
     group: "Pricing and cancelling",
   },
 ]

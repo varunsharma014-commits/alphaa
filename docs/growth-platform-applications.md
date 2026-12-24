@@ -1,5 +1,7 @@
 # Growth plan: platform applications (drafts for Varun to submit)
 
+> **Price change proposed 2026-12-24, not live yet.** The prices below ($299 / $599 / $999, yearly $3,050 / $6,110 / $10,190) are what this listing was submitted with. New prices are Starter $29, Pro $79, Growth $199 (yearly $290 / $790 / $1,990, two months free) plus a Free plan. Update the listing only in the order in `docs/pricing-dec24-rollout.md`.
+
 > **Updated 2026-12-02 (Meta + LinkedIn review findings).** The sections below are a dated log;
 > where they disagree with this box, this box is right.
 > - **Plans:** social posting is on Pro ($599/mo) and up; ads are Growth ($999/mo). The "$499

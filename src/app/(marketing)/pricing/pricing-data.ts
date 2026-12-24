@@ -1,9 +1,9 @@
 import { GROWTH_ON_SALE, GROWTH_CTA } from "@/lib/growth"
-import { GROWTH_FEATURES, PRO_FEATURES, STARTER_FEATURES } from "@/lib/plan-features"
-import { PLAN_PRICES, EXTRA_AD_ACCOUNT_PRICE, ANNUAL_DISCOUNT_PERCENT } from "@/lib/constants"
+import { FREE_FEATURES, GROWTH_FEATURES, PRO_FEATURES, STARTER_FEATURES } from "@/lib/plan-features"
+import { PLAN_PRICES, EXTRA_AD_ACCOUNT_PRICE, ANNUAL_MONTHS_FREE } from "@/lib/constants"
 
 // Plans + billing FAQs, shared by the homepage, the pricing page and their structured data.
-// Plans set 2026-11-26 (owner decision). Card order left → right: Growth (the price anchor),
+// Plans set 2026-11-26, prices 2026-12-24 (owner decision). Card order left → right: Growth (the price anchor),
 // Pro (recommended), Starter. `annual` = per-month price billed yearly, `annualTotal` = the year.
 export type PricingPlan = {
   key: "starter" | "pro" | "growth"
@@ -68,16 +68,31 @@ export const plans: PricingPlan[] = [
   },
 ]
 
+/**
+ * The free plan card (owner decision 2026-12-24). Kept apart from `plans`, which are the three paid
+ * plans (checkout, upgrade screen, structured data): Free has no checkout and no billing period.
+ */
+export const freePlan = {
+  key: "free" as const,
+  name: "Free",
+  tagline: "See how AI talks about you.",
+  description: "Every week I check what ChatGPT, Gemini, Claude and Perplexity say about your business. Every month I finish one blog post for you to approve. No card.",
+  features: FREE_FEATURES,
+  cta: "Start free",
+  href: "/signup",
+  note: "No card needed",
+} as const
+
 /** Where a plan's button goes for the picked billing period. */
 export const planHref = (p: PricingPlan, annual: boolean) => `/signup?plan=${p.priceId[annual ? "annual" : "monthly"]}`
 
-export const ANNUAL_LABEL = `Annual · save ${ANNUAL_DISCOUNT_PERCENT}%`
+export const ANNUAL_LABEL = `Annual · ${ANNUAL_MONTHS_FREE} months free`
 
 export const billingFaqs = [
-  { q: "Is there a free trial?", a: "No. The free check at /start shows what the AIs say about you today and plans your first week of marketing, and that's the trial. Plans are month to month from day one." },
+  { q: "Is there a free plan?", a: "Yes. Free is $0 with no card. Every week I check what ChatGPT, Gemini, Claude and Perplexity say about your business, and every month I finish one blog post for you to approve. Start free, and move to Starter, Pro or Growth whenever you want more done for you." },
   { q: "What is the AI Visibility Guarantee?", a: "If AI names you in fewer than 1 in 10 answers after your first 90 days on a paid plan, your next month is free. I count every answer ChatGPT, Gemini, Claude and Perplexity gave in my weekly checks over those 90 days. The checks run automatically; there's nothing to switch on. Your plan must be active at day 90. I apply the credit for you (through Shopify billing if Shopify bills you), so you don't have to ask. Once per customer." },
-  { q: "Is there a discount for paying yearly?", a: `Yes, ${ANNUAL_DISCOUNT_PERCENT}% off every plan: Starter is $${PLAN_PRICES.starter.annual} a month billed yearly ($${PLAN_PRICES.starter.annualTotal.toLocaleString("en-US")} a year), Pro is $${PLAN_PRICES.pro.annual} a month ($${PLAN_PRICES.pro.annualTotal.toLocaleString("en-US")} a year) and Growth is $${PLAN_PRICES.growth.annual} a month ($${PLAN_PRICES.growth.annualTotal.toLocaleString("en-US")} a year). Yearly billing is in US dollars.` },
-  { q: "What's the difference between the plans?", a: "Starter is AI search: getting your business named by ChatGPT, Gemini, Claude and Perplexity, with weekly checks, website fixes and blog posts. Pro is everything except ads: it adds your social media, Google posts on your listing, review replies, emails to past customers and lead tracking, for up to 3 locations. Growth adds Google or Meta ads for 1 ad account." },
+  { q: "Is there a discount for paying yearly?", a: `Yes, pay yearly and get ${ANNUAL_MONTHS_FREE} months free on every paid plan: Starter is $${PLAN_PRICES.starter.annualTotal.toLocaleString("en-US")} a year (about $${PLAN_PRICES.starter.annual} a month), Pro is $${PLAN_PRICES.pro.annualTotal.toLocaleString("en-US")} a year (about $${PLAN_PRICES.pro.annual} a month) and Growth is $${PLAN_PRICES.growth.annualTotal.toLocaleString("en-US")} a year (about $${PLAN_PRICES.growth.annual} a month). Yearly billing is in US dollars.` },
+  { q: "What's the difference between the plans?", a: "Free is one weekly check and one blog post a month. Starter is AI search: getting your business named by ChatGPT, Gemini, Claude and Perplexity, with weekly checks, website fixes and blog posts. Pro is everything except ads: it adds your social media, Google posts on your listing, review replies, emails to past customers and lead tracking, for up to 3 locations. Growth adds Google or Meta ads for 1 ad account." },
   { q: "Can I cancel anytime?", a: "Yes. Online in a minute, in Billing. No phone calls, no contracts, no exit fees." },
   { q: "Do I need technical skills?", a: "No. I write, fix and publish; you approve with one tap. If your site isn't on WordPress, Shopify or Webflow, I email your web person the exact change." },
   { q: "Can I switch plans?", a: "Yes. Upgrade or downgrade anytime from your billing settings." },

@@ -73,9 +73,9 @@ async function main() {
     assert.equal(limitsFor("starter", "sandbox_question").day, 20)
     assert.equal(limitsFor("pro", "sandbox_question").day, 50)
     assert.equal(limitsFor("growth", "ad_plan").month, 4)
-    assert.deepEqual(limitsFor("starter", "ai_cost_usd"), { day: 1, month: 10 })
-    assert.deepEqual(limitsFor("pro", "ai_cost_usd"), { day: 4, month: 40 })
-    assert.deepEqual(limitsFor("growth", "ai_cost_usd"), { day: 8, month: 80 })
+    assert.deepEqual(limitsFor("starter", "ai_cost_usd"), { day: 1, month: 5.5 }) // 2026-12-24: capped so a $29 plan costs about $8 to serve
+    assert.deepEqual(limitsFor("pro", "ai_cost_usd"), { day: 3, month: 16 })
+    assert.deepEqual(limitsFor("growth", "ai_cost_usd"), { day: 5, month: 28 })
     // Growth = Pro + ads: content numbers are Pro's.
     assert.deepEqual(limitsFor("growth", "content_piece:gbp"), limitsFor("pro", "content_piece:gbp"))
   })

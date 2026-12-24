@@ -148,7 +148,7 @@ export function Body() {
             <tr>
               <td><strong>Pricing model</strong></td>
               <td>Custom quote, typically billed annually; <a href="https://www.yext.com/knowledge-center/yext-faq" {...ext}>check Yext&apos;s pricing FAQ</a></td>
-              <td>Flat monthly: $299 Starter, $599 Pro (up to 3 locations), $999 Growth (early access); month to month</td>
+              <td>Flat monthly: $29 Starter, $79 Pro (up to 3 locations), $199 Growth (early access); month to month</td>
             </tr>
             <tr>
               <td><strong>Best fit</strong></td>
@@ -162,7 +162,7 @@ export function Body() {
       <h2>How much does Yext cost compared with Agent Winnie?</h2>
       <p>
         Yext does not publish a single price. Its own FAQ says pricing is custom, scales with locations,
-        product and term length, and is typically billed annually. Agent Winnie is $299, $599 or $999 a month,
+        product and term length, and is typically billed annually. Agent Winnie is $29, $79 or $199 a month,
         month to month, with no contract.
       </p>
       <p>

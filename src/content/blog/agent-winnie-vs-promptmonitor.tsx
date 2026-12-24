@@ -7,7 +7,7 @@ export const meta: PostMeta = {
   description:
     "Agent Winnie vs Promptmonitor compared from each company's own pages: price, prompts, AI models, outreach data and who writes the fixes for a small business.",
   subtitle:
-    "Promptmonitor is an AI visibility tracker from $39 a month that shows where you are missing and who to contact, while Agent Winnie is a $299-a-month agent that drafts and publishes the fixes for one business.",
+    "Promptmonitor is an AI visibility tracker from $39 a month that shows where you are missing and who to contact, while Agent Winnie is a $29-a-month agent that drafts and publishes the fixes for one business.",
   date: "2026-11-21",
   updated: "2026-11-21",
   readMins: 8,
@@ -18,7 +18,7 @@ export const meta: PostMeta = {
     "Promptmonitor lists Starter at $39 a month, Growth at $79 and Pro at $149 when billed monthly, as of November 2026.",
     "Promptmonitor's Starter plan tracks ChatGPT, Gemini and Perplexity; Claude, DeepSeek and the other models start on Growth.",
     "Promptmonitor adds AI crawler logging, cited-source tracking and publisher contact data for outreach.",
-    "Agent Winnie costs $299, $599 or $999 a month and asks ChatGPT, Gemini, Claude and Perplexity about one business every week.",
+    "Agent Winnie costs $29, $79 or $199 a month and asks ChatGPT, Gemini, Claude and Perplexity about one business every week.",
     "Pick Promptmonitor to track many prompts and run outreach yourself; pick Agent Winnie when nobody has time to make the changes.",
   ],
   sources: [
@@ -54,7 +54,7 @@ export function Body() {
         <strong>Short answer:</strong> Agent Winnie vs Promptmonitor is a choice between a tracking platform and an agent
         that does the work. Promptmonitor tracks prompts across up to eight AI models, logs AI crawlers and finds
         publishers to contact, from $39 a month. Agent Winnie asks ChatGPT, Gemini, Claude and Perplexity about one business
-        weekly and drafts the fixes for the owner to approve, from $299.
+        weekly and drafts the fixes for the owner to approve, from $29.
       </p>
 
       <p>
@@ -117,12 +117,12 @@ export function Body() {
             <tr>
               <td>Entry price</td>
               <td>Starter $39/mo billed monthly (1 website, 25 prompts)</td>
-              <td>Starter $299/mo, month to month</td>
+              <td>Starter $29/mo, month to month</td>
             </tr>
             <tr>
               <td>Higher plans</td>
               <td>Growth $79 (2 sites, 50 prompts), Pro $149 (5 sites, 150 prompts), Enterprise custom</td>
-              <td>Pro $599, Growth $999 (early access) a month</td>
+              <td>Pro $79, Growth $199 (early access) a month</td>
             </tr>
             <tr>
               <td>AI models</td>
@@ -161,7 +161,7 @@ export function Body() {
 
       <h2>How much does Promptmonitor cost compared with Agent Winnie?</h2>
       <p>
-        Promptmonitor starts lower, at $39 a month billed monthly against Agent Winnie&apos;s $299, but the two prices buy
+        Promptmonitor starts at $39 a month billed monthly against Agent Winnie&apos;s $29, and the two prices buy
         different things. The Promptmonitor price buys tracking, citation data and contact lists. The Agent Winnie price
         buys tracking plus the drafted changes, which is usually the expensive part when you pay a person to do it.
       </p>
@@ -178,7 +178,7 @@ export function Body() {
         matters to you, Growth at $79 is the real starting price.
       </p>
       <p>
-        Agent Winnie is $299 a month for Starter, $599 for Pro and $999 for Growth (early access), month to month, with
+        Agent Winnie is $29 a month for Starter, $79 for Pro and $199 for Growth (early access), month to month, with
         ChatGPT, Gemini, Claude and Perplexity included in each. The full breakdown is on the{" "}
         <Link href="/pricing">pricing page</Link>. To see where these prices sit against tools, agents and agencies
         across the market, read our guide to <Link href="/blog/how-much-does-aeo-cost">how much AEO costs</Link>.

@@ -1,5 +1,7 @@
 # Webflow Marketplace (Data Client app): ready to submit
 
+> **Price change proposed 2026-12-24, not live yet.** The prices below ($299 / $599 / $999, yearly $3,050 / $6,110 / $10,190) are what this listing was submitted with. New prices are Starter $29, Pro $79, Growth $199 (yearly $290 / $790 / $1,990, two months free) plus a Free plan. Update the listing only in the order in `docs/pricing-dec24-rollout.md`.
+
 Status 2026-12-22: changes requested 10-07 (double authorization), not approved.
 Console login: Webflow account the owner login (see the private account ownership map) (Mariya), owner of GT's Workspace. 2FA must be on.
 Listing owner of record: 9629033 Canada INC (operating as Agent Winnie).

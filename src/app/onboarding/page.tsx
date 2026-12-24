@@ -4,7 +4,7 @@ import { auth } from "@/lib/auth"
 import { redirect } from "next/navigation"
 import { getAgentSettings } from "@/lib/agent/settings"
 import { db } from "@/lib/db"
-import { hasPaidPlan, isComped, isPausedPlan } from "@/lib/billing"
+import { hasPaidPlan, isComped, isFreePlan, isPausedPlan } from "@/lib/billing"
 import { completeOnboardingFromScan } from "@/lib/onboarding"
 import { StartAgent } from "@/components/agent/StartAgent"
 import { ConversionTracker } from "@/components/common/ConversionTracker"
@@ -18,7 +18,7 @@ import { sendPlanWelcome } from "@/lib/welcome"
 import { GROWTH_ON_SALE } from "@/lib/growth"
 import { onGrowthWaitlist } from "@/lib/growth-waitlist"
 import { SettingUp } from "./SettingUp"
-import { CanceledBar, GrowthEarlyAccessBar } from "./PlanNotes"
+import { CanceledBar, FreeStartBar, GrowthEarlyAccessBar } from "./PlanNotes"
 
 export const metadata = { title: "Getting started", robots: { index: false, follow: false } }
 
@@ -129,6 +129,8 @@ export default async function OnboardingPage({ searchParams }: { searchParams: P
       {scanId && !retry ? <ConversionTracker event="sign_up" metaEvent="CompleteRegistration" /> : null}
       {waitlist ? <GrowthEarlyAccessBar joined={joined === "1" || (await onGrowthWaitlist(realEmail(user.email)))} annual={choice.annual} /> : null}
       {canceled && !waitlist ? <CanceledBar plan={PLAN_LABEL[choice.plan]} /> : null}
+      {/* The free plan (owner decision 2026-12-24): once setup is done, one tap, no card. */}
+      {user.onboardingCompleted && !comped && !isFreePlan(user) ? <FreeStartBar /> : null}
       {/* autoCheckout only on the way in from signup: never after a cancel, and never when the plan shown is not the one they asked for. */}
       <StartAgent mode={mode} resumeName={user.businessName ?? undefined} autoCheckout={!!scanId && mode === "resume" && !comped && !canceled && !waitlist} plan={choice.plan} annual={choice.annual} account={{ email: realEmail(user.email), firstName: user.fullName?.trim().split(/\s+/)[0] || null }} />
     </div>

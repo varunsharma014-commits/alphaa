@@ -91,7 +91,7 @@ const PLAN_LINE: Record<AgentPlan, string> = {
   growth: "Growth plan (early access): everything in Pro, plus I build and tune your Google or Meta ads for 1 ad account when ads open. Nothing spends until you approve it.",
 }
 
-/** "$599 a month. Month to month." or, billed yearly (USD only), "$509 a month, billed yearly ($6,110 a year)." */
+/** "$79 a month. Month to month." or, billed yearly (USD only), "$66 a month, billed yearly ($790 a year)." */
 function priceText(plan: AgentPlan, annual: boolean): string {
   if (!annual) return `${localPrice(plan)} a month. Month to month.`
   const p = PLAN_PRICES[plan]
@@ -469,7 +469,7 @@ export function StartAgent({
       { kind: "text", text: "I’m your marketing agent, not just an AI check. From what I found today:" },
       { kind: "receipt", title: "What I’d do this week", sub: "on Pro", items },
       { kind: "text", text: "You choose how it goes out. With Autopilot on, finished work goes out on its own, with up to 3 days to stop anything first. With it off, each item waits for your OK." },
-      { kind: "text", text: `Pro is ${localPrice("pro")} a month, month to month, or 15% off billed yearly. ${GUARANTEE} Cancel online in a minute.` },
+      { kind: "text", text: `Pro is ${localPrice("pro")} a month, month to month, or two months free billed yearly. ${GUARANTEE} Cancel online in a minute.` },
       { kind: "text", text: REFUND },
       { kind: "cta", chip: { label: "Hire your agent →", action: { type: "link", href: proHref(scanId) }, primary: true } },
       { kind: "text", text: `Only want AI search? Starter is ${localPrice()} a month.` },

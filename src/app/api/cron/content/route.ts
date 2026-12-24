@@ -5,7 +5,8 @@ import { hasPlaceholders } from "@/lib/brackets"
 import { asUser } from "@/lib/usage"
 import { NextResponse } from "next/server"
 import { db } from "@/lib/db"
-import { activeUsers, authorized } from "@/lib/cron/users"
+import { activeUsers, authorized, freeUsers } from "@/lib/cron/users"
+import { PLAN_LIMITS, planKey } from "@/lib/plan-limits"
 import { writePost } from "@/lib/content"
 import { blogCoverFor } from "@/lib/blog-cover"
 import { getAgentSettings } from "@/lib/agent/settings"
@@ -15,14 +16,15 @@ import { originalityGate } from "@/lib/originality"
 // Fresh content on the plan's schedule (promises changed 2026-12-04): Starter 4 posts a month
 // (1st, 8th, 15th, 22nd), Pro / Growth 8 (1st, 4th, 8th, 11th, 15th, 18th, 22nd, 25th). Each is a
 // draft waiting for the owner's approval in "Posts & Pages" — nothing publishes on its own.
-const DAYS: Record<string, number[]> = { starter: [1, 8, 15, 22], pro: [1, 4, 8, 11, 15, 18, 22, 25] }
+// The days come from lib/plan-limits.ts (one table). Free: one post a month, on the 1st.
 
 export async function GET(req: Request) {
   if (!authorized(req)) return NextResponse.json({ error: "Unauthorized" }, { status: 401 })
   // Platform AI budget (AI_DAILY_BUDGET_USD) reached today: this cron makes new AI work, so it waits (lib/quotas.ts).
   if (!(await cronAllowed("content"))) return NextResponse.json({ skipped: "platform AI budget reached for today" })
   const day = new Date().getUTCDate()
-  const users = (await activeUsers()).filter((u) => (DAYS[/pro|full|growth/i.test(u.plan) ? "pro" : "starter"]).includes(day))
+  const everyone = [...(await activeUsers()), ...(await freeUsers())].filter((u, i, a) => a.findIndex((x) => x.id === u.id) === i)
+  const users = everyone.filter((u) => PLAN_LIMITS[planKey(u.plan) === "none" ? "starter" : planKey(u.plan)].promise.blogDays.includes(day))
   void (async () => {
     for (const u of users) {
       asUser(u.id)

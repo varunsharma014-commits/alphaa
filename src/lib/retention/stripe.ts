@@ -1,5 +1,5 @@
 import type Stripe from "stripe"
-import { stripe, STRIPE_PRICE_IDS, EXTRA_AD_ACCOUNT_PRICE_IDS, isAdAccountAddon, planFromPrice } from "@/lib/stripe"
+import { stripe, EXTRA_AD_ACCOUNT_PRICE_IDS, isAdAccountAddon, planFromPrice, verifiedPlanPrice as verifiedPlanPriceShared } from "@/lib/stripe"
 import { PLAN_PRICES } from "@/lib/constants"
 import { STAY_COUPON, STAY_MONTHS, STAY_PERCENT } from "./rules"
 import { discountParams, hasStayDiscount, intervalOf, pauseParams, periodEndOf, planItemOf, switchItems, type SubItem, type SubLike } from "./stripe-params"
@@ -122,18 +122,8 @@ export async function resumeSubscription(subId: string): Promise<Done> {
   }
 }
 
-// A price is used only when Stripe's amount and interval match the site's (as checkout does).
-const verified = new Map<string, boolean>()
-async function verifiedPlanPrice(plan: "starter" | "pro" | "growth", annual: boolean): Promise<string | null> {
-  const id = STRIPE_PRICE_IDS[plan][annual ? "annual" : "monthly"]
-  if (!id) return null
-  if (!verified.has(id)) {
-    const p = await stripe.prices.retrieve(id)
-    const want = (annual ? PLAN_PRICES[plan].annualTotal : PLAN_PRICES[plan].monthly) * 100
-    verified.set(id, p.active && p.currency === "usd" && p.unit_amount === want && p.recurring?.interval === (annual ? "year" : "month"))
-  }
-  return verified.get(id) ? id : null
-}
+// A price is used only when Stripe's amount and interval match the site's (lib/stripe.ts verifiedPlanPrice, as checkout does).
+const verifiedPlanPrice = (plan: "starter" | "pro" | "growth", annual: boolean) => verifiedPlanPriceShared(plan, annual)
 
 /** Pro / Growth → Starter on the same billing period. The unused part of what was paid becomes a credit. */
 export async function downgradeToStarter(subId: string): Promise<Done> {
@@ -151,7 +141,7 @@ export async function downgradeToStarter(subId: string): Promise<Done> {
   }
 }
 
-/** Monthly → yearly on the same plan (15% off). Stripe charges the year now, less the unused month. */
+/** Monthly → yearly on the same plan (two months free). Stripe charges the year now, less the unused month. */
 export async function switchToAnnual(subId: string): Promise<Done> {
   try {
     const sub = await load(subId)

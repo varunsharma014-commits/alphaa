@@ -285,7 +285,7 @@ export function Body() {
       <p>
         Agent Winnie does this as an agent: it asks the four assistants your customers&apos; questions every week, drafts the
         page changes, structured data, Google posts and review replies, and publishes them to WordPress, Shopify or
-        Webflow once you approve. Plans start at $299 a month; see <Link href="/pricing">pricing</Link>.
+        Webflow once you approve. Plans start at $29 a month; see <Link href="/pricing">pricing</Link>.
       </p>
 
       <h2>What should garage door companies avoid when chasing AI visibility?</h2>

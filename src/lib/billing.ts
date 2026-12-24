@@ -41,6 +41,16 @@ export function hasPaidPlan(u: { subscriptionStatus: string; stripeSubscriptionI
   return !!u.stripeSubscriptionId && ["active", "trialing", "past_due"].includes(u.subscriptionStatus)
 }
 
+/**
+ * The free plan (owner decision 2026-12-24): no card, no subscription. The account is set up, has chosen
+ * "Free" (User.plan = "free"), and pays nothing. It opens the app with the Free limits in lib/plan-limits.ts
+ * (one weekly check, one finished blog post a month, a hard spend cap near $1). Never true for a paying
+ * account: a live subscription always wins, and checkout moves a free account to the plan it buys.
+ */
+export function isFreePlan(u: { plan?: string | null; subscriptionStatus: string; stripeSubscriptionId: string | null }): boolean {
+  return (u.plan ?? "").toLowerCase() === "free" && !hasPaidPlan(u)
+}
+
 /** A plan the owner paused for 1 or 2 months (lib/retention): no work, no charges, data kept, the app stays open. */
 export function isPausedPlan(u: { subscriptionStatus: string; stripeSubscriptionId: string | null }) {
   return !!u.stripeSubscriptionId?.startsWith("sub_") && u.subscriptionStatus === "paused"
@@ -98,7 +108,7 @@ export function hasPro(u: { plan: string; email?: string | null }): boolean {
 }
 
 /**
- * Growth plan ($999/mo, early access until ads open): Pro + Google and Meta ads management (ad
+ * Growth plan ($199/mo, early access until ads open): Pro + Google and Meta ads management (ad
  * accounts, campaigns, tuning, ad budget). Email and lead tracking moved down to Pro on
  * 2026-11-26. Comped accounts get it too, so the founder and app reviewers can see every feature.
  */

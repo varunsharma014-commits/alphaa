@@ -1,5 +1,7 @@
 # Shopify resubmission, 2026-12-15 (rename to Agent Winnie)
 
+> **Price change proposed 2026-12-24, not live yet.** The prices below ($299 / $599 / $999, yearly $3,050 / $6,110 / $10,190) are what this listing was submitted with. New prices are Starter $29, Pro $79, Growth $199 (yearly $290 / $790 / $1,990, two months free) plus a Free plan. Update the listing only in the order in `docs/pricing-dec24-rollout.md`.
+
 The submission is paused until 2026-12-15 (rule 1.2.2, reference 138418). While it is paused the
 listing is locked, so the steps below wait for that day. Everything that can be done ahead of time is done.
 

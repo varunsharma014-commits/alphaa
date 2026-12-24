@@ -5,7 +5,7 @@ import Link from "next/link"
 import { cn } from "@/lib/utils"
 import { V3Page, Frame, Section, ServicePills, FinalCta, type SvcKey } from "@/components/marketing/v3"
 import { ExBox, Note, Engines } from "@/components/marketing/v3/pages/Examples"
-import { plans, billingFaqs, planHref, ANNUAL_LABEL } from "./pricing-data"
+import { plans, freePlan, billingFaqs, planHref, ANNUAL_LABEL } from "./pricing-data"
 import { GUARANTEE_LINE, PATIENCE_LINE, REFUND_LINE, RENEWAL_LINE } from "@/lib/offer-copy"
 import { GrowthWaitlist } from "@/components/common/GrowthWaitlist"
 
@@ -50,12 +50,12 @@ export default function PricingPage() {
         <Section center>
           <ServicePills />
           <p className="v3-muted" style={{ fontSize: 15, margin: "0 auto 18px" }}>
-            Search marketing agencies often charge $1,000+ a month. Your marketing agent starts at <b style={{ color: "var(--v-fg)" }}>$299</b>.
+            Search marketing agencies often charge $1,000+ a month. Your marketing agent starts <b style={{ color: "var(--v-fg)" }}>free</b>, and paid plans start at <b style={{ color: "var(--v-fg)" }}>$29</b>.
           </p>
           <h1 className="v3-h1">
-            All your marketing.<br /><span className="v3-blue">AI search from $299/month.</span>
+            All your marketing.<br /><span className="v3-blue">Start free. Paid from $29/month.</span>
           </h1>
-          <p className="v3-lede">Starter gets you named by ChatGPT, Gemini, Claude and Perplexity. Pro is everything except ads: social media, Google listing posts, review replies, email and lead tracking. Growth adds Google and Meta ads (early access). Month to month, or 15% off billed yearly. No contracts, no technical skills needed.</p>
+          <p className="v3-lede">Free gives you a weekly check of what AI says about you and one blog post a month, with no card. Starter gets you named by ChatGPT, Gemini, Claude and Perplexity. Pro is everything except ads: social media, Google listing posts, review replies, email and lead tracking. Growth adds Google and Meta ads (early access). Month to month, or two months free billed yearly. No contracts, no technical skills needed.</p>
           <p style={{ fontSize: 15, margin: "14px auto 0", maxWidth: "60ch" }}><b>90-day AI Visibility Guarantee:</b> {GUARANTEE_LINE}</p>
 
           <div className="v3-chips" role="tablist" aria-label="Billing period">
@@ -93,6 +93,22 @@ export default function PricingPage() {
                 </article>
               )
             })}
+            <article className={cn("pg-plan", "v3-c-se")}>
+              <ExBox tone="se">
+                <Note title="Your weekly check" body="This week ChatGPT named two of your competitors and not you. Here is what to fix first." />
+              </ExBox>
+              <div className="pg-plan__body">
+                <h2>{freePlan.name}</h2>
+                <p className="pg-plan__desc">{freePlan.description}</p>
+                <div className="pg-plan__price"><b>$0</b><span>/month</span></div>
+                <div className="pg-plan__note">{freePlan.note} · upgrade any time</div>
+                <Link href={freePlan.href} className="v3-btn v3-btn--ghost">{freePlan.cta}</Link>
+                <p className="pg-plan__fine">{PATIENCE_LINE}</p>
+                <ul>
+                  {freePlan.features.map((f) => <li key={f}>{f}</li>)}
+                </ul>
+              </div>
+            </article>
           </div>
         </Section>
 

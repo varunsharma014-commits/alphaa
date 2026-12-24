@@ -7,7 +7,7 @@ export const meta: PostMeta = {
   description:
     "Agent Winnie vs ZipTie compared from each company's own pages: pay-per-prompt pricing, the 7 engines tracked, Claude coverage, content drafts and who publishes them.",
   subtitle:
-    "ZipTie is a pay-per-prompt AI search tracker covering seven Google, Bing and AI engines for brands and agencies, while Agent Winnie is a $299-a-month agent that writes and publishes AI search fixes for one business.",
+    "ZipTie is a pay-per-prompt AI search tracker covering seven Google, Bing and AI engines for brands and agencies, while Agent Winnie is a $29-a-month agent that writes and publishes AI search fixes for one business.",
   date: "2026-12-02",
   updated: "2026-12-02",
   readMins: 8,
@@ -18,7 +18,7 @@ export const meta: PostMeta = {
     "ZipTie has no fixed tiers: you pay per prompt, per cadence and per engine, at about a cent a check, as of December 2026.",
     "ZipTie tracks ChatGPT, Gemini, Perplexity, Google AI Overviews, Google AI Mode, Bing AI Mode and Bing AI Overview, but not Claude.",
     "ZipTie's Content Generation add-on drafts pieces, and its product page says it never publishes to your site.",
-    "Agent Winnie costs $299, $599 or $999 a month and asks ChatGPT, Gemini, Claude and Perplexity about one business every week.",
+    "Agent Winnie costs $29, $79 or $199 a month and asks ChatGPT, Gemini, Claude and Perplexity about one business every week.",
     "Pick ZipTie for flexible, cheap tracking across many brands; pick Agent Winnie when nobody has time to make the changes.",
   ],
   sources: [
@@ -55,7 +55,7 @@ export function Body() {
         <strong>Short answer:</strong> Agent Winnie vs ZipTie is a choice between a tracker you build to measure and an agent
         that does the work. ZipTie charges per prompt and per engine to show how seven AI search surfaces describe a
         brand, for teams and agencies. Agent Winnie asks ChatGPT, Gemini, Claude and Perplexity about one business weekly and
-        publishes approved fixes, from $299.
+        publishes approved fixes, from $29.
       </p>
 
       <p>
@@ -116,7 +116,7 @@ export function Body() {
             <tr>
               <td>Starting point</td>
               <td>Presets from $25.65, $340.20 and $1,647.00 a month</td>
-              <td>Starter $299, Pro $599, Growth $999 (early access) a month</td>
+              <td>Starter $29, Pro $79, Growth $199 (early access) a month</td>
             </tr>
             <tr>
               <td>AI engines</td>
@@ -175,7 +175,7 @@ export function Body() {
         are not refunded.
       </p>
       <p>
-        Agent Winnie is $299 a month for Starter, $599 for Pro and $999 for Growth (early access), month to month, with
+        Agent Winnie is $29 a month for Starter, $79 for Pro and $199 for Growth (early access), month to month, with
         ChatGPT, Gemini, Claude and Perplexity included in each. Starter covers AI search: the weekly checks, website
         fixes and four blog posts a month. Pro adds Google Business Profile posts, review replies and social posts. The
         full breakdown is on the <Link href="/pricing">pricing page</Link>, and our guide to{" "}

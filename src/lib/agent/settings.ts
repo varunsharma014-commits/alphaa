@@ -1,3 +1,4 @@
+import { promiseFor } from "@/lib/plan-limits"
 import { db } from "@/lib/db"
 
 // Per-user agent settings, kept as JSON on a single MockActivity row
@@ -155,4 +156,4 @@ export async function saveAgentSettings(userId: string, patch: Partial<AgentSett
 }
 
 /** Pro and Growth cover 3 locations in total (the main business + 2). */
-export const maxExtraLocations = (plan: string) => (/pro|full|growth/i.test(plan) ? 2 : 0)
+export const maxExtraLocations = (plan: string) => promiseFor(plan).locations - 1 // lib/plan-limits.ts

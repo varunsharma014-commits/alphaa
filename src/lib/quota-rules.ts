@@ -11,6 +11,7 @@
 //   {"pro":{"content_piece:blog":{"month":12}},"*":{"sandbox_question":{"day":80}},"public":{"scan_ip_day":10}}
 // "*" applies to every plan. A field set to null removes that period's limit.
 // Comped / founder accounts are tracked against Growth's numbers but never blocked (logged).
+// The numbers themselves live in lib/plan-limits.ts.
 
 export const QUOTA_KINDS = [
   "ai_cost_usd", // Anthropic tokens × list price + web searches (lib/ai-prices.ts), metered per call
@@ -39,84 +40,18 @@ export type QuotaKind = (typeof QUOTA_KINDS)[number]
 export type Period = "day" | "week" | "month"
 export const PERIODS: Period[] = ["day", "week", "month"]
 export type Limits = Partial<Record<Period, number>>
-export type PlanKey = "none" | "starter" | "pro" | "growth"
+import { PLAN_LIMITS, planKey, type PlanKey } from "@/lib/plan-limits"
+export type { PlanKey }
 type Table = Record<PlanKey, Record<QuotaKind, Limits>>
 
-// Base table. Reasoning per row in CLAUDE.md "Usage + quotas".
-const STARTER: Record<QuotaKind, Limits> = {
-  ai_cost_usd: { day: 1, month: 10 },
-  search: { day: 20, month: 120 },
-  data_usd: { day: 0.5, month: 1 },
-  image_gen: { day: 5, month: 15 },
-  scan: { day: 3, month: 15 },
-  engine_check: { day: 150, month: 1000 },
-  sandbox_question: { day: 20 },
-  "content_piece:blog": { month: 8 }, // 4 a month promised + 4 regenerations
-  "content_piece:gbp": { week: 2, month: 4 }, // not in Starter (Pro feature); small cap only
-  "content_piece:social": { week: 2, month: 4 }, // not in Starter
-  "content_piece:email": { month: 2 }, // not in Starter
-  "content_piece:review": { day: 3, month: 10 }, // not in Starter
-  "content_piece:draft": { day: 10, month: 30 },
-  "publish:social": { day: 1, month: 4 },
-  "publish:gbp": { day: 1, month: 4 },
-  "publish:site": { day: 2, month: 4 },
-  ad_plan: { month: 1 },
-  ad_change: { day: 5 },
-  week_run: { week: 2, month: 6 },
-  topic_plan: { week: 2, month: 6 }, // weekly refresh + a few on demand
-  team_seat: { month: 0 }, // Starter: owner only
+// Base table: lives in lib/plan-limits.ts (the one place every plan limit is written).
+export const BASE_QUOTAS: Table = {
+  none: PLAN_LIMITS.none.quotas,
+  free: PLAN_LIMITS.free.quotas,
+  starter: PLAN_LIMITS.starter.quotas,
+  pro: PLAN_LIMITS.pro.quotas,
+  growth: PLAN_LIMITS.growth.quotas,
 }
-const PRO: Record<QuotaKind, Limits> = {
-  ai_cost_usd: { day: 4, month: 40 },
-  search: { day: 60, month: 400 },
-  data_usd: { day: 2, month: 8 },
-  image_gen: { day: 10, month: 60 },
-  scan: { day: 5, month: 30 },
-  engine_check: { day: 320, month: 2500 },
-  sandbox_question: { day: 50 },
-  "content_piece:blog": { month: 12 }, // 8 a month promised + 4 regenerations
-  "content_piece:gbp": { week: 6, month: 26 }, // 4 a week + 2 regenerations
-  "content_piece:social": { week: 10, month: 30 }, // 3 a week + drafts/regenerations
-  "content_piece:email": { month: 8 }, // about one a month + regenerations
-  "content_piece:review": { day: 10, month: 150 }, // review-drafts cron writes up to 5 a night
-  "content_piece:draft": { day: 30, month: 100 },
-  "publish:social": { day: 3, week: 7 }, // 3 a week written; the owner's own extras on top
-  "publish:gbp": { day: 2, week: 6 }, // 4 a week + 2
-  "publish:site": { day: 3, month: 10 },
-  ad_plan: { month: 2 },
-  ad_change: { day: 10 },
-  week_run: { week: 3, month: 12 },
-  topic_plan: { week: 3, month: 10 },
-  team_seat: { month: 3 }, // 3 people besides the owner
-}
-const GROWTH: Record<QuotaKind, Limits> = {
-  ...PRO,
-  ai_cost_usd: { day: 8, month: 80 },
-  search: { day: 100, month: 600 },
-  data_usd: { day: 3, month: 15 },
-  image_gen: { day: 14, month: 90 },
-  ad_plan: { month: 4 },
-  ad_change: { day: 30 }, // per ad account in the allowance (quotas.ts multiplies)
-  team_seat: { month: 5 },
-}
-const NONE: Record<QuotaKind, Limits> = {
-  // No plan: the first 14 days after signup (crons still work for them) and anyone who cancelled.
-  ...STARTER,
-  ai_cost_usd: { day: 0.5, month: 3 },
-  search: { day: 10, month: 40 },
-  data_usd: { day: 0.25, month: 0.5 },
-  image_gen: { day: 1, month: 2 },
-  scan: { day: 2, month: 4 },
-  engine_check: { day: 60, month: 200 },
-  sandbox_question: { day: 5 },
-  "content_piece:blog": { month: 3 },
-  "content_piece:draft": { day: 5, month: 10 },
-  "publish:site": { day: 1, month: 3 },
-  week_run: { week: 1, month: 2 },
-  topic_plan: { week: 1, month: 2 },
-  team_seat: { month: 0 }, // no plan: owner only
-}
-export const BASE_QUOTAS: Table = { none: NONE, starter: STARTER, pro: PRO, growth: GROWTH }
 
 /** Public (no login) endpoints: per visitor IP and across everyone, per UTC day. */
 export const BASE_PUBLIC = {
@@ -133,13 +68,7 @@ export const BASE_PUBLIC = {
 }
 export type PublicKey = keyof typeof BASE_PUBLIC
 
-export function planKey(plan: string | null | undefined): PlanKey {
-  const p = (plan ?? "").toLowerCase()
-  if (/growth/.test(p)) return "growth"
-  if (/pro|full/.test(p)) return "pro"
-  if (/starter/.test(p)) return "starter"
-  return "none"
-}
+export { planKey }
 
 type Override = Partial<Record<PlanKey | "*", Partial<Record<QuotaKind, Partial<Record<Period, number | null>>>>>> & { public?: Partial<Record<PublicKey, number>> }
 let parsed: { raw: string | undefined; o: Override } | null = null
@@ -304,11 +233,11 @@ const PERIOD_WORD: Record<Period, string> = { day: "today", week: "this week", m
 
 /** The next plan up has more of this kind, so suggesting an upgrade is honest. */
 function upgradeHint(kind: QuotaKind, period: Period, plan: string): string {
-  const order: PlanKey[] = ["none", "starter", "pro", "growth"]
+  const order: PlanKey[] = ["none", "free", "starter", "pro", "growth"]
   const at = order.indexOf(planKey(plan))
   const mine = limitsFor(plan, kind)[period] ?? Infinity
   for (const next of order.slice(at + 1)) {
-    if ((limitsFor(next, kind)[period] ?? Infinity) > mine) return next === "starter" ? ", or pick a plan to get more" : `, or move to ${next === "pro" ? "Pro" : "Growth"} for more`
+    if ((limitsFor(next, kind)[period] ?? Infinity) > mine) return next === "starter" ? (order[at] === "free" ? ", or move to Starter for more" : ", or pick a plan to get more") : `, or move to ${next === "pro" ? "Pro" : "Growth"} for more`
   }
   return ""
 }

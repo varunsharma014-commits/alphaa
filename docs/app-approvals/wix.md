@@ -1,5 +1,7 @@
 # Wix App Market: ready to submit
 
+> **Price change proposed 2026-12-24, not live yet.** The prices below ($299 / $599 / $999, yearly $3,050 / $6,110 / $10,190) are what this listing was submitted with. New prices are Starter $29, Pro $79, Growth $199 (yearly $290 / $790 / $1,990, two months free) plus a Free plan. Update the listing only in the order in `docs/pricing-dec24-rollout.md`.
+
 Status 2026-12-22: never submitted. App ID `35414b9a-4b0b-4441-aead-0b8dba40802b`.
 Console: Wix Dev Center (https://manage.wix.com/account/custom-apps). Test site the Wix test site, which points to the owner login (see the private account ownership map) (confirm).
 Legal entity: 9629033 Canada Inc.

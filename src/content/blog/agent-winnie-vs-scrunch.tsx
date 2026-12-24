@@ -5,7 +5,7 @@ export const meta: PostMeta = {
   slug: "agent-winnie-vs-scrunch",
   title: "Agent Winnie vs Scrunch: Which AI Search Tool Fits? (2026)",
   description:
-    "Scrunch is a $250-a-month AI search platform for brand teams, now part of Sitecore; Agent Winnie is a $299 AI agent for one business. Price, engines and fit compared.",
+    "Scrunch is a $250-a-month AI search platform for brand teams, now part of Sitecore; Agent Winnie is a $29 AI agent for one business. Price, engines and fit compared.",
   subtitle:
     "Scrunch gives brand and agency teams prompt-level AI search monitoring, page audits and an agent-ready version of their site, while Agent Winnie checks four assistants weekly for one business and publishes the fixes the owner approves.",
   date: "2026-10-08",
@@ -18,7 +18,7 @@ export const meta: PostMeta = {
     "Scrunch Starter costs $250 a month billed annually or $300 month to month, with a 7-day trial and no card, as of October 2026.",
     "Scrunch tracks ChatGPT, Claude, Gemini, Perplexity, Google AI Mode, AI Overviews and Meta, according to its pricing page.",
     "Sitecore announced it had acquired Scrunch on 3 June 2026 and is combining it with its content management tools.",
-    "Agent Winnie costs $299, $599 or $999 a month, asks ChatGPT, Gemini, Claude and Perplexity weekly, and publishes approved fixes.",
+    "Agent Winnie costs $29, $79 or $199 a month, asks ChatGPT, Gemini, Claude and Perplexity weekly, and publishes approved fixes.",
     "Scrunch suits a brand or agency team that will run the platform; Agent Winnie suits an owner with no marketer.",
   ],
   sources: [
@@ -54,7 +54,7 @@ export function Body() {
         <strong>Short answer:</strong> In Agent Winnie vs Scrunch, Scrunch is the bigger platform: prompt-level AI search
         monitoring, page audits and an agent-ready copy of your site for brand and agency teams, from $250 a month
         billed annually. Agent Winnie is an AI agent for one business that checks four assistants weekly and publishes
-        approved fixes, from $299 a month.
+        approved fixes, from $29 a month.
       </p>
       <p>
         Both products start from the same observation: customers now ask AI assistants which business or product
@@ -123,7 +123,7 @@ export function Body() {
 
       <h2>How much do Agent Winnie and Scrunch cost?</h2>
       <p>
-        Scrunch starts at $250 a month billed annually or $300 month to month, and Agent Winnie starts at $299 a month,
+        Scrunch starts at $250 a month billed annually or $300 month to month, and Agent Winnie starts at $29 a month,
         month to month. Scrunch prices by seats, prompts, personas and page audits; Agent Winnie prices by business. Here is
         what each publishes, as of 8 October 2026.
       </p>
@@ -154,17 +154,17 @@ export function Body() {
             </tr>
             <tr>
               <td>Agent Winnie Starter</td>
-              <td>$299/mo, month to month</td>
+              <td>$29/mo, month to month</td>
               <td>1 business, 10 customer questions checked weekly on 4 engines, 23-point site check, drafted fixes you approve</td>
             </tr>
             <tr>
               <td>Agent Winnie Pro</td>
-              <td>$599/mo, month to month</td>
+              <td>$79/mo, month to month</td>
               <td>20 questions, up to 3 locations, competitor comparison, auto-publish for blog posts, social posts, Google posts, review replies, email and lead tracking</td>
             </tr>
             <tr>
               <td>Agent Winnie Growth</td>
-              <td>$999/mo, early access</td>
+              <td>$199/mo, early access</td>
               <td>Everything in Pro, plus Google and Meta ads for 1 ad account when ads open</td>
             </tr>
           </tbody>
@@ -295,7 +295,7 @@ export function Body() {
           insight that needs a marketer.
         </li>
         <li>
-          <strong>You want to pay month to month.</strong> Agent Winnie Starter is $299 a month; Scrunch is $300 month to month.
+          <strong>You want to pay month to month.</strong> Agent Winnie Starter is $29 a month; Scrunch is $300 month to month.
         </li>
         <li>
           <strong>You want month to month without a discount for committing.</strong> Agent Winnie costs the same monthly
@@ -329,7 +329,7 @@ export function Body() {
 
       <h3>Is Scrunch more expensive than Agent Winnie?</h3>
       <p>
-        Month to month they cost about the same: Scrunch Starter is $300 and Agent Winnie Starter is $299 a month. Billed
+        Month to month, Scrunch Starter is $300 and Agent Winnie Starter is $29 a month. Billed
         annually, Scrunch is $250 a month (checked October 2026). Scrunch includes three seats and far more prompts at that price.
       </p>
 

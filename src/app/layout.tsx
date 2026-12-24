@@ -21,13 +21,13 @@ export const metadata: Metadata = {
     template: "%s | Agent Winnie",
   },
   description:
-    "Agent Winnie is an AI agent that runs your marketing: getting recommended by ChatGPT and Google, social posts, Google posts, reviews and email, with Google and Meta ads in early access. It does the work; you approve. From $299/month, month to month.",
+    "Agent Winnie is an AI agent that runs your marketing: getting recommended by ChatGPT and Google, social posts, Google posts, reviews and email, with Google and Meta ads in early access. It does the work; you approve. From $29/month, month to month.",
   metadataBase: new URL(process.env.NEXT_PUBLIC_APP_URL || "https://agentwinnie.ai"),
   // Defaults for pages that don't declare their own card. No og:url here: a
   // root og:url made every inheriting page claim to be the homepage.
   openGraph: {
     title: "Agent Winnie: Your entire marketing, run by an AI agent",
-    description: "AI search, social posts, Google posts, reviews and email, done for you every week, with ads in early access. You approve. From $299/month.",
+    description: "AI search, social posts, Google posts, reviews and email, done for you every week, with ads in early access. You approve. From $29/month.",
     siteName: "Agent Winnie",
     type: "website",
     images: [{ url: "/og", width: 1200, height: 630, alt: "Agent Winnie: your entire marketing, run by an AI agent." }],
@@ -35,7 +35,7 @@ export const metadata: Metadata = {
   twitter: {
     card: "summary_large_image",
     title: "Agent Winnie: Your entire marketing, run by an AI agent",
-    description: "AI search, social posts, Google posts, reviews and email, done for you every week, with ads in early access. You approve. From $299/month.",
+    description: "AI search, social posts, Google posts, reviews and email, done for you every week, with ads in early access. You approve. From $29/month.",
     images: ["/og"],
   },
   // No site-wide canonical: a root default made every page point at the homepage,

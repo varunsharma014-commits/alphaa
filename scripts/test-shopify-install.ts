@@ -6,7 +6,7 @@ import { readShopifyState, signShopifyState, sealShopifyPending, openShopifyPend
 import { readFileSync } from "node:fs"
 import { NEW_BLOG, pickBlog, SHOPIFY_API_VERSION } from "@/lib/connector/shopify"
 import { holdsShop, noteCopied, redactPlan } from "@/lib/connector/shopify-redact-rules"
-import { currentShopifySub, shopifyPlanFor, shopifyPlanNow, shopifyPricingUrl } from "@/lib/connector/shopify-billing"
+import { currentShopifySub, isFreeShopifySub, subscriptionCountsAsPaid, shopifyPlanFor, shopifyPlanNow, shopifyPricingUrl } from "@/lib/connector/shopify-billing"
 
 const KEY = "test-secret"
 const shop = "bright-smile.myshopify.com"
@@ -50,10 +50,18 @@ assert.equal(shopifyPlanFor(sub("Pro", 0)), "pro")
 assert.equal(shopifyPlanFor(sub("Alphaa Pro (yearly)", 0, "ANNUAL")), "pro")
 assert.equal(shopifyPlanFor(sub("Growth", 0)), "growth")
 assert.equal(shopifyPlanFor(sub("Full Service", 0)), "pro", "the old name of the Pro-level plan")
-// Today's prices (2026-12-04), monthly and yearly (the yearly total, or the per-month rate).
-assert.equal(shopifyPlanFor(sub("Plan A", 299)), "starter", "price when the name says nothing")
-assert.equal(shopifyPlanFor(sub("Plan B", 599)), "pro")
-assert.equal(shopifyPlanFor(sub("Plan C", 999)), "growth")
+// Today's prices (2026-12-24), monthly and yearly (the yearly total, or the per-month rate).
+assert.equal(shopifyPlanFor(sub("Plan A", 29)), "starter", "price when the name says nothing")
+assert.equal(shopifyPlanFor(sub("Plan B", 79)), "pro")
+assert.equal(shopifyPlanFor(sub("Plan C", 199)), "growth")
+assert.equal(shopifyPlanFor(sub("Plan A", 290, "ANNUAL")), "starter")
+assert.equal(shopifyPlanFor(sub("Plan B", 790, "ANNUAL")), "pro")
+assert.equal(shopifyPlanFor(sub("Plan B", 66, "ANNUAL")), "pro")
+assert.equal(shopifyPlanFor(sub("Plan C", 1990, "ANNUAL")), "growth")
+// The prices from 2026-12-04 ($299 / $599 / $999): existing listings and customers keep their plan.
+assert.equal(shopifyPlanFor(sub("Plan A", 299)), "starter", "2026-12-04 Starter price")
+assert.equal(shopifyPlanFor(sub("Plan B", 599)), "pro", "2026-12-04 Pro price")
+assert.equal(shopifyPlanFor(sub("Plan C", 999)), "growth", "2026-12-04 Growth price")
 assert.equal(shopifyPlanFor(sub("Plan A", 3050, "ANNUAL")), "starter")
 assert.equal(shopifyPlanFor(sub("Plan B", 6110, "ANNUAL")), "pro")
 assert.equal(shopifyPlanFor(sub("Plan B", 509, "ANNUAL")), "pro")
@@ -66,12 +74,22 @@ assert.equal(shopifyPlanFor(sub("Plan B", 5090, "ANNUAL")), "pro", "old Pro year
 assert.equal(shopifyPlanFor(sub("Plan B", 424, "ANNUAL")), "pro", "old Pro yearly, per month")
 assert.equal(shopifyPlanFor(sub("Plan C", 8150, "ANNUAL")), "growth", "old Growth yearly total")
 assert.equal(shopifyPlanFor(sub("Plan A", 1010, "ANNUAL")), "starter", "old Starter yearly total")
-// No amount is in both tables for the same interval, so an old price can never read as another plan.
+// No amount is in two tables, so an old price can never read as another plan.
 {
-  const amounts = (t: Record<string, { monthly: number; annual: number; annualTotal: number }>) => (["starter", "pro", "growth"] as const).flatMap((k) => [`m${t[k].monthly}`, `y${t[k].annualTotal}`, `y${t[k].annual * 12}`, `y${t[k].annual}`])
-  const all = [...new Set(amounts(PLAN_PRICES))].concat([...new Set(amounts(LEGACY_PLAN_PRICES))])
+  type Row = { monthly: number; annual: number; annualTotal: number }
+  const amounts = (t: Record<string, Row>) => (["starter", "pro", "growth"] as const).flatMap((k) => [`m${t[k].monthly}`, `y${t[k].annualTotal}`, `y${t[k].annual * 12}`, `y${t[k].annual}`])
+  const sets = [PLAN_PRICES as unknown as Record<string, Row>, ...(LEGACY_PLAN_PRICES as unknown as Record<string, Row>[])]
+  const all = sets.flatMap((t) => [...new Set(amounts(t))])
   assert.equal(new Set(all).size, all.length, "a current and an old price collide")
+  assert.deepEqual([PLAN_PRICES.starter.monthly, PLAN_PRICES.pro.monthly, PLAN_PRICES.growth.monthly], [29, 79, 199])
+  assert.deepEqual([PLAN_PRICES.starter.annualTotal, PLAN_PRICES.pro.annualTotal, PLAN_PRICES.growth.annualTotal], [290, 790, 1990], "two months free")
 }
+// A Free listing on a store is free, not paid; it never reads as a paid plan.
+assert.equal(isFreeShopifySub(sub("Free", 0)), true)
+assert.equal(isFreeShopifySub(sub("Starter", 0)), false)
+assert.equal(isFreeShopifySub(sub("Alphaa Free", null)), true)
+assert.equal(subscriptionCountsAsPaid(sub("Free", 0)), false, "a Free sub is not paid")
+assert.equal(subscriptionCountsAsPaid(sub("Starter", 29)), true)
 assert.equal(shopifyPlanFor(sub("Mystery", 0)), "starter", "unknown never grants more than the cheapest")
 
 // --- a plan change: the NEWEST subscription is the merchant's choice (a downgrade shows too) ---

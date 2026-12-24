@@ -33,7 +33,7 @@ const KEY = "alphaa_signup_pick"
 // the default plan mid sign-up and send the new account to the wrong checkout.
 export function SignupView({ pick: fromUrl, explicit }: { pick: SignupPick; explicit: boolean }) {
   const [pick, setPick] = useState(fromUrl)
-  // The server shows "$599"; a visitor from a local market page sees their currency after load.
+  // The server shows "$79"; a visitor from a local market page sees their currency after load.
   const [local, setLocal] = useState(false)
   const [showInc, setShowInc] = useState(false)
   useEffect(() => {

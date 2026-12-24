@@ -5,6 +5,7 @@
 //   - Google AI Overviews: for the top tracked questions, is there an AI Overview on Google and
 //     does it cite the owner's site (DataForSEO Google results `ai_overview`, standard mode, same
 //     search quota + data_usd)
+import { promiseFor } from "@/lib/plan-limits"
 import { claudeFor } from "@/lib/claude"
 import type { EngineResult } from "@/lib/ai-engines"
 import { googleSerp, isSearchConfigured } from "@/lib/dataforseo"
@@ -61,7 +62,7 @@ export type OverviewScan = { at: string; checks: OverviewCheck[] }
 
 export const overviewsEnabled = () => process.env.AI_OVERVIEWS !== "0" && isSearchConfigured()
 /** Top questions checked on Google each week: Starter 3, Pro/Growth 5 (≈ 1-2% of the search quota). */
-export const overviewLimit = (plan: string) => (/pro|full|growth/i.test(plan) ? 5 : 3)
+export const overviewLimit = (plan: string) => promiseFor(plan).overviews // lib/plan-limits.ts
 
 /** One Google results page per question. Null when off or nothing could be checked. */
 export async function checkAiOverviews(user: { plan: string; city: string | null; state?: string | null; websiteUrl: string | null }, businessName: string, questions: string[]): Promise<OverviewScan | null> {

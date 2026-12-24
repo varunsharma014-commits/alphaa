@@ -1,12 +1,12 @@
 // schema.org Offers for the three plans, from the same numbers the pricing page shows
 // (PLAN_PRICES, EXTRA_AD_ACCOUNT_PRICE). Used by the homepage SoftwareApplication, the /pricing
 // Product and each /services page, so a price change can't leave stale structured data.
-// Each offer carries both billing periods: monthly, and yearly (the yearly total, 15% off).
+// Each paid offer carries both billing periods: monthly, and yearly (the yearly total, two months free). Free is a $0 offer.
 // Growth is PreOrder while it's an early-access waitlist (nobody is charged until ads open).
 import { EXTRA_AD_ACCOUNT_PRICE, PLAN_NAMES, PLAN_PRICES } from "@/lib/constants"
 import { GROWTH_ON_SALE } from "@/lib/growth"
 
-export type OfferPlan = "starter" | "pro" | "growth"
+export type OfferPlan = "free" | "starter" | "pro" | "growth"
 
 function spec(price: number, unit: "MONTH" | "YEAR", name: string) {
   return {
@@ -33,6 +33,18 @@ const EXTRA_AD_ACCOUNT_OFFER = {
 export function planOffer(k: OfferPlan, extra: Record<string, unknown> = {}) {
   const p = PLAN_PRICES[k]
   const growth = k === "growth"
+  if (k === "free") {
+    return {
+      "@type": "Offer",
+      name: PLAN_NAMES.free,
+      price: "0",
+      priceCurrency: "USD",
+      priceSpecification: [spec(0, "MONTH", "Free, no card needed")],
+      availability: "https://schema.org/InStock",
+      url: "https://agentwinnie.ai/pricing",
+      ...extra,
+    }
+  }
   return {
     "@type": "Offer",
     name: PLAN_NAMES[k],
@@ -49,4 +61,4 @@ export function planOffer(k: OfferPlan, extra: Record<string, unknown> = {}) {
   }
 }
 
-export const PLAN_OFFERS = (["starter", "pro", "growth"] as const).map((k) => planOffer(k))
+export const PLAN_OFFERS = (["free", "starter", "pro", "growth"] as const).map((k) => planOffer(k))

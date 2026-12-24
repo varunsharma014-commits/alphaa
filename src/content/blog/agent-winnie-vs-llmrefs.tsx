@@ -7,7 +7,7 @@ export const meta: PostMeta = {
   description:
     "Agent Winnie vs LLMrefs compared from each company's own pages: price, prompts, engines, update schedule, and who writes the fixes for a small business or team.",
   subtitle:
-    "LLMrefs is a $79-a-month keyword-based AI search analytics tool covering about ten engines, while Agent Winnie is a $299-a-month agent that writes and publishes fixes for one business.",
+    "LLMrefs is a $79-a-month keyword-based AI search analytics tool covering about ten engines, while Agent Winnie is a $29-a-month agent that writes and publishes fixes for one business.",
   date: "2026-10-31",
   updated: "2026-11-18",
   readMins: 8,
@@ -18,7 +18,7 @@ export const meta: PostMeta = {
     "LLMrefs lists one public plan, All in One, at $79 a month for 500 prompts, with a 7-day free trial, as of October 2026.",
     "LLMrefs says every keyword updates at least once a week and lists about ten AI engines with no extra engine fees.",
     "LLMrefs is organised around keywords that it expands into fan-out prompts, with unlimited projects and team members.",
-    "Agent Winnie costs $299, $599 or $999 a month and asks ChatGPT, Gemini, Claude and Perplexity about one business every week.",
+    "Agent Winnie costs $29, $79 or $199 a month and asks ChatGPT, Gemini, Claude and Perplexity about one business every week.",
     "Choose LLMrefs to measure many brands cheaply; choose Agent Winnie when nobody has time to turn the data into website changes.",
   ],
   sources: [
@@ -49,7 +49,7 @@ export function Body() {
         <strong>Short answer:</strong> Agent Winnie vs LLMrefs is a choice between measuring and doing. LLMrefs is an AI
         search analytics tool that tracks keywords and fan-out prompts across about ten engines for $79 a month.
         Agent Winnie is an AI agent for one business that asks four assistants weekly and drafts fixes for the owner to
-        approve, from $299.
+        approve, from $29.
       </p>
 
       <p>
@@ -99,12 +99,12 @@ export function Body() {
             <tr>
               <td>Entry price</td>
               <td>All in One $79/mo, labelled &quot;limited time only&quot;</td>
-              <td>$299/mo Starter, month to month</td>
+              <td>$29/mo Starter, month to month</td>
             </tr>
             <tr>
               <td>Higher plans</td>
               <td>Upgrade to add keywords; no other tiers listed</td>
-              <td>Pro $599, Growth $999 (early access) a month</td>
+              <td>Pro $79, Growth $199 (early access) a month</td>
             </tr>
             <tr>
               <td>Unit of tracking</td>
@@ -156,7 +156,7 @@ export function Body() {
         not listed. If you plan to track a large keyword set, confirm the cost in the app before committing.
       </p>
       <p>
-        Agent Winnie costs $299 (Starter), $599 (Pro) or $999 (Growth, early access) a month, month to month. There is no free
+        Agent Winnie costs $29 (Starter), $79 (Pro) or $199 (Growth, early access) a month, month to month. There is no free
         trial; the <Link href="/start">free 60-second AI check</Link> shows what the four assistants say about your
         business today, and plan details are on the <Link href="/pricing">pricing page</Link>.
       </p>

@@ -10,6 +10,7 @@
 // Test charges (`test: true`) count as paid: Shopify only issues them on development stores.
 import { db } from "@/lib/db"
 import { LEGACY_PLAN_PRICES, PLAN_PRICES } from "@/lib/constants"
+import { isComped } from "@/lib/billing"
 import { getAgentSettings, type AgentSettings } from "@/lib/agent/settings"
 import { hasStripePlan, shopifyBilledShop, shopifySubMarker } from "@/lib/billing"
 import { isShopDomain, shopifyActiveSubscriptionsFor, type ShopifyAppSubscription } from "@/lib/connector/shopify"
@@ -65,7 +66,17 @@ export async function shopifyMerchantShop(user: { id: string; stripeSubscription
  * fresh reviewer signup round the plan page forever.
  */
 export function subscriptionCountsAsPaid(sub: ShopifyAppSubscription, _email?: string): boolean {
-  return sub.status === "ACTIVE"
+  return sub.status === "ACTIVE" && !isFreeShopifySub(sub)
+}
+
+/**
+ * A Shopify plan named "Free" (owner decision 2026-12-24: a free plan on every listing). It pays for
+ * nothing: the account opens on the free plan (lib/plan-limits.ts), not on a paid one. A plan whose
+ * name says Starter, Pro or Growth is never free, whatever it costs (development stores are priced 0).
+ */
+export function isFreeShopifySub(sub: Pick<ShopifyAppSubscription, "name">): boolean {
+  const name = (sub.name ?? "").toLowerCase()
+  return /\bfree\b/.test(name) && !/\b(starter|pro|growth)\b/.test(name)
 }
 
 export type ShopifyPlan = "starter" | "pro" | "growth"
@@ -73,7 +84,9 @@ export type ShopifyPlan = "starter" | "pro" | "growth"
 /**
  * Which Alphaa plan a Shopify subscription pays for. The plan name (set in the Partner Dashboard)
  * wins: "growth" before "pro" ("Alphaa Growth", "Pro", "Pro (yearly)"). Otherwise the recurring
- * price is matched to PLAN_PRICES (EVERY_30_DAYS vs monthly; ANNUAL vs the yearly total or per-month rate). Default starter, so
+ * price is matched to PLAN_PRICES (EVERY_30_DAYS vs monthly; ANNUAL vs the yearly total or per-month rate),
+ * then to every earlier price list (LEGACY_PLAN_PRICES: a store keeps charging what it was set to until the
+ * owner changes the listing, and an old subscription is never downgraded). Default starter, so
  * an unrecognised plan never grants more than the cheapest one.
  */
 export function shopifyPlanFor(sub: Pick<ShopifyAppSubscription, "name" | "lineItems">): ShopifyPlan {
@@ -87,9 +100,9 @@ export function shopifyPlanFor(sub: Pick<ShopifyAppSubscription, "name" | "lineI
     if (!d?.price || !Number.isFinite(amount) || amount <= 0) continue
     const annual = d.interval === "ANNUAL"
     const order: ShopifyPlan[] = ["growth", "pro", "starter"]
-    // Today's prices first, then the ones from before 2026-12-04: a store listing keeps charging the
-    // old amount until the owner changes it in the Partner Dashboard.
-    for (const table of [PLAN_PRICES, LEGACY_PLAN_PRICES]) {
+    // Today's prices first, then every earlier list: a store listing keeps charging the old amount
+    // until the owner changes it in the Partner Dashboard.
+    for (const table of [PLAN_PRICES, ...LEGACY_PLAN_PRICES]) {
       for (const plan of order) {
         const p = table[plan]
         // Exact interval only: one plan's monthly price can equal another's yearly per-month rate.
@@ -108,14 +121,14 @@ export function currentShopifySub<T extends Pick<ShopifyAppSubscription, "create
 }
 
 /** What Shopify itself says the merchant is on, for the Plan & billing and Plans pages. */
-export type ShopifyPlanNow = { name: string; alphaaPlan: ShopifyPlan; amount: number | null; currency: string | null; interval: "month" | "year" | null; renewsAt: string | null }
+export type ShopifyPlanNow = { name: string; alphaaPlan: ShopifyPlan | "free"; amount: number | null; currency: string | null; interval: "month" | "year" | null; renewsAt: string | null }
 
 export function shopifyPlanNow(sub: ShopifyAppSubscription): ShopifyPlanNow {
   const d = (sub.lineItems ?? []).map((li) => li.plan?.pricingDetails).find((x) => x?.price)
   const amount = Number(d?.price?.amount)
   return {
     name: sub.name,
-    alphaaPlan: shopifyPlanFor(sub),
+    alphaaPlan: isFreeShopifySub(sub) ? "free" : shopifyPlanFor(sub),
     amount: Number.isFinite(amount) ? amount : null,
     currency: d?.price?.currencyCode ?? null,
     interval: d?.interval === "ANNUAL" ? "year" : d?.interval === "EVERY_30_DAYS" ? "month" : null,
@@ -156,6 +169,13 @@ export async function applyShopifySubscriptions(user: BillingUser, shop: string,
     return true
   }
   if (markedHere) await clearShopifyPaidUser(user.id, shop, "Shopify reports no active Agent Winnie plan")
+  // The store is on the Free plan: the account opens on the free plan (no charge, Free limits).
+  // Never over a live Stripe plan or a comped login.
+  const onFree = subs.some((s) => s.status === "ACTIVE" && isFreeShopifySub(s))
+  if (onFree && !hasStripePlan(user) && !isComped(user.email) && user.plan !== "free") {
+    await db.user.update({ where: { id: user.id }, data: { plan: "free", onboardingCompleted: true } })
+    await db.mockActivity.create({ data: { userId: user.id, type: "shopify_billing", title: `Free plan through Shopify (${shop})`, metadata: { shop, status: "ACTIVE", alphaaPlan: "free" } } })
+  }
   return false
 }
 
@@ -237,7 +257,7 @@ export async function syncShopifyPlan(user: BillingUser & { websiteUrl: string |
   try {
     const subs = await shopifyActiveSubscriptionsFor(site)
     await applyShopifySubscriptions(user, site.config.shop, subs)
-    const now = currentShopifySub(subs.filter((s) => subscriptionCountsAsPaid(s, user.email)))
+    const now = currentShopifySub(subs.filter((s) => subscriptionCountsAsPaid(s, user.email))) ?? currentShopifySub(subs.filter((s) => s.status === "ACTIVE" && isFreeShopifySub(s)))
     return now ? shopifyPlanNow(now) : null
   } catch (e) {
     console.error("[shopify billing] live plan read failed", e instanceof Error ? e.message : e)
