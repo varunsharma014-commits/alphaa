@@ -18,6 +18,7 @@ import { promotablePosts } from "@/lib/promote/posts"
 import { typeaheadPath } from "./targeting"
 import { resolveLiTargeting, hasTargeting, type LiTargetInput } from "./resolve"
 import { LI_POST_SCOPES, sharedLinkedInApp, shareTokenToPosting } from "@/lib/linkedin-one-login"
+import { gateFirstLaunch, gateNote, linkedinInput } from "@/lib/ads-os/client"
 import { hasAdsScopes, idOf, liCall, linkedinAdsOn, liPromoRequests, liStatusPatch, LI_ADS_SCOPES } from "./api"
 
 const ACC = "li_ads_account"
@@ -199,6 +200,9 @@ export async function setLiPromo(user: User, id: string, on: boolean): Promise<L
     const q = await checkQuota(user, "ad_change")
     if (!q.allowed) return { ok: false, error: q.message ?? "Out of ad changes for today.", status: 429 }
   }
+  // ADS-OS: the first turn-on is checked against the paid ads rulebook. A blocker stops it and says why; warnings ride along.
+  const gate = on && !p.endsAt ? await gateFirstLaunch(user.id, (o) => linkedinInput(p, o)) : null
+  if (gate?.block) return { ok: false, error: gate.block, status: 409 }
   const now = Date.now()
   await liCall(decryptSecret(a.tokenEnc), `adAccounts/${p.adAccountId}/adCampaigns/${idOf(p.campaignUrn)}`, { method: "POST", restliMethod: "PARTIAL_UPDATE", body: liStatusPatch(on, { startMs: now, days: p.days }) })
   tallyUsage(user.id, "ads_op")
@@ -206,7 +210,7 @@ export async function setLiPromo(user: User, id: string, on: boolean): Promise<L
   if (on) p.endsAt = new Date(now + p.days * 86_400_000).toISOString()
   await savePromo(user.id, p)
   await logLi(user.id, on ? `Turned on your LinkedIn promotion “${p.name}”` : `Paused your LinkedIn promotion “${p.name}”`, { by: "owner", op: on ? "enable" : "pause", accountId: p.adAccountId })
-  return { ok: true, said: on ? `It’s on until ${new Date(now + p.days * 86_400_000).toLocaleDateString("en-US", { month: "short", day: "numeric" })}. LinkedIn reviews it first.` : "Paused. It stops spending right away." }
+  return { ok: true, said: on ? `It’s on until ${new Date(now + p.days * 86_400_000).toLocaleDateString("en-US", { month: "short", day: "numeric" })}. LinkedIn reviews it first.${gateNote(gate) ? ` ${gateNote(gate)}` : ""}` : "Paused. It stops spending right away." }
 }
 
 /**
