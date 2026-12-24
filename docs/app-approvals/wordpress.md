@@ -10,7 +10,7 @@ Renamed 2026-12-24 (owner decision: "we no longer use alphaa"): slug, folder, ma
 |---|---|
 | Plugin zip | `public/downloads/agent-winnie-connector.zip` |
 | Name (from the header) | Agent Winnie Connector |
-| Requires / Tested up to / PHP | 5.7 / 7.1 / 7.4 (verify "Tested up to" against the current release) |
+| Requires / Tested up to / PHP | 5.7 / 7.2 / 7.4 (verify "Tested up to" against the current release) |
 | License | GPLv2 or later |
 
 Additional information (paste):
