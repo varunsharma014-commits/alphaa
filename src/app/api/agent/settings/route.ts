@@ -7,7 +7,7 @@ import { z } from "zod"
 import { currentUser } from "@/lib/connector/user"
 import { getAgentSettings, saveAgentSettings } from "@/lib/agent/settings"
 import { networkOf } from "@/lib/checks/profiles"
-import { platformAvailability } from "@/lib/connector/availability"
+import { platformAvailabilityLive } from "@/lib/connector/availability"
 import { requireCan } from "@/lib/team/actor"
 import { hasPaidPlan, isComped } from "@/lib/billing"
 import { isSiteClerkId } from "@/lib/sites"
@@ -36,7 +36,7 @@ export async function GET() {
     wpConnected: !!s.wp,
     siteConnected: !!s.wp || !!s.site,
     platform: s.wp ? "wordpress" : s.site?.platform ?? null,
-    available: platformAvailability(),
+    available: await platformAvailabilityLive(),
     autoPublishPosts: !!s.autoPublishPosts,
     canAutoPublish: /pro|full|growth/i.test(user.plan),
     reviewLink: s.reviewLink ?? null,

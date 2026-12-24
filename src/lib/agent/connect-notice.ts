@@ -1,12 +1,13 @@
 import { agent, type Message } from "@/lib/agent/types"
 import { PLATFORM_NAME as NAMES, platformPickerBlocks } from "@/lib/connector/platforms"
 import { platformAvailability } from "@/lib/connector/availability"
+import type { Availability } from "@/lib/connector/platforms"
 
 const PLATFORM_NAME: Record<string, string> = NAMES
 
 // Result of a website-connect round trip (?connected=… / ?connect_error=… / ?connect=<platform>-unavailable),
 // or a request to start one (?connect=pick from Settings → Website connection).
-export function connectMessage(q: Record<string, string | string[] | undefined>): Message | null {
+export function connectMessage(q: Record<string, string | string[] | undefined>, available: Availability = platformAvailability()): Message | null {
   const one = (k: string) => (Array.isArray(q[k]) ? q[k]![0] : q[k]) as string | undefined
   const ok = one("connected"), err = one("connect_error"), na = one("connect")
   // Something the owner should know about a connection that worked (e.g. which Webflow site I picked). Plain text only.
@@ -34,7 +35,7 @@ export function connectMessage(q: Record<string, string | string[] | undefined>)
     const google = /google/i.test(err)
     return agent([{ kind: "text", text: google ? "Google didn’t connect. Nothing changed on your account. Try again, and tick every box Google shows." : "That didn’t connect. Nothing changed on your website. Try again, or I can email your web person the steps." }, { kind: "chips", items: [{ label: "Try again", action: google ? { type: "thread", topic: "setup" } : { type: "wp-connect" }, primary: true }] }], "connect-result")
   }
-  if (na === "pick") return agent(platformPickerBlocks(platformAvailability(), "Which website builder is your site on? Pick it and I’ll connect it."), "connect-result")
+  if (na === "pick") return agent(platformPickerBlocks(available, "Which website builder is your site on? Pick it and I’ll connect it."), "connect-result")
   if (na === "wordpress") return agent([{ kind: "text", text: "Let’s connect your WordPress site." }, { kind: "chips", items: [{ label: "Show me how", action: { type: "wp-connect", direct: true }, primary: true }] }], "connect-result")
   if (na?.endsWith("-unavailable")) return agent([{ kind: "text", text: `Connecting ${PLATFORM_NAME[na.replace("-unavailable", "")] ?? "that platform"} is coming soon. Until then I’ll email your web person exactly what to change.` }], "connect-result")
   return null
