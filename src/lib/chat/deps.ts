@@ -28,6 +28,7 @@ import type { NumberTopic, ToolInput } from "./tools"
 import { listTestimonials } from "@/lib/reputation/testimonials"
 import { citeLine, usable } from "@/lib/reputation/testimonials-rules"
 import { latestMentions, requestsFor } from "@/lib/backlinks/mentions"
+import { gatePitch } from "@/lib/local-os/client"
 import { pressRelease, partnerPitch, referralAsk, webinarPlan, testimonialAsk, crisisReply, type Kit, type KitFacts } from "@/lib/pr/kit"
 
 const DAY = 86_400_000
@@ -290,6 +291,9 @@ async function reputation(user: User, i: ToolInput<"reputation">): Promise<{ dat
     : i.kit === "crisis_reply" ? crisisReply(f)
     : null
   if (!kit) return { data: { error: "Say which kit: press_release, partner_pitch, referral_ask, webinar_plan, testimonial_ask or crisis_reply." }, blocks: [] }
+  // LOCAL-OS: a note for the owner to send is checked first (facts only, anything offered is disclosed, partners agreed). The owner's own words count as facts.
+  const gate = await gatePitch(user.id, { text: kit.body, facts: [i.detail ?? "", user.fullName ?? "", user.websiteUrl ?? "", f.date ?? ""] })
+  if (gate?.block) return { data: { held: true, error: gate.block }, blocks: [] }
   return { data: { title: kit.title, todo: kit.todo }, blocks: [{ kind: "doc", title: kit.title, meta: "draft · you send it, I never do", text: kit.body }] }
 }
 

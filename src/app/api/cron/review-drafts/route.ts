@@ -10,6 +10,7 @@ import { getAgentSettings } from "@/lib/agent/settings"
 import { asUser } from "@/lib/usage"
 import { containsPlaceholders } from "@/lib/gbp-poster"
 import { GuardrailError } from "@/lib/guardrails"
+import { autoReplyAllowed, gateSavedData } from "@/lib/local-os/client"
 
 const REVIEW_BLOCKED = "review_blocked"
 
@@ -18,6 +19,8 @@ const REVIEW_BLOCKED = "review_blocked"
 // Nothing is posted here unless the owner chose "post replies without asking" (autopilot.reviews:
 // "positive" = 4-5 stars only, "all" = every reply). Reviews sync daily at 05:00 UTC (seo-sync); this
 // runs at 06:00. At most 5 drafts per account per night.
+// LOCAL-OS: "all" now means every 4 and 5 star reply. A 1 to 3 star reply is never posted here, whatever the setting (lib/local-os/client.ts autoReplyAllowed).
+// Saved Google data older than 30 days is not used to write replies until it is refreshed.
 
 const PER_USER = 5
 
@@ -44,12 +47,15 @@ export async function GET(req: NextRequest) {
 
   const perUser = new Map<string, number>()
   const mode = new Map<string, string>()
+  const stale = new Map<string, boolean>()
   let written = 0
   let posted = 0
   const errors: string[] = []
   for (const r of reviews) {
     asUser(r.userId)
     if (!proIds.has(r.userId) || have.has(r.id) || (perUser.get(r.userId) ?? 0) >= PER_USER) continue
+    if (!stale.has(r.userId)) stale.set(r.userId, !!(await gateSavedData(r.userId))?.block)
+    if (stale.get(r.userId)) continue
     try {
       const text = await draftReviewReply(r.userId, r.id)
       if (text) {
@@ -57,8 +63,8 @@ export async function GET(req: NextRequest) {
         perUser.set(r.userId, (perUser.get(r.userId) ?? 0) + 1)
         if (!mode.has(r.userId)) mode.set(r.userId, (await getAgentSettings(r.userId)).autopilot?.reviews ?? "ask")
         const m = mode.get(r.userId)
-        if ((m === "all" || (m === "positive" && r.rating >= 4)) && !containsPlaceholders(text)) {
-          const res = await approveReviewReply(r.userId, r.id, text)
+        if ((m === "all" || m === "positive") && autoReplyAllowed(r.rating) && !containsPlaceholders(text)) {
+          const res = await approveReviewReply(r.userId, r.id, text, { auto: true })
           if (res.ok) posted++
           else errors.push(`${r.id}: auto-post ${res.error}`)
         }
