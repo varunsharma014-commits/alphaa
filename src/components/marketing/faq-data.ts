@@ -68,7 +68,7 @@ export const faqs: { q: string; a: string; group: FaqGroup }[] = [
   },
   {
     q: "How much does it cost?",
-    a: "Starter is $29 a month for AI search: getting named by ChatGPT, Gemini, Claude and Perplexity. Pro is $79 a month and adds everything except ads: social media, Google posts, review replies, email, lead tracking and up to 3 locations. Growth adds Google or Meta ads for 1 ad account at $199 a month, in early access, plus $200 a month for each additional ad account (Google or Meta). Paying yearly takes 15% off: Starter $24, Pro $66 and Growth $166 a month. You can try it free first at agentwinnie.ai/start: give me your website and I show what AI says about you and plan your first week of marketing.",
+    a: "Starter is $29 a month for AI search: getting named by ChatGPT, Gemini, Claude and Perplexity. Pro is $79 a month and adds everything except ads: social media, Google posts, review replies, email, lead tracking and up to 3 locations. Growth adds Google or Meta ads for 1 ad account at $199 a month, in early access, plus $200 a month for each additional ad account (Google or Meta). Paying yearly gives you two months free: Starter $24, Pro $66 and Growth $166 a month. The Free plan costs nothing. You can try it free first at agentwinnie.ai/start: give me your website and I show what AI says about you and plan your first week of marketing.",
     group: "Pricing and cancelling",
   },
 ]
