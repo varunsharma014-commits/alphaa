@@ -3,6 +3,7 @@
 // (AgentWinnieBot, same user agent as lib/crawler.ts), size and time caps, and SSRF-safe fetches
 // (lib/safe-fetch.ts). Best effort: a page we may not or cannot read is skipped, never guessed.
 import { safeFetch } from "@/lib/safe-fetch"
+import { isShopifyPasswordPage } from "@/lib/locked-storefront"
 
 export const READER_UA = "AgentWinnieBot/1.0 (SEO audit; +https://agentwinnie.ai)"
 const AGENT = "agentwinniebot"
@@ -146,6 +147,7 @@ export async function readArticle(url: string, textCap = 6000): Promise<{ ok: tr
   if (!(await mayRead(url))) return { ok: false, reason: "robots" }
   const got = await get(url, { max: PAGE_BYTES, ms: 10_000, html: true })
   if (!got) return { ok: false, reason: "fetch" }
+  if (isShopifyPasswordPage(got.text, got.finalUrl)) return { ok: false, reason: "fetch" }
   const { load } = await import("cheerio")
   const $ = load(got.text)
   const clean = (s: string) => s.replace(/\s+/g, " ").trim()

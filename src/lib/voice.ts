@@ -9,6 +9,7 @@ import { z } from "zod/v4"
 import { zodOutputFormat } from "@anthropic-ai/sdk/helpers/zod"
 import { db } from "@/lib/db"
 import { safeFetch } from "@/lib/safe-fetch"
+import { isShopifyPasswordPage } from "@/lib/locked-storefront"
 import { claudeFor } from "@/lib/claude"
 import { getAgentSettings, saveAgentSettings } from "@/lib/agent/settings"
 import { guardrailPromptHere } from "@/lib/guardrails"
@@ -58,7 +59,9 @@ function textOf(html: string): string {
 async function get(url: string): Promise<string> {
   try {
     const r = await safeFetch(url, { headers: { "User-Agent": UA }, signal: AbortSignal.timeout(8000) })
-    return r.ok ? await r.text() : ""
+    if (!r.ok) return ""
+    const body = await r.text()
+    return isShopifyPasswordPage(body, r.url || url) ? "" : body
   } catch {
     return ""
   }

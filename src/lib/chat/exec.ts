@@ -253,6 +253,16 @@ async function run<T extends ToolName>(ctx: ChatCtx, deps: Deps, name: T, input:
     }
     case "open_page": {
       const i = input as ToolInput<"open_page">
+      // A website post draft: its own card, whose Edit opens the editor for that draft. Never the connection page.
+      if (i.draft_id) {
+        const cur = await deps.item("site", i.draft_id)
+        if (!cur) return { ...refuse("That website post draft isn’t here any more. Call list_waiting for the current ids."), summary: "Draft not found" }
+        return { ok: true, result: { shown: "The draft card with its Edit button is on screen. Tap Edit on the card to open the editor.", note: "One short sentence is enough." }, blocks: draftCard(ctx, cur), summary: `Opened the editor card: ${clip(cur.title, 60)}` }
+      }
+      // A page or published article's search title: written, then approved by the owner before it goes live.
+      if (i.search_title_url) {
+        return { ok: true, result: { shown: "A button that writes a new search title and description for that address. Nothing changes until the owner approves it.", note: "One short sentence is enough." }, blocks: [{ kind: "chips", items: [{ label: "Write a better title and description", action: { type: "draft", topic: "Search title and description", mode: "meta", url: i.search_title_url }, primary: true }] }], summary: "Offered a search title rewrite" }
+      }
       const chips: Chip[] = []
       if (i.thread) chips.push({ label: "Show me", action: { type: "thread", topic: i.thread }, primary: true })
       if (i.page) chips.push({ label: PAGES[i.page].label, action: { type: "link", href: PAGES[i.page].href }, primary: !i.thread })

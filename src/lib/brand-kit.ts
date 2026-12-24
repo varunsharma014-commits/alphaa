@@ -2,6 +2,7 @@
 // images on social posts. The owner can change any of it in the "Your brand & voice" thread.
 import { db } from "@/lib/db"
 import { safeFetch } from "@/lib/safe-fetch"
+import { isShopifyPasswordPage } from "@/lib/locked-storefront"
 import { getAgentSettings, saveAgentSettings } from "@/lib/agent/settings"
 import { pickLogo } from "@/lib/brand-logo"
 
@@ -30,7 +31,9 @@ const UA = "Mozilla/5.0 (Macintosh; Intel Mac OS X 10_15_7) AppleWebKit/537.36 (
 async function get(url: string, max = 600_000): Promise<string> {
   try {
     const r = await safeFetch(url, { headers: { "User-Agent": UA }, signal: AbortSignal.timeout(8000) })
-    return r.ok ? (await r.text()).slice(0, max) : ""
+    if (!r.ok) return ""
+    const body = (await r.text()).slice(0, max)
+    return isShopifyPasswordPage(body, r.url || url) ? "" : body
   } catch {
     return ""
   }

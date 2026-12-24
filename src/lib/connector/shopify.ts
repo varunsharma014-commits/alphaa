@@ -531,6 +531,7 @@ export const shopify: SiteConnector = {
       return {
         id: "",
         url: input.url,
+        applied: false,
         note: "Shopify doesn't let apps change the homepage title and description. Set them in Shopify admin → Online Store → Preferences → Title and meta description.",
       }
     }
@@ -538,6 +539,7 @@ export const shopify: SiteConnector = {
       return {
         id: "",
         url: input.url,
+        applied: false,
         note: "Agent Winnie can only change SEO titles on Shopify pages and blog posts. For this address, edit the Search engine listing in Shopify admin.",
       }
     }

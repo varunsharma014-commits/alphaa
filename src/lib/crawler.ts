@@ -1,5 +1,6 @@
 // eslint-disable-next-line @typescript-eslint/no-require-imports
 import { load } from "cheerio"
+import { isShopifyPasswordPage } from "@/lib/locked-storefront"
 import { safeFetch } from "@/lib/safe-fetch"
 import { checkLinks, classify, stateText, type LinkCheck } from "@/lib/seo/links"
 import { robotsAllows, robotsRules } from "@/lib/page-reader"
@@ -43,6 +44,8 @@ export type CrawlOutput = {
     /** Set when links were checked (own-site crawl): how many internal / outbound links. */
     linksChecked?: number
     outboundChecked?: number
+    /** The site is a password-protected Shopify storefront: nothing was read (lib/locked-storefront.ts). */
+    lockedStorefront?: boolean
   }
 }
 
@@ -688,6 +691,10 @@ export async function crawlWebsite(url: string, maxPages = 40, opts: CrawlOption
     const { html, check } = await fetchPage(currentUrl)
     fetched.set(dedupeKey(currentUrl), check)
     if (!html) continue
+    // A locked Shopify store only has its password page to show: that is not the business's website.
+    if (pages.length === 0 && isShopifyPasswordPage(html, check.finalUrl)) {
+      return { pagesScanned: 0, issues: [], schemaFound: [], schemaMissing: [], metaIssues: { missingTitles: 0, missingDescriptions: 0, missingH1: 0, imagesWithoutAlt: 0, lockedStorefront: true } }
+    }
 
     // A redirect to the same site (http → https, example.com → www.example.com): read the page
     // at its real address, so its links count as internal.

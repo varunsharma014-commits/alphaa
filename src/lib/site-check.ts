@@ -6,6 +6,7 @@
 
 // Server-only (fetches + Anthropic). Client code imports the labels from
 // lib/site-check-labels.ts so the SDK never lands in a browser bundle.
+import { isShopifyPasswordPage } from "@/lib/locked-storefront"
 import { ANSWER_BOTS, TRAINING_BOT_NAMES } from "@/lib/ai-bots"
 import { claudeFor } from "@/lib/claude"
 import { safeFetch } from "@/lib/safe-fetch"
@@ -29,6 +30,8 @@ export interface SiteCheck {
   blog: { found: boolean; posts: number; lastDate: string | null }
   /** Set when the homepage refused an automated reader (403/5xx/challenge/no response) — itself the finding. */
   blocked?: { status: number | null; redirectedTo: string | null }
+  /** A password-protected Shopify store: its password page was not checked (lib/locked-storefront.ts). */
+  locked?: boolean
   /** Technical health from the shared checks (lib/site-os). Only on the signed-in owner's own check. */
   tech?: import("@/lib/site-os/client").TechSummary
   /** Page-by-page findings from the latest weekly check (lib/site-os). Added when the result is sent, not stored with it. */
@@ -270,6 +273,12 @@ export async function checkSite(input: string, opts: { isLocal: boolean; city?: 
     push("llms", llms ? llmsOk : null, llms ? (llmsOk ? "Present" : "Missing") : "Couldn’t check: site blocked the reader")
     for (const k of ORDER) if (!items.some((c) => c.key === k)) push(k, null, "Couldn’t check: site blocked the reader")
     return finish(domain, items, { found: false, posts: 0, lastDate: null }, { status, redirectedTo })
+  }
+
+  // A locked Shopify store only shows its password page: nothing to check, nothing to report.
+  if (isShopifyPasswordPage(home.text, home.finalUrl)) {
+    for (const k of ORDER) push(k, null, "Couldn’t check: the store is password protected")
+    return { ...finish(domain, items, { found: false, posts: 0, lastDate: null }), locked: true }
   }
 
   const html = home.text
