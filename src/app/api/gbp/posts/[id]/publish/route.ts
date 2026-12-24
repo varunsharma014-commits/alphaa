@@ -9,6 +9,7 @@ import { logActivity } from "@/lib/activity"
 import { resolveAccessToken } from "@/lib/gmb"
 import { bannedBody, ownerBannedHit } from "@/lib/owner-edit-check"
 import { requireCan } from "@/lib/team/actor"
+import { gatePost } from "@/lib/local-os/client"
 
 export const dynamic = "force-dynamic"
 
@@ -58,6 +59,10 @@ export async function POST(
     // The owner's own edits: banned words are flagged before it goes out (they can confirm).
     const hit = await ownerBannedHit(user.id, [post.content])
     if (hit) return NextResponse.json(...bannedBody(hit))
+
+    // LOCAL-OS: checked before it goes to Google. The owner tapping Post is the person reading it.
+    const gate = await gatePost(user.id, { text: post.content, byOwner: true })
+    if (gate?.block) return NextResponse.json({ error: gate.block, localOs: true }, { status: 409 })
 
     const integration = user.integration
     if (!integration || !integration.gmbAccountId || !integration.gmbLocationId) {

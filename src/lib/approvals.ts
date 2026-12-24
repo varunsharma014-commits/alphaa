@@ -19,6 +19,7 @@ import { originalityGate } from "@/lib/originality"
 import { getAgentSettings } from "@/lib/agent/settings"
 import { track, wentLive } from "@/lib/track"
 import { ownerRequest } from "@/lib/usage"
+import { gatePost, gateReplyPost } from "@/lib/local-os/client"
 
 const anthropic = claudeFor("approvals")
 
@@ -89,8 +90,8 @@ Keep it 2-4 sentences. Sound human, not robotic. Do not use markdown. Return onl
 }
 
 /** Post the owner-approved reply to Google, then save it on the review. */
-export async function approveReviewReply(userId: string, reviewId: string, rawText?: string): Promise<ApprovalResult> {
-  const review = await db.gmbReview.findUnique({ where: { id: reviewId }, select: { id: true, userId: true, reviewId: true, reply: true } })
+export async function approveReviewReply(userId: string, reviewId: string, rawText?: string, opts: { auto?: boolean } = {}): Promise<ApprovalResult> {
+  const review = await db.gmbReview.findUnique({ where: { id: reviewId }, select: { id: true, userId: true, reviewId: true, reply: true, rating: true } })
   if (!review || review.userId !== userId) return { ok: false, error: "That review isn’t here any more." }
   if (review.reply) return { ok: true }
   if (!(await onPro(userId))) return { ok: false, error: PRO_ONLY }
@@ -100,6 +101,9 @@ export async function approveReviewReply(userId: string, reviewId: string, rawTe
   // The owner's own edit is checked against their banned words (they can confirm and send it anyway).
   const hit = await ownerBannedHit(userId, [text])
   if (hit) return { ok: false, error: hit.message, banned: hit.word }
+  // LOCAL-OS: a reply is checked before it posts. A blocker stops it and says why; a 1 to 3 star reply never posts on its own.
+  const gate = await gateReplyPost(userId, { stars: review.rating, text, auto: !!opts.auto })
+  if (gate?.block) return { ok: false, error: gate.block }
   const integration = await db.integration.findUnique({ where: { userId } })
   if (!integration?.gmbAccountId || !integration.gmbLocationId) return { ok: false, error: "Your Google listing isn’t connected.", need: "google" }
   const result = await postReviewReply(integration, review.reviewId, text)
@@ -124,6 +128,9 @@ export async function approveGbpPost(userId: string, postId: string, text?: stri
   if (hit) return { ok: false, error: hit.message, banned: hit.word }
   const integration = await db.integration.findUnique({ where: { userId } })
   if (!integration?.gmbAccountId || !integration.gmbLocationId) return { ok: false, error: "Your Google listing isn’t connected.", need: "google" }
+  // LOCAL-OS: the post is checked before it goes to Google. A scheduled post that fires on its own is not a person reading it today.
+  const gate = await gatePost(userId, { text: content, byOwner: post.status !== "scheduled" })
+  if (gate?.block) return { ok: false, error: gate.block }
   if (content !== post.content) {
     await db.gbpPost.update({ where: { id: post.id }, data: { content } })
     void learnEdit(userId, "gbp", post.id, post.content, content)
