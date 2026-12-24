@@ -14,6 +14,7 @@ import { agent } from "@/lib/agent/types"
 import { bannedBody, ownerBannedHit } from "@/lib/owner-edit-check"
 import { requireCan } from "@/lib/team/actor"
 import { track } from "@/lib/track"
+import { gateSocialStep } from "@/lib/social-os/run"
 
 const body = z.object({ op: z.enum(["approve", "post_now", "unschedule", "delete", "disconnect"]), id: z.string().min(5).max(40) })
 /** The owner's own words, as a draft for the accounts they pick (no rewrite, no picture). It still waits for their OK. */
@@ -66,16 +67,19 @@ export async function POST(req: Request) {
       if (!p.accountIds.length) return NextResponse.json({ error: "Connect a social account and I’ll post it." }, { status: 409 })
       let r: Awaited<ReturnType<typeof publishPost>>
       try {
-        r = await publishPost(user.id, p.id)
+        r = await publishPost(user.id, p.id, { ownerAction: true })
       } catch (err) {
         if (isQuotaError(err)) return NextResponse.json(...quotaBody(err))
         throw err
       }
       said = r?.status === "published" ? "Posted." : r?.status === "partial" ? "Posted to some of your accounts. The rest are below." : "It didn’t post. The reason is below, with a way to try again."
     } else if (input.op === "approve") {
+      const at = !p.scheduledFor || Date.parse(p.scheduledFor) < Date.now() ? new Date(Date.now() + 5 * 60_000).toISOString() : p.scheduledFor
+      const g = await gateSocialStep("schedule", user.id, p, { ownerOk: true, at }).catch(() => null)
+      if (g?.block) return NextResponse.json({ messages: [agent([{ kind: "text", text: g.block }]), ...(await thread(user))] })
       p.status = "scheduled"
       p.ownerOk = true
-      if (!p.scheduledFor || Date.parse(p.scheduledFor) < Date.now()) p.scheduledFor = new Date(Date.now() + 5 * 60_000).toISOString()
+      p.scheduledFor = at
       await savePost(user.id, p)
       void track(user.id, "draft_approved", { kind: "social", id: p.id })
       said = "Approved. It goes out on schedule."

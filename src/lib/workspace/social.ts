@@ -18,6 +18,7 @@ import { audienceOf, metaGrants } from "@/lib/social/meta-stats"
 import { displayName } from "@/lib/display-name"
 import { ownerError } from "@/lib/social/errors"
 import { hasGrowth } from "@/lib/billing"
+import { promiseFor } from "@/lib/plan-limits"
 
 const kicked = new Set<string>()
 
@@ -110,7 +111,7 @@ export async function getSocialData(user: User): Promise<SocialData> {
   // Never an idle queue: fewer than 3 upcoming posts and an account to post to = plan the week
   // (the existing week run: plan limits, voice and the claims checks apply). At most every 3 days.
   let drafting = false
-  if (upcoming < 3 && accounts.some((a) => a.status === "active")) {
+  if (upcoming < Math.max(1, promiseFor(user.plan).socialPerWeek) && accounts.some((a) => a.status === "active")) {
     const recent = await db.mockActivity.findFirst({ where: { userId: user.id, type: WEEK_RUN, createdAt: { gte: new Date(now - 3 * 86_400_000) } }, orderBy: { createdAt: "desc" }, select: { metadata: true } })
     const running = (recent?.metadata as { status?: string } | null)?.status === "running"
     if (running) drafting = true

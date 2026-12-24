@@ -9,6 +9,7 @@ import { getPost, listAccounts, savePost } from "@/lib/social/store"
 import { approveSitePost } from "@/lib/approvals"
 import { scheduleSitePost, STOP_WINDOW_MS } from "./site-posts"
 import { ownerBannedHit } from "@/lib/owner-edit-check"
+import { gateSocialStep } from "@/lib/social-os/run"
 
 /** The gbp-posts cron publishes due posts Mon/Tue/Thu/Fri at 13:00 UTC (lib/cron-scheduler.ts). */
 export function nextGbpRun(after: Date): Date {
@@ -41,6 +42,9 @@ export async function scheduleMade(userId: string, kind: "social" | "gbp" | "sit
     }
     // A planned day (the week run sets one) is kept when it's later than the earliest allowed time.
     const planned = p.scheduledFor && Date.parse(p.scheduledFor) > base.getTime() ? p.scheduledFor : null
+    // SOCIAL-OS v1.0 gate (lib/social-os): plan cadence, 36 hours, channel, one picture. A blocker says why, in plain words.
+    const g = await gateSocialStep("schedule", userId, p, { ownerOk: !window, at: planned ?? base.toISOString() }).catch(() => null)
+    if (g?.block) return { ok: false, error: g.block }
     p.status = "scheduled"
     p.scheduledFor = planned ?? base.toISOString()
     // Autopilot's stop window (content calendar rules), or the owner's own OK.

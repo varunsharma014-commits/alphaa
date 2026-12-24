@@ -14,12 +14,22 @@ import { formatForPlatform } from "@/lib/image-formats"
 import { PLATFORM_NAME, type Provider, type PostResult, type SocialPlatform, type SocialPost } from "./types"
 import { wentLive } from "@/lib/track"
 import { isExpired, ownerError, rawOf } from "./errors"
+import { gateSocialStep } from "@/lib/social-os/run"
 
 export const providerFor = (p: SocialPlatform): Provider => (p === "facebook" || p === "instagram" ? meta : p === "linkedin" ? linkedin : p === "tiktok" ? tiktok : x)
 
-export async function publishPost(userId: string, postId: string): Promise<SocialPost | null> {
+export async function publishPost(userId: string, postId: string, opts: { /** The owner tapped Post now (their OK). The cron never sets this. */ ownerAction?: boolean } = {}): Promise<SocialPost | null> {
   const post = await getPost(userId, postId)
   if (!post || post.status === "publishing" || post.status === "published") return post
+  // SOCIAL-OS v1.0 gate (lib/social-os): plan cadence, channel, approval, one picture, video basics. A blocker holds the post
+  // as a draft with the reason; a scheduled post is not retried every 10 minutes. SOCIAL_OS_ENFORCE=off shows it as a warning only.
+  const g = await gateSocialStep("publish", userId, post, { ownerOk: opts.ownerAction || post.ownerOk === true }).catch(() => null)
+  if (g?.block) {
+    post.status = "draft"
+    post.results = [{ accountId: post.accountIds[0] ?? "", platform: "facebook", ok: false, error: g.block.slice(0, 240) }]
+    await savePost(userId, post)
+    return post
+  }
   // One social post (any number of its platforms) on the plan's publish quota. A retry of the
   // accounts that failed last time isn't counted again. Out of room: a QuotaError, and the post
   // stays as it was (a scheduled one goes out when room opens again).

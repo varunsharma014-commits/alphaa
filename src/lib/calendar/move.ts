@@ -13,6 +13,7 @@ import { savePost } from "@/lib/social/store"
 import { decideMove, windowEndFor } from "./rules"
 import { autopilotOn, gbpOk, socialRows, type CalKind } from "./items"
 import { calendarTz, whenLabel } from "./tz"
+import { gateSocialStep } from "@/lib/social-os/run"
 
 export type MoveResult =
   | { ok: true; at: string; approved: boolean }
@@ -47,6 +48,9 @@ export async function moveItem(user: User, kind: CalKind, id: string, atIso: str
     if (!d.ok) return refuse(d)
     const { createdAt: _c, ...post } = p
     void _c
+    // SOCIAL-OS v1.0 gate (lib/social-os): moving a post may not break the plan's weekly cap or the 36 hours.
+    const sg = await gateSocialStep("schedule", userId, post, { ownerOk: d.ownerOk || !!p.ownerOk, at }).catch(() => null)
+    if (sg?.block) return { ok: false, error: sg.block, status: 409 }
     await savePost(userId, { ...post, status: "scheduled", scheduledFor: at, ownerOk: d.ownerOk || !!p.ownerOk })
     return { ok: true, at, approved: d.approves }
   }
