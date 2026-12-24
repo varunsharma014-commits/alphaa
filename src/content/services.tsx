@@ -282,7 +282,7 @@ export const SERVICES: Service[] = [
     ],
     how: [
       { t: "I write what they’d want", p: "Seasonal news and offers you approve, short and in your voice, using only facts you gave me." },
-      { t: "I put it in your email platform", p: "Klaviyo, Mailchimp, Constant Contact, Brevo, MailerLite, ActiveCampaign or Kit, as a draft for the list you pick." },
+      { t: "I put it in your email platform", p: "Klaviyo, Mailchimp, Constant Contact (coming soon), Brevo, MailerLite, ActiveCampaign or Kit, as a draft for the list you pick." },
       { t: "You send it from there", p: "Your platform sends it to people who said yes, with its own unsubscribe link, and shows who opened it." },
     ],
     gets: [
@@ -296,7 +296,7 @@ export const SERVICES: Service[] = [
     plan: "pro",
     availability: "Email campaigns are part of the Pro and Growth plans.",
     faqs: [
-      { q: "Does Agent Winnie send the emails?", a: "No. Agent Winnie writes them and puts them in your own email platform (Klaviyo, Mailchimp, Constant Contact, Brevo, MailerLite, ActiveCampaign or Kit) as a draft. Your platform sends them to your list, with its own unsubscribe link. No email tool yet? Brevo and MailerLite both have free plans, or copy the email into Gmail or Outlook for a small list." },
+      { q: "Does Agent Winnie send the emails?", a: "No. Agent Winnie writes them and puts them in your own email platform (Klaviyo, Mailchimp, Constant Contact (coming soon), Brevo, MailerLite, ActiveCampaign or Kit) as a draft. Your platform sends them to your list, with its own unsubscribe link. No email tool yet? Brevo and MailerLite both have free plans, or copy the email into Gmail or Outlook for a small list." },
       { q: "How often will I get one?", a: "About once a month, when there’s a reason: a seasonal moment, news at your business or an offer you approved. You choose whether each email waits for your OK or goes into your platform on its own, still as a draft." },
       { q: "How much does email marketing cost?", a: "Small businesses are usually quoted $500 to $3,000 a month by email marketing agencies, according to 2026 pricing guides. With Agent Winnie it’s part of the Pro plan at $79 a month." },
       { q: "Will the emails sound like me?", a: "Yes. They’re written in the same voice you pick for your posts, learned from your own website and customer replies." },

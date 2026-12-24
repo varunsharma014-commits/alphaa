@@ -9,13 +9,13 @@ import "./tool-logos.css"
 import { TOOL_LOGOS, type ToolLogo } from "./tool-logos"
 
 function Item({ t }: { t: ToolLogo }) {
-  return <li className={t.mark && `lg-m lg-${t.mark}`}>{t.name}</li>
+  return <li className={t.mark && `lg-m lg-${t.mark}`}>{t.name}{t.soon && <small> Coming soon</small>}</li>
 }
 
 export function ToolLogos() {
   return (
     <>
-      <ul className="lg-sr">{TOOL_LOGOS.map((t) => <li key={t.name}>{t.name}</li>)}</ul>
+      <ul className="lg-sr">{TOOL_LOGOS.map((t) => <li key={t.name}>{t.name}{t.soon ? ", coming soon" : ""}</li>)}</ul>
       <div className="lg-marquee" aria-hidden="true">
         <div className="lg-track">
           <ul className="lg-group">{TOOL_LOGOS.map((t) => <Item key={t.name} t={t} />)}</ul>
