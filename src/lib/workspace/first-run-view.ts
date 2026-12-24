@@ -7,7 +7,7 @@ export type FirstRunStepKey = "import" | "ai_scan" | "site_check" | "competitors
 export type FirstRunStatus = "waiting" | "running" | "done" | "skipped" | "failed"
 export type FirstRunStep = { key: FirstRunStepKey; label: string; status: FirstRunStatus; detail?: string; href?: string; parked?: boolean }
 export type FirstRunMadeKind = "page" | "social" | "google" | "email" | "idea"
-export type FirstRunMade = { kind: FirstRunMadeKind; id: string; title: string; thumb?: string | null; href: string; fromFreeCheck: boolean }
+export type FirstRunMade = { kind: FirstRunMadeKind; id: string; title: string; thumb?: string | null; href: string; fromFreeCheck: boolean; /** It already went out (the item's real status, read on the server). */ live?: boolean; /** Where it is live (the same URL the calendar's "Live post" opens). */ url?: string | null }
 export type FirstRun = {
   active: boolean
   startedAt: string
@@ -71,11 +71,30 @@ export function readFirstRun(raw: unknown): FirstRun | null {
     startedAt: str(r.startedAt) ?? "",
     finishedAt: str(r.finishedAt),
     steps: r.steps.filter((s) => s && typeof s.key === "string" && typeof s.label === "string" && typeof s.status === "string"),
-    made: Array.isArray(r.made) ? r.made.filter((m) => m && typeof m.id === "string" && typeof m.title === "string") : [],
+    made: Array.isArray(r.made) ? r.made.filter((m) => m && typeof m.id === "string" && typeof m.title === "string").map((m) => ({ ...m, live: m.live === true, url: typeof m.url === "string" ? m.url : null })) : [],
     dismissedAt: str(r.dismissedAt),
     askType: r.askType === true,
   }
 }
+
+/** Kinds I can send out from this screen; email and ideas never wait for an OK here. */
+const SENDABLE: FirstRunMadeKind[] = ["page", "social", "google"]
+/**
+ * The real status of one made item from its stored row (server: lib/first-run.ts). Pure.
+ * page = post_draft metadata (status, url); social = social_post metadata (status, results);
+ * google = GbpPost status. Same rules as the calendar (lib/calendar/items.ts).
+ */
+export function madeLiveState(kind: FirstRunMadeKind, row: { status?: string | null; url?: string | null; results?: { ok?: boolean; url?: string | null }[] | null } | null | undefined): { live: boolean; url: string | null } {
+  if (!row) return { live: false, url: null }
+  if (kind === "page") return row.status === "published" ? { live: true, url: row.url ?? null } : { live: false, url: null }
+  if (kind === "social") return row.status === "published" || row.status === "partial" ? { live: true, url: (row.results ?? []).find((r) => r.ok && r.url)?.url ?? null } : { live: false, url: null }
+  if (kind === "google") return row.status === "posted" ? { live: true, url: null } : { live: false, url: null }
+  return { live: false, url: null }
+}
+/** How many made items still wait for the owner's OK. */
+export const madeWaiting = (fr: FirstRun) => fr.made.filter((m) => SENDABLE.includes(m.kind) && !m.live).length
+/** Everything I made that can go out has gone out: nothing asks for approval. */
+export const allMadeLive = (fr: FirstRun) => fr.made.some((m) => m.live) && madeWaiting(fr) === 0
 
 export const isOpen = (s: FirstRunStep) => s.status === "running" || (s.status === "waiting" && !s.parked)
 /** Still working: something is waiting or running and the run has not been closed. */

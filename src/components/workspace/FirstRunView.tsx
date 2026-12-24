@@ -8,7 +8,7 @@
 import { friendlyError } from "@/lib/errors"
 import { useState } from "react"
 import { toast } from "@/lib/workspace/events"
-import { isWorking, readFirstRun, weekReady, weekStep, type FirstRun, type FirstRunCtx, type FirstRunMade, type FirstRunStep } from "@/lib/workspace/first-run-view"
+import { allMadeLive, isWorking, madeWaiting, readFirstRun, weekReady, weekStep, type FirstRun, type FirstRunCtx, type FirstRunMade, type FirstRunStep } from "@/lib/workspace/first-run-view"
 import { ActButton, Button, ChannelMark, Glyph, Pill, SectionHeader, Skeleton, Spinner, TextInput, type Channel, type GlyphName } from "./ui"
 import { useCan } from "./role"
 import { PayoffCard, useReturnedPayoff } from "./PayoffCard"
@@ -28,7 +28,7 @@ const KIND: Record<FirstRunMade["kind"], { label: string; channel: Channel | nul
   idea: { label: "Idea", channel: null, glyph: "spark", send: null },
 }
 
-export function FirstRunView({ fr, ctx, stale, onDismiss, onReview, onChanged }: {
+export function FirstRunView({ fr, ctx, stale, onDismiss, onReview, onChanged, onRefresh }: {
   fr: FirstRun
   ctx: FirstRunCtx
   /** The last few checks didn't get an answer. */
@@ -38,6 +38,8 @@ export function FirstRunView({ fr, ctx, stale, onDismiss, onReview, onChanged }:
   onReview: () => void
   /** The screen answered a question: here is the new state. */
   onChanged?: (next: FirstRun) => void
+  /** Something was approved or published here: read the first run again. */
+  onRefresh?: () => void
 }) {
   const working = isWorking(fr)
   const ready = weekReady(fr)
@@ -65,7 +67,13 @@ export function FirstRunView({ fr, ctx, stale, onDismiss, onReview, onChanged }:
     router.refresh()
   }
 
-  const line = ready
+  // Everything I made that can go out is already live: nothing asks for an OK.
+  const live = allMadeLive(fr)
+  const waiting = madeWaiting(fr)
+
+  const line = ready && live && waiting === 0
+    ? "Your first week is live. Have a look at what went out."
+    : ready
     ? "Your first week is ready. Have a look, change anything, and approve what you like."
     : working
       ? `I’m checking how the four AIs talk about you and building your first week right now. ${ctx.autopilot ? "You can stop anything before it goes out." : "Nothing goes out without your OK."}`
@@ -82,7 +90,7 @@ export function FirstRunView({ fr, ctx, stale, onDismiss, onReview, onChanged }:
           <h1>You’re in{ctx.name ? `, ${ctx.name}` : ""}.</h1>
           <p>{line}</p>
           <p className="xf-live__n">{PATIENCE_LINE}</p>
-          {ready && <div className="xf-hero__a"><Button variant="primary" onClick={onReview}>Review your first week</Button></div>}
+          {ready && !live && <div className="xf-hero__a"><Button variant="primary" onClick={onReview}>Review your first week</Button></div>}
         </div>
       </section>
 
@@ -91,12 +99,13 @@ export function FirstRunView({ fr, ctx, stale, onDismiss, onReview, onChanged }:
           first
           title={made.length ? "Here’s what I already made for you" : "What I’m making right now"}
           sub={made.length
-            ? carried ? "I brought these over from your free AI check. Open any of them, or approve it." : "Open any of them, or approve it."
+            ? waiting === 0 ? "Open any of them to see it."
+              : carried ? "I brought these over from your free AI check. Open any of them, or approve it." : "Open any of them, or approve it."
             : "Each piece lands here the moment it’s done."}
         />
         {made.length ? (
           <div className="xf-made">
-            {made.map((m) => <MadeCard key={`${m.kind}:${m.id}`} m={m} can={ctx.can} />)}
+            {made.map((m) => <MadeCard key={`${m.kind}:${m.id}`} m={m} can={ctx.can} onRefresh={onRefresh} />)}
           </div>
         ) : working ? (
           <div className="xf-made" aria-busy="true">
@@ -124,7 +133,7 @@ export function FirstRunView({ fr, ctx, stale, onDismiss, onReview, onChanged }:
                 <b>Your first week is ready</b>
                 {week?.detail && <span>{week.detail}</span>}
               </div>
-              <Button variant="primary" onClick={onReview}>Review your first week</Button>
+              {!live && <Button variant="primary" onClick={onReview}>Review your first week</Button>}
             </div>
           )}
           {counted.length > 0 && (
@@ -230,7 +239,7 @@ function StepRow({ s }: { s: FirstRunStep }) {
   )
 }
 
-function MadeCard({ m, can }: { m: FirstRunMade; can: FirstRunCtx["can"] }) {
+function MadeCard({ m, can, onRefresh }: { m: FirstRunMade; can: FirstRunCtx["can"]; onRefresh?: () => void }) {
   const k = KIND[m.kind] ?? KIND.idea
   const canPublish = useCan("publish")
   const [busy, setBusy] = useState(false)
@@ -256,6 +265,7 @@ function MadeCard({ m, can }: { m: FirstRunMade; can: FirstRunCtx["can"] }) {
     if (!res?.ok) { const why = friendlyError(d?.error, "That didn’t go through. Nothing changed."); setProblem(why); return toast(why) }
     const wait = waitingNeed(d)
     if (wait) { setNeed(wait); return toast("Approved") }
+    onRefresh?.()
     const held = (d as { review?: string; message?: string } | null)
     if (held?.review) { setState(held.message ?? "Sent on for review"); return toast("Sent on") }
     setState(d?.url ? "Approved and live" : "Approved, going out on schedule")
@@ -275,16 +285,17 @@ function MadeCard({ m, can }: { m: FirstRunMade; can: FirstRunCtx["can"] }) {
           {m.fromFreeCheck && <Pill tone="idle">From your free AI check</Pill>}
         </div>
         <h3>{m.title}</h3>
-        {state ? <Pill tone="ok" dot>{state}</Pill> : null}
+        {m.live ? <Pill tone="ok" dot>Live</Pill> : state ? <Pill tone="ok" dot>{state}</Pill> : null}
         {need && <NeedConnection need={need} approved compact />}
         {busy && k.send === "site" && <p className="xf-live__n" role="status">{SLOW_PUBLISH}</p>}
         {problem && <p className="xf-live__n" role="alert">{problem}</p>}
         <div className="xf-card__a">
           {k.send === "site" ? <Button size="sm" onClick={() => setPanel(true)}>Open</Button> : <Button size="sm" href={m.href}>Open</Button>}
-          {k.send && canPublish && !state && !need && <Button size="sm" variant="primary" loading={busy} onClick={() => void approve()}>Approve</Button>}
+          {m.live && m.url && <Button size="sm" href={m.url}>See it live</Button>}
+          {k.send && canPublish && !m.live && !state && !need && <Button size="sm" variant="primary" loading={busy} onClick={() => void approve()}>Approve</Button>}
         </div>
       </div>
-      {panel && <PostPanel draftId={m.id} onClose={() => setPanel(false)} />}
+      {panel && <PostPanel draftId={m.id} onClose={() => setPanel(false)} onPublished={onRefresh} />}
     </article>
   )
 }

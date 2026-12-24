@@ -5,7 +5,7 @@ import assert from "node:assert/strict"
 import { hasPlaceholders, postWithoutPlaceholders } from "../src/lib/brackets"
 import { NO_BRACKETS_RULE, TYPE_UNKNOWN_FACT } from "../src/lib/locked-storefront"
 import { newState, begin, finish, publicSteps, msToTomorrow, PARKED_DETAIL } from "../src/lib/first-run-rules"
-import { isOpen, isWorking, weekReady } from "../src/lib/workspace/first-run-view"
+import { allMadeLive, isOpen, isWorking, madeLiveState, madeWaiting, readFirstRun, weekReady } from "../src/lib/workspace/first-run-view"
 import { fetchWithin } from "../src/components/workspace/fetch-within"
 import { encryptSecret } from "../src/lib/checks/bing-webmaster"
 import { shopify } from "../src/lib/connector/shopify"
@@ -64,6 +64,26 @@ await t("a step waiting for tomorrow is shown as tomorrow and no longer counts a
   // a short wait (a failure's retry) still counts as working
   const short = publicSteps(finish(begin(newState("shopify", T0), "import", T0), "import", { status: "failed", note: "x" }, T0), T0).find((x) => x.key === "import")!
   assert.equal(short.parked, undefined); assert.equal(isOpen(short), true)
+})
+
+await t("made cards follow the real status: a published post is live with its store URL and nothing waits", () => {
+  assert.deepEqual(madeLiveState("page", { status: "published", url: "https://shop.test/blogs/news/a" }), { live: true, url: "https://shop.test/blogs/news/a" })
+  assert.deepEqual(madeLiveState("page", { status: "ready", url: "https://x.test" }), { live: false, url: null })
+  assert.deepEqual(madeLiveState("page", { status: "scheduled" }), { live: false, url: null })
+  assert.deepEqual(madeLiveState("page", null), { live: false, url: null })
+  assert.deepEqual(madeLiveState("social", { status: "partial", results: [{ ok: false, url: "https://bad.test" }, { ok: true, url: "https://fb.test/p" }] }), { live: true, url: "https://fb.test/p" })
+  assert.deepEqual(madeLiveState("social", { status: "scheduled" }), { live: false, url: null })
+  assert.deepEqual(madeLiveState("google", { status: "posted" }), { live: true, url: null })
+  assert.deepEqual(madeLiveState("idea", { status: "published" }), { live: false, url: null })
+  const base = { active: true, startedAt: "x", finishedAt: "y", steps: [], dismissedAt: null }
+  const made = (live: boolean) => ({ kind: "page", id: "1", title: "T", href: "#", fromFreeCheck: false, live, url: live ? "https://s.test" : null })
+  const waiting = { ...base, made: [made(false)] } as never
+  const gone = { ...base, made: [made(true)] } as never
+  assert.equal(madeWaiting(waiting), 1); assert.equal(allMadeLive(waiting), false)
+  assert.equal(madeWaiting(gone), 0); assert.equal(allMadeLive(gone), true)
+  assert.equal(allMadeLive({ ...base, made: [] } as never), false)
+  const read = readFirstRun({ ...base, made: [{ kind: "page", id: "1", title: "T", href: "#", fromFreeCheck: false, live: true, url: "https://s.test" }] })!
+  assert.equal(read.made[0].live, true); assert.equal(read.made[0].url, "https://s.test")
 })
 
 await t("fetchWithin gives up and says so instead of waiting without end", async () => {

@@ -17,9 +17,9 @@ import { NeedConnection, waitingNeed } from "./NeedConnection"
 import { fetchWithin, SLOW_PUBLISH, TIMEOUT_PUBLISH } from "./fetch-within"
 
 const DraftEditor = dynamic(() => import("@/components/editor/DraftEditor").then((m) => m.DraftEditor), { ssr: false })
-type Draft = { title: string; markdown: string; status?: string; rev?: number }
+type Draft = { title: string; markdown: string; status?: string; rev?: number; url?: string | null }
 
-export function PostPanel({ draftId, onClose }: { draftId: string; onClose: () => void }) {
+export function PostPanel({ draftId, onClose, onPublished }: { draftId: string; onClose: () => void; /** It went live from here: the screen behind reads its state again. */ onPublished?: () => void }) {
   const canPublish = useCan("publish")
   const [draft, setDraft] = useState<Draft | null>(null)
   const [err, setErr] = useState<string | null>(null)
@@ -30,6 +30,7 @@ export function PostPanel({ draftId, onClose }: { draftId: string; onClose: () =
   const [done, setDone] = useState<string | null>(null)
   const [need, setNeed] = useState<Need | null>(null)
   const [problem, setProblem] = useState<string | null>(null)
+  const [liveUrl, setLiveUrl] = useState<string | null>(null)
 
   async function load() {
     const r = await fetchWithin(`/api/workspace/drafts/${draftId}`, { cache: "no-store" }, 20_000)
@@ -63,9 +64,11 @@ export function PostPanel({ draftId, onClose }: { draftId: string; onClose: () =
     const wait = waitingNeed(d)
     if (wait) { setNeed(wait); return toast("Approved") }
     if (d?.review) { setDone(d.message ?? "Sent on for review"); return toast("Sent on") }
-    setDone(d?.url ? `Live on your store: ${d.url}` : "Approved. It goes out shortly.")
+    setDone(d?.url ? "Live on your store" : "Approved. It goes out shortly.")
+    setLiveUrl(d?.url ?? null)
     toast("Approved")
     void load()
+    onPublished?.()
   }
 
   return (
@@ -93,7 +96,8 @@ export function PostPanel({ draftId, onClose }: { draftId: string; onClose: () =
               <div className="box"><div className="v ax-md" dangerouslySetInnerHTML={{ __html: bodyHtml }} /></div>
               {busy === "publish" && <p className="ax-note" role="status">{SLOW_PUBLISH}</p>}
               {problem && <p className="ax-note" role="alert">{problem}</p>}
-              {done && <p className="ax-note" role="status">{done}</p>}
+              {live && !done && <p className="ax-note" role="status">Live on your store{draft.url && <> · <a href={draft.url} target="_blank" rel="noopener noreferrer">See it live</a></>}</p>}
+              {done && <p className="ax-note" role="status">{done}{(liveUrl ?? draft.url) && done.startsWith("Live") && <> · <a href={(liveUrl ?? draft.url)!} target="_blank" rel="noopener noreferrer">See it live</a></>}</p>}
               {need && <NeedConnection need={need} approved compact />}
             </div>
           )}

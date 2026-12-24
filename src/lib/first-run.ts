@@ -14,6 +14,7 @@
 // Contract for the screen: getFirstRun(userId) / GET+POST /api/workspace/first-run.
 import { LOCKED_STORE_NOTE } from "@/lib/locked-note"
 import { db } from "@/lib/db"
+import { madeLiveState } from "@/lib/workspace/first-run-view"
 import { runAsUser } from "@/lib/usage"
 import { once } from "@/lib/draft-dedupe"
 import { hasPaidPlan, hasPro, isComped } from "@/lib/billing"
@@ -372,6 +373,21 @@ export async function dismissFirstRun(userId: string): Promise<string> {
   return (await db.mockActivity.create({ data: { userId, type: DISMISSED, title: "Closed the first-run screen" } })).createdAt.toISOString()
 }
 
+/** Reads each made item's real status (the calendar's rules, lib/workspace/first-run-view.ts madeLiveState). */
+async function addLiveState(userId: string, made: FirstRunMade[]): Promise<void> {
+  const ids = (kind: FirstRunMade["kind"]) => made.filter((m) => m.kind === kind).map((m) => m.id)
+  const [pages, socials, gbps] = await Promise.all([
+    ids("page").length ? db.mockActivity.findMany({ where: { userId, type: "post_draft", id: { in: ids("page") } }, select: { id: true, metadata: true } }) : [],
+    ids("social").length ? db.mockActivity.findMany({ where: { userId, type: "social_post", id: { in: ids("social") } }, select: { id: true, metadata: true } }) : [],
+    ids("google").length ? db.gbpPost.findMany({ where: { userId, id: { in: ids("google") } }, select: { id: true, status: true } }) : [],
+  ]).catch(() => [[], [], []] as [never[], never[], never[]])
+  const rows = new Map<string, Parameters<typeof madeLiveState>[1]>()
+  for (const r of pages) rows.set(`page:${r.id}`, r.metadata as never)
+  for (const r of socials) rows.set(`social:${r.id}`, r.metadata as never)
+  for (const r of gbps) rows.set(`google:${r.id}`, { status: r.status })
+  for (const m of made) { const l = madeLiveState(m.kind, rows.get(`${m.kind}:${m.id}`)); m.live = l.live; m.url = l.url }
+}
+
 /** The first run for a brand, in the exact shape the screen (and GET /api/workspace/first-run) uses. */
 export async function getFirstRun(userId: string): Promise<FirstRun> {
   const [row, dismissed, imp] = await Promise.all([
@@ -398,6 +414,7 @@ export async function getFirstRun(userId: string): Promise<FirstRun> {
       made.push({ kind, id, title: it.title, ...(it.image ? { thumb: it.image } : {}), href: MADE_HREF[kind], fromFreeCheck: false })
     }
   }
+  await addLiveState(userId, made)
   return {
     active: !dismissedAt && Date.now() - Date.parse(s.startedAt) < ACTIVE_MS,
     startedAt: s.startedAt,
