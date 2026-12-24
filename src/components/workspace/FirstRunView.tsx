@@ -16,6 +16,8 @@ import { NeedConnection, waitingNeed } from "./NeedConnection"
 import type { Need } from "@/lib/needs-rules"
 import { useRouter } from "next/navigation"
 import { PATIENCE_LINE } from "@/lib/offer-copy"
+import { PostPanel } from "./PostPanel"
+import { fetchWithin, SLOW_PUBLISH, TIMEOUT_PUBLISH } from "./fetch-within"
 import "./first-run.css"
 
 const KIND: Record<FirstRunMade["kind"], { label: string; channel: Channel | null; glyph: GlyphName; send: "site" | "social" | "gbp" | null }> = {
@@ -210,7 +212,7 @@ function BusinessQuestion({ onChanged }: { onChanged?: (next: FirstRun) => void 
 }
 
 function StepRow({ s }: { s: FirstRunStep }) {
-  const word = s.status === "done" ? "done" : s.status === "running" ? "in progress" : s.status === "failed" ? "didn’t finish" : s.status === "skipped" ? "skipped" : "up next"
+  const word = s.status === "done" ? "done" : s.status === "running" ? "in progress" : s.status === "failed" ? "didn’t finish" : s.status === "skipped" ? "skipped" : s.parked ? "tomorrow" : "up next"
   const detail = s.status === "failed"
     ? `${s.detail ? `${s.detail.replace(/[.!]$/, "")}. ` : "This didn’t finish. "}I’ll try again shortly.`
     : s.detail ?? (s.status === "running" ? "Working on it now" : s.status === "waiting" ? "Up next" : s.status === "skipped" ? "Saved for my weekly check" : null)
@@ -235,16 +237,23 @@ function MadeCard({ m, can }: { m: FirstRunMade; can: FirstRunCtx["can"] }) {
   const [state, setState] = useState<string | null>(null)
   // Not connected yet: the approval is kept and the ask shows right here (lib/needs.ts).
   const [need, setNeed] = useState<Need | null>(null)
+  // A website page opens as the draft itself (read, edit, approve), not as the calendar month.
+  const [panel, setPanel] = useState(false)
+  const [problem, setProblem] = useState<string | null>(null)
   void can
 
   async function approve() {
     if (!k.send) return
     setBusy(true)
+    setProblem(null)
     // The existing owner approval (lib/workspace/schedule.ts): this one piece, nothing else. Autopilot stays off.
-    const res = await fetch("/api/workspace/schedule", { method: "POST", headers: { "Content-Type": "application/json" }, body: JSON.stringify({ kind: k.send, id: m.id, window: false }) }).catch(() => null)
+    // It always ends: a request that takes too long says so instead of spinning.
+    const r = await fetchWithin("/api/workspace/schedule", { method: "POST", headers: { "Content-Type": "application/json" }, body: JSON.stringify({ kind: k.send, id: m.id, window: false }) }, TIMEOUT_PUBLISH)
+    const res = r.res
     const d = (await res?.json().catch(() => null)) as { error?: string; at?: string | null; url?: string | null } | null
     setBusy(false)
-    if (!res?.ok) return toast(friendlyError(d?.error, "That didn’t go through. Nothing changed."))
+    if (r.timedOut) return setProblem("This is taking longer than I expected. I’m still on it. Open it to see where it is.")
+    if (!res?.ok) { const why = friendlyError(d?.error, "That didn’t go through. Nothing changed."); setProblem(why); return toast(why) }
     const wait = waitingNeed(d)
     if (wait) { setNeed(wait); return toast("Approved") }
     const held = (d as { review?: string; message?: string } | null)
@@ -255,7 +264,7 @@ function MadeCard({ m, can }: { m: FirstRunMade; can: FirstRunCtx["can"] }) {
 
   return (
     <article className="ax-card xf-card">
-      <a className="xf-card__img" href={m.href} aria-label={`Open ${m.title}`}>
+      <a className="xf-card__img" href={m.href} aria-label={`Open ${m.title}`} onClick={k.send === "site" ? (e) => { e.preventDefault(); setPanel(true) } : undefined}>
         {m.thumb
           ? <img src={m.thumb} alt="" loading="lazy" />
           : <span className={`xf-card__ph ${m.kind}`} aria-hidden="true">{k.channel ? <ChannelMark channel={k.channel} size={30} /> : <Glyph name={k.glyph} size={26} />}</span>}
@@ -268,11 +277,14 @@ function MadeCard({ m, can }: { m: FirstRunMade; can: FirstRunCtx["can"] }) {
         <h3>{m.title}</h3>
         {state ? <Pill tone="ok" dot>{state}</Pill> : null}
         {need && <NeedConnection need={need} approved compact />}
+        {busy && k.send === "site" && <p className="xf-live__n" role="status">{SLOW_PUBLISH}</p>}
+        {problem && <p className="xf-live__n" role="alert">{problem}</p>}
         <div className="xf-card__a">
-          <Button size="sm" href={m.href}>Open</Button>
+          {k.send === "site" ? <Button size="sm" onClick={() => setPanel(true)}>Open</Button> : <Button size="sm" href={m.href}>Open</Button>}
           {k.send && canPublish && !state && !need && <Button size="sm" variant="primary" loading={busy} onClick={() => void approve()}>Approve</Button>}
         </div>
       </div>
+      {panel && <PostPanel draftId={m.id} onClose={() => setPanel(false)} />}
     </article>
   )
 }

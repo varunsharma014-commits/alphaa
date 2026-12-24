@@ -13,6 +13,9 @@ export const LOCKED_STORE_FACT = "Storefront note: the store is not open to the 
 /** Added when the store is locked and the owner has not said what it sells yet. A writer line, shown with the facts. */
 export const TYPE_UNKNOWN_FACT = "Not known yet: what the business sells. Do not guess or name any product, service, material, price or claim. Write only about how a shopper can choose well and what to look for before buying online."
 
+/** The placeholder rule for that same case: the draft is general guidance, so there is nothing for the owner to fill in. */
+export const NO_BRACKETS_RULE = "Never write [bracketed placeholders]. This is general shopper guidance with no business facts to fill in: if something is not given, leave it out and write around it."
+
 /** The topic used when there is nothing to base one on (a locked store whose owner has not said what it sells). Never names a product. */
 export const typeUnknownTopic = (name: string | null | undefined) => `What to look for before you buy from ${name?.trim() || "a new online shop"}`
 

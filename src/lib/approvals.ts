@@ -20,6 +20,10 @@ import { getAgentSettings } from "@/lib/agent/settings"
 import { track, wentLive } from "@/lib/track"
 import { ownerRequest } from "@/lib/usage"
 import { gatePost, gateReplyPost } from "@/lib/local-os/client"
+import { hasPlaceholders } from "@/lib/brackets"
+
+/** A post with [bracketed] facts left in it can't go out. */
+export const BRACKETS_LEFT = "This draft still has [bracketed] facts only you know. Open it and fill them in, or take the bracketed lines out, then approve it."
 
 const anthropic = claudeFor("approvals")
 
@@ -182,6 +186,8 @@ export async function approveSitePost(userId: string, draftId: string, text?: st
   const by = m.status === "scheduled" ? "agent" : "owner"
   const pub = await textToPublish(userId, draftId, text, by)
   if (!pub.ok) return { ok: false, error: pub.error }
+  // Left in [brackets] = it can't go out (lib/connector/push.ts refuses it). Say so now, before the slow originality check.
+  if (hasPlaceholders(pub.markdown)) return { ok: false, error: BRACKETS_LEFT }
   if (by === "owner") {
     const hit = await ownerBannedHit(userId, [pub.title, pub.markdown])
     if (hit) return { ok: false, error: hit.message, banned: hit.word }
