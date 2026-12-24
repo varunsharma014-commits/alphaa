@@ -129,7 +129,7 @@ Keep `/integrations/wix` as "coming soon" until X1 to X4 are done.
 
 tsc, lint and build pass. Tests: test-shopify-install, test-google-oauth-state, test-webflow-install,
 test-wp-connect, test-meta-callbacks, test-meta-insights, test-team. The plugin passes `php -l` and
-`php scripts/wp-plugin-smoke.php wordpress/alphaa-connector '<options json>'` (stub WordPress).
+`php scripts/wp-plugin-smoke.php wordpress/agent-winnie-connector '<options json>'` (stub WordPress).
 
 ## Done live on 2026-12-02 (after the code fixes)
 

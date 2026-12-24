@@ -32,7 +32,7 @@ eq("mask: one-letter name", maskEmail("v@example.com"), "v•••@example.com"
 eq("mask: a + tag never shows", maskEmail("varun+billing@example.com"), "v•••@example.com")
 eq("mask: not an address", [maskEmail(""), maskEmail(null), maskEmail("nobody"), maskEmail("@example.com"), maskEmail("a@")], ["", "", "", "", ""])
 
-const back = (origin: string) => `${origin}/wp-admin/options-general.php?page=alphaa`
+const back = (origin: string) => `${origin}/wp-admin/options-general.php?page=agent-winnie`
 const ret = (b: string, websiteUrl: string) => wpReturnUrl({ back: b, websiteUrl, code, state: "a1b2c3d4e5" })
 ok("return: https goes back", ret(back("https://example.com"), "example.com")?.startsWith("https://example.com/wp-admin/") === true)
 eq("return: http on a public site is refused", ret(back("http://example.com"), "example.com"), null)
@@ -42,19 +42,19 @@ eq("return: another site still refused", ret(back("https://evil.com"), "example.
 eq("local hosts", ["localhost", "127.0.0.1", "a.localhost", "a.test", "example.com", "test.com", "localhost.evil.com"].map(isLocalHost), [true, true, true, true, false, false, false])
 
 // The plugin: one version everywhere, the safety pieces present, nothing echoed inline.
-const dir = join(__dirname, "..", "wordpress", "alphaa-connector")
-const php = readFileSync(join(dir, "alphaa-connector.php"), "utf8")
+const dir = join(__dirname, "..", "wordpress", "agent-winnie-connector")
+const php = readFileSync(join(dir, "agent-winnie-connector.php"), "utf8")
 const readme = readFileSync(join(dir, "readme.txt"), "utf8")
 const v = php.match(/^ \* Version:\s+(\S+)/m)?.[1]
-eq("plugin: header, constant, Stable tag and changelog agree", [php.match(/define\('ALPHAA_VERSION', '([^']+)'\)/)?.[1], readme.match(/^Stable tag: (\S+)/m)?.[1], readme.match(/== Changelog ==\s+= (\S+) =/)?.[1]], [v, v, v])
-ok("plugin: text domain is the folder name", /Text Domain:\s+alphaa-connector\s/.test(php))
+eq("plugin: header, constant, Stable tag and changelog agree", [php.match(/define\('AGENT_WINNIE_VERSION', '([^']+)'\)/)?.[1], readme.match(/^Stable tag: (\S+)/m)?.[1], readme.match(/== Changelog ==\s+= (\S+) =/)?.[1]], [v, v, v])
+ok("plugin: text domain is the folder name", /Text Domain:\s+agent-winnie-connector\s/.test(php))
 ok("plugin: License URI in header and readme", /License URI:/.test(php) && /^License URI:/m.test(readme))
 ok("plugin: asks whose account before the confirming click", php.includes("'peek' => true") && php.includes("Continue only if this is your own Agent Winnie account"))
 ok("plugin: JSON-LD cannot close its script block", php.includes("JSON_UNESCAPED_UNICODE | JSON_HEX_TAG | JSON_HEX_AMP") && !/ld\+json.*JSON_UNESCAPED_SLASHES/.test(php))
-ok("plugin: no inline styles, no echoed script tags except JSON-LD", !/style="/.test(php) && !/<script(?! type=\\"application\/ld\+json\\")[ >]/.test(php.replace(/str_replace\('<script ', '<script async data-alphaa-tracking '/, "")))
-ok("plugin: replay guard", php.includes("alphaa_replay"))
+ok("plugin: no inline styles, no echoed script tags except JSON-LD", !/style="/.test(php) && !/<script(?! type=\\"application\/ld\+json\\")[ >]/.test(php.replace(/str_replace\('<script ', '<script async data-agent-winnie-tracking '/, "")))
+ok("plugin: replay guard", php.includes("agent_winnie_replay"))
 ok("plugin: no blanket Allow for the AI bots", !php.includes("admin-ajax.php\\nAllow: /\\n"))
-ok("plugin: uninstall.php clears tracking options and post meta", existsSync(join(dir, "uninstall.php")) && ["alphaa_tracking", "alphaa_tracking_prev", "'_alphaa'", "_alphaa_schema", "_alphaa_prev_", "_alphaa_click"].every((k) => readFileSync(join(dir, "uninstall.php"), "utf8").includes(k)))
+ok("plugin: uninstall.php clears tracking options and post meta", existsSync(join(dir, "uninstall.php")) && ["agent_winnie_tracking", "agent_winnie_tracking_prev", "'_agent_winnie'", "_agent_winnie_schema", "_agent_winnie_prev_", "_agent_winnie_click"].every((k) => readFileSync(join(dir, "uninstall.php"), "utf8").includes(k)))
 ok("readme: Google, Meta and IndexNow under External services", ["googletagmanager.com/gtag/js", "connect.facebook.net/en_US/fbevents.js", "api.indexnow.org", "policies.google.com/privacy", "facebook.com/privacy/policy"].every((k) => readme.includes(k)))
 
 // ── Key reset per site, and moving from the CLERK_SECRET_KEY fallback to CONNECTOR_SECRET (audit P8) ──
@@ -123,9 +123,9 @@ ok("readme: Google, Meta and IndexNow under External services", ["googletagmanag
   ok("status: the key shown is at the brand's version", src("app/api/connect/wp/status/route.ts").includes("connectionKey(user.id, s.wpKey?.v)"))
   ok("nothing signs with a bare connectionKey any more", !src("lib/connector/wordpress.ts").includes("connectionKey("))
   const uninstall = readFileSync(join(dir, "uninstall.php"), "utf8")
-  ok("plugin: forget route, drops the key, asks to connect again", php.includes("'forget' => 'alphaa_rest_forget'") && php.includes("delete_option('alphaa_key')") && php.includes("Connect again") && php.includes("alphaa_rekey"))
-  ok("plugin: a key Alphaa sends back is saved, on either path", php.includes("update_option('alphaa_key', $got_ok ? $got : $key, false)"))
-  ok("plugin: the reset marker is removed on uninstall", uninstall.includes("'alphaa_reset'"))
+  ok("plugin: forget route, drops the key, asks to connect again", php.includes("'forget' => 'agent_winnie_rest_forget'") && php.includes("delete_option('agent_winnie_key')") && php.includes("Connect again") && php.includes("agent_winnie_rekey"))
+  ok("plugin: a key Alphaa sends back is saved, on either path", php.includes("update_option('agent_winnie_key', $got_ok ? $got : $key, false)"))
+  ok("plugin: the reset marker is removed on uninstall", uninstall.includes("'agent_winnie_reset'"))
   ok("plugin: replay marker is per route", php.includes("$req->get_route() . '|' . $sig"))
   ok("readme: tested with WordPress 7 or newer", Number(readme.match(/^Tested up to: (\d+)/m)?.[1]) >= 7)
 }

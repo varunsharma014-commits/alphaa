@@ -99,7 +99,7 @@ export function versionAtLeast(version: unknown, min: string): boolean {
 export const REKEY_PLUGIN = "1.8.1"
 
 // Connect codes (WordPress plugin 1.7.0+): a short-lived stand-in for the key, safe to put in a
-// link. "Connect my site" opens the owner's own wp-admin with ?alphaa_code=…; the plugin sends the
+// link. "Connect my site" opens the owner's own wp-admin with ?agent_winnie_code=…; the plugin sends the
 // code to /api/connect/wp/hello and gets the real key back, so nobody copies or pastes anything.
 // Format: c1.<userId>.<expiry, base 36 ms>.<hmac>. Good for 10 minutes and for ONE connect:
 // /api/connect/wp/hello records the hash of a used code (codeHash) and refuses it a second time.

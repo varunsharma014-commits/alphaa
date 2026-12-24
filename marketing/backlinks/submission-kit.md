@@ -60,7 +60,7 @@ Nofollow links still matter here. AI engines and Google use these profiles to co
 | 29 | Founded in Canada | https://tally.so/r/w5VM6b (form linked from foundedincanada) | Free | Unknown | 10 min | New national innovation directory. Check it lists startups and not only service providers before you submit. |
 | 30 | BetaKit (Canadian tech news) | https://betakit.com (news tips / contact) | Free (editorial) | Yes (reported) | 30 min pitch | The main Canadian startup news site. Pitch real news (the PH launch, a new integration), not a listing. |
 | 31 | Kanata North Business Association | https://www.kanatanorthba.ca (contact; 1000 Innovation Dr is in the Kanata North tech park) | Membership (cost unknown; ask) | Unknown | 15 min email | Local tech-park association with 540+ members and a newsletter (Kanata Networker). Good local credibility and a chance at a local story. |
-| 32 | WordPress.org plugin directory | https://wordpress.org/plugins/developers/add/ | Free | No (reported) | 2–4 hrs (review) | The Alphaa Connector plugin (`wordpress/alphaa-connector`) already has a readme.txt. A wordpress.org listing is a very high-authority page and an install channel. |
+| 32 | WordPress.org plugin directory | https://wordpress.org/plugins/developers/add/ | Free | No (reported) | 2–4 hrs (review) | The Agent Winnie Connector plugin (`wordpress/agent-winnie-connector`) already has a readme.txt. A wordpress.org listing is a very high-authority page and an install channel. |
 | 33 | Futurepedia | futurepedia.io (submit page moves; basic tier was sold out) | $497 "Verified" (basic $247 sold out) | Conflicting reports | 15 min | Big AI directory but expensive. **Optional:** only after the cheaper AI directories are live. |
 
 **Paid total if you do everything except Futurepedia:** about $350–$400 (TAAFT $49, Toolify $99, TopAI $47, BetaList ~$129, Fazier $29, plus Microlaunch $39 if you want it).
@@ -251,7 +251,7 @@ Check first whether Alphaa already launched (see section 0). If it hasn't:
 - **Kanata North BA:** email to ask whether membership includes a member-directory listing and a Kanata Networker mention, and what it costs. Join only if the price is reasonable.
 
 ### WordPress.org plugin
-- Submit `wordpress/alphaa-connector` as a zip. Review takes days to weeks.
+- Submit `wordpress/agent-winnie-connector` as a zip. Review takes days to weeks.
 - Read the guidelines first: the plugin must not require paid services without saying so clearly, and it must not phone home without disclosure. The readme already discloses AI-referral counting. Add a line that the plugin needs an Alphaa account.
 
 ### After each listing goes live

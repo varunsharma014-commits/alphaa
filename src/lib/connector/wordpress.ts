@@ -28,12 +28,13 @@ export async function wpCall<T>(userId: string, wp: NonNullable<AgentSettings["w
     const ts = String(Math.floor(Date.now() / 1000))
     const res = await safeFetch(`${base}${route}`, {
       method: "POST",
-      headers: { "Content-Type": "application/json", "X-Alphaa-Timestamp": ts, "X-Alphaa-Signature": sign(keys[i].key, ts, raw) },
+      // Both header names: sites running the plugin before its rename to Agent Winnie Connector read the X-Alphaa pair.
+      headers: { "Content-Type": "application/json", "X-Agent-Winnie-Timestamp": ts, "X-Agent-Winnie-Signature": sign(keys[i].key, ts, raw), "X-Alphaa-Timestamp": ts, "X-Alphaa-Signature": sign(keys[i].key, ts, raw) },
       body: raw,
       signal: AbortSignal.timeout(20_000),
     })
     const data = (await res.json().catch(() => ({}))) as T & { message?: string; code?: string }
-    if (res.status === 401 && data?.code === "alphaa_sig" && i + 1 < keys.length) continue
+    if (res.status === 401 && (data?.code === "agent_winnie_sig" || data?.code === "alphaa_sig") && i + 1 < keys.length) continue
     if (!res.ok) throw new Error(data?.message || `WordPress answered ${res.status}`)
     if (keys.length > 1 && wp.legacy !== keys[i].legacy) {
       wp.legacy = keys[i].legacy

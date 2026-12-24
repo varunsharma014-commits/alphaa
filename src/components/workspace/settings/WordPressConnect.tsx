@@ -87,7 +87,7 @@ export function WordPressConnect({ onConnected, onResetKey, resetting }: {
             <b>Download my plugin</b>
             <span>A small zip file. Keep it zipped.</span>
           </div>
-          <Button size="sm" variant="primary" href="/downloads/alphaa-connector.zip">Download</Button>
+          <Button size="sm" variant="primary" href="/downloads/agent-winnie-connector.zip">Download</Button>
         </li>
         <li>
           <span className="xs-wp__n" aria-hidden="true">2</span>

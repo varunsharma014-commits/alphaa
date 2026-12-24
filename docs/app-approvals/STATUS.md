@@ -19,7 +19,7 @@ Updated 2026-12-22. "Owner" means only the owner can do the next step. Deploy of
 Not covered: LinkedIn Ads Standard ticket (drafted, not sent), Google Business Profile quota (unknown), Dropbox production status (app still named "Alphaa", low priority).
 
 ## Old name or number left on purpose
-- Internal identifiers: cookies, `alphaa_clk`, Stripe lookup keys, env var names, DB names, `X-Alphaa-*` headers, plugin folder/slug/`page=alphaa`, zip file name, Wix route `alphaa`, Shopify handle, Google project id, image file names, code comments.
+- Internal identifiers: cookies, `alphaa_clk`, Stripe lookup keys, env var names, DB names, `X-Alphaa-*` headers (still sent alongside `X-Agent-Winnie-*` for old installs), Wix route `alphaa`, Shopify handle, Google project id, image file names, code comments.
 - alphaa.app OAuth redirect, webhook and app URLs registered in consoles.
 - Historical records: `docs/app-review-audit-2026-12-02.md`, `docs/integration-test-report-2026-12-15.md`, `marketing/backlinks/daily/`.
 - Older per-platform docs in `docs/` still say Alphaa in places; the packets here replace them.

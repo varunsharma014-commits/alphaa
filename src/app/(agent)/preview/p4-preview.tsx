@@ -24,7 +24,7 @@ const STUB: Record<string, (empty: boolean) => unknown> = {
   "/api/integrations/google/status": (e) => ({ connected: !e, gaPropertyId: e ? null : "123", gaPropertyName: e ? null : "Sample property", gscSiteUrl: e ? null : "sc-domain:example.com", gmbLocationName: null, lastSyncedAt: new Date(Date.now() - 2 * 3_600_000).toISOString() }),
   "/api/connect/script": () => ({ snippet: '<script async src="https://agentwinnie.ai/tag.js?id=sample"></script>', seenAt: null, seenHost: null, checkedAt: null, inHtml: false, live: false }),
   "/api/agent/settings": () => ({ webPersonEmail: null }),
-  "/api/connect/wp/status": () => ({ connected: false, key: "sampleaccount.0000000000000000000000000000000000000000", links: { host: "example.com", upload: "https://example.com/wp-admin/plugin-install.php?tab=upload", connect: "https://example.com/wp-admin/options-general.php?page=alphaa" } }),
+  "/api/connect/wp/status": () => ({ connected: false, key: "sampleaccount.0000000000000000000000000000000000000000", links: { host: "example.com", upload: "https://example.com/wp-admin/plugin-install.php?tab=upload", connect: "https://example.com/wp-admin/options-general.php?page=agent-winnie" } }),
   "/api/connect/status": (e) => ({ platform: e ? "none" : "webflow", siteUrl: e ? null : "https://example.com", label: e ? null : "example.com", connectedAt: "2026-11-02T10:00:00Z", health: "ok", available: { wordpress: true, shopify: true, webflow: true, wix: false } }),
 }
 const RETENTION: Record<string, unknown> = {

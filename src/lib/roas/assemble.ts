@@ -92,7 +92,7 @@ export function assemble(i: AssembleIn): PlatformWindow[] {
   return out
 }
 
-// ── WooCommerce: the plugin's "orders" answer (wordpress/alphaa-connector 1.6.0) ──────────────
+// ── WooCommerce: the plugin's "orders" answer (wordpress/agent-winnie-connector 1.6.0) ──────────────
 export type WooOrder = { id: string; at: string; total: number; currency: string; click: Click; utm: Utm }
 export type WooResult =
   | { state: "ok"; currency: string | null; all: { count: number; total: number }; orders: WooOrder[] }
