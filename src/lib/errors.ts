@@ -57,7 +57,8 @@ const RAW = /(^|\s)(error|exception|typeerror|syntaxerror)\b[:(]|\b(ECONN|ETIMED
 export function looksFriendly(text: string): boolean {
   const t = text.trim()
   if (t.length < 8 || t.length > 400) return false
-  if (RAW.test(t)) return false
+  // Our own owner messages name the "[bracketed]" placeholders in a draft: that word is not raw output.
+  if (RAW.test(t.replace(/\[bracket(ed)?\]/gi, "bracketed"))) return false
   if (!/\s/.test(t)) return false
   return /^[A-Z“"‘'0-9]/.test(t)
 }
