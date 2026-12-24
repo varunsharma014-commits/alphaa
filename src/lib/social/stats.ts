@@ -9,6 +9,7 @@ import { db } from "@/lib/db"
 import { dec, listAccounts, savePost } from "./store"
 import { rest } from "./providers/linkedin"
 import { metaGrants, metaPostStats, snapshotAudience } from "./meta-stats"
+import { gateSync } from "@/lib/social-os/social-os-core.mjs"
 import type { PostStats, SocialAccount, SocialPost } from "./types"
 
 const WINDOW_DAYS = 30
@@ -42,6 +43,8 @@ const inFlight = new Set<string>()
 /** Refreshes stats on this brand's recent posts (and today's follower counts). Returns how many results got new numbers. */
 export async function refreshPostStats(userId: string, opts: { force?: boolean } = {}): Promise<number> {
   if (inFlight.has(userId)) return 0
+  // SOCIAL-OS v1.0 sync gate: this reads numbers through each platform's own API only, and follows no one.
+  if (!gateSync({ access_method: "official_api", task: { actions: ["read_post_stats", "read_follower_counts"] } }, {}).ok) return 0
   inFlight.add(userId)
   try {
     return await refresh(userId, opts)
