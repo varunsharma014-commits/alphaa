@@ -17,7 +17,7 @@ import { NeedConnection, waitingNeed } from "./NeedConnection"
 import { fetchWithin, SLOW_PUBLISH, TIMEOUT_PUBLISH } from "./fetch-within"
 
 const DraftEditor = dynamic(() => import("@/components/editor/DraftEditor").then((m) => m.DraftEditor), { ssr: false })
-type Draft = { title: string; markdown: string; status?: string; rev?: number }
+type Draft = { title: string; markdown: string; status?: string; rev?: number; url?: string | null }
 
 export function PostPanel({ draftId, onClose, onPublished }: { draftId: string; onClose: () => void; /** It went live from here: the screen behind reads its state again. */ onPublished?: () => void }) {
   const canPublish = useCan("publish")
