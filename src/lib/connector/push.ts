@@ -86,6 +86,12 @@ export async function pushChange(user: User, input: PushInput): Promise<NextResp
     }
   }
   const s = await getAgentSettings(user.id)
+  // LOCAL-OS: a local page is checked before it goes live (the area must be one the business serves, quotes need consent). A blocker holds it with the reason.
+  if (input.op === "page" && input.locationId) {
+    const { gatePage } = await import("@/lib/local-os/client")
+    const gate = await gatePage(user.id, { targetArea: s.locations?.find((l) => l.id === input.locationId)?.city })
+    if (gate?.block) return NextResponse.json({ error: gate.block, localOs: true }, { status: 409 })
+  }
   if (!s.wp && s.site) return viaConnector(user.id, s, input)
   if (!s.wp) return NextResponse.json({ error: "Your website isn’t connected yet." }, { status: 400 })
 

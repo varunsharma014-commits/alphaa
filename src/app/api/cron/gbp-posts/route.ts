@@ -9,6 +9,7 @@ import { claudeFor } from "@/lib/claude"
 import { logActivity } from "@/lib/activity"
 import { containsPlaceholders, postToGmb } from "@/lib/gbp-poster"
 import { resolveAccessToken } from "@/lib/gmb"
+import { gatePost } from "@/lib/local-os/client"
 import { getAgentSettings } from "@/lib/agent/settings"
 import { voiceFor } from "@/lib/voice"
 import { asUser } from "@/lib/usage"
@@ -137,6 +138,13 @@ async function processUser(user: CronUser): Promise<{ status: "draft" | "posted"
     hasGmb &&
     !containsPlaceholders(content)
 
+  // LOCAL-OS: an automatic post is checked before it goes to Google. A blocker keeps it as a draft for the owner, with the reason.
+  const localGate = auto ? await gatePost(user.id, { text: content, byOwner: false }) : null
+  if (localGate?.block) {
+    await db.gbpPost.create({ data: { userId: user.id, content, postType: "UPDATE", status: "draft" } })
+    await logActivity(user.id, "gbp_post_draft", "I held a Google post for you to check", localGate.block.slice(0, 200))
+    return { status: "draft" }
+  }
   if (!auto || !user.integration) {
     await db.gbpPost.create({
       data: { userId: user.id, content, postType: "UPDATE", status: "draft" },

@@ -8,6 +8,7 @@ import { GuardrailError } from "@/lib/guardrails"
 import { goLive } from "@/lib/team/review"
 import { db } from "@/lib/db"
 import { heldBody, holdForConnection } from "@/lib/needs"
+import { gateSavedData } from "@/lib/local-os/client"
 
 export const dynamic = "force-dynamic"
 export const maxDuration = 60
@@ -26,6 +27,9 @@ export async function POST(request: NextRequest, { params }: { params: Promise<{
   const body = (await request.json().catch(() => null)) as { action?: unknown; text?: unknown } | null
   try {
     if (body?.action === "generate") {
+      // LOCAL-OS: saved Google data older than 30 days is refreshed before I write from it.
+      const saved = await gateSavedData(user.id)
+      if (saved?.block) return NextResponse.json({ error: saved.block }, { status: 409 })
       const reply = (await savedReviewDraft(user.id, id)) ?? (await draftReviewReply(user.id, id))
       if (!reply) return NextResponse.json({ error: "I couldn’t write a reply this time. Try again in a minute." }, { status: 500 })
       return NextResponse.json({ reply })
