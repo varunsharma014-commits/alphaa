@@ -7,12 +7,15 @@ import { getTune, logChange, saveGadsAccount, savePlan, saveTune, type GadsCampa
 import type { AdPlan } from "./plan-types"
 import { money } from "./plan"
 import { withUtm } from "@/lib/utm"
+import { adsForBudget } from "@/lib/ads-os/client"
 
 /** Budget + campaign (PAUSED) + location + language + negatives + ad groups + keywords + ads, in one atomic request. */
 export async function createFromPlan(userId: string, plan: AdPlan, daily: number): Promise<GadsCampaign> {
   const g = await gadsFor(userId)
   if (g.customerId !== plan.customerId) throw new Error("That plan was for a different ad account. Plan again.")
   if (g.account.campaign) throw new Error("I already built your campaign. I’ll tune that one instead of adding another.")
+  // ADS-OS: only as many ads as this daily amount can test fairly (the owner may have typed a different amount than the plan was written for).
+  plan = { ...plan, adGroups: plan.adGroups.slice(0, adsForBudget(daily)) }
   const ops = buildCampaignOps({
     customerId: g.customerId,
     name: plan.campaignName,

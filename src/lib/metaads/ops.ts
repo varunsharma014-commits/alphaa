@@ -11,6 +11,7 @@ import { partnerPageToken } from "./partner"
 import { decToken, getAccess, getCampaign, listCampaigns, liveCampaigns, logChange, saveCampaign, type MetaCampaign } from "./store"
 import { dailyFromMonthly, metaMonthlyCap } from "./plan"
 import { prepareAudiences } from "./audience-ops"
+import { adsForBudget, fewerAdsNote, gateFirstLaunch, gateNote, metaInput } from "@/lib/ads-os/client"
 
 export type OpResult = { ok: true; said: string; campaign?: MetaCampaign } | { ok: false; error: string }
 
@@ -54,6 +55,9 @@ export async function approveAndBuild(userId: string, id: string, input: { daily
     if (!privacyUrl || !/^https:\/\/[^\s]+\.[^\s]+/.test(privacyUrl)) return { ok: false, error: "Meta needs a link to your privacy policy (https://…) for the lead form." }
   }
 
+  // ADS-OS: the owner may have typed a different daily amount than the plan was written for; keep only the ads it can test fairly.
+  const trimNote = fewerAdsNote(daily, c.plan.ads.length)
+  if (trimNote) c.plan.ads = c.plan.ads.slice(0, adsForBudget(daily))
   const ads: CampaignSpec["ads"] = []
   for (const a of c.plan.ads) {
     const b64 = await imageB64(userId, a.imageId)
@@ -89,7 +93,7 @@ export async function approveAndBuild(userId: string, id: string, input: { daily
     c.built = built
     c.status = "paused"
     await saveCampaign(userId, c)
-    return { ok: true, said: `It’s built and paused on Meta. Nothing is spending yet. Turn it on when you’re ready.${aud.note ? ` ${aud.note}` : ""}`, campaign: c }
+    return { ok: true, said: `It’s built and paused on Meta. Nothing is spending yet. Turn it on when you’re ready.${trimNote ? ` ${trimNote}` : ""}${aud.note ? ` ${aud.note}` : ""}`, campaign: c }
   } catch (err) {
     const msg = err instanceof Error ? err.message : "Meta said no"
     console.error("[metaads] build", msg)
@@ -126,6 +130,9 @@ export async function setLive(userId: string, id: string, on: boolean): Promise<
     const others = liveCampaigns(await listCampaigns(userId, 50)).filter((x) => x.id !== c.id && x.status === "active").reduce((t, x) => t + x.plan.dailyBudget, 0)
     if (cap !== null && others + c.plan.dailyBudget > dailyFromMonthly(cap) + 0.001) return { ok: false, error: "Turning this on would go over your monthly budget. Pause another campaign or raise your budget first." }
   }
+  // ADS-OS: the first turn-on is checked against the paid ads rulebook. A blocker stops it and says why; warnings ride along.
+  const gate = on && !c.enabledAt ? await gateFirstLaunch(userId, (o) => metaInput(c, o)) : null
+  if (gate?.block) return { ok: false, error: gate.block }
   const token = decToken(access)
   const status = on ? "ACTIVE" : "PAUSED"
   // Turn on: ads, then ad set, then campaign. Pause: the campaign stops everything under it.
@@ -150,7 +157,7 @@ export async function setLive(userId: string, id: string, on: boolean): Promise<
   if (on) c.enabledAt = new Date().toISOString()
   await saveCampaign(userId, c)
   await logChange(userId, { campaignRowId: c.id, objectId: c.built.campaignId, what: on ? `turned on “${c.name}”` : `paused “${c.name}”`, why: on ? "You tapped Turn it on." : "You tapped Pause.", by: "owner", before: on ? "paused" : "active", after: on ? "active" : "paused" })
-  return { ok: true, said: on ? `It’s live. Meta reviews new ads first, usually within a day, then they start showing near you at up to ${c.plan.dailyBudget} ${c.currency} a day.` : "Paused. It stops spending right away.", campaign: c }
+  return { ok: true, said: on ? `It’s live. Meta reviews new ads first, usually within a day, then they start showing near you at up to ${c.plan.dailyBudget} ${c.currency} a day.${gateNote(gate) ? ` ${gateNote(gate)}` : ""}` : "Paused. It stops spending right away.", campaign: c }
 }
 
 /** Owner switch on a proposed leads plan: Meta's instant form, or their website (needs the pixel). */

@@ -1,6 +1,7 @@
 // One Facebook + Instagram campaign proposed from the business's real facts. Opus picks the goal
 // and writes 2-3 ads; code decides the audience (their city), the budget (the owner's cap, or a
 // starting amount the owner must approve) and checks every claim. Nothing goes to Meta here.
+import { adsForBudget, fewerAdsNote } from "@/lib/ads-os/client"
 import { z } from "zod/v4"
 import { zodOutputFormat } from "@anthropic-ai/sdk/helpers/zod"
 import { db } from "@/lib/db"
@@ -149,6 +150,9 @@ ${facts.map((f) => `${f.key}: ${f.text}`).join("\n")}`
     a.imageId = img?.id ?? null
   }
 
+  // ADS-OS: only as many ads as this budget can test fairly (never raises the budget).
+  const cut = fewerAdsNote(dailyBudget, ads.length)
+  if (cut) { ads = ads.slice(0, adsForBudget(dailyBudget)); notes.push(cut) }
   const plan: MetaPlan = {
     goal, why, keys, special, city, cityLabel: city ? [city.name, city.region].filter(Boolean).join(", ") : user.city, country,
     radiusMiles: special !== "NONE" ? 15 : 10,

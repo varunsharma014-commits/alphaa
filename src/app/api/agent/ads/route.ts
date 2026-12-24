@@ -20,6 +20,7 @@ import { adsMessages, planMessages } from "@/lib/gads/thread"
 import { checkDaily } from "@/lib/gads/rules"
 import { askCityMessages } from "@/lib/agent/city"
 import { checkAdAccount } from "@/lib/ad-accounts"
+import { gateFirstLaunch, gateNote, googleInput } from "@/lib/ads-os/client"
 import { checkQuota } from "@/lib/quotas"
 import { requireCan } from "@/lib/team/actor"
 import type { Action } from "@/lib/team/permissions"
@@ -110,8 +111,13 @@ export async function POST(req: Request) {
         const acct = (await getGadsAccount(user.id))?.customerId
         const allowed = acct ? await checkAdAccount(user, "google", acct) : { ok: true as const }
         if (!allowed.ok) return NextResponse.json({ error: allowed.message }, { status: 402 })
+        // ADS-OS: the first turn-on is checked against the paid ads rulebook. A blocker stops it and says why; warnings ride along.
+        const acc = await getGadsAccount(user.id)
+        const plan = acc?.campaign ? await getPlan(user.id, acc.campaign.planId).catch(() => null) : null
+        const gate = acc?.campaign && !acc.campaign.enabledAt ? await gateFirstLaunch(user.id, (o) => googleInput(acc.campaign!, plan, o)) : null
+        if (gate?.block) return NextResponse.json({ error: gate.block }, { status: 409 })
         await setCampaignStatus(user.id, "ENABLED")
-        return reply("It’s on. Your ads can start showing within a few hours, once Google reviews them.")
+        return reply(`It’s on. Your ads can start showing within a few hours, once Google reviews them.${gateNote(gate) ? ` ${gateNote(gate)}` : ""}`)
       }
       case "pause": {
         await setCampaignStatus(user.id, "PAUSED")
