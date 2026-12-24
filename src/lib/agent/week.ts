@@ -257,9 +257,16 @@ async function runWeek(userId: string, id: string, run: WeekRun, opts: { draftOn
     try {
       if (it.kind === "blog") {
         const p = await writePost(user, it.title, { noPlaceholders: auto && siteConnected, cluster: it.cluster ?? null, gapId: it.gapId ?? null, competitor: it.competitor ?? null })
-        const img = await blogCoverFor(userId, { title: p.title, topic: p.topic })
-        const row = await db.mockActivity.create({ data: { userId, type: "post_draft", title: `Drafted a post: “${p.title}”`, metadata: { ...p, status: "ready", imageId: img?.id ?? null, week: id } } })
-        Object.assign(it, { title: p.title, text: p.markdown, image: img?.url ?? null, draftId: row.id, status: "ready" })
+        // The draft is saved and shows up first; the cover picture (the slow part) is added to it when it is ready.
+        const row = await db.mockActivity.create({ data: { userId, type: "post_draft", title: `Drafted a post: “${p.title}”`, metadata: { ...p, status: "ready", imageId: null, week: id } } })
+        Object.assign(it, { title: p.title, text: p.markdown, image: null, draftId: row.id, status: "ready" })
+        await save()
+        const img = await blogCoverFor(userId, { title: p.title, topic: p.topic }).catch((e) => { console.error("[week] cover", e instanceof Error ? e.message : e); return null })
+        if (img) {
+          const cur = await db.mockActivity.findUnique({ where: { id: row.id } })
+          if (cur) await db.mockActivity.update({ where: { id: row.id }, data: { metadata: { ...(cur.metadata as object), imageId: img.id } } })
+          it.image = img.url ?? null
+        }
         if (auto && siteConnected && !hasPlaceholders(p.markdown)) {
           const r = await approveSitePost(userId, row.id)
           if (r.ok) Object.assign(it, { status: "published", href: r.url ?? null })

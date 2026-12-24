@@ -1,6 +1,7 @@
 // Everything the agent writes for a business's own website, from
 // the business's facts only — unknown facts become [bracketed] placeholders.
-import { isLockedStorefront, LOCKED_STORE_FACT, TYPE_UNKNOWN_FACT, typeUnknownTopic } from "@/lib/locked-storefront"
+import { isLockedStorefront, LOCKED_STORE_FACT, NO_BRACKETS_RULE, TYPE_UNKNOWN_FACT, typeUnknownTopic } from "@/lib/locked-storefront"
+import { postWithoutPlaceholders } from "@/lib/brackets"
 import { detectPageType, pageTypeRules } from "@/lib/page-types"
 import { brandSentenceRule } from "@/lib/brand-sentence"
 import { withQuota } from "@/lib/quotas"
@@ -152,7 +153,7 @@ async function writePostUnmetered(user: U, topic?: string, opts: { noPlaceholder
   const siteHost = user.websiteUrl ? (() => { try { return new URL(/^https?:\/\//.test(user.websiteUrl!) ? user.websiteUrl! : `https://${user.websiteUrl}`).hostname.replace(/^www\./, "") } catch { return null } })() : null
   const facts = factsOf(user, voice) + ((await isLockedStorefront(user.websiteUrl).catch(() => false)) ? `\n${LOCKED_STORE_FACT}` : "") + (noType ? `\n${TYPE_UNKNOWN_FACT}` : "")
   const allowed = allowedNumbers([factsOf(user), t, brief ? briefNumbersText(brief) : ""])
-  const placeholderRule = opts.noPlaceholders ? "This will publish automatically: NEVER write [placeholders] — if a fact isn't given, leave it out and write around it." : RULES
+  const placeholderRule = noType ? NO_BRACKETS_RULE : opts.noPlaceholders ? "This will publish automatically: NEVER write [placeholders] — if a fact isn't given, leave it out and write around it." : RULES
   const numberRule = "Numbers: use ONLY numbers that appear in the facts below (prices, years, percentages, durations, counts of customers or anything else). No statistics or figures from general knowledge. Write around anything you don't have."
   const pageType = detectPageType(brief?.question ?? t)
   const pageRules = pageTypeRules(pageType)
@@ -223,6 +224,8 @@ ${facts}`
     if (opts.noPlaceholders) { post = { ...post, markdown: dropSentencesWith(post.markdown, bad), excerpt: dropSentencesWith(post.excerpt, bad), title: post.title }; numbers = "removed" }
     else { post = { ...post, markdown: flagNumbers(post.markdown, bad) }; numbers = "flagged" }
   }
+  // A locked store whose type is unknown: general shopper guidance, nothing for the owner to fill in, so no [brackets] ever reach the draft.
+  if (noType) post = postWithoutPlaceholders(post)
   // Still missing a Topic plan link after the retry: one plain "Related reading" line before the FAQ.
   const still = missingMust(post.markdown)
   if (still.length) post = { ...post, markdown: withRelated(post.markdown, still) }

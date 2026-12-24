@@ -191,7 +191,7 @@ export function msToTomorrow(now = new Date()): number {
 }
 
 // ── The contract the first-run screen reads (GET /api/workspace/first-run) ───────────────────
-export type FirstRunStep = { key: StepKey; label: string; status: StepStatus; detail?: string; href?: string }
+export type FirstRunStep = { key: StepKey; label: string; status: StepStatus; detail?: string; href?: string; /** Waiting for tomorrow (quota or budget): not work in progress. */ parked?: boolean }
 export type FirstRunMade = { kind: "page" | "social" | "google" | "email" | "idea"; id: string; title: string; thumb?: string; href: string; fromFreeCheck: boolean }
 export type FirstRun = { active: boolean; startedAt: string | null; finishedAt: string | null; steps: FirstRunStep[]; made: FirstRunMade[]; dismissedAt: string | null; /** I still need to know what the business sells. */ askType?: boolean }
 
@@ -199,9 +199,13 @@ export const NO_FIRST_RUN: FirstRun = { active: false, startedAt: null, finished
 /** The screen stays available this long after the run started (until dismissed). */
 export const ACTIVE_MS = 14 * 86_400_000
 
-export function publicSteps(s: FirstRunState): FirstRunStep[] {
+/** What a step that waits for tomorrow says. */
+export const PARKED_DETAIL = "I’ll try this again tomorrow."
+
+export function publicSteps(s: FirstRunState, now = new Date()): FirstRunStep[] {
   return STEP_KEYS.map((key) => {
     const st = stepOf(s, key)
-    return { key, label: STEP_LABEL[key], status: st.status, ...(st.detail ? { detail: st.detail } : {}), ...(st.status === "done" ? { href: STEP_HREF[key] } : {}) }
+    const parked = isLongWait(st, now)
+    return { key, label: STEP_LABEL[key], status: st.status, ...(parked ? { parked: true, detail: PARKED_DETAIL } : st.detail ? { detail: st.detail } : {}), ...(st.status === "done" ? { href: STEP_HREF[key] } : {}) }
   })
 }

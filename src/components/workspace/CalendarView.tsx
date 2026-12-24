@@ -9,6 +9,7 @@ import { addDays, DAY_SHORT, dateKey, dowOfKey, hourLabel, isValidTz, parseKey, 
 import { toast as sonner } from "sonner"
 import { AI_NOTE, toast } from "@/lib/workspace/events"
 import { NeedConnection, useNeed } from "./NeedConnection"
+import { PostPanel } from "./PostPanel"
 import { Button, ChannelMark, FilterPills, Modal, Pill, Segmented, Sheet, Skeleton, useTabParam, type Channel as Mark } from "./ui"
 
 // Content calendar (Social Studio → Calendar). Month and week grids, an agenda on phones, every
@@ -477,6 +478,8 @@ function Picker({ it, tz, auto, best, busy, onClose, onSave, onStop }: { it: Cal
   const where = it.kind === "social" ? it.channels.map((c) => CHANNEL_NAME[c]).join(" & ") : t.name
   const setTo = (iso: string) => { const p = zonedParts(Date.parse(iso), tz); setDate(`${p.y}-${String(p.m).padStart(2, "0")}-${String(p.d).padStart(2, "0")}`); setTime(`${String(p.h).padStart(2, "0")}:${String(p.mi).padStart(2, "0")}`) }
   const waitingForOk = it.status === "draft" || it.status === "planned" || !auto
+  const [post, setPost] = useState(false)
+  if (post) return <PostPanel draftId={it.id} onClose={() => setPost(false)} />
   return (
     <Sheet
       open
@@ -489,6 +492,7 @@ function Picker({ it, tz, auto, best, busy, onClose, onSave, onStop }: { it: Cal
           {it.status === "scheduled" && it.movable && <Button variant="ghost" loading={busy} onClick={onStop}>Stop it</Button>}
           {it.kind === "social" && <Button href="/dashboard/social">Open in Social Studio</Button>}
           {it.kind === "email" && <Button href="/dashboard/email">Open Email & Flows</Button>}
+          {it.kind === "site" && it.status !== "published" && <Button onClick={() => setPost(true)}>Open the draft</Button>}
           {!it.movable && <Button onClick={onClose}>Close</Button>}
           {it.movable && <Button variant="primary" loading={busy} disabled={past} onClick={() => chosen && onSave(chosen.toISOString())}>{it.at && it.status === "scheduled" ? "Move it" : "Schedule it"}</Button>}
         </>

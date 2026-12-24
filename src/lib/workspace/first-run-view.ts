@@ -5,7 +5,7 @@ import type { Chip } from "@/lib/agent/types"
 
 export type FirstRunStepKey = "import" | "ai_scan" | "site_check" | "competitors" | "brand" | "week" | "keywords"
 export type FirstRunStatus = "waiting" | "running" | "done" | "skipped" | "failed"
-export type FirstRunStep = { key: FirstRunStepKey; label: string; status: FirstRunStatus; detail?: string; href?: string }
+export type FirstRunStep = { key: FirstRunStepKey; label: string; status: FirstRunStatus; detail?: string; href?: string; parked?: boolean }
 export type FirstRunMadeKind = "page" | "social" | "google" | "email" | "idea"
 export type FirstRunMade = { kind: FirstRunMadeKind; id: string; title: string; thumb?: string | null; href: string; fromFreeCheck: boolean }
 export type FirstRun = {
@@ -77,7 +77,7 @@ export function readFirstRun(raw: unknown): FirstRun | null {
   }
 }
 
-export const isOpen = (s: FirstRunStep) => s.status === "waiting" || s.status === "running"
+export const isOpen = (s: FirstRunStep) => s.status === "running" || (s.status === "waiting" && !s.parked)
 /** Still working: something is waiting or running and the run has not been closed. */
 export const isWorking = (fr: FirstRun) => !fr.finishedAt && fr.steps.some(isOpen)
 export const weekStep = (fr: FirstRun) => fr.steps.find((s) => s.key === "week") ?? null

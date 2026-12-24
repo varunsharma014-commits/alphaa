@@ -50,3 +50,12 @@ export function withoutPlaceholders(markdown: string): string {
   }
   return res.join("\n").replace(/\n{3,}/g, "\n\n").trim()
 }
+
+/** A title or one-line excerpt with any [placeholder] taken out (no sentence to drop, so the words go). */
+export const withoutPlaceholderWords = (t: string) => t.replace(/\s*(?<!!)\[[^\]]{2,}\](?!\()\s*/g, " ").replace(/\s+([?.,!:])/g, "$1").replace(/\s{2,}/g, " ").trim()
+
+/** A written post with every [placeholder] removed, for posts that are general guidance with no facts to fill in. Pure. */
+export function postWithoutPlaceholders<T extends { title: string; excerpt: string; markdown: string }>(p: T): T {
+  if (!hasPlaceholders(`${p.title}\n${p.excerpt}\n${p.markdown}`)) return p
+  return { ...p, title: withoutPlaceholderWords(p.title), excerpt: withoutPlaceholderWords(p.excerpt), markdown: withoutPlaceholders(p.markdown) }
+}
