@@ -2,7 +2,7 @@ export const dynamic = "force-dynamic"
 export const maxDuration = 300
 
 import { cronAllowed } from "@/lib/quotas"
-import { hasPro } from "@/lib/billing"
+import { hasMarketing } from "@/lib/billing"
 import { NextRequest, NextResponse } from "next/server"
 import { db } from "@/lib/db"
 import { approveReviewReply, draftReviewReply, REVIEW_DRAFT } from "@/lib/approvals"
@@ -35,9 +35,9 @@ export async function GET(req: NextRequest) {
     select: { id: true, userId: true, rating: true },
     take: 500,
   })
-  // Review replies are Pro and up since 2026-11-26 (Starter is AI search only).
+  // Review replies are Starter and up since 2026-12-24 (they were Pro and up from 2026-11-26).
   const owners = await db.user.findMany({ where: { id: { in: [...new Set(reviews.map((r) => r.userId))] } }, select: { id: true, plan: true, email: true } })
-  const proIds = new Set(owners.filter(hasPro).map((u) => u.id))
+  const proIds = new Set(owners.filter(hasMarketing).map((u) => u.id))
   // A review whose reply couldn't follow the brand rules (review_blocked) isn't retried every night.
   const drafted = await db.mockActivity.findMany({ where: { type: { in: [REVIEW_DRAFT, REVIEW_BLOCKED] }, userId: { in: [...new Set(reviews.map((r) => r.userId))] } }, select: { metadata: true } })
   const have = new Set(drafted.map((d) => (d.metadata as { reviewId?: string } | null)?.reviewId).filter(Boolean))

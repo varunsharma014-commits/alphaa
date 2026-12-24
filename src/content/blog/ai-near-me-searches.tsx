@@ -256,7 +256,7 @@ export function Body() {
       <p>
         If you want to know where you stand today, the <Link href="/start">free 60-second AI check</Link> asks the
         four assistants about your business and shows what they say. Agent Winnie then monitors those answers weekly and
-        drafts the fixes above for you to approve, from $29 a month.
+        drafts the fixes above for you to approve, with a free plan to start (<Link href="/pricing">see current pricing</Link>).
       </p>
 
       <h2>What else do owners ask about AI near me searches?</h2>

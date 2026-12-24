@@ -301,7 +301,7 @@ export function Body() {
       <p>
         Agent Winnie handles the repeatable part of this for a grooming business. It asks ChatGPT, Gemini, Claude and
         Perplexity what they say about you each week, then drafts service pages, FAQs, structured data, Google profile
-        posts and review replies for you to approve before anything goes live, from $29 a month (Google posts and review replies on Pro). Start with the{" "}
+        posts and review replies for you to approve before anything goes live, with a free plan to start (<Link href="/pricing">see current pricing</Link>) . Start with the{" "}
         <Link href="/start">free 60-second AI check</Link> to see what the assistants say today.
       </p>
 

@@ -50,9 +50,8 @@ No secrets in this file, ever. Keys live on Railway only.
 ## 2. Product decisions (don't reopen)
 
 - **Name** is "Agent Winnie" (2026-12-09). **Markets:** US + Canada first; UK/DE/FR/IT/UAE = paid ads only. Organic posts on our own pages (LinkedIn, Facebook, Instagram) are English and for US/Canada only: the `m_<market>_w<n>` local-language posts in `brand/social/posts/` are retired, never post them. Every bio or About lists the whole marketing (all nine jobs), never AI search alone.
-- **Plans** (new prices proposed 2026-12-24, not live until the owner approves the rollout; were $299 / $599 / $999 since 2026-12-04): Free $0 = one weekly check and one blog post a month, no card. Starter $29 = AI search only, with
-  4 blog posts a month. Pro $79 = everything except ads, 8 blog posts a month. Growth $199 = Pro +
-  ads for 1 ad account, +$200 per extra ad account, early-access waitlist until Google and Meta ads
+- **Plans** (new prices proposed 2026-12-24, not live until the owner approves the rollout; were $299 / $599 / $999 since 2026-12-04): Free $0 = one weekly check and one blog post a month, no card. Starter $29 = the weekly basics (4 blog posts, a social post and a Google post a week, review replies, AI checks; no paid plan is AI search only). Pro $79 = more of each, plus review requests, customer emails, lead tracking, competitors, 3 locations, 8 blog posts a month. Growth $199 = Pro +
+  ads for 2 ad accounts, 5 locations, +$49 per extra ad account, early-access waitlist until Google and Meta ads
   access is approved. Yearly = two months free ($290 / $790 / $1,990 a year). Limits per plan live in one table, `src/lib/plan-limits.ts`. 30-day money-back on the
   first payment (`REFUND_LINE`; replaced the 7-day refund). Still no free trial; there is a Free plan (no card) and the free check. Existing subscribers stay on the Stripe price they bought (old prices are not archived
   by the script). The code refuses to sell a Stripe price whose amount is not in `PLAN_PRICES`, so

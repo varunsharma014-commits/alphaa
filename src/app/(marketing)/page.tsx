@@ -31,7 +31,7 @@ const softwareSchema = {
   operatingSystem: "Web",
   url: "https://agentwinnie.ai",
   description:
-    "Agent Winnie is an AI marketing agent for small businesses. Every week it runs their marketing. Starter ($29/month): AI search, meaning weekly checks of what ChatGPT, Gemini, Claude and Perplexity say, website fixes so they can recommend the business, and blog posts that answer what customers ask AI. Pro ($79/month): everything except ads, adding social media posts with photos, ready to publish in one tap, Google posts on the Google Business Profile listing, review replies, email campaigns and lead tracking. Growth ($199/month, early access): Pro plus Google or Meta ads for 1 ad account, +$200/month per additional ad account. Written in the owner's own voice. Month to month, or two months free billed yearly. A Free plan is available.",
+    "Agent Winnie is an AI marketing agent for small businesses. Every week it runs their marketing. Starter ($29/month): the weekly basics for one location: checks of what ChatGPT, Gemini, Claude and Perplexity say, 4 blog posts, a social post and a Google post a week, replies to every review, and website fixes. Pro ($79/month): more of everything, plus review requests, email campaigns, lead tracking and up to 3 locations. Growth ($199/month, early access): Pro plus Google and Meta ads for 2 ad accounts and up to 5 locations, +$49/month per additional ad account. Written in the owner's own voice. Month to month, or two months free billed yearly. A Free plan is available.",
   // Same three plans as /pricing (lib/constants PLAN_PRICES).
   offers: PLAN_OFFERS,
 }

@@ -1,8 +1,9 @@
 // Pure rules for Growth's ad-account allowance (no database; scripts/test-quotas.ts tests them).
 // Varun, 2026-11-27: "1 ad account means 1 ad account. Google + Meta = 2 ad accounts." The
-// allowance is a TOTAL across platforms: Growth includes 1 ad account, each "Extra ad account"
-// add-on adds 1 more, on Google or Meta. lib/ad-accounts.ts loads the state and calls these.
+// allowance is a TOTAL across platforms: Growth includes 2 ad accounts since 2026-12-24 (Google and Meta;
+// lib/plan-limits.ts promise.adAccounts), each "Extra ad account" add-on adds 1 more, on Google or Meta. lib/ad-accounts.ts loads the state and calls these.
 import { EXTRA_AD_ACCOUNT_PRICE } from "@/lib/constants"
+import { promiseFor } from "@/lib/plan-limits"
 
 export type AdPlatform = "google" | "meta"
 export type AdAccountState = {
@@ -44,7 +45,7 @@ export function accountsAfter(s: AdAccountState, platform: AdPlatform, id: strin
 export function allowanceFor(plan: string, comped: boolean, extra: number): number {
   if (comped) return Infinity
   if (!/growth/i.test(plan)) return 0
-  return 1 + Math.max(0, Math.floor(extra || 0))
+  return Math.max(1, promiseFor(plan).adAccounts) + Math.max(0, Math.floor(extra || 0))
 }
 
 /** May this brand use one more account? Not Growth (0) = the plan gate answers first. */

@@ -6,7 +6,7 @@ import { isQuotaError, quotaBody } from "@/lib/quotas"
 import { NextResponse } from "next/server"
 import { z } from "zod"
 import { currentUser } from "@/lib/connector/user"
-import { hasPro } from "@/lib/billing"
+import { hasMarketing } from "@/lib/billing"
 import { createPost, deletePost, getPost, listAccounts, removeAccount, savePost } from "@/lib/social/store"
 import { publishPost } from "@/lib/social/publish"
 import { socialThread as thread } from "@/lib/social/thread"
@@ -28,7 +28,7 @@ export async function GET() {
 export async function POST(req: Request) {
   const user = await currentUser()
   if (!user) return apiError("signed_out")
-  if (!hasPro(user)) return NextResponse.json({ error: "Social media comes with the Pro plan." }, { status: 403 })
+  if (!hasMarketing(user)) return NextResponse.json({ error: "Social media comes with a paid plan." }, { status: 403 })
   const raw = await req.json().catch(() => null)
   if (raw?.op === "write") {
     const w = write.safeParse(raw)

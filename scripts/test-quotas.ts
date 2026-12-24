@@ -73,9 +73,9 @@ async function main() {
     assert.equal(limitsFor("starter", "sandbox_question").day, 20)
     assert.equal(limitsFor("pro", "sandbox_question").day, 50)
     assert.equal(limitsFor("growth", "ad_plan").month, 4)
-    assert.deepEqual(limitsFor("starter", "ai_cost_usd"), { day: 1, month: 5.5 }) // 2026-12-24: capped so a $29 plan costs about $8 to serve
+    assert.deepEqual(limitsFor("starter", "ai_cost_usd"), { day: 1.5, month: 7 }) // 2026-12-24: capped so a $29 plan costs about $9 to serve (it now writes social, Google posts and review replies)
     assert.deepEqual(limitsFor("pro", "ai_cost_usd"), { day: 3, month: 16 })
-    assert.deepEqual(limitsFor("growth", "ai_cost_usd"), { day: 5, month: 28 })
+    assert.deepEqual(limitsFor("growth", "ai_cost_usd"), { day: 6, month: 36 })
     // Growth = Pro + ads: content numbers are Pro's.
     assert.deepEqual(limitsFor("growth", "content_piece:gbp"), limitsFor("pro", "content_piece:gbp"))
   })
@@ -398,11 +398,11 @@ async function main() {
   })
 
   // ── Ad accounts: a total across Google and Meta ───────────────────────────
-  await test("1 ad account means 1 in total: Google + Meta needs 1 add-on", () => {
+  await test("ad accounts are a total across Google + Meta: Growth includes 2, each add-on adds 1; the rules hold at any allowance", () => {
     const none: AdAccountState = { live: { google: [], meta: [] }, picks: { google: null, meta: null } }
     const g: AdAccountState = { live: { google: [], meta: [] }, picks: { google: "123", meta: null } }
-    assert.equal(allowanceFor("growth", false, 0), 1)
-    assert.equal(allowanceFor("growth", false, 2), 3)
+    assert.equal(allowanceFor("growth", false, 0), 2)
+    assert.equal(allowanceFor("growth", false, 2), 4)
     assert.equal(allowanceFor("pro", false, 5), 0)
     assert.equal(allowanceFor("starter", true, 0), Infinity)
     assert.equal(adAccountDecision(none, 1, "google", "123", false).ok, true)

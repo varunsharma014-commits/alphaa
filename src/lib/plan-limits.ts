@@ -5,9 +5,10 @@
 //
 // Pure: no database, safe to import anywhere (scripts/test-plan-limits.ts imports it).
 //
-// How the cost targets hold (cost to serve per customer per month, our own estimate, see
-// docs/pricing-dec24-rollout.md): Free about $1 (hard cap), Starter about $8, Pro about $20,
-// Growth about $35. The levers are the spend caps (ai_cost_usd, data_usd), the count caps
+// How the cost ceilings hold (cost to serve per customer per month in a normal month, our own estimate,
+// see docs/pricing-dec24-rollout.md; owner, 2026-12-24): Free $1 (hard cap), Starter $10, Pro $24,
+// Growth $45. Every plan is marketing, not only AI search (Starter writes social, Google posts and review
+// replies at a small weekly count). The levers are the spend caps (ai_cost_usd, data_usd), the count caps
 // (engine_check, image_gen), the promised counts, and cheaper models for routine writing
 // (lib/model-route.ts). Features are not removed to hit the targets.
 import type { Limits, QuotaKind } from "@/lib/quota-rules"
@@ -26,23 +27,23 @@ export function planKey(plan: string | null | undefined): PlanKey {
 
 type Quotas = Record<QuotaKind, Limits>
 
-// ── Starter: AI search only ──────────────────────────────────────────────────────────────────
+// ── Starter: the weekly marketing basics for one location ──────────────────────────────────────────────────────────────────
 const STARTER: Quotas = {
-  ai_cost_usd: { day: 1, month: 5.5 }, // was $10; routine writing runs on the cheaper model (lib/model-route.ts)
+  ai_cost_usd: { day: 1.5, month: 7 }, // was $10; routine writing runs on the cheaper model (lib/model-route.ts)
   search: { day: 20, month: 120 },
   data_usd: { day: 0.5, month: 1 },
-  image_gen: { day: 5, month: 10 },
+  image_gen: { day: 5, month: 16 }, // 4 blog covers + 4 social pictures + regenerations
   scan: { day: 3, month: 12 },
   engine_check: { day: 80, month: 300 }, // 10 questions x 4 assistants a week is about 170 a month
   sandbox_question: { day: 20 },
   "content_piece:blog": { month: 8 }, // 4 a month promised + 4 regenerations
-  "content_piece:gbp": { week: 2, month: 4 }, // not in Starter (Pro feature); small cap only
-  "content_piece:social": { week: 2, month: 4 }, // not in Starter
-  "content_piece:email": { month: 2 }, // not in Starter
-  "content_piece:review": { day: 3, month: 10 }, // not in Starter
+  "content_piece:gbp": { week: 2, month: 8 }, // 1 a week promised + 1 regeneration a week
+  "content_piece:social": { week: 2, month: 8 }, // 1 a week promised + 1 regeneration a week
+  "content_piece:email": { month: 2 }, // not in Starter (Pro feature); small cap only
+  "content_piece:review": { day: 5, month: 60 }, // a reply drafted for every Google review (cheapest model)
   "content_piece:draft": { day: 10, month: 30 },
-  "publish:social": { day: 1, month: 4 },
-  "publish:gbp": { day: 1, month: 4 },
+  "publish:social": { day: 1, week: 2, month: 8 },
+  "publish:gbp": { day: 1, week: 2, month: 8 },
   "publish:site": { day: 2, month: 4 },
   ad_plan: { month: 1 },
   ad_change: { day: 5 },
@@ -76,10 +77,10 @@ const PRO: Quotas = {
   team_seat: { month: 3 }, // 3 people besides the owner
 }
 
-// ── Growth: Pro + ads for 1 ad account ───────────────────────────────────────────────────────
+// ── Growth: Pro + Google and Meta ads for 2 ad accounts, up to 5 locations ───────────────────────────────────────────────────────
 const GROWTH: Quotas = {
   ...PRO,
-  ai_cost_usd: { day: 5, month: 28 }, // was $80
+  ai_cost_usd: { day: 6, month: 36 }, // was $80
   search: { day: 70, month: 450 },
   data_usd: { day: 2, month: 10 }, // was $15
   image_gen: { day: 12, month: 70 },
@@ -150,8 +151,14 @@ export type PlanLimits = {
     overviews: number
     /** Weekly checks of what the assistants say (0 = none). */
     weeklyChecks: number
-    /** Ad accounts included. */
+    /** Ad accounts included (Google and Meta together; each extra one is an add-on). */
     adAccounts: number
+    /** Social posts written a week (0 = none). */
+    socialPerWeek: number
+    /** Google listing posts written a week (0 = none). */
+    gbpPerWeek: number
+    /** Replies drafted to Google reviews (every review). */
+    reviewReplies: boolean
   }
   /** Work quotas and spend caps per period (lib/quota-rules.ts). QUOTAS_JSON can override a number without a deploy. */
   quotas: Quotas
@@ -160,11 +167,11 @@ export type PlanLimits = {
 const PRO_DAYS = [1, 4, 8, 11, 15, 18, 22, 25]
 
 export const PLAN_LIMITS: Record<PlanKey, PlanLimits> = {
-  none: { promise: { questions: 10, blogsPerMonth: 4, blogDays: [1, 8, 15, 22], locations: 1, overviews: 3, weeklyChecks: 1, adAccounts: 0 }, quotas: NONE },
-  free: { promise: { questions: 3, blogsPerMonth: 1, blogDays: [1], locations: 1, overviews: 1, weeklyChecks: 1, adAccounts: 0 }, quotas: FREE },
-  starter: { promise: { questions: 10, blogsPerMonth: 4, blogDays: [1, 8, 15, 22], locations: 1, overviews: 3, weeklyChecks: 1, adAccounts: 0 }, quotas: STARTER },
-  pro: { promise: { questions: 20, blogsPerMonth: 8, blogDays: PRO_DAYS, locations: 3, overviews: 5, weeklyChecks: 1, adAccounts: 0 }, quotas: PRO },
-  growth: { promise: { questions: 20, blogsPerMonth: 8, blogDays: PRO_DAYS, locations: 3, overviews: 5, weeklyChecks: 1, adAccounts: 1 }, quotas: GROWTH },
+  none: { promise: { questions: 10, blogsPerMonth: 4, blogDays: [1, 8, 15, 22], locations: 1, overviews: 3, weeklyChecks: 1, adAccounts: 0, socialPerWeek: 0, gbpPerWeek: 0, reviewReplies: false }, quotas: NONE },
+  free: { promise: { questions: 3, blogsPerMonth: 1, blogDays: [1], locations: 1, overviews: 1, weeklyChecks: 1, adAccounts: 0, socialPerWeek: 0, gbpPerWeek: 0, reviewReplies: false }, quotas: FREE },
+  starter: { promise: { questions: 10, blogsPerMonth: 4, blogDays: [1, 8, 15, 22], locations: 1, overviews: 3, weeklyChecks: 1, adAccounts: 0, socialPerWeek: 1, gbpPerWeek: 1, reviewReplies: true }, quotas: STARTER },
+  pro: { promise: { questions: 20, blogsPerMonth: 8, blogDays: PRO_DAYS, locations: 3, overviews: 5, weeklyChecks: 1, adAccounts: 0, socialPerWeek: 3, gbpPerWeek: 2, reviewReplies: true }, quotas: PRO },
+  growth: { promise: { questions: 20, blogsPerMonth: 8, blogDays: PRO_DAYS, locations: 5, overviews: 5, weeklyChecks: 1, adAccounts: 2, socialPerWeek: 3, gbpPerWeek: 2, reviewReplies: true }, quotas: GROWTH },
 }
 
 /** The promised counts for a plan string ("pro", "Starter", "none"…). */
@@ -178,8 +185,8 @@ export const IMAGE_USD = 0.04
 /** Transactional email (weekly briefing, alerts) per customer per month. */
 export const EMAIL_USD = 0.1
 
-/** Targets: what each plan should cost to serve in a normal month (owner, 2026-12-24). */
-export const COST_TARGET_USD: Record<"free" | "starter" | "pro" | "growth", number> = { free: 1, starter: 8, pro: 20, growth: 35 }
+/** Ceilings: what each plan may cost to serve in a normal month (owner, 2026-12-24: keeps about two thirds of the price or more). */
+export const COST_TARGET_USD: Record<"free" | "starter" | "pro" | "growth", number> = { free: 1, starter: 10, pro: 24, growth: 45 }
 
 /**
  * Worst case in a month: every cap used up. Anthropic cap + other assistants at their count cap +
@@ -191,15 +198,36 @@ export function worstMonthUsd(plan: PlanKey): number {
 }
 
 /**
- * A normal month. Anthropic spend is an estimate per plan (Starter's is measured: about $3.20 on
- * one paying brand; Pro and Growth are estimates from the code); the rest is counted from what the plan promises.
+ * A normal month. Anthropic spend is an estimate per plan (Starter's blog-and-checks base is measured:
+ * about $3.20 on one paying brand; Pro and Growth are estimates from the code). What Starter adds on top
+ * of that base (social posts, Google posts, review replies) is counted from the promise with the unit costs
+ * below, each an estimate on the cheaper model. Growth's base is Pro's plus the second ad account and the
+ * two extra locations. The rest is counted from what the plan promises.
  */
-const ANTHROPIC_TYPICAL_USD: Record<"free" | "starter" | "pro" | "growth", number> = { free: 0.35, starter: 3.5, pro: 9.5, growth: 22 }
+export const SOCIAL_POST_USD = 0.15
+export const GBP_POST_USD = 0.05
+export const REVIEW_REPLY_USD = 0.03
+/** Google reviews a small business gets in a normal month, each answered (Starter's count; Pro's is in its base). */
+export const REVIEWS_PER_MONTH_TYPICAL = 8
+export const SECOND_AD_ACCOUNT_USD = 3
+export const EXTRA_LOCATION_USD = 2
+const WEEKS_PER_MONTH = 4.3
+const ANTHROPIC_BASE_USD: Record<"free" | "starter" | "pro" | "growth", number> = { free: 0.35, starter: 3.5, pro: 9.5, growth: 22 }
 const DATA_TYPICAL_USD: Record<"free" | "starter" | "pro" | "growth", number> = { free: 0.03, starter: 0.3, pro: 2, growth: 3.5 }
-const IMAGES_TYPICAL: Record<"free" | "starter" | "pro" | "growth", number> = { free: 1, starter: 4, pro: 30, growth: 40 }
+const IMAGES_TYPICAL: Record<"free" | "starter" | "pro" | "growth", number> = { free: 1, starter: 8, pro: 30, growth: 40 }
+
+/** Anthropic dollars in a normal month, with the working. */
+export function typicalAnthropicUsd(plan: "free" | "starter" | "pro" | "growth"): number {
+  const p = PLAN_LIMITS[plan].promise
+  let usd = ANTHROPIC_BASE_USD[plan]
+  if (plan === "starter") usd += p.socialPerWeek * WEEKS_PER_MONTH * SOCIAL_POST_USD + p.gbpPerWeek * WEEKS_PER_MONTH * GBP_POST_USD + REVIEWS_PER_MONTH_TYPICAL * REVIEW_REPLY_USD
+  if (plan === "growth") usd += Math.max(0, p.adAccounts - 1) * SECOND_AD_ACCOUNT_USD + Math.max(0, p.locations - 3) * EXTRA_LOCATION_USD
+  return usd
+}
+
 export function typicalMonthUsd(plan: "free" | "starter" | "pro" | "growth"): number {
   const p = PLAN_LIMITS[plan].promise
   // Weekly check: the visibility scan (4 assistants) plus the tracked questions on every assistant (paid plans only).
-  const checks = plan === "free" ? 4 * 4.3 : (4 + p.questions * 4) * 4.3
-  return ANTHROPIC_TYPICAL_USD[plan] + checks * ENGINE_CHECK_USD + IMAGES_TYPICAL[plan] * IMAGE_USD + DATA_TYPICAL_USD[plan] + EMAIL_USD
+  const checks = plan === "free" ? 4 * WEEKS_PER_MONTH : (4 + p.questions * 4) * WEEKS_PER_MONTH
+  return typicalAnthropicUsd(plan) + checks * ENGINE_CHECK_USD + IMAGES_TYPICAL[plan] * IMAGE_USD + DATA_TYPICAL_USD[plan] + EMAIL_USD
 }

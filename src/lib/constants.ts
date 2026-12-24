@@ -22,7 +22,7 @@ export const PLAN_NAMES = {
 
 // Prices set 2026-12-24 (owner decision): Free $0, Starter $29, Pro $79, Growth $199 a month; paying
 // yearly = two months free (10 x the monthly price). Starter = AI search (AEO) only, Pro = everything
-// except ads, Growth = Pro + ads for 1 ad account (early access until ads open).
+// except ads, Growth = Pro + ads for 2 ad accounts (early access until ads open).
 // USD. `monthly` = billed monthly; `annualTotal` = what one year costs billed yearly (10 months);
 // `annual` = that yearly total shown per month (rounded to the dollar).
 // Checkout (api/stripe/checkout verifiedPrice) charges `annualTotal` on the yearly Stripe price.
@@ -62,8 +62,8 @@ export const LEGACY_PLAN_PRICES: readonly PriceSet[] = [
   },
 ]
 
-/** Growth includes ads for 1 ad account; each extra ad account costs this (USD a month). */
-export const EXTRA_AD_ACCOUNT_PRICE = { monthly: 200, annual: 170, annualTotal: 2040 } as const
+/** Growth includes ads for 2 ad accounts (Google and Meta); each extra ad account costs this (USD a month; yearly = two months free). Was $200 until 2026-12-24. */
+export const EXTRA_AD_ACCOUNT_PRICE = { monthly: 49, annual: 41, annualTotal: 490 } as const
 
 export const SUPPORT_EMAIL = "hi@agentwinnie.ai"
 

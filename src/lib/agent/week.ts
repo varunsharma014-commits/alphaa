@@ -10,7 +10,8 @@ import { zodOutputFormat } from "@anthropic-ai/sdk/helpers/zod"
 import { db } from "@/lib/db"
 import { claudeFor } from "@/lib/claude"
 import { getAgentSettings } from "@/lib/agent/settings"
-import { hasGrowth, hasPro } from "@/lib/billing"
+import { hasGrowth, hasMarketing, hasPro } from "@/lib/billing"
+import { promiseFor } from "@/lib/plan-limits"
 import { ensureVoice, voiceText } from "@/lib/voice"
 import { ensureBrandKit } from "@/lib/brand-kit"
 import { postImageFor } from "@/lib/post-images"
@@ -108,7 +109,7 @@ const PlanSchema = z.object({
   })),
 })
 
-async function plan(userId: string, ctx: { insights: Insights | null; trends: Trend[]; voice: string | null; google: boolean; social: boolean }): Promise<WeekItem[]> {
+async function plan(userId: string, ctx: { insights: Insights | null; trends: Trend[]; voice: string | null; google: boolean; social: boolean; googlePerWeek: number; socialPerWeek: number }): Promise<WeekItem[]> {
   const user = await db.user.findUnique({ where: { id: userId }, select: { businessName: true, businessType: true, city: true } })
   const recent = await db.mockActivity.findMany({ where: { userId, type: { in: ["post_draft", "draft_written"] } }, orderBy: { createdAt: "desc" }, take: 20, select: { title: true } })
   const learn = await plannerExtras(userId)
@@ -123,7 +124,7 @@ async function plan(userId: string, ctx: { insights: Insights | null; trends: Tr
     ...learn.facts,
   ]
   const ideas = ctx.insights?.ideas ?? []
-  const want = [`1 blog post`, ctx.google ? `2 Google posts (on Monday, Tuesday, Thursday or Friday)` : null, ctx.social ? `3 social posts` : null].filter(Boolean).join(", ")
+  const want = [`1 blog post`, ctx.google ? `${ctx.googlePerWeek} Google ${ctx.googlePerWeek === 1 ? "post" : "posts"} (on Monday, Tuesday, Thursday or Friday)` : null, ctx.social ? `${ctx.socialPerWeek} social ${ctx.socialPerWeek === 1 ? "post" : "posts"}` : null].filter(Boolean).join(", ")
   const byKey = new Map(facts.map((f) => [f.key, f.text]))
   try {
     const msg = await anthropic.messages.parse({
@@ -187,9 +188,12 @@ async function runWeek(userId: string, id: string, run: WeekRun, opts: { draftOn
   const user = await db.user.findUnique({ where: { id: userId }, include: { integration: true } })
   if (!user) throw new Error("no user")
   const s = await getAgentSettings(userId)
-  // Social posts and Google listing updates are Pro and up (2026-11-26); Starter gets the blog post.
+  // Social posts and Google listing updates: Starter and up (2026-12-24), Starter at 1 a week, Pro and up more.
+  // The rest of the Pro week (listening, competitors) stays Pro and up.
   const growth = hasPro(user)
-  const google = growth && !!(user.integration?.gmbAccountId && user.integration?.gmbLocationId)
+  const marketing = hasMarketing(user)
+  const perWeek = promiseFor(user.plan)
+  const google = marketing && !!(user.integration?.gmbAccountId && user.integration?.gmbLocationId)
   const siteConnected = !!(s.wp || s.site)
   const auto = !opts.draftOnly && !!s.autoPublishPosts && /pro|full|growth/i.test(user.plan)
   run.siteConnected = siteConnected
@@ -223,7 +227,7 @@ async function runWeek(userId: string, id: string, run: WeekRun, opts: { draftOn
 
   // 4. Plan
   await step("Planning your week")
-  run.items = await plan(userId, { insights, trends: run.trends, voice: voiceStr, google, social: growth })
+  run.items = await plan(userId, { insights, trends: run.trends, voice: voiceStr, google, social: marketing, googlePerWeek: Math.max(1, perWeek.gbpPerWeek), socialPerWeek: Math.max(1, perWeek.socialPerWeek) })
   // The week's blog post = the next unwritten article in the brand's Topic plan, when there is one.
   const nextC = await nextClusterArticle(userId).catch(() => null)
   const blogItem = run.items.find((i) => i.kind === "blog")
@@ -335,8 +339,8 @@ async function runWeek(userId: string, id: string, run: WeekRun, opts: { draftOn
     } catch (e) { console.error("[week] competitor offers", e instanceof Error ? e.message : e) }
   }
   // Google posts are Pro and up (2026-11-26): only nudge Pro users to connect.
-  if (!google && growth) run.notes.push("Connect your Google listing and I’ll add 2 Google posts every week, so you show up when people nearby search for what you do.")
-  if (!growth) run.notes.push("Want me to post on your social media and Google listing, reply to your reviews and email your past customers too? That’s the Pro plan.")
+  if (!google && marketing) run.notes.push(`Connect your Google listing and I’ll add ${perWeek.gbpPerWeek} Google ${perWeek.gbpPerWeek === 1 ? "post" : "posts"} every week, so you show up when people nearby search for what you do.`)
+  if (!growth) run.notes.push("Want more of each, plus emails to your past customers and lead tracking? That’s the Pro plan.")
   else if (!hasGrowth(user)) run.notes.push("Want me to run your Google and Meta ads too? That’s the Growth plan, in early access.")
   else run.notes.push("Your ads join the week as soon as Google and Meta approve Agent Winnie. I’ll tell you here when they do.")
   const live = run.items.filter((i) => i.status === "published" || i.status === "scheduled").length

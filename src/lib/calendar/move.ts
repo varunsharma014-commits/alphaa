@@ -7,7 +7,7 @@
 import { hasPlaceholders } from "@/lib/brackets" // site posts: Markdown links are not placeholders
 import type { User } from "@prisma/client"
 import { db } from "@/lib/db"
-import { hasPro } from "@/lib/billing"
+import { hasMarketing } from "@/lib/billing"
 import { getAgentSettings, saveAgentSettings } from "@/lib/agent/settings"
 import { savePost } from "@/lib/social/store"
 import { decideMove, windowEndFor } from "./rules"
@@ -37,7 +37,7 @@ export async function moveItem(user: User, kind: CalKind, id: string, atIso: str
   const at = new Date(target).toISOString()
 
   if (kind === "social") {
-    if (!hasPro(user)) return { ok: false, error: "Social media comes with the Pro plan.", status: 403 }
+    if (!hasMarketing(user)) return { ok: false, error: "Social media comes with a paid plan.", status: 403 }
     const [p] = await socialRows(userId, 1, id)
     if (!p) return { ok: false, error: "That post isn’t here any more.", status: 404 }
     if (p.status !== "draft" && p.status !== "scheduled") return { ok: false, error: p.status === "published" || p.status === "partial" ? "It already went out." : "It can’t be moved right now.", status: 409 }
@@ -52,7 +52,7 @@ export async function moveItem(user: User, kind: CalKind, id: string, atIso: str
   }
 
   if (kind === "gbp") {
-    if (!hasPro(user)) return { ok: false, error: "Google listing posts come with the Pro plan.", status: 403 }
+    if (!hasMarketing(user)) return { ok: false, error: "Google listing posts come with a paid plan.", status: 403 }
     const g = await db.gbpPost.findFirst({ where: { id, userId } })
     if (!g) return { ok: false, error: "That Google post isn’t here any more.", status: 404 }
     if (g.status !== "draft" && g.status !== "scheduled") return { ok: false, error: g.status === "posted" ? "It already went out." : "It can’t be moved right now.", status: 409 }

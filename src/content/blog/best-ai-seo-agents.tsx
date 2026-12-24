@@ -19,7 +19,7 @@ export const meta: PostMeta = {
     "Search Atlas OTTO deploys changes on autopilot by default through a JavaScript pixel, with an optional approval mode.",
     "Alli AI installs through a WordPress plugin, JavaScript snippet or tag manager and lists a 10-day free trial on all plans.",
     "Profound's documentation says its Agents can publish drafts directly to a CMS and are available on all plans.",
-    "Agent Winnie costs $29, $79 or $199 a month, checks ChatGPT, Gemini, Claude and Perplexity weekly, and publishes only what the owner approves.",
+    "Agent Winnie has a Free plan and three paid plans, listed on the pricing page, checks ChatGPT, Gemini, Claude and Perplexity weekly, and publishes only what the owner approves.",
   ],
   sources: [
     { title: "Search Atlas Pricing & Subscription Plans | Search Atlas", publisher: "Search Atlas", url: "https://searchatlas.com/pricing/" },
@@ -112,7 +112,7 @@ export function Body() {
           <tbody>
             <tr>
               <td>Agent Winnie</td>
-              <td>$29/mo, month to month</td>
+              <td>Month to month</td>
               <td>ChatGPT, Gemini, Claude, Perplexity (weekly)</td>
               <td>Drafts fixes; publishes to WordPress, Shopify or Webflow after owner approval</td>
               <td>Owners with no marketer</td>
@@ -164,7 +164,7 @@ export function Body() {
         turns gaps into specific pages, FAQ answers and structured data.
       </p>
       <p>
-        Plans cost $29, $79 or $199 a month, month to month, as listed on the{" "}
+        Plans are a Free plan and three paid plans, month to month, as listed on the{" "}
         <Link href="/pricing">pricing page</Link>. It publishes to WordPress, Shopify and Webflow through the{" "}
         <Link href="/integrations">integrations</Link>. There is no free trial; instead there is a free 60-second
         check. The limits are real: it checks weekly rather than daily, it covers four AI engines rather than nine,
@@ -327,7 +327,7 @@ export function Body() {
 
       <h3>How much does an AI SEO agent cost in 2026?</h3>
       <p>
-        Self-serve AI SEO agents in this list start between $29 and $299 a month on their published pricing pages,
+        Self-serve AI SEO agents in this list start between $79 and $299 a month on their published pricing pages,
         while enterprise plans are quoted on request. Annual billing lowers the monthly price on several of them, so
         compare like with like.
       </p>

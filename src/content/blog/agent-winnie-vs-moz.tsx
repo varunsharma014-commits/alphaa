@@ -5,9 +5,9 @@ export const meta: PostMeta = {
   slug: "agent-winnie-vs-moz",
   title: "Agent Winnie vs Moz Pro (2026): AI Visibility Tools Compared",
   description:
-    "Agent Winnie vs Moz Pro from their own pages: AI engines tracked, prompts per plan, SEO data, Moz Local, pricing from $99 and $29, and which owner each one fits.",
+    "Agent Winnie vs Moz Pro from their own pages: AI engines tracked, prompts per plan, SEO data, Moz Local, pricing, and which owner each one fits.",
   subtitle:
-    "Moz Pro is an SEO toolkit from $99 a month that now tracks 150 to 600 prompts weekly in GPT, Gemini and Google AI Mode, while Agent Winnie is a $29-a-month agent that checks four AI assistants weekly for one business and drafts the fixes for approval.",
+    "Moz Pro is an SEO toolkit from $99 a month that now tracks 150 to 600 prompts weekly in GPT, Gemini and Google AI Mode, while Agent Winnie is a free-to-start agent that checks four AI assistants weekly for one business and drafts the fixes for approval.",
   date: "2026-11-19",
   updated: "2026-11-19",
   readMins: 6,
@@ -18,7 +18,7 @@ export const meta: PostMeta = {
     "Moz Pro Standard costs $99 a month, or $79 a month billed yearly, and includes 150 tracked AI prompts, as of November 2026.",
     "Every Moz Pro plan tracks prompts weekly in three AI models: GPT, Gemini and Google AI Mode.",
     "Moz Pro adds keyword research, rank tracking, site crawls and backlink data that Agent Winnie does not try to replace.",
-    "Agent Winnie costs $29, $79 or $199 a month and asks ChatGPT, Gemini, Claude and Perplexity weekly about one business.",
+    "Agent Winnie has a Free plan and three paid plans, listed on the pricing page and asks ChatGPT, Gemini, Claude and Perplexity weekly about one business.",
     "Moz suits marketers who want data and do the work; Agent Winnie suits owners who want the fixes written and approved.",
   ],
   sources: [
@@ -40,8 +40,7 @@ export function Body() {
     <div className="article-prose">
       <p>
         <strong>Short answer:</strong> Agent Winnie vs Moz comes down to data versus done-for-you. Moz Pro is an SEO toolkit
-        from $99 a month that also tracks 150 to 600 prompts weekly in GPT, Gemini and Google AI Mode. Agent Winnie is a
-        $29-a-month agent that checks ChatGPT, Gemini, Claude and Perplexity weekly for one business and drafts fixes
+        from $99 a month that also tracks 150 to 600 prompts weekly in GPT, Gemini and Google AI Mode. Agent Winnie is a free-to-start agent that checks ChatGPT, Gemini, Claude and Perplexity weekly for one business and drafts fixes
         for approval.
       </p>
 
@@ -96,7 +95,7 @@ export function Body() {
             <tr>
               <td>Starting price</td>
               <td>$99/mo Standard ($79/mo billed yearly); $49/mo entry plan for one site</td>
-              <td>$29/mo Starter, month to month</td>
+              <td>Starter, month to month</td>
             </tr>
             <tr>
               <td>AI engines</td>
@@ -193,7 +192,7 @@ export function Body() {
         also notes that overages are not included. Moz offers a free trial of Moz Pro.
       </p>
       <p>
-        Agent Winnie is $29 a month for Starter, $79 for Pro and $199 for Growth (early access), month to month, with all
+        Agent Winnie has Starter, Pro and Growth (early access) plans, listed on the pricing page, month to month, with all
         four assistants checked weekly on every plan. There is no free trial; the{" "}
         <Link href="/start">free 60-second AI check</Link> shows what the assistants say about you before you pay. Full
         plan details are on the <Link href="/pricing">pricing page</Link>.
@@ -321,7 +320,7 @@ export function Body() {
 
       <h3>Is Moz Pro cheaper than Agent Winnie?</h3>
       <p>
-        Not at the entry level: Moz Pro Standard is $99 a month, or $79 billed yearly, and Agent Winnie Starter is $29. Moz&apos;s higher plans add prompts and sites rather than done-for-you work.
+        Moz Pro Standard is $99 a month, or $79 billed yearly, and Agent Winnie has a free plan to start and low-cost paid plans (see <Link href="/pricing">current pricing</Link>). Moz&apos;s higher plans add prompts and sites rather than done-for-you work.
       </p>
 
       <h3>Can Moz Pro publish changes to my website?</h3>

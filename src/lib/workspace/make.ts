@@ -3,7 +3,7 @@
 // ONE action (lib/workspace/schedule.ts). Nothing is published here.
 import type { User } from "@prisma/client"
 import { db } from "@/lib/db"
-import { hasPro } from "@/lib/billing"
+import { hasMarketing } from "@/lib/billing"
 import { lastReadyNichePosts } from "@/lib/niche-posts"
 import { webTrendId } from "@/lib/niche-trends"
 import type { Trend } from "@/lib/trends"
@@ -30,7 +30,7 @@ async function social(user: User, topic: string, context?: string): Promise<Made
   const sp = await writeSocial(user, topic, context)
   const card = await postImageFor(user.id, { headline: sp.headline, topic, visual: sp.creative?.picked.visual }).catch(() => null)
   await db.mockActivity.create({ data: { userId: user.id, type: "draft_written", title: `Wrote a social post: “${sp.headline}”`, metadata: { topic, text: sp.text, kind: "social", imageId: card?.id ?? null } } })
-  if (!hasPro(user)) return { kind: "copy", id: null, title: sp.headline, text: sp.text, image: card?.url ?? null }
+  if (!hasMarketing(user)) return { kind: "copy", id: null, title: sp.headline, text: sp.text, image: card?.url ?? null }
   const accounts = (await listAccounts(user.id)).filter((a) => a.status === "active" && (card || (a.platform !== "instagram" && a.platform !== "tiktok")))
   const post = await createPost(user.id, { text: sp.text, imageId: card?.id ?? null, accountIds: accounts.map((a) => a.id), status: "draft", scheduledFor: null, source: "manual", title: sp.headline, texts: sp.texts ?? null, creative: sp.creative ?? null })
   return { kind: "social", id: post.id, title: sp.headline, text: sp.text, image: card?.url ?? null, accounts: accounts.length }
@@ -78,7 +78,7 @@ export async function makeFromIdea(user: User, idea: { title: string; format: "b
   if (idea.format === "social") return social(user, idea.title)
   if (idea.format === "google") {
     // Google listing posts are Pro and up (2026-11-26): on Starter the text is copy-only.
-    if (!hasPro(user)) {
+    if (!hasMarketing(user)) {
       const g = await generateGbpPost(user.businessName ?? "Our Business", user.businessType ?? "local business", user.city ?? "", "UPDATE", idea.title, await voiceFor(user.id).catch(() => null))
       return { kind: "copy", id: null, title: "Google post", text: g.content, image: null }
     }

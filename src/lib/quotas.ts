@@ -207,11 +207,12 @@ export type UsageLine = { label: string; used: number; included: number | null; 
 /** What the owner's plan included and what was used: real ledger counts only, no money. */
 export async function ownerUsage(user: U): Promise<{ lines: UsageLine[]; since: string }> {
   const pro = /pro|full|growth/i.test(user.plan) || isComped(user.email)
+  const marketing = pro || /starter/i.test(user.plan)
   const plan = isComped(user.email) ? "growth" : user.plan
   const rows: [QuotaKind | QuotaKind[], string, "month" | "week" | "day", boolean][] = [
     ["content_piece:blog", "Blog posts written", "month", true],
-    ["content_piece:social", "Social posts written", "month", pro],
-    ["content_piece:gbp", "Google posts written", "month", pro],
+    ["content_piece:social", "Social posts written", "month", marketing],
+    ["content_piece:gbp", "Google posts written", "month", marketing],
     [["publish:social", "publish:gbp", "publish:site"], "Posts published", "month", true],
     ["engine_check", "AI checks run", "month", true],
     ["search", "Web searches", "month", true],

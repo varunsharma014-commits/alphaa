@@ -1,6 +1,6 @@
 import { apiError } from "@/lib/api-error"
 import { checkQuota, quotaBody, refundQuota } from "@/lib/quotas"
-import { hasPro } from "@/lib/billing"
+import { hasMarketing } from "@/lib/billing"
 import { NextRequest, NextResponse } from "next/server"
 import { auth } from "@/lib/auth"
 import { db } from "@/lib/db"
@@ -33,8 +33,8 @@ export async function POST(
     if (!user) {
       return apiError("no_account")
     }
-    if (!hasPro(user)) {
-      return NextResponse.json({ error: "Google listing posts come with the Pro plan." }, { status: 403 })
+    if (!hasMarketing(user)) {
+      return NextResponse.json({ error: "Google listing posts come with a paid plan." }, { status: 403 })
     }
 
     const post = await db.gbpPost.findUnique({

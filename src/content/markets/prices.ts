@@ -16,7 +16,7 @@ export const AMOUNTS: Record<Currency, Record<Plan, number>> = {
 }
 
 /** Growth's extra ad account (beyond the first), monthly, in whole units. */
-export const EXTRA_AD_ACCOUNT_AMOUNTS: Record<Currency, number> = { usd: 200, eur: 199, gbp: 159, aed: 739 }
+export const EXTRA_AD_ACCOUNT_AMOUNTS: Record<Currency, number> = { usd: 49, eur: 49, gbp: 39, aed: 179 }
 
 /** "29 €", "£23", "AED 109", "109 درهم", "$29". `plan` "adaccount" = Growth's extra ad account. */
 export function formatPrice(currency: Currency, plan: Plan | "adaccount", lang = "en"): string {

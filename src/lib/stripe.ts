@@ -50,9 +50,9 @@ export const STRIPE_PRICE_IDS = {
 
 type SoldPlan = "starter" | "pro" | "growth" | "fullservice"
 
-// Growth add-on (2026-11-27): each extra ad account beyond the 1 included, $200/mo or $2,040/yr
+// Growth add-on (2026-11-27): each extra ad account beyond the 2 included, $49/mo or $490/yr
 // (EXTRA_AD_ACCOUNT_PRICE). Its own Stripe product "Extra ad account", prices tagged
-// metadata { alphaa_addon: "extra_ad_account" } (scripts/stripe-create-plan-prices.mjs).
+// metadata { alphaa_addon: "extra_ad_account" } (scripts/stripe-create-prices-dec24.ts).
 export const EXTRA_AD_ACCOUNT_PRICE_IDS = {
   monthly: process.env.STRIPE_EXTRA_AD_ACCOUNT_MONTHLY_PRICE_ID ?? "",
   annual: process.env.STRIPE_EXTRA_AD_ACCOUNT_ANNUAL_PRICE_ID ?? "",
@@ -106,10 +106,13 @@ export function planFromPrice(price: { id: string; metadata?: Record<string, str
 }
 
 // ── Which Stripe price a new purchase uses (never calls Stripe to create or change anything) ────────
-/** Lookup-key suffix of the prices created for the 2026-12-24 price list (scripts/stripe-create-plan-prices.mjs). */
+/** Lookup-key suffix of the prices created for the 2026-12-24 price list (scripts/stripe-create-prices-dec24.ts). */
 export const PLAN_PRICE_STAMP = "2026_12_24"
 /** "alphaa_pro_monthly_2026_12_24": the key a plan price carries in Stripe. */
 export const planPriceLookupKey = (plan: "starter" | "pro" | "growth", annual: boolean) => `alphaa_${plan}_${annual ? "yearly" : "monthly"}_${PLAN_PRICE_STAMP}`
+
+/** "alphaa_extra_ad_account_monthly_2026_12_24": the key the Extra ad account add-on carries in Stripe. */
+export const addonPriceLookupKey = (annual: boolean) => `alphaa_extra_ad_account_${annual ? "yearly" : "monthly"}_${PLAN_PRICE_STAMP}`
 
 type PriceCheck = { active?: boolean; currency?: string; unit_amount?: number | null; recurring?: { interval?: string | null } | null }
 /** Is this Stripe price exactly what the site shows for the plan: USD, the right amount, the right interval? */

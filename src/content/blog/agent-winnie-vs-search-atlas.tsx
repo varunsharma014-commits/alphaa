@@ -7,7 +7,7 @@ export const meta: PostMeta = {
   description:
     "Agent Winnie vs Search Atlas compared from each company's own pages: price, AI engines tracked, how OTTO and Agent Winnie change your site, and who each one suits best.",
   subtitle:
-    "Search Atlas is a full SEO suite whose OTTO agent deploys technical fixes on autopilot from $99 a month, while Agent Winnie is a $29-a-month agent focused on AI answers that publishes only what the owner approves.",
+    "Search Atlas is a full SEO suite whose OTTO agent deploys technical fixes on autopilot from $99 a month, while Agent Winnie is a free-to-start agent focused on AI answers that publishes only what the owner approves.",
   date: "2026-11-03",
   updated: "2026-11-18",
   readMins: 8,
@@ -18,7 +18,7 @@ export const meta: PostMeta = {
     "Search Atlas lists Starter at $99, Growth at $199, Pro at $399 and Agency from $999 a month, as of November 2026.",
     "Search Atlas tracks one unnamed AI provider on Starter and six engines, including Claude and Perplexity, only from the $399 Pro plan.",
     "OTTO runs on autopilot by default and deploys changes itself unless you turn on approval mode.",
-    "Agent Winnie costs $29, $79 or $199 a month and asks ChatGPT, Gemini, Claude and Perplexity about one business every week.",
+    "Agent Winnie has a Free plan and three paid plans, listed on the pricing page and asks ChatGPT, Gemini, Claude and Perplexity about one business every week.",
     "Pick Search Atlas for a full classic SEO suite or many client sites; pick Agent Winnie to fix AI answers with owner sign-off.",
   ],
   sources: [
@@ -103,12 +103,12 @@ export function Body() {
             <tr>
               <td>Entry price</td>
               <td>Starter $99/mo, 7-day trial</td>
-              <td>Starter $29/mo, month to month, no trial</td>
+              <td>Starter, month to month, no trial</td>
             </tr>
             <tr>
               <td>Higher plans</td>
               <td>Growth $199, Pro $399, Agency from $999 a month</td>
-              <td>Pro $79, Growth $199 (early access) a month</td>
+              <td>Pro and Growth (early access), month to month</td>
             </tr>
             <tr>
               <td>AI engines tracked</td>
@@ -146,7 +146,7 @@ export function Body() {
 
       <h2>How much does Search Atlas cost compared with Agent Winnie?</h2>
       <p>
-        Search Atlas starts at $99 a month and Agent Winnie at $29, and they buy different things: Search Atlas Starter buys an SEO suite for one
+        Search Atlas starts at $99 a month and Agent Winnie has a free plan to start, and they buy different things: Search Atlas Starter buys an SEO suite for one
         site with one AI provider tracked, while Agent Winnie Starter buys weekly checks across four AI assistants for one
         business. Search Atlas lists four plans on its pricing page, and only Starter and Growth show a 7-day trial.
         Annual prices are not listed.
@@ -170,14 +170,14 @@ export function Body() {
         </li>
       </ul>
       <p>
-        Agent Winnie&apos;s plans are Starter at $29, Pro at $79 and Growth at $199 (early access) a month, billed month to month,
+        Agent Winnie has Starter, Pro and Growth (early access) plans, billed month to month,
         with all four assistants on every plan. There is no free trial; instead, the{" "}
         <Link href="/start">free 60-second AI check</Link> shows what the assistants say about you before you pay.
         Full details are on the <Link href="/pricing">pricing page</Link>.
       </p>
       <p>
         The practical comparison: if you need Claude and Perplexity tracked on Search Atlas, you are on the $399 Pro
-        plan. If you only need those engines watched and acted on for one business, Agent Winnie covers them from $29. If
+        plan. If you only need those engines watched and acted on for one business, Agent Winnie covers them with a free plan to start. If
         you need keyword research, rank tracking and site audits too, Search Atlas includes them and Agent Winnie does not.
       </p>
 
@@ -249,7 +249,7 @@ export function Body() {
           cautious.
         </li>
         <li>
-          <strong>You want all four major assistants watched on a $29 budget:</strong> Agent Winnie.
+          <strong>You want all four major assistants watched on a small budget:</strong> Agent Winnie.
         </li>
         <li>
           <strong>You are a local owner with no marketer:</strong> Agent Winnie, because it explains each fix in plain

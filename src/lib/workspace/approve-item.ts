@@ -7,7 +7,7 @@
 // Team roles are the CALLER's job (goLive / requireCan) before this runs.
 import type { User } from "@prisma/client"
 import { db } from "@/lib/db"
-import { hasPro } from "@/lib/billing"
+import { hasPro, hasMarketing } from "@/lib/billing"
 import { approve } from "@/lib/approvals"
 import { scheduleMade } from "@/lib/workspace/schedule"
 import { moveItem } from "@/lib/calendar/move"
@@ -62,7 +62,7 @@ export async function approveItem(user: User, kind: GoKind, id: string, o: { at?
     if (r.need) return hold("review")
     return { ok: false, error: r.error, status: r.quota ? 429 : 409, banned: r.banned, quota: r.quota }
   }
-  if ((kind === "social" || kind === "gbp") && !hasPro(user)) return { ok: false, error: kind === "social" ? "Social media comes with the Pro plan." : "Google posts come with the Pro plan.", status: 403 }
+  if ((kind === "social" || kind === "gbp") && !hasMarketing(user)) return { ok: false, error: kind === "social" ? "Social media comes with a paid plan." : "Google posts come with the Pro plan.", status: 403 }
   if (o.at) {
     const r = await moveItem(user, kind, id, o.at, true)
     if (r.ok) return { ok: true, said: `Done. It’s set for ${whenText(r.at)}.`, at: r.at }
@@ -84,7 +84,7 @@ export async function holdItem(user: User, kind: "social" | "gbp" | "site", id: 
     return r.ok ? { ok: true, status: r.status } : { ok: false, error: r.error, status: 409 }
   }
   if (kind === "social") {
-    if (!hasPro(user)) return { ok: false, error: "Social media comes with the Pro plan.", status: 403 }
+    if (!hasMarketing(user)) return { ok: false, error: "Social media comes with a paid plan.", status: 403 }
     const p = await getPost(user.id, id)
     if (!p) return { ok: false, error: "That post isn’t here any more.", status: 404 }
     if (op === "stop") {

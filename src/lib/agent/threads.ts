@@ -25,7 +25,7 @@ import { adPlanMessages } from "@/lib/ad-strategy/thread"
 import { emailMessages } from "@/lib/email-campaigns/narration"
 import { setupMessages } from "@/lib/agent/setup"
 import { imagesMessages } from "@/lib/agent/images-panel"
-import { hasPro } from "@/lib/billing"
+import { hasMarketing, hasPro } from "@/lib/billing"
 import { insightsMessages, insightsRunMessage } from "@/lib/agent/insights-narration"
 import { latestInsights, insightsFresh } from "@/lib/insights"
 import { hasPaidPlan, isComped } from "@/lib/billing"
@@ -101,15 +101,15 @@ async function buildThreadInner(topic: Topic, userId: string): Promise<Thread> {
   switch (topic) {
     // ── Reviews ────────────────────────────────────────────────────────────
     case "reviews": {
-      // Review replies are Pro and up since 2026-11-26 (Starter is AI search only).
-      if (!hasPro(user)) {
+      // Review replies are Starter and up since 2026-12-24 (they were Pro and up from 2026-11-26).
+      if (!hasMarketing(user)) {
         return {
           autorun: [],
           messages: [
             agent([
               { kind: "text", text: "Every review answered, in your voice.", big: true },
-              { kind: "text", text: "On Pro I read every new Google review, write the reply in your voice and post it on your OK. Your social media, Google posts and customer emails come with it." },
-              { kind: "chips", items: [{ label: "See the Pro plan", action: { type: "link", href: "/dashboard/upgrade?plan=pro" }, primary: true }] },
+              { kind: "text", text: "On a paid plan I read every new Google review, write the reply in your voice and post it on your OK. Your social media and Google posts come with it." },
+              { kind: "chips", items: [{ label: "See the plans", action: { type: "link", href: "/dashboard/upgrade" }, primary: true }] },
             ], "rv-upgrade"),
           ],
         }

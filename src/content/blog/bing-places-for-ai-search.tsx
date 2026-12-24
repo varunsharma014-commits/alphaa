@@ -263,7 +263,7 @@ export function Body() {
       </p>
       <p>
         Agent Winnie&apos;s <Link href="/start">free 60-second AI check</Link> asks ChatGPT, Gemini, Claude and Perplexity
-        those questions for you. On a paid plan, from $29 a month, the agent repeats the check weekly and drafts fixes
+        those questions for you. On a paid plan, with a free plan to start (<Link href="/pricing">see current pricing</Link>), the agent repeats the check weekly and drafts fixes
         for your website and Google Business Profile, which you approve before anything goes live.
       </p>
 

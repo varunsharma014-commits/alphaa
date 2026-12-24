@@ -4,7 +4,7 @@
 // Add --dry to only print. Touches only the three Alphaa monthly price ids (Starter, Pro, Growth).
 // 2026-12-04 price change: AMOUNTS now holds the NEW local amounts. Do NOT run this while the Railway
 // price ids still point at the 2026-11 prices (it would rewrite the old prices' local amounts).
-// scripts/stripe-create-plan-prices.mjs already puts the local amounts on the new 2026_12 prices.
+// scripts/stripe-create-prices-dec24.ts already puts the local amounts on the new 2026_12_24 prices.
 import Stripe from "stripe"
 import { AMOUNTS } from "../src/content/markets/prices"
 

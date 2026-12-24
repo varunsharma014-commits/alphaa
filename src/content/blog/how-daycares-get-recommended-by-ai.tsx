@@ -307,7 +307,7 @@ export function Body() {
       <p>
         Agent Winnie can check what ChatGPT, Gemini, Claude and Perplexity say about your centre every week and draft fixes
         such as program pages and FAQ answers for you to approve. It works with WordPress, Shopify and Webflow, and
-        plans start at $29 a month; see the <Link href="/pricing">pricing page</Link>.
+        There is a free plan to start, and paid plans are on the <Link href="/pricing">pricing page</Link>.
       </p>
     </div>
   )

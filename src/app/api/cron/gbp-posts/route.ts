@@ -24,7 +24,7 @@ const anthropic = claudeFor("google-posts")
 // ("Post it" / "Delete it" → /api/gbp/posts/[id]/publish). It goes live on
 // its own only when the owner is on Pro / Growth AND turned on the
 // auto-publish setting (the same `autoPublishPosts` flag the blog cron reads).
-const DAYS: Record<"starter" | "pro", number[]> = { starter: [1, 4], pro: [1, 2, 4, 5] }
+const DAYS: Record<"starter" | "pro", number[]> = { starter: [1], pro: [1, 2, 4, 5] } // Starter: 1 a week (lib/plan-limits.ts promise.gbpPerWeek)
 
 // Don't stack a second draft on the same listing within a day (guards a
 // double tick and the Mon→Tue / Thu→Fri back-to-back Pro days).
@@ -246,8 +246,8 @@ export async function GET(req: NextRequest): Promise<NextResponse> {
         },
       },
     })
-    // Google listing posts are Pro and up since 2026-11-26 (Starter is AI search only).
-  ).filter((u) => /pro|full|growth/i.test(u.plan) && DAYS.pro.includes(dow))
+    // Google listing posts are Starter and up since 2026-12-24 (Pro and up from 2026-11-26): Starter 1 a week, Pro and up more.
+  ).filter((u) => (/pro|full|growth/i.test(u.plan) ? DAYS.pro : /starter/i.test(u.plan) ? DAYS.starter : []).includes(dow))
 
   let processed = 0
   let drafted = 0

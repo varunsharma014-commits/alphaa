@@ -7,7 +7,7 @@ export const meta: PostMeta = {
   description:
     "Agent Winnie vs Rankscale compared from each company's own pages: credit-based pricing, engines tracked, audits, and who does the fixes for a small business or brand.",
   subtitle:
-    "Rankscale is a credit-based AI visibility tracker covering 17+ engines from $99 a month, while Agent Winnie is a $29-a-month agent that writes and publishes fixes for one business.",
+    "Rankscale is a credit-based AI visibility tracker covering 17+ engines from $99 a month, while Agent Winnie is a free-to-start agent that writes and publishes fixes for one business.",
   date: "2026-10-29",
   updated: "2026-11-18",
   readMins: 8,
@@ -18,7 +18,7 @@ export const meta: PostMeta = {
     "Rankscale Pro costs $99 a month, or $84 a month billed yearly, for 1,200 credits, as of October 2026.",
     "Rankscale charges credits per engine per prompt, typically 0.25 credits, so engine choice and schedule decide what a plan covers.",
     "Rankscale lists 17+ AI engines, page audits on every plan and recommendations that it labels beta.",
-    "Agent Winnie costs $29, $79 or $199 a month and asks ChatGPT, Gemini, Claude and Perplexity about one business every week.",
+    "Agent Winnie has a Free plan and three paid plans, listed on the pricing page and asks ChatGPT, Gemini, Claude and Perplexity about one business every week.",
     "Choose Rankscale to measure many brands or engines; choose Agent Winnie when nobody has time to act on the data.",
   ],
   sources: [
@@ -44,7 +44,7 @@ export function Body() {
       <p>
         <strong>Short answer:</strong> Agent Winnie vs Rankscale is a choice between measuring and doing. Rankscale is a
         credit-based tracker that checks 17+ AI engines on a schedule you set, from $99 a month. Agent Winnie is an AI agent
-        for one business that asks four assistants weekly and drafts the fixes for the owner to approve, from $29.
+        for one business that asks four assistants weekly and drafts the fixes for the owner to approve, with a free plan to start.
       </p>
 
       <p>
@@ -93,12 +93,12 @@ export function Body() {
             <tr>
               <td>Entry price</td>
               <td>Pro $99/mo ($84/mo yearly); yearly-only Essentials listed from $17/mo</td>
-              <td>$29/mo Starter, month to month</td>
+              <td>Starter, month to month</td>
             </tr>
             <tr>
               <td>Higher plans</td>
               <td>Pro+ $229, Growth $385, Enterprise $780 a month; custom plans</td>
-              <td>Pro $79, Growth $199 (early access) a month</td>
+              <td>Pro and Growth (early access), month to month</td>
             </tr>
             <tr>
               <td>How usage is counted</td>
@@ -137,7 +137,7 @@ export function Body() {
 
       <h2>How much does Rankscale cost compared with Agent Winnie?</h2>
       <p>
-        Rankscale Pro lists at $99 a month and Agent Winnie Starter at $29, and they buy different things: Rankscale sells
+        Rankscale Pro lists at $99 a month, and Agent Winnie has a free plan to start, and they buy different things: Rankscale sells
         credits for queries, and Agent Winnie sells a flat service for one business. That makes the real comparison less about
         price and more about what you get for it.
       </p>
@@ -154,7 +154,7 @@ export function Body() {
         pricier engines use credits much faster, so model your schedule in the calculator before you buy.
       </p>
       <p>
-        Agent Winnie costs $29 (Starter), $79 (Pro) or $199 (Growth, early access) a month, month to month. There is no free trial;
+        Agent Winnie has a Free plan and Starter, Pro and Growth (early access) paid plans, listed on the pricing page, month to month. There is no free trial;
         the <Link href="/start">free 60-second AI check</Link> shows what the four assistants say about your business
         today, and plan details are on the <Link href="/pricing">pricing page</Link>.
       </p>

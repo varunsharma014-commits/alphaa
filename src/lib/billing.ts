@@ -123,8 +123,18 @@ export const hasAds = hasGrowth
 export const hasEmail = hasPro
 export const hasTracking = hasPro
 
-/** Google Business Profile posts, review replies and review requests: Pro and up since 2026-11-26. */
-export const hasGoogleProfile = hasPro
+/**
+ * Starter and up (2026-12-24, owner: every paid plan is marketing, not only AI search): social posts,
+ * Google Business Profile posts and review replies, at Starter's smaller weekly count
+ * (lib/plan-limits.ts promise.socialPerWeek / gbpPerWeek). Review REQUESTS, customer email, lead
+ * tracking, competitor benchmarking, autopilot and more locations stay Pro and up (hasPro).
+ */
+export function hasMarketing(u: { plan: string; email?: string | null }): boolean {
+  return /starter|pro|full|growth/i.test(u.plan) || isComped(u.email)
+}
+export const hasSocial = hasMarketing
+export const hasGoogleProfile = hasMarketing
+export const hasReviewReplies = hasMarketing
 
 // ── Extra brands (Varun, 2026-11-17): every brand after the first on one login is 50% off ──
 // Each brand is its own User row with its own subscription (lib/sites.ts). A brand gets the

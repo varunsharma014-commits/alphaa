@@ -223,7 +223,7 @@ Allow: /`}
           <strong>An agent that does the content work.</strong> The{" "}
           <Link href="/integrations/wordpress">Agent Winnie Connector plugin</Link> lets Agent Winnie publish the FAQ pages, posts,
           schema, llms.txt and AI-crawler rules you approve, works alongside Yoast and Rank Math, and puts every change
-          behind an undo. It costs from $29 a month as part of Agent Winnie.
+          behind an undo. It has a free plan to start (<Link href="/pricing">see current pricing</Link>) as part of Agent Winnie.
         </li>
       </ul>
       <p>

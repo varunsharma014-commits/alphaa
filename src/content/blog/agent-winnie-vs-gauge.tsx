@@ -5,9 +5,9 @@ export const meta: PostMeta = {
   slug: "agent-winnie-vs-gauge",
   title: "Agent Winnie vs Gauge (2026): AI Visibility Agents Compared",
   description:
-    "Agent Winnie vs Gauge compared from their own pages: AI engines on each plan, prompts tracked, articles, crawler data, pricing from $29 vs $599, and who each fits.",
+    "Agent Winnie vs Gauge compared from their own pages: AI engines on each plan, prompts tracked, articles, crawler data, pricing, and who each fits.",
   subtitle:
-    "Gauge is a $599-a-month AI visibility and content platform built for growth teams and developer-tool brands, while Agent Winnie is a $29-a-month agent that checks four AI assistants weekly for one business and drafts the fixes for approval.",
+    "Gauge is a $599-a-month AI visibility and content platform built for growth teams and developer-tool brands, while Agent Winnie is a free-to-start agent that checks four AI assistants weekly for one business and drafts the fixes for approval.",
   date: "2026-11-18",
   updated: "2026-11-18",
   readMins: 8,
@@ -18,7 +18,7 @@ export const meta: PostMeta = {
     "Gauge's Growth plan costs $599 a month for 600 prompts run daily, 18 articles a month and three seats, as of November 2026.",
     "Gauge Growth tracks ChatGPT, Google AI Mode and Microsoft Copilot; Gemini, Perplexity and AI Overviews are listed for Enterprise only.",
     "Gauge adds agent traffic analytics from server logs and AI crawler monitoring through Cloudflare and Vercel.",
-    "Agent Winnie costs $29, $79 or $199 a month and asks ChatGPT, Gemini, Claude and Perplexity weekly about one business.",
+    "Agent Winnie has a Free plan and three paid plans, listed on the pricing page and asks ChatGPT, Gemini, Claude and Perplexity weekly about one business.",
     "Gauge suits marketing teams with volume and a CMS like Webflow or Sanity; Agent Winnie suits an owner who wants fixes drafted and approved.",
   ],
   sources: [
@@ -45,7 +45,7 @@ export function Body() {
       <p>
         <strong>Short answer:</strong> Agent Winnie vs Gauge comes down to scale and who does the work. Gauge is a
         high-volume platform that tracks 600 prompts a day, writes 18 articles a month and reads crawler logs, from
-        $599 a month. Agent Winnie is a $29-a-month agent that checks ChatGPT, Gemini, Claude and Perplexity weekly for one
+        $599 a month. Agent Winnie is a free-to-start agent that checks ChatGPT, Gemini, Claude and Perplexity weekly for one
         business and drafts fixes for approval.
       </p>
 
@@ -102,7 +102,7 @@ export function Body() {
             <tr>
               <td>Entry price</td>
               <td>$599 a month</td>
-              <td>$29 a month</td>
+              <td>Free plan, then paid plans (see pricing)</td>
             </tr>
             <tr>
               <td>AI engines on entry plan</td>
@@ -151,8 +151,7 @@ export function Body() {
 
       <h2>How much does Gauge cost compared with Agent Winnie?</h2>
       <p>
-        Gauge&apos;s Growth plan is listed at $599 a month and its Enterprise plan is custom-priced, while Agent Winnie is
-        $29, $79 or $199 a month. Gauge Growth includes 600 prompts run daily, which Gauge describes as 54,000 AI answers
+        Gauge&apos;s Growth plan is listed at $599 a month and its Enterprise plan is custom-priced, while Agent Winnie has a Free plan and three paid plans. Gauge Growth includes 600 prompts run daily, which Gauge describes as 54,000 AI answers
         tracked a month, plus 18 publish-ready articles, three seats and email and Slack support. Enterprise adds custom
         prompt, article and seat counts, sentiment analysis, exports and recurring sessions with the Gauge team.
       </p>
@@ -162,7 +161,7 @@ export function Body() {
         The separate Gauge Agents product has a free plan with 500 credits at signup.
       </p>
       <p>
-        Agent Winnie is $29 a month for Starter, $79 for Pro and $199 for Growth (early access), month to month, with all four
+        Agent Winnie has Starter, Pro and Growth (early access) plans, listed on the pricing page, month to month, with all four
         assistants on every plan. The full breakdown is on the <Link href="/pricing">pricing page</Link>, and our guide
         to <Link href="/blog/how-much-does-aeo-cost">how much AEO costs</Link> puts tools, agents and agencies side by
         side.
@@ -177,7 +176,7 @@ export function Body() {
       <p>
         So the overlap at the entry level is ChatGPT alone. If your buyers search on Google and you want AI Mode and
         Copilot measured, Gauge covers those and Agent Winnie does not. If your customers ask Gemini, Claude or Perplexity,
-        Agent Winnie covers them from $29 while Gauge needs an Enterprise contract. Our comparison of{" "}
+        Agent Winnie covers them on its paid plans while Gauge needs an Enterprise contract. Our comparison of{" "}
         <Link href="/blog/chatgpt-vs-gemini-vs-perplexity-local-search">ChatGPT vs Gemini vs Perplexity for local search</Link>{" "}
         shows how differently the assistants choose businesses.
       </p>

@@ -5,9 +5,9 @@ export const meta: PostMeta = {
   slug: "agent-winnie-vs-knowatoa",
   title: "Agent Winnie vs Knowatoa (2026): AI Visibility Tools Compared",
   description:
-    "Agent Winnie vs Knowatoa from their own pages: AI engines tracked, plans from $59 and $29, content agents, publishing and which kind of business each one fits best.",
+    "Agent Winnie vs Knowatoa from their own pages: AI engines tracked, plans, content agents, publishing and which kind of business each one fits best.",
   subtitle:
-    "Knowatoa is an AI search monitoring platform from $59 a month that tracks up to seven AI services for brands and agencies, while Agent Winnie is a $29-a-month agent that checks four AI assistants weekly for one business and drafts the fixes for approval.",
+    "Knowatoa is an AI search monitoring platform from $59 a month that tracks up to seven AI services for brands and agencies, while Agent Winnie is a free-to-start agent that checks four AI assistants weekly for one business and drafts the fixes for approval.",
   date: "2026-11-20",
   updated: "2026-11-20",
   readMins: 7,
@@ -18,7 +18,7 @@ export const meta: PostMeta = {
     "Knowatoa lists Starter at $59 a month, Growth at $199 a month and custom Enterprise pricing, with a free trial, as of November 2026.",
     "Knowatoa Starter covers ChatGPT, AI Overviews and AI Mode; Growth and Enterprise cover all seven services it monitors.",
     "Knowatoa shares one question limit across unlimited sites on an account, which suits agencies and multi-brand teams.",
-    "Agent Winnie costs $29, $79 or $199 a month and asks ChatGPT, Gemini, Claude and Perplexity weekly about one business.",
+    "Agent Winnie has a Free plan and three paid plans, listed on the pricing page and asks ChatGPT, Gemini, Claude and Perplexity weekly about one business.",
     "Knowatoa suits marketers who want broad monitoring data; Agent Winnie suits owners who want the fixes written and approved.",
   ],
   sources: [
@@ -41,7 +41,7 @@ export function Body() {
       <p>
         <strong>Short answer:</strong> Agent Winnie vs Knowatoa comes down to monitoring breadth versus done-for-you fixes.
         Knowatoa is an AI search monitoring platform from $59 a month that tracks up to seven AI services across
-        unlimited sites. Agent Winnie is a $29-a-month agent that checks ChatGPT, Gemini, Claude and Perplexity weekly for one
+        unlimited sites. Agent Winnie is a free-to-start agent that checks ChatGPT, Gemini, Claude and Perplexity weekly for one
         business and drafts fixes for the owner to approve.
       </p>
 
@@ -101,7 +101,7 @@ export function Body() {
             <tr>
               <td>Starting price</td>
               <td>$59/mo Starter; $199/mo Growth; Enterprise custom</td>
-              <td>$29/mo Starter, month to month</td>
+              <td>Starter, month to month</td>
             </tr>
             <tr>
               <td>Trial</td>
@@ -171,7 +171,7 @@ export function Body() {
         calculator.
       </p>
       <p>
-        Agent Winnie is $29 a month for Starter, $79 for Pro and $199 for Growth (early access), month to month, with all
+        Agent Winnie has Starter, Pro and Growth (early access) plans, listed on the pricing page, month to month, with all
         four assistants checked weekly on every plan. There is no free trial; the{" "}
         <Link href="/start">free 60-second AI check</Link> shows what the assistants say about you before you pay. Full
         plan details are on the <Link href="/pricing">pricing page</Link>.
@@ -239,7 +239,7 @@ export function Body() {
 
       <h3>Is Knowatoa cheaper than Agent Winnie?</h3>
       <p>
-        No, not at the entry level: Knowatoa Starter is $59 a month and Agent Winnie Starter is $29 a month, as of November 2026.
+        No, not at the entry level: Knowatoa Starter is $59 a month as of November 2026, and Agent Winnie has a free plan and paid plans below that (see <Link href="/pricing">current pricing</Link>).
         Knowatoa Starter covers three AI services and monitoring tools, while Agent Winnie Starter includes four assistants
         plus drafted fixes and publishing for one business.
       </p>

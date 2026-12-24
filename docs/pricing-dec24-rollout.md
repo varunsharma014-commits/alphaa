@@ -11,7 +11,7 @@ Status: code is in a pull request. Nothing has been created, changed or archived
 | Pro | $79 | $790 | $66 |
 | Growth | $199 | $1,990 | $166 |
 
-Same price on the site, Shopify, Wix and Webflow. The extra ad account add-on stays $200 a month ($2,040 a year). It is now dearer than Growth itself ($199): the owner decides whether to change it.
+Same price on the site, Shopify, Wix and Webflow. The extra ad account add-on is now $49 a month ($490 a year, $41 a month billed yearly); it was $200. Growth includes 2 ad accounts (Google and Meta together), so 3 accounts cost $199 + $49.
 
 Limits per plan: one table, `src/lib/plan-limits.ts`. Prices: `PLAN_PRICES` in `src/lib/constants.ts`.
 
@@ -24,9 +24,9 @@ Limits per plan: one table, `src/lib/plan-limits.ts`. Prices: `PLAN_PRICES` in `
 
 ## The Stripe prices to create (not created yet)
 
-Products already exist (Agent Winnie Starter, Pro, Growth). Create new prices on them:
+One script does all of it: `scripts/stripe-create-prices-dec24.ts`. It is a DRY RUN unless you pass `--apply`. It reads `STRIPE_SECRET_KEY` from the environment and never prints it.
 
-| Plan | Interval | USD | EUR / GBP / AED (monthly only) | Lookup key |
+| Item | Interval | USD | EUR / GBP / AED (monthly only) | Lookup key |
 |---|---|---|---|---|
 | Starter | month | 29 | 29 / 23 / 109 | `alphaa_starter_monthly_2026_12_24` |
 | Starter | year | 290 | USD only | `alphaa_starter_yearly_2026_12_24` |
@@ -34,14 +34,26 @@ Products already exist (Agent Winnie Starter, Pro, Growth). Create new prices on
 | Pro | year | 790 | USD only | `alphaa_pro_yearly_2026_12_24` |
 | Growth | month | 199 | 199 / 159 / 739 | `alphaa_growth_monthly_2026_12_24` |
 | Growth | year | 1,990 | USD only | `alphaa_growth_yearly_2026_12_24` |
+| Extra ad account | month | 49 | 49 / 39 / 179 | `alphaa_extra_ad_account_monthly_2026_12_24` |
+| Extra ad account | year | 490 | USD only | `alphaa_extra_ad_account_yearly_2026_12_24` |
 
-Every price carries metadata `alphaa_plan` (starter | pro | growth) and `interval` (month | year). The script `scripts/stripe-create-plan-prices.mjs` does this and reuses any price that already has the lookup key.
+- The yearly add-on is not in the owner's list. It is needed: a yearly Growth plan with extra ad accounts must add them at a yearly price, or checkout cannot add them. Remove that row from `ROWS` if you do not want it.
+- Each price carries metadata `alphaa_plan` (or `alphaa_addon: extra_ad_account`) and `interval`. Products are looked up by name (the add-on also by metadata) and reused.
+- A price is created only when no active price holds that lookup key with the right amount and interval. Creation uses `transfer_lookup_key`, so a key held by an older price moves to the new one. The old price stays active, unarchived and unedited; existing subscribers keep what they pay.
+- It never touches customers, subscriptions, invoices, coupons, credit packs or any price outside the table, and never archives anything.
+- Free needs no Stripe object: no product, no price, no checkout. The plan is set in our database.
+- It prints a final table: lookup key, price id, amount, interval, action.
+- The old script `scripts/stripe-create-plan-prices.mjs` (live by default, still had the $200 add-on) is deleted. The credit packs it made on 2026-11-27 already exist in Stripe.
+
+Env vars after the script: none are required. Checkout finds the plan prices and the add-on by lookup key (`verifiedPlanPrice` in `src/lib/stripe.ts`, `verifiedAddonPrice` in `src/app/api/stripe/checkout/route.ts`), and only returns a price whose amount and interval match the site. Optional, to skip one Stripe lookup per cold start: set `STRIPE_<STARTER|PRO|GROWTH>_<MONTHLY|ANNUAL>_PRICE_ID` and `STRIPE_EXTRA_AD_ACCOUNT_<MONTHLY|ANNUAL>_PRICE_ID` to the printed ids. An env id that still points at an old price is ignored (its amount does not match).
+
+Not covered: the yearly switch in the cancel/retention flow (`switchToAnnual` in `src/lib/retention/stripe.ts`) still reads the add-on's yearly price from the env id only. Set `STRIPE_EXTRA_AD_ACCOUNT_ANNUAL_PRICE_ID` to the new yearly add-on id if anyone is on Growth with extra accounts. Nobody is yet (not launched).
 
 ## Order of steps
 
 1. Owner reviews the PR (plan limits, wording, the pricing page). Do not merge before step 2 is done.
-2. Create the prices: `railway run --service alphaa -- node scripts/stripe-create-plan-prices.mjs --dry`, read the output, then run it again without `--dry`. (`--dry` still reads from Stripe; it creates nothing.)
-3. Optional: set the six env ids on Railway (`STRIPE_STARTER_MONTHLY_PRICE_ID`, `STRIPE_STARTER_ANNUAL_PRICE_ID`, `STRIPE_PRO_MONTHLY_PRICE_ID`, `STRIPE_PRO_ANNUAL_PRICE_ID`, `STRIPE_GROWTH_MONTHLY_PRICE_ID`, `STRIPE_GROWTH_ANNUAL_PRICE_ID`) to the printed ids. Not required: checkout finds the new prices by lookup key. If an env id still points at an old price, checkout ignores it (its amount does not match the site) and uses the lookup key.
+2. Create the prices. First the dry run, which reads Stripe and creates nothing: `railway run --service alphaa -- npx tsx scripts/stripe-create-prices-dec24.ts`. Read what it would create, then run it again with `--apply`.
+3. Optional: set the env ids on Railway (the six plan ones, plus `STRIPE_EXTRA_AD_ACCOUNT_MONTHLY_PRICE_ID` and `STRIPE_EXTRA_AD_ACCOUNT_ANNUAL_PRICE_ID`) to the printed ids. Not required: checkout finds the new prices by lookup key. If an env id still points at an old price, checkout ignores it (its amount does not match the site) and uses the lookup key.
 4. Merge and deploy.
 5. Check on the live site: the pricing page shows Free, $29, $79, $199; start a checkout for each plan and confirm the amount on the Stripe page before paying (do not complete it). Start a Free account and confirm the dashboard opens without a card.
 6. Shopify Partners, Managed Pricing: plans must have names containing Starter, Pro, Growth. Amounts $29 / $79 / $199 a month, $290 / $790 / $1,990 a year. Optional plan named "Free" at $0. The listing is locked while a review is open; change it when it unlocks. Until then the store charges the old amounts and the code still reads them.
@@ -57,14 +69,18 @@ Every price carries metadata `alphaa_plan` (starter | pro | growth) and `interva
 
 ## What a customer on each plan costs us (our estimate, per month)
 
-| Plan | Target | Normal month | Worst month (every cap used) |
-|---|---|---|---|
-| Free | $1 | about $0.86 | about $1.09 |
-| Starter | $8 | about $7.84 | about $13.00 |
-| Pro | $20 | about $20.02 | about $35.10 |
-| Growth | $35 | about $34.42 | about $54.90 |
+Ceilings set by the owner: Free $1, Starter $10, Pro $24, Growth $45 (normal month).
 
-The Anthropic dollar caps (`ai_cost_usd`) are enforced by the usage meter. The assistant-check and image numbers are counted from the caps and assumed unit prices (`ENGINE_CHECK_USD` $0.02, `IMAGE_USD` $0.04): confirm them against the real invoices after one month. The "normal month" Anthropic figures for Pro and Growth are estimates, not measurements (Starter's is measured at about $3.20 on one paying brand).
+| Plan | Ceiling | Normal month | Worst month (every cap used) |
+|---|---|---|---|
+| Free | $1 | $0.86 | $1.09 |
+| Starter | $10 | $9.10 | $14.74 |
+| Pro | $24 | $20.02 | $35.10 |
+| Growth | $45 | $41.42 | $62.90 |
+
+Normal month = Anthropic base + weekly checks x $0.02 + images x $0.04 + data + email $0.10 (`typicalMonthUsd` in `src/lib/plan-limits.ts`). Worst month = every cap used (`worstMonthUsd`). Starter adds a social post and a Google post a week (4.3 weeks x ($0.15 + $0.05)) and 8 review replies at $0.03. Growth adds a second ad account ($3) and 2 more locations ($2 each). All unit costs are estimates, not invoices: confirm after one month. Even the worst month stays under each plan's price.
+
+The Anthropic dollar caps (`ai_cost_usd`) are enforced by the usage meter: Starter $1.50 a day and $7 a month, Pro $3 and $16, Growth $6 and $36.
 
 Not included here: marketing cost per customer (CAC), payment fees (about 2.9% + $0.30 per charge) and support.
 
@@ -73,3 +89,5 @@ Not included here: marketing cost per customer (CAC), payment fees (about 2.9% +
 - Free account end to end on staging or production: sign up, finish setup, "Start free", first weekly check, first blog post, a blocked action showing the upgrade message.
 - Upgrading Free to Starter through checkout, and a Shopify store moving from a Free listing to Starter.
 - Anthropic model routing against the live API (cheaper model on the free plan and on routine paid work). It is covered by unit tests only.
+- Starter's new social posts, Google posts and review replies (`hasMarketing` gate) at API, page and cron level: sign up on staging, go through Starter and check each one works and a Free account is still blocked. The agent chat narration and some UI flags were not all reviewed.
+- Checkout with an extra ad account on Growth, monthly and yearly, once the add-on prices exist.

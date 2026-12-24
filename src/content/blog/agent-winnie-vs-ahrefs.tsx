@@ -7,7 +7,7 @@ export const meta: PostMeta = {
   description:
     "Agent Winnie vs Ahrefs Brand Radar compared from their own pages: AI engines tracked, prompt limits, prices, who writes the fixes, and which suits your business.",
   subtitle:
-    "Ahrefs is an SEO and marketing data platform whose Brand Radar tracks AI mentions across a 565-million-prompt index, while Agent Winnie is a $29-a-month agent that checks four AI assistants weekly and drafts the fixes for approval.",
+    "Ahrefs is an SEO and marketing data platform whose Brand Radar tracks AI mentions across a 565-million-prompt index, while Agent Winnie is a free-to-start agent that checks four AI assistants weekly and drafts the fixes for approval.",
   date: "2026-11-15",
   updated: "2026-11-18",
   readMins: 9,
@@ -18,7 +18,7 @@ export const meta: PostMeta = {
     "Ahrefs lists Lite, Standard and Advanced plans at $129, $249 and $449 a month before tax, each with a small set of tracked AI prompts.",
     "Ahrefs sells Brand Radar AI on its own from $199 a month, with custom prompt packages from $50 a month.",
     "Brand Radar's index covers AI Overviews, AI Mode, ChatGPT, Perplexity, Gemini and Copilot, with Claude also listed as available.",
-    "Agent Winnie costs $29, $79 or $199 a month and asks ChatGPT, Gemini, Claude and Perplexity weekly about one business.",
+    "Agent Winnie has a Free plan and three paid plans, listed on the pricing page and asks ChatGPT, Gemini, Claude and Perplexity weekly about one business.",
     "Ahrefs suits marketing teams who analyse data and do their own fixes; Agent Winnie suits owners who want fixes drafted and published on approval.",
   ],
   sources: [
@@ -46,7 +46,7 @@ export function Body() {
         <strong>Short answer:</strong> Agent Winnie vs Ahrefs is a choice between a large marketing data platform and a
         done-for-you AI visibility agent. Ahrefs measures how AI answers mention brands through Brand Radar, alongside
         its SEO tools. Agent Winnie asks ChatGPT, Gemini, Claude and Perplexity about one business each week and drafts the
-        fixes for your approval, from $29 a month.
+        fixes for your approval, with a free plan to start (<Link href="/pricing">see current pricing</Link>).
       </p>
 
       <p>
@@ -147,7 +147,7 @@ export function Body() {
             <tr>
               <td>Entry price</td>
               <td>$129/mo Lite; Brand Radar AI from $199/mo</td>
-              <td>$29/mo Starter</td>
+              <td>Starter</td>
             </tr>
           </tbody>
         </table>
@@ -155,7 +155,7 @@ export function Body() {
 
       <h2>How much does Ahrefs cost compared with Agent Winnie?</h2>
       <p>
-        Ahrefs lists its main plans at $129, $249 and $449 a month, while Agent Winnie costs $29, $79 or $199 a month.
+        Ahrefs lists its main plans at $129, $249 and $449 a month, while Agent Winnie has a Free plan and three paid plans, listed on the pricing page.
         Ahrefs&apos; pricing page shows those three plans as Lite, Standard and Advanced, says prices exclude tax, and
         notes that paying annually saves up to 17%. Enterprise is priced through sales.
       </p>
@@ -296,7 +296,7 @@ export function Body() {
 
       <h3>Is Agent Winnie cheaper than Ahrefs?</h3>
       <p>
-        Agent Winnie&apos;s plans start at $29 a month, below Ahrefs&apos; $129 Lite plan and its $199 standalone Brand Radar AI price. The products do different jobs, so compare price against what you need: SEO data or done-for-you AI
+        Agent Winnie has a free plan to start and its paid plans are on the <Link href="/pricing">pricing page</Link>, so the entry price is lower than Ahrefs&apos; $129 Lite plan and its $199 standalone Brand Radar AI price. The products do different jobs, so compare price against what you need: SEO data or done-for-you AI
         visibility work.
       </p>
 

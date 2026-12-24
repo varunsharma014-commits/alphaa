@@ -91,7 +91,7 @@ async function main() {
     const draft = { subject: "What I put in writing for CoolAir Pro", preview: "Nobody controls what ChatGPT says.", paragraphs: [filler, `${GUARANTEE_LINE} Once per customer.`], bullets: [], factKeys: ["scan:chatgpt"] }
     assert.deepEqual(validateDraft(draft, dossier(), brief).errors, [])
     const sys = readFileSync("src/lib/personal/writer.ts", "utf8")
-    for (const rule of ["never \"recommends\"", "never \"rivals\"", "Never mention TikTok or X", "their own email platform sends them", "None of Google posts, review replies, social, email or ads is part of $29"]) assert.ok(sys.includes(rule), `writer rule missing: ${rule}`)
+    for (const rule of ["never \"recommends\"", "never \"rivals\"", "Never mention TikTok or X", "their own email platform sends them", "Email and ads are not part of $29"]) assert.ok(sys.includes(rule), `writer rule missing: ${rule}`)
   })
 
   await test("no email retypes the guarantee: only lib/offer-copy.ts holds the sentence", () => {
@@ -132,9 +132,9 @@ async function main() {
       assert.equal(/Unsubscribe/.test(text), needsUnsub, `${name}: unsubscribe link ${needsUnsub ? "missing" : "on a transactional email"}`)
       assert.ok(!/\b[A-Z]{5,}\s[A-Z]{4,}\b/.test(text), `${name}: a label in capitals`)
     }
-    // Starter and the Day 0 report promise nothing from Pro; at zero the report says what comes next.
+    // Starter (social, Google posts and review replies included since 2026-12-24) promises no Pro-only tools, and the Day 0 report promises nothing from Pro; at zero the report says what comes next.
     const starter = await textOf(await load("WelcomeEmail"), { businessName: "CoolAir Pro", plan: "starter" })
-    assert.ok(!PRO_ONLY.test(starter) && !/\$\s?\d/.test(starter), "Starter welcome: AI search only, no price")
+    assert.ok(!/customer emails|emails to past customers|lead tracking|Autopilot/i.test(starter) && !/\$\s?\d/.test(starter), "Starter welcome: nothing from Pro (emails, lead tracking, Autopilot), no price")
     const day0 = await textOf(await load("AuditResultsEmail"), cases[12][1])
     assert.ok(!PRO_ONLY.test(day0) && !/\$\s?\d/.test(day0), "Day 0 report: no Pro features, no price")
     assert.ok(/None named you yet, and I can see why\./.test(day0) && !/\b0 of\b|0\/4/.test(day0), "Day 0 at zero: no bare 0 of 4")

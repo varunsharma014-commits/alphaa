@@ -170,7 +170,7 @@ export default async function VerticalPage({
             <div className="is-us">
               <p className="k">Agent Winnie</p>
               <span className="big">${ALPHAA_ANNUAL.toLocaleString()}<small>/yr</small></span>
-              <p className="sub">Starter $29/mo · AI search: weekly AI checks, website fixes and blogs. {GUARANTEE_LINE}</p>
+              <p className="sub">Starter $29/mo · weekly AI checks, website fixes, blogs, a social post and a Google post a week, review replies. {GUARANTEE_LINE}</p>
             </div>
           </div>
           <p className="vt3-keep">

@@ -4,10 +4,13 @@
 //   npx tsx scripts/test-plan-limits.ts
 import assert from "node:assert/strict"
 import { ANNUAL_MONTHS_FREE, ANNUAL_MONTHS_PAID, LEGACY_PLAN_PRICES, PLAN_PRICES } from "../src/lib/constants"
+import { EXTRA_AD_ACCOUNT_PRICE } from "../src/lib/constants"
+import { allowanceFor } from "../src/lib/ad-account-rules"
+import { ROWS } from "./stripe-create-prices-dec24"
 import { COST_TARGET_USD, PLAN_LIMITS, planKey, promiseFor, typicalMonthUsd, worstMonthUsd, type PlanKey } from "../src/lib/plan-limits"
 import { BASE_QUOTAS, decide, limitsFor, type QuotaKind } from "../src/lib/quota-rules"
 import { CHEAP_MODEL, routeModel } from "../src/lib/model-route"
-import { planPriceLookupKey, priceMatchesPlan } from "../src/lib/stripe"
+import { addonPriceLookupKey, planPriceLookupKey, priceMatchesPlan } from "../src/lib/stripe"
 
 let passed = 0
 function test(name: string, fn: () => void) {
@@ -48,13 +51,24 @@ test("planKey: free is its own plan, nothing else is read as free", () => {
 test("promises: counts per plan", () => {
   assert.deepEqual(FOUR.map((k) => promiseFor(k).questions), [3, 10, 20, 20])
   assert.deepEqual(FOUR.map((k) => promiseFor(k).blogsPerMonth), [1, 4, 8, 8])
-  assert.deepEqual(FOUR.map((k) => promiseFor(k).locations), [1, 1, 3, 3])
-  assert.deepEqual(FOUR.map((k) => promiseFor(k).adAccounts), [0, 0, 0, 1])
+  assert.deepEqual(FOUR.map((k) => promiseFor(k).locations), [1, 1, 3, 5])
+  assert.deepEqual(FOUR.map((k) => promiseFor(k).adAccounts), [0, 0, 0, 2])
+  assert.deepEqual(FOUR.map((k) => promiseFor(k).socialPerWeek), [0, 1, 3, 3])
+  assert.deepEqual(FOUR.map((k) => promiseFor(k).gbpPerWeek), [0, 1, 2, 2])
+  assert.deepEqual(FOUR.map((k) => promiseFor(k).reviewReplies), [false, true, true, true])
   for (const k of FOUR) assert.equal(promiseFor(k).blogDays.length, promiseFor(k).blogsPerMonth, `${k}: one blog day per post`)
 })
 
 test("one table: quota-rules reads exactly PLAN_LIMITS", () => {
   for (const k of Object.keys(PLAN_LIMITS) as PlanKey[]) assert.equal(BASE_QUOTAS[k], PLAN_LIMITS[k].quotas)
+})
+
+test("starter writes social, Google posts and review replies; customer emails stay on Pro", () => {
+  const ctx = { plan: "starter", comped: false }
+  for (const kind of ["content_piece:social", "content_piece:gbp", "content_piece:review", "publish:social", "publish:gbp"] as QuotaKind[]) {
+    assert.equal(decide(kind, limitsFor("starter", kind), {}, 1, ctx).allowed, true, `starter ${kind} must be allowed`)
+  }
+  assert.equal(limitsFor("starter", "content_piece:email").month, 2)
 })
 
 test("free: nothing outside the promise is allowed", () => {
@@ -95,6 +109,38 @@ test("cost: the normal month is on target; the worst month is capped", () => {
   }
   assert.ok(worstMonthUsd("free") <= 1.25, `free worst case $${worstMonthUsd("free").toFixed(2)} is too high for a free plan`)
   console.log("    " + out.join("\n    "))
+})
+
+test("cost: ceilings are Free $1, Starter $10, Pro $24, Growth $45", () => {
+  assert.deepEqual(FOUR.map((k) => COST_TARGET_USD[k]), [1, 10, 24, 45])
+})
+
+test("cost: even the capped worst month stays under what the plan sells for", () => {
+  for (const k of PAID) assert.ok(worstMonthUsd(k) < PLAN_PRICES[k].monthly, `${k} worst case $${worstMonthUsd(k).toFixed(2)} is not under $${PLAN_PRICES[k].monthly}`)
+})
+
+test("add-on: extra ad account is $49 a month, $490 a year; Growth includes 2", () => {
+  assert.equal(EXTRA_AD_ACCOUNT_PRICE.monthly, 49)
+  assert.equal(EXTRA_AD_ACCOUNT_PRICE.annualTotal, 490)
+  assert.equal(EXTRA_AD_ACCOUNT_PRICE.annual, 41)
+  assert.equal(allowanceFor("growth", false, 0), 2)
+  assert.equal(allowanceFor("growth", false, 3), 5)
+  assert.equal(allowanceFor("pro", false, 3), 0)
+})
+
+test("stripe script: rows match the site and the keys the code looks up (nothing is run or sent)", () => {
+  const byKey = new Map(ROWS.map((r) => [r.key, r]))
+  assert.equal(ROWS.length, 8)
+  for (const k of PAID) {
+    assert.equal(byKey.get(planPriceLookupKey(k, false))?.usd, PLAN_PRICES[k].monthly)
+    assert.equal(byKey.get(planPriceLookupKey(k, true))?.usd, PLAN_PRICES[k].annualTotal)
+    assert.equal(byKey.get(planPriceLookupKey(k, false))?.interval, "month")
+    assert.equal(byKey.get(planPriceLookupKey(k, true))?.interval, "year")
+  }
+  assert.equal(byKey.get(addonPriceLookupKey(false))?.usd, EXTRA_AD_ACCOUNT_PRICE.monthly)
+  assert.equal(byKey.get(addonPriceLookupKey(true))?.usd, EXTRA_AD_ACCOUNT_PRICE.annualTotal)
+  assert.equal(addonPriceLookupKey(false), "alphaa_extra_ad_account_monthly_2026_12_24")
+  assert.ok(!ROWS.some((r) => /free/i.test(r.key)), "Free has no Stripe price")
 })
 
 test("paid plans never sell below their cost", () => {

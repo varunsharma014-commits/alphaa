@@ -8,7 +8,7 @@ import { apiError } from "@/lib/api-error"
 import { NextResponse } from "next/server"
 import { z } from "zod"
 import { currentUser } from "@/lib/connector/user"
-import { hasGrowth, hasPro } from "@/lib/billing"
+import { hasGrowth, hasPro, hasMarketing } from "@/lib/billing"
 import { isQuotaError, quotaBody } from "@/lib/quotas"
 import { GuardrailError } from "@/lib/guardrails"
 import { requireCan } from "@/lib/team/actor"
@@ -41,7 +41,7 @@ export async function POST(req: Request) {
     return r.ok ? NextResponse.json({ ok: true, headline: r.headline, image: r.image, view: creativeView(r.creative, imageUrl) }) : NextResponse.json({ error: r.error }, { status: r.status })
   }
 
-  if (!hasPro(user)) return NextResponse.json({ error: "Social media comes with the Pro plan." }, { status: 403 })
+  if (!hasMarketing(user)) return NextResponse.json({ error: "Social media comes with a paid plan." }, { status: 403 })
   // A post already on the schedule goes out on its own: changing it is a publisher's call.
   const p = await getPost(user.id, input.id)
   if (!p) return NextResponse.json({ error: "That post isn’t here any more." }, { status: 404 })

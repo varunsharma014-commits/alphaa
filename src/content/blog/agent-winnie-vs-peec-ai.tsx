@@ -7,7 +7,7 @@ export const meta: PostMeta = {
   description:
     "Agent Winnie vs Peec AI compared from each company's own pages: price, prompts, AI engines, the Peec agent, and who makes the fixes on your website.",
   subtitle:
-    "Peec AI is an AI search analytics platform from $95 a month built for marketing teams, while Agent Winnie is a $29-a-month agent that drafts and publishes the fixes for one business.",
+    "Peec AI is an AI search analytics platform from $95 a month built for marketing teams, while Agent Winnie is a free-to-start agent that drafts and publishes the fixes for one business.",
   date: "2026-11-08",
   updated: "2026-11-18",
   readMins: 8,
@@ -18,7 +18,7 @@ export const meta: PostMeta = {
     "Peec AI lists Starter at $95 a month for 50 prompts, Pro at $245 for 150 and Advanced at $495 for 350, as of November 2026.",
     "Each Peec AI self-serve plan tracks three models chosen from ChatGPT, AI Mode, AI Overviews, Copilot, Gemini and Naver AI.",
     "Peec AI includes a credit-based agent and recommended actions, but its pages do not say it publishes changes to your website.",
-    "Agent Winnie costs $29, $79 or $199 a month and asks ChatGPT, Gemini, Claude and Perplexity about one business every week.",
+    "Agent Winnie has a Free plan and three paid plans, listed on the pricing page and asks ChatGPT, Gemini, Claude and Perplexity about one business every week.",
     "Pick Peec AI for daily analytics across many prompts and brands; pick Agent Winnie when nobody has time to make the changes.",
   ],
   sources: [
@@ -45,7 +45,7 @@ export function Body() {
         <strong>Short answer:</strong> Agent Winnie vs Peec AI is a choice between an analytics platform and an agent that
         does the work. Peec AI tracks prompts daily across AI search engines for marketing teams, from $95 a month,
         and recommends actions. Agent Winnie asks ChatGPT, Gemini, Claude and Perplexity about one business each week and
-        drafts the fixes for the owner to approve, from $29.
+        drafts the fixes for the owner to approve, with a free plan to start.
       </p>
 
       <p>
@@ -108,12 +108,12 @@ export function Body() {
             <tr>
               <td>Entry price</td>
               <td>Starter $95/mo for 50 prompts</td>
-              <td>Starter $29/mo, month to month</td>
+              <td>Starter, month to month</td>
             </tr>
             <tr>
               <td>Higher plans</td>
               <td>Pro $245 (150 prompts), Advanced $495 (350), Enterprise custom</td>
-              <td>Pro $79, Growth $199 (early access) a month</td>
+              <td>Pro and Growth (early access), month to month</td>
             </tr>
             <tr>
               <td>Engines per plan</td>
@@ -157,7 +157,7 @@ export function Body() {
 
       <h2>How much does Peec AI cost compared with Agent Winnie?</h2>
       <p>
-        Peec AI starts at $95 a month against Agent Winnie&apos;s $29, and the two prices buy different
+        Peec AI starts at $95 a month, Agent Winnie has a free plan to start, and the two prices buy different
         things. The Peec AI price buys 50 prompts tracked daily across three models, with analytics and recommended
         actions. The Agent Winnie price buys weekly checks across four assistants plus the drafted changes, which is the
         part that usually costs the most when you pay a person to do it.
@@ -175,7 +175,7 @@ export function Body() {
         plan; the per-model prices were not in the page text we could read, so check them in the dashboard.
       </p>
       <p>
-        Agent Winnie is $29 a month for Starter, $79 for Pro and $199 for Growth (early access), month to month, with ChatGPT,
+        Agent Winnie has Starter, Pro and Growth (early access) plans, listed on the pricing page, month to month, with ChatGPT,
         Gemini, Claude and Perplexity included in each. The full breakdown is on the{" "}
         <Link href="/pricing">pricing page</Link>, and our guide to{" "}
         <Link href="/blog/how-much-does-aeo-cost">how much AEO costs</Link> sets tools, agents and agencies side by

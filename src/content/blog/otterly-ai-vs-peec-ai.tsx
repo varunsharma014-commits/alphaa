@@ -258,7 +258,7 @@ export function Body() {
         Perplexity 10 or 20 customer questions a week, runs a 23-point check on what those engines can read on
         your site, then drafts the fix: a page, an FAQ block, structured data, an llms.txt file, a review reply.
         You approve each one and it publishes to{" "}
-        <Link href="/integrations">WordPress, Shopify or Webflow</Link>. Plans are $29, $79 and $199 a month,
+        <Link href="/integrations">WordPress, Shopify or Webflow</Link>. Plans are a Free plan and three paid plans,
         month to month.
       </p>
       <p>
@@ -315,7 +315,7 @@ export function Body() {
 
       <h3>Does Otterly AI track Claude and Gemini?</h3>
       <p>
-        Yes, but as paid add-ons. Its pricing page lists Gemini from $9 a month and Claude from $29 a month on the
+        Yes, but as paid add-ons. Its pricing page lists Gemini from $9 a month and Claude with a free plan to start (<Link href="/pricing">see current pricing</Link>) on the
         Lite plan, rising on higher plans, on top of the four engines that are included.
       </p>
 

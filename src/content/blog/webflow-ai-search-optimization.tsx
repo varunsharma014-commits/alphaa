@@ -277,8 +277,7 @@ export function Body() {
         questions weekly, drafts the fixes, and, once you approve, publishes posts to your Webflow CMS collection and
         updates page titles and descriptions through the{" "}
         <Link href="/integrations/webflow">Agent Winnie app for Webflow</Link>. With the permissions it asks for, it
-        cannot add site-wide custom code, so it sends your web person the exact schema and llms.txt to paste in. Plans
-        start at $29 a month, and no tool can promise an assistant will recommend you.
+        cannot add site-wide custom code, so it sends your web person the exact schema and llms.txt to paste in. Plans are on the <Link href="/pricing">pricing page</Link>, with a free plan to start, and no tool can promise an assistant will recommend you.
       </p>
 
       <h2>What else do Webflow owners ask about AI search?</h2>

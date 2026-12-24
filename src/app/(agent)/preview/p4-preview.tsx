@@ -66,7 +66,7 @@ function plansSample(empty: boolean, asked: string | null): PlansData {
       { label: "Sample row with a check", values: { growth: true, pro: true, starter: true } },
       { label: "Sample row with values", sub: "Sample sub line", values: { growth: "3", pro: "3", starter: "1" } },
       { label: "Sample row, Pro and up", values: { growth: "4 a week", pro: "4 a week", starter: false } },
-      { label: "Sample ads row", values: { growth: "1 ad account", pro: false, starter: false } },
+      { label: "Sample ads row", values: { growth: "2 ad accounts", pro: false, starter: false } },
     ],
   }
 }

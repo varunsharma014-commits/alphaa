@@ -7,7 +7,7 @@ export const meta: PostMeta = {
   description:
     "Agent Winnie vs SE Ranking and SE Visible compared from their own pages: AI engines tracked, prompts, prices, who writes the fixes, and which suits your business.",
   subtitle:
-    "SE Ranking is a full SEO platform whose SE Visible add-on tracks prompts across Google AI and ChatGPT, while Agent Winnie is a $29-a-month agent that checks four AI assistants weekly and drafts the fixes for approval.",
+    "SE Ranking is a full SEO platform whose SE Visible add-on tracks prompts across Google AI and ChatGPT, while Agent Winnie is a free-to-start agent that checks four AI assistants weekly and drafts the fixes for approval.",
   date: "2026-11-14",
   updated: "2026-11-18",
   readMins: 7,
@@ -18,7 +18,7 @@ export const meta: PostMeta = {
     "SE Ranking is an all-in-one SEO platform with rank tracking, site audits, backlinks, content and local tools, plus AI visibility tracking.",
     "SE Ranking's Core and Growth plans include 25 AI prompts tracked daily; SE Visible adds 75 to 1,000 daily prompts from $71 a month billed annually.",
     "SE Visible's plans list ChatGPT, Google AI Overviews, AI Mode, Gemini and Copilot, with Claude via API on Agency; Perplexity is not listed.",
-    "Agent Winnie costs $29, $79 or $199 a month and asks ChatGPT, Gemini, Claude and Perplexity weekly about one business.",
+    "Agent Winnie has a Free plan and three paid plans, listed on the pricing page and asks ChatGPT, Gemini, Claude and Perplexity weekly about one business.",
     "SE Ranking suits SEO teams and agencies who do their own fixes; Agent Winnie suits owners who want the fixes drafted and published on approval.",
   ],
   sources: [
@@ -55,7 +55,7 @@ export function Body() {
         <strong>Short answer:</strong> Agent Winnie vs SE Ranking is a choice between a full SEO toolkit and a done-for-you
         AI visibility agent. SE Ranking tracks Google rankings, audits sites and, through SE Visible, monitors prompts
         in ChatGPT and Google AI. Agent Winnie checks ChatGPT, Gemini, Claude and Perplexity weekly and drafts the fixes for
-        your approval, from $29 a month.
+        your approval, with a free plan to start (<Link href="/pricing">see current pricing</Link>).
       </p>
 
       <p>
@@ -154,7 +154,7 @@ export function Body() {
             <tr>
               <td>Entry price</td>
               <td>SE Visible $71/mo billed annually or $89 monthly; SE Ranking Core $129 monthly</td>
-              <td>$29/mo, month to month</td>
+              <td>Month to month</td>
             </tr>
             <tr>
               <td>Trial</td>
@@ -257,7 +257,7 @@ export function Body() {
             </tr>
             <tr>
               <td>Agent Winnie Starter / Pro / Growth (early access)</td>
-              <td>$29 / $79 / $199</td>
+              <td>Listed on the pricing page</td>
               <td>Weekly checks on four assistants, drafted fixes, approval before publishing</td>
             </tr>
           </tbody>
