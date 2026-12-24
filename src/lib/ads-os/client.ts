@@ -36,6 +36,14 @@ const SAY: Record<string, (x: Ctx) => string> = {
   ERR_ADS_RESTRICTED_CATEGORY_UNCHECKED: () => "Ads for your kind of business need a special declaration first. I have not confirmed it, so I did not start them.",
 }
 
+/** How many ads a daily budget can test fairly: 1 under $14, 2 from $14, 3 from $20, never over 5. Always inside the core's ceiling. */
+export const adsForBudget = (daily: number | null | undefined): number => (typeof daily === "number" && daily >= 20 ? 3 : typeof daily === "number" && daily >= 14 ? 2 : 1)
+/** Plain words for the owner when a plan has fewer ads than it could have had; null when nothing was cut. */
+export function fewerAdsNote(daily: number, have: number): string | null {
+  const keep = Math.min(have, adsForBudget(daily))
+  return keep < have ? `Your daily budget is small, so I will run ${keep} ${keep === 1 ? "ad" : "ads"} and give ${keep === 1 ? "it" : "each"} a fair test.` : null
+}
+
 export type AdsGate = {
   /** Plain text when the first turn-on must stop, else null. */
   block: string | null

@@ -11,7 +11,7 @@ import { partnerPageToken } from "./partner"
 import { decToken, getAccess, getCampaign, listCampaigns, liveCampaigns, logChange, saveCampaign, type MetaCampaign } from "./store"
 import { dailyFromMonthly, metaMonthlyCap } from "./plan"
 import { prepareAudiences } from "./audience-ops"
-import { gateFirstLaunch, gateNote, metaInput } from "@/lib/ads-os/client"
+import { adsForBudget, fewerAdsNote, gateFirstLaunch, gateNote, metaInput } from "@/lib/ads-os/client"
 
 export type OpResult = { ok: true; said: string; campaign?: MetaCampaign } | { ok: false; error: string }
 
@@ -55,6 +55,9 @@ export async function approveAndBuild(userId: string, id: string, input: { daily
     if (!privacyUrl || !/^https:\/\/[^\s]+\.[^\s]+/.test(privacyUrl)) return { ok: false, error: "Meta needs a link to your privacy policy (https://…) for the lead form." }
   }
 
+  // ADS-OS: the owner may have typed a different daily amount than the plan was written for; keep only the ads it can test fairly.
+  const trimNote = fewerAdsNote(daily, c.plan.ads.length)
+  if (trimNote) c.plan.ads = c.plan.ads.slice(0, adsForBudget(daily))
   const ads: CampaignSpec["ads"] = []
   for (const a of c.plan.ads) {
     const b64 = await imageB64(userId, a.imageId)
@@ -90,7 +93,7 @@ export async function approveAndBuild(userId: string, id: string, input: { daily
     c.built = built
     c.status = "paused"
     await saveCampaign(userId, c)
-    return { ok: true, said: `It’s built and paused on Meta. Nothing is spending yet. Turn it on when you’re ready.${aud.note ? ` ${aud.note}` : ""}`, campaign: c }
+    return { ok: true, said: `It’s built and paused on Meta. Nothing is spending yet. Turn it on when you’re ready.${trimNote ? ` ${trimNote}` : ""}${aud.note ? ` ${aud.note}` : ""}`, campaign: c }
   } catch (err) {
     const msg = err instanceof Error ? err.message : "Meta said no"
     console.error("[metaads] build", msg)

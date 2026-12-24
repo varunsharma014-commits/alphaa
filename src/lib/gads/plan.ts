@@ -4,6 +4,7 @@
 // length limits, no superlatives or claims, numbers only from the facts, and every keyword's
 // search volume from Google's own Keyword Planner (generateKeywordIdeas). Nothing is created
 // here: the plan waits in the chat for the owner's approval (lib/gads/create.ts).
+import { adsForBudget, fewerAdsNote } from "@/lib/ads-os/client"
 import { metaMonthlyCommitment } from "@/lib/metaads/plan"
 import { z } from "zod/v4"
 import { zodOutputFormat } from "@anthropic-ai/sdk/helpers/zod"
@@ -181,6 +182,9 @@ ${facts.map((x) => `${x.key}: ${x.text}`).join("\n")}`,
     if (/\b(best|#1|leading)\b/i.test(w.text)) return []
     return [w.text.trim().slice(0, 240)]
   }).slice(0, 4)
+
+  // ADS-OS: only as many ads as this daily amount can test fairly (never raises the budget).
+  if (daily !== null) { const cut = fewerAdsNote(daily, adGroups.length); if (cut) { adGroups.splice(adsForBudget(daily)); notes.push(cut) } }
 
   const radius = Math.min(units === "MILES" ? 50 : 80, Math.max(units === "MILES" ? 3 : 5, Math.round(out.radius) || (units === "MILES" ? 15 : 25)))
   const lang = LANGUAGE[(s.voice?.style.language ?? "English").trim().toLowerCase()] ?? null

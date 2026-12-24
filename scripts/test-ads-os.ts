@@ -1,7 +1,7 @@
 // The shared paid-ads checks on a customer's campaign. Offline, no network, no DB.   npx tsx scripts/test-ads-os.ts
 import assert from "node:assert/strict"
 import { ALL_ADS_CODES, decide, gateCampaign } from "../src/lib/ads-os/ads-os-core.mjs"
-import { gateLaunchInput, gateNote, googleInput, linkedinInput, metaInput, summariseGate } from "../src/lib/ads-os/client"
+import { adsForBudget, fewerAdsNote, gateLaunchInput, gateNote, googleInput, linkedinInput, metaInput, summariseGate } from "../src/lib/ads-os/client"
 import type { MetaCampaign } from "../src/lib/metaads/store"
 import type { GadsCampaign } from "../src/lib/gads/store"
 import type { LiPromo } from "../src/lib/linkedin-ads/ops"
@@ -56,4 +56,15 @@ const empty = summariseGate(gateCampaign({}), {}, true); assert.equal(empty.bloc
 for (const c of ALL_ADS_CODES) { const r = summariseGate({ ...gateCampaign({}), blocking: [c], warnings: [], results: [{ code: c, pass: false, detail: [], severity: "blocks launch" }] } as never, { daily_budget: 30, ads_total: 12 }, true); assert.ok(r.block && r.block.length > 20 && !/ERR_/.test(r.block), c) }
 // decide(): the table never pauses by itself.
 assert.equal(decide({ spend: 95, purchases: 0 }, { cost_per_customer: 30 }).needs_approval, true)
+// Default plans pass by construction: ads chosen from the budget, never over the ceiling, and the owner is told why in plain words.
+for (const [daily, want] of [[10, 1], [15, 2], [20, 3], [6, 1], [100, 3]] as const) {
+  assert.equal(adsForBudget(daily), want, `$${daily}`)
+  const r = gateLaunchInput(metaInput(meta({ ads: adsForBudget(daily), daily }), OWNER), true)
+  assert.ok(!r.report.results.find((x) => x.code === "ERR_ADS_TOO_MANY_ADS_FOR_BUDGET")?.detail.length && r.block === null, `$${daily} default plan must pass: ${r.block}`)
+  assert.equal(gateLaunchInput(googleInput({ ...g, daily, adGroups: Array.from({ length: adsForBudget(daily) }, (_, i) => String(i)) }, null, OWNER), true).block, null, `google $${daily}`)
+}
+assert.equal(fewerAdsNote(10, 3), "Your daily budget is small, so I will run 1 ad and give it a fair test.")
+assert.equal(fewerAdsNote(15, 3), "Your daily budget is small, so I will run 2 ads and give each a fair test.")
+assert.equal(fewerAdsNote(20, 3), null); assert.equal(fewerAdsNote(10, 1), null)
+assert.ok(adsForBudget(1000) <= 5)
 console.log("ads-os: ok")
