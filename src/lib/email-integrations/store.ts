@@ -42,7 +42,8 @@ export const klaviyoConfigured = () => on("KLAVIYO_ENABLED")
 export function providerConfigured(p: Provider): boolean {
   switch (p) {
     case "mailchimp": return mailchimpConfigured()
-    case "constantcontact": return both("CONSTANT_CONTACT_CLIENT_ID", "CONSTANT_CONTACT_CLIENT_SECRET")
+    // Coming soon: off until CONSTANT_CONTACT_ENABLED=1 (plus its client id and secret). One change turns it back on.
+    case "constantcontact": return process.env.CONSTANT_CONTACT_ENABLED === "1" && both("CONSTANT_CONTACT_CLIENT_ID", "CONSTANT_CONTACT_CLIENT_SECRET")
     case "klaviyo": return on("KLAVIYO_ENABLED")
     case "brevo": return on("BREVO_ENABLED")
     case "mailerlite": return on("MAILERLITE_ENABLED")

@@ -6,7 +6,8 @@
 // here waits without end: every request has a time limit and says what happened.
 import { friendlyError } from "@/lib/errors"
 import dynamic from "next/dynamic"
-import { useEffect, useState } from "react"
+import { useEffect, useMemo, useState } from "react"
+import { mdToHtml } from "@/lib/markdown"
 import { hasPlaceholders, withoutPlaceholders } from "@/lib/brackets"
 import { toast } from "@/lib/workspace/events"
 import type { Need } from "@/lib/needs-rules"
@@ -22,6 +23,8 @@ export function PostPanel({ draftId, onClose }: { draftId: string; onClose: () =
   const canPublish = useCan("publish")
   const [draft, setDraft] = useState<Draft | null>(null)
   const [err, setErr] = useState<string | null>(null)
+  // mdToHtml escapes every character of the source first (same renderer as the editor preview and publish).
+  const bodyHtml = useMemo(() => (draft ? mdToHtml(draft.markdown, { highlightPlaceholders: true }) : ""), [draft])
   const [busy, setBusy] = useState<"publish" | "clean" | null>(null)
   const [editing, setEditing] = useState(false)
   const [done, setDone] = useState<string | null>(null)
@@ -87,7 +90,7 @@ export function PostPanel({ draftId, onClose }: { draftId: string; onClose: () =
           : (
             <div className="ax-cal-sheet">
               {brackets && <p className="ax-note" style={{ marginTop: 0 }}>This draft has [bracketed] facts only you know. Fill them in with Edit, or take those lines out, and it’s ready to approve.</p>}
-              <div className="box"><div className="v" style={{ whiteSpace: "pre-wrap" }}>{draft.markdown}</div></div>
+              <div className="box"><div className="v ax-md" dangerouslySetInnerHTML={{ __html: bodyHtml }} /></div>
               {busy === "publish" && <p className="ax-note" role="status">{SLOW_PUBLISH}</p>}
               {problem && <p className="ax-note" role="alert">{problem}</p>}
               {done && <p className="ax-note" role="status">{done}</p>}

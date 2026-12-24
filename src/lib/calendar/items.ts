@@ -16,6 +16,7 @@ import { PLATFORM_NAME } from "@/lib/social/types"
 import { listCampaigns } from "@/lib/email-campaigns/store"
 import { PROVIDER_NAME } from "@/lib/email-integrations/types"
 import { imageUrl } from "@/lib/images"
+import { mdPlain } from "@/lib/markdown"
 import { headlineOf, short } from "@/lib/workspace/common"
 import { statsLine } from "@/lib/social/stats"
 import { windowEndFor } from "./rules"
@@ -134,7 +135,7 @@ export async function calendarItems(user: User, from: Date, to: Date): Promise<C
     if (at ? !inRange(at) : !(status === "draft" && m.status === "ready" && recent(r.createdAt) && waitingSite++ < 12)) continue
     const why = done ? "It’s already live." : !site ? "Connect your website and I’ll publish it there." : hasPlaceholders(m.markdown ?? "") ? "This draft has [bracketed] facts only you know. Fill them in and it’s ready." : null
     out.push({
-      key: `site:${r.id}`, kind: "site", id: r.id, channels: ["site"], title: m.title?.trim() || "New post", text: short((m.markdown ?? "").replace(/[#*_>`]/g, ""), 220), image: m.imageId ? imageUrl(m.imageId) : null,
+      key: `site:${r.id}`, kind: "site", id: r.id, channels: ["site"], title: m.title?.trim() || "New post", text: short(mdPlain(m.markdown ?? "").replace(/^\s*[-*+]\s+/gm, "").replace(/\s+/g, " ").trim(), 220), image: m.imageId ? imageUrl(m.imageId) : null,
       status, at, movable: !why, why, needKind: why?.startsWith("Connect your website") ? "site" : null, ownerOk: !!m.ownerOk,
       windowEnd: status === "scheduled" && auto && !m.ownerOk ? new Date(windowEndFor(m.stopUntil, r.createdAt)).toISOString() : null,
       links: done && m.url ? [{ label: "Live post", url: m.url }] : [], result: m.scheduleError && status === "draft" ? `Didn’t publish. ${m.scheduleError}` : null,

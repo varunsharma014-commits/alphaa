@@ -7,7 +7,7 @@
 // No mark (no simple-icons entry, or the mark is a wordmark like Wix and Kit) = name only, no letter tile.
 // `mark` = the .lg-<mark> class in tool-logos.css, which holds the path and the brand colour. The paths live in
 // CSS, not in the page: inline they made the homepage too heavy for Gemini to read (2026-12-21).
-export type ToolLogo = { name: string; mark?: string }
+export type ToolLogo = { name: string; mark?: string; /** Not connectable yet: shows "Coming soon". */ soon?: boolean }
 
 export const TOOL_LOGOS: ToolLogo[] = [
   { name: "Google Business Profile" },
@@ -24,7 +24,7 @@ export const TOOL_LOGOS: ToolLogo[] = [
   { name: "Canva" },
   { name: "Klaviyo" },
   { name: "Mailchimp", mark: "mailchimp" },
-  { name: "Constant Contact" },
+  { name: "Constant Contact", soon: true },
   { name: "Brevo", mark: "brevo" },
   { name: "MailerLite" },
   { name: "ActiveCampaign" },
