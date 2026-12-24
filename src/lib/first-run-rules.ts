@@ -192,7 +192,7 @@ export function msToTomorrow(now = new Date()): number {
 
 // ── The contract the first-run screen reads (GET /api/workspace/first-run) ───────────────────
 export type FirstRunStep = { key: StepKey; label: string; status: StepStatus; detail?: string; href?: string; /** Waiting for tomorrow (quota or budget): not work in progress. */ parked?: boolean }
-export type FirstRunMade = { kind: "page" | "social" | "google" | "email" | "idea"; id: string; title: string; thumb?: string; href: string; fromFreeCheck: boolean }
+export type FirstRunMade = { kind: "page" | "social" | "google" | "email" | "idea"; id: string; title: string; thumb?: string; href: string; fromFreeCheck: boolean; /** Already went out (real status, lib/first-run.ts). */ live?: boolean; url?: string | null }
 export type FirstRun = { active: boolean; startedAt: string | null; finishedAt: string | null; steps: FirstRunStep[]; made: FirstRunMade[]; dismissedAt: string | null; /** I still need to know what the business sells. */ askType?: boolean }
 
 export const NO_FIRST_RUN: FirstRun = { active: false, startedAt: null, finishedAt: null, steps: [], made: [], dismissedAt: null }
