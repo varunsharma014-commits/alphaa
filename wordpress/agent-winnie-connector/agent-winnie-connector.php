@@ -1,7 +1,7 @@
 <?php
 /**
  * Plugin Name:       Agent Winnie Connector
- * Plugin URI:        https://agentwinnie.ai
+ * Plugin URI:        https://agentwinnie.ai/integrations/wordpress
  * Description:       Lets your Agent Winnie agent publish the pages, structured data and llms.txt you approve — and undo them in one tap. Also tells you when ChatGPT, Perplexity, Claude or Gemini send you a visitor.
  * Version:           1.8.2
  * Requires at least: 5.7
