@@ -32,7 +32,7 @@ import { PLATFORM_NAME } from "@/lib/social/types"
 import { POSTABLE } from "@/lib/social-os/social-os-core.mjs"
 import { freeTimeFor } from "@/lib/social-os/run"
 
-const SOCIAL_FULL = "Your plan’s social posts for this week are already planned, so I wrote no more. I never post just to fill a slot."
+const SOCIAL_FULL = "This week’s posts are already planned."
 import { bestFor, nextOnWeekday, type BestTimes, type Channel } from "@/lib/calendar/best-time"
 import { getBestTimes } from "@/lib/calendar/best-time-data"
 import { plannerExtras } from "@/lib/learning/planner"
@@ -268,7 +268,7 @@ async function runWeek(userId: string, id: string, run: WeekRun, opts: { draftOn
         const postable = (await listAccounts(userId)).filter((a) => a.status === "active" && POSTABLE.includes(a.platform))
         if (postable.length && !(await freeTimeFor(userId, { id: "new", text: "", accountIds: postable.map((a) => a.id), status: "draft", source: "week" }, dateFor(it.day, postable.map((a) => a.platform), times)))) {
           if (!run.notes.includes(SOCIAL_FULL)) run.notes.push(SOCIAL_FULL)
-          it.status = "failed"; await finish(it); return
+          run.items = run.items.filter((x) => x !== it); await finish(it); return
         }
         const sp0 = await writeSocial(user, it.title, it.why)
         // Links in the post carry tracking at write time, so the owner can see which post brought the visit.
@@ -287,7 +287,7 @@ async function runWeek(userId: string, id: string, run: WeekRun, opts: { draftOn
           // SOCIAL-OS v1.0: never more posts a week than the plan, never closer than 36 hours on one channel. A full week plans none.
           const draft = { id: "new", text: sp.text, texts: sp.texts ?? null, imageId: card?.id ?? null, accountIds: accounts.map((a) => a.id), status: "draft" as const, source: "week" as const, title: sp.headline, creative: sp.creative ?? null }
           const when = await freeTimeFor(userId, draft, want)
-          if (!when) { if (!run.notes.includes(SOCIAL_FULL)) run.notes.push(SOCIAL_FULL); it.status = "failed"; await finish(it); return }
+          if (!when) { if (!run.notes.includes(SOCIAL_FULL)) run.notes.push(SOCIAL_FULL); run.items = run.items.filter((x) => x !== it); await finish(it); return }
           const q = await createPost(userId, { text: sp.text, imageId: card?.id ?? null, accountIds: accounts.map((a) => a.id), status: auto ? "scheduled" : "draft", scheduledFor: when.toISOString(), source: "week", title: sp.headline, texts: sp.texts ?? null, creative: sp.creative ?? null })
           const flags = Array.from(new Set(accounts.flatMap((a) => postFixes(checkPost({ platform: a.platform, text: (sp.texts as Partial<Record<string, string>> | null | undefined)?.[a.platform] ?? sp.text, headline: sp.headline, hasImage: !!card })).map((x) => x.text))))
           if (flags.length) Object.assign(it, { flags })

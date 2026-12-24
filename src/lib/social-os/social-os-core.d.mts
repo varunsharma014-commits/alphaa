@@ -5,6 +5,8 @@ export type Account = { id: string; platform: string }
 export type RecentPost = { id?: string; account_id: string; platform: string; at: string; text?: string; image_id?: string | null }
 export type SocialItem = {
   id?: string
+  /** Who started this step. "agent" (default) is held to the plan's cadence. "owner" gets cadence as a warning only. */
+  initiator?: "agent" | "owner"
   kind?: "image_post" | "carousel" | "video" | "reply"
   owner_written?: boolean
   accounts?: Account[]

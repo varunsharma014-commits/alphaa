@@ -36,7 +36,12 @@ const SAY: Record<string, (d: string) => string> = {
   ERR_SOCIAL_FOLLOWING_EXCEEDS_FOLLOWERS: () => "You follow more accounts than follow you. I would stop following for now.",
   ERR_SOCIAL_NO_GROWTH_REVIEW: () => "Six weeks in, I have not looked at your growth with you yet. Let us do that before posting more.",
 }
-const say = (code: string, detail: string) => (SAY[code] ?? (() => "I could not check this."))(detail)
+/** The owner started this step, so cadence is advice, not a stop. */
+const SAY_OWNER: Record<string, string> = {
+  ERR_SOCIAL_CADENCE_EXCEEDED: "That is more posts this week than your plan plans for me. I went ahead because you asked.",
+  ERR_SOCIAL_TOO_CLOSE: "That is close to your last post on that page. I went ahead because you asked.",
+}
+const say = (code: string, detail: string, soft = false) => (soft && SAY_OWNER[code]) || (SAY[code] ?? (() => "I could not check this."))(detail)
 
 export type SocialGate = {
   /** Plain text when this step must stop, else null. */
@@ -53,10 +58,10 @@ export type SocialGate = {
 }
 
 export function summarise(result: GateResult, enforce = process.env.SOCIAL_OS_ENFORCE !== "off"): SocialGate {
-  const lines = (f: { code: string; detail: string }[]) => f.map((x) => say(x.code, x.detail))
+  const lines = (f: { code: string; detail: string }[], soft = false) => f.map((x) => say(x.code, x.detail, soft))
   return {
     block: enforce && result.blockers.length ? Array.from(new Set(lines(result.blockers))).join(" ") : null,
-    warnings: [...lines(result.warnings), ...(enforce ? [] : lines(result.blockers))],
+    warnings: [...lines(result.warnings, true), ...(enforce ? [] : lines(result.blockers))],
     unchecked: result.unchecked.length,
     requiresHuman: result.requires_human_approval,
     codes: result.blockers.map((b) => b.code),
@@ -97,6 +102,8 @@ export type PostCtx = {
   at: string
   ownerOk: boolean
   autopilot: boolean
+  /** Who started this step. Default: the owner when they wrote the post or approved it, else the agent. */
+  initiator?: "agent" | "owner"
 }
 const when = (p: SocialPost) => (p.status === "published" || p.status === "partial" ? p.publishedAt : p.scheduledFor) ?? null
 
@@ -112,6 +119,7 @@ export function postItem(post: SocialPost, c: PostCtx): SocialItem {
   return {
     id: post.id,
     kind: video ? "video" : "image_post",
+    initiator: c.initiator ?? (manual || c.ownerOk ? "owner" : "agent"),
     owner_written: manual,
     accounts: mine.map((a) => ({ id: a.id, platform: a.platform })),
     at: c.at,
@@ -145,7 +153,7 @@ export function gatePost(workflow: Extract<Workflow, "schedule" | "post_publish"
 export function firstFreeTime(want: Date, post: SocialPost, config: SocialConfig, c: Omit<PostCtx, "at">, enforce = true): Date | null {
   for (let h = 0; h <= 72; h += 6) {
     const at = new Date(want.getTime() + h * 3_600_000)
-    const g = gate("schedule", postItem(post, { ...c, at: at.toISOString() }), config, { skip: [] })
+    const g = gate("schedule", postItem(post, { ...c, at: at.toISOString(), initiator: "agent" }), config, { skip: [] })
     if (!g.blockers.some((b) => b.code === "ERR_SOCIAL_CADENCE_EXCEEDED" || b.code === "ERR_SOCIAL_TOO_CLOSE")) return at
   }
   return enforce ? null : want

@@ -14,6 +14,8 @@ export const THRESHOLDS = {
   window_days: 7, min_hours_apart: 36, near_duplicate_days: 60, near_duplicate_similarity: 0.8,
   headline_words: [4, 5], end_card_seconds: [4, 5], growth_review_weeks: 6,
 }
+// Cadence is a cost limit on what the agent generates. For the owner's own posts, moves and Post now it is a warning, never a blocker (owner decision 2026-12-24).
+const OWNER_SOFT = ["ERR_SOCIAL_CADENCE_EXCEEDED", "ERR_SOCIAL_TOO_CLOSE"]
 const DAY = 86_400_000, HOUR = 3_600_000
 
 // code -> { actions, type, runsIn (warnings only), text }
@@ -239,6 +241,7 @@ const CHECKS = {
 
 /**
  * Gate one workflow. item and config are plain data; leave a field out when it is not known.
+ * item.initiator: "agent" (default) | "owner". For "owner", the cadence codes (CADENCE_EXCEEDED, TOO_CLOSE) are warnings; every safety code still blocks.
  * workflow: "schedule" | "post_publish" | "video_publish" | "reply" | "sync"
  * Returns { ok, blockers[], warnings[], unchecked[], requires_human_approval, workflow, version }.
  * ok = no blocker. It never means "everything was checked": read unchecked[].
@@ -256,8 +259,9 @@ export function gate(workflow, item = {}, config = {}, ctx = {}) {
     const r = CHECKS[code](item, config)
     if (r.status === "pass") continue
     if (r.status === "unchecked") { out.unchecked.push({ code, type: rule.type, text: r.detail }); if (rule.type === "classifier+human") out.requires_human_approval = true; continue }
-    const entry = { code, action: blocks ? action : "warning", type: rule.type, detail: r.detail }
-    if (blocks) out.blockers.push(entry); else out.warnings.push(entry)
+    const soft = blocks && item.initiator === "owner" && OWNER_SOFT.includes(code)
+    const entry = { code, action: blocks && !soft ? action : "warning", type: rule.type, detail: r.detail }
+    if (blocks && !soft) out.blockers.push(entry); else out.warnings.push(entry)
   }
   out.ok = out.blockers.length === 0
   return out

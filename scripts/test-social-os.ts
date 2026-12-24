@@ -9,7 +9,7 @@ const acc = (id: string, platform: SocialAccount["platform"]): SocialAccount => 
 const FB = acc("fb1", "facebook"), IG = acc("ig1", "instagram"), TT = acc("tt1", "tiktok")
 const post = (o: Partial<SocialPost> = {}): SocialPost => ({ id: "p1", text: "Three ways to keep bread fresh. Wrap it in cloth.", imageId: "img1", accountIds: ["fb1"], status: "draft", source: "week", title: "Keep bread fresh longer", ...o })
 const cfg = (plan: string, accounts = [FB, IG], extra: object = {}) => ({ ...socialConfig({ plan, planKeyOf: planKey, hasMarketing: true, accounts, businessType: "Bakery" }), ...extra })
-const ctx = (o: Partial<PostCtx> = {}): PostCtx => ({ accounts: [FB, IG], posts: [], at: "2026-12-30T15:00:00Z", ownerOk: true, autopilot: false, ...o })
+const ctx = (o: Partial<PostCtx> = {}): PostCtx => ({ accounts: [FB, IG], posts: [], at: "2026-12-30T15:00:00Z", ownerOk: true, autopilot: false, initiator: "agent", ...o })
 const day = (n: number, h = 15) => `2026-12-${String(n).padStart(2, "0")}T${String(h).padStart(2, "0")}:00:00Z`
 const sched = (id: string, at: string, accountIds = ["fb1"]): SocialPost => post({ id, status: "scheduled", scheduledFor: at, accountIds, imageId: "i" + id, text: "Another post number " + id + " about something else entirely" })
 
@@ -34,6 +34,13 @@ assert.ok(gatePost("schedule", post(), cfg("pro"), ctx({ posts: three }), true).
 // 36 hours: 24 hours after another post on the same page is too close; a different page is fine.
 assert.match(gatePost("schedule", post(), cfg("pro"), ctx({ posts: [sched("a", day(29))] }), true).block ?? "", /too close/)
 assert.equal(gatePost("schedule", post({ accountIds: ["ig1"] }), cfg("pro"), ctx({ posts: [sched("a", day(29))] }), true).block, null)
+
+// 2b. The owner's own steps: cadence and 36 hours are a plain note, never a stop. Safety still stops.
+const own = gatePost("schedule", post(), cfg("starter"), ctx({ posts: one, ownerOk: true, initiator: "owner" }), true)
+assert.equal(own.block, null); assert.match(own.warnings.join(" "), /because you asked/)
+assert.equal(gatePost("schedule", post({ source: "manual" }), cfg("starter"), ctx({ posts: one, ownerOk: false, initiator: undefined }), true).block, null)
+assert.ok(gatePost("schedule", post({ imageId: null }), cfg("starter"), ctx({ posts: one, initiator: "owner" }), true).codes.includes("ERR_SOCIAL_IMAGE_COUNT"))
+assert.ok(gatePost("schedule", post(), cfg("starter"), ctx({ posts: one, ownerOk: false, autopilot: true }), true).block) // autopilot is the agent
 
 // 3. The week run's time picker: moves a post to the first free time, never past the week; a full week gives null.
 const w = new Date(day(29, 15))

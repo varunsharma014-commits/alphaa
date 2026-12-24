@@ -49,6 +49,7 @@ export async function POST(req: Request) {
   const denied = await requireCan(input.op === "disconnect" ? "connect" : "publish")
   if (denied) return denied
   let said = "Done."
+  let note = ""
   if (input.op === "disconnect") {
     said = (await removeAccount(user.id, input.id)) ? "Disconnected. I won’t post there any more." : "That account isn’t connected."
   } else if (input.op === "delete") {
@@ -65,6 +66,8 @@ export async function POST(req: Request) {
     }
     if (input.op === "post_now") {
       if (!p.accountIds.length) return NextResponse.json({ error: "Connect a social account and I’ll post it." }, { status: 409 })
+      const pre = await gateSocialStep("publish", user.id, p, { ownerOk: true }).catch(() => null)
+      note = pre?.warnings.filter((w) => /because you asked/.test(w)).join(" ") ?? ""
       let r: Awaited<ReturnType<typeof publishPost>>
       try {
         r = await publishPost(user.id, p.id, { ownerAction: true })
@@ -72,7 +75,7 @@ export async function POST(req: Request) {
         if (isQuotaError(err)) return NextResponse.json(...quotaBody(err))
         throw err
       }
-      said = r?.status === "published" ? "Posted." : r?.status === "partial" ? "Posted to some of your accounts. The rest are below." : "It didn’t post. The reason is below, with a way to try again."
+      said = (note ? note + " " : "") + (r?.status === "published" ? "Posted." : r?.status === "partial" ? "Posted to some of your accounts. The rest are below." : "It didn’t post. The reason is below, with a way to try again.")
     } else if (input.op === "approve") {
       const at = !p.scheduledFor || Date.parse(p.scheduledFor) < Date.now() ? new Date(Date.now() + 5 * 60_000).toISOString() : p.scheduledFor
       const g = await gateSocialStep("schedule", user.id, p, { ownerOk: true, at }).catch(() => null)
@@ -82,7 +85,7 @@ export async function POST(req: Request) {
       p.scheduledFor = at
       await savePost(user.id, p)
       void track(user.id, "draft_approved", { kind: "social", id: p.id })
-      said = "Approved. It goes out on schedule."
+      said = `${g?.warnings.filter((w) => /because you asked/.test(w)).join(" ") ?? ""} Approved. It goes out on schedule.`.trim()
     } else {
       p.status = "draft"
       await savePost(user.id, p)

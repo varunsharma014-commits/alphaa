@@ -39,5 +39,5 @@ export async function gateSocialStep(step: Step, userId: string, post: SocialPos
 export async function freeTimeFor(userId: string, post: SocialPost, want: Date): Promise<Date | null> {
   const l = await load(userId).catch(() => null)
   if (!l) return want
-  return firstFreeTime(want, post, l.config, { accounts: l.accounts, posts: l.posts, ownerOk: true, autopilot: l.auto })
+  return firstFreeTime(want, post, l.config, { accounts: l.accounts, posts: l.posts, ownerOk: true, autopilot: l.auto, initiator: "agent" })
 }
