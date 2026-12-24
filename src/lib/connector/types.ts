@@ -24,7 +24,7 @@ export type PublishInput = {
   image?: { url: string; alt: string } // public HTTPS URL of the featured image
 }
 
-export type PublishResult = { id: string; url: string; note?: string } // id is what undo() needs
+export type PublishResult = { id: string; url: string; note?: string; /** false = the platform did not change anything (note says what to do). */ applied?: boolean } // id is what undo() needs
 
 export type MetaInput = { url: string; title: string; description: string }
 

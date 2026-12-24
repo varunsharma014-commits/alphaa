@@ -12,6 +12,7 @@
 // step that hits one waits for tomorrow (3 tries, then the weekly checks pick it up). Nothing is
 // published: the week is written drafts-only and Autopilot stays off until the owner turns it on.
 // Contract for the screen: getFirstRun(userId) / GET+POST /api/workspace/first-run.
+import { LOCKED_STORE_NOTE } from "@/lib/locked-note"
 import { db } from "@/lib/db"
 import { runAsUser } from "@/lib/usage"
 import { once } from "@/lib/draft-dedupe"
@@ -199,8 +200,9 @@ const STEPS: Record<StepKey, StepFn> = {
     const r = await weeklySiteCheck(user)
     const { checkedRecently, runSiteVitals } = await import("@/lib/seo/site-vitals")
     if (!(await checkedRecently(userId).catch(() => true))) await runSiteVitals(user, "weekly").catch((err) => console.warn("[first-run] site vitals", err instanceof Error ? err.message : err))
-    const crawl = await db.crawlResult.findFirst({ where: { userId }, orderBy: { crawledAt: "desc" }, select: { pagesScanned: true, issues: true, schemaFound: true } })
+    const crawl = await db.crawlResult.findFirst({ where: { userId }, orderBy: { crawledAt: "desc" }, select: { pagesScanned: true, issues: true, schemaFound: true, metaIssues: true } })
     if (!crawl) return r.status === "timeout" ? { status: "retry", note: "site check timed out" } : { status: "skipped", detail: "I couldn’t read your website this time. I’ll try again in my weekly check." }
+    if ((crawl.metaIssues as { lockedStorefront?: boolean } | null)?.lockedStorefront) return { status: "done", detail: LOCKED_STORE_NOTE }
     const issues = Array.isArray(crawl.issues) ? crawl.issues.length : 0
     return { status: "done", detail: `I read ${plural(crawl.pagesScanned, "page", "pages")} of your site and found ${issues ? plural(issues, "thing", "things") : "nothing"} to fix.${crawl.schemaFound.length ? ` Structured data found: ${list(crawl.schemaFound.slice(0, 3))}.` : ""}` }
   },

@@ -1,5 +1,6 @@
 // Everything the agent writes for a business's own website, from
 // the business's facts only — unknown facts become [bracketed] placeholders.
+import { isLockedStorefront, LOCKED_STORE_FACT } from "@/lib/locked-storefront"
 import { detectPageType, pageTypeRules } from "@/lib/page-types"
 import { brandSentenceRule } from "@/lib/brand-sentence"
 import { withQuota } from "@/lib/quotas"
@@ -146,7 +147,7 @@ async function writePostUnmetered(user: U, topic?: string, opts: { noPlaceholder
     })
   }
   const siteHost = user.websiteUrl ? (() => { try { return new URL(/^https?:\/\//.test(user.websiteUrl!) ? user.websiteUrl! : `https://${user.websiteUrl}`).hostname.replace(/^www\./, "") } catch { return null } })() : null
-  const facts = factsOf(user, voice)
+  const facts = factsOf(user, voice) + ((await isLockedStorefront(user.websiteUrl).catch(() => false)) ? `\n${LOCKED_STORE_FACT}` : "")
   const allowed = allowedNumbers([factsOf(user), t, brief ? briefNumbersText(brief) : ""])
   const placeholderRule = opts.noPlaceholders ? "This will publish automatically: NEVER write [placeholders] — if a fact isn't given, leave it out and write around it." : RULES
   const numberRule = "Numbers: use ONLY numbers that appear in the facts below (prices, years, percentages, durations, counts of customers or anything else). No statistics or figures from general knowledge. Write around anything you don't have."

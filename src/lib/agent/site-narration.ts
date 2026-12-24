@@ -1,11 +1,12 @@
 // Client-safe narration of a site check, shared by the signed-in "Site Schema
 // & Code" thread. Same grouping and impact ranking as /start.
 import { CHECK_GROUP, CHECK_IMPACT, CHECK_SHORT, GROUP_TITLE, type CheckGroup, type CheckKey } from "@/lib/site-check-labels"
+import { LOCKED_STORE_NOTE } from "@/lib/locked-note"
 import type { Block } from "@/lib/agent/types"
 
 type Item = { key: CheckKey; label: string; ok: boolean | null; detail: string }
 type Tech = { passed: number; total: number; findings: { code: string; level: number; text: string; detail: string }[] }
-type Check = { domain: string; checks: Item[]; passed: number; total: number; blocked?: { status: number | null }; tech?: Tech; pageQuality?: Pages }
+type Check = { locked?: boolean; domain: string; checks: Item[]; passed: number; total: number; blocked?: { status: number | null }; tech?: Tech; pageQuality?: Pages }
 type Pages = { pages: number; clean: number; checks: number; findings: { code: string; text: string; count: number; pages: string[] }[] }
 
 /** Page by page, from the weekly check: what to fix and on which pages. */
@@ -32,6 +33,7 @@ export function worstFirst(check: Check): Item[] {
 }
 
 export function siteCheckBlocks(check: Check): Block[] {
+  if (check.locked) return [{ kind: "text", text: LOCKED_STORE_NOTE, big: true }]
   if (check.blocked) {
     return [
       { kind: "text", text: "Your website blocked me, and it blocks some AI assistants the same way.", big: true },

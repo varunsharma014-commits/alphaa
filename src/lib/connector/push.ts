@@ -35,6 +35,7 @@ async function viaConnector(userId: string, s: AgentSettings, input: PushInput) 
       const { title, description } = parseMeta(input.text ?? "")
       if (hasBrackets(`${title} ${description}`)) return NextResponse.json({ error: BRACKETS }, { status: 400 })
       const r = await updateMetaOnSite(userId, input.url ?? s.site!.siteUrl, title, description)
+      if (r.applied === false) return NextResponse.json({ notApplied: true, url: r.url, note: r.note ?? `${name} doesn’t let apps change that.` })
       return NextResponse.json({ url: r.url, changeId: r.changeId, indexed: false, note: r.note })
     }
     return NextResponse.json({ error: `${name} doesn’t let apps change that part of your site. Tap “Email it to my web person” and I’ll send them exactly what to do.` }, { status: 400 })

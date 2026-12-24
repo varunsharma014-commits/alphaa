@@ -36,6 +36,7 @@ function speak(text: string) {
 import { securityMessages, profileMessages, listingsMessages, bingMessages } from "@/lib/agent/check-narration"
 import type { EngineKey } from "@/lib/agent/types"
 import { siteCheckBlocks, describeSchemas } from "@/lib/agent/site-narration"
+import { canPublishMeta, SHOPIFY_HOME_META_STEPS } from "@/lib/connector/meta-support"
 import { NONE_AVAILABLE, PLATFORM_NAME, platformPickerBlocks, type Availability } from "@/lib/connector/platforms"
 import type { Platform } from "@/lib/connector/types"
 import type { AgentStatus } from "@/lib/agent/feed"
@@ -121,6 +122,10 @@ export function DashboardAgent({
   // Service was retired 2026-11-18.)
   function siteChips(op: SiteOp, extra: { title?: string; text?: string; docId?: string; url?: string; locationId?: string; draftId?: string } = {}): Chip[] {
     const handoff: Chip = { label: "Email it to my web person", action: { type: "handoff", what: op, ...extra } }
+    // A change the connected platform cannot apply (Shopify homepage title): copy it and do it by hand, never "Publish".
+    if (op === "meta" && prefs.current.siteConnected && !prefs.current.wpConnected && !canPublishMeta(prefs.current.platform, extra.url)) {
+      return [{ label: "Copy it", action: { type: "copy", text: extra.text ?? "", done: "Copied. Paste it into the title and description in Shopify." }, primary: true }, handoff]
+    }
     if (prefs.current.wpConnected || (prefs.current.siteConnected && API_OPS.includes(op))) return [{ label: "Publish it to my site", action: { type: "wp-push", op, ...extra }, primary: true }, handoff]
     if (prefs.current.siteConnected) return [{ ...handoff, primary: true }]
     return [
@@ -452,6 +457,7 @@ export function DashboardAgent({
           push(agent([
             ...(d.current?.title ? [{ kind: "text", text: `Right now it says: “${d.current.title}”${d.current.description ? `, with the description “${d.current.description}”` : " with no description"}.` } as Block] : []),
             { kind: "doc", title: "New title & description", meta: "tap to edit", text: d.text, docId, editable: true },
+            ...(prefs.current.siteConnected && !prefs.current.wpConnected && !canPublishMeta(prefs.current.platform, a.url) ? [{ kind: "text", text: `Shopify doesn’t let apps change this one, so I can’t publish it for you. ${SHOPIFY_HOME_META_STEPS}` } as Block] : []),
             { kind: "chips", items: siteChips("meta", { text: d.text, docId, url: a.url }) },
           ]))
           return
@@ -542,7 +548,7 @@ export function DashboardAgent({
         const text = (a.docId && docEdits.current[a.docId]) || (await savedDraftText(a)) || a.text
         push(userMsg(`Publish ${OP_NAME[a.op]}`))
         setBusy(true)
-        const { ok, data } = await post<{ url?: string; changeId?: string; indexed?: boolean; shadowed?: boolean; note?: string }>("/api/connect/wp/push", { op: a.op, title: a.title, text, url: a.url, locationId: a.locationId, draftId: a.draftId })
+        const { ok, data } = await post<{ url?: string; changeId?: string; indexed?: boolean; shadowed?: boolean; note?: string; notApplied?: boolean }>("/api/connect/wp/push", { op: a.op, title: a.title, text, url: a.url, locationId: a.locationId, draftId: a.draftId })
         setBusy(false)
         // Keep a way to retry: the chip above is spent, and the usual fix (filling in
         // [bracketed] facts) happens in the draft, which the retry re-reads via docEdits.
@@ -563,6 +569,16 @@ export function DashboardAgent({
             { kind: "chips", items: [{ label: "Try publishing again", action: a, primary: true }] },
           ]))
         }
+        // The site could not take it (Shopify homepage title): nothing changed, so never "Done", never Undo.
+        if (data.notApplied) return push(agent([
+          { kind: "text", text: "I couldn’t change this one for you. Nothing on your site changed." },
+          { kind: "text", text: `${data.note && !/homepage/i.test(data.note) ? data.note : SHOPIFY_HOME_META_STEPS} Here is the text to paste.` },
+          ...(text ? [{ kind: "doc", title: "New title & description", meta: "copy it", text } as Block] : []),
+          { kind: "chips", items: [
+            ...(text ? [{ label: "Copy it", action: { type: "copy", text, done: "Copied. Paste it into the title and description in Shopify." }, primary: true } as Chip] : []),
+            { label: "Email it to my web person", action: { type: "handoff", what: a.op, title: a.title, text, url: a.url } },
+          ] },
+        ]))
         const blocks: Block[] = [
           // Webflow sites that were never published only take staged CMS items (see connector note).
           ...(/isn’t published yet/.test(data.note ?? "")

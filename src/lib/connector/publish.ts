@@ -39,7 +39,7 @@ export type ContentInput = {
   jsonld?: object[]
   imageId?: string | null
 }
-export type Published = { url: string; changeId: string; platform: keyof typeof PLATFORM_NAME; indexed: boolean; note?: string }
+export type Published = { url: string; changeId: string; platform: keyof typeof PLATFORM_NAME; indexed: boolean; note?: string; /** false = nothing changed on the site; no activity entry, no Undo. */ applied?: boolean }
 
 /** The cover's own alt text (what the picture shows), saved with the image; the title only as a fallback. */
 export async function coverAlt(userId: string, imageId: string, fallback: string): Promise<string> {
@@ -102,6 +102,8 @@ export async function updateMetaOnSite(userId: string, url: string, title: strin
   if (!c.updateMeta) throw new Error(`${PLATFORM_NAME[s.site.platform]} doesn’t let apps change page titles. I’ll email your web person instead.`)
   const site = s.site
   const r = await onSite(userId, () => c.updateMeta!(site, { url, title, description }))
+  // The platform could not apply it (Shopify homepage): say so, log nothing, offer no Undo.
+  if (r.applied === false || !r.id) return { url: r.url, changeId: "", platform: s.site.platform, indexed: false, note: r.note, applied: false }
   const out: Published = { url: r.url, changeId: `${s.site.platform}:${r.id}`, platform: s.site.platform, indexed: false, note: r.note }
   await db.mockActivity.create({ data: { userId, type: "site_change", title: "Updated your page title and description", metadata: { op: "meta", changeId: out.changeId, url: out.url, platform: out.platform, undone: false } } })
   return out

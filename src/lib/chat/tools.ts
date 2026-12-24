@@ -67,7 +67,7 @@ export const INPUT = {
   }),
   brand_rule: z.object({ op: z.enum(["add", "remove"]), list: z.enum(RULE_LISTS), value: z.string().min(1).max(200) }),
   remember: z.object({ kind: z.enum(MEMORY_KINDS), text: z.string().min(4).max(300), replaces: z.string().max(40).nullish() }),
-  open_page: z.object({ page: z.enum(Object.keys(PAGES) as [PageKey, ...PageKey[]]).nullish(), thread: z.enum(THREADS).nullish() }),
+  open_page: z.object({ page: z.enum(Object.keys(PAGES) as [PageKey, ...PageKey[]]).nullish(), thread: z.enum(THREADS).nullish(), draft_id: id.nullish(), search_title_url: z.string().url().max(500).nullish() }),
   reputation: z.object({
     topic: z.enum(REPUTATION_TOPICS),
     /** pr_kit only: which kit. */
@@ -140,8 +140,8 @@ export const TOOL_DEFS: ToolDef[] = [
   },
   {
     name: "open_page",
-    description: "Offer a button that opens the right page or pulls the right detail thread into the chat, when the owner wants to see, edit or set up something. Give `page` or `thread` (one of them).",
-    input_schema: obj({ page: { type: ["string", "null"], enum: [...Object.keys(PAGES), null] }, thread: { type: ["string", "null"], enum: [...THREADS, null] } }, []),
+    description: "Offer a button that opens the right page or pulls the right detail thread into the chat, when the owner wants to see, edit or set up something. Give `page`, `thread`, `draft_id` or `search_title_url` (one of them). To edit a website post draft, pass its id as `draft_id` (from list_waiting): the draft card opens with its Edit button. To change the search title and description of a page or published article, pass its address as `search_title_url`: I write the new text and the owner approves it first. `page: website` is only the connection settings: never use it for editing a post.",
+    input_schema: obj({ page: { type: ["string", "null"], enum: [...Object.keys(PAGES), null] }, thread: { type: ["string", "null"], enum: [...THREADS, null] }, draft_id: { type: ["string", "null"], description: "A website post draft id from list_waiting." }, search_title_url: { type: ["string", "null"], description: "Address of the page or article whose search title to change." } }, []),
   },
   {
     name: "reputation",

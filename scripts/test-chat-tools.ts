@@ -147,6 +147,23 @@ async function main() {
     allow("brand_rule", { op: "add", list: "banned_word", value: "cheap" }, ["owner", "admin"])
     allow("remember", { kind: "fact", text: "we open at 7" }, ["owner", "admin"])
   })
+  await test("open_page for a blog draft shows the draft card (Edit opens it), never the website connection", async () => {
+    const { deps } = fake(ITEMS)
+    const r = await runTool(ctxOf(), deps, "open_page", { draft_id: "site_draft1" })
+    assert.equal(r.ok, true)
+    const doc = r.blocks.find((b) => b.kind === "doc")
+    assert.ok(doc && doc.kind === "doc" && doc.draftId === "site_draft1", "a draft card with its id")
+    for (const c of chipsOf(r.blocks)) assert.ok(!(c.action.type === "link" && c.action.href.includes("/settings/website")), c.label)
+    const missing = await runTool(ctxOf(), deps, "open_page", { draft_id: "site_gone01" })
+    assert.equal(missing.ok, false)
+    assert.ok(!chipsOf(missing.blocks).length, "no button when there is no draft")
+  })
+  await test("open_page can offer a search title rewrite for a published article (approve first)", async () => {
+    const { deps } = fake(ITEMS)
+    const r = await runTool(ctxOf(), deps, "open_page", { search_title_url: "https://shop.example.com/blogs/news/how-to-pick-a-candle" })
+    const c = chipsOf(r.blocks)[0]
+    assert.ok(c && c.action.type === "draft" && c.action.mode === "meta" && c.action.url?.includes("/blogs/news/"))
+  })
   await test("a role that can never use a tool is not offered it", () => {
     for (const r of ROLES) {
       const names = T.toolsFor({ role: r, plan: GROWTH }).map((t) => t.name)

@@ -5,6 +5,7 @@
 // "nonprofits, political campaigns, schools" on 2026-11-27 because it only had a one-word
 // industry). Best-effort and HTTP only: a page that doesn't load is simply missing.
 import { safeFetch } from "@/lib/safe-fetch"
+import { isShopifyPasswordPage } from "@/lib/locked-storefront"
 
 const UA = "Mozilla/5.0 (Macintosh; Intel Mac OS X 10_15_7) AppleWebKit/537.36 (KHTML, like Gecko) Chrome/126.0 Safari/537.36"
 
@@ -30,6 +31,8 @@ async function fetchHtml(url: string, ms: number): Promise<{ html: string; final
     const res = await safeFetch(url, { headers: { "User-Agent": UA, Accept: "text/html,application/xhtml+xml,*/*" }, redirect: "follow", signal: AbortSignal.timeout(ms) })
     if (!res.ok) return null
     const html = (await res.text()).slice(0, 2_000_000)
+    // A locked Shopify store's password page is not the business's site: no facts from it.
+    if (isShopifyPasswordPage(html, res.url || url)) return null
     return html.trim().length > 200 ? { html, finalUrl: res.url || url } : null
   } catch {
     return null
