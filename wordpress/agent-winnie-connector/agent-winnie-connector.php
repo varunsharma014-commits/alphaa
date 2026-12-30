@@ -2,8 +2,8 @@
 /**
  * Plugin Name:       Agent Winnie Connector
  * Plugin URI:        https://agentwinnie.ai/integrations/wordpress
- * Description:       Lets your Agent Winnie agent publish the pages, structured data and llms.txt you approve — and undo them in one tap. Also tells you when ChatGPT, Perplexity, Claude or Gemini send you a visitor.
- * Version:           1.8.2
+ * Description:       Lets your Agent Winnie agent publish the pages, structured data and llms.txt you approve — and undo them in one tap. Visitor counting and lead tracking are optional and off until you turn them on.
+ * Version:           1.9.0
  * Requires at least: 5.7
  * Requires PHP:      7.4
  * Author:            Agent Winnie
@@ -15,7 +15,7 @@
 
 if (!defined('ABSPATH')) exit;
 
-define('AGENT_WINNIE_VERSION', '1.8.2');
+define('AGENT_WINNIE_VERSION', '1.9.0');
 if (!defined('AGENT_WINNIE_API')) define('AGENT_WINNIE_API', 'https://agentwinnie.ai');
 
 /* ─── Helpers ─────────────────────────────────────────────────────────── */
@@ -36,8 +36,15 @@ function agent_winnie_author_id() {
   return $ids ? intval($ids[0]) : 0;
 }
 
-/** "Count visits from AI assistants and ad clicks" (Settings → Agent Winnie). On unless the owner unticks it. */
-function agent_winnie_visits_on() { return get_option('agent_winnie_visits', '1') !== '0'; }
+/**
+ * Visitor data is opt-in. Both switches are OFF until the site owner ticks them under
+ * Settings → Agent Winnie; nothing about a visitor leaves the site, and no tracking script or
+ * cookie is added, while they are off. Connecting the site does not turn either on.
+ */
+/** "Count visits from AI assistants". */
+function agent_winnie_visits_on() { return get_option('agent_winnie_visits', '0') === '1'; }
+/** "Track leads and ad clicks": Google Analytics 4, the Meta Pixel, lead events, the ad-click cookie and order attribution. */
+function agent_winnie_leads_on() { return get_option('agent_winnie_leads', '0') === '1'; }
 /** False only when the WP Consent API plugin is active and this visitor has not agreed to statistics. */
 function agent_winnie_has_consent() { return function_exists('wp_has_consent') ? (bool) wp_has_consent('statistics') : true; }
 // Tells the WP Consent API this plugin follows it.
@@ -121,6 +128,9 @@ function agent_winnie_rest_status() {
     'seoPlugin' => agent_winnie_seo_plugin(),
     'sitemap' => agent_winnie_sitemap_url(),
     'woo' => class_exists('WooCommerce'),
+    // The owner's two opt-in switches (Settings → Agent Winnie). Agent Winnie cannot change them.
+    'visitsOn' => agent_winnie_visits_on(),
+    'leadsOn' => agent_winnie_leads_on(),
   );
 }
 
@@ -286,6 +296,8 @@ function agent_winnie_rest_headers() {
 }
 
 // Google Analytics 4 + Meta Pixel IDs set up through Agent Winnie (Growth plan). Empty IDs turn it off.
+// The IDs are only stored here: nothing is loaded on the site unless the owner has ticked
+// "Track leads and ad clicks" under Settings → Agent Winnie. The answer says whether it is on.
 function agent_winnie_rest_tracking(WP_REST_Request $req) {
   $p = $req->get_json_params();
   $ga4 = isset($p['ga4']) ? strtoupper(trim((string) $p['ga4'])) : '';
@@ -295,7 +307,7 @@ function agent_winnie_rest_tracking(WP_REST_Request $req) {
   update_option('agent_winnie_tracking_prev', get_option('agent_winnie_tracking', array()), false);
   update_option('agent_winnie_tracking', array('ga4' => $ga4, 'pixel' => $pixel, 'events' => !empty($p['events'])), true);
   $id = agent_winnie_log_change('tracking', array());
-  return array('ok' => true, 'id' => $id, 'url' => home_url('/'));
+  return array('ok' => true, 'id' => $id, 'url' => home_url('/'), 'leadsOn' => agent_winnie_leads_on());
 }
 
 function agent_winnie_rest_schema(WP_REST_Request $req) {
@@ -369,7 +381,7 @@ function agent_winnie_rest_undo(WP_REST_Request $req) {
 // The ad click a visitor arrived with (cookie agent_winnie_clk, set by the tracking script; never for
 // Global Privacy Control browsers), cleaned to ids and UTM words only.
 function agent_winnie_click_cookie() {
-  if (empty($_COOKIE['agent_winnie_clk']) || !agent_winnie_visits_on() || !agent_winnie_has_consent()) return null;
+  if (empty($_COOKIE['agent_winnie_clk']) || !agent_winnie_leads_on() || !agent_winnie_has_consent()) return null;
   // JSON: decoded first, then every value is checked against a pattern or sanitized below.
   $raw = json_decode(wp_unslash((string) $_COOKIE['agent_winnie_clk']), true); // phpcs:ignore WordPress.Security.ValidatedSanitizedInput.InputNotSanitized
   if (!is_array($raw)) return null;
@@ -398,6 +410,8 @@ add_action('woocommerce_store_api_checkout_update_order_meta', 'agent_winnie_sav
 // emails, addresses or products ever leave the site.
 function agent_winnie_rest_orders(WP_REST_Request $req) {
   if (!class_exists('WooCommerce') || !function_exists('wc_get_orders')) return array('ok' => true, 'woo' => false);
+  // Order figures are part of lead and ad tracking: nothing is reported unless the owner turned it on.
+  if (!agent_winnie_leads_on()) return array('ok' => true, 'woo' => true, 'leadsOn' => false, 'currency' => get_woocommerce_currency(), 'all' => array('count' => 0, 'total' => 0), 'orders' => array());
   $p = $req->get_json_params();
   $days = isset($p['days']) ? max(1, min(90, intval($p['days']))) : 31;
   $orders = wc_get_orders(array(
@@ -468,6 +482,8 @@ function agent_winnie_inline_handle($handle, $js, $footer = false) {
   wp_add_inline_script($handle, $js);
 }
 add_action('wp_enqueue_scripts', function () {
+  // Opt-in: nothing below is added to the site unless the owner ticked "Track leads and ad clicks".
+  if (!agent_winnie_leads_on()) return;
   $t = get_option('agent_winnie_tracking', array());
   if (!is_array($t)) return;
   $ga4 = isset($t['ga4']) ? (string) $t['ga4'] : '';
@@ -486,10 +502,10 @@ add_action('wp_enqueue_scripts', function () {
   // Lead events (and the ?agent_winnie_test= self-test, under its own event names so it never counts as a lead). Each also sends Agent Winnie a beacon with the kind of
   // event and an event id, so the agent can see tracking works and Meta can dedupe a server copy.
   // Events go through whatever Google tag / Pixel the page has, including ones loaded by Tag Manager.
-  $cfg = array('id' => agent_winnie_site_id(), 'api' => AGENT_WINNIE_API . '/api/tag/event', 'events' => $events, 'clk' => agent_winnie_visits_on(), 'consent' => function_exists('wp_has_consent'));
+  $cfg = array('id' => agent_winnie_site_id(), 'api' => AGENT_WINNIE_API . '/api/tag/event', 'events' => $events, 'clk' => agent_winnie_leads_on(), 'consent' => function_exists('wp_has_consent'));
   $js = "(function(c){var gpc=navigator.globalPrivacyControl===true;window.dataLayer=window.dataLayer||[];if(!window.gtag)window.gtag=function(){window.dataLayer.push(arguments);};"
     // Remembers the ad click a visitor arrived with (same code as CLICK_CAPTURE_JS in Agent Winnie's lib/roas/rules.ts). Nothing for GPC browsers, when the owner
-    // unticked "Count visits from AI assistants and ad clicks", or without statistics consent (WP Consent API).
+    // has not ticked "Track leads and ad clicks", or without statistics consent (WP Consent API).
     . "var noclk=gpc||!c.clk||(c.consent&&!(typeof window.wp_has_consent==='function'&&window.wp_has_consent('statistics')));var clk=(function(){if(noclk)return function(){return null;};var now=Date.now(),q=location.search,c=null;var g=function(n){var m=q.match(new RegExp('[?&]'+n+'=([^&#]{1,300})'));try{return m?decodeURIComponent(m[1]):'';}catch(e){return '';}};var n={g:g('gclid'),b:g('gbraid'),w:g('wbraid'),f:g('fbclid'),s:g('utm_source'),m:g('utm_medium'),c:g('utm_campaign')};try{var raw=(document.cookie.match(/(?:^|; )agent_winnie_clk=([^;]*)/)||[])[1];c=raw?JSON.parse(decodeURIComponent(raw)):null;}catch(e){c=null;}if(n.g||n.b||n.w||n.f||n.m){c={t:now};for(var k in n)if(n[k])c[k]=String(n[k]).slice(0,300);try{document.cookie='agent_winnie_clk='+encodeURIComponent(JSON.stringify(c))+'; max-age=7776000; path=/; SameSite=Lax'+(location.protocol==='https:'?'; Secure':'');}catch(e){}}if(c&&(!c.t||now-c.t>7776000000))c=null;return function(){var o=c?JSON.parse(JSON.stringify(c)):null;var f=(document.cookie.match(/(?:^|; )_fbc=([^;]{1,300})/)||[])[1];if(f){o=o||{};o.fbc=f;}return o;};})();"
     . "var beacon=function(k,eid,tok){if(!c.id)return;try{var b=JSON.stringify({id:c.id,k:k,eid:eid,u:location.origin+location.pathname,gpc:gpc?1:0,t:tok||undefined,c:k==='test'?undefined:(clk()||undefined)});if(navigator.sendBeacon)navigator.sendBeacon(c.api,b);else fetch(c.api,{method:'POST',body:b,keepalive:true,mode:'no-cors'});}catch(e){}};"
     . "var send=function(m){var eid='a'+Date.now().toString(36)+Math.random().toString(36).slice(2,8);var lead=m==='form'||m==='hubspot'||m==='typeform'||m==='calendly';try{window.gtag('event','generate_lead',{method:m});}catch(e){}try{if(window.fbq&&!gpc)fbq('track',lead?'Lead':'Contact',{method:m},{eventID:eid});}catch(e){}beacon(m,eid);};"
@@ -610,8 +626,8 @@ add_filter('robots_txt', function ($output, $public) {
 
 // Count visitors that arrive from an AI assistant. Sends only the assistant's
 // name and the page path — no cookies, no IP, nothing about the visitor.
-// Off when the owner unticks it under Settings → Agent Winnie, and for visitors who have not
-// agreed to statistics when the WP Consent API plugin is active.
+// Opt-in: off until the owner ticks "Count visits from AI assistants" under Settings → Agent Winnie,
+// and for visitors who have not agreed to statistics when the WP Consent API plugin is active.
 add_action('wp_enqueue_scripts', function () {
   $site = agent_winnie_site_id();
   if (!$site || !agent_winnie_visits_on()) return;
@@ -739,6 +755,7 @@ function agent_winnie_settings_page() {
     } else { update_option('agent_winnie_key', $prev, false); $msg = 'Couldn’t connect: ' . (is_wp_error($r) ? $r->get_error_message() : $r); }
   } elseif (isset($_POST['agent_winnie_prefs']) && check_admin_referer('agent_winnie_prefs')) {
     update_option('agent_winnie_visits', empty($_POST['agent_winnie_visits']) ? '0' : '1', true);
+    update_option('agent_winnie_leads', empty($_POST['agent_winnie_leads']) ? '0' : '1', true);
     $ok = true; $msg = 'Saved.';
   } elseif (isset($_POST['agent_winnie_code']) && check_admin_referer('agent_winnie_connect_code')) {
     // The Connect button under a connect link from Agent Winnie.
@@ -800,12 +817,16 @@ function agent_winnie_settings_page() {
       <p><button class="button<?php echo esc_attr($connected ? '' : ' button-secondary'); ?>"><?php echo esc_html($connected ? 'Reconnect' : 'Connect with this key'); ?></button></p>
     </form>
     <p class="agent-winnie-muted">Status: <?php if ($connected): ?><strong>connected</strong><?php if ($account !== ''): ?> to the Agent Winnie account <?php echo esc_html($account); ?><?php endif; ?><?php elseif ($reset): ?>not connected (the connection key was reset in Agent Winnie)<?php else: ?>not connected<?php endif; ?></p>
-    <h2 class="agent-winnie-h">Visitors</h2>
+    <h2 class="agent-winnie-h">Visitor data (optional)</h2>
+    <p class="agent-winnie-muted">Both are off until you tick them. The rest of the plugin works the same either way. Details: <a href="https://agentwinnie.ai/privacy" target="_blank" rel="noopener noreferrer">Agent Winnie privacy policy</a>.</p>
     <form method="post" action="<?php echo esc_url($self); ?>">
       <?php wp_nonce_field('agent_winnie_prefs'); ?>
       <input type="hidden" name="agent_winnie_prefs" value="1" />
-      <p><label><input name="agent_winnie_visits" type="checkbox" value="1" <?php checked(agent_winnie_visits_on()); ?> /> Count visits from AI assistants and ad clicks</label></p>
-      <p class="agent-winnie-muted">On: when a visitor arrives from ChatGPT, Perplexity, Claude, Gemini or Copilot, Agent Winnie is told the assistant’s name and the page. If you set up lead tracking in Agent Winnie, the ad click a visitor arrived with is remembered in a cookie on your own site for 90 days. Off: neither happens. With the WP Consent API plugin, both wait for the visitor’s consent to statistics.</p>
+      <p><label><input name="agent_winnie_visits" type="checkbox" value="1" <?php checked(agent_winnie_visits_on()); ?> /> Count visits from AI assistants</label></p>
+      <p class="agent-winnie-muted">When ticked: if a visitor arrives from ChatGPT, Perplexity, Claude, Gemini or Copilot, their browser tells Agent Winnie the assistant’s name and the page path, once per browser session. No cookie is set.</p>
+      <p><label><input name="agent_winnie_leads" type="checkbox" value="1" <?php checked(agent_winnie_leads_on()); ?> /> Track leads and ad clicks</label></p>
+      <p class="agent-winnie-muted">When ticked, and only for what you set up in Agent Winnie: loads Google Analytics 4 and the Meta Pixel with your IDs, tells Agent Winnie when a visitor taps your phone number or email link or sends a form, remembers the ad click a visitor arrived with in a cookie on your own site for 90 days, and lets Agent Winnie read WooCommerce order totals from ad clicks. This sends visitor data to Agent Winnie, Google and Meta.</p>
+      <p class="agent-winnie-muted">With the WP Consent API plugin active, all of this also waits for each visitor’s consent to statistics.</p>
       <p><button class="button">Save</button></p>
     </form>
   </div>

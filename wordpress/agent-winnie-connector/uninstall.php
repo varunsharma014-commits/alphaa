@@ -12,7 +12,7 @@ function agent_winnie_uninstall_site() {
   $options = array(
     'agent_winnie_key', 'agent_winnie_account', 'agent_winnie_schema', 'agent_winnie_schema_prev', 'agent_winnie_llms', 'agent_winnie_llms_prev',
     'agent_winnie_robots', 'agent_winnie_changes', 'agent_winnie_indexnow', 'agent_winnie_meta', 'agent_winnie_sitemap', 'agent_winnie_headers',
-    'agent_winnie_tracking', 'agent_winnie_tracking_prev', 'agent_winnie_visits', 'agent_winnie_reset',
+    'agent_winnie_tracking', 'agent_winnie_tracking_prev', 'agent_winnie_visits', 'agent_winnie_leads', 'agent_winnie_reset',
   );
   foreach ($options as $o) delete_option($o);
   delete_transient('agent_winnie_activated');

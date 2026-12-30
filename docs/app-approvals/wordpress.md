@@ -1,5 +1,7 @@
 # WordPress.org plugin directory: ready to submit
 
+Status 2026-12-30: submitted 12-24, pended 12-29 (automated pre-review P0TDX437204HGN): tracking was on by default, and the readme contradicted itself about the connect link. Fixed in 1.9.0: two opt-in checkboxes, both off by default (`agent_winnie_visits`, `agent_winnie_leads`), all visitor data gated behind them, readme rewritten. Plugin Check (all categories) passes with no errors on WordPress 7.2. Next: upload the 1.9.0 zip on the Add your plugin page and reply on the review email thread.
+
 Status 2026-12-22: never submitted. Plugin 1.8.2, slug `agent-winnie-connector`, zip `public/downloads/agent-winnie-connector.zip`.
 Console: a wordpress.org account (none recorded in the repo or memory; owner creates it with a company email). Legal entity: 9629033 Canada Inc.
 
@@ -38,7 +40,7 @@ The team reviews code by email and may not need a login. If asked, create `wordp
 ## Demo video
 WordPress.org does not ask for one. If a reviewer does, record:
 1. Upload the zip, Activate.
-2. Settings > Agent Winnie, show the visitor-counting checkbox.
+2. Settings > Agent Winnie, show the two visitor-data checkboxes (both unticked).
 3. "Connect to Agent Winnie", sign in, confirm screen, connect.
 4. Approve a post in Agent Winnie, show it live.
 5. Undo, show it in Trash.
