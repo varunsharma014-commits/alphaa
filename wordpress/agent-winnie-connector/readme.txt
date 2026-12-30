@@ -4,11 +4,11 @@ Tags: ai search, llms.txt, schema, aeo, chatgpt
 Requires at least: 5.7
 Tested up to: 7.2
 Requires PHP: 7.4
-Stable tag: 1.8.2
+Stable tag: 1.9.0
 License: GPLv2 or later
 License URI: https://www.gnu.org/licenses/gpl-2.0.html
 
-Lets your Agent Winnie agent publish what you approve — FAQ pages, structured data, llms.txt and AI-crawler access — with one-tap undo.
+Lets your Agent Winnie agent publish what you approve: FAQ pages, structured data, llms.txt and AI-crawler access, with one-tap undo.
 
 == Description ==
 
@@ -22,43 +22,49 @@ Agent Winnie is an AI agent that works to get local businesses recommended by Ch
 * Serve /llms.txt.
 * Let AI search assistants (OAI-SearchBot, ChatGPT-User, Claude-SearchBot, Claude-User, PerplexityBot, Perplexity-User) read your site when your robots.txt shuts every bot out. Your own Disallow lines are kept for them, and nothing is added when they can already read the site.
 * Tell Bing and other IndexNow engines when a page changes.
-* Count visitors who arrive from an AI assistant (only the assistant's name and page path are sent — no cookies, no IP, nothing about the visitor). On by default once the site is connected; turn it off under Settings → Agent Winnie.
-* Add Google Analytics 4 and the Meta Pixel you set up in Agent Winnie, and count phone taps, email taps and form sends (including HubSpot, Typeform and Calendly) as leads.
-* Show what your ads earn: leads and WooCommerce orders from ad clicks, so Agent Winnie can work out your return on ad spend.
+* Optional, off by default: count visitors who arrive from an AI assistant (only the assistant's name and the page path are sent, with no cookie).
+* Optional, off by default: add the Google Analytics 4 and Meta Pixel you set up in Agent Winnie, count phone taps, email taps and form sends (including HubSpot, Typeform and Calendly) as leads, and show what your ads earn from leads and WooCommerce orders.
+
+The two optional items send visitor data off your site, so each has its own checkbox under Settings → Agent Winnie and stays off until you tick it. See "Visitor data is opt-in" below.
 
 Every change can be undone from Agent Winnie. Pages are moved to the WordPress Trash, never permanently deleted.
 
 Requests from Agent Winnie are signed with your connection key; nothing else can use the plugin's API, and a signed change request is accepted only once.
 
-= Visitor counting and consent =
+= Visitor data is opt-in =
 
-Settings → Agent Winnie has one checkbox, "Count visits from AI assistants and ad clicks". It is ticked by default. While it is ticked and the site is connected:
+The plugin does not track visitors unless you turn it on. Settings → Agent Winnie has two checkboxes. Both are unticked when you install the plugin, connecting the site does not tick them, and Agent Winnie cannot tick them for you.
 
-* a visit that arrives from an AI assistant is counted (see "AI visitor count" below), and
-* if you set up lead tracking in Agent Winnie, the ad click a visitor arrived with is remembered in a first-party cookie (agent_winnie_clk, 90 days) and saved on a WooCommerce order placed in that browser.
+1. "Count visits from AI assistants". When ticked, a visit that arrives from an AI assistant is counted (see "AI visitor count" below).
+2. "Track leads and ad clicks". When ticked, the plugin loads the Google Analytics 4 and Meta Pixel IDs you set up in Agent Winnie, reports phone taps, email taps and form sends to Agent Winnie, remembers the ad click a visitor arrived with in a first-party cookie (agent_winnie_clk, 90 days), saves it on a WooCommerce order placed in that browser, and lets Agent Winnie read order totals from ad clicks.
 
-Untick it and neither happens. If the WP Consent API plugin is active, both also wait until the visitor has agreed to the "statistics" category. Browsers that send Global Privacy Control never get the cookie. Google Analytics and the Meta Pixel are only loaded when you set them up in Agent Winnie yourself; if your site needs consent before they load, use a consent tool that manages them.
+While a checkbox is unticked, nothing it covers runs: no script is added to your pages, no cookie is set and no request about a visitor is made. Everything else the plugin does works the same.
+
+If the WP Consent API plugin is active, everything above also waits until the visitor has agreed to the "statistics" category. Browsers that send Global Privacy Control never get the cookie or the Meta Pixel. If your site needs consent before Google Analytics or the Meta Pixel load, use a consent tool that manages them.
+
+The plugin does not track what you do in wp-admin.
 
 The interface is in English only for now.
 
 == External services ==
 
-This plugin connects to the Agent Winnie service at https://agentwinnie.ai, run by 9629033 Canada INC. It is needed for the plugin to work; nothing is sent until you click Connect (with a connect link from Agent Winnie, the Connect to Agent Winnie button, or a pasted connection key).
+This plugin connects to the Agent Winnie service at https://agentwinnie.ai, run by 9629033 Canada INC. It is needed for the plugin to work. Nothing is sent to Agent Winnie until you start connecting, in one of three ways: you open a connect link from Agent Winnie in your WordPress admin, you click the Connect to Agent Winnie button, or you paste a connection key and click Connect.
 
-* Connecting (https://agentwinnie.ai/api/connect/wp/hello): when you click Connect, the plugin sends your connection key (or the connect code from the link you opened: good for 10 minutes and for one use), your site address, your site's REST API address and the plugin version, so Agent Winnie can link the site to your account. With a connect code, Agent Winnie answers with your connection key and the plugin saves it. When you open a connect link, the plugin first sends the same details once to ask which Agent Winnie account the link belongs to, and shows you that account (part of its email address and the business name) before you click Connect. Nothing is connected by that first request. If Agent Winnie answers a pasted key with a newer key for the same site, the plugin saves the newer one.
+* Opening a connect link (https://agentwinnie.ai/api/connect/wp/hello): a connect link carries a connect code (good for 10 minutes and for one use). When you open one in your WordPress admin, the plugin sends that code, your site address, your site's REST API address and the plugin version once, to ask which Agent Winnie account the link belongs to. It shows you that account (part of its email address and the business name) and waits. This first request connects nothing and saves nothing.
+* Connecting (same address): when you then click Connect, or click Connect with a pasted key, the plugin sends the connect code or the key with the same three details, so Agent Winnie can link the site to your account. With a connect code, Agent Winnie answers with your connection key and the plugin saves it. If Agent Winnie answers a pasted key with a newer key for the same site, the plugin saves the newer one.
 * Resetting the key: if you reset the connection key in your Agent Winnie account, Agent Winnie's servers tell this plugin (in a request signed with the old key) to remove that key from your site. Settings → Agent Winnie then shows "Connect again". Nothing is sent from your site for this.
 * Connect to Agent Winnie button (https://agentwinnie.ai/api/connect/wp/start): your browser opens Agent Winnie with the address of this settings screen. If you are signed in to the Agent Winnie account for this website, Agent Winnie sends you straight back with a connect code. Nothing else about your site is sent.
 * Changes you approve: Agent Winnie's servers call this plugin's own REST API on your site (signed with your connection key) to publish, update or undo pages, structured data, llms.txt, robots.txt rules, titles and meta descriptions. The plugin does not send your content anywhere else.
-* AI visitor count (https://agentwinnie.ai/api/connect/visit): on by default once the site is connected (see "Visitor counting and consent"). When a visitor arrives from an AI assistant (ChatGPT, Perplexity, Claude, Gemini or Copilot), their browser sends Agent Winnie your site's ID, the assistant's name and the page path, once per browser session. No cookies are set and no other information about the visitor is included in the request.
-* Lead events (https://agentwinnie.ai/api/tag/event): only when you set up tracking in Agent Winnie. When a visitor taps your phone number or email link, or sends a form, their browser tells Agent Winnie the kind of lead (phone, email or form), an event ID and the page address (without the query string). Agent Winnie keeps only a count per day, plus, for a lead that came from an ad, the click details below. If you added a Meta Conversions API token in Agent Winnie, the same event, the visitor's IP address and browser user agent are passed on to Meta (https://www.facebook.com/privacy/policy) and not stored. If the visitor arrived from an ad, the event also carries the ad's click ID (Google's gclid, gbraid or wbraid, Meta's fbclid or _fbc cookie) and the link's utm_source, utm_medium and utm_campaign, remembered for 90 days in a first-party cookie (agent_winnie_clk), so you can mark that lead as won and see what your ads earn. Visitors whose browser sends Global Privacy Control are counted but never sent to Meta, and no click ID or cookie is kept for them.
-* WooCommerce orders (only when Agent Winnie asks, signed with your connection key): the plugin answers with your paid orders' totals (minus refunds), currency, date and the ad click ID / UTM the order came from (saved on the order at checkout from the agent_winnie_clk cookie, or WooCommerce's own order attribution). Orders without an ad click are sent only as a count and a sum. No names, emails, addresses or products are sent.
+* AI visitor count (https://agentwinnie.ai/api/connect/visit): only when you have ticked "Count visits from AI assistants" (off by default, see "Visitor data is opt-in"). When a visitor arrives from an AI assistant (ChatGPT, Perplexity, Claude, Gemini or Copilot), their browser sends Agent Winnie your site's ID, the assistant's name and the page path, once per browser session. No cookies are set and no other information about the visitor is included in the request.
+* Lead events (https://agentwinnie.ai/api/tag/event): only when you have ticked "Track leads and ad clicks" (off by default) and set up tracking in Agent Winnie. When a visitor taps your phone number or email link, or sends a form, their browser tells Agent Winnie the kind of lead (phone, email or form), an event ID and the page address (without the query string). Agent Winnie keeps only a count per day, plus, for a lead that came from an ad, the click details below. If you added a Meta Conversions API token in Agent Winnie, the same event, the visitor's IP address and browser user agent are passed on to Meta (https://www.facebook.com/privacy/policy) and not stored. If the visitor arrived from an ad, the event also carries the ad's click ID (Google's gclid, gbraid or wbraid, Meta's fbclid or _fbc cookie) and the link's utm_source, utm_medium and utm_campaign, remembered for 90 days in a first-party cookie (agent_winnie_clk), so you can mark that lead as won and see what your ads earn. Visitors whose browser sends Global Privacy Control are counted but never sent to Meta, and no click ID or cookie is kept for them.
+* WooCommerce orders (only when you have ticked "Track leads and ad clicks", and only when Agent Winnie asks, signed with your connection key): the plugin answers with your paid orders' totals (minus refunds), currency, date and the ad click ID / UTM the order came from (saved on the order at checkout from the agent_winnie_clk cookie, or WooCommerce's own order attribution). Orders without an ad click are sent only as a count and a sum. No names, emails, addresses or products are sent.
 
 Agent Winnie terms of service: https://agentwinnie.ai/terms
 Agent Winnie privacy policy: https://agentwinnie.ai/privacy
 
 = Google Analytics (Google tag, gtag.js) =
 
-Only when you add a Google Analytics 4 measurement ID in Agent Winnie. The plugin then loads Google's tag from https://www.googletagmanager.com/gtag/js on every public page. Each visitor's browser sends Google the usual Analytics data: the page address and title, the referrer, the browser, device and screen details, the visitor's IP address, and Google's own cookies and identifiers. Phone taps, email taps and form sends are sent to Google as a "generate_lead" event with the kind of lead. The service is provided by Google.
+Only when you have ticked "Track leads and ad clicks" (off by default) and added a Google Analytics 4 measurement ID in Agent Winnie. The plugin then loads Google's tag from https://www.googletagmanager.com/gtag/js on every public page, never in wp-admin. Each visitor's browser sends Google the usual Analytics data: the page address and title, the referrer, the browser, device and screen details, the visitor's IP address, and Google's own cookies and identifiers. Phone taps, email taps and form sends are sent to Google as a "generate_lead" event with the kind of lead. The service is provided by Google.
 
 Google terms of service: https://policies.google.com/terms
 Google Analytics terms of service: https://marketingplatform.google.com/about/analytics/terms/us/
@@ -66,7 +72,7 @@ Google privacy policy: https://policies.google.com/privacy
 
 = Meta Pixel =
 
-Only when you add a Meta Pixel ID in Agent Winnie. The plugin then loads Meta's script from https://connect.facebook.net/en_US/fbevents.js on every public page, except for visitors whose browser sends Global Privacy Control. Each visitor's browser sends Meta a PageView event, and a Lead or Contact event when they tap your phone number or email link or send a form, together with the page address, the referrer, the browser details, the visitor's IP address and Meta's own cookies (_fbp, _fbc). The service is provided by Meta Platforms.
+Only when you have ticked "Track leads and ad clicks" (off by default) and added a Meta Pixel ID in Agent Winnie. The plugin then loads Meta's script from https://connect.facebook.net/en_US/fbevents.js on every public page (never in wp-admin), except for visitors whose browser sends Global Privacy Control. Each visitor's browser sends Meta a PageView event, and a Lead or Contact event when they tap your phone number or email link or send a form, together with the page address, the referrer, the browser details, the visitor's IP address and Meta's own cookies (_fbp, _fbc). The service is provided by Meta Platforms.
 
 Meta terms of service: https://www.facebook.com/legal/terms
 Meta Business Tools terms: https://www.facebook.com/legal/terms/businesstools
@@ -84,8 +90,14 @@ Microsoft privacy statement: https://www.microsoft.com/privacy/privacystatement
 
 1. Plugins → Add New → Upload Plugin, choose the zip, then Activate.
 2. The Agent Winnie screen opens. Click Connect to Agent Winnie, or open it from Agent Winnie with Connect my site. You can also paste the connection key from your Agent Winnie agent under Settings → Agent Winnie.
+3. Optional: on the same screen, tick "Count visits from AI assistants" and "Track leads and ad clicks" if you want them. Both are off until you do.
 
 == Changelog ==
+
+= 1.9.0 =
+* Visitor data is now opt-in. "Count visits from AI assistants" and "Track leads and ad clicks" are two separate checkboxes under Settings → Agent Winnie, both off until you tick them. Sites that had counting on must tick it again.
+* Google Analytics 4, the Meta Pixel, lead events, the ad-click cookie and WooCommerce order figures all wait for the "Track leads and ad clicks" checkbox.
+* Readme: says exactly what is sent when a connect link is opened and when Connect is clicked.
 
 = 1.8.2 =
 * The plugin now connects to Agent Winnie at agentwinnie.ai.
@@ -101,7 +113,7 @@ Microsoft privacy statement: https://www.microsoft.com/privacy/privacystatement
 * Security: a connect link now shows which Agent Winnie account it belongs to before you click Connect, and warns you to continue only if you started it from your own account.
 * Security: connect links last 10 minutes and work once. A signed change request from Agent Winnie is accepted only once.
 * Security: structured data is printed so a value can never break out of its script block; stored JSON keeps its backslashes and quotes.
-* New: "Count visits from AI assistants and ad clicks" checkbox under Settings → Agent Winnie (on by default). Follows the WP Consent API when that plugin is active.
+* New: "Count visits from AI assistants and ad clicks" checkbox under Settings → Agent Winnie (opt-in and split in two since 1.9.0). Follows the WP Consent API when that plugin is active.
 * Pages and posts Agent Winnie publishes are now authored by the site's first administrator instead of nobody.
 * robots.txt: no more blanket "Allow: /" for AI assistants. Your own Disallow lines stay in force, and rules are added only when your robots.txt blocks every bot.
 * Scripts and admin styles are registered and enqueued the WordPress way instead of printed inline.
@@ -123,6 +135,9 @@ Microsoft privacy statement: https://www.microsoft.com/privacy/privacystatement
 * Lead tracking: Google Analytics 4, the Meta Pixel, and phone, email and form leads, set up from Agent Winnie.
 
 == Upgrade Notice ==
+
+= 1.9.0 =
+Visitor counting and lead tracking are now off until you tick them under Settings → Agent Winnie.
 
 = 1.8.2 =
 Agent Winnie moved to agentwinnie.ai.
