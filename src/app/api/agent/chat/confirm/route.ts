@@ -16,6 +16,10 @@ import { agent, type Block, type Chip, type Message } from "@/lib/agent/types"
 import { readConfirmToken } from "@/lib/chat/confirm"
 import { saveMemory, saveTurn } from "@/lib/chat/memory"
 import { logChat } from "@/lib/chat/deps"
+import { BLANKS_ASK, EDIT, blanksChip } from "@/lib/chat/exec"
+import { calendarTz, whenLabel } from "@/lib/calendar/tz"
+import { getAgentSettings } from "@/lib/agent/settings"
+import { getDraft } from "@/lib/draft-versions"
 
 // The tap on a chat confirm chip ("Post it now?", "Schedule it for Thursday?", "Remember this?").
 // The signed token names ONE action for this brand and this person (lib/chat/confirm.ts, 30 min).
@@ -67,8 +71,14 @@ export async function POST(req: Request) {
         return done([{ kind: "text", text: b.message ?? "Sent on." }], `${b.review === "approved" ? "Approved for a publisher" : "Sent for review"}: ${NOUN[a.kind]}`)
       }
     }
-    const r = await approveItem(user, a.kind, a.id, { at: a.at ?? null })
+    const r = await approveItem(user, a.kind, a.id, { at: a.at ?? null, trim: a.trim })
     if (!r.ok) {
+      // The draft has [blanks] the button didn't know about (it changed since): ask, never a dead end.
+      if (a.kind === "site" && !a.trim) {
+        const d = await getDraft(user.id, a.id)
+        const chip = d && d.status !== "published" ? blanksChip(user.id, actor.clerkId, { id: a.id, title: d.title, text: d.markdown }, { at: a.at, whenLabel: a.at ? whenLabel(a.at, calendarTz(user, (await getAgentSettings(user.id)).calendar).tz) : null }) : null
+        if (chip) return done([{ kind: "text", text: BLANKS_ASK }, { kind: "chips", items: [chip, EDIT.site] }], "Asked to confirm: website post without its blanks", false)
+      }
       await logChat(user.id, "confirm:approve", false, `Not approved: ${r.error.slice(0, 140)}`, a)
       if (r.banned) return NextResponse.json({ error: r.error, banned: r.banned, confirmBanned: true }, { status: 409 })
       return NextResponse.json({ error: r.error, ...(r.quota ? { quota: true, buy: true } : {}) }, { status: r.status })
