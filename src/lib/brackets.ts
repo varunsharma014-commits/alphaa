@@ -59,3 +59,14 @@ export function postWithoutPlaceholders<T extends { title: string; excerpt: stri
   if (!hasPlaceholders(`${p.title}\n${p.excerpt}\n${p.markdown}`)) return p
   return { ...p, title: withoutPlaceholderWords(p.title), excerpt: withoutPlaceholderWords(p.excerpt), markdown: withoutPlaceholders(p.markdown) }
 }
+
+/**
+ * The post as it would go out with every sentence that needs a [placeholder] taken out, or null when
+ * there is nothing to take out or too little would be left to publish. Pure.
+ */
+export function publishableWithoutBlanks(p: { title: string; markdown: string }): { title: string; markdown: string } | null {
+  if (!hasPlaceholders(`${p.title}\n${p.markdown}`)) return null
+  const title = withoutPlaceholderWords(p.title)
+  const markdown = withoutPlaceholders(p.markdown)
+  return title && markdown.length > 200 && !hasPlaceholders(`${title}\n${markdown}`) ? { title, markdown } : null
+}

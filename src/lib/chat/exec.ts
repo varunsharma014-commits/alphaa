@@ -11,6 +11,7 @@ import type { Block, Chip } from "@/lib/agent/types"
 import type { Role } from "@/lib/team/permissions"
 import { goLiveMode } from "@/lib/team/permissions"
 import { zonedToUtc, whenLabel } from "@/lib/calendar/tz"
+import { hasPlaceholders, publishableWithoutBlanks } from "@/lib/brackets"
 import { makeConfirmToken, type ConfirmAction } from "./confirm"
 import { PAGES, addedNumbers, gate, isToolName, parseInput, type ItemKind, type NumberTopic, type PlanFlags, type ToolInput, type ToolName } from "./tools"
 
@@ -87,7 +88,17 @@ function confirmChip(ctx: ChatCtx, action: ConfirmAction, label: string): Chip |
   return token ? { label, action: { type: "chat-confirm", token }, primary: true } : null
 }
 
-const EDIT: Record<GoKind, Chip> = {
+export const BLANKS_ASK = "A few details here are facts only you know, so I left them in [brackets]. I can publish it without those lines, or you can fill them in first."
+const BLANKS_FILL = "This draft needs facts only you know. They’re in [brackets]. Fill them in and it’s ready to publish."
+
+/** "Publish without those lines?" for a website post with [blanks]; null when too little would be left. */
+export function blanksChip(userId: string, person: string, it: { id: string; title: string; text: string }, o: { at?: string | null; whenLabel?: string | null } = {}): Chip | null {
+  if (!publishableWithoutBlanks({ title: it.title, markdown: it.text })) return null
+  const token = makeConfirmToken(userId, person, { do: "approve", kind: "site", id: it.id, trim: true, ...(o.at ? { at: o.at } : {}) })
+  return token ? { label: o.at && o.whenLabel ? `Schedule it for ${o.whenLabel} without those lines?` : "Publish without those lines?", action: { type: "chat-confirm", token }, primary: true } : null
+}
+
+export const EDIT: Record<GoKind, Chip> = {
   social: { label: "Edit it in Social Studio", action: { type: "link", href: "/dashboard/social" } },
   gbp: { label: "Edit it", action: { type: "link", href: "/dashboard/posts" } },
   site: { label: "Open the editor", action: { type: "thread", topic: "content" } },
@@ -97,11 +108,16 @@ const EDIT: Record<GoKind, Chip> = {
 
 /** A draft as the owner sees it: the existing doc card, then Approve (a confirm chip) and Edit. */
 function draftCard(ctx: ChatCtx, it: { kind: GoKind; id: string; title: string; text: string; image?: string | null }, o: { at?: string | null; whenLabel?: string | null } = {}): Block[] {
-  const chip = confirmChip(ctx, { do: "approve", kind: it.kind, id: it.id, ...(o.at ? { at: o.at } : {}) }, confirmLabel(it.kind, ctx.role, o.whenLabel ?? null))
+  // A website post with [blanks] can't go out as it is (lib/approvals.ts refuses it), so never offer
+  // a plain "Publish it now?" for it: offer to publish without those lines, or open the editor.
+  const blanks = it.kind === "site" && goLiveMode(ctx.role) === "publish" && hasPlaceholders(`${it.title}\n${it.text}`)
+  const chip = blanks
+    ? blanksChip(ctx.userId, ctx.person, it, { at: o.at, whenLabel: o.whenLabel })
+    : confirmChip(ctx, { do: "approve", kind: it.kind, id: it.id, ...(o.at ? { at: o.at } : {}) }, confirmLabel(it.kind, ctx.role, o.whenLabel ?? null))
   const doc: Block = it.kind === "site"
     ? { kind: "doc", title: it.title, meta: "draft · not published", text: it.text, markdown: true, clamp: true, draftId: it.id, image: it.image ?? undefined }
     : { kind: "doc", title: it.kind === "social" ? "Social post" : it.kind === "gbp" ? "Google post" : it.kind === "review" ? "Your reply · Google" : it.title, meta: it.kind === "email" ? "draft · I never send it, your email platform does" : "draft · not posted", text: it.text, image: it.image ?? undefined, ...(it.kind === "social" ? { square: true } : {}) }
-  return [doc, { kind: "chips", items: [...(chip ? [chip] : []), EDIT[it.kind]] }]
+  return [doc, ...(blanks ? [{ kind: "text", text: chip ? BLANKS_ASK : BLANKS_FILL } as Block] : []), { kind: "chips", items: [...(chip ? [chip] : []), EDIT[it.kind]] }]
 }
 
 async function run<T extends ToolName>(ctx: ChatCtx, deps: Deps, name: T, input: ToolInput<T>): Promise<ToolOut & { summary: string }> {

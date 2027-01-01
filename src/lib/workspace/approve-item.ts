@@ -16,6 +16,7 @@ import { holdSitePost } from "@/lib/workspace/site-posts"
 import { getAgentSettings } from "@/lib/agent/settings"
 import { holdForConnection, type Need } from "@/lib/needs"
 import { WEEK_RUN, type WeekRun } from "@/lib/agent/week"
+import { publishableWithoutBlanks } from "@/lib/brackets"
 import { planTargets } from "./plan-targets"
 
 export type GoKind = "social" | "gbp" | "site" | "review" | "email"
@@ -50,7 +51,7 @@ async function approveEmail(user: User, id: string, o: { canConnect?: boolean })
  * Approve one finished item. `at` (ISO) = the owner picked a time (calendar rules apply, the tap
  * is their OK); none = the usual path of the "Schedule" / "Approve" button.
  */
-export async function approveItem(user: User, kind: GoKind, id: string, o: { at?: string | null; canConnect?: boolean } = {}): Promise<GoResult> {
+export async function approveItem(user: User, kind: GoKind, id: string, o: { at?: string | null; canConnect?: boolean; trim?: boolean } = {}): Promise<GoResult> {
   const hold = async (wk: GoKind): Promise<GoResult> => {
     const held = await holdForConnection(user, wk, id, o.canConnect === undefined ? {} : { canConnect: o.canConnect })
     return { ok: true, waiting: true, need: held.need, said: held.need?.held ?? "Approved. It goes out as soon as its connection is made." }
@@ -63,6 +64,18 @@ export async function approveItem(user: User, kind: GoKind, id: string, o: { at?
     return { ok: false, error: r.error, status: r.quota ? 429 : 409, banned: r.banned, quota: r.quota }
   }
   if ((kind === "social" || kind === "gbp") && !hasMarketing(user)) return { ok: false, error: kind === "social" ? "Social media comes with a paid plan." : "Google posts come with the Pro plan.", status: 403 }
+  // "Publish without those lines": save the post without its [blanks] first (the original stays in its
+  // history), so the saved draft is exactly what goes out.
+  if (kind === "site" && o.trim) {
+    const { getDraft, saveDraftText } = await import("@/lib/draft-versions")
+    const d = await getDraft(user.id, id)
+    if (!d) return { ok: false, error: "That post isn’t here any more.", status: 404 }
+    const t = d.status === "published" ? null : publishableWithoutBlanks({ title: d.title, markdown: d.markdown })
+    if (t) {
+      const saved = await saveDraftText(user.id, id, { ...t, by: "owner" })
+      if (!saved.ok) return { ok: false, error: saved.error, status: saved.status }
+    }
+  }
   if (o.at) {
     const r = await moveItem(user, kind, id, o.at, true)
     if (r.ok) return { ok: true, said: `Done. It’s set for ${whenText(r.at)}.`, at: r.at }

@@ -12,7 +12,7 @@ export const CONFIRM_TTL_MS = 30 * 60_000
 
 export type ConfirmAction =
   /** Approve one finished item (optionally at a time the owner picked). */
-  | { do: "approve"; kind: "social" | "gbp" | "site" | "review" | "email"; id: string; at?: string | null }
+  | { do: "approve"; kind: "social" | "gbp" | "site" | "review" | "email"; id: string; at?: string | null; /** Website post: take out the sentences with [blanks] first. The chip says so. */ trim?: true }
   /** Move an item Autopilot scheduled to an earlier time (the calendar asks for an explicit OK). */
   | { do: "move"; kind: "social" | "gbp" | "site"; id: string; at: string }
   /** Save a business fact or a standing preference the owner stated. */
@@ -39,7 +39,7 @@ function validAction(a: unknown): a is ConfirmAction {
   if (!a || typeof a !== "object") return false
   const x = a as Record<string, unknown>
   const idOk = typeof x.id === "string" && /^[A-Za-z0-9_-]{5,64}$/.test(x.id)
-  if (x.do === "approve") return idOk && KINDS.includes(x.kind as string) && (x.at == null || (typeof x.at === "string" && !Number.isNaN(Date.parse(x.at))))
+  if (x.do === "approve") return idOk && KINDS.includes(x.kind as string) && (x.at == null || (typeof x.at === "string" && !Number.isNaN(Date.parse(x.at)))) && (x.trim === undefined || (x.trim === true && x.kind === "site"))
   if (x.do === "move") return idOk && ["social", "gbp", "site"].includes(x.kind as string) && typeof x.at === "string" && !Number.isNaN(Date.parse(x.at))
   if (x.do === "remember") return (x.kind === "fact" || x.kind === "preference") && typeof x.text === "string" && x.text.length >= 4 && x.text.length <= 300 && (x.replaces == null || typeof x.replaces === "string")
   return false

@@ -29,6 +29,8 @@ export function plainAnswer(raw: string | null | undefined): string {
     .replace(/^[ \t]{0,3}>[ \t]?/gm, "")
     .replace(/(\*\*|__)(.+?)\1/g, "$2")
     .replace(/(^|[^\w*])\*(?!\s)([^*\n]+?)\*(?!\w)/g, "$1$2")
+    // _italics_ (never snake_case, or an underscore inside a web address).
+    .replace(/(^|[\s(“"'])_(?![\s_])([^_\n]+?)_(?=$|[\s.,;:!?)”"'])/gm, "$1$2")
     .replace(/`([^`\n]+)`/g, "$1")
     .replace(/^[ \t]*[-*+][ \t]+/gm, "• ")
     // Tables: drop the |---| rule, a row reads "cell · cell".
