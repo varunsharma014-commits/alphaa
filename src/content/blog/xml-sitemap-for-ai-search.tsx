@@ -317,7 +317,7 @@ export function Body() {
         structured data or an llms.txt file.
       </p>
       <p>
-        Approved changes publish to WordPress, Shopify or Webflow through{" "}
+        Approved changes publish to WordPress (Shopify and Webflow are coming soon) through{" "}
         <Link href="/integrations">Agent Winnie&apos;s integrations</Link>, with a free plan to start (<Link href="/pricing">see current pricing</Link>). Agent Winnie cannot make an assistant
         cite you, but it shows where your public information is missing, stale or blocked. Start with the{" "}
         <Link href="/start">free 60-second AI check</Link>.

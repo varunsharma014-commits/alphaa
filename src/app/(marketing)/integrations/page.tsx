@@ -10,7 +10,7 @@ export const metadata = pageMeta({
   title: "Integrations: Agent Winnie for WordPress, Shopify, Webflow and Wix",
   absolute: true,
   description:
-    "Agent Winnie publishes the blog posts and website fixes you approve straight to your website: WordPress (free plugin), Shopify and Webflow (one-click apps). Wix is coming soon. Any other site: Agent Winnie emails your web person the exact change.",
+    "Agent Winnie publishes the blog posts and website fixes you approve straight to your website: WordPress today (free plugin). Shopify, Webflow and Wix are coming soon. Any other site: Agent Winnie emails your web person the exact change.",
   path: "/integrations",
 })
 

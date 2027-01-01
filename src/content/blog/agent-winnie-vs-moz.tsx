@@ -73,8 +73,7 @@ export function Body() {
         Agent Winnie starts from one business&apos;s point of view. Each week it asks the four assistants the questions your
         customers ask, runs a 23-point check of what they can read on your site, and writes the changes most likely to
         help: FAQ answers, structured data, an llms.txt file, service pages, Google Business Profile posts and review
-        replies. Nothing goes live until the owner approves it. Approved changes publish to WordPress, Shopify or
-        Webflow through <Link href="/integrations">its integrations</Link>, or go to your web person as a written change.
+        replies. Nothing goes live until the owner approves it. Approved changes publish to WordPress (Shopify and Webflow are coming soon) through <Link href="/integrations">its integrations</Link>, or go to your web person as a written change.
       </p>
 
       <h2>How do Agent Winnie and Moz Pro compare side by side?</h2>
@@ -125,7 +124,7 @@ export function Body() {
             <tr>
               <td>Publishing</td>
               <td>You or your team make the changes</td>
-              <td>Publishes approved changes to WordPress, Shopify or Webflow</td>
+              <td>Publishes approved changes to WordPress (Shopify and Webflow are coming soon)</td>
             </tr>
             <tr>
               <td>Local listings</td>
@@ -326,7 +325,7 @@ export function Body() {
       <h3>Can Moz Pro publish changes to my website?</h3>
       <p>
         Moz&apos;s pages describe dashboards, data and content briefs, not publishing changes to your site. Agent Winnie
-        publishes approved changes to WordPress, Shopify or Webflow, or sends them to your web person.
+        publishes approved changes to WordPress (Shopify and Webflow are coming soon), or sends them to your web person.
       </p>
 
       <h3>Can I use Moz and Agent Winnie together?</h3>

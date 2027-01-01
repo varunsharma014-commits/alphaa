@@ -117,7 +117,7 @@ export const SERVICES: Service[] = [
     ],
     how: [
       { t: "I ask the AIs about you", p: "Every week I ask ChatGPT, Gemini, Claude and Perplexity the questions your customers ask, and see who they name." },
-      { t: "I fix what keeps you out", p: "The business facts AI can’t read, the pages it quotes, the settings that turn its crawlers away. On WordPress, Webflow, Shopify or Wix." },
+      { t: "I fix what keeps you out", p: "The business facts AI can’t read, the pages it quotes, the settings that turn its crawlers away. On WordPress I publish the fixes you approve; on any other site I send your web person the exact change." },
       { t: "I keep Google busy", p: "On Pro, fresh Google posts and replies to your reviews, so Google and AI see a business that’s open and active." },
     ],
     gets: [
@@ -134,7 +134,7 @@ export const SERVICES: Service[] = [
       { q: "How do I get my business recommended by ChatGPT?", a: "AI assistants recommend businesses they can read clearly and see confirmed in many places. Agent Winnie checks what the four main AIs say about you every week, adds the business facts and pages they need to your website, and on Pro keeps your Google listing and reviews active." },
       { q: "How long does it take?", a: "Changes to your Google listing can show up within days. AI answers usually take longer, often weeks. Nobody can honestly guarantee a ranking, which is why Agent Winnie offers this instead: if AI names you in fewer than 1 in 10 answers after 90 days, your next month is free." },
       { q: "How much does SEO cost for a small business?", a: "Local SEO retainers usually run $500 to $3,000 a month, according to 2026 pricing guides and agency surveys. Agent Winnie starts at $29 a month, month to month, and covers AI answers as well as Google." },
-      { q: "Do I need to change my website?", a: "Agent Winnie makes the changes for you if your site runs on WordPress, Webflow, Shopify or Wix. Otherwise it writes exactly what to change and emails it to your web person." },
+      { q: "Do I need to change my website?", a: "Agent Winnie makes the changes for you if your site runs on WordPress. Otherwise it writes exactly what to change and emails it to your web person. Shopify, Webflow and Wix connections are coming soon." },
     ],
     feature: {
       title: "Get recommended by ChatGPT, not your competitor.",
@@ -229,13 +229,13 @@ export const SERVICES: Service[] = [
     how: [
       { t: "I find the questions", p: "From your Google search data, the questions customers ask AI about businesses like yours, and the topics your competitors cover that you don’t." },
       { t: "I write the answer", p: "Answer first, in your voice, with a short FAQ AI can quote. Anything only you know is marked so nothing is made up." },
-      { t: "I publish it", p: "To WordPress, Webflow or Shopify, with a featured image. Approve with one tap, or on Pro let me publish finished posts on my own. On Wix, I send your web person the post for now." },
+      { t: "I publish it", p: "To WordPress, with a featured image. Approve with one tap, or on Pro let me publish finished posts on my own. On Shopify, Webflow or Wix, I send your web person the post for now." },
     ],
     gets: [
       "New blog posts every month (2 on Starter, 4 on Pro), picked from real customer questions",
       "Written answer-first, so Google and AI can quote them",
       "In your voice and your language",
-      "Published to WordPress, Webflow or Shopify (Wix by email for now)",
+      "Published to WordPress (Shopify, Webflow and Wix by email for now)",
       "See which posts bring visitors",
     ],
     savings: { them: "$250–$400", themWhat: "per 1,500-word post is the most common freelance rate, so four posts a month is $1,000 or more", us: "$29", usWhat: "a month for Starter with 4 posts a month, or $79 for Pro with 8 and social media too", sources: [{ label: "Peak Freelance, survey of 213 freelance writers", url: "https://peakfreelance.com/blog/freelance-writing-rates/" }] },
@@ -244,12 +244,12 @@ export const SERVICES: Service[] = [
       { q: "Can AI write blog posts that rank?", a: "Posts rank when they answer a real question clearly. Agent Winnie picks topics from what your customers actually search for and ask AI, answers the question in the first lines, and adds a short FAQ, which is the format Google and AI assistants quote." },
       { q: "Will it make things up about my business?", a: "No. Agent Winnie writes from your website and the facts you give it. Anything only you know, like prices or hours, is marked in [brackets] for you to fill in, and posts with brackets are never published automatically." },
       { q: "How much does blog writing cost?", a: "Freelance writers most often charge $250 to $400 for a 1,500-word post, according to a survey of 213 writers. Agent Winnie includes blog posts from $29 a month." },
-      { q: "Does it publish to my website?", a: "Yes, if your site runs on WordPress, Webflow or Shopify. You approve each post with one tap, or let Agent Winnie publish finished posts on its own on Pro. On Wix, Agent Winnie emails your web person each post until its Wix app launches." },
+      { q: "Does it publish to my website?", a: "Yes, if your site runs on WordPress. You approve each post with one tap, or let Agent Winnie publish finished posts on its own on Pro. On Shopify, Webflow or Wix, Agent Winnie emails your web person each post until those apps launch." },
     ],
     feature: {
       title: "Be the answer when customers search.",
       body: "Your customers are asking Google and ChatGPT questions right now. I find the ones you’re missing and publish the answer on your website, so the next person who asks finds you, not a competitor.",
-      points: ["Topics picked from what your customers actually search", "Written to be quoted by AI assistants", "Published to WordPress, Webflow or Shopify"],
+      points: ["Topics picked from what your customers actually search", "Written to be quoted by AI assistants", "Published to WordPress, or sent to your web person"],
       label: "Blog · new post",
       scenes: [
         <Fragment key={k(1)}><div className="row"><i />Found a question you’re losing: “emergency dentist open weekends”</div><div className="row"><i />Seen 420 times. You’re on page two.</div></Fragment>,

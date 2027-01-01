@@ -74,8 +74,7 @@ export function Body() {
         Agent Winnie starts from one business&apos;s point of view. Each week it asks the four assistants the questions your
         customers ask, runs a 23-point check of what they can read on your site, and writes the changes most likely to
         help: FAQ answers, structured data, an llms.txt file, service pages, Google Business Profile posts and review
-        replies. Nothing goes live until the owner approves it. Approved changes publish to WordPress, Shopify or
-        Webflow through <Link href="/integrations">its integrations</Link>, or go to your web person as a written change.
+        replies. Nothing goes live until the owner approves it. Approved changes publish to WordPress (Shopify and Webflow are coming soon) through <Link href="/integrations">its integrations</Link>, or go to your web person as a written change.
       </p>
 
       <h2>How do Agent Winnie and Gauge compare side by side?</h2>
@@ -127,7 +126,7 @@ export function Body() {
             <tr>
               <td>Publishing</td>
               <td>Webflow, Framer, Sanity, GitHub</td>
-              <td>WordPress, Shopify, Webflow</td>
+              <td>WordPress (Shopify and Webflow are coming soon)</td>
             </tr>
             <tr>
               <td>Crawler and agent data</td>
@@ -226,7 +225,7 @@ export function Body() {
         says sites that opt out of OAI-SearchBot will not be shown in ChatGPT search answers, so a blocked crawler can
         undo any amount of content. Our guide to{" "}
         <Link href="/blog/cloudflare-blocking-ai-crawlers">Cloudflare blocking AI crawlers</Link> shows how to check.
-        Agent Winnie also publishes to WordPress and Shopify, which Gauge&apos;s homepage does not list.
+        Agent Winnie publishes to WordPress, which Gauge&apos;s homepage does not list.
       </p>
 
       <h2>Who should choose Gauge, and who should choose Agent Winnie?</h2>
@@ -247,7 +246,7 @@ export function Body() {
           <strong>Gauge fits</strong> agencies tracking many prompts and competitors across clients.
         </li>
         <li>
-          <strong>Agent Winnie fits</strong> a local business, practice or shop on WordPress, Shopify or Webflow that wants
+          <strong>Agent Winnie fits</strong> a local business, practice or shop on WordPress (Shopify and Webflow are coming soon) that wants
           fixes in plain English and shown before they go live.
         </li>
         <li>

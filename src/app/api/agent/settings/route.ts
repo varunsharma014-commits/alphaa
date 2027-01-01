@@ -36,7 +36,7 @@ export async function GET() {
     wpConnected: !!s.wp,
     siteConnected: !!s.wp || !!s.site,
     platform: s.wp ? "wordpress" : s.site?.platform ?? null,
-    available: await platformAvailabilityLive(),
+    available: await platformAvailabilityLive(user.email),
     autoPublishPosts: !!s.autoPublishPosts,
     canAutoPublish: /pro|full|growth/i.test(user.plan),
     reviewLink: s.reviewLink ?? null,

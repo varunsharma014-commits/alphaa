@@ -234,7 +234,7 @@ export function Body() {
             <tr>
               <td>Publishing</td>
               <td>WordPress and Google Docs integrations from Standard</td>
-              <td>WordPress, Shopify and Webflow, with Undo, or emailed to your web person</td>
+              <td>WordPress (Shopify and Webflow are coming soon), with Undo, or emailed to your web person</td>
             </tr>
             <tr>
               <td>Reviews and Google Business Profile</td>
@@ -270,7 +270,7 @@ export function Body() {
       </p>
       <ul>
         <li>You are one business, or a handful of locations, and want Claude checked alongside ChatGPT, Gemini and Perplexity.</li>
-        <li>You want changes published to WordPress, Shopify or Webflow after you approve them, each with an undo.</li>
+        <li>You want changes published to WordPress (Shopify and Webflow are coming soon) after you approve them, each with an undo.</li>
         <li>Google reviews, your Business Profile and directory listings matter to how customers choose you.</li>
         <li>You prefer month-to-month billing to paying a year upfront.</li>
         <li>You want a plain-English note each week on what changed and why.</li>

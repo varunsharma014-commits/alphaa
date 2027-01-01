@@ -274,10 +274,10 @@ export function Body() {
       </p>
       <p>
         Agent Winnie automates that loop for Webflow sites. It asks ChatGPT, Gemini, Claude and Perplexity your customers&apos;
-        questions weekly, drafts the fixes, and, once you approve, publishes posts to your Webflow CMS collection and
-        updates page titles and descriptions through the{" "}
-        <Link href="/integrations/webflow">Agent Winnie app for Webflow</Link>. With the permissions it asks for, it
-        cannot add site-wide custom code, so it sends your web person the exact schema and llms.txt to paste in. Plans are on the <Link href="/pricing">pricing page</Link>, with a free plan to start, and no tool can promise an assistant will recommend you.
+        questions weekly, drafts the fixes, and, once you approve, emails your web person the exact change and where it goes in Webflow, including the schema and
+        llms.txt to paste in. An{" "}
+        <Link href="/integrations/webflow">Agent Winnie app for Webflow</Link> that publishes posts to your CMS for you is
+        coming soon. Plans are on the <Link href="/pricing">pricing page</Link>, with a free plan to start, and no tool can promise an assistant will recommend you.
       </p>
 
       <h2>What else do Webflow owners ask about AI search?</h2>

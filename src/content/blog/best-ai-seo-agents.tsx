@@ -114,7 +114,7 @@ export function Body() {
               <td>Agent Winnie</td>
               <td>Month to month</td>
               <td>ChatGPT, Gemini, Claude, Perplexity (weekly)</td>
-              <td>Drafts fixes; publishes to WordPress, Shopify or Webflow after owner approval</td>
+              <td>Drafts fixes; publishes to WordPress (Shopify and Webflow are coming soon) after owner approval</td>
               <td>Owners with no marketer</td>
             </tr>
             <tr>
@@ -165,7 +165,7 @@ export function Body() {
       </p>
       <p>
         Plans are a Free plan and three paid plans, month to month, as listed on the{" "}
-        <Link href="/pricing">pricing page</Link>. It publishes to WordPress, Shopify and Webflow through the{" "}
+        <Link href="/pricing">pricing page</Link>. It publishes to WordPress (Shopify and Webflow are coming soon) through the{" "}
         <Link href="/integrations">integrations</Link>. There is no free trial; instead there is a free 60-second
         check. The limits are real: it checks weekly rather than daily, it covers four AI engines rather than nine,
         and it is not built to manage dozens of client sites from one dashboard. Like every tool here, it improves

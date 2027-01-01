@@ -14,5 +14,5 @@ export async function GET() {
   const user = await currentUser()
   if (!user) return apiError("signed_out")
   const status = await connectionStatus(user.id)
-  return NextResponse.json({ ...status, available: await platformAvailabilityLive() })
+  return NextResponse.json({ ...status, available: await platformAvailabilityLive(user.email) })
 }

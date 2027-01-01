@@ -80,8 +80,8 @@ export function Body() {
       <p>
         Agent Winnie is an AI agent that asks ChatGPT, Gemini, Claude and Perplexity real customer questions about your
         business every week, records who they recommend, checks 23 things those engines read on your site, and
-        drafts the fixes. You approve each public change, and Agent Winnie publishes it through its WordPress plugin, its
-        Shopify and Webflow apps, or by emailing the exact change to your web person. Every change has an undo.
+        drafts the fixes. You approve each public change, and Agent Winnie publishes it through its WordPress plugin
+        (Shopify and Webflow are coming soon), or by emailing the exact change to your web person. Every change has an undo.
       </p>
       <p>
         The fixes are the ones that usually decide whether a smaller business gets named: service pages that answer
@@ -224,7 +224,7 @@ export function Body() {
             <tr>
               <td>Publishing</td>
               <td>WordPress integration on all plans</td>
-              <td>WordPress, Shopify and Webflow, with Undo, or emailed to your web person</td>
+              <td>WordPress (Shopify and Webflow are coming soon), with Undo, or emailed to your web person</td>
             </tr>
             <tr>
               <td>Site checks</td>
@@ -265,7 +265,7 @@ export function Body() {
       </p>
       <ul>
         <li>You are one business, or a handful of locations, and want Claude and Perplexity checked from the start.</li>
-        <li>You want changes published to WordPress, Shopify or Webflow after you approve them, each with an undo.</li>
+        <li>You want changes published to WordPress (Shopify and Webflow are coming soon) after you approve them, each with an undo.</li>
         <li>Google reviews, your Business Profile and directory listings matter to how you get chosen.</li>
         <li>You prefer month-to-month billing to an annual commitment.</li>
         <li>You want the answer to &quot;what changed and why&quot; in plain English each week.</li>
@@ -313,7 +313,7 @@ export function Body() {
       <h3>Does Writesonic publish content to my website?</h3>
       <p>
         Writesonic lists a WordPress integration on every plan and an AI article writer that produces 15 to 50
-        articles a month, depending on the plan. Agent Winnie publishes approved changes to WordPress, Shopify and Webflow,
+        articles a month, depending on the plan. Agent Winnie publishes approved changes to WordPress (Shopify and Webflow are coming soon),
         or emails them to your web person.
       </p>
 

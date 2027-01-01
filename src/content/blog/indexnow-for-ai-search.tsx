@@ -270,7 +270,7 @@ export function Body() {
       </ol>
       <p>
         Agent Winnie does steps one and five every week for a business. It asks ChatGPT, Gemini, Claude and Perplexity what
-        they say, drafts the fixes for the owner to approve, and publishes them to WordPress, Shopify or Webflow. To
+        they say, drafts the fixes for the owner to approve, and publishes them to WordPress (Shopify and Webflow are coming soon). To
         see where you stand first, run the <Link href="/start">free 60-second AI check</Link>.
       </p>
 

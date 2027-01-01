@@ -88,8 +88,7 @@ export function Body() {
         would ask, runs a 23-point check of what those assistants can read on your site, and drafts the fixes: FAQ
         content, structured data, an llms.txt file and page edits. On the same plan it writes Google Business Profile
         posts, blog posts and replies to reviews in your voice. Changes wait in an approval queue until the owner says
-        yes, and approved changes publish through <Link href="/integrations">integrations</Link> for WordPress,
-        Shopify and Webflow.
+        yes, and approved changes publish through <Link href="/integrations">integrations</Link> for WordPress (Shopify and Webflow are coming soon).
       </p>
 
       <h2>How do Agent Winnie and Rank Prompt compare side by side?</h2>

@@ -179,7 +179,7 @@ export function Body() {
               <td>Writes and publishes changes</td>
               <td>No</td>
               <td>Content tools only with Marketing Hub Pro or Enterprise</td>
-              <td>Yes, to WordPress, Shopify, Webflow after owner approval</td>
+              <td>Yes, to WordPress (Shopify and Webflow are coming soon) after owner approval</td>
             </tr>
           </tbody>
         </table>
@@ -238,7 +238,7 @@ export function Body() {
         compares that with what they actually say, and writes the fixes: FAQ pages, structured data, an llms.txt
         file, Google Business Profile posts and review replies. Each one comes with a plain-language reason, and
         nothing goes live until you approve it through{" "}
-        <Link href="/integrations">the WordPress, Shopify or Webflow integration</Link>. The trade-off is scope:
+        <Link href="/integrations">the WordPress (Shopify and Webflow are coming soon) integration</Link>. The trade-off is scope:
         Agent Winnie covers one business per plan and four engines, and it does not offer HubSpot&apos;s CRM or marketing
         suite.
       </p>

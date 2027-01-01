@@ -58,7 +58,7 @@ export const faqs: { q: string; a: string; group: FaqGroup }[] = [
   },
   {
     q: "Do I need to give you my website login or hosting passwords?",
-    a: "No. You connect Google with one secure approval that you can revoke anytime. For your website, I work through the Agent Winnie WordPress plugin or the Shopify and Webflow apps, or I email your web person the exact change. I never need your passwords.",
+    a: "No. You connect Google with one secure approval that you can revoke anytime. For your website, I work through the Agent Winnie WordPress plugin, or I email your web person the exact change. Shopify and Webflow apps are coming soon. I never need your passwords.",
     group: "Access and safety",
   },
   {

@@ -61,7 +61,7 @@ export function Body() {
         Agent Winnie does a smaller job end to end. It asks ChatGPT, Gemini, Claude and Perplexity the questions your
         customers ask, runs a 23-point check of what those assistants can read on your site, and then writes the fixes:
         FAQ pages, structured data, an llms.txt file, Google Business Profile posts and review replies. Nothing goes
-        live until the owner approves it, and it publishes to WordPress, Shopify and Webflow.
+        live until the owner approves it, and it publishes to WordPress (Shopify and Webflow are coming soon).
       </p>
 
       <h2>How do Agent Winnie and Profound compare side by side?</h2>
@@ -107,7 +107,7 @@ export function Body() {
             <tr>
               <td>Publishes to your site</td>
               <td>Agents can publish to a connected CMS</td>
-              <td>WordPress, Shopify, Webflow, after owner approval</td>
+              <td>WordPress (Shopify and Webflow are coming soon), after owner approval</td>
             </tr>
             <tr>
               <td>Enterprise controls</td>
@@ -205,7 +205,7 @@ export function Body() {
       <ul>
         <li>You want to know whether ChatGPT, Gemini, Claude and Perplexity name you for local or category questions.</li>
         <li>You would rather approve a finished FAQ page or schema fix than read a dashboard.</li>
-        <li>Your site runs on WordPress, Shopify or Webflow.</li>
+        <li>Your site runs on WordPress (Shopify and Webflow are coming soon).</li>
         <li>You need a monthly price you can see before you talk to anyone, with no annual contract.</li>
       </ul>
       <p>

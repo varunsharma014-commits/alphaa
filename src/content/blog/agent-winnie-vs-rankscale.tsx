@@ -71,7 +71,7 @@ export function Body() {
         Agent Winnie does a narrower job end to end. It asks ChatGPT, Gemini, Claude and Perplexity the questions your
         customers ask, runs a 23-point check of what those assistants can read on your site, and then writes the fixes:
         FAQ pages, structured data, an llms.txt file, Google Business Profile posts and review replies. Nothing goes
-        live until the owner approves it, and it publishes to WordPress, Shopify and Webflow through{" "}
+        live until the owner approves it, and it publishes to WordPress (Shopify and Webflow are coming soon) through{" "}
         <Link href="/integrations">its integrations</Link>.
       </p>
 
@@ -123,7 +123,7 @@ export function Body() {
             <tr>
               <td>Writes and publishes fixes</td>
               <td>Recommendations (beta); no publishing feature described on the pages we read</td>
-              <td>Drafts every fix; publishes to WordPress, Shopify, Webflow after approval</td>
+              <td>Drafts every fix; publishes to WordPress (Shopify and Webflow are coming soon) after approval</td>
             </tr>
             <tr>
               <td>Built for</td>
@@ -214,7 +214,7 @@ export function Body() {
       <ul>
         <li>You want to know whether ChatGPT, Gemini, Claude and Perplexity name you for local or category questions.</li>
         <li>You would rather approve a finished FAQ page or schema fix than read a dashboard.</li>
-        <li>Your site runs on WordPress, Shopify or Webflow.</li>
+        <li>Your site runs on WordPress (Shopify and Webflow are coming soon).</li>
         <li>You do not want to budget credits or tune a query schedule.</li>
       </ul>
       <p>

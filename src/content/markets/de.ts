@@ -192,7 +192,7 @@ export const market: Market = {
           },
           {
             q: "Unsere Website hat ein Dienstleister gebaut. Geht das trotzdem?",
-            a: "Ja. Ich arbeite mit WordPress, Shopify und Webflow. Betreut jemand anderes Ihre Seite, schicke ich ihm die genaue Änderung per E-Mail.",
+            a: "Ja. Ich arbeite mit WordPress; Shopify und Webflow folgen bald. Betreut jemand anderes Ihre Seite, schicke ich ihm die genaue Änderung per E-Mail.",
           },
         ],
       },

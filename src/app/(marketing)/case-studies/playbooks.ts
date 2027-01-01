@@ -179,7 +179,7 @@ export const playbooks: Playbook[] = [
     reviews: "This brand's reviews live on its store, not Google, so the agent doesn't post replies there; it uses common review themes to decide which questions to answer next.",
     competitors: "Weekly notes on which brands the AIs name for each question and what their pages state that this store's pages don't.",
     care: "Cosmetic, not drug, claims: no \"treats acne\" or \"cures eczema\" wording. The agent describes ingredients and skin feel, and the brand reviews anything about results.",
-    owner: ["Connects the Shopify store with the Agent Winnie app so fixes and posts can be published from one approval.", ...OWNER_BASE.slice(0, 2)],
+    owner: ["Approves each fix and post. Agent Winnie emails the exact change to whoever runs the store; a one-click Shopify app is coming soon.", ...OWNER_BASE.slice(0, 2)],
     timeline: [
       { when: "Week 1", items: ["Asks the four AIs 10 shopper questions and lists the brands they name", "Checks product pages for facts AI can't read (ingredients in images, missing sizes)", "Drafts product structured data and an llms.txt file"] },
       { when: "Month 1", items: ["Publishes 2 buying-guide posts that answer what shoppers ask AI", "Rewrites ingredient and skin-type details as readable text", "Adds a plain shipping and returns page"] },

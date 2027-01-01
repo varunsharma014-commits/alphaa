@@ -101,7 +101,7 @@ export function Body() {
         Agent Winnie starts from the answer about your business. It asks the four assistants the questions your customers
         ask, runs a 23-point check of what they can read on your website, and drafts the changes most likely to help:
         FAQ pages, structured data, an llms.txt file, Google Business Profile posts and review replies. Nothing goes
-        live until the owner approves it. Approved changes publish to WordPress, Shopify or Webflow through{" "}
+        live until the owner approves it. Approved changes publish to WordPress (Shopify and Webflow are coming soon) through{" "}
         <Link href="/integrations">its integrations</Link>, or go to your web person as a written change.
       </p>
       <p>
@@ -158,7 +158,7 @@ export function Body() {
             <tr>
               <td>Publishing</td>
               <td>Your team edits and publishes</td>
-              <td>WordPress, Shopify, Webflow on approval</td>
+              <td>WordPress (Shopify and Webflow are coming soon) on approval</td>
             </tr>
             <tr>
               <td>Site monitoring</td>

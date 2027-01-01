@@ -110,8 +110,8 @@ export function Body() {
       <p>
         Agent Winnie is an AI agent that asks ChatGPT, Gemini, Claude and Perplexity real customer questions about your
         business every week, records who they recommend, checks 23 things those engines read on your site, and drafts
-        the fixes. You approve each public change, and Agent Winnie publishes it through its WordPress plugin, its Shopify
-        and Webflow apps, or by emailing the exact change to your web person. Every change has an undo.
+        the fixes. You approve each public change, and Agent Winnie publishes it through its WordPress plugin
+        (Shopify and Webflow are coming soon), or by emailing the exact change to your web person. Every change has an undo.
       </p>
       <p>
         The fixes are the ones that usually decide whether a smaller business gets named: service pages that answer
@@ -244,7 +244,7 @@ export function Body() {
         <li>
           <strong>Changing the site.</strong> Scrunch: AXP serves an agent-ready version of your pages, and the
           Sitecore release describes recommendations being automated inside Sitecore&apos;s CMS. Agent Winnie: publishes
-          approved pages, FAQ content, schema, llms.txt and crawler rules to WordPress, Shopify or Webflow, with undo.
+          approved pages, FAQ content, schema, llms.txt and crawler rules to WordPress (Shopify and Webflow are coming soon), with undo.
         </li>
         <li>
           <strong>Local signals off the website.</strong> Agent Winnie drafts Google review replies and Business Profile
@@ -301,7 +301,7 @@ export function Body() {
           with no contract; Scrunch&apos;s lower price needs annual billing.
         </li>
         <li>
-          <strong>Your site runs on WordPress, Shopify or Webflow.</strong> Agent Winnie publishes there directly; see the{" "}
+          <strong>Your site runs on WordPress (Shopify and Webflow are coming soon).</strong> Agent Winnie publishes there directly; see the{" "}
           <Link href="/integrations">integrations page</Link>.
         </li>
         <li>

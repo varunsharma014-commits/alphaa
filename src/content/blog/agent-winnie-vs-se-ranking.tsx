@@ -91,7 +91,7 @@ export function Body() {
         Agent Winnie starts from the AI answer. It asks the four assistants the questions your customers ask, runs a
         23-point check of what they can read on your website, and writes the changes most likely to help: FAQ pages,
         structured data, an llms.txt file, Google Business Profile posts and review replies. Nothing goes live until
-        the owner approves it. Approved changes publish to WordPress, Shopify or Webflow through{" "}
+        the owner approves it. Approved changes publish to WordPress (Shopify and Webflow are coming soon) through{" "}
         <Link href="/integrations">its integrations</Link>, or go to your web person as a written change.
       </p>
 
@@ -149,7 +149,7 @@ export function Body() {
             <tr>
               <td>Publishing</td>
               <td>Not described for AI visibility</td>
-              <td>WordPress, Shopify, Webflow, after owner approval</td>
+              <td>WordPress (Shopify and Webflow are coming soon), after owner approval</td>
             </tr>
             <tr>
               <td>Entry price</td>
@@ -306,7 +306,7 @@ export function Body() {
         <li>Claude and Perplexity matter to your customers as much as ChatGPT.</li>
         <li>Nobody on your team has time to turn data into website changes.</li>
         <li>You want one flat monthly price with no prompt or project limits to manage.</li>
-        <li>Your site runs on WordPress, Shopify or Webflow and you want approved changes published directly.</li>
+        <li>Your site runs on WordPress (Shopify and Webflow are coming soon) and you want approved changes published directly.</li>
       </ul>
       <p>
         Some businesses use both: SE Ranking for classic SEO, Agent Winnie for AI answers. Neither tool can force an AI

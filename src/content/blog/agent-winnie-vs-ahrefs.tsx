@@ -84,7 +84,7 @@ export function Body() {
         Agent Winnie starts from the answer about your business. It asks the four assistants the questions your customers
         ask, runs a 23-point check of what they can read on your website, and writes the changes most likely to help:
         FAQ pages, structured data, an llms.txt file, Google Business Profile posts and review replies. Nothing goes
-        live until the owner approves it. Approved changes publish to WordPress, Shopify or Webflow through{" "}
+        live until the owner approves it. Approved changes publish to WordPress (Shopify and Webflow are coming soon) through{" "}
         <Link href="/integrations">its integrations</Link>, or go to your web person as a written change.
       </p>
 
@@ -142,7 +142,7 @@ export function Body() {
             <tr>
               <td>Publishing</td>
               <td>Not listed for website content</td>
-              <td>WordPress, Shopify, Webflow on approval</td>
+              <td>WordPress (Shopify and Webflow are coming soon) on approval</td>
             </tr>
             <tr>
               <td>Entry price</td>
@@ -251,7 +251,7 @@ export function Body() {
           assistants on every plan. On Ahrefs, Claude is listed but uses 8 checks per update.
         </li>
         <li>
-          <strong>You want the fix published, not just reported.</strong> Agent Winnie, on WordPress, Shopify or Webflow.
+          <strong>You want the fix published, not just reported.</strong> Agent Winnie, on WordPress (Shopify and Webflow are coming soon).
         </li>
       </ol>
       <p>
@@ -315,7 +315,7 @@ export function Body() {
       <h3>Can Ahrefs publish content to my website?</h3>
       <p>
         Ahrefs&apos; public pages describe AI content tools and automation through Letaido, but do not list publishing
-        website content to WordPress, Shopify or Webflow. Agent Winnie publishes approved changes to those three platforms.
+        website content to WordPress, Shopify or Webflow. Agent Winnie publishes approved changes to WordPress today, with Shopify and Webflow coming soon.
       </p>
 
       <h3>Which is better for a local business?</h3>

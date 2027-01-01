@@ -169,8 +169,8 @@ export function WebsiteView() {
     <div className="xs-stack flush">
       <div className="xs-pick">
         {PLATFORMS.map((p) => {
-          const on = available[p]
           const current = connected?.platform === p
+          const on = available[p] || current
           return (
             <button key={p} type="button" disabled={!on} aria-current={current || undefined} onClick={() => choose(p)}>
               <PlatformIcon platform={p} size={30} />

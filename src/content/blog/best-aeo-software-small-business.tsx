@@ -109,7 +109,7 @@ export function Body() {
               <td>Starter</td>
               <td>One location, weekly checks, 4 blog posts a month, a social post and a Google Business Profile post a week</td>
               <td>ChatGPT, Gemini, Claude, Perplexity</td>
-              <td>Agent Winnie drafts; you approve; it publishes to WordPress, Shopify or Webflow</td>
+              <td>Agent Winnie drafts; you approve; it publishes to WordPress (Shopify and Webflow are coming soon)</td>
             </tr>
             <tr>
               <td>Otterly.AI</td>
@@ -165,7 +165,7 @@ export function Body() {
       </p>
       <p>
         Nothing goes live until you approve it. Approved changes publish through the{" "}
-        <Link href="/integrations">WordPress, Shopify and Webflow connections</Link>. It runs month to month, with a Free plan and three paid plans, the last of which (Growth) is in early access.
+        <Link href="/integrations">WordPress (Shopify and Webflow are coming soon) connections</Link>. It runs month to month, with a Free plan and three paid plans, the last of which (Growth) is in early access.
       </p>
       <p>
         The limits matter too. Agent Winnie does not report on Google AI Overviews, AI Mode or Copilot, so a business that

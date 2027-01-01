@@ -89,7 +89,7 @@ export function Body() {
         the fixes: FAQ content, structured data, an llms.txt file and page edits. On the same plan it writes Google
         Business Profile posts, blog posts and replies to reviews in your voice. Nothing goes live until the owner
         approves it, and approved changes publish through{" "}
-        <Link href="/integrations">integrations</Link> for WordPress, Shopify and Webflow.
+        <Link href="/integrations">integrations</Link> for WordPress (Shopify and Webflow are coming soon).
       </p>
 
       <h2>How do Agent Winnie and AIclicks compare side by side?</h2>

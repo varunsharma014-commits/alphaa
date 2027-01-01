@@ -18,7 +18,7 @@ export const meta: PostMeta = {
     "Yoast AI Brand Insights comes inside Yoast SEO AI+, listed at $358.80 a year excluding VAT as of November 2026.",
     "Yoast runs one scheduled analysis per brand each week, for up to five brand questions, across ChatGPT, Gemini, Claude and Perplexity.",
     "Yoast AI Brand Insights reports mentions, sentiment, competitors and cited sources; its pages do not say it writes fixes to your site.",
-    "Agent Winnie has a Free plan and three paid plans, listed on the pricing page and drafts fixes that publish to WordPress, Shopify or Webflow after owner approval.",
+    "Agent Winnie has a Free plan and three paid plans, listed on the pricing page and drafts fixes that publish to WordPress (Shopify and Webflow are coming soon) after owner approval.",
     "Pick Yoast for a low-cost weekly read on a WordPress site you maintain; pick Agent Winnie when nobody has time to make the changes.",
   ],
   sources: [
@@ -82,7 +82,7 @@ export function Body() {
         Agent Winnie does a narrower job end to end. It asks the four assistants the questions your customers ask, runs a
         23-point check of what those assistants can read on your site, and then writes the fixes: FAQ pages,
         structured data, an llms.txt file, Google Business Profile posts and review replies. Nothing goes live
-        until the owner approves it. Approved changes publish to WordPress, Shopify or Webflow through{" "}
+        until the owner approves it. Approved changes publish to WordPress (Shopify and Webflow are coming soon) through{" "}
         <Link href="/integrations">its integrations</Link>, or go to your web person as a written change.
       </p>
 
@@ -139,7 +139,7 @@ export function Body() {
             <tr>
               <td>Writes and publishes fixes</td>
               <td>Not described for AI Brand Insights</td>
-              <td>Drafts every fix; publishes to WordPress, Shopify, Webflow after approval</td>
+              <td>Drafts every fix; publishes to WordPress (Shopify and Webflow are coming soon) after approval</td>
             </tr>
             <tr>
               <td>Also included</td>
@@ -247,7 +247,7 @@ export function Body() {
           written and published, not listed.
         </li>
         <li>
-          <strong>Agent Winnie fits</strong> businesses on Shopify or Webflow as well as WordPress, and those that want
+          <strong>Agent Winnie fits</strong> businesses on WordPress, with Shopify and Webflow coming soon, and those that want
           review replies and Google Business Profile posts handled in the same place.
         </li>
       </ul>
