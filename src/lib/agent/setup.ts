@@ -103,7 +103,7 @@ async function steps(user: User, s: AgentSettings): Promise<Step[]> {
     site: {
       key: "site",
       name: "Connect your website",
-      why: "Connect it and I’ll publish your approved pages and fixes for you. WordPress, Shopify, Webflow and Wix take about a minute, with no passwords.",
+      why: "Connect it and I’ll publish your approved pages and fixes for you. WordPress takes a couple of minutes, with no passwords. Shopify, Webflow and Wix are coming soon.",
       payoff: pSite,
       payoffKey: "site",
       ok: site,

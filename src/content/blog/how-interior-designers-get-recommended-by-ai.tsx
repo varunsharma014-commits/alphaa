@@ -321,7 +321,7 @@ export function Body() {
         Agent Winnie helps by checking what ChatGPT, Gemini, Claude and Perplexity say about your studio each week and
         drafting the fixes for you to approve. It is an AI agent, with a free plan to start (<Link href="/pricing">see current pricing</Link>), that writes FAQ content,
         structured data, Google Business Profile posts and review replies, and publishes approved changes to
-        WordPress, Shopify or Webflow.
+        WordPress (Shopify and Webflow are coming soon).
       </p>
       <p>
         It cannot edit what an AI model says and does not promise a recommendation. It changes the public facts the

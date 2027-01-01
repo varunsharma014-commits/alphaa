@@ -289,7 +289,7 @@ export function Body() {
       <p>
         If you would rather have this checked and written for you, Agent Winnie runs a 23-point check on what the
         assistants can read on your site, asks the four engines about you weekly, drafts the pages and structured
-        data, and publishes once you approve, through <Link href="/integrations">WordPress, Shopify or Webflow</Link>{" "}
+        data, and publishes once you approve, through <Link href="/integrations">WordPress (Shopify and Webflow are coming soon)</Link>{" "}
         or by sending the change to your web person. Start with the{" "}
         <Link href="/start">free 60-second check</Link> to see who the assistants name in your area today.
       </p>

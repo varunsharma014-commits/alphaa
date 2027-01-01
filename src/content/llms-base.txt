@@ -31,7 +31,7 @@
 - [About](https://agentwinnie.ai/about): Who Agent Winnie is, what it does, contact details.
 - [Pricing](https://agentwinnie.ai/pricing): Starter $29/month (the weekly marketing basics), Pro $79/month (everything except ads), Growth $199/month (adds ads for 2 ad accounts, early access). Free plan: $0, no card. Two months free billed yearly. Month to month.
 - [Blog](https://agentwinnie.ai/blog): Plain-English marketing guides for small businesses: Google, AI search, social media, ads and email.
-- [Integrations](https://agentwinnie.ai/integrations): WordPress, Shopify and Webflow today; Wix coming soon.
+- [Integrations](https://agentwinnie.ai/integrations): WordPress today; Shopify, Webflow and Wix coming soon.
 - [For dentists](https://agentwinnie.ai/for/dentists), [plumbers](https://agentwinnie.ai/for/plumbers), [HVAC](https://agentwinnie.ai/for/hvac), [lawyers](https://agentwinnie.ai/for/lawyers), [med spas](https://agentwinnie.ai/for/med-spas), [restaurants](https://agentwinnie.ai/for/restaurants)
 - [Examples](https://agentwinnie.ai/case-studies): illustrative, step-by-step examples (not real customers) of what the agent does for a dental practice, law firms, HVAC and plumbing companies, a med spa, a fitness studio, a restaurant, a real-estate team, a Shopify brand and a B2B SaaS startup.
 - [Referral program](https://agentwinnie.ai/refer)
@@ -95,8 +95,8 @@ Connect a website once and the agent publishes the changes you approve (or, on P
 
 - [All integrations](https://agentwinnie.ai/integrations)
 - [WordPress](https://agentwinnie.ai/integrations/wordpress): free Agent Winnie Connector plugin. Publishes FAQ pages and blog posts, updates page titles and meta descriptions (works with Yoast and Rank Math), adds LocalBusiness structured data, llms.txt and AI-crawler robots.txt rules, and pings Bing via IndexNow.
-- [Shopify](https://agentwinnie.ai/integrations/shopify): one-click app with read_content and write_content only. Publishes blog posts and pages and updates their search titles and descriptions. It cannot edit theme files or robots.txt, and has no access to orders, customers or products.
-- [Webflow](https://agentwinnie.ai/integrations/webflow): one-click app with CMS read/write, Pages read/write and Sites read. Publishes blog posts to a CMS collection and updates page SEO titles and descriptions (live after the owner's next Webflow publish).
+- [Shopify](https://agentwinnie.ai/integrations/shopify): coming soon. Today Agent Winnie writes each change and emails the owner's web person. The app will ask for read_content and write_content only, to publish blog posts and pages and update their search titles and descriptions. It cannot edit theme files or robots.txt, and has no access to orders, customers or products.
+- [Webflow](https://agentwinnie.ai/integrations/webflow): coming soon. Today Agent Winnie writes each change and emails the owner's web person. The app will ask for CMS read/write, Pages read/write and Sites read, to publish blog posts to a CMS collection and update page SEO titles and descriptions.
 - [Wix](https://agentwinnie.ai/integrations/wix): coming soon. Today the agent emails the owner's web person the exact change.
 - Any other site: the agent emails the exact code and instructions to the owner's web person.
 

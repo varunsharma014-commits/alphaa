@@ -293,8 +293,7 @@ export function Body() {
         drafting the pages that fill those gaps for your approval. It asks ChatGPT, Gemini, Claude and Perplexity what
         they say about your business every week and runs a 23-point check of your site. When the gap is missing proof
         for a service, it can draft the page structure and questions for you to fill with your real client details.
-        It never invents clients or results, and nothing publishes until you approve it, on WordPress, Shopify or
-        Webflow, with a free plan to start (<Link href="/pricing">see current pricing</Link>).
+        It never invents clients or results, and nothing publishes until you approve it, on WordPress (Shopify and Webflow are coming soon), with a free plan to start (<Link href="/pricing">see current pricing</Link>).
       </p>
       <p>
         To see which of your services lack proof that AI can read, start with the{" "}

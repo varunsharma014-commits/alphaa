@@ -262,7 +262,7 @@ export function Body() {
         it.
       </p>
       <p>
-        It works with WordPress, Shopify and Webflow through{" "}
+        It works with WordPress (Shopify and Webflow are coming soon) through{" "}
         <Link href="/integrations">its integrations</Link> and has a free plan to start (<Link href="/pricing">see current pricing</Link>). It cannot edit an AI model or
         guarantee a recommendation; it improves the public facts the assistants read.
       </p>

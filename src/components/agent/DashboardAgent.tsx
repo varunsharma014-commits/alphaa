@@ -327,7 +327,7 @@ export function DashboardAgent({
       if (!prefs.current.siteConnected) {
         push(agent([
           { kind: "text", text: "Connect your website once and I make these changes myself." },
-          { kind: "text", text: "It works with WordPress, Shopify or Webflow, and Wix is coming soon. Every fix you approve is then one tap, with an Undo." },
+          { kind: "text", text: "It works with WordPress today. Shopify, Webflow and Wix are coming soon. Every fix you approve is then one tap, with an Undo." },
           { kind: "chips", items: [{ label: "Connect my website", action: { type: "wp-connect" }, primary: true }] },
         ]))
       }

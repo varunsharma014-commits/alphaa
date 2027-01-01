@@ -306,7 +306,7 @@ export function Body() {
       <h3>Can Agent Winnie help a daycare get recommended by AI?</h3>
       <p>
         Agent Winnie can check what ChatGPT, Gemini, Claude and Perplexity say about your centre every week and draft fixes
-        such as program pages and FAQ answers for you to approve. It works with WordPress, Shopify and Webflow, and
+        such as program pages and FAQ answers for you to approve. It works with WordPress (Shopify and Webflow are coming soon), and
         There is a free plan to start, and paid plans are on the <Link href="/pricing">pricing page</Link>.
       </p>
     </div>

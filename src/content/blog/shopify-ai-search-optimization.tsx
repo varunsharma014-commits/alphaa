@@ -261,10 +261,10 @@ export function Body() {
         Online Store → Preferences, which apps cannot change.
       </p>
       <p>
-        The <Link href="/integrations/shopify">Agent Winnie app for Shopify</Link> works within those limits. It asks only for
-        read_content and write_content, publishes the blog posts and pages you approve, updates their search titles and
-        descriptions, and has an undo on each change. For the theme-level changes it cannot make, it tells you or your
-        developer exactly what to change. It has no access to orders, customers, products or payments.
+        An <Link href="/integrations/shopify">Agent Winnie app for Shopify</Link> that works within those limits is coming
+        soon. It will ask only for read_content and write_content, with no access to orders, customers, products or
+        payments. Until then, Agent Winnie writes each blog post, page and search title for you to approve, and emails you
+        or your developer exactly what to change.
       </p>
 
       <h2>How do you check whether it is working?</h2>

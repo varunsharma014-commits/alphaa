@@ -295,8 +295,7 @@ export function Body() {
       <p>
         If you want a wider view, Agent Winnie&apos;s <Link href="/start">free 60-second AI check</Link> shows what
         ChatGPT, Gemini, Claude and Perplexity say about your business today, and its 23-point site check flags
-        pages the assistants struggle to read. On a paid plan, Agent Winnie drafts the fixes and publishes them to WordPress,
-        Shopify or Webflow once you approve.
+        pages the assistants struggle to read. On a paid plan, Agent Winnie drafts the fixes and publishes them to WordPress (Shopify and Webflow are coming soon) once you approve.
       </p>
 
       <h2>What else do people ask about internal linking for AI search?</h2>

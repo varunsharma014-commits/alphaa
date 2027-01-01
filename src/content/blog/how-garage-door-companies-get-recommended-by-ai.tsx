@@ -284,8 +284,7 @@ export function Body() {
       </ol>
       <p>
         Agent Winnie does this as an agent: it asks the four assistants your customers&apos; questions every week, drafts the
-        page changes, structured data, Google posts and review replies, and publishes them to WordPress, Shopify or
-        Webflow once you approve. There is a free plan to start, and paid plans are on the <Link href="/pricing">pricing page</Link>.
+        page changes, structured data, Google posts and review replies, and publishes them to WordPress (Shopify and Webflow are coming soon) once you approve. There is a free plan to start, and paid plans are on the <Link href="/pricing">pricing page</Link>.
       </p>
 
       <h2>What should garage door companies avoid when chasing AI visibility?</h2>

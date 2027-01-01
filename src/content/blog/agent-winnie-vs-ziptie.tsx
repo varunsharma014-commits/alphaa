@@ -82,8 +82,7 @@ export function Body() {
         Agent Winnie does a narrower job end to end. It asks the four assistants the questions your customers ask, runs a
         23-point check of what those assistants can read on your site and the profiles around it, then writes the fixes:
         FAQ answers, structured data, an llms.txt file, corrected business facts and blog posts that answer what
-        customers ask. Nothing goes live until the owner approves it, and approved changes publish to WordPress, Shopify
-        or Webflow through <Link href="/integrations">its integrations</Link>, or go to your web person as a written
+        customers ask. Nothing goes live until the owner approves it, and approved changes publish to WordPress (Shopify and Webflow are coming soon) through <Link href="/integrations">its integrations</Link>, or go to your web person as a written
         change.
       </p>
 
@@ -146,7 +145,7 @@ export function Body() {
             <tr>
               <td>Publishes to your site</td>
               <td>No: &quot;never publishes to your site&quot;, no CMS connection</td>
-              <td>Yes, to WordPress, Shopify or Webflow after approval</td>
+              <td>Yes, to WordPress (Shopify and Webflow are coming soon) after approval</td>
             </tr>
             <tr>
               <td>Trial</td>

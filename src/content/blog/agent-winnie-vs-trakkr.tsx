@@ -17,7 +17,7 @@ export const meta: PostMeta = {
   takeaways: [
     "Trakkr lists Growth at $100 a month, Scale at $500 and a done-for-you Managed service at $2,500, as of November 2026.",
     "Trakkr checks ChatGPT, Claude, Gemini, Perplexity, Grok, DeepSeek, Meta AI and Google AI Overviews daily on every plan.",
-    "Both products draft site fixes and ship them to WordPress, Shopify or Webflow only after you approve them.",
+    "Both products draft site fixes and publish only after you approve them. Trakkr ships to WordPress, Shopify or Webflow; Agent Winnie publishes to WordPress today, with Shopify and Webflow coming soon.",
     "Agent Winnie has a Free plan and three paid plans, listed on the pricing page, and adds blog posts, social posts, Google Business Profile posts and review replies for one business.",
     "Trakkr fits brand, ecommerce and agency teams; Agent Winnie fits local business owners who want their marketing run for them.",
   ],
@@ -91,7 +91,7 @@ export function Body() {
         to use the questions those customers ask, runs a 23-point check of what the assistants can read on your site,
         and drafts the fixes: FAQ content, structured data, an llms.txt file and page edits. On the same plan it writes
         Google Business Profile posts, blog posts and replies to reviews in your voice. Nothing publishes until the
-        owner approves it, through <Link href="/integrations">integrations</Link> for WordPress, Shopify and Webflow.
+        owner approves it, through <Link href="/integrations">integrations</Link> for WordPress (Shopify and Webflow are coming soon).
       </p>
 
       <h2>How do Agent Winnie and Trakkr compare side by side?</h2>
@@ -143,7 +143,7 @@ export function Body() {
             <tr>
               <td>Site fixes</td>
               <td>Approved fixes ship to WordPress, Shopify, Webflow or a GitHub pull request</td>
-              <td>Approved fixes publish to WordPress, Shopify or Webflow</td>
+              <td>Approved fixes publish to WordPress (Shopify and Webflow are coming soon)</td>
             </tr>
             <tr>
               <td>Google posts and review replies</td>
@@ -209,7 +209,7 @@ export function Body() {
       <p>
         Trakkr&apos;s fixes page shows each suggestion as the exact edit: the old line, the new line and where it
         goes, such as a page title, image alt text, Product schema, an llms.txt line or a canonical tag. You approve it
-        and supported fixes ship to WordPress, Shopify or Webflow, or open a GitHub pull request for a developer to
+        and supported fixes ship to WordPress (Shopify and Webflow are coming soon), or open a GitHub pull request for a developer to
         review. Trakkr notes that destination support varies by fix and connection. It also checks pages for access,
         delivery, content, freshness and trust, including robots.txt rules that turn AI crawlers away.
       </p>

@@ -18,7 +18,7 @@ export const meta: PostMeta = {
     "AthenaHQ lists a free plan with 300 credits and a Starter plan at $295 a month with 3,600 credits, as of October 2026.",
     "One AthenaHQ credit equals one AI response, and Starter covers 11 AI models including Google AI Overviews and AI Mode.",
     "Agent Winnie has a Free plan and three paid plans, listed on the pricing page, month to month, and asks ChatGPT, Gemini, Claude and Perplexity weekly.",
-    "Both can publish content to WordPress, Shopify and Webflow; Agent Winnie also handles review replies and listing consistency for local businesses.",
+    "Both can publish content to WordPress; AthenaHQ also publishes to Shopify and Webflow, which are coming soon to Agent Winnie. Agent Winnie also handles review replies and listing consistency for local businesses.",
     "AthenaHQ suits a marketing team with a GEO owner; Agent Winnie suits a business owner with no marketer.",
   ],
   sources: [
@@ -84,8 +84,8 @@ export function Body() {
       <p>
         Agent Winnie is an AI agent that asks ChatGPT, Gemini, Claude and Perplexity a real customer question about your
         business every week, records who they recommend, checks 23 things those engines read on your website, and
-        drafts the fixes. You approve each public change, and Agent Winnie publishes it through its WordPress plugin, its
-        Shopify and Webflow apps, or by emailing the exact change to your web person. Every change has an undo.
+        drafts the fixes. You approve each public change, and Agent Winnie publishes it through its WordPress plugin
+        (Shopify and Webflow are coming soon), or by emailing the exact change to your web person. Every change has an undo.
       </p>
       <p>
         The fixes are the ones that tend to decide whether a local business gets named: service pages that answer
@@ -231,7 +231,7 @@ export function Body() {
           answers.
         </li>
         <li>
-          <strong>Publishing.</strong> Both push to WordPress, Shopify and Webflow. AthenaHQ adds Wix, Framer and
+          <strong>Publishing.</strong> AthenaHQ pushes to WordPress, Shopify and Webflow; Agent Winnie publishes to WordPress today, with Shopify and Webflow coming soon. AthenaHQ adds Wix, Framer and
           headless CMSs. Agent Winnie adds an email of the exact change for any other platform.
         </li>
         <li>

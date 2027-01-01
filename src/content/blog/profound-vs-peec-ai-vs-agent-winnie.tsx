@@ -122,7 +122,7 @@ export function Body() {
               <td>Publishes to your site</td>
               <td>No</td>
               <td>No</td>
-              <td>Yes — WordPress, Shopify or Webflow, after you approve</td>
+              <td>Yes — WordPress (Shopify and Webflow are coming soon), after you approve</td>
             </tr>
             <tr>
               <td>Crawler and referral analytics</td>
@@ -209,7 +209,7 @@ export function Body() {
         Perplexity the questions your customers ask every week, runs a 23-point check on what those engines can
         read on your site, and then writes the fixes: the FAQ block, the structured data, the llms.txt file, the
         Google Business Profile post, the review reply. You approve each one, and it publishes to{" "}
-        <Link href="/integrations">WordPress, Shopify or Webflow</Link> or emails the change to your web person.
+        <Link href="/integrations">WordPress (Shopify and Webflow are coming soon)</Link> or emails the change to your web person.
       </p>
       <p>
         It is deliberately narrower. Ten or twenty tracked questions, not 350. Weekly, not daily. No log-file

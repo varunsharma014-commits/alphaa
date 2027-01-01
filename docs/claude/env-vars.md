@@ -66,3 +66,5 @@ New plan prices (Starter $29, Pro $79, Growth $199; yearly $290 / $790 / $1,990)
 | `LINKEDIN_ADS` | `1` = LinkedIn Ads (promote company Page posts) on, once LinkedIn grants the Advertising API (`r_ads`, `rw_ads`, `r_ads_reporting`). Uses `LINKEDIN_ADS_CLIENT_ID`/`_SECRET`, else `LINKEDIN_CLIENT_ID`/`_SECRET`; `LINKEDIN_ADS_VERSION` (default 202611). Apply: docs/linkedin-advertising-api-application.md |
 
 ---
+
+- `WEBFLOW_LISTED` (2027-01-01): set to `1` once Webflow's Marketplace approves the app. Until then the Webflow tile says "Coming soon" to everyone except reviewer logins (`lib/connector/availability.ts`). When it is approved, also set the Webflow entry in `src/content/integrations.ts` back to live. Shopify's tile switches by itself when the listing is public (`SHOPIFY_LISTED` forces it).

@@ -83,7 +83,7 @@ export default async function IntegrationPage({ params }: { params: Promise<{ sl
         </Section>
 
         <Section center>
-          <h2 className="v3-h2">{soon ? `What I’ll do for Wix sites.` : `What I do on ${i.name}.`}</h2>
+          <h2 className="v3-h2">{soon ? `What I’ll do for ${i.name} sites.` : `What I do on ${i.name}.`}</h2>
           <p className="v3-lede">You approve each change, or turn on Autopilot for blog posts on Pro. Every change has Undo.</p>
           <div className="v3-grid">
             {i.does.map(([t, d]) => (
@@ -102,7 +102,7 @@ export default async function IntegrationPage({ params }: { params: Promise<{ sl
         </Section>
 
         <Section center>
-          <h2 className="v3-h2">{soon ? "How I work on Wix today." : "Connect me in three steps."}</h2>
+          <h2 className="v3-h2">{soon ? `How I work on ${i.name} today.` : "Connect me in three steps."}</h2>
           <ol className="v3-steps">
             {i.steps.map((s) => (
               <li key={s}><p style={{ color: "var(--v-fg2)", marginTop: 0 }}>{s}</p></li>

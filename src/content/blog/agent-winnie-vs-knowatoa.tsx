@@ -79,7 +79,7 @@ export function Body() {
         four assistants the questions your customers ask, runs a 23-point check of what they can read on your site, and
         writes the changes most likely to help: FAQ answers, structured data, an llms.txt file, service pages, Google
         Business Profile posts and review replies. Nothing goes live until the owner approves it. Approved changes
-        publish to WordPress, Shopify or Webflow through <Link href="/integrations">Agent Winnie&apos;s integrations</Link>.
+        publish to WordPress (Shopify and Webflow are coming soon) through <Link href="/integrations">Agent Winnie&apos;s integrations</Link>.
       </p>
 
       <h2>How do Agent Winnie and Knowatoa compare side by side?</h2>

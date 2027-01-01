@@ -78,7 +78,7 @@ export const market: Market = {
       },
       {
         q: "Je dois vous donner mes mots de passe ?",
-        a: "Non. Je me connecte avec une simple autorisation sécurisée (WordPress, Shopify, Webflow). Si c’est un prestataire qui gère votre site, je lui envoie par e-mail la modification exacte à faire.",
+        a: "Non. Je me connecte avec une simple autorisation sécurisée (WordPress ; Shopify et Webflow arrivent bientôt). Si c’est un prestataire qui gère votre site, je lui envoie par e-mail la modification exacte à faire.",
       },
       {
         q: "Et le RGPD ?",

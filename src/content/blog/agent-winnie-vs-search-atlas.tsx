@@ -123,7 +123,7 @@ export function Body() {
             <tr>
               <td>How changes reach your site</td>
               <td>OTTO Pixel in the header, Cloudflare DNS, or CMS connectors</td>
-              <td>WordPress, Shopify and Webflow integrations, or a written change for your web person</td>
+              <td>WordPress (Shopify and Webflow are coming soon) integrations, or a written change for your web person</td>
             </tr>
             <tr>
               <td>Default approval</td>
@@ -197,7 +197,7 @@ export function Body() {
       </p>
       <p>
         Agent Winnie writes changes into the site itself through its{" "}
-        <Link href="/integrations">WordPress, Shopify and Webflow integrations</Link>, one approved change at a
+        <Link href="/integrations">WordPress (Shopify and Webflow are coming soon) integrations</Link>, one approved change at a
         time, or hands them to your web person as written instructions. That is slower than autopilot. For an owner
         who wants to see every sentence published under their business name, it is the point.
       </p>

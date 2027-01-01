@@ -85,7 +85,7 @@ export function Body() {
         Agent Winnie is an AI agent that asks ChatGPT, Gemini, Claude and Perplexity a real customer question about your
         business every week, records who they recommend instead, runs a 23-point check on what those engines can
         read on your website, and then drafts the fixes. You approve each public change with one tap, and Agent Winnie
-        publishes it: through its WordPress plugin, its Shopify and Webflow apps, or by emailing the exact change
+        publishes it: through its WordPress plugin (Shopify and Webflow are coming soon), or by emailing the exact change
         to your web person.
       </p>
       <p>
@@ -262,7 +262,7 @@ export function Body() {
         </li>
         <li>
           <strong>Publish it.</strong> Semrush: your developer or web person uploads the change. Agent Winnie: you tap
-          approve and it goes live through the <Link href="/integrations">WordPress, Shopify or Webflow integration</Link>,
+          approve and it goes live through the <Link href="/integrations">WordPress (Shopify and Webflow are coming soon) integration</Link>,
           or your web person receives the exact change by email.
         </li>
         <li>
@@ -376,8 +376,7 @@ export function Body() {
 
       <h3>Can Agent Winnie publish to my website?</h3>
       <p>
-        Yes, once you approve the change. It publishes through its WordPress plugin and its Shopify and Webflow
-        apps, and for any other platform it emails your web person the exact change.
+        Yes, once you approve the change. It publishes through its WordPress plugin. Shopify and Webflow apps are coming soon, and for any other platform it emails your web person the exact change.
       </p>
 
       <h3>Will either tool get my business recommended by AI?</h3>
