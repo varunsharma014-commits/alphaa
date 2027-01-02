@@ -4,7 +4,7 @@ Tags: ai search, llms.txt, schema, aeo, chatgpt
 Requires at least: 5.7
 Tested up to: 7.2
 Requires PHP: 7.4
-Stable tag: 1.9.0
+Stable tag: 1.9.1
 License: GPLv2 or later
 License URI: https://www.gnu.org/licenses/gpl-2.0.html
 
@@ -29,7 +29,7 @@ The two optional items send visitor data off your site, so each has its own chec
 
 Every change can be undone from Agent Winnie. Pages are moved to the WordPress Trash, never permanently deleted.
 
-Requests from Agent Winnie are signed with your connection key; nothing else can use the plugin's API, and a signed change request is accepted only once.
+Requests from Agent Winnie are signed with your connection key; nothing else can use the plugin's API, and a signed request works only for the one action it was made for, and only once.
 
 = Visitor data is opt-in =
 
@@ -40,7 +40,7 @@ The plugin does not track visitors unless you turn it on. Settings → Agent Win
 
 While a checkbox is unticked, nothing it covers runs: no script is added to your pages, no cookie is set and no request about a visitor is made. Everything else the plugin does works the same.
 
-If the WP Consent API plugin is active, everything above also waits until the visitor has agreed to the "statistics" category. Browsers that send Global Privacy Control never get the cookie or the Meta Pixel. If your site needs consent before Google Analytics or the Meta Pixel load, use a consent tool that manages them.
+If the WP Consent API plugin is active, everything above also waits for each visitor's choice. The AI visitor count, Google Analytics and lead events wait for "statistics". The Meta Pixel, the ad-click cookie and passing a lead on to Meta wait for "marketing". Until the visitor agrees, no script is loaded from Google or Meta, no cookie is set and no request is sent. If the visitor withdraws consent, it stops again and the ad-click cookie is deleted. Browsers that send Global Privacy Control never get the cookie or the Meta Pixel. If your site needs consent before these load, use a consent tool that works with the WP Consent API.
 
 The plugin does not track what you do in wp-admin.
 
@@ -64,7 +64,7 @@ Agent Winnie privacy policy: https://agentwinnie.ai/privacy
 
 = Google Analytics (Google tag, gtag.js) =
 
-Only when you have ticked "Track leads and ad clicks" (off by default) and added a Google Analytics 4 measurement ID in Agent Winnie. The plugin then loads Google's tag from https://www.googletagmanager.com/gtag/js on every public page, never in wp-admin. Each visitor's browser sends Google the usual Analytics data: the page address and title, the referrer, the browser, device and screen details, the visitor's IP address, and Google's own cookies and identifiers. Phone taps, email taps and form sends are sent to Google as a "generate_lead" event with the kind of lead. The service is provided by Google.
+Only when you have ticked "Track leads and ad clicks" (off by default) and added a Google Analytics 4 measurement ID in Agent Winnie. The plugin then loads Google's tag from https://www.googletagmanager.com/gtag/js on every public page, never in wp-admin (with the WP Consent API active, only after the visitor agrees to "statistics"). Each visitor's browser sends Google the usual Analytics data: the page address and title, the referrer, the browser, device and screen details, the visitor's IP address, and Google's own cookies and identifiers. Phone taps, email taps and form sends are sent to Google as a "generate_lead" event with the kind of lead. The service is provided by Google.
 
 Google terms of service: https://policies.google.com/terms
 Google Analytics terms of service: https://marketingplatform.google.com/about/analytics/terms/us/
@@ -72,7 +72,7 @@ Google privacy policy: https://policies.google.com/privacy
 
 = Meta Pixel =
 
-Only when you have ticked "Track leads and ad clicks" (off by default) and added a Meta Pixel ID in Agent Winnie. The plugin then loads Meta's script from https://connect.facebook.net/en_US/fbevents.js on every public page (never in wp-admin), except for visitors whose browser sends Global Privacy Control. Each visitor's browser sends Meta a PageView event, and a Lead or Contact event when they tap your phone number or email link or send a form, together with the page address, the referrer, the browser details, the visitor's IP address and Meta's own cookies (_fbp, _fbc). The service is provided by Meta Platforms.
+Only when you have ticked "Track leads and ad clicks" (off by default) and added a Meta Pixel ID in Agent Winnie. The plugin then loads Meta's script from https://connect.facebook.net/en_US/fbevents.js on every public page (never in wp-admin), except for visitors whose browser sends Global Privacy Control (with the WP Consent API active, only after the visitor agrees to "marketing"). Each visitor's browser sends Meta a PageView event, and a Lead or Contact event when they tap your phone number or email link or send a form, together with the page address, the referrer, the browser details, the visitor's IP address and Meta's own cookies (_fbp, _fbc). The service is provided by Meta Platforms.
 
 Meta terms of service: https://www.facebook.com/legal/terms
 Meta Business Tools terms: https://www.facebook.com/legal/terms/businesstools
@@ -93,6 +93,10 @@ Microsoft privacy statement: https://www.microsoft.com/privacy/privacystatement
 3. Optional: on the same screen, tick "Count visits from AI assistants" and "Track leads and ad clicks" if you want them. Both are off until you do.
 
 == Changelog ==
+
+= 1.9.1 =
+* Consent: with the WP Consent API active, Google Analytics, lead events and the AI visitor count wait for "statistics", and the Meta Pixel and ad-click cookie wait for "marketing". Nothing loads or is sent before that, and it stops when consent is withdrawn.
+* Security: every request from Agent Winnie is now signed for one endpoint and carries a one-time number, so it cannot be reused anywhere else or a second time.
 
 = 1.9.0 =
 * Visitor data is now opt-in. "Count visits from AI assistants" and "Track leads and ad clicks" are two separate checkboxes under Settings → Agent Winnie, both off until you tick them. Sites that had counting on must tick it again.
@@ -135,6 +139,9 @@ Microsoft privacy statement: https://www.microsoft.com/privacy/privacystatement
 * Lead tracking: Google Analytics 4, the Meta Pixel, and phone, email and form leads, set up from Agent Winnie.
 
 == Upgrade Notice ==
+
+= 1.9.1 =
+Tracking you turned on now waits for each visitor's consent when the WP Consent API is active, and signed requests work for one action only.
 
 = 1.9.0 =
 Visitor counting and lead tracking are now off until you tick them under Settings → Agent Winnie.

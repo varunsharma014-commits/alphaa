@@ -3,7 +3,7 @@
  * Plugin Name:       Agent Winnie Connector
  * Plugin URI:        https://agentwinnie.ai/integrations/wordpress
  * Description:       Lets your Agent Winnie agent publish the pages, structured data and llms.txt you approve — and undo them in one tap. Visitor counting and lead tracking are optional and off until you turn them on.
- * Version:           1.9.0
+ * Version:           1.9.1
  * Requires at least: 5.7
  * Requires PHP:      7.4
  * Author:            Agent Winnie
@@ -15,7 +15,7 @@
 
 if (!defined('ABSPATH')) exit;
 
-define('AGENT_WINNIE_VERSION', '1.9.0');
+define('AGENT_WINNIE_VERSION', '1.9.1');
 if (!defined('AGENT_WINNIE_API')) define('AGENT_WINNIE_API', 'https://agentwinnie.ai');
 
 /* ─── Helpers ─────────────────────────────────────────────────────────── */
@@ -45,8 +45,8 @@ function agent_winnie_author_id() {
 function agent_winnie_visits_on() { return get_option('agent_winnie_visits', '0') === '1'; }
 /** "Track leads and ad clicks": Google Analytics 4, the Meta Pixel, lead events, the ad-click cookie and order attribution. */
 function agent_winnie_leads_on() { return get_option('agent_winnie_leads', '0') === '1'; }
-/** False only when the WP Consent API plugin is active and this visitor has not agreed to statistics. */
-function agent_winnie_has_consent() { return function_exists('wp_has_consent') ? (bool) wp_has_consent('statistics') : true; }
+/** False only when the WP Consent API plugin is active and this visitor has not agreed to the category ("statistics" or "marketing"). */
+function agent_winnie_has_consent($category) { return function_exists('wp_has_consent') ? (bool) wp_has_consent($category) : true; }
 // Tells the WP Consent API this plugin follows it.
 add_filter('wp_consent_api_registered_' . plugin_basename(__FILE__), '__return_true');
 
@@ -65,24 +65,23 @@ function agent_winnie_log_change($op, $data) {
 function agent_winnie_verify(WP_REST_Request $req) {
   $key = agent_winnie_key();
   if (!$key) return new WP_Error('agent_winnie_not_connected', 'Agent Winnie is not connected on this site yet.', array('status' => 403));
-  $ts = $req->get_header('x-agent-winnie-timestamp');
-  $sig = $req->get_header('x-agent-winnie-signature');
-  if (!$ts || !$sig || abs(time() - intval($ts)) > 300) return new WP_Error('agent_winnie_stale', 'Request expired.', array('status' => 401));
-  $want = hash_hmac('sha256', $ts . '.' . $req->get_body(), $key);
+  $ts = (string) $req->get_header('x-agent-winnie-timestamp');
+  $nonce = (string) $req->get_header('x-agent-winnie-nonce');
+  $sig = (string) $req->get_header('x-agent-winnie-signature-v2');
+  if (!ctype_digit($ts) || !preg_match('/^[a-f0-9]{32}$/', $nonce) || $sig === '' || abs(time() - intval($ts)) > 300) return new WP_Error('agent_winnie_stale', 'Request expired.', array('status' => 401));
+  // The signature covers the endpoint, the time, a one-time number and the body, so a signed
+  // request is good for the endpoint it was made for and nothing else.
+  $endpoint = preg_replace('#^/agent-winnie/v1/#', '', $req->get_route());
+  $want = hash_hmac('sha256', implode("\n", array('v2', $ts, $nonce, $endpoint, $req->get_body())), $key);
   if (!hash_equals($want, $sig)) return new WP_Error('agent_winnie_sig', 'Bad signature.', array('status' => 401));
-  // Replay guard: a signature is good once inside its 5 minute window. WordPress asks this
-  // callback twice for one request (once more for the Allow header), hence the per-request memo.
-  // The two read-only routes are left out: Agent Winnie signs with a one-second timestamp, so two
-  // identical reads in the same second are normal. The marker is per route: the signature covers
-  // the time and the body, and two different changes with the same (often empty) body can arrive
-  // in the same second (robots, sitemap, headers).
+  // Replay guard, for every endpoint: a signature is good once inside its 5 minute window.
+  // WordPress asks this callback twice for one request (once more for the Allow header), hence
+  // the per-request memo.
   static $passed = array();
   if (isset($passed[$sig])) return true;
-  if (!in_array($req->get_route(), array('/agent-winnie/v1/status', '/agent-winnie/v1/orders'), true)) {
-    $seen = 'agent_winnie_sig_' . substr(hash('sha256', $req->get_route() . '|' . $sig), 0, 40);
-    if (get_transient($seen)) return new WP_Error('agent_winnie_replay', 'This request was already used.', array('status' => 401));
-    set_transient($seen, 1, 660);
-  }
+  $seen = 'agent_winnie_sig_' . substr(hash('sha256', $sig), 0, 40);
+  if (get_transient($seen)) return new WP_Error('agent_winnie_replay', 'This request was already used.', array('status' => 401));
+  set_transient($seen, 1, 660);
   $passed[$sig] = true;
   return true;
 }
@@ -381,7 +380,7 @@ function agent_winnie_rest_undo(WP_REST_Request $req) {
 // The ad click a visitor arrived with (cookie agent_winnie_clk, set by the tracking script; never for
 // Global Privacy Control browsers), cleaned to ids and UTM words only.
 function agent_winnie_click_cookie() {
-  if (empty($_COOKIE['agent_winnie_clk']) || !agent_winnie_leads_on() || !agent_winnie_has_consent()) return null;
+  if (empty($_COOKIE['agent_winnie_clk']) || !agent_winnie_leads_on() || !agent_winnie_has_consent('marketing')) return null;
   // JSON: decoded first, then every value is checked against a pattern or sanitized below.
   $raw = json_decode(wp_unslash((string) $_COOKIE['agent_winnie_clk']), true); // phpcs:ignore WordPress.Security.ValidatedSanitizedInput.InputNotSanitized
   if (!is_array($raw)) return null;
@@ -473,13 +472,31 @@ add_action('wp_head', function () {
 // The same ID loaded some other way can't be seen from here, so Agent Winnie checks the live HTML first.
 // Lead events: phone taps, email taps and form sends. The Pixel is skipped when the visitor's
 // browser sends Global Privacy Control.
+// Consent: with the WP Consent API plugin active, Google Analytics, lead events and the visitor count
+// wait for "statistics"; the Meta Pixel, the ad-click cookie and passing a lead to Meta wait for
+// "marketing". Nothing is requested from Google, Meta or Agent Winnie before that, and it stops
+// again when the visitor withdraws consent. Checked in the browser, so cached pages are right too.
 // Everything is registered and enqueued (no script tags are echoed); each tag carries
 // data-agent-winnie-tracking so Agent Winnie can tell its own tags from ones the site already had.
 function agent_winnie_inline_handle($handle, $js, $footer = false) {
   $deps = wp_script_is('wp-consent-api', 'registered') ? array('wp-consent-api') : array();
-  wp_register_script($handle, false, $deps, AGENT_WINNIE_VERSION, $footer);
+  if (!wp_script_is('agent-winnie-consent', 'registered')) {
+    wp_register_script('agent-winnie-consent', false, $deps, AGENT_WINNIE_VERSION, false);
+    wp_add_inline_script('agent-winnie-consent', agent_winnie_consent_js());
+  }
+  wp_register_script($handle, false, array('agent-winnie-consent'), AGENT_WINNIE_VERSION, $footer);
   wp_enqueue_script($handle);
   wp_add_inline_script($handle, $js);
+}
+/**
+ * window.agentWinnieConsent: has(category) = may this run now; when(category, fn) = run fn once, now
+ * or as soon as the visitor agrees; change(fn) = call fn whenever the visitor's choice changes.
+ * Without the WP Consent API plugin there is nothing to ask, so has() is true.
+ */
+function agent_winnie_consent_js() {
+  return "window.agentWinnieConsent=(function(on){var has=function(k){if(!on)return true;if(typeof window.wp_has_consent!=='function')return false;if(window.waitfor_consent_hook&&typeof window.wp_consent_type==='undefined')return false;return window.wp_has_consent(k)===true;};"
+    . "var fns=[],go=function(){setTimeout(function(){for(var i=0;i<fns.length;i++)fns[i]();},0);};if(on){document.addEventListener('wp_listen_for_consent_change',go);document.addEventListener('wp_consent_type_defined',go);document.addEventListener('DOMContentLoaded',go);window.addEventListener('load',go);}"
+    . "return{has:has,change:function(f){fns.push(f);},when:function(k,f){var done=false,t=function(){if(!done&&has(k)){done=true;f();}};t();if(!done)fns.push(t);}};})(" . wp_json_encode(function_exists('wp_has_consent')) . ");";
 }
 add_action('wp_enqueue_scripts', function () {
   // Opt-in: nothing below is added to the site unless the owner ticked "Track leads and ad clicks".
@@ -491,38 +508,33 @@ add_action('wp_enqueue_scripts', function () {
   $events = !empty($t['events']);
   if ($ga4 === '' && $pixel === '' && !$events) return;
   if ($ga4 !== '') {
-    // Google's own loader; the version is in Google's hands, so none is added to the address.
-    wp_enqueue_script('agent-winnie-gtag', 'https://www.googletagmanager.com/gtag/js?id=' . rawurlencode($ga4), array(), null, false); // phpcs:ignore WordPress.WP.EnqueuedResourceParameters.MissingVersion
-    agent_winnie_inline_handle('agent-winnie-ga4', "window.dataLayer=window.dataLayer||[];function gtag(){dataLayer.push(arguments);}gtag('js',new Date());gtag('config'," . wp_json_encode($ga4) . ");");
+    // Google's loader is added by this script, once the visitor's consent allows it.
+    agent_winnie_inline_handle('agent-winnie-ga4', "(function(id,w){w.when('statistics',function(){window.dataLayer=window.dataLayer||[];window.gtag=window.gtag||function(){window.dataLayer.push(arguments);};var s=document.createElement('script');s.async=true;s.src='https://www.googletagmanager.com/gtag/js?id='+encodeURIComponent(id);document.head.appendChild(s);window.gtag('js',new Date());window.gtag('config',id);});w.change(function(){window['ga-disable-'+id]=!w.has('statistics');});})(" . wp_json_encode($ga4) . ",window.agentWinnieConsent);");
   }
   if ($pixel !== '') {
-    $js = "if(navigator.globalPrivacyControl!==true){!function(f,b,e,v,n,t,s){if(f.fbq)return;n=f.fbq=function(){n.callMethod?n.callMethod.apply(n,arguments):n.queue.push(arguments)};if(!f._fbq)f._fbq=n;n.push=n;n.loaded=!0;n.version='2.0';n.queue=[];t=b.createElement(e);t.async=!0;t.src=v;s=b.getElementsByTagName(e)[0];s.parentNode.insertBefore(t,s)}(window,document,'script','https://connect.facebook.net/en_US/fbevents.js');fbq('init'," . wp_json_encode($pixel) . ");fbq('track','PageView');}";
+    $js = "if(navigator.globalPrivacyControl!==true)(function(w){w.when('marketing',function(){!function(f,b,e,v,n,t,s){if(f.fbq)return;n=f.fbq=function(){n.callMethod?n.callMethod.apply(n,arguments):n.queue.push(arguments)};if(!f._fbq)f._fbq=n;n.push=n;n.loaded=!0;n.version='2.0';n.queue=[];t=b.createElement(e);t.async=!0;t.src=v;s=b.getElementsByTagName(e)[0];s.parentNode.insertBefore(t,s)}(window,document,'script','https://connect.facebook.net/en_US/fbevents.js');fbq('init'," . wp_json_encode($pixel) . ");fbq('track','PageView');w.change(function(){fbq('consent',w.has('marketing')?'grant':'revoke');});});})(window.agentWinnieConsent);";
     agent_winnie_inline_handle('agent-winnie-pixel', $js);
   }
   // Lead events (and the ?agent_winnie_test= self-test, under its own event names so it never counts as a lead). Each also sends Agent Winnie a beacon with the kind of
   // event and an event id, so the agent can see tracking works and Meta can dedupe a server copy.
   // Events go through whatever Google tag / Pixel the page has, including ones loaded by Tag Manager.
-  $cfg = array('id' => agent_winnie_site_id(), 'api' => AGENT_WINNIE_API . '/api/tag/event', 'events' => $events, 'clk' => agent_winnie_leads_on(), 'consent' => function_exists('wp_has_consent'));
-  $js = "(function(c){var gpc=navigator.globalPrivacyControl===true;window.dataLayer=window.dataLayer||[];if(!window.gtag)window.gtag=function(){window.dataLayer.push(arguments);};"
-    // Remembers the ad click a visitor arrived with (same code as CLICK_CAPTURE_JS in Agent Winnie's lib/roas/rules.ts). Nothing for GPC browsers, when the owner
-    // has not ticked "Track leads and ad clicks", or without statistics consent (WP Consent API).
-    . "var noclk=gpc||!c.clk||(c.consent&&!(typeof window.wp_has_consent==='function'&&window.wp_has_consent('statistics')));var clk=(function(){if(noclk)return function(){return null;};var now=Date.now(),q=location.search,c=null;var g=function(n){var m=q.match(new RegExp('[?&]'+n+'=([^&#]{1,300})'));try{return m?decodeURIComponent(m[1]):'';}catch(e){return '';}};var n={g:g('gclid'),b:g('gbraid'),w:g('wbraid'),f:g('fbclid'),s:g('utm_source'),m:g('utm_medium'),c:g('utm_campaign')};try{var raw=(document.cookie.match(/(?:^|; )agent_winnie_clk=([^;]*)/)||[])[1];c=raw?JSON.parse(decodeURIComponent(raw)):null;}catch(e){c=null;}if(n.g||n.b||n.w||n.f||n.m){c={t:now};for(var k in n)if(n[k])c[k]=String(n[k]).slice(0,300);try{document.cookie='agent_winnie_clk='+encodeURIComponent(JSON.stringify(c))+'; max-age=7776000; path=/; SameSite=Lax'+(location.protocol==='https:'?'; Secure':'');}catch(e){}}if(c&&(!c.t||now-c.t>7776000000))c=null;return function(){var o=c?JSON.parse(JSON.stringify(c)):null;var f=(document.cookie.match(/(?:^|; )_fbc=([^;]{1,300})/)||[])[1];if(f){o=o||{};o.fbc=f;}return o;};})();"
-    . "var beacon=function(k,eid,tok){if(!c.id)return;try{var b=JSON.stringify({id:c.id,k:k,eid:eid,u:location.origin+location.pathname,gpc:gpc?1:0,t:tok||undefined,c:k==='test'?undefined:(clk()||undefined)});if(navigator.sendBeacon)navigator.sendBeacon(c.api,b);else fetch(c.api,{method:'POST',body:b,keepalive:true,mode:'no-cors'});}catch(e){}};"
-    . "var send=function(m){var eid='a'+Date.now().toString(36)+Math.random().toString(36).slice(2,8);var lead=m==='form'||m==='hubspot'||m==='typeform'||m==='calendly';try{window.gtag('event','generate_lead',{method:m});}catch(e){}try{if(window.fbq&&!gpc)fbq('track',lead?'Lead':'Contact',{method:m},{eventID:eid});}catch(e){}beacon(m,eid);};"
-    . "var tok=(location.search.match(/[?&]agent_winnie_test=([A-Za-z0-9._-]{8,80})/)||[])[1];if(tok)setTimeout(function(){var eid='a'+Date.now().toString(36)+Math.random().toString(36).slice(2,8);try{window.gtag('event','winnie_test',{debug_mode:true});}catch(e){}try{if(window.fbq&&!gpc)fbq('trackCustom','WinnieTest',{},{eventID:eid});}catch(e){}beacon('test',eid,tok);},2500);"
+  $cfg = array('id' => agent_winnie_site_id(), 'api' => AGENT_WINNIE_API . '/api/tag/event', 'events' => $events);
+  $js = "(function(c,w){var gpc=navigator.globalPrivacyControl===true;window.dataLayer=window.dataLayer||[];if(!window.gtag)window.gtag=function(){window.dataLayer.push(arguments);};"
+    // Remembers the ad click a visitor arrived with (same code as CLICK_CAPTURE_JS in Agent Winnie's lib/roas/rules.ts). Nothing for GPC browsers or
+    // without marketing consent (WP Consent API); withdrawing that consent deletes the cookie.
+    . "var clk=function(){return null;};if(!gpc)w.when('marketing',function(){var read=(function(){var now=Date.now(),q=location.search,c=null;var g=function(n){var m=q.match(new RegExp('[?&]'+n+'=([^&#]{1,300})'));try{return m?decodeURIComponent(m[1]):'';}catch(e){return '';}};var n={g:g('gclid'),b:g('gbraid'),w:g('wbraid'),f:g('fbclid'),s:g('utm_source'),m:g('utm_medium'),c:g('utm_campaign')};try{var raw=(document.cookie.match(/(?:^|; )agent_winnie_clk=([^;]*)/)||[])[1];c=raw?JSON.parse(decodeURIComponent(raw)):null;}catch(e){c=null;}if(n.g||n.b||n.w||n.f||n.m){c={t:now};for(var k in n)if(n[k])c[k]=String(n[k]).slice(0,300);try{document.cookie='agent_winnie_clk='+encodeURIComponent(JSON.stringify(c))+'; max-age=7776000; path=/; SameSite=Lax'+(location.protocol==='https:'?'; Secure':'');}catch(e){}}if(c&&(!c.t||now-c.t>7776000000))c=null;return function(){var o=c?JSON.parse(JSON.stringify(c)):null;var f=(document.cookie.match(/(?:^|; )_fbc=([^;]{1,300})/)||[])[1];if(f){o=o||{};o.fbc=f;}return o;};})();clk=function(){return w.has('marketing')?read():null;};w.change(function(){if(!w.has('marketing'))document.cookie='agent_winnie_clk=; max-age=0; path=/';});});"
+    . "var beacon=function(k,eid,tok){if(!c.id||!w.has('statistics'))return;try{var b=JSON.stringify({id:c.id,k:k,eid:eid,u:location.origin+location.pathname,gpc:gpc||!w.has('marketing')?1:0,t:tok||undefined,c:k==='test'?undefined:(clk()||undefined)});if(navigator.sendBeacon)navigator.sendBeacon(c.api,b);else fetch(c.api,{method:'POST',body:b,keepalive:true,mode:'no-cors'});}catch(e){}};"
+    . "var send=function(m){var eid='a'+Date.now().toString(36)+Math.random().toString(36).slice(2,8);var lead=m==='form'||m==='hubspot'||m==='typeform'||m==='calendly';if(w.has('statistics'))try{window.gtag('event','generate_lead',{method:m});}catch(e){}try{if(window.fbq&&!gpc&&w.has('marketing'))fbq('track',lead?'Lead':'Contact',{method:m},{eventID:eid});}catch(e){}beacon(m,eid);};"
+    . "var tok=(location.search.match(/[?&]agent_winnie_test=([A-Za-z0-9._-]{8,80})/)||[])[1];if(tok)w.when('statistics',function(){setTimeout(function(){var eid='a'+Date.now().toString(36)+Math.random().toString(36).slice(2,8);try{window.gtag('event','winnie_test',{debug_mode:true});}catch(e){}try{if(window.fbq&&!gpc&&w.has('marketing'))fbq('trackCustom','WinnieTest',{},{eventID:eid});}catch(e){}beacon('test',eid,tok);},2500);});"
     . "if(!c.events)return;"
     . "document.addEventListener('click',function(e){var a=e.target&&e.target.closest?e.target.closest('a[href]'):null;if(!a)return;var h=(a.getAttribute('href')||'').toLowerCase();if(h.indexOf('tel:')===0)send('phone');else if(h.indexOf('mailto:')===0)send('email');},true);"
     . "document.addEventListener('submit',function(e){var f=e.target;if(f&&f.querySelector&&f.querySelector('input[type=email],input[type=tel],textarea'))send('form');},true);"
     . "window.addEventListener('message',function(e){var o=e.origin||'',d=e.data;try{if(typeof d==='string'&&d.charAt(0)==='{')d=JSON.parse(d);}catch(x){}if(!d)return;if(d.type==='hsFormCallback'&&d.eventName==='onFormSubmitted')send('hubspot');else if(/calendly\.com$/.test(o)&&d.event==='calendly.event_scheduled')send('calendly');else if(/typeform\.com$/.test(o)&&(d.type==='form-submit'||d.event==='form-submit'))send('typeform');});"
-    . "})(" . wp_json_encode($cfg) . ");";
+    . "})(" . wp_json_encode($cfg) . ",window.agentWinnieConsent);";
   agent_winnie_inline_handle('agent-winnie-events', $js);
 }, 2);
 
-// data-agent-winnie-tracking on the tags above, and async on Google's loader.
-add_filter('script_loader_tag', function ($tag, $handle) {
-  if ($handle !== 'agent-winnie-gtag') return $tag;
-  return str_replace('<script ', '<script async data-agent-winnie-tracking ', $tag);
-}, 10, 2);
+// data-agent-winnie-tracking on the tags above.
 add_filter('wp_inline_script_attributes', function ($attr) {
   if (isset($attr['id']) && preg_match('/^agent-winnie-(ga4|pixel|events)-js-/', (string) $attr['id'])) $attr['data-agent-winnie-tracking'] = true;
   return $attr;
@@ -631,8 +643,8 @@ add_filter('robots_txt', function ($output, $public) {
 add_action('wp_enqueue_scripts', function () {
   $site = agent_winnie_site_id();
   if (!$site || !agent_winnie_visits_on()) return;
-  $cfg = array('s' => $site, 'api' => esc_url_raw(AGENT_WINNIE_API . '/api/connect/visit'), 'consent' => function_exists('wp_has_consent'));
-  $js = '(function(c){try{if(c.consent&&!(typeof window.wp_has_consent==="function"&&window.wp_has_consent("statistics")))return;var r=document.referrer||"",u=(new URLSearchParams(location.search)).get("utm_source")||"",m=(r+" "+u).match(/chatgpt\.com|chat\.openai\.com|perplexity\.ai|claude\.ai|gemini\.google\.com|copilot\.microsoft\.com/i);if(!m)return;var k="agent_winnie_v_"+m[0];try{if(sessionStorage.getItem(k))return;sessionStorage.setItem(k,"1")}catch(e){}navigator.sendBeacon(c.api,JSON.stringify({s:c.s,src:m[0].toLowerCase(),p:location.pathname}))}catch(e){}})(' . wp_json_encode($cfg) . ');';
+  $cfg = array('s' => $site, 'api' => esc_url_raw(AGENT_WINNIE_API . '/api/connect/visit'));
+  $js = '(function(c,w){w.when("statistics",function(){try{var r=document.referrer||"",u=(new URLSearchParams(location.search)).get("utm_source")||"",m=(r+" "+u).match(/chatgpt\.com|chat\.openai\.com|perplexity\.ai|claude\.ai|gemini\.google\.com|copilot\.microsoft\.com/i);if(!m)return;var k="agent_winnie_v_"+m[0];try{if(sessionStorage.getItem(k))return;sessionStorage.setItem(k,"1")}catch(e){}navigator.sendBeacon(c.api,JSON.stringify({s:c.s,src:m[0].toLowerCase(),p:location.pathname}))}catch(e){}})})(' . wp_json_encode($cfg) . ',window.agentWinnieConsent);';
   agent_winnie_inline_handle('agent-winnie-visit', $js, true);
 }, 20);
 
@@ -826,7 +838,7 @@ function agent_winnie_settings_page() {
       <p class="agent-winnie-muted">When ticked: if a visitor arrives from ChatGPT, Perplexity, Claude, Gemini or Copilot, their browser tells Agent Winnie the assistant’s name and the page path, once per browser session. No cookie is set.</p>
       <p><label><input name="agent_winnie_leads" type="checkbox" value="1" <?php checked(agent_winnie_leads_on()); ?> /> Track leads and ad clicks</label></p>
       <p class="agent-winnie-muted">When ticked, and only for what you set up in Agent Winnie: loads Google Analytics 4 and the Meta Pixel with your IDs, tells Agent Winnie when a visitor taps your phone number or email link or sends a form, remembers the ad click a visitor arrived with in a cookie on your own site for 90 days, and lets Agent Winnie read WooCommerce order totals from ad clicks. This sends visitor data to Agent Winnie, Google and Meta.</p>
-      <p class="agent-winnie-muted">With the WP Consent API plugin active, all of this also waits for each visitor’s consent to statistics.</p>
+      <p class="agent-winnie-muted">With the WP Consent API plugin active, all of this also waits for each visitor’s consent: “statistics” for the visitor count, Google Analytics and lead events, “marketing” for the Meta Pixel and the ad-click cookie.</p>
       <p><button class="button">Save</button></p>
     </form>
   </div>

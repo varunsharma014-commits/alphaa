@@ -147,7 +147,16 @@ export function indexNowKey(userId: string, legacy = false): string {
   return (old ? hmac(old, "indexnow", userId) : mac("indexnow", userId)).slice(0, 32)
 }
 
-/** Requests to the plugin are signed: HMAC-SHA256(key, timestamp + "." + body). */
+/**
+ * Requests to plugin 1.9.1+ are signed for one endpoint and carry a one-time number, so a captured
+ * request can't be sent to another endpoint or used twice (WordPress.org review, 2027-01-02).
+ * `route` is the last part of the address: "post", "undo", …
+ */
+export function signRoute(key: string, ts: string, nonce: string, route: string, body: string): string {
+  return createHmac("sha256", key).update(["v2", ts, nonce, route, body].join("\n")).digest("hex")
+}
+
+/** The signature plugin 1.9.0 and earlier checks: HMAC-SHA256(key, timestamp + "." + body). Sent beside signRoute() until every site has updated. */
 export function sign(key: string, ts: string, body: string): string {
   return createHmac("sha256", key).update(`${ts}.${body}`).digest("hex")
 }
