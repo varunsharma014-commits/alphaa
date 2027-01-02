@@ -1,4 +1,5 @@
-import { indexNowKey, sign, signingKeys } from "./keys"
+import { randomBytes } from "crypto"
+import { indexNowKey, sign, signRoute, signingKeys } from "./keys"
 import { safeFetch } from "@/lib/safe-fetch"
 import type { AgentSettings } from "@/lib/agent/settings"
 
@@ -26,10 +27,12 @@ export async function wpCall<T>(userId: string, wp: NonNullable<AgentSettings["w
   const keys = signingKeys(userId, wp)
   for (let i = 0; ; i++) {
     const ts = String(Math.floor(Date.now() / 1000))
+    const nonce = randomBytes(16).toString("hex")
     const res = await safeFetch(`${base}${route}`, {
       method: "POST",
+      // Nonce + Signature-V2: plugin 1.9.1+. Signature: 1.8.x and 1.9.0.
       // Both header names: sites running the plugin before its rename to Agent Winnie Connector read the X-Alphaa pair.
-      headers: { "Content-Type": "application/json", "X-Agent-Winnie-Timestamp": ts, "X-Agent-Winnie-Signature": sign(keys[i].key, ts, raw), "X-Alphaa-Timestamp": ts, "X-Alphaa-Signature": sign(keys[i].key, ts, raw) },
+      headers: { "Content-Type": "application/json", "X-Agent-Winnie-Timestamp": ts, "X-Agent-Winnie-Nonce": nonce, "X-Agent-Winnie-Signature-V2": signRoute(keys[i].key, ts, nonce, route, raw), "X-Agent-Winnie-Signature": sign(keys[i].key, ts, raw), "X-Alphaa-Timestamp": ts, "X-Alphaa-Signature": sign(keys[i].key, ts, raw) },
       body: raw,
       signal: AbortSignal.timeout(20_000),
     })

@@ -1,5 +1,7 @@
 # WordPress.org plugin directory: ready to submit
 
+Status 2027-01-02: 1.9.0 pended again by the automated check (AUTO T2, P0TDX437204HGN): tracking ignored the WP Consent API, and the request signature did not name the endpoint. Fixed in 1.9.1: Google Analytics, lead events and the visitor count wait for "statistics" consent, the Meta Pixel and ad-click cookie for "marketing" (and stop when withdrawn); requests carry `X-Agent-Winnie-Signature-V2` (time, one-time number, endpoint, body) and every endpoint is single use. The server sends the old signature too, for sites on 1.9.0 or earlier. Tested on WordPress 7.2 with WP_DEBUG, WP Consent API and Plugin Check (no errors). Next: after the deploy, upload the 1.9.1 zip and reply on the email thread.
+
 Status 2026-12-30: submitted 12-24, pended 12-29 (automated pre-review P0TDX437204HGN): tracking was on by default, and the readme contradicted itself about the connect link. Fixed in 1.9.0: two opt-in checkboxes, both off by default (`agent_winnie_visits`, `agent_winnie_leads`), all visitor data gated behind them, readme rewritten. Plugin Check (all categories) passes with no errors on WordPress 7.2. Next: upload the 1.9.0 zip on the Add your plugin page and reply on the review email thread.
 
 Status 2026-12-22: never submitted. Plugin 1.8.2, slug `agent-winnie-connector`, zip `public/downloads/agent-winnie-connector.zip`.

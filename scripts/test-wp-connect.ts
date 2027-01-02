@@ -6,7 +6,7 @@ import { readFileSync, existsSync } from "fs"
 import { join } from "path"
 process.env.CONNECTOR_SECRET ||= "test-secret"
 import { createHmac } from "crypto"
-import { CONNECT_CODE_MS, REKEY_PLUGIN, acceptsOldKeys, codeHash, connectCode, connectionKey, helloKey, indexNowKey, keyUserId, matchConnectionKey, signingKeys, verifyConnectCode, verifyConnectionKey, versionAtLeast } from "../src/lib/connector/keys"
+import { CONNECT_CODE_MS, REKEY_PLUGIN, acceptsOldKeys, codeHash, connectCode, connectionKey, helloKey, indexNowKey, keyUserId, matchConnectionKey, signRoute, signingKeys, verifyConnectCode, verifyConnectionKey, versionAtLeast } from "../src/lib/connector/keys"
 import { isLocalHost, maskEmail, resetKeyMessage, wpReturnUrl } from "../src/lib/connector/wp-links"
 
 let pass = 0, fail = 0
@@ -53,6 +53,15 @@ ok("plugin: asks whose account before the confirming click", php.includes("'peek
 ok("plugin: JSON-LD cannot close its script block", php.includes("JSON_UNESCAPED_UNICODE | JSON_HEX_TAG | JSON_HEX_AMP") && !/ld\+json.*JSON_UNESCAPED_SLASHES/.test(php))
 ok("plugin: no inline styles, no echoed script tags except JSON-LD", !/style="/.test(php) && !/<script(?! type=\\"application\/ld\+json\\")[ >]/.test(php.replace(/str_replace\('<script ', '<script async data-agent-winnie-tracking '/, "")))
 ok("plugin: replay guard", php.includes("agent_winnie_replay"))
+{
+  // WordPress.org review 2027-01-02: the signature names the endpoint and carries a one-time number.
+  const n = "a".repeat(32)
+  const sig = signRoute("k", "1800000000", n, "status", "{}")
+  eq("signature v2: the exact text the plugin signs", sig, createHmac("sha256", "k").update(`v2\n1800000000\n${n}\nstatus\n{}`).digest("hex"))
+  ok("signature v2: another endpoint, number, time or body needs another signature", [signRoute("k", "1800000000", n, "undo", "{}"), signRoute("k", "1800000000", "b".repeat(32), "status", "{}"), signRoute("k", "1800000001", n, "status", "{}"), signRoute("k", "1800000000", n, "status", "{ }")].every((x) => x !== sig))
+  ok("plugin: checks the v2 signature only, and every endpoint is single use", php.includes("array('v2', $ts, $nonce, $endpoint, $req->get_body())") && !/get_header\('x-agent-winnie-signature'\)/.test(php) && !php.includes("'/agent-winnie/v1/status', '/agent-winnie/v1/orders'"))
+  ok("plugin: Google, the Pixel, lead events and the visit count all wait for consent", ["w.when('statistics',function(){window.dataLayer", "w.when('marketing',function(){!function(f,b,e,v,n,t,s)", "if(!c.id||!w.has('statistics'))return;", 'w.when("statistics",function(){try{var r='].every((x) => php.includes(x)))
+}
 ok("plugin: no blanket Allow for the AI bots", !php.includes("admin-ajax.php\\nAllow: /\\n"))
 ok("plugin: uninstall.php clears tracking options and post meta", existsSync(join(dir, "uninstall.php")) && ["agent_winnie_tracking", "agent_winnie_tracking_prev", "'_agent_winnie'", "_agent_winnie_schema", "_agent_winnie_prev_", "_agent_winnie_click"].every((k) => readFileSync(join(dir, "uninstall.php"), "utf8").includes(k)))
 ok("readme: Google, Meta and IndexNow under External services", ["googletagmanager.com/gtag/js", "connect.facebook.net/en_US/fbevents.js", "api.indexnow.org", "policies.google.com/privacy", "facebook.com/privacy/policy"].every((k) => readme.includes(k)))
@@ -126,7 +135,7 @@ ok("readme: Google, Meta and IndexNow under External services", ["googletagmanag
   ok("plugin: forget route, drops the key, asks to connect again", php.includes("'forget' => 'agent_winnie_rest_forget'") && php.includes("delete_option('agent_winnie_key')") && php.includes("Connect again") && php.includes("agent_winnie_rekey"))
   ok("plugin: a key Alphaa sends back is saved, on either path", php.includes("update_option('agent_winnie_key', $got_ok ? $got : $key, false)"))
   ok("plugin: the reset marker is removed on uninstall", uninstall.includes("'agent_winnie_reset'"))
-  ok("plugin: replay marker is per route", php.includes("$req->get_route() . '|' . $sig"))
+  ok("plugin: replay marker is the signature itself, which already names the endpoint (1.9.1)", php.includes("hash('sha256', $sig)"))
   ok("readme: tested with WordPress 7 or newer", Number(readme.match(/^Tested up to: (\d+)/m)?.[1]) >= 7)
 }
 
